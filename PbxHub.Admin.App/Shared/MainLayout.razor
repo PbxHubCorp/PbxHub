@@ -1,0 +1,15 @@
+﻿@inherits LayoutComponentBase
+
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <div class="main">
+        <div class="top-row px-4">
+            <button @onclick="AppVersionPop" class="btn btn-dark table-btn quick-add-btn">&nbsp;About&nbsp;</button>
+        </div>
+        <div class="content px-4">
+            @Body
+        </div>
+        <PbxHub.Admin.Components.PopUpBoxes.AppVersion @ref="_versionpopup"></PbxHub.Admin.Components.PopUpBoxes.AppVersion>
+    </div>
