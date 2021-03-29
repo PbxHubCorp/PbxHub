@@ -1,37 +1,24 @@
-﻿<div class="top-row pl-4 navbar navbar-dark">
-    <a class="navbar-brand" href="">PbxHub</a>
-    <button class="navbar-toggler" @onclick="ToggleNavMenu">
-        <span class="navbar-toggler-icon"></span>
-    </button>
+﻿@using BlazorFluentUI.Routing
+
+<header class="root">
+    <h1 class="title">Cdyne PBX</h1>
+</header>
+<div class="section" style="transition-delay: 0s;">
+    <div>
+        <div class="subSection">
+            <!--<Demo Header="Navigation" Key="0" MetadataPath="NavPage">-->
+            <Nav>
+                <NavLinkGroup Name="Clients" CollapseByDefault="false">
+                    <BlazorFluentUI.Routing.NavLink Name="Client1" Url="navPage#BLink" NestedDepth="0" Id="Client1" NavMatchType="NavMatchType.AnchorIncluded">
+                        <BlazorFluentUI.Routing.NavLink Name="Users" NestedDepth="1" Url="navPage#BLink1" Id="Users" NavMatchType="NavMatchType.AnchorIncluded" />
+                            <BlazorFluentUI.Routing.NavLink Name="User 1" Url="navPage#BLink" NestedDepth="2" Id="User 1" NavMatchType="NavMatchType.AnchorIncluded">
+                            </BlazorFluentUI.Routing.NavLink>
+                        <BlazorFluentUI.Routing.NavLink Name="Queues" NestedDepth="2" Url="navPage#BLink2" Id="Queues" NavMatchType="NavMatchType.AnchorIncluded" />
+                        <BlazorFluentUI.Routing.NavLink Name="Auto Attendants" NestedDepth="1" Url="navPage#BLink3" Id="Auto Attendants" NavMatchType="NavMatchType.AnchorIncluded" />
+                    </BlazorFluentUI.Routing.NavLink>
+                </NavLinkGroup>
+            </Nav>
+            <!--</Demo>-->
+        </div>
+    </div>
 </div>
-
-<div class="@NavMenuCssClass" @onclick="ToggleNavMenu">
-    <ul class="nav flex-column">
-        <li class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="oi oi-home" aria-hidden="true"></span> Home
-            </NavLink>
-        </li>
-        <li class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="oi oi-plus" aria-hidden="true"></span> Counter
-            </NavLink>
-        </li>
-        <li class="nav-item px-3">
-            <NavLink class="nav-link" href="fetchdata">
-                <span class="oi oi-list-rich" aria-hidden="true"></span> Fetch data
-            </NavLink>
-        </li>
-    </ul>
-</div>
-
-@code {
-    private bool collapseNavMenu = true;
-
-    private string NavMenuCssClass => collapseNavMenu ? "collapse" : null;
-
-    private void ToggleNavMenu()
-    {
-        collapseNavMenu = !collapseNavMenu;
-    }
-}
