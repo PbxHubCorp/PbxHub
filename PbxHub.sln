@@ -9,7 +9,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Admin.App", "PbxHub.
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Common", "PbxHub.Common\PbxHub.Common.csproj", "{83F15B8D-5D0C-4AC3-BEC8-E9946D7E87CD}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PbxHub.Admin.Components", "PbxHub.Admin.Components\PbxHub.Admin.Components.csproj", "{F554D0E3-5E24-4530-BE09-09C1321068FE}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Admin.Components", "PbxHub.Admin.Components\PbxHub.Admin.Components.csproj", "{F554D0E3-5E24-4530-BE09-09C1321068FE}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

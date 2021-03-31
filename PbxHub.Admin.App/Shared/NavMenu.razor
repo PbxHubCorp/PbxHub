@@ -14,7 +14,7 @@
 
             <NavLinkGroup Name="Clients" CollapseByDefault="true">
                 <BlazorFluentUI.Routing.NavLink Name="Client1" Url="/Pages/Clients/Clients" Id="Client1" IconName="Contact" OnClick=@OnLinkClicked>
-                    <BlazorFluentUI.Routing.NavLink Name="Users" NestedDepth="1" Id="Users" OnClick=@OnLinkClicked>
+                    <BlazorFluentUI.Routing.NavLink Name="Users" NestedDepth="1" Url="/Pages/Clients/Users" Id="Users" OnClick=@OnLinkClicked>
                         <BlazorFluentUI.Routing.NavLink Name="User1" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User1" NavMatchType="NavMatchType.AnchorIncluded" />
                         <BlazorFluentUI.Routing.NavLink Name="User2" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User2" NavMatchType="NavMatchType.AnchorIncluded" />
                         <BlazorFluentUI.Routing.NavLink Name="User3" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User3" NavMatchType="NavMatchType.AnchorIncluded" />

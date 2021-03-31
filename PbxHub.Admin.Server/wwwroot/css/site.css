@@ -181,4 +181,41 @@ app {
         /* Never collapse the sidebar for wide screens */
         display: block;
     }
-}
+
+    table {
+        font-family: arial, sans-serif;
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th {
+        border-bottom: 1px solid #dddddd;
+        text-align: center;
+        padding: 8px;
+    }
+
+    td {
+        text-align: center;
+        padding: 8px;
+        border-top: 1px solid #dddddd;
+        border-bottom: 1px solid #dddddd;
+    }
+
+    .client-name {
+        color: #005b97;
+        font-weight: bold;
+    }
+
+    .page-header {
+        display: inline-flex;
+    }
+
+    .searchbar {
+        margin-left: 1000px !important;
+    }
+
+    .separate-line {
+        border-top: 3px solid #7fadcb;
+    }
+
+

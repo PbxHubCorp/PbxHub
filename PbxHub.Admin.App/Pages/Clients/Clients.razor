@@ -1,7 +1,131 @@
 ﻿@page "/Pages/Clients/Clients"
 
-<h3>Clients</h3>
+    <div class="page-header">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Add" Disabled="@Disabled.GetValueOrDefault()" Checked="Checked">New Client</PrimaryButton>
+        <TextField ClassName="searchbar" Placeholder="Search..." />
+    </div>
+    
+    <hr class="separate-line"/>
+    <br />
+    <table border="0">
+        <tr>
+            <th>Name</th>
+            <th>Key Status</th>
+            <th>Admin Email</th>
+            <th>Dedicated Engine</th>
+            <th>Call History</th>
+            <th>Call Recording</th>
+            <th></th>
+        </tr>
+        <tr>
+            <td class="client-name">Client1</td>
+            <td>Active</td>
+            <td>adming@testco1.com</td>
+            <td>Yes</td>
+            <td>Unlimited</td>
+            <td>Yes</td>
+            <td>
+                <a href="#" @onclick="ShowClientInfo">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td class="client-name">Client2</td>
+            <td>Trial</td>
+            <td>admin@testco2.com</td>
+            <td>No</td>
+            <td>1 day</td>
+            <td>No</td>
+            <td>
+                <a href="#" @onclick="ShowClientInfo">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td class="client-name">Client3</td>
+            <td>Expired</td>
+            <td>admin@testco3.com</td>
+            <td>No</td>
+            <td>10 days</td>
+            <td>No</td>
+            <td>
+                <a href="#" @onclick="ShowClientInfo">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+        <tr>
+            <td class="client-name">Client4</td>
+            <td>Disabled</td>
+            <td>admin@testco4.com</td>
+            <td>No</td>
+            <td>1 year</td>
+            <td>Yes</td>
+            <td>
+                <a href="#" @onclick="ShowClientInfo">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+    </table>
+    @code {
 
-@code {
 
-}
+        RelayCommand buttonCommand;
+        bool commandEnabled = false;
+        bool CommandEnabled
+        {
+            get => commandEnabled;
+            set
+            {
+                commandEnabled = value;
+                buttonCommand.OnCanExecuteChanged();
+            }
+        }
+
+        int commandCount = 0;
+        bool isChecked = false;
+        bool muted;
+        string buttonDebug = "";
+        bool? Checked;
+        bool? Disabled;
+
+        bool isToggled = false;
+
+        IEnumerable<ContextualMenuItem> MenuProperties;
+
+        private void OnClickHandler(string button)
+        {
+            buttonDebug = $"{button.ToString()} button was clicked. {commandCount++}";
+        }
+
+        private void Mute()
+        {
+            muted = !muted;
+        }
+
+        protected override Task OnInitializedAsync()
+        {
+            MenuProperties = new System.Collections.Generic.List<ContextualMenuItem>()
+{
+            new ContextualMenuItem() { Key = "emailMessage", Text = "Email message", IconName="Mail"},
+            new ContextualMenuItem() { Key = "calendarEvent", Text = "Calendar event", IconName="Calendar"}
+        };
+            buttonCommand = new RelayCommand((p) =>
+            {
+                buttonDebug = $"Button with command was clicked. {commandCount++}";
+                StateHasChanged();
+            },
+                p =>
+                {
+                    return ((Func<bool>)p).Invoke();
+                }
+            );
+
+            return base.OnInitializedAsync();
+        }
+
+
+    }
