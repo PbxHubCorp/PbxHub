@@ -1,7 +1,296 @@
 ﻿@page "/Pages/Clients/Users/User"
 
-<h3>User</h3>
+<h3 class="page-title">User</h3>
+<hr class="separate-line" />
+
+<div class="row">
+    <div class="col-md-5">
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">First Name:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">Last Name:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">Email:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">Extension:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">DID:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">License Type:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">Other Setting:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">FollowMe#:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">FollowMeDelay:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">Ring Time:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">Phone Type:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">SipUsername:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">SipPassword:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+        <div class="client-info row">
+            <div class="col-md-5">
+                <Label ClassName="client-info-label">PortalPassword:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="voicemail">
+                <span>Voicemail:</span>
+            </label>
+            <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="dndenabled">
+                <span>DND Enabled:</span>
+            </label>
+            <input type="checkbox" id="dndenabled" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="enabled">
+                <span>Enabled:</span>
+            </label>
+            <input type="checkbox" id="enabled" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="followme">
+                <span>FollowMe:</span>
+            </label>
+            <input type="checkbox" id="followme" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="dndenabled">
+                <span>DND Allowed:</span>
+            </label>
+            <input type="checkbox" id="dndallowed" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="callerid">
+                <span>CallerID DID:</span>
+            </label>
+            <input type="checkbox" id="callerid" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="defaultlabel">
+                <span>Default Label:</span>
+            </label>
+            <input type="checkbox" id="defaultlabel" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="recordcalls">
+                <span>Record Calls:</span>
+            </label>
+            <input type="checkbox" id="recordcalls" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+        <div class="checkbox">
+            <label for="portalaccess">
+                <span>Portal Access:</span>
+            </label>
+            <input type="checkbox" id="portalaccess" class="checkbox style-2 pull-right" checked="checked" />
+        </div>
+    </div>
+</div>
+
+<div class="row" style="padding-top: 100px">
+    <div class="col-md-3" style="text-align: center">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">Submit Changes</PrimaryButton>
+    </div>
+
+    <div class="col-md-3" style="text-align: center">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard Changes</PrimaryButton>
+    </div>
+
+    <div class="col-md-3" style="text-align: center">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Delete">Delete User</PrimaryButton>
+    </div>
+
+    <div class="col-md-3" style="text-align: center">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary"))>Send Welcome Email</PrimaryButton>
+    </div>
+</div>
 
 @code {
+
+
+    RelayCommand buttonCommand;
+    bool commandEnabled = false;
+    bool CommandEnabled
+    {
+        get => commandEnabled;
+        set
+        {
+            commandEnabled = value;
+            buttonCommand.OnCanExecuteChanged();
+        }
+    }
+
+    int commandCount = 0;
+    bool isChecked = false;
+    bool muted;
+    string buttonDebug = "";
+    bool? Checked;
+    bool? Disabled;
+
+    bool isToggled = false;
+
+    IEnumerable<ContextualMenuItem> MenuProperties;
+
+    private void OnClickHandler(string button)
+    {
+        buttonDebug = $"{button.ToString()} button was clicked. {commandCount++}";
+    }
+
+    private void Mute()
+    {
+        muted = !muted;
+    }
+
+    protected override Task OnInitializedAsync()
+    {
+        MenuProperties = new System.Collections.Generic.List<ContextualMenuItem>()
+{
+            new ContextualMenuItem() { Key = "emailMessage", Text = "Email message", IconName="Mail"},
+            new ContextualMenuItem() { Key = "calendarEvent", Text = "Calendar event", IconName="Calendar"}
+        };
+        buttonCommand = new RelayCommand((p) =>
+        {
+            buttonDebug = $"Button with command was clicked. {commandCount++}";
+            StateHasChanged();
+        },
+            p =>
+            {
+                return ((Func<bool>)p).Invoke();
+            }
+        );
+
+        return base.OnInitializedAsync();
+    }
+
 
 }

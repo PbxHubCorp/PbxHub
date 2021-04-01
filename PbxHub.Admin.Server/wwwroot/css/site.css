@@ -46,6 +46,10 @@ app {
     text-overflow: ellipsis;
 }
 
+.navbar {
+    background-color: #bbbbbb !important;
+}
+
 .sidebar {
     /*background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);*/
     background-image: linear-gradient(180deg, rgb(229, 229, 229) 0%, #e5e5e5 70%);
@@ -208,6 +212,8 @@ app {
 
     .page-header {
         display: inline-flex;
+        padding-top: 20px;
+        padding-left: 20px;
     }
 
     .searchbar {
@@ -216,6 +222,40 @@ app {
 
     .separate-line {
         border-top: 3px solid #7fadcb;
+    }
+
+    .page-title {
+        color: #005b97;
+        text-align: center;
+    }
+
+    .client-info {
+        margin-bottom: 20px;
+    }
+
+        .client-info .client-info-label {
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .client-info .client-info-text {
+            margin-left: 10px;
+        }
+
+    .everything-checkbox {
+        text-align: right;
+    }
+
+    .siteContent {
+        background-color: #cfcfcf;
+        padding: 30px;
+        height: calc(100vh - 56px);
+    }
+
+    .sectionWrapper {
+        padding: 30px;
+        background-color: white;
+        height: 100%;
     }
 
 

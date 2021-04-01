@@ -1,21 +1,269 @@
-﻿@if (ShowDialog)
-{
-    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="titleLabel">App Version</h5>
-                    <button type="button" class="close" @onclick="Close" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+﻿@*@if (ShowDialog)
+    {
+        <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="titleLabel">App Version</h5>
+                        <button type="button" class="close" @onclick="Close" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+
+                        <h1>@Version</h1>
+
+                    </div>
                 </div>
-                <div class="modal-body">
+            </div>
+        </div>
+    }
 
-                    <h1>@Version</h1>
+*@
 
+@page "/ClientInfo"
+
+<h3 class="page-title">Client Name</h3>
+<hr class="separate-line" />
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Admin Email:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Dedicated PBX:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Call History:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Call Recording:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Call Recording History:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Parent Client:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Top Level Users:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">MidLevel Users:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Basic Users:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Dealer:</Label>
+            </div>
+            <div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-3 everything-checkbox">
+                <div class="checkbox">
+                    <label for="tts">
+                        <span>TTS:</span>
+                    </label>
+                    <input type="checkbox" id="tts" class="checkbox style-2 pull-right" checked="checked" />
+                </div>
+            </div>
+            <div class="col-md-3 everything-checkbox">
+                <div class="checkbox">
+                    <label for="messaging">
+                        <span>MESSAGING:</span>
+                    </label>
+                    <input type="checkbox" id="messaging" class="checkbox style-2 pull-right" checked="checked" />
+                </div>
+            </div>
+            <div class="col-md-3 everything-checkbox">
+                <div class="checkbox">
+                    <label for="keyenabled">
+                        <span>Key Enabled:</span>
+                    </label>
+                    <input type="checkbox" id="keyenabled" class="checkbox style-2 pull-right" checked="checked" />
                 </div>
             </div>
         </div>
     </div>
-}
 
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-3 everything-checkbox">
+                <div class="checkbox">
+                    <label for="reporting">
+                        <span>Reporting:</span>
+                    </label>
+                    <input type="checkbox" id="reporting" class="checkbox style-2 pull-right" checked="checked" />
+                </div>
+            </div>
+            <div class="col-md-3 everything-checkbox">
+                <div class="checkbox">
+                    <label for="dialer">
+                        <span>Dialer:</span>
+                    </label>
+                    <input type="checkbox" id="dialer" class="checkbox style-2 pull-right" checked="checked" />
+                </div>
+            </div>
+            <div class="col-md-3 everything-checkbox">
+                <div class="checkbox">
+                    <label for="dialer">
+                        <span>Dialer:</span>
+                    </label>
+                    <input type="checkbox" id="dialer" class="checkbox style-2 pull-right" checked="checked" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-12">
+        <div class="row">
+            <div class="col-md-4" style="text-align: right">
+                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">New Client</PrimaryButton>
+            </div>
+
+            <div class="col-md-4" style="text-align: right">
+                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">New Client</PrimaryButton>
+            </div>
+        </div>
+    </div>
+</div>
+
+    @code {
+
+
+        RelayCommand buttonCommand;
+        bool commandEnabled = false;
+        bool CommandEnabled
+        {
+            get => commandEnabled;
+            set
+            {
+                commandEnabled = value;
+                buttonCommand.OnCanExecuteChanged();
+            }
+        }
+
+        int commandCount = 0;
+        bool isChecked = false;
+        bool muted;
+        string buttonDebug = "";
+        bool? Checked;
+        bool? Disabled;
+
+        bool isToggled = false;
+
+        IEnumerable<ContextualMenuItem> MenuProperties;
+
+        private void OnClickHandler(string button)
+        {
+            buttonDebug = $"{button.ToString()} button was clicked. {commandCount++}";
+        }
+
+        private void Mute()
+        {
+            muted = !muted;
+        }
+
+        protected override Task OnInitializedAsync()
+        {
+            MenuProperties = new System.Collections.Generic.List<ContextualMenuItem>()
+{
+            new ContextualMenuItem() { Key = "emailMessage", Text = "Email message", IconName="Mail"},
+            new ContextualMenuItem() { Key = "calendarEvent", Text = "Calendar event", IconName="Calendar"}
+        };
+            buttonCommand = new RelayCommand((p) =>
+            {
+                buttonDebug = $"Button with command was clicked. {commandCount++}";
+                StateHasChanged();
+            },
+                p =>
+                {
+                    return ((Func<bool>)p).Invoke();
+                }
+            );
+
+            return base.OnInitializedAsync();
+        }
+
+
+    }
