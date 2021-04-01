@@ -1,5 +1,7 @@
 ﻿@using Microsoft.AspNetCore.Components
 @using BlazorFluentUI.Themes.Default
+@using BlazorFluentUI.Routing
+
 @inherits LayoutComponentBase
 
 <div class="siteWrapper">
@@ -22,7 +24,12 @@
                             <div class="top-row">
                                 <Link Href="" Target="_blank">Top Header</Link>
                             </div>
-                        </StackItem>                        
+                        </StackItem>
+                        <StackItem Grow="0" VerticalFill="false" Style="padding-left: 40px;">
+                            <div class="top-row">
+                                <Link Href="/account/login">Login</Link>
+                            </div>
+                        </StackItem>
                     </Stack>
                 </ResponsiveLayout>
                 <div class="siteContent" style="@dark">

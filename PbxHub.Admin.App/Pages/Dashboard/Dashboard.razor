@@ -1,6 +1,66 @@
 ﻿@page "/Pages/Dashboard/Dashboard"
-<h3>Dashboard</h3>
+<div class="row">
+    <div class="col">
+        <button class="btn btn-primary mb-3"> + New Title</button>
+    </div>
+    <!--<PrimaryButton OnClick=@(() => OnClickHandler("Default Primary"))> + New Title</PrimaryButton>-->
+</div>
+<div class="row">
+    <div class="col-sm-6">
+        <div class="card text-center text-white bg-primary mb-3" style="width: 18rem;">
+            <div class="card-header"></div>
+            <div class="card-body">
+                <h5 class="card-title">Devices Online</h5>
+                <h6 class="card-text">
+                    9
+                </h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="card text-center text-white bg-secondary mb-3" style="width: 18rem;">
+            <div class="card-header"></div>
+            <div class="card-body">
+                <h5 class="card-title">Devices Offline</h5>
+                <h6 class="card-text">
+                    10
+                </h6>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-6">
+        <div class="card text-center text-white bg-danger mb-3" style="width: 18rem;">
+            <div class="card-header"></div>
+            <div class="card-body">
+                <h5 class="card-title">Inbound Calls</h5>
+                <h6 class="card-text">
+                    200
+                </h6>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <div class="card text-center text-white bg-success mb-3" style="width: 18rem;">
+            <div class="card-header"></div>
+            <div class="card-body">
+                <h5 class="card-title">Outbound Calls</h5>
+                <h6 class="card-text">
+                    500
+                </h6>
+            </div>
+        </div>
+    </div>
+</div>
 
 @code {
+
+    string buttonDebug = "";
+
+    private void OnClickHandler(string button)
+    {
+        buttonDebug = $"{button.ToString()} button was clicked.";
+    }
 
 }
