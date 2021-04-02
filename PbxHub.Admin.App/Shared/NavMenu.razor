@@ -1,18 +1,18 @@
 ﻿@using BlazorFluentUI.Routing
 <Stack Horizontal="false" VerticalFill="true" Style="overflow:hidden;">
-    <StackItem Grow="0" VerticalFill="false" Style="padding-left: 30px">
+    <StackItem Grow="0" VerticalFill="false">
         <div class="top-row">
             <Link Href="/">Cdyne PBX</Link>
         </div>
     </StackItem>
 
-    <StackItem VerticalFill="true" Style="overflow-y:auto;">
+    <StackItem VerticalFill="true" ClassName="sidebar">
         <Nav>
-            <NavLinkGroup Name="Dashboard" CollapseByDefault="false">
+            <NavLinkGroup Name="Dashboard" CollapseByDefault="false" ClassName="nav-link-group">
                 <BlazorFluentUI.Routing.NavLink Name="Dashboard" Url="/Pages/Dashboard/Dashboard" Id="Page1" IconName="Contact" OnClick=@OnLinkClicked />
             </NavLinkGroup>
 
-            <NavLinkGroup Name="Clients" CollapseByDefault="true">
+            <NavLinkGroup Name="Clients" CollapseByDefault="true" ClassName="nav-link-group">
                 <BlazorFluentUI.Routing.NavLink Name="Client1" Url="/Pages/Clients/Clients" Id="Client1" IconName="Contact" OnClick=@OnLinkClicked>
                     <BlazorFluentUI.Routing.NavLink Name="Users" NestedDepth="1" Url="/Pages/Clients/Users" Id="Users" OnClick=@OnLinkClicked>
                         <BlazorFluentUI.Routing.NavLink Name="User1" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User1" NavMatchType="NavMatchType.AnchorIncluded" />
@@ -30,7 +30,7 @@
                 <BlazorFluentUI.Routing.NavLink Name="Client2" Id="Client2" IconName="Contact" OnClick=@OnLinkClicked />
                 <BlazorFluentUI.Routing.NavLink Name="Client3" Id="Client3" IconName="Contact" OnClick=@OnLinkClicked />
             </NavLinkGroup>
-            <NavLinkGroup Name="Maintenence" CollapseByDefault="true">
+            <NavLinkGroup Name="Maintenence" CollapseByDefault="true" ClassName="nav-link-group">
                 <BlazorFluentUI.Routing.NavLink Name="Maintenance1" Url="/Pages/Dashboard/Maintenance" Id="Maintenance1" IconName="Contact" OnClick=@OnLinkClicked />
                 <BlazorFluentUI.Routing.NavLink Name="Maintenance2" Url="/Pages/Dashboard/Maintenance" Id="Maintenance2" IconName="Contact" OnClick=@OnLinkClicked />
                 <BlazorFluentUI.Routing.NavLink Name="Maintenance3" Url="/Pages/Dashboard/Maintenance" Id="Maintenance3" IconName="Contact" OnClick=@OnLinkClicked />

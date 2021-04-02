@@ -1,8 +1,13 @@
 ﻿@page "/Pages/Clients/Users"
 
     <div class="page-header">
-        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Add" Disabled="@Disabled.GetValueOrDefault()" Checked="Checked">New User</PrimaryButton>
-        <TextField ClassName="searchbar" Placeholder="Search..." />
+        <div class="col-xs-5 col-sd-4 col-md-2">
+            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Add" Disabled="@Disabled.GetValueOrDefault()" Checked="Checked">New User</PrimaryButton>
+        </div>
+        <div class="col-md-6"></div>
+        <div class="col-md-4">
+            <TextField ClassName="searchbar" Placeholder="Search..." />
+        </div>
     </div>
 
     <hr class="separate-line" />

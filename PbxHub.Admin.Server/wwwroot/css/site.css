@@ -212,12 +212,14 @@ app {
 
     .page-header {
         display: inline-flex;
+        width: 100%;
         padding-top: 20px;
         padding-left: 20px;
     }
 
     .searchbar {
-        margin-left: 1000px !important;
+        /*position: absolute;
+        right: 90px;*/
     }
 
     .separate-line {
@@ -258,4 +260,39 @@ app {
         height: 100%;
     }
 
+    .top-row {
+        background-color: #e5e5e5;
+        border: 2px solid #d0d0d0;
+    }
 
+    .top-row a {
+        font-weight: bold !important;
+        font-size: x-large !important;
+        color: #4d4d4d !important;
+        padding: 50px;
+    }
+
+    .sidebar {
+        overflow-y: auto;
+        background-color: #e5e5e5;
+        border: 2px solid #d0d0d0;
+    }
+
+    .nav-link-group {
+        background-color: #e5e5e5;
+    }
+
+    .nav-link-group:focus {
+        background-color: #bbbbbb !important;
+    }
+
+    .nav-link-group:active {
+        background-color: #bbbbbb !important;
+    }
+
+    .cucumber {
+        font-weight: bold !important;
+        font-size: x-large !important;
+        color: #4d4d4d !important;
+    }
+}
