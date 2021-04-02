@@ -13,13 +13,13 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         public void Show()
         {
             ShowDialog = true;
-            StateHasChanged();
+            //StateHasChanged();
         }
 
         public void Close()
         {
             ShowDialog = false;
-            StateHasChanged();
+            //StateHasChanged();
         }
     }
 }
