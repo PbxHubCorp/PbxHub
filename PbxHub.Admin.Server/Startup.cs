@@ -7,6 +7,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PbxHub.Admin.App.Services;
 using BlazorFluentUI;
+using System;
+using System.Net.Http;
+
+
 
 namespace PbxHub.Admin.Server
 {
@@ -27,6 +31,14 @@ namespace PbxHub.Admin.Server
             services.AddServerSideBlazor();
             services.AddSingleton<WeatherForecastService>();
             services.AddBlazorFluentUI();
+            services
+                .AddScoped<ILocalStorageService, LocalStorageService>();
+
+            services.AddHttpClient<IClientService, ClientService>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["apiUrl"]);
+            });
+           
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
