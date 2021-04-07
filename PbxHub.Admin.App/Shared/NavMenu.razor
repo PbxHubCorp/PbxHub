@@ -21,8 +21,15 @@
                         <BlazorFluentUI.Routing.NavLink Name="User4" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User4" NavMatchType="NavMatchType.AnchorIncluded" />
                     </BlazorFluentUI.Routing.NavLink>
 
-                    <BlazorFluentUI.Routing.NavLink Name="Queues" NestedDepth="1" Url="/Pages/Clients/Queue" Id="Queues" NavMatchType="NavMatchType.AnchorIncluded" />
-                    <BlazorFluentUI.Routing.NavLink Name="Auto Attendants" NestedDepth="1" Url="/Pages/Clients/Attendant" Id="Attendants" NavMatchType="NavMatchType.AnchorIncluded" />
+                    <BlazorFluentUI.Routing.NavLink Name="Queues" NestedDepth="1" Url="/Pages/Clients/Queues" Id="Queues" NavMatchType="NavMatchType.AnchorIncluded">
+                        <BlazorFluentUI.Routing.NavLink Name="Operator" NestedDepth="2" Url="/Pages/Clients/Queues/Operator" Id="Operator" NavMatchType="NavMatchType.AnchorIncluded" />
+                        <BlazorFluentUI.Routing.NavLink Name="Accounting" NestedDepth="2" Url="/Pages/Clients/Queues/Accouting" Id="Accouting" NavMatchType="NavMatchType.AnchorIncluded" />
+                        <BlazorFluentUI.Routing.NavLink Name="Sales" NestedDepth="2" Url="/Pages/Clients/Queues/Sales" Id="Sales" NavMatchType="NavMatchType.AnchorIncluded" />
+                        <BlazorFluentUI.Routing.NavLink Name="Customer Service" NestedDepth="2" Url="/Pages/Clients/Queues/Customer_Service" Id="Customer_Service" NavMatchType="NavMatchType.AnchorIncluded" />
+                    </BlazorFluentUI.Routing.NavLink>
+
+
+                    <BlazorFluentUI.Routing.NavLink Name="Auto Attendants" NestedDepth="1" Url="/Pages/Clients/Attendants" Id="Attendants" NavMatchType="NavMatchType.AnchorIncluded" />
                     <BlazorFluentUI.Routing.NavLink Name="Phone Numbers" NestedDepth="1" Url="/Pages/Clients/Number" Id="Numbers" NavMatchType="NavMatchType.AnchorIncluded" />
                     <BlazorFluentUI.Routing.NavLink Name="Call Flows" NestedDepth="1" Url="/Pages/Clients/Flow" Id="Flows" NavMatchType="NavMatchType.AnchorIncluded" />
                     <BlazorFluentUI.Routing.NavLink Name="Reporting" NestedDepth="1" Url="/Pages/Clients/Report" Id="Reporting" NavMatchType="NavMatchType.AnchorIncluded" />

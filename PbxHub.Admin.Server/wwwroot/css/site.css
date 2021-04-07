@@ -295,4 +295,22 @@ app {
         font-size: x-large !important;
         color: #4d4d4d !important;
     }
+
+    .ms-TextField-suffix {
+        background-color: white !important;
+    }
+
+    .ms-TextField-suffix:hover {
+        cursor: pointer !important;
+    }
+
+    .custome-text-field {
+        color: var(--semanticTextColors-InputPlaceholderText);
+        display: flex;
+        align-items: center;
+        padding: 0px 10px;
+        line-height: 1px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
 }
