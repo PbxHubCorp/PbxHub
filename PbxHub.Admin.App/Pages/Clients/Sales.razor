@@ -1,0 +1,323 @@
+﻿@*@if (ShowDialog)
+    {
+        <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
+            <div class="modal-dialog" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="titleLabel">App Version</h5>
+                        <button type="button" class="close" @onclick="Close" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+
+                        <h1>@Version</h1>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+*@
+
+@page "/Pages/Clients/Queues/Sales"
+
+    <div class="row">
+        <div class="col-md-6">
+            <h3 class="page-title">Sales</h3>
+            <hr class="separate-line" />
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Queue Name:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" Value="Sales" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Append Caller ID:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" Value="S:" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Max Queue Wait:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" Value="60 Seconds" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Queue Type:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" Value="Priority" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">No Answer Time:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" Value="6 Seconds" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Wrap Timer:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" Value="30 Seconds" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">DID:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" Value="800-123-2486 (1)" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-3 everything-checkbox">
+                            <div class="checkbox">
+                                <label for="tts">
+                                    <span>Follow Me:</span>
+                                </label>
+                                <input type="checkbox" id="followme" class="checkbox style-2 pull-right" checked="checked" />
+                            </div>
+                        </div>
+                        <div class="col-md-3 everything-checkbox">
+                            <div class="checkbox">
+                                <label for="messaging">
+                                    <span>Call Waiting:</span>
+                                </label>
+                                <input type="checkbox" id="callwaiting" class="checkbox style-2 pull-right" checked="checked" />
+                            </div>
+                        </div>
+                        <div class="col-md-3 everything-checkbox">
+                            <div class="checkbox">
+                                <label for="keyenabled">
+                                    <span>Wrap Enabled:</span>
+                                </label>
+                                <input type="checkbox" id="keyenabled" class="checkbox style-2 pull-right" checked="checked" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-7" style="text-align: right">
+                            <PrimaryButton IconName="Save">Submit Changes</PrimaryButton>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <h3 class="page-title">Members</h3>
+            <hr class="separate-line" />
+
+            <table border="0">
+                <tr>
+                    <th>Name</th>
+                    <th>Extension</th>
+                    <th>Prority</th>
+                    <th></th>
+                </tr>
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>User1</td>
+                    <td>2521</td>
+                    <td>1</td>
+                    <td>
+                        <a href="/Pages/Clients/Users/EditQueueMember">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                        <a href="#" style="color: black">
+                            <i class="fa fa-times"></i>
+                        </a>
+                    </td>
+                </tr>
+
+            </table>
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-7" style="text-align: right">
+                        <PrimaryButton IconName="Add" Href="/Pages/Clients/Users/AddQueueMember">Add Member</PrimaryButton>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
