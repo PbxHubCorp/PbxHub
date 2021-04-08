@@ -1,5 +1,4 @@
 ﻿@page "/Pages/Clients/Clients"
-
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
         <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Add" Disabled="@Disabled.GetValueOrDefault()" Checked="Checked">New Client</PrimaryButton>
@@ -25,29 +24,29 @@
         </tr>
         @foreach (var item in clients)
             {
-            <tr>
-                <td class="client-name">@item.clientName</td>
-                <td>@item.keyEnabled</td>
-                <td>@item.administratorEmail</td>
+        <tr>
+            <td class="client-name">@item.clientName</td>
+            <td>@item.keyEnabled</td>
+            <td>@item.administratorEmail</td>
 
-                @if (item.dedicatedPbx != null)
+            @if (item.dedicatedPbx != null)
                 {
-                    <td>True</td>
+            <td>True</td>
                 }
                 else
                 {
-                    <td>False</td>
+            <td>False</td>
                 }
-                <td>@item.callReportingHistory</td>
-                <td>@item.callRecording</td>
-                <td>
-                    <!--<a href="#" @onclick="ShowClientInfo">-->
-                    <a href="/ClientInfo">
-                        <i class="fas fa-pen"></i>
-                    </a>
-                </td>
-            </tr>
-            }        
+            <td>@item.callReportingHistory</td>
+            <td>@item.callRecording</td>
+            <td>
+                <!--<a href="#" @onclick="ShowClientInfo">-->
+                <a href="ClientInfo/@item.clientId">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+            }
     </table>
 </div>
 @code {
@@ -86,6 +85,6 @@
         muted = !muted;
     }
 
-    
+
 
 }
