@@ -1,0 +1,114 @@
+﻿@page "/Pages/Clients/Attendants/AAQueueDestination"
+
+<div class="page-header">
+    <div class="col-md-3"></div>
+    <div class="col-md-6">
+        <TextField ClassName="searchbar" Placeholder="Search..." />
+    </div>
+</div>
+
+<hr class="separate-line" />
+<br />
+<table border="0">
+    <tr>
+        <th>Name</th>
+        <th></th>
+    </tr>
+    <tr>
+        <td>Operator</td>
+        <td>
+            <input type="checkbox" id="operator" class="checkbox style-2 pull-right" checked="checked" />
+        </td>
+    </tr>
+
+    <tr>
+        <td>Accounting</td>
+        <td>
+            <input type="checkbox" id="accounting" class="checkbox style-2 pull-right" checked="checked" />
+        </td>
+    </tr>
+
+    <tr>
+        <td>Sales</td>
+        <td>
+            <input type="checkbox" id="sales" class="checkbox style-2 pull-right" checked="checked" />
+        </td>
+    </tr>
+
+    <tr>
+        <td>Customer Service</td>
+        <td>
+            <input type="checkbox" id="customer_service" class="checkbox style-2 pull-right" checked="checked" />
+        </td>
+    </tr>
+
+</table>
+
+<div class="row" style="padding-top: 100px">
+    <div class="col-md-6" style="text-align: center">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">Assign Selected</PrimaryButton>
+    </div>
+
+    <div class="col-md-6" style="text-align: center">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Cancel</PrimaryButton>
+    </div>
+</div>
+@code {
+
+
+    RelayCommand buttonCommand;
+    bool commandEnabled = false;
+    bool CommandEnabled
+    {
+        get => commandEnabled;
+        set
+        {
+            commandEnabled = value;
+            buttonCommand.OnCanExecuteChanged();
+        }
+    }
+
+    int commandCount = 0;
+    bool isChecked = false;
+    bool muted;
+    string buttonDebug = "";
+    bool? Checked;
+    bool? Disabled;
+
+    bool isToggled = false;
+
+    IEnumerable<ContextualMenuItem> MenuProperties;
+
+    private void OnClickHandler(string button)
+    {
+        buttonDebug = $"{button.ToString()} button was clicked. {commandCount++}";
+    }
+
+    private void Mute()
+    {
+        muted = !muted;
+    }
+
+    protected override Task OnInitializedAsync()
+    {
+        MenuProperties = new System.Collections.Generic.List<ContextualMenuItem>()
+{
+            new ContextualMenuItem() { Key = "emailMessage", Text = "Email message", IconName="Mail"},
+            new ContextualMenuItem() { Key = "calendarEvent", Text = "Calendar event", IconName="Calendar"}
+        };
+        buttonCommand = new RelayCommand((p) =>
+        {
+            buttonDebug = $"Button with command was clicked. {commandCount++}";
+            StateHasChanged();
+        },
+            p =>
+            {
+                return ((Func<bool>)p).Invoke();
+            }
+        );
+
+        return base.OnInitializedAsync();
+    }
+
+
+}

@@ -29,7 +29,11 @@
                     </BlazorFluentUI.Routing.NavLink>
 
 
-                    <BlazorFluentUI.Routing.NavLink Name="Auto Attendants" NestedDepth="1" Url="/Pages/Clients/Attendants" Id="Attendants" NavMatchType="NavMatchType.AnchorIncluded" />
+                    <BlazorFluentUI.Routing.NavLink Name="Auto Attendants" NestedDepth="1" Url="/Pages/Clients/Attendants" Id="Attendants" NavMatchType="NavMatchType.AnchorIncluded">
+                        <BlazorFluentUI.Routing.NavLink Name="Main Line" NestedDepth="2" Url="/Pages/Clients/Attendants/MainLine" Id="MainLine" NavMatchType="NavMatchType.AnchorIncluded" />
+                        <BlazorFluentUI.Routing.NavLink Name="Accounting" NestedDepth="2" Url="/Pages/Clients/Attendants/Accounting" Id="Accouting" NavMatchType="NavMatchType.AnchorIncluded" />
+                    </BlazorFluentUI.Routing.NavLink>
+
                     <BlazorFluentUI.Routing.NavLink Name="Phone Numbers" NestedDepth="1" Url="/Pages/Clients/Number" Id="Numbers" NavMatchType="NavMatchType.AnchorIncluded" />
                     <BlazorFluentUI.Routing.NavLink Name="Call Flows" NestedDepth="1" Url="/Pages/Clients/Flow" Id="Flows" NavMatchType="NavMatchType.AnchorIncluded" />
                     <BlazorFluentUI.Routing.NavLink Name="Reporting" NestedDepth="1" Url="/Pages/Clients/Report" Id="Reporting" NavMatchType="NavMatchType.AnchorIncluded" />
