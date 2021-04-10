@@ -5,28 +5,39 @@ using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Rendering;
 using System.Net;
-
+using PbxHub.Admin.App.Models.Account;
+using PbxHub.Admin.App.Services;
+using System.Web;
 
 namespace PbxHub.Admin.App.Pages.Account
 {
     public partial class Login
-    {
-        public bool IsLogin { get; set; }
+    {       
+
+        [Inject]
+        public IAccountService AccountService{ get; set; }
 
         [Inject]
         public NavigationManager NavigationManager { get; set; }
 
-        protected void Signin()
-        {
-            IsLogin = true;
-            NavigationManager.NavigateTo("/Pages/Dashboard/Dashboard");
-        }
+        LoginUser model = new LoginUser();
+        private bool loading;
 
-        protected void Signout()
+        private async void OnValidSubmit()
         {
-            IsLogin = false;
+            loading = true;
+            try
+            {
+                await AccountService.Login(model);
+                //var returnUrl = HttpUtility.ParseQueryString(new Uri(NavigationManager.Uri).Query)["/Pages/Dashboard/Dashboard"];
+                NavigationManager.NavigateTo("/Pages/Dashboard/Dashboard");
+            }
+            catch (Exception ex)
+            {
+                loading = false;
+                StateHasChanged();
+            }
         }
     }
 }

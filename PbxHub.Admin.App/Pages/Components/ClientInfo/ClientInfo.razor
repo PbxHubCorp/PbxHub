@@ -21,249 +21,241 @@
 
 *@
 
-@page "/ClientInfo"
+@page "/ClientInfo/{Id:int}"
+
 
 <h3 class="page-title">Client Name</h3>
 <hr class="separate-line" />
 
 <div class="row">
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Admin Email:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Dedicated PBX:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Call History:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Call Recording:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Call Recording History:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Parent Client:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Top Level Users:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">MidLevel Users:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Basic Users:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="client-info row">
-            <div class="col-md-2">
-                <Label ClassName="client-info-label">Dealer:</Label>
-            </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
-
-    <div class="col-md-12">
-        <div class="row">
-            <div class="col-md-3 everything-checkbox">
-                <div class="checkbox">
-                    <label for="tts">
-                        <span>TTS:</span>
-                    </label>
-                    <input type="checkbox" id="tts" class="checkbox style-2 pull-right" checked="checked" />
+    @if (model != null)
+    {
+        <EditForm Model="@model" OnValidSubmit="OnValidSubmit" style="width: 100%;">
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Admin Email:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <TextField ClassName="client-info-text" @bind-Value="model.administratorEmail" Placeholder="Default Value" />
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3 everything-checkbox">
-                <div class="checkbox">
-                    <label for="messaging">
-                        <span>MESSAGING:</span>
-                    </label>
-                    <input type="checkbox" id="messaging" class="checkbox style-2 pull-right" checked="checked" />
+
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Dedicated PBX:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <TextField ClassName="client-info-text" @bind-Value="model.dedicatedPbx" Placeholder="Default Value" />
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3 everything-checkbox">
-                <div class="checkbox">
-                    <label for="keyenabled">
-                        <span>Key Enabled:</span>
-                    </label>
-                    <input type="checkbox" id="keyenabled" class="checkbox style-2 pull-right" checked="checked" />
+
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Call History:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <InputNumber @bind-Value="model.callReportingHistory" class="form-control client-info-text" />
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-12">
-        <div class="row">
-            <div class="col-md-3 everything-checkbox">
-                <div class="checkbox">
-                    <label for="reporting">
-                        <span>Reporting:</span>
-                    </label>
-                    <input type="checkbox" id="reporting" class="checkbox style-2 pull-right" checked="checked" />
+            @*<div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Call Recording:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <TextField ClassName="client-info-text" @bind-Value="model.administratorEmail" Placeholder="Default Value" />
+                    </div>
+                </div>
+            </div>*@
+
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Call Recording History:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <InputNumber @bind-Value="model.callRecordingHistory" class="form-control client-info-text" />
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3 everything-checkbox">
-                <div class="checkbox">
-                    <label for="dialer">
-                        <span>Dialer:</span>
-                    </label>
-                    <input type="checkbox" id="dialer" class="checkbox style-2 pull-right" checked="checked" />
+
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Parent Client:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <InputNumber @bind-Value="model.parentClient" class="form-control client-info-text" />
+                    </div>
                 </div>
             </div>
-            <div class="col-md-3 everything-checkbox">
-                <div class="checkbox">
-                    <label for="dialer">
-                        <span>Dialer:</span>
-                    </label>
-                    <input type="checkbox" id="dialer" class="checkbox style-2 pull-right" checked="checked" />
+
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Top Level Users:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <InputNumber @bind-Value="model.advancedUsers" class="form-control client-info-text" />
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-12">
-        <div class="row">
-            <div class="col-md-4" style="text-align: right">
-                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">New Client</PrimaryButton>
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">MidLevel Users:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <InputNumber @bind-Value="model.midLevelUsers" class="form-control client-info-text"/>
+                    </div>
+                </div>
             </div>
 
-            <div class="col-md-4" style="text-align: right">
-                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">New Client</PrimaryButton>
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Basic Users:</Label>
+                    </div>
+                    <div class="col-md-8">
+                        <InputNumber @bind-Value="model.basicLevelUsers" class="form-control client-info-text" />
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
-</div>
 
-    @code {
+            <div class="col-md-12">
+                <div class="client-info row">
+                    <div class="col-md-2">
+                        <Label ClassName="client-info-label">Dealer:</Label>
+                    </div>
+                    <div class="col-md-8">                        
+                        <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                    </div>
+                </div>
+            </div>
 
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-3 everything-checkbox">
+                        <div class="checkbox">
+                            <label for="tts">
+                                <span>TTS:</span>
+                            </label>
+                            @if (model.tts)
+                            {
+                                <input type="checkbox" id="tts" value="@model.tts" class="checkbox style-2 pull-right" checked="checked" />
+                            }
+                            else
+                            {
+                                <input type="checkbox" id="tts" value="@model.tts" class="checkbox style-2 pull-right"/>
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <div class="checkbox">
+                            <label for="messaging">
+                                <span>MESSAGING:</span>
+                            </label>
+                            @if (model.sms)
+                            {
+                                <input type="checkbox" id="messaging" value="@model.sms" class="checkbox style-2 pull-right" checked="checked" />
+                            }
+                            else
+                            {
+                                <input type="checkbox" id="messaging" value="@model.sms" class="checkbox style-2 pull-right" />
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <div class="checkbox">
+                            <label for="keyenabled">
+                                <span>Key Enabled:</span>
+                            </label>
+                            @if (model.keyEnabled)
+                            {
+                                <input type="checkbox" id="keyenabled" value="@model.keyEnabled" class="checkbox style-2 pull-right" checked="checked" />
+                            }
+                            else
+                            {
+                                <input type="checkbox" id="keyenabled" value="@model.keyEnabled" class="checkbox style-2 pull-right" />
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        RelayCommand buttonCommand;
-        bool commandEnabled = false;
-        bool CommandEnabled
-        {
-            get => commandEnabled;
-            set
-            {
-                commandEnabled = value;
-                buttonCommand.OnCanExecuteChanged();
-            }
-        }
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-3 everything-checkbox">
+                        <div class="checkbox">
+                            <label for="reporting">
+                                <span>Reporting:</span>
+                            </label>
+                            @if (model.reporting)
+                            {
+                                <input type="checkbox" id="reporting" value="@model.reporting" class="checkbox style-2 pull-right" checked="checked" />
+                            }
+                            else
+                            {
+                                <input type="checkbox" id="reporting" value="@model.reporting" class="checkbox style-2 pull-right" />
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <div class="checkbox">
+                            <label for="dialer">
+                                <span>Dialer:</span>
+                            </label>
+                            @if (model.dialer)
+                            {
+                                <input type="checkbox" id="dialer" value="@model.dialer" class="checkbox style-2 pull-right" checked="checked" />
+                            }
+                            else
+                            {
+                                <input type="checkbox" id="dialer" value="@model.dialer" class="checkbox style-2 pull-right" />
+                            }
+                        </div>
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <div class="checkbox">
+                            <label for="call_recording">
+                                <span>Call Recording:</span>
+                            </label>
+                            @if (model.callRecording)
+                            {
+                                <input type="checkbox" id="call_recording" value="@model.callRecording" class="checkbox style-2 pull-right" checked="checked" />
+                            }
+                            else
+                            {
+                                <input type="checkbox" id="call_recording" value="@model.callRecording" class="checkbox style-2 pull-right" />
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-        int commandCount = 0;
-        bool isChecked = false;
-        bool muted;
-        string buttonDebug = "";
-        bool? Checked;
-        bool? Disabled;
+            <div class="col-md-12">
+                <div class="row">
+                    <div class="col-md-4" style="text-align: right">
+                        <PrimaryButton IconName="Save">Submit</PrimaryButton>
+                    </div>
 
-        bool isToggled = false;
-
-        IEnumerable<ContextualMenuItem> MenuProperties;
-
-        private void OnClickHandler(string button)
-        {
-            buttonDebug = $"{button.ToString()} button was clicked. {commandCount++}";
-        }
-
-        private void Mute()
-        {
-            muted = !muted;
-        }
-
-        protected override Task OnInitializedAsync()
-        {
-            MenuProperties = new System.Collections.Generic.List<ContextualMenuItem>()
-{
-            new ContextualMenuItem() { Key = "emailMessage", Text = "Email message", IconName="Mail"},
-            new ContextualMenuItem() { Key = "calendarEvent", Text = "Calendar event", IconName="Calendar"}
-        };
-            buttonCommand = new RelayCommand((p) =>
-            {
-                buttonDebug = $"Button with command was clicked. {commandCount++}";
-                StateHasChanged();
-            },
-                p =>
-                {
-                    return ((Func<bool>)p).Invoke();
-                }
-            );
-
-            return base.OnInitializedAsync();
-        }
-
-
+                    <div class="col-md-4" style="text-align: right">
+                       @* <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard</PrimaryButton>*@
+                    </div>
+                </div>
+            </div>
+        </EditForm>
     }
+    </div>
+
+@code {    
+
+}
