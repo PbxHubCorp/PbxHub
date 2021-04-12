@@ -1,8 +1,8 @@
-﻿@page "/Pages/Clients/Users"
+﻿@page "/Pages/Clients/Users/{Id:int}"
 
     <div class="page-header">
         <div class="col-xs-5 col-sd-4 col-md-2">
-            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Add" Disabled="@Disabled.GetValueOrDefault()" Checked="Checked">New User</PrimaryButton>
+            <PrimaryButton  IconName="Add">New User</PrimaryButton>
         </div>
         <div class="col-md-6"></div>
         <div class="col-md-4">
@@ -22,115 +22,38 @@
             <th>Call Recording</th>
             <th></th>
         </tr>
+        @foreach (var item in users)
+            {
         <tr>
-            <td class="client-name">User1</td>
-            <td>TopLevel</td>
-            <td>user1g@testco1.com</td>
-            <td>757-555-2521</td>
-            <td>2521</td>
-            <td>Yes</td>
+            <td class="client-name">@item.firstName @item.lastName</td>
+            <td>@item.licenseType</td>
+            <td>@item.email</td>
+             @if (item.didList != null)
+                {
+            <td>
+            @foreach (var itemDid in item.didList)
+                {
+                    @itemDid.phoneNumber
+                }
+            </td>                 
+                }
+                else
+                {
+            <td></td>
+                }
+            <td>@item.extension</td>
+            <td>@item.recordCalls</td>
             <td>
                 <a href="/Pages/Clients/Users/User">
                     <i class="fas fa-pen"></i>
                 </a>
             </td>
         </tr>
-        <tr>
-            <td class="client-name">User2</td>
-            <td>MidLevel</td>
-            <td>user2@testco2.com</td>
-            <td>N/A</td>
-            <td>2300</td>
-            <td>No</td>
-            <td>
-                <a href="/Pages/Clients/Users/User">
-                    <i class="fas fa-pen"></i>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td class="client-name">User3</td>
-            <td>Basic</td>
-            <td>user3@testco3.com</td>
-            <td>757-555-2522</td>
-            <td>2522</td>
-            <td>No</td>
-            <td>
-                <a href="/Pages/Clients/Users/User">
-                    <i class="fas fa-pen"></i>
-                </a>
-            </td>
-        </tr>
-        <tr>
-            <td class="client-name">User4</td>
-            <td>Custom</td>
-            <td>user4@testco4.com</td>
-            <td>757-555-2523</td>
-            <td>2523</td>
-            <td>Yes</td>
-            <td>
-                <a href="/Pages/Clients/Users/User">
-                    <i class="fas fa-pen"></i>
-                </a>
-            </td>
-        </tr>
+            }
+        
     </table>
     @code {
 
-
-        RelayCommand buttonCommand;
-        bool commandEnabled = false;
-        bool CommandEnabled
-        {
-            get => commandEnabled;
-            set
-            {
-                commandEnabled = value;
-                buttonCommand.OnCanExecuteChanged();
-            }
-        }
-
-        int commandCount = 0;
-        bool isChecked = false;
-        bool muted;
-        string buttonDebug = "";
-        bool? Checked;
-        bool? Disabled;
-
-        bool isToggled = false;
-
-        IEnumerable<ContextualMenuItem> MenuProperties;
-
-        private void OnClickHandler(string button)
-        {
-            buttonDebug = $"{button.ToString()} button was clicked. {commandCount++}";
-        }
-
-        private void Mute()
-        {
-            muted = !muted;
-        }
-
-        protected override Task OnInitializedAsync()
-        {
-            MenuProperties = new System.Collections.Generic.List<ContextualMenuItem>()
-{
-            new ContextualMenuItem() { Key = "emailMessage", Text = "Email message", IconName="Mail"},
-            new ContextualMenuItem() { Key = "calendarEvent", Text = "Calendar event", IconName="Calendar"}
-        };
-            buttonCommand = new RelayCommand((p) =>
-            {
-                buttonDebug = $"Button with command was clicked. {commandCount++}";
-                StateHasChanged();
-            },
-                p =>
-                {
-                    return ((Func<bool>)p).Invoke();
-                }
-            );
-
-            return base.OnInitializedAsync();
-        }
 
 
     }

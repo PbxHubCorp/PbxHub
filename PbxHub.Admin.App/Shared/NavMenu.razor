@@ -57,7 +57,7 @@
                         new NavBarItem
                         {
                             Text="Users",
-                            Url="/Pages/Clients/Users",
+                            Url=$"/Pages/Clients/Users/{item.clientId}",
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-1",
                             IconName="List",
