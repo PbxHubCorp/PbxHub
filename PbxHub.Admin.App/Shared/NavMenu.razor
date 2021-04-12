@@ -1,65 +1,163 @@
 ﻿@using BlazorFluentUI.Routing
+@using System.Collections.Generic;
+@using System.Linq;
+@using System.Threading;
+
 <Stack Horizontal="false" VerticalFill="true" Style="overflow:hidden;">
     <StackItem Grow="0" VerticalFill="false">
         <div class="top-row">
             <Link Href="/">Cdyne PBX</Link>
         </div>
     </StackItem>
-
-    <StackItem VerticalFill="true" ClassName="sidebar">
-        <Nav>
-            <NavLinkGroup Name="Dashboard" CollapseByDefault="false" ClassName="nav-link-group">
-                <BlazorFluentUI.Routing.NavLink Name="Dashboard" Url="/Pages/Dashboard/Dashboard" Id="Page1" IconName="Contact" OnClick=@OnLinkClicked />
-            </NavLinkGroup>
-
-            <NavLinkGroup Name="Clients" CollapseByDefault="true" ClassName="nav-link-group">
-                <BlazorFluentUI.Routing.NavLink Name="Client1" Url="/Pages/Clients/Clients" Id="Client1" IconName="Contact" OnClick=@OnLinkClicked>
-                    <BlazorFluentUI.Routing.NavLink Name="Users" NestedDepth="1" Url="/Pages/Clients/Users" Id="Users" OnClick=@OnLinkClicked>
-                        <BlazorFluentUI.Routing.NavLink Name="User1" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User1" NavMatchType="NavMatchType.AnchorIncluded" />
-                        <BlazorFluentUI.Routing.NavLink Name="User2" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User2" NavMatchType="NavMatchType.AnchorIncluded" />
-                        <BlazorFluentUI.Routing.NavLink Name="User3" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User3" NavMatchType="NavMatchType.AnchorIncluded" />
-                        <BlazorFluentUI.Routing.NavLink Name="User4" NestedDepth="2" Url="/Pages/Clients/Users/User" Id="User4" NavMatchType="NavMatchType.AnchorIncluded" />
-                    </BlazorFluentUI.Routing.NavLink>
-
-                    <BlazorFluentUI.Routing.NavLink Name="Queues" NestedDepth="1" Url="/Pages/Clients/Queues" Id="Queues" NavMatchType="NavMatchType.AnchorIncluded">
-                        <BlazorFluentUI.Routing.NavLink Name="Operator" NestedDepth="2" Url="/Pages/Clients/Queues/Operator" Id="Operator" NavMatchType="NavMatchType.AnchorIncluded" />
-                        <BlazorFluentUI.Routing.NavLink Name="Accounting" NestedDepth="2" Url="/Pages/Clients/Queues/Accouting" Id="Accouting" NavMatchType="NavMatchType.AnchorIncluded" />
-                        <BlazorFluentUI.Routing.NavLink Name="Sales" NestedDepth="2" Url="/Pages/Clients/Queues/Sales" Id="Sales" NavMatchType="NavMatchType.AnchorIncluded" />
-                        <BlazorFluentUI.Routing.NavLink Name="Customer Service" NestedDepth="2" Url="/Pages/Clients/Queues/Customer_Service" Id="Customer_Service" NavMatchType="NavMatchType.AnchorIncluded" />
-                    </BlazorFluentUI.Routing.NavLink>
-
-
-                    <BlazorFluentUI.Routing.NavLink Name="Auto Attendants" NestedDepth="1" Url="/Pages/Clients/Attendants" Id="Attendants" NavMatchType="NavMatchType.AnchorIncluded">
-                        <BlazorFluentUI.Routing.NavLink Name="Main Line" NestedDepth="2" Url="/Pages/Clients/Attendants/MainLine" Id="MainLine" NavMatchType="NavMatchType.AnchorIncluded" />
-                        <BlazorFluentUI.Routing.NavLink Name="Accounting" NestedDepth="2" Url="/Pages/Clients/Attendants/Accounting" Id="Accouting" NavMatchType="NavMatchType.AnchorIncluded" />
-                    </BlazorFluentUI.Routing.NavLink>
-
-                    <BlazorFluentUI.Routing.NavLink Name="Phone Numbers" NestedDepth="1" Url="/Pages/Clients/Number" Id="Numbers" NavMatchType="NavMatchType.AnchorIncluded" />
-                    <BlazorFluentUI.Routing.NavLink Name="Call Flows" NestedDepth="1" Url="/Pages/Clients/Flow" Id="Flows" NavMatchType="NavMatchType.AnchorIncluded" />
-                    <BlazorFluentUI.Routing.NavLink Name="Reporting" NestedDepth="1" Url="/Pages/Clients/Report" Id="Reporting" NavMatchType="NavMatchType.AnchorIncluded" />
-                </BlazorFluentUI.Routing.NavLink>
-                <BlazorFluentUI.Routing.NavLink Name="Client2" Id="Client2" IconName="Contact" OnClick=@OnLinkClicked />
-                <BlazorFluentUI.Routing.NavLink Name="Client3" Id="Client3" IconName="Contact" OnClick=@OnLinkClicked />
-            </NavLinkGroup>
-            <NavLinkGroup Name="Maintenence" CollapseByDefault="true" ClassName="nav-link-group">
-                <BlazorFluentUI.Routing.NavLink Name="Maintenance1" Url="/Pages/Dashboard/Maintenance" Id="Maintenance1" IconName="Contact" OnClick=@OnLinkClicked />
-                <BlazorFluentUI.Routing.NavLink Name="Maintenance2" Url="/Pages/Dashboard/Maintenance" Id="Maintenance2" IconName="Contact" OnClick=@OnLinkClicked />
-                <BlazorFluentUI.Routing.NavLink Name="Maintenance3" Url="/Pages/Dashboard/Maintenance" Id="Maintenance3" IconName="Contact" OnClick=@OnLinkClicked />
-            </NavLinkGroup>
-
-        </Nav>
+    <StackItem Style="width:100%;">
+        @debugText
+        <NavBar Direction="LayoutDirection.Vertical" Items=@navItems>
+        </NavBar>
     </StackItem>
+
 </Stack>
+
+
 @code {
 
-        [Parameter] public EventCallback<BlazorFluentUI.Routing.NavLink> OnLinkClicked { get; set; }
+    private static SemaphoreSlim processCallsSemaphore = new SemaphoreSlim(1, 1);
 
-        bool collapseNavMenu = true;
 
-        string NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+    [Parameter] public EventCallback<BlazorFluentUI.Routing.NavLink> OnLinkClicked { get; set; }
+    public IEnumerable<Client> clients { get; set; } = new List<Client>();
 
-        void ToggleNavMenu()
+    [Inject]
+    public IClientService ClientService { get; set; }
+
+    private List<NavBarItem> navItems = new List<NavBarItem> { };
+    private List<NavBarItem> navClients;
+    private List<NavBarItem> navUsers;
+    private string debugText;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
         {
-            collapseNavMenu = !collapseNavMenu;
+            await processCallsSemaphore.WaitAsync();
+            clients = (await ClientService.GetAll()).ToList();
         }
+        finally
+        {
+            processCallsSemaphore.Release();
+            navClients = new List<NavBarItem> { };
+
+            foreach (var item in clients)
+            {
+                navClients.Add(new NavBarItem()
+                {
+                    Text = item.clientName,
+                    Url = $"/ClientInfo/{item.clientId}",
+                    Id = $"client-{item.clientId}",
+                    IconName = "Contact",
+                    IsExpanded = false,
+                    Key = $"2-{item.clientId}",
+                    Items = new List<NavBarItem> {
+                        new NavBarItem
+                        {
+                            Text="Users",
+                            Url="/Pages/Clients/Users",
+                            NavMatchType=NavMatchType.AnchorOnly,
+                            Id = $"client-{item.clientId}-1",
+                            IconName="List",
+                            Key="2.1.1"
+                        },
+                        new NavBarItem
+                        {
+                            Text="Queues",
+                            Url="/Pages/Clients/Queues",
+                            NavMatchType=NavMatchType.AnchorOnly,
+                            Id = $"client-{item.clientId}-2",
+                            IconName="List",
+                            Key="2.1.2"
+                        },
+                        new NavBarItem
+                        {
+                            Text="Auto Attendants",
+                            Url="/Pages/Clients/Attendants",
+                            NavMatchType=NavMatchType.AnchorOnly,
+                            Id = $"client-{item.clientId}-3",
+                            IconName="List",
+                            Key="2.1.3"
+                        },
+                        new NavBarItem
+                        {
+                            Text="Phone Numbers",
+                            Url="/Pages/Clients/Number",
+                            NavMatchType=NavMatchType.AnchorOnly,
+                            Id = $"client-{item.clientId}-4",
+                            IconName="List",
+                            Key="2.1.4"
+                        },
+                        new NavBarItem
+                        {
+                            Text="Call Flows",
+                            Url="/Pages/Clients/Flow",
+                            NavMatchType=NavMatchType.AnchorOnly,
+                            Id = $"client-{item.clientId}-5",
+                            IconName="List",
+                            Key="2.1.5"
+                        },
+                        new NavBarItem
+                        {
+                            Text="Reporting",
+                            Url="/Pages/Clients/Report",
+                            NavMatchType=NavMatchType.AnchorOnly,
+                            Id = $"client-{item.clientId}-6",
+                            IconName="List",
+                            Key="2.1.6"
+                        }
+            
+                    }
+                }
+                );
+        }
+
+        navItems = new List<NavBarItem> {
+            new NavBarItem() {
+                Text= "Dashboard",
+                Url="/Pages/Dashboard/Dashboard",
+                Id="Dashboard",
+                IconName="Home",
+                NavMatchType= NavMatchType.AnchorOnly,
+                Key="1"},
+            new NavBarItem() {
+                Text= "Clients",
+                Url="/Pages/Clients/Clients",
+                Id="test2",
+                IconName="Contact",
+                NavMatchType= NavMatchType.AnchorOnly,
+                Key="2",
+                IsExpanded=true,
+                Items = navClients
+            },
+            new NavBarItem() {
+                Text= "Maintenance",
+                Url="/Pages/Dashboard/Maintenance",
+                NavMatchType= NavMatchType.AnchorOnly,
+                Id="Maintenance", 
+                IconName="List",
+                IsExpanded=false,
+                Key="3",
+                Items = new List<NavBarItem> {
+                    new NavBarItem
+                    {
+
+                    }
+            }},
+        };
+
     }
+
+
+
+
+    //return base.OnInitializedAsync();
+}
+
+
+}

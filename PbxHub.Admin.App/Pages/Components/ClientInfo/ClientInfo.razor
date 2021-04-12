@@ -23,8 +23,15 @@
 
 @page "/ClientInfo/{Id:int}"
 
+@if (model != null)
+{
+    <h3 class="page-title">@model.clientName</h3>
+}
+else
+{
+    <h3 class="page-title">Client Name</h3>
 
-<h3 class="page-title">Client Name</h3>
+}
 <hr class="separate-line" />
 
 <div class="row">
@@ -65,15 +72,15 @@
             </div>
 
             @*<div class="col-md-12">
-                <div class="client-info row">
-                    <div class="col-md-2">
-                        <Label ClassName="client-info-label">Call Recording:</Label>
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Call Recording:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" @bind-Value="model.administratorEmail" Placeholder="Default Value" />
+                        </div>
                     </div>
-                    <div class="col-md-8">
-                        <TextField ClassName="client-info-text" @bind-Value="model.administratorEmail" Placeholder="Default Value" />
-                    </div>
-                </div>
-            </div>*@
+                </div>*@
 
             <div class="col-md-12">
                 <div class="client-info row">
@@ -114,7 +121,7 @@
                         <Label ClassName="client-info-label">MidLevel Users:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="model.midLevelUsers" class="form-control client-info-text"/>
+                        <InputNumber @bind-Value="model.midLevelUsers" class="form-control client-info-text" />
                     </div>
                 </div>
             </div>
@@ -135,7 +142,7 @@
                     <div class="col-md-2">
                         <Label ClassName="client-info-label">Dealer:</Label>
                     </div>
-                    <div class="col-md-8">                        
+                    <div class="col-md-8">
                         <TextField ClassName="client-info-text" Placeholder="Default Value" />
                     </div>
                 </div>
@@ -154,7 +161,7 @@
                             }
                             else
                             {
-                                <input type="checkbox" id="tts" value="@model.tts" class="checkbox style-2 pull-right"/>
+                                <input type="checkbox" id="tts" value="@model.tts" class="checkbox style-2 pull-right" />
                             }
                         </div>
                     </div>
@@ -248,14 +255,14 @@
                     </div>
 
                     <div class="col-md-4" style="text-align: right">
-                       @* <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard</PrimaryButton>*@
+                        @* <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard</PrimaryButton>*@
                     </div>
                 </div>
             </div>
         </EditForm>
     }
-    </div>
+</div>
 
-@code {    
+@code {
 
 }
