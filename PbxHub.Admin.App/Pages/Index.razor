@@ -5,4 +5,13 @@
 
 Welcome to your new app.
 
+@code{
+    // Gets a reference to the MainLayout component
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
 
+    protected override void OnInitialized()
+    {
+        Layout.TopHeader = "Home";
+    }
+}

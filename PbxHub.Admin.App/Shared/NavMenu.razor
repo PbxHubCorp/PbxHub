@@ -10,11 +10,9 @@
         </div>
     </StackItem>
     <StackItem Style="width:100%;">
-        @debugText
         <NavBar Direction="LayoutDirection.Vertical" Items=@navItems>
         </NavBar>
     </StackItem>
-
 </Stack>
 
 
@@ -32,7 +30,6 @@
     private List<NavBarItem> navItems = new List<NavBarItem> { };
     private List<NavBarItem> navClients;
     private List<NavBarItem> navUsers;
-    private string debugText;
 
     protected override async Task OnInitializedAsync()
     {

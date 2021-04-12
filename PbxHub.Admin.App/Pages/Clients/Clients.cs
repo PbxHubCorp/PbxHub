@@ -22,9 +22,7 @@ namespace PbxHub.Admin.App.Pages.Clients
         {
             clients = (await ClientService.GetAll()).ToList();
             Console.WriteLine("My debug output.");
-
         }
-
 
         protected void ShowClientInfo()
         {
