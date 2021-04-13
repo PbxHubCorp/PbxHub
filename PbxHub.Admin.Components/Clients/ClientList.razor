@@ -1,0 +1,44 @@
+﻿<table border="0">
+    <tr>
+        <th>Name</th>
+        <th>Key Status</th>
+        <th>Admin Email</th>
+        <th>Dedicated PBX</th>
+        <th>Call History</th>
+        <th>Call Recording</th>
+        <th></th>
+    </tr>
+    @foreach (var item in Clients)
+    {
+        <tr>
+            <td class="client-name">
+                <a href="clients/@item.clientId">
+                    @item.clientName
+                </a>
+            </td>
+
+            <td>@item.keyEnabled</td>
+            <td>@item.administratorEmail</td>
+
+            @if (item.dedicatedPbx != null)
+            {
+                <td>True</td>
+            }
+            else
+            {
+                <td>False</td>
+            }
+            <td>@item.callReportingHistory</td>
+            <td>@item.callRecording</td>
+            <td>
+                <a href="clients/@item.clientId">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+    }
+</table>
+
+@code {
+
+}

@@ -49,7 +49,7 @@
                 navClients.Add(new NavBarItem()
                 {
                     Text = item.clientName,
-                    Url = $"/ClientInfoPage/{item.clientId}",
+                    Url = $"/clients/{item.clientId}",
                     Id = $"client-{item.clientId}",
                     IconName = "Contact",
                     IsExpanded = false,
@@ -125,7 +125,7 @@
                 Key="1"},
             new NavBarItem() {
                 Text= "Clients",
-                Url="/Pages/Clients/Clients",
+                Url="/clients",
                 Id="test2",
                 IconName="Contact",
                 NavMatchType= NavMatchType.AnchorOnly,
@@ -148,14 +148,6 @@
                     }
             }},
         };
-
     }
-
-
-
-
-    //return base.OnInitializedAsync();
 }
-
-
 }

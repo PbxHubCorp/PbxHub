@@ -1,0 +1,43 @@
+﻿@page "/clients"
+@using PbxHub.Admin.Components.Clients;
+@using PbxHub.Common;
+
+<div class="page-header">
+    <div class="col-xs-5 col-sd-4 col-md-2">
+        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Add">New Client</PrimaryButton>
+    </div>
+    <div class="col-md-6"></div>
+    <div class="col-md-4">
+        <TextField ClassName="searchbar" Placeholder="Search..." />
+    </div>
+</div>
+
+<hr class="separate-line" />
+<br />
+<div class="row">
+    <ClientList Clients="@clients"></ClientList>
+</div>
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Layout.TopHeader = "Clients";
+    }
+
+    [Inject]
+    public IClientService ClientService { get; set; }
+
+    public IEnumerable<Client> clients { get; set; } = new List<Client>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        clients = (await ClientService.GetAll()).ToList();
+        Console.WriteLine(clients.ToString());
+    }
+
+    private void OnClickHandler(string button)
+    {
+    }
+}

@@ -1,4 +1,4 @@
-﻿@page "/ClientInfoPage/{Id:int}"
+﻿@page "/clients/{Id:int}"
 @using PbxHub.Admin.Components.Clients;
 @using PbxHub.Common;
 
@@ -18,6 +18,5 @@
     protected override async Task OnInitializedAsync()
     {
         model = await ClientService.GetById(Id);
-        @*model = new Client(client);*@
     }
 }
