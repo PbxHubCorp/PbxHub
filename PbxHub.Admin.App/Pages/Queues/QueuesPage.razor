@@ -1,0 +1,44 @@
+﻿@page "/clients/{Id:int}/queues"
+@using PbxHub.Admin.Components.Queues;
+@using PbxHub.Common;
+
+<div class="page-header">
+    <div class="col-xs-5 col-sd-4 col-md-2">
+        <PrimaryButton IconName="Add">New Queue</PrimaryButton>
+    </div>
+    <div class="col-md-6"></div>
+    <div class="col-md-4">
+        <TextField ClassName="searchbar" Placeholder="Search..." />
+    </div>
+</div>
+
+<hr class="separate-line" />
+<br />
+
+<div class="row">
+    <QueueList Queues="queues"></QueueList>
+</div>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Layout.TopHeader = "Queues";
+    }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Inject]
+    public IQueueService QueueService { get; set; }
+
+    public IEnumerable<Queue> queues { get; set; } = new List<Queue>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        queues = await QueueService.GetQueuesByClientId(Id);
+    }
+
+}

@@ -1,0 +1,23 @@
+﻿@page "/queues/{Id:int}"
+@using PbxHub.Admin.Components.Queues;
+@using PbxHub.Common;
+
+<QueueEdit QueueModel="@model"></QueueEdit>
+
+@code {
+    private Queue model;
+
+    private bool loading;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Inject]
+    public IQueueService QueueService { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        model = await QueueService.GetById(Id);
+        Console.WriteLine("Debug");
+    }
+}
