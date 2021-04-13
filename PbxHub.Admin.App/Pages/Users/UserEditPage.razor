@@ -11,8 +11,13 @@
 
     [Parameter]
     public int Id { get; set; }
-}
 
-@code {
+    [Inject]
+    public IUserService UserService { get; set; }
 
+    protected override async Task OnInitializedAsync()
+    {
+        User user = await UserService.GetById(Id);
+        Console.WriteLine("Debug");
+    }
 }

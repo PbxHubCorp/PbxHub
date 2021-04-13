@@ -8,7 +8,6 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IClientService
     {
-        Client Client { get; }
         Task<IEnumerable<Client>> GetAll();
         Task<Client> GetById(int id);
         Task<IEnumerable<User>> GetUsersByClientId(int id);
@@ -19,8 +18,6 @@ namespace PbxHub.Admin.App.Services
     public class ClientService : IClientService
     {
         private readonly HttpClient _httpClient;
-
-        public Client Client { get; private set; }
 
         public ClientService(HttpClient httpClient)
         {
