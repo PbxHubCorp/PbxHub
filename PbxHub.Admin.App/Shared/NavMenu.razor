@@ -67,7 +67,7 @@
                         new NavBarItem
                         {
                             Text="Queues",
-                            Url="/Pages/Clients/Queues",
+                            Url=$"/clients/{item.clientId}/queues",
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-2",
                             IconName="List",

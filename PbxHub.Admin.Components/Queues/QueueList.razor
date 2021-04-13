@@ -1,0 +1,34 @@
+﻿<table border="0">
+    <tr>
+        <th>Name</th>
+        <th>CallerID</th>
+        <th>DID</th>
+        <th>QueueType</th>
+        <th>Allow Follow Me</th>
+        <th>Allow Call Waiting</th>
+        <th></th>
+    </tr>
+
+
+    @foreach (var item in Queues)
+    {
+        <tr>
+            <td>@item.queueName</td>
+            <td>@item.appendCallerIdnameWith</td>
+            <td>N/A</td>
+            <td>@item.queueTypeId</td>
+            <td>@item.allowFollowMe</td>
+            <td>@item.allowCallWaiting</td>
+            <td>
+                <a href="/queues/@item.queueId">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+    }
+
+</table>
+
+@code {
+
+}

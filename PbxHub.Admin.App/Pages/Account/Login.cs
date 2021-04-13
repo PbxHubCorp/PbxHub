@@ -36,7 +36,6 @@ namespace PbxHub.Admin.App.Pages.Account
             catch (Exception ex)
             {
                 loading = false;
-                StateHasChanged();
             }
         }
     }

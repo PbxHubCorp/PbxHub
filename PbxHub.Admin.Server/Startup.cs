@@ -48,6 +48,11 @@ namespace PbxHub.Admin.Server
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
+
+            services.AddHttpClient<IQueueService, QueueService>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["apiUrl"]);
+            });
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
