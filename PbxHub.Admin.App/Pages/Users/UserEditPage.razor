@@ -1,0 +1,18 @@
+﻿@page "/users/{Id:int}"
+@using PbxHub.Admin.Components.Users;
+@using PbxHub.Common;
+
+<UserEdit UserModel="@model"></UserEdit>
+
+@code {
+    private User model;
+
+    private bool loading;
+
+    [Parameter]
+    public int Id { get; set; }
+}
+
+@code {
+
+}

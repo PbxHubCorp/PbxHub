@@ -58,7 +58,7 @@
                         new NavBarItem
                         {
                             Text="Users",
-                            Url=$"/Pages/Clients/Users/{item.clientId}",
+                            Url=$"/clients/{item.clientId}/users",
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-1",
                             IconName="List",
@@ -118,7 +118,7 @@
         navItems = new List<NavBarItem> {
             new NavBarItem() {
                 Text= "Dashboard",
-                Url="/Pages/Dashboard/Dashboard",
+                Url="/dashboard",
                 Id="Dashboard",
                 IconName="Home",
                 NavMatchType= NavMatchType.AnchorOnly,
@@ -135,7 +135,7 @@
             },
             new NavBarItem() {
                 Text= "Maintenance",
-                Url="/Pages/Dashboard/Maintenance",
+                Url="/maintenance",
                 NavMatchType= NavMatchType.AnchorOnly,
                 Id="Maintenance", 
                 IconName="List",

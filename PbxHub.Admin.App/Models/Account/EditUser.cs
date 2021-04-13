@@ -1,5 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
-
+using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Models.Account
 {

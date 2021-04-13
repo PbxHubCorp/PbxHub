@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace PbxHub.Admin.App.Models
+namespace PbxHub.Common
 {
     public class User
     {
@@ -14,8 +14,8 @@ namespace PbxHub.Admin.App.Models
         public int currentClient { get; set; }
 
         public int extension { get; set; }
-        public List<DidList> didList { get; set; }
-        public List<FollowMes> followMes { get; set; }       
+        public List<Did> didList { get; set; }
+        public List<FollowMe> followMes { get; set; }
         public int ringTime { get; set; }
         public string sipUserName { get; set; }
         public string sipPassword { get; set; }
@@ -27,12 +27,12 @@ namespace PbxHub.Admin.App.Models
         public bool recordCalls { get; set; }
     }
 
-    public class DidList
+    public class Did
     {
         public int phoneNumber { get; set; }
     }
 
-    public class FollowMes
+    public class FollowMe
     {
         public string dialString { get; set; }
     }

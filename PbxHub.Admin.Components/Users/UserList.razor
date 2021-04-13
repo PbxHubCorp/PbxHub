@@ -1,0 +1,49 @@
+﻿<table border="0">
+    <tr>
+        <th>Name</th>
+        <th>License Type</th>
+        <th>Email</th>
+        <th>DID</th>
+        <th>Extension</th>
+        <th>Call Recording</th>
+        <th></th>
+    </tr>
+    @foreach (var item in Users)
+    {
+        <tr>
+            <td class="client-name">
+                <a href="/users/@item.userId">
+                    @item.firstName @item.lastName
+                </a>
+            </td>
+
+            <td>@item.licenseType</td>
+            <td>@item.email</td>
+            @if (item.didList != null)
+            {
+                <td>
+                    @foreach (var itemDid in item.didList)
+                    {
+                        @itemDid.phoneNumber
+                    }
+                </td>
+
+            }
+            else
+            {
+                <td></td>
+            }
+            <td>@item.extension</td>
+            <td>@item.recordCalls</td>
+            <td>
+                <a href="/users/@item.userId">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+    }
+</table>
+
+@code {
+
+}
