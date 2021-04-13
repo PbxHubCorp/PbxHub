@@ -1,50 +1,25 @@
-﻿@*@if (ShowDialog)
-    {
-        <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
-            <div class="modal-dialog" role="document">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title" id="titleLabel">App Version</h5>
-                        <button type="button" class="close" @onclick="Close" aria-label="Close">
-                            <span aria-hidden="true">&times;</span>
-                        </button>
-                    </div>
-                    <div class="modal-body">
-
-                        <h1>@Version</h1>
-
-                    </div>
-                </div>
-            </div>
-        </div>
-    }
-
-*@
-
-@page "/ClientInfo/{Id:int}"
-
-@if (model != null)
+﻿@if (ClientModel != null)
 {
-    <h3 class="page-title">@model.clientName</h3>
+    <h3 class="page-title">@ClientModel.clientName</h3>
 }
 else
 {
     <h3 class="page-title">Client Name</h3>
-
 }
+
 <hr class="separate-line" />
 
 <div class="row">
-    @if (model != null)
+    @if (ClientModel != null)
     {
-        <EditForm Model="@model" OnValidSubmit="OnValidSubmit" style="width: 100%;">
+        <EditForm Model="@ClientModel" style="width: 100%;">
             <div class="col-md-12">
                 <div class="client-info row">
                     <div class="col-md-2">
                         <Label ClassName="client-info-label">Admin Email:</Label>
                     </div>
                     <div class="col-md-8">
-                        <TextField ClassName="client-info-text" @bind-Value="model.administratorEmail" Placeholder="Default Value" />
+                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.administratorEmail" Placeholder="Default Value" />
                     </div>
                 </div>
             </div>
@@ -55,7 +30,7 @@ else
                         <Label ClassName="client-info-label">Dedicated PBX:</Label>
                     </div>
                     <div class="col-md-8">
-                        <TextField ClassName="client-info-text" @bind-Value="model.dedicatedPbx" Placeholder="Default Value" />
+                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.dedicatedPbx" Placeholder="Default Value" />
                     </div>
                 </div>
             </div>
@@ -66,29 +41,17 @@ else
                         <Label ClassName="client-info-label">Call History:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="model.callReportingHistory" class="form-control client-info-text" />
+                        <InputNumber @bind-Value="ClientModel.callReportingHistory" class="form-control client-info-text" />
                     </div>
                 </div>
             </div>
-
-            @*<div class="col-md-12">
-                    <div class="client-info row">
-                        <div class="col-md-2">
-                            <Label ClassName="client-info-label">Call Recording:</Label>
-                        </div>
-                        <div class="col-md-8">
-                            <TextField ClassName="client-info-text" @bind-Value="model.administratorEmail" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                </div>*@
-
             <div class="col-md-12">
                 <div class="client-info row">
                     <div class="col-md-2">
                         <Label ClassName="client-info-label">Call Recording History:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="model.callRecordingHistory" class="form-control client-info-text" />
+                        <InputNumber @bind-Value="ClientModel.callReportingHistory" class="form-control client-info-text" />
                     </div>
                 </div>
             </div>
@@ -99,7 +62,7 @@ else
                         <Label ClassName="client-info-label">Parent Client:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="model.parentClient" class="form-control client-info-text" />
+                        <InputNumber @bind-Value="ClientModel.parentClient" class="form-control client-info-text" />
                     </div>
                 </div>
             </div>
@@ -110,7 +73,7 @@ else
                         <Label ClassName="client-info-label">Top Level Users:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="model.advancedUsers" class="form-control client-info-text" />
+                        <InputNumber @bind-Value="ClientModel.advancedUsers" class="form-control client-info-text" />
                     </div>
                 </div>
             </div>
@@ -121,7 +84,7 @@ else
                         <Label ClassName="client-info-label">MidLevel Users:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="model.midLevelUsers" class="form-control client-info-text" />
+                        <InputNumber @bind-Value="ClientModel.midLevelUsers" class="form-control client-info-text" />
                     </div>
                 </div>
             </div>
@@ -132,7 +95,7 @@ else
                         <Label ClassName="client-info-label">Basic Users:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="model.basicLevelUsers" class="form-control client-info-text" />
+                        <InputNumber @bind-Value="ClientModel.basicLevelUsers" class="form-control client-info-text" />
                     </div>
                 </div>
             </div>
@@ -155,13 +118,13 @@ else
                             <label for="tts">
                                 <span>TTS:</span>
                             </label>
-                            @if (model.tts)
+                            @if (ClientModel.tts)
                             {
-                                <input type="checkbox" id="tts" value="@model.tts" class="checkbox style-2 pull-right" checked="checked" />
+                                <input type="checkbox" id="tts" value="@ClientModel.tts" class="checkbox style-2 pull-right" checked="checked" />
                             }
                             else
                             {
-                                <input type="checkbox" id="tts" value="@model.tts" class="checkbox style-2 pull-right" />
+                                <input type="checkbox" id="tts" value="@ClientModel.tts" class="checkbox style-2 pull-right" />
                             }
                         </div>
                     </div>
@@ -170,13 +133,13 @@ else
                             <label for="messaging">
                                 <span>MESSAGING:</span>
                             </label>
-                            @if (model.sms)
+                            @if (ClientModel.sms)
                             {
-                                <input type="checkbox" id="messaging" value="@model.sms" class="checkbox style-2 pull-right" checked="checked" />
+                                <input type="checkbox" id="messaging" value="@ClientModel.sms" class="checkbox style-2 pull-right" checked="checked" />
                             }
                             else
                             {
-                                <input type="checkbox" id="messaging" value="@model.sms" class="checkbox style-2 pull-right" />
+                                <input type="checkbox" id="messaging" value="@ClientModel.sms" class="checkbox style-2 pull-right" />
                             }
                         </div>
                     </div>
@@ -185,13 +148,13 @@ else
                             <label for="keyenabled">
                                 <span>Key Enabled:</span>
                             </label>
-                            @if (model.keyEnabled)
+                            @if (ClientModel.keyEnabled)
                             {
-                                <input type="checkbox" id="keyenabled" value="@model.keyEnabled" class="checkbox style-2 pull-right" checked="checked" />
+                                <input type="checkbox" id="keyenabled" value="@ClientModel.keyEnabled" class="checkbox style-2 pull-right" checked="checked" />
                             }
                             else
                             {
-                                <input type="checkbox" id="keyenabled" value="@model.keyEnabled" class="checkbox style-2 pull-right" />
+                                <input type="checkbox" id="keyenabled" value="@ClientModel.keyEnabled" class="checkbox style-2 pull-right" />
                             }
                         </div>
                     </div>
@@ -205,13 +168,13 @@ else
                             <label for="reporting">
                                 <span>Reporting:</span>
                             </label>
-                            @if (model.reporting)
+                            @if (ClientModel.reporting)
                             {
-                                <input type="checkbox" id="reporting" value="@model.reporting" class="checkbox style-2 pull-right" checked="checked" />
+                                <input type="checkbox" id="reporting" value="@ClientModel.reporting" class="checkbox style-2 pull-right" checked="checked" />
                             }
                             else
                             {
-                                <input type="checkbox" id="reporting" value="@model.reporting" class="checkbox style-2 pull-right" />
+                                <input type="checkbox" id="reporting" value="@ClientModel.reporting" class="checkbox style-2 pull-right" />
                             }
                         </div>
                     </div>
@@ -220,13 +183,13 @@ else
                             <label for="dialer">
                                 <span>Dialer:</span>
                             </label>
-                            @if (model.dialer)
+                            @if (ClientModel.dialer)
                             {
-                                <input type="checkbox" id="dialer" value="@model.dialer" class="checkbox style-2 pull-right" checked="checked" />
+                                <input type="checkbox" id="dialer" value="@ClientModel.dialer" class="checkbox style-2 pull-right" checked="checked" />
                             }
                             else
                             {
-                                <input type="checkbox" id="dialer" value="@model.dialer" class="checkbox style-2 pull-right" />
+                                <input type="checkbox" id="dialer" value="@ClientModel.dialer" class="checkbox style-2 pull-right" />
                             }
                         </div>
                     </div>
@@ -235,13 +198,13 @@ else
                             <label for="call_recording">
                                 <span>Call Recording:</span>
                             </label>
-                            @if (model.callRecording)
+                            @if (ClientModel.callRecording)
                             {
-                                <input type="checkbox" id="call_recording" value="@model.callRecording" class="checkbox style-2 pull-right" checked="checked" />
+                                <input type="checkbox" id="call_recording" value="@ClientModel.callRecording" class="checkbox style-2 pull-right" checked="checked" />
                             }
                             else
                             {
-                                <input type="checkbox" id="call_recording" value="@model.callRecording" class="checkbox style-2 pull-right" />
+                                <input type="checkbox" id="call_recording" value="@ClientModel.callRecording" class="checkbox style-2 pull-right" />
                             }
                         </div>
                     </div>

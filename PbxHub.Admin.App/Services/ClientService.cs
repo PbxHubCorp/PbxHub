@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using PbxHub.Admin.App.Models;
 using System.Net.Http;
+using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -31,7 +32,7 @@ namespace PbxHub.Admin.App.Services
         }        
         
         public async Task<IEnumerable<Client>> GetAll()
-        {
+        {            
             return await _httpClient.GetJsonAsync<Client[]>("/api/Client");
         }
 

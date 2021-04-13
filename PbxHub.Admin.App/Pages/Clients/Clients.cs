@@ -1,4 +1,4 @@
-﻿using PbxHub.Admin.App.Pages.Components.ClientInfo;
+﻿/*using PbxHub.Admin.App.Pages.Components.ClientInfo;*/
 using System;
 using System.Threading.Tasks;
 using PbxHub.Admin.App.Services;
@@ -6,6 +6,8 @@ using PbxHub.Admin.App.Models;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.AspNetCore.Components;
+using PbxHub.Admin.Components.Clients;
+using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Pages.Clients
 {
@@ -21,12 +23,12 @@ namespace PbxHub.Admin.App.Pages.Clients
         protected override async Task OnInitializedAsync()
         {
             clients = (await ClientService.GetAll()).ToList();
-            Console.WriteLine("My debug output.");
+            Console.WriteLine(clients.ToString());
         }
 
-        protected void ShowClientInfo()
+        /*protected void ShowClientInfo()
         {
             _clientinfo.Show();
-        }
+        }*/
     }
 }

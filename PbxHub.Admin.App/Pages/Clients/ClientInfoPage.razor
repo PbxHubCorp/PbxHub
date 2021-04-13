@@ -1,0 +1,23 @@
+﻿@page "/ClientInfoPage/{Id:int}"
+@using PbxHub.Admin.Components.Clients;
+@using PbxHub.Common;
+
+<ClientInfo ClientModel="@model"></ClientInfo>
+
+@code {
+    private Client model;
+
+    private bool loading;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Inject]
+    public IClientService ClientService { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        model = await ClientService.GetById(Id);
+        @*model = new Client(client);*@
+    }
+}

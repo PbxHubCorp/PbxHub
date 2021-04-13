@@ -2,6 +2,7 @@
 @using System.Collections.Generic;
 @using System.Linq;
 @using System.Threading;
+@using PbxHub.Common;
 
 <Stack Horizontal="false" VerticalFill="true" Style="overflow:hidden;">
     <StackItem Grow="0" VerticalFill="false">
@@ -48,7 +49,7 @@
                 navClients.Add(new NavBarItem()
                 {
                     Text = item.clientName,
-                    Url = $"/ClientInfo/{item.clientId}",
+                    Url = $"/ClientInfoPage/{item.clientId}",
                     Id = $"client-{item.clientId}",
                     IconName = "Contact",
                     IsExpanded = false,
