@@ -17,7 +17,7 @@ namespace PbxHub.Admin.App.Services
         Task Register(AddUser model);
         Task<IEnumerable<User>> GetAll();
         Task<User> GetById(int id);
-        Task Update(int id, EditUser model);
+        Task Update(int id, User model);
         Task Delete(int id);
     }
 
@@ -70,7 +70,7 @@ namespace PbxHub.Admin.App.Services
             return await _httpClient.GetJsonAsync<User>($"/api/User/{id}");
         }
 
-        public async Task Update(int id, EditUser model)
+        public async Task Update(int id, User model)
         {
             await _httpClient.PutJsonAsync($"/api/User/{id}", model);
 
