@@ -2,7 +2,7 @@
 @using PbxHub.Admin.Components.Queues;
 @using PbxHub.Common;
 
-<QueueEdit QueueModel="@model"></QueueEdit>
+<QueueEdit QueueModel="@model" QueueMembers="@queueMembers"></QueueEdit>
 
 @code {
     private Queue model;
@@ -11,6 +11,8 @@
 
     [Parameter]
     public int Id { get; set; }
+
+    public IEnumerable<QueueMember> queueMembers { get; set; } = new List<QueueMember>();
 
     [Inject]
     public IQueueService QueueService { get; set; }
@@ -23,6 +25,7 @@
     protected override async Task OnParametersSetAsync()
     {
         model = await QueueService.GetById(Id);
+        queueMembers = (await QueueService.GetMembers(Id)).ToList();
         Console.WriteLine("Debug");
     }
 }
