@@ -17,6 +17,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
         model = await QueueService.GetById(Id);
         Console.WriteLine("Debug");
     }

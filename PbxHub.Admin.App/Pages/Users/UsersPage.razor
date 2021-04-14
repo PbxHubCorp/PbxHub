@@ -39,6 +39,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
         users = await ClientService.GetUsersByClientId(Id);
     }
 }

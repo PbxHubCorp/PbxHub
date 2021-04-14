@@ -7,7 +7,6 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
-
     public interface IAccountService
     {
         User User { get; }

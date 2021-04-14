@@ -34,6 +34,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
         clients = (await ClientService.GetAll()).ToList();
         Console.WriteLine(clients.ToString());
     }
