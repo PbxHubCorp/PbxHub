@@ -15,6 +15,7 @@ namespace PbxHub.Admin.App.Services
         Queue Queue { get; }
         Task<IEnumerable<Queue>> GetAll();
         Task<IEnumerable<Queue>> GetQueuesByClientId(int id);
+        Task<IEnumerable<QueueMember>> GetMembers(int id);
         Task<Queue> GetById(int id);
         Task Update(int id, Queue model);
         Task Delete(int id);
@@ -41,9 +42,9 @@ namespace PbxHub.Admin.App.Services
             return await _httpClient.GetJsonAsync<Queue[]>($"/api/Client/GetQueues/{clientId}");
         }
 
-        public async Task<IEnumerable<PbxqueueMember>> GetMembers(int queueId)
+        public async Task<IEnumerable<QueueMember>> GetMembers(int queueId)
         {
-            return await _httpClient.GetJsonAsync<PbxqueueMember[]>($"/api/Queue/GetMembers/{queueId}");
+            return await _httpClient.GetJsonAsync<QueueMember[]>($"/api/Queue/GetMembers/{queueId}");
         }
 
         public async Task<IEnumerable<User>> GetEligibleMembers(int queueId)
