@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using PbxHub.Common;
 
@@ -8,6 +8,12 @@ namespace PbxHub.Admin.Components.Users
     {
         [Parameter]
         public User UserModel { get; set; }
+
+        protected override Task OnInitializedAsync()
+        {
+            return base.OnInitializedAsync();
+        }
+
 
         private void OnClickHandler(string button)
         {
