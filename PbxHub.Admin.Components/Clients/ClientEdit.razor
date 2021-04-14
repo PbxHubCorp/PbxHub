@@ -41,7 +41,7 @@ else
                         <Label ClassName="client-info-label">Call History:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="ClientModel.callReportingHistory" class="form-control client-info-text" />
+                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.callReportingHistory" />
                     </div>
                 </div>
             </div>
@@ -51,7 +51,7 @@ else
                         <Label ClassName="client-info-label">Call Recording History:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="ClientModel.callReportingHistory" class="form-control client-info-text" />
+                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.callReportingHistory" />
                     </div>
                 </div>
             </div>
@@ -62,7 +62,7 @@ else
                         <Label ClassName="client-info-label">Parent Client:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="ClientModel.parentClient" class="form-control client-info-text" />
+                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.parentClient" />
                     </div>
                 </div>
             </div>
@@ -73,7 +73,7 @@ else
                         <Label ClassName="client-info-label">Top Level Users:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="ClientModel.advancedUsers" class="form-control client-info-text" />
+                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.advancedUsers" />
                     </div>
                 </div>
             </div>
@@ -84,7 +84,7 @@ else
                         <Label ClassName="client-info-label">MidLevel Users:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="ClientModel.midLevelUsers" class="form-control client-info-text" />
+                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.midLevelUsers" />
                     </div>
                 </div>
             </div>
@@ -95,7 +95,7 @@ else
                         <Label ClassName="client-info-label">Basic Users:</Label>
                     </div>
                     <div class="col-md-8">
-                        <InputNumber @bind-Value="ClientModel.basicLevelUsers" class="form-control client-info-text" />
+                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.basicLevelUsers" />
                     </div>
                 </div>
             </div>
@@ -114,49 +114,13 @@ else
             <div class="col-md-12">
                 <div class="row">
                     <div class="col-md-3 everything-checkbox">
-                        <div class="checkbox">
-                            <label for="tts">
-                                <span>TTS:</span>
-                            </label>
-                            @if (ClientModel.tts)
-                            {
-                                <input type="checkbox" id="tts" value="@ClientModel.tts" class="checkbox style-2 pull-right" checked="checked" />
-                            }
-                            else
-                            {
-                                <input type="checkbox" id="tts" value="@ClientModel.tts" class="checkbox style-2 pull-right" />
-                            }
-                        </div>
+                        <Checkbox Label="TTS:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.tts" />                        
                     </div>
                     <div class="col-md-3 everything-checkbox">
-                        <div class="checkbox">
-                            <label for="messaging">
-                                <span>MESSAGING:</span>
-                            </label>
-                            @if (ClientModel.sms)
-                            {
-                                <input type="checkbox" id="messaging" value="@ClientModel.sms" class="checkbox style-2 pull-right" checked="checked" />
-                            }
-                            else
-                            {
-                                <input type="checkbox" id="messaging" value="@ClientModel.sms" class="checkbox style-2 pull-right" />
-                            }
-                        </div>
+                        <Checkbox Label="MESSAGING:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.sms" />
                     </div>
                     <div class="col-md-3 everything-checkbox">
-                        <div class="checkbox">
-                            <label for="keyenabled">
-                                <span>Key Enabled:</span>
-                            </label>
-                            @if (ClientModel.keyEnabled)
-                            {
-                                <input type="checkbox" id="keyenabled" value="@ClientModel.keyEnabled" class="checkbox style-2 pull-right" checked="checked" />
-                            }
-                            else
-                            {
-                                <input type="checkbox" id="keyenabled" value="@ClientModel.keyEnabled" class="checkbox style-2 pull-right" />
-                            }
-                        </div>
+                        <Checkbox Label="Key Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.keyEnabled" />
                     </div>
                 </div>
             </div>
@@ -164,49 +128,13 @@ else
             <div class="col-md-12">
                 <div class="row">
                     <div class="col-md-3 everything-checkbox">
-                        <div class="checkbox">
-                            <label for="reporting">
-                                <span>Reporting:</span>
-                            </label>
-                            @if (ClientModel.reporting)
-                            {
-                                <input type="checkbox" id="reporting" value="@ClientModel.reporting" class="checkbox style-2 pull-right" checked="checked" />
-                            }
-                            else
-                            {
-                                <input type="checkbox" id="reporting" value="@ClientModel.reporting" class="checkbox style-2 pull-right" />
-                            }
-                        </div>
+                        <Checkbox Label="Reporting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.reporting" />
                     </div>
                     <div class="col-md-3 everything-checkbox">
-                        <div class="checkbox">
-                            <label for="dialer">
-                                <span>Dialer:</span>
-                            </label>
-                            @if (ClientModel.dialer)
-                            {
-                                <input type="checkbox" id="dialer" value="@ClientModel.dialer" class="checkbox style-2 pull-right" checked="checked" />
-                            }
-                            else
-                            {
-                                <input type="checkbox" id="dialer" value="@ClientModel.dialer" class="checkbox style-2 pull-right" />
-                            }
-                        </div>
+                        <Checkbox Label="Dialer:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.dialer" />
                     </div>
                     <div class="col-md-3 everything-checkbox">
-                        <div class="checkbox">
-                            <label for="call_recording">
-                                <span>Call Recording:</span>
-                            </label>
-                            @if (ClientModel.callRecording)
-                            {
-                                <input type="checkbox" id="call_recording" value="@ClientModel.callRecording" class="checkbox style-2 pull-right" checked="checked" />
-                            }
-                            else
-                            {
-                                <input type="checkbox" id="call_recording" value="@ClientModel.callRecording" class="checkbox style-2 pull-right" />
-                            }
-                        </div>
+                        <Checkbox Label="Call Recording:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.callRecording" />
                     </div>
                 </div>
             </div>

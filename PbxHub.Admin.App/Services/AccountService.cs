@@ -13,7 +13,7 @@ namespace PbxHub.Admin.App.Services
         Task Initialize();
         Task Login(LoginUser model);
         Task Logout();
-        Task Register(AddUser model);
+        Task Register(User model);
         Task<IEnumerable<User>> GetAll();
         Task<User> GetById(int id);
         Task Update(int id, User model);
@@ -54,7 +54,7 @@ namespace PbxHub.Admin.App.Services
             _navigationManager.NavigateTo("account/login");
         }
 
-        public async Task Register(AddUser model)
+        public async Task Register(User model)
         {
             await _httpClient.PostJsonAsync("/api/Register", model);
         }

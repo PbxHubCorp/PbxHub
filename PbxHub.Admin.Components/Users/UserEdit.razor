@@ -1,6 +1,6 @@
 ﻿@if (UserModel != null)
 {
-    <h3 class="page-title">UserModel.firstName UserModel.lastName</h3>
+    <h3 class="page-title">@UserModel.firstName @UserModel.lastName</h3>
 }
 else
 {
@@ -10,246 +10,210 @@ else
 <hr class="separate-line" />
 
 <div class="row">
-    <div class="col-md-5">
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">First Name:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" @bind-Value="UserModel.firstName" Placeholder="Default Value" />
-            </div>
-        </div>
+    @if (UserModel != null)
+    {
+        <EditForm Model="@UserModel" style="width: 100%;">
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">First Name:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="UserModel.firstName" Placeholder="Default Value" />
+                        </div>
+                    </div>
 
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">Last Name:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" @bind-Value="UserModel.lastName" Placeholder="Default Value" />
-            </div>
-        </div>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Last Name:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="UserModel.lastName" Placeholder="Default Value" />
+                        </div>
+                    </div>
 
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">Email:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" @bind-Value="UserModel.email" Placeholder="Default Value" />
-            </div>
-        </div>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Email:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="UserModel.email" Placeholder="Default Value" />
+                        </div>
+                    </div>
 
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">Extension:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Extension:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.extension" Placeholder="Default Value" />
+                        </div>
+                    </div>
 
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">DID:</Label>
-            </div>
-            <div class="col-md-7">
-                <div class="ms-TextField mediumFont client-info-text" b-86yfcm9hoe="" _bl_631b05ff-38fe-4dc8-8ebd-2de7b2f45cd2="">
-                    <div class="ms-TextField-wrapper" b-86yfcm9hoe="">
-                        <div class="ms-TextField-fieldGroup" b-86yfcm9hoe="">
-                            <input type="text" @bind-value="UserModel.didList" id="27ef4893-f2b8-4535-b1b5-e3a25fd51a06" autocomplete="on" class="mediumFont ms-TextField-field" aria-describedby="57047d51-dedb-4360-87a6-4a489d4927bd" placeholder="Default Value" b-86yfcm9hoe="" _bl_3d573b40-440e-4e13-9f1f-0b2672628589="">
-                            <div class="custome-text-field">
-                                <a href="/Pages/Clients/Users/UserDIDEdit">
-                                    <i class="fas fa-pen" aria-hidden="true"></i>
-                                </a>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">DID:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <div class="ms-TextField mediumFont client-info-text" b-86yfcm9hoe="" _bl_631b05ff-38fe-4dc8-8ebd-2de7b2f45cd2="">
+                                <div class="ms-TextField-wrapper" b-86yfcm9hoe="">
+                                    <div class="ms-TextField-fieldGroup" b-86yfcm9hoe="">
+                                        <input type="text" id="27ef4893-f2b8-4535-b1b5-e3a25fd51a06" autocomplete="on" class="mediumFont ms-TextField-field" aria-describedby="57047d51-dedb-4360-87a6-4a489d4927bd" placeholder="Default Value" b-86yfcm9hoe="" _bl_3d573b40-440e-4e13-9f1f-0b2672628589="">
+                                        <div class="custome-text-field">
+                                            <a href="/Pages/Clients/Users/UserDIDEdit">
+                                                <i class="fas fa-pen" aria-hidden="true"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">License Type:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.licenseType" Placeholder="Default Value" />                            
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Other Setting:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">FollowMe#:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">FollowMeDelay:</Label>
+                        </div>
+                        <div class="col-md-7">                            
+                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Ring Time:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.ringTime" Placeholder="Default Value" />
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Phone Type:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">SipUsername:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="UserModel.sipUserName" Placeholder="Default Value" />
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">SipPassword:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="UserModel.sipPassword" Placeholder="Default Value" />
+                        </div>
+                    </div>
+
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">PortalPassword:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">License Type:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="Voicemail:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
+                        </div>
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="DND Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.dndAllowed" />
+                        </div>
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.enabled" />
+                        </div>
+                    </div>
 
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">Other Setting:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-    </div>
+                    <div class="row">
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="FollowMe:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.followMe" />
+                        </div>
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="DND Allowed:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.dndAllowed" />
+                        </div>
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="CallerID DID:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" />
+                        </div>
+                    </div>
 
-    <div class="col-md-5">
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">FollowMe#:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
+                    <div class="row">
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="Default Label:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" />
+                        </div>
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="Record Calls:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
+                        </div>
+                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
+                            <Checkbox Label="Portal Access:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" />
+                        </div>
+                    </div>
+                    <div class="row" style="padding-top: 100px">
+                        <div class="col-md-3" style="text-align: center">
+                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">Submit Changes</PrimaryButton>
+                        </div>
 
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">FollowMeDelay:</Label>
+                        <div class="col-md-3" style="text-align: center">
+                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard Changes</PrimaryButton>
+                        </div>
+
+                        <div class="col-md-3" style="text-align: center">
+                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Delete">Delete User</PrimaryButton>
+                        </div>
+
+                        <div class="col-md-3" style="text-align: center">
+                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary"))>Send Welcome Email</PrimaryButton>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">Ring Time:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">Phone Type:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">SipUsername:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" @bind-Value="UserModel.sipUserName" Placeholder="Default Value" />
-            </div>
-        </div>
-
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">SipPassword:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" @bind-Value="UserModel.sipPassword" Placeholder="Default Value" />
-            </div>
-        </div>
-
-        <div class="client-info row">
-            <div class="col-md-5">
-                <Label ClassName="client-info-label">PortalPassword:</Label>
-            </div>
-            <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="voicemail">
-                <span>Voicemail:</span>
-            </label>
-            <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="dndenabled">
-                <span>DND Enabled:</span>
-            </label>
-            <input type="checkbox" id="dndenabled" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="enabled">
-                <span>Enabled:</span>
-            </label>
-            <input type="checkbox" id="enabled" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="followme">
-                <span>FollowMe:</span>
-            </label>
-            <input type="checkbox" id="followme" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="dndenabled">
-                <span>DND Allowed:</span>
-            </label>
-            <input type="checkbox" id="dndallowed" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="callerid">
-                <span>CallerID DID:</span>
-            </label>
-            <input type="checkbox" id="callerid" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="defaultlabel">
-                <span>Default Label:</span>
-            </label>
-            <input type="checkbox" id="defaultlabel" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="recordcalls">
-                <span>Record Calls:</span>
-            </label>
-            <input type="checkbox" id="recordcalls" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-    <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-        <div class="checkbox">
-            <label for="portalaccess">
-                <span>Portal Access:</span>
-            </label>
-            <input type="checkbox" id="portalaccess" class="checkbox style-2 pull-right" checked="checked" />
-        </div>
-    </div>
-</div>
-
-<div class="row" style="padding-top: 100px">
-    <div class="col-md-3" style="text-align: center">
-        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">Submit Changes</PrimaryButton>
-    </div>
-
-    <div class="col-md-3" style="text-align: center">
-        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard Changes</PrimaryButton>
-    </div>
-
-    <div class="col-md-3" style="text-align: center">
-        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Delete">Delete User</PrimaryButton>
-    </div>
-
-    <div class="col-md-3" style="text-align: center">
-        <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary"))>Send Welcome Email</PrimaryButton>
-    </div>
+        </EditForm>
+    }
 </div>
 
 @code {
