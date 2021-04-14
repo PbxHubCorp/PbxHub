@@ -135,9 +135,7 @@
                         <td>@item.extension</td>
                         <td>@item.priority</td>
                         <td>
-                            <a href="/Pages/Clients/Users/EditQueueMember">
-                                <i class="fas fa-pen" style="margin-right: 10px"></i>
-                            </a>
+                            <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
                             <a href="#" style="color: black">
                                 <i class="fa fa-times"></i>
                             </a>
@@ -152,6 +150,9 @@
                 <PrimaryButton IconName="Add" Href="/Pages/Clients/Users/AddQueueMember">Add Member</PrimaryButton>
             </div>
         </div>
+
+        <QueueMemeberPriorityDialog />
+        
     </div>
 </div>
 
