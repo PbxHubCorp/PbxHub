@@ -1,0 +1,27 @@
+﻿@if (ShowDialog)
+{
+    <div class="modal fade show d-block" tabindex="1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalCenterTitle"></h5>
+                </div>
+                <div class="modal-body">
+                    <div class="row dlg-info-field">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Priority:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" InputType="InputType.Number" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="col-md-12" style="text-align: center">
+                        <PrimaryButton OnClick=@(() => OnClickHandler("Change")) IconName="Save">Submit Changes</PrimaryButton>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

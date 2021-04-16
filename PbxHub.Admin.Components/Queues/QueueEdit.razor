@@ -135,7 +135,7 @@
                         <td>@item.extension</td>
                         <td>@item.priority</td>
                         <td>
-                            <a href="" @onclick="@(() => GetQueueMember(@item))">
+                            <a @onclick="@(() => ShowQueueMemberDlg(@item))">
                                 <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
                             </a>
                             <a href="#" style="color: black">
@@ -153,7 +153,7 @@
             </div>
         </div>
 
-        <QueueMemeberPriorityDialog QueueMemberModel="@model"/>
+        <QueueMemberDlg @ref="queueMemberDlg"/>
         
     </div>
 </div>

@@ -14,10 +14,17 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public IEnumerable<QueueMember> QueueMembers { get; set; } = new List<QueueMember>();
 
+        public QueueMemberDlg queueMemberDlg { get; set; }
+
         public void GetQueueMember(QueueMember qmodel)
         {
             model = qmodel;
             StateHasChanged();
+        }
+
+        protected void ShowQueueMemberDlg(QueueMember qmodel)
+        {
+            queueMemberDlg.Show();
         }
     }
 }

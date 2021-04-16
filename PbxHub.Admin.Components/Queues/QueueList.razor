@@ -13,7 +13,11 @@
     @foreach (var item in Queues)
     {
         <tr>
-            <td>@item.queueName</td>
+            <td>
+                <a href="/queues/@item.queueId">
+                    @item.queueName
+                </a>
+            </td>
             <td>@item.appendCallerIdnameWith</td>
             <td>N/A</td>
             <td>@item.queueTypeId</td>
