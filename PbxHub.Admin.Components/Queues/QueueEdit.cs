@@ -16,14 +16,10 @@ namespace PbxHub.Admin.Components.Queues
 
         public QueueMemberDlg queueMemberDlg { get; set; }
 
-        public void GetQueueMember(QueueMember qmodel)
+        protected void ShowQueueMemberDlg(QueueMember qmodel)
         {
             model = qmodel;
             StateHasChanged();
-        }
-
-        protected void ShowQueueMemberDlg(QueueMember qmodel)
-        {
             queueMemberDlg.Show();
         }
     }

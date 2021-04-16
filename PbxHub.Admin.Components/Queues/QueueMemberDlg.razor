@@ -4,21 +4,31 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalCenterTitle"></h5>
+                    @if (Model != null)
+                    {
+                        <h3 class="modal-title">@Model.firstName @Model.lastName</h3>
+                    }
                 </div>
                 <div class="modal-body">
                     <div class="row dlg-info-field">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Priority:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" InputType="InputType.Number" />
-                        </div>
+                        @if (Model != null)
+                        {
+                            <div class="col-md-5">
+                                <Label ClassName="client-info-label">Priority:</Label>
+                            </div>
+                            <div class="col-md-7">
+                                <TextFieldBase ClassName="client-info-text" InputType="InputType.Number" Value="@Model.priority" />
+                            </div>
+                        }
+
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <div class="col-md-12" style="text-align: center">
+                    <div class="col-md-6" style="text-align: center">
                         <PrimaryButton OnClick=@(() => OnClickHandler("Change")) IconName="Save">Submit Changes</PrimaryButton>
+                    </div>
+                    <div class="col-md-6" style="text-align: center">
+                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
                     </div>
                 </div>
             </div>

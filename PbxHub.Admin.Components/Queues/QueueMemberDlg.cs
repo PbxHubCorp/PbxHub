@@ -7,7 +7,8 @@ namespace PbxHub.Admin.Components.Queues
     {
         public bool ShowDialog { get; set; }
 
-        public QueueMember queueMember { get; set; }
+        [Parameter]
+        public QueueMember Model { get; set; }
 
         public void Show()
         {
