@@ -1,13 +1,17 @@
 ﻿@page "/users/{Id:int}"
+@page "/users/new"
+
 @using PbxHub.Admin.Components.Users;
 @using PbxHub.Common;
 
 <UserEdit UserModel="@model"></UserEdit>
 
 @code {
-    private User model;
+    private User model { get; set; }
 
-    private bool loading;
+    private bool loading { get; set; }
+
+    public bool IsEditPage { get => Id > 0; }
 
     [Parameter]
     public int Id { get; set; }
@@ -22,7 +26,15 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        model = await UserService.GetById(Id);
+        if (IsEditPage)
+        {
+            model = await UserService.GetById(Id);
+        }
+        else
+        {
+            model = new User();
+        }
+
         Console.WriteLine("Debug");
     }
 }
