@@ -1,4 +1,5 @@
 ﻿@page "/clients/{Id:int}"
+@page "/clients/new"
 
 @using PbxHub.Admin.Components.Clients;
 @using PbxHub.Common;
@@ -6,9 +7,11 @@
 <ClientEdit ClientModel="@model"></ClientEdit>
 
 @code {
-    private Client model;
+    private Client model { get; set; }
 
-    private bool loading;
+    private bool loading { get; set; }
+
+    private bool IsEditPage { get => Id > 0; }
 
     [Parameter]
     public int Id { get; set; }
@@ -23,6 +26,13 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        model = await ClientService.GetById(Id);
+        if (IsEditPage)
+        {
+            model = await ClientService.GetById(Id);
+        }
+        else
+        {
+            model = new Client();
+        }
     }
 }
