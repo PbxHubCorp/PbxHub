@@ -1,0 +1,48 @@
+﻿@if (ShowDialog)
+{
+    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="dialog-header">
+                    <h3 class="page-title">Change Password</h3>
+                </div>
+                <hr class="separate-line" style="width:500px;" />
+                <br />
+
+                <div class="row dlg-info-field">
+                    <div class="col-md-5">
+                        <Label ClassName="client-info-label">New Password:</Label>
+                    </div>
+                    <div class="col-md-7">
+                        <TextField ClassName="client-info-text" InputType="InputType.Password" />
+                    </div>
+                </div>
+
+                <div class="row dlg-info-field">
+                    <div class="col-md-5">
+                        <Label ClassName="client-info-label">Confirm Password:</Label>
+                    </div>
+                    <div class="col-md-7">
+                        <TextField ClassName="client-info-text" InputType="InputType.Password" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col dlg-checkbox">
+                        <Checkbox Label="Email User:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" />
+                    </div>
+                </div>
+
+                <div class="row" style="margin-top:30px;">
+                    <div class="col-md-6" style="text-align: center">
+                        <PrimaryButton OnClick=@(() => OnClickHandler("Change")) IconName="Save">Submit Changes</PrimaryButton>
+                    </div>
+
+                    <div class="col-md-6" style="text-align: center">
+                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Close">Cancel</PrimaryButton>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
