@@ -12,7 +12,9 @@ namespace PbxHub.Admin.Components.Users
 
         public DidListsDlg didListDlg { get; set; }
 
-        public bool showDlg { get; set; }
+        public ChangePwdDlg changeSipPwdDlg { get; set; }
+
+        public ChangePwdDlg changePortalPwdDlg { get; set; }
 
         protected override Task OnInitializedAsync()
         {
@@ -25,8 +27,17 @@ namespace PbxHub.Admin.Components.Users
 
         protected void ShowDidListDlg()
         {
-            showDlg = true;
             didListDlg.Show();
+        }
+
+        protected void ShowChangeSipPwdDlg()
+        {
+            changeSipPwdDlg.Show();
+        }
+
+        protected void ShowChangePortalPwdDlg()
+        {
+            changePortalPwdDlg.Show();
         }
     }
 }

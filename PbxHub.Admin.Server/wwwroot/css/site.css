@@ -149,6 +149,17 @@ app {
     outline: unset;
 }
 
+.modal-content {
+    padding: 20px 20px;
+    background-color: #212529;
+}
+
+@media (min-width: 576px) {
+    .modal-dialog {
+        max-width: 540px;
+    }
+}
+
 @media (max-width: 767.98px) {
     .main .top-row:not(.auth) {
         display: none;
@@ -243,18 +254,33 @@ app {
         margin-bottom: 20px;
     }
 
-    .client-info .client-info-label {
+    .client-info-label {
         font-weight: bold;
         text-align: right;
     }
 
-    .client-info .client-info-text {
+    .client-info-text {
         margin-left: 10px;
     }
 
     .everything-checkbox {
         display: flex;
         justify-content: flex-end;
+    }
+
+    .dialog-header {
+        justify-content: center;
+        width: 100%;
+    }
+
+    .dlg-info-field {
+        margin-bottom: 20px;
+        padding: 0px 20px;
+    }
+
+    .dlg-checkbox {
+        display: flex;
+        justify-content: center;
     }
 
     .siteContent {

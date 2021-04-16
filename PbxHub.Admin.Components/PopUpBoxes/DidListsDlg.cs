@@ -2,19 +2,20 @@
 
 namespace PbxHub.Admin.Components.PopUpBoxes
 {
-    public partial class DidListsDlg
+    public partial class DidListsDlg: ComponentBase
     {
-        [Parameter]
         public bool ShowDialog { get; set; }
 
         public void Show()
         {
             ShowDialog = true;
+            StateHasChanged();
         }
 
         public void Close()
         {
             ShowDialog = false;
+            StateHasChanged();
         }
 
         private void OnClickHandler(string button)
