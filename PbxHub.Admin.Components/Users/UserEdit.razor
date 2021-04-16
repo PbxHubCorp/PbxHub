@@ -1,4 +1,4 @@
-﻿@using PbxHub.Admin.Components.Shared
+﻿@using PbxHub.Admin.Components.PopUpBoxes
 
 @if (UserModel != null)
 {
@@ -61,7 +61,7 @@ else
                             <TextField ClassName="client-info-text" Placeholder="Default Value" />
                         </div>
                         <div class="col-md-1">
-                            <button class="edit-btn">
+                            <button class="edit-btn" @onclick="ShowDidListDlg">
                                 <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
                             </button>
                         </div>
@@ -137,10 +137,10 @@ else
                             <Label ClassName="client-info-label">SipPassword:</Label>
                         </div>
                         <div class="col-md-6">
-                            <TextField ClassName="client-info-text" @bind-Value="UserModel.sipPassword" Placeholder="Default Value" />
+                            <TextField ClassName="client-info-text" InputType="InputType.Password" @bind-Value="UserModel.sipPassword" />
                         </div>
                         <div class="col-md-1">
-                            <button class="edit-btn">
+                            <button class="edit-btn" @onclick="ShowChangeSipPwdDlg">
                                 <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
                             </button>
                         </div>
@@ -151,10 +151,10 @@ else
                             <Label ClassName="client-info-label">PortalPassword:</Label>
                         </div>
                         <div class="col-md-6">
-                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                            <TextField ClassName="client-info-text" InputType="InputType.Password" />
                         </div>
                         <div class="col-md-1">
-                            <button class="edit-btn">
+                            <button class="edit-btn" @onclick="ShowChangePortalPwdDlg">
                                 <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
                             </button>
                         </div>
@@ -219,5 +219,9 @@ else
                 </div>
             </div>
         </EditForm>
-   }
+
+        <DidListsDlg @ref="didListDlg"></DidListsDlg>
+        <ChangePwdDlg @ref="changeSipPwdDlg"></ChangePwdDlg>
+        <ChangePwdDlg @ref="changePortalPwdDlg"></ChangePwdDlg>
+    }
 </div>
