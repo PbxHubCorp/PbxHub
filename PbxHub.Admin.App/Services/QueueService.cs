@@ -14,11 +14,14 @@ namespace PbxHub.Admin.App.Services
     {
         Queue Queue { get; }
         Task<IEnumerable<Queue>> GetAll();
-        Task<IEnumerable<Queue>> GetQueuesByClientId(int id);
-        Task<IEnumerable<QueueMember>> GetMembers(int id);
-        Task<Queue> GetById(int id);
-        Task Update(int id, Queue model);
-        Task Delete(int id);
+        Task<IEnumerable<Queue>> GetQueuesByClientId(int clientId);
+        Task<IEnumerable<QueueMember>> GetMembers(int queueId);
+        Task<Queue> GetById(int queueId);
+        Task Update(int queueId, Queue model);
+        Task Delete(int queueId);
+        Task<QueueMember> GetMemberById(int memberId);
+        Task UpdateMember(int memberId, QueueMember model);
+        Task DeleteMember(int memberId);
     }
 
     public class QueueService : IQueueService
@@ -71,5 +74,21 @@ namespace PbxHub.Admin.App.Services
         {
             await _httpClient.DeleteAsync($"/api/Queue/{queueId}");
         }
+
+        public async Task<QueueMember> GetMemberById(int memberId)
+        {
+            return await _httpClient.GetJsonAsync<QueueMember>($"/api/QueueMember/{memberId}");
+        }
+
+        public async Task UpdateMember(int memberId, QueueMember model)
+        {
+            await _httpClient.PutJsonAsync($"/api/QueueMember/{memberId}", model);
+        }
+
+        public async Task DeleteMember(int memberId)
+        {
+            await _httpClient.DeleteAsync($"/api/QueueMember/{memberId}");
+        }
+       
     }
 }
