@@ -19,7 +19,10 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         private void OnClickHandler(string button)
         {
-            
+            if (button == "Cancel")
+            {
+                ShowDialog = false;
+            }
         }
     }
 }
