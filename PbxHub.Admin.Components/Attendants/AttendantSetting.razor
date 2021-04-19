@@ -1,0 +1,98 @@
+﻿@if(AttendantModel != null)
+{ 
+    <h3 class="page-title">@AttendantModel.attendantName Settings</h3>
+}
+else
+{
+    <h3 class="page-title">New Attendant</h3>
+}
+
+<hr class="separate-line" />
+
+<div class="row">
+    @if (AttendantModel != null)
+    {
+    <EditForm Model="@AttendantModel" style="width: 100%;">
+        <div class="col-md-12">
+            <div class="client-info row">
+                <div class="col-md-2">
+                    <Label ClassName="client-info-label">Default Label:</Label>
+                </div>
+                <div class="col-md-8">
+                    <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="client-info row">
+                <div class="col-md-2">
+                    <Label ClassName="client-info-label">Default Label:</Label>
+                </div>
+                <div class="col-md-8">
+                    <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="client-info row">
+                <div class="col-md-2">
+                    <Label ClassName="client-info-label">Default Label:</Label>
+                </div>
+                <div class="col-md-8">
+                    <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="client-info row">
+                <div class="col-md-2">
+                    <Label ClassName="client-info-label">Hours:</Label>
+                </div>
+                <div class="col-md-8">
+                    <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="client-info row">
+                <div class="col-md-2">
+                    <Label ClassName="client-info-label">DID:</Label>
+                </div>
+                <div class="col-md-8">
+                    <TextField ClassName="client-info-text" Placeholder="Default Value" @bind-Value="AttendantModel.did" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="client-info row">
+                <div class="col-md-1"></div>
+                <div class="col-md-5">
+                    <TextField Label="Open Greeting" Multiline="true" Resizable="false" rows="6" @bind-Value="AttendantModel.openGreeting" />
+                </div>
+                <div class="col-md-5">
+                    <TextField Label="Closed Greeting" Multiline="true" Resizable="false" rows="6" @bind-Value="AttendantModel.closedGreeting" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-md-3"></div>
+                <div class="col-md-3 everything-checkbox">
+                    <Checkbox Label="TTS For Greeting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="AttendantModel.ttsForGreeting" />
+                </div>
+            </div>
+        </div>
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-md-4" style="text-align: right">
+                    <PrimaryButton IconName="Save">Submit Changes</PrimaryButton>
+                </div>
+
+                <div class="col-md-4" style="text-align: right">
+                    <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Cancel</PrimaryButton>
+                </div>
+            </div>
+        </div>
+    </EditForm>
+    }
+</div>

@@ -1,0 +1,47 @@
+﻿@page "/attendants/{Id:int}"
+@page "/attendants/new"
+
+@using PbxHub.Admin.Components.Attendants;
+@using PbxHub.Common;
+
+<div class="row">
+    <div class="col-md-8">
+        <AttendantSetting AttendantModel="@model"></AttendantSetting>
+    </div>
+    <div class="col-md-4">
+        <AttendantRouting Routings="@model.routings"></AttendantRouting>
+    </div>
+</div>
+
+@code {
+    private Attendant model { get; set; }
+
+    private bool loading { get; set; }
+
+    public bool IsEditPage { get => Id > 0; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Inject]
+    public IAttendantService AttendantService { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsEditPage)
+        {
+            model = await AttendantService.GetById(Id);
+        }
+        else
+        {
+            model = new Attendant();
+        }
+
+        Console.WriteLine("Debug");
+    }
+}

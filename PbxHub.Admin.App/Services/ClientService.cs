@@ -22,7 +22,7 @@ namespace PbxHub.Admin.App.Services
         public ClientService(HttpClient httpClient)
         {
             _httpClient = httpClient;
-        }        
+        }
         
         public async Task<IEnumerable<Client>> GetAll()
         {            

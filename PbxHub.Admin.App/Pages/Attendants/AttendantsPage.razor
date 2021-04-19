@@ -1,0 +1,50 @@
+﻿@page "/clients/{Id:int}/attendants"
+
+@using PbxHub.Admin.Components.Attendants;
+@using PbxHub.Common; 
+
+<div class="page-header">
+    <div class="col-xs-5 col-sd-4 col-md-2">
+        <PrimaryButton IconName="Add">New Attendant</PrimaryButton>
+    </div>
+    <div class="col-md-6"></div>
+    <div class="col-md-4">
+        <TextField ClassName="searchbar" Placeholder="Search..." />
+    </div>
+</div>
+
+<hr class="separate-line" />
+<br />
+
+<div class="row">
+    <AttendantList Attendants="attendants"></AttendantList>
+</div>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Layout.TopHeader = "Auto Attendants";
+    }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Inject]
+    public IAttendantService AttendantService { get; set; }
+
+    public IEnumerable<Attendant> attendants { get; set; } = new List<Attendant>();
+
+    protected override async Task OnInitializedAsync()
+    {
+
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        attendants = await AttendantService.GetAttendantsByClientId(Id);
+        Console.WriteLine("Debug");
+    }
+}

@@ -1,0 +1,31 @@
+﻿<table border="0">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>TTS</th>
+            <th>Time Based</th>
+            <th>DID</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Attendants)
+        {
+            <tr>
+                <td class="client-name">
+                    <a href="attendants/@item.attendantId">
+                        @item.attendantName
+                    </a>
+                </td>
+                <td>@item.ttsForGreeting</td>
+                <td>@item.timeBased</td>
+                <td>@item.did</td>                
+                <td>
+                    <a href="attendants/@item.attendantId">
+                        <i class="fas fa-pen"></i>
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

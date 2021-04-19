@@ -1,0 +1,33 @@
+﻿<h3 class="page-title">Routing</h3>
+<hr class="separate-line" />
+
+<table border="0">
+    <thead>
+        <tr>
+            <th>Digit</th>
+            <th>Destination Type</th>
+            <th>Destination</th>
+            <th></th>
+        </tr>
+    </thead>
+    @if (Routings != null)
+    { 
+        <tbody>
+            @foreach (var item in Routings)
+            {
+                <tr>
+                    <td>@item.digit</td>
+                    <td>@item.destinationType</td>
+                    <td>@item.destination</td>
+                    <td>
+                        <a @onclick="@(() => ShowRoutingDlg(@item))" style="color:#0366d6">
+                            <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    }
+</table>
+
+<RoutingEditDlg @ref="routingEditDlg" RoutingModel="model"></RoutingEditDlg>

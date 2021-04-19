@@ -81,7 +81,7 @@
                         new NavBarItem
                         {
                             Text="Auto Attendants",
-                            Url="/Pages/Clients/Attendants",
+                            Url=$"/clients/{item.clientId}/attendants",
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-3",
                             IconName="List",
