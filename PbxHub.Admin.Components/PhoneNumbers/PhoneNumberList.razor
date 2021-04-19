@@ -1,0 +1,38 @@
+﻿<table border="0">
+    <tr>
+        <th>Phone Number</th>
+        <th>CallerId</th>
+        <th>User Destination</th>
+        <th>Destination Type</th>
+        <th>Destination</th>
+        <th>Description</th>
+        <th>CallerId Pool</th>
+    </tr>
+    @foreach (var item in PhoneNumbers)
+    {
+        <tr>
+            <td class="client-name">
+                <a href="phonenumbers/@item.numberPoolId">
+                    @item.phoneNumber
+                </a>
+            </td>
+
+            <td>@item.callerId</td>
+            <td>@item.userId</td>
+            <td>@item.userId</td>
+            <td>@item.userId</td>
+            <td>@item.description</td>
+            <td>@item.numberPoolNameId</td>
+
+            <td>
+                <a href="phonenumbers/@item.numberPoolId">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </td>
+        </tr>
+    }
+</table>
+
+@code {
+
+}

@@ -90,7 +90,7 @@
                         new NavBarItem
                         {
                             Text="Phone Numbers",
-                            Url="/Pages/Clients/Number",
+                            Url=$"/clients/{item.clientId}/phonenumbers",
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-4",
                             IconName="List",

@@ -1,0 +1,107 @@
+﻿<div class="row">
+    <div class="col-md-12">
+        @if (PhoneNumberModel != null)
+        {
+            <h3 class="page-title">@PhoneNumberModel.phoneNumber</h3>
+        }
+        else
+        {
+            <h3 class="page-title">Phone Number</h3>
+        }
+        <hr class="separate-line" />
+
+        <div class="row">
+            @if (PhoneNumberModel != null)
+            {
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Phone Number:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextFieldBase ClassName="client-info-text" TValue="long" InputType="InputType.Number" @bind-Value="PhoneNumberModel.phoneNumber" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Caller ID:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextFieldBase ClassName="client-info-text" TValue="long?" InputType="InputType.Number" @bind-Value="PhoneNumberModel.callerId" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">User:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="PhoneNumberModel.userId" />
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Destination Type:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="PhoneNumberModel.userId" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Destination:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="PhoneNumberModel.userId" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">Description:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextField ClassName="client-info-text" @bind-Value="PhoneNumberModel.description" DefaultValue="NONE"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="client-info row">
+                        <div class="col-md-2">
+                            <Label ClassName="client-info-label">CallerId Pool:</Label>
+                        </div>
+                        <div class="col-md-8">
+                            <TextFieldBase ClassName="client-info-text" TValue="int?" InputType="InputType.Number" @bind-Value="PhoneNumberModel.numberPoolNameId" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="row" style="justify-content: center; margin-top: 20px;">
+                        <PrimaryButton IconName="Save">Submit Changes</PrimaryButton>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@code {
+
+}
