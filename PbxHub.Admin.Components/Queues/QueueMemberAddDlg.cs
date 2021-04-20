@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using PbxHub.Common;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Queues
 {
@@ -9,7 +10,12 @@ namespace PbxHub.Admin.Components.Queues
         public bool ShowDialog { get; set; }
 
         [Parameter]
-        public IEnumerable<QueueMember> QueueEligibleMembers { get; set; } = new List<QueueMember>();
+        public EventCallback<List<User>> OnAddQueueMembers { get; set; }
+
+        [Parameter]
+        public IEnumerable<User> QueueEligibleMembers { get; set; } = new List<User>();
+
+        public List<User> AddMembers { get; set; } = new List<User>();
 
         public void Show()
         {
@@ -23,11 +29,35 @@ namespace PbxHub.Admin.Components.Queues
             StateHasChanged();
         }
 
-        private void OnClickHandler(string button)
+        private async Task OnClickHandler(string button)
         {
+            if (button == "Assign")
+            {
+                ShowDialog = false;
+                await OnAddQueueMembers.InvokeAsync(AddMembers);                
+            }
+
             if (button == "Cancel")
             {
                 ShowDialog = false;
+            }
+        }
+
+        private void CheckboxClicked(User item, bool checkedValue)
+        {
+            if (checkedValue)
+            {
+                if (!AddMembers.Contains(item))
+                {
+                    AddMembers.Add(item);
+                }
+            }
+            else
+            {
+                if (AddMembers.Contains(item))
+                {
+                    AddMembers.Remove(item);
+                }
             }
         }
     }

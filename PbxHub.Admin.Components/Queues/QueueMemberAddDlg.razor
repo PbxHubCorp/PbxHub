@@ -22,7 +22,7 @@
                                     <td>@item.firstName @item.lastName</td>
                                     <td>@item.extension</td>
                                     <td>
-                                        <input type="checkbox" id="member" class="checkbox style-2 pull-right" />
+                                        <input type="checkbox" id="member" class="checkbox style-2 pull-right" @onchange="eventArgs => { CheckboxClicked(item, (bool)eventArgs.Value); }" />
                                     </td>
                                 </tr>
                             }

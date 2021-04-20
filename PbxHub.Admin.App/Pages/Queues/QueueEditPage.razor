@@ -7,7 +7,7 @@
         <QueueSetting QueueModel="@model"></QueueSetting>
     </div>
     <div class="col-md-4">
-        <QueueMemberList QueueMembers="@queueMembers" QueueEligibleMembers="@queueEligibleMembers" OnQueueMemberDeleted="QueueMemberDeleted"></QueueMemberList>
+        <QueueMemberList QueueMembers="@queueMembers" QueueEligibleMembers="@queueEligibleMembers" OnQueueMemberDeleted="QueueMemberDeleted" OnAddMembersToQueue="AddMembersToQueue"></QueueMemberList>
     </div>
 </div>
 
@@ -21,7 +21,7 @@
 
     public IEnumerable<QueueMember> queueMembers { get; set; } = new List<QueueMember>();
 
-    public IEnumerable<QueueMember> queueEligibleMembers { get; set; } = new List<QueueMember>();
+    public IEnumerable<User> queueEligibleMembers { get; set; } = new List<User>();
 
     [Inject]
     public IQueueService QueueService { get; set; }
@@ -43,8 +43,17 @@
 
     protected async Task QueueMemberDeleted(int queueMemberId)
     {
-        await QueueMemberService.DeleteMember(queueMemberId);
+        await QueueService.DeleteQueueMember(queueMemberId);
         queueMembers = await QueueService.GetMembers(Id);
         queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
+        StateHasChanged();
+    }
+
+    protected async Task AddMembersToQueue(List<User> members)
+    {
+        await QueueService.AddMembers(Id, members.ToArray<User>());
+        queueMembers = await QueueService.GetMembers(Id);
+        queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
+        @*StateHasChanged();*@
     }
 }

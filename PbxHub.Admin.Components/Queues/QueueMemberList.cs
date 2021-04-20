@@ -11,10 +11,13 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<int> OnQueueMemberDeleted { get; set; }
 
         [Parameter]
+        public EventCallback<List<User>> OnAddMembersToQueue { get; set; }
+
+        [Parameter]
         public IEnumerable<QueueMember> QueueMembers { get; set; } = new List<QueueMember>();
 
         [Parameter]
-        public IEnumerable<QueueMember> QueueEligibleMembers { get; set; } = new List<QueueMember>();
+        public IEnumerable<User> QueueEligibleMembers { get; set; } = new List<User>();
 
         public QueueMember model;
 
@@ -38,6 +41,11 @@ namespace PbxHub.Admin.Components.Queues
         {
             StateHasChanged();
             memberAddDlg.Show();
+        }
+
+        protected async Task AddQueueMembers(List<User> members)
+        {
+            await OnAddMembersToQueue.InvokeAsync(members);
         }
     }
 }
