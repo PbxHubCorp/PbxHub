@@ -1,30 +1,28 @@
 ﻿@layout Layout
 @page "/account/login"
 
-<div class="card">
-    <h4 class="card-header">PBX Login</h4>
-    <div class="card-body">
+<div class="card login-card" style="">
+    <h5 class="card-header">PBX Login</h5>
+    <div class="card-body" style="text-align: center">
         <EditForm Model="@model" OnValidSubmit="OnValidSubmit">
             <DataAnnotationsValidator />
             <div class="form-group">
-                <label>Username</label>
-                <InputText @bind-Value="model.email" class="form-control" />
-                <ValidationMessage For="@(() => model.email)" />
+                <TextField ClassName="client-info-text" @bind-Value="model.email" Placeholder="Username" />
             </div>
             <div class="form-group">
-                <label>Password</label>
-                <InputText @bind-Value="model.password" type="password" class="form-control" />
-                <ValidationMessage For="@(() => model.password)" />
+                <TextField ClassName="client-info-text" type="password" @bind-Value="model.password" Placeholder="Password" />
             </div>
-            <button disabled="@loading" class="btn btn-primary">
+            <button disabled="@loading" class="btn btn-primary" style="width: 100px;">
                 @if (loading)
                 {
                     <span class="spinner-border spinner-border-sm mr-1"></span>
                 }
                 Login
             </button>
-            <NavLink href="account/reset-password" class="btn btn-link">Reset Password</NavLink>
         </EditForm>
+    </div>
+    <div class="card-footer">
+        <NavLink href="/" class="btn btn-link">Reset Password</NavLink>
     </div>
 </div>
 

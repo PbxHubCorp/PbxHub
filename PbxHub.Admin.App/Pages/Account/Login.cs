@@ -1,14 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
-using System.Net;
-using PbxHub.Admin.App.Models.Account;
+using PbxHub.Common;
 using PbxHub.Admin.App.Services;
-using System.Web;
 
 namespace PbxHub.Admin.App.Pages.Account
 {
@@ -30,8 +23,7 @@ namespace PbxHub.Admin.App.Pages.Account
             try
             {
                 await AccountService.Login(model);
-                //var returnUrl = HttpUtility.ParseQueryString(new Uri(NavigationManager.Uri).Query)["/Pages/Dashboard/Dashboard"];
-                NavigationManager.NavigateTo("/Pages/Dashboard/Dashboard");
+                NavigationManager.NavigateTo("/dashboard");
             }
             catch (Exception ex)
             {

@@ -1,4 +1,6 @@
-﻿<Theme>
+﻿@using System.Threading;
+
+<Theme>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
             @*<RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />*@
@@ -13,5 +15,13 @@
 </Theme>
 
 @code {
-    
+
+    [Inject]
+    public IAccountService AccountService { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        return AccountService.Initialize();        
+
+    }
 }

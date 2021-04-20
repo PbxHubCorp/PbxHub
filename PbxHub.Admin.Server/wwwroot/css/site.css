@@ -158,6 +158,14 @@ app {
     justify-content: center;
 }
 
+.login-card {
+    width: 300px;
+    margin: auto;
+    top: 50%;
+    transform: translate(0, -50%);
+    background-color: #212529;
+}
+
 @media (min-width: 576px) {
     .modal-dialog {
         max-width: 540px;

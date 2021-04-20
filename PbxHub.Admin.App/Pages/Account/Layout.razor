@@ -1,9 +1,30 @@
 ﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components
+@using BlazorFluentUI.Themes.Default
+@using BlazorFluentUI.Routing
 
-<div class="siteWrapper">
-    <div class="siteContent">
-        <div class="sectionWrapper" >
-            @Body
-        </div>
-    </div>
+<div style="height: 100vh; @dark">
+    @Body
 </div>
+
+@code{
+    [Inject]
+    public ThemeProvider ThemeProvider { get; set; }
+
+    private bool? customTheme;
+    private string dark;
+
+    private Rule ScrollbarRule = new Rule();
+
+    protected override void OnInitialized()
+    {
+        customTheme = ThemeProvider.Theme.Palette.GetType() == typeof(DefaultPaletteDark);
+
+        var palette = new DefaultPaletteDark();
+        ThemeProvider.UpdateTheme(palette, new DefaultSemanticColorsDark(palette), new DefaultSemanticTextColorsDark(palette));
+
+        dark = $"background-color: {ThemeProvider.Theme.SemanticColors.BodyBackground}";
+
+        base.OnInitialized();
+    }
+}

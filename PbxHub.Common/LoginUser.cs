@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
 
-namespace PbxHub.Admin.App.Models.Account
+namespace PbxHub.Common
 {
     public class LoginUser
     {
