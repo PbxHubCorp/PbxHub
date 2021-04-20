@@ -2,7 +2,14 @@
 @using PbxHub.Admin.Components.Queues;
 @using PbxHub.Common;
 
-<QueueEdit QueueModel="@model" QueueMembers="@queueMembers"></QueueEdit>
+<div class="row">
+    <div class="col-md-8">
+        <QueueSetting QueueModel="@model"></QueueSetting>
+    </div>
+    <div class="col-md-4">
+        <QueueMemberList QueueMembers="@queueMembers" QueueEligibleMembers="@queueEligibleMembers" OnQueueMemberDeleted="QueueMemberDeleted"></QueueMemberList>
+    </div>
+</div>
 
 @code {
     private Queue model;
@@ -14,8 +21,13 @@
 
     public IEnumerable<QueueMember> queueMembers { get; set; } = new List<QueueMember>();
 
+    public IEnumerable<QueueMember> queueEligibleMembers { get; set; } = new List<QueueMember>();
+
     [Inject]
     public IQueueService QueueService { get; set; }
+
+    [Inject]
+    public IQueueMemberService QueueMemberService { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -25,7 +37,14 @@
     protected override async Task OnParametersSetAsync()
     {
         model = await QueueService.GetById(Id);
-        queueMembers = (await QueueService.GetMembers(Id)).ToList();
-        Console.WriteLine("Debug");
+        queueMembers = await QueueService.GetMembers(Id);
+        queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
+    }
+
+    protected async Task QueueMemberDeleted(int queueMemberId)
+    {
+        await QueueMemberService.DeleteMember(queueMemberId);
+        queueMembers = await QueueService.GetMembers(Id);
+        queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
     }
 }

@@ -1,0 +1,40 @@
+﻿<h3 class="page-title">Members</h3>
+<hr class="separate-line" />
+
+<table border="0">
+    <tr>
+        <th>Name</th>
+        <th>Extension</th>
+        <th>Prority</th>
+        <th></th>
+    </tr>
+
+    @if (QueueMembers != null)
+    {
+        @foreach (var item in QueueMembers)
+        {
+            <tr>
+                <td>@item.firstName @item.lastName</td>
+                <td>@item.extension</td>
+                <td>@item.priority</td>
+                <td>
+                    <a @onclick="@(() => ShowQueueMemberEditDlg(@item))" style="color:#0366d6">
+                        <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
+                    </a>
+                    <a @onclick="@(() => DeleteQueueMember(@item.queueMemberId))" style="color: white">
+                        <i class="fa fa-times"></i>
+                    </a>
+                </td>
+            </tr>
+        }
+    }
+
+</table>
+<div class="col-md-12">
+    <div class="row" style="justify-content: center; margin-top: 20px;">
+        <PrimaryButton IconName="Add" OnClick="@(() => ShowQueueMemeberAddDlg())" >Add Member</PrimaryButton>
+    </div>
+</div>
+
+<QueueMemberEditDlg @ref="memberEditDlg" Model="@model" />
+<QueueMemberAddDlg @ref="memberAddDlg" QueueEligibleMembers="@QueueEligibleMembers" />

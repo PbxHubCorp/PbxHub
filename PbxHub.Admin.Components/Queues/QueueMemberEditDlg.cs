@@ -3,7 +3,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Queues
 {
-    public partial class QueueMemberDlg: ComponentBase
+    public partial class QueueMemberEditDlg : ComponentBase
     {
         public bool ShowDialog { get; set; }
 

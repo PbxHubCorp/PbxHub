@@ -1,7 +1,6 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 
-
 namespace PbxHub.Common
 {
     public class Queue
@@ -28,27 +27,6 @@ namespace PbxHub.Common
         [Required]
         public int wrapLength { get; set; }
         public QueueMember[] members { get; set; }
-    }
-
-    public class QueueMember
-    {
-
-        [Required]
-        public int pbxqueueMemberId { get; set; }
-        [Required]
-        public int queueId { get; set; }
-        [Required]
-        public int userId { get; set; }
-        public string firstName { get; set; }
-        public string lastName { get; set; }
-        [Required]
-        public int extension { get; set; }
-        [Required]
-        public int callCount { get; set; }
-        [Required]
-        public int priority { get; set; }
-        public int maxCallsPerDay { get; set; }
-
     }
 
     public class Pbxqueue
