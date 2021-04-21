@@ -60,6 +60,7 @@ namespace PbxHub.Admin.Server
             });
 
             services.AddHttpClient<IQueueMemberService, QueueMemberService>(client =>
+            services.AddHttpClient<IPhoneNumberService, PhoneNumberService>(client =>
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
