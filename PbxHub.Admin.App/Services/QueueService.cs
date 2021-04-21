@@ -1,9 +1,11 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Common;
 using Newtonsoft.Json;
+using System.Text;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -54,8 +56,7 @@ namespace PbxHub.Admin.App.Services
 
         public async Task AddMembers(int queueId, User[] members)
         {
-            var json = JsonConvert.SerializeObject(members);
-            await _httpClient.PostJsonAsync($"/api/Queue/AddMembers/{queueId}", json);
+            await _httpClient.PostJsonAsync($"/api/Queue/AddEligibleMembers/{queueId}", members);
         }
 
         public async Task<Queue> GetById(int queueId)

@@ -44,16 +44,19 @@
     protected async Task QueueMemberDeleted(int queueMemberId)
     {
         await QueueService.DeleteQueueMember(queueMemberId);
-        queueMembers = await QueueService.GetMembers(Id);
-        queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
-        StateHasChanged();
+        UpdatePage();
     }
 
     protected async Task AddMembersToQueue(List<User> members)
     {
         await QueueService.AddMembers(Id, members.ToArray<User>());
+        UpdatePage();
+    }
+
+    protected async Task UpdatePage()
+    {
         queueMembers = await QueueService.GetMembers(Id);
         queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
-        @*StateHasChanged();*@
+        StateHasChanged();
     }
 }
