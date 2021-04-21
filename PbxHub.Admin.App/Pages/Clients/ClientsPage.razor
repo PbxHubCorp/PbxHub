@@ -1,6 +1,7 @@
 ﻿@page "/clients"
 
 @using PbxHub.Admin.Components.Clients;
+@using PbxHub.Admin.Components.PopUpBoxes;
 @using PbxHub.Common;
 
 <div class="page-header">
@@ -16,21 +17,26 @@
 <hr class="separate-line" />
 <br />
 <div class="row">
-    <ClientList Clients="@clients"></ClientList>
+    <ClientList Clients="@clients" OnClientDeleted="ShowConfirmPwdDlg"></ClientList>
 </div>
+<ConfirmPasswordDlg @ref="confirmPwdDlg" OnSubmitClicked="DeleteClient" WarningText="@warningText"></ConfirmPasswordDlg>
+
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
+    [Inject]
+    public IClientService ClientService { get; set; }
+    public IEnumerable<Client> clients { get; set; } = new List<Client>();
+    private ConfirmPasswordDlg confirmPwdDlg;
+    private int selectedId { get; set; }
+    private string warningText { get; set; }
+
     protected override void OnInitialized()
     {
         Layout.TopHeader = "Clients";
+        warningText = "This action cannot be undone. This will permanently delete the selected client and all information related to this from the server.\nPlease type your password to confirm your permission.";
     }
-
-    [Inject]
-    public IClientService ClientService { get; set; }
-
-    public IEnumerable<Client> clients { get; set; } = new List<Client>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -40,10 +46,26 @@
     protected override async Task OnParametersSetAsync()
     {
         clients = (await ClientService.GetAll()).ToList();
-        Console.WriteLine(clients.ToString());
     }
 
     private void OnClickHandler(string button)
     {
+    }
+
+    protected async Task ShowConfirmPwdDlg(int clientId)
+    {
+        confirmPwdDlg.Show();
+        selectedId = clientId;
+    }
+
+    protected async Task DeleteClient(string pwdValue)
+    {
+        if (pwdValue != null)
+        {
+            await ClientService.Delete(selectedId);
+        }
+
+        clients = await ClientService.GetAll();
+        StateHasChanged();
     }
 }

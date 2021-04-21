@@ -4,7 +4,7 @@
 @using PbxHub.Admin.Components.Clients;
 @using PbxHub.Common;
 
-<ClientEdit ClientModel="@model"></ClientEdit>
+<ClientEdit ClientModel="@model" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient"></ClientEdit>
 
 @code {
     private Client model { get; set; }
@@ -34,5 +34,30 @@
         {
             model = new Client();
         }
+    }
+
+    protected async Task SaveClient(Client model)
+    {
+        if (IsEditPage)
+        {
+            await ClientService.Update(Id, model);
+        }
+        else
+        {
+            await ClientService.Add(model);
+        }
+    }
+
+    protected async Task DiscardClient()
+    {
+        if (IsEditPage)
+        {
+            model = await ClientService.GetById(Id);
+        }
+        else
+        {
+            model = new Client();
+        }
+        StateHasChanged();
     }
 }

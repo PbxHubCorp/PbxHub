@@ -63,7 +63,7 @@ namespace PbxHub.Admin.App.Services
         {
             return await _httpClient.GetJsonAsync<Queue>($"/api/Queue/{queueId}");
         }
-                
+
         public async Task Update(int queueId, Queue model)
         {
             await _httpClient.PutJsonAsync($"/api/Queue/{queueId}", model);

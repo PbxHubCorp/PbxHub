@@ -13,6 +13,7 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<User>> GetUsersByClientId(int id);
         Task Update(int id, Client model);
         Task Delete(int id);
+        Task<Client> Add(Client model);
     }
 
     public class ClientService : IClientService
@@ -47,6 +48,11 @@ namespace PbxHub.Admin.App.Services
         public async Task Delete(int id)
         {
             await _httpClient.DeleteAsync($"/api/Client/{id}");
+        }
+
+        public async Task<Client> Add(Client model)
+        {
+            return await _httpClient.PostJsonAsync<Client>($"/api/Client", model);
         }
     }
 }

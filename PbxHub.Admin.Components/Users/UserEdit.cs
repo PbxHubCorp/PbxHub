@@ -12,9 +12,9 @@ namespace PbxHub.Admin.Components.Users
 
         public DidListsDlg didListDlg { get; set; }
 
-        public ChangePwdDlg changeSipPwdDlg { get; set; }
+        public ChangePasswordDlg changeSipPwdDlg { get; set; }
 
-        public ChangePwdDlg changePortalPwdDlg { get; set; }
+        public ChangePasswordDlg changePortalPwdDlg { get; set; }
 
         protected override Task OnInitializedAsync()
         {

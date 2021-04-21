@@ -166,6 +166,11 @@ app {
     background-color: #212529;
 }
 
+.form-btns {
+    margin-top: 50px;
+    justify-content: space-evenly;
+}
+
 @media (min-width: 576px) {
     .modal-dialog {
         max-width: 540px;

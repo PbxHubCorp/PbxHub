@@ -34,7 +34,8 @@ namespace PbxHub.Admin.Components.Queues
             if (button == "Assign")
             {
                 ShowDialog = false;
-                await OnAddQueueMembers.InvokeAsync(AddMembers);                
+                await OnAddQueueMembers.InvokeAsync(AddMembers);
+                AddMembers.Clear();
             }
 
             if (button == "Cancel")

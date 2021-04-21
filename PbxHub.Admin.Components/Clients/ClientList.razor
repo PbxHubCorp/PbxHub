@@ -31,14 +31,13 @@
             <td>@item.callReportingHistory</td>
             <td>@item.callRecording</td>
             <td>
-                <a href="clients/@item.clientId">
+                <a href="clients/@item.clientId" style="margin-right:10px;">
                     <i class="fas fa-pen"></i>
+                </a>
+                <a @onclick="@(() => DeleteClient(@item.clientId))">
+                    <i class="fa fa-times"></i>
                 </a>
             </td>
         </tr>
     }
 </table>
-
-@code {
-
-}

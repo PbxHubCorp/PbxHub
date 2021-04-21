@@ -25,7 +25,6 @@ else
                             <TextField ClassName="client-info-text" @bind-Value="UserModel.firstName" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">Last Name:</Label>
@@ -34,7 +33,6 @@ else
                             <TextField ClassName="client-info-text" @bind-Value="UserModel.lastName" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">Email:</Label>
@@ -43,7 +41,6 @@ else
                             <TextField ClassName="client-info-text" @bind-Value="UserModel.email" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">Extension:</Label>
@@ -52,7 +49,6 @@ else
                             <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.extension" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">DID:</Label>
@@ -66,7 +62,6 @@ else
                             </button>
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">License Type:</Label>
@@ -75,7 +70,6 @@ else
                             <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.licenseType" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">Other Setting:</Label>
@@ -85,7 +79,6 @@ else
                         </div>
                     </div>
                 </div>
-
                 <div class="col-md-5">
                     <div class="client-info row">
                         <div class="col-md-5">
@@ -95,7 +88,6 @@ else
                             <TextField ClassName="client-info-text" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">FollowMeDelay:</Label>
@@ -104,7 +96,6 @@ else
                             <TextField ClassName="client-info-text" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">Ring Time:</Label>
@@ -113,7 +104,6 @@ else
                             <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.ringTime" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">Phone Type:</Label>
@@ -122,7 +112,6 @@ else
                             <TextField ClassName="client-info-text" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">SipUsername:</Label>
@@ -131,7 +120,6 @@ else
                             <TextField ClassName="client-info-text" @bind-Value="UserModel.sipUserName" Placeholder="Default Value" />
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">SipPassword:</Label>
@@ -145,7 +133,6 @@ else
                             </button>
                         </div>
                     </div>
-
                     <div class="client-info row">
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">PortalPassword:</Label>
@@ -161,7 +148,6 @@ else
                     </div>
                 </div>
             </div>
-
             <div class="row">
                 <div class="col-md-12">
                     <div class="row">
@@ -175,7 +161,6 @@ else
                             <Checkbox Label="Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.enabled" />
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
                             <Checkbox Label="FollowMe:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.followMe" />
@@ -187,7 +172,6 @@ else
                             <Checkbox Label="CallerID DID:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
                         </div>
                     </div>
-
                     <div class="row">
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
                             <Checkbox Label="Default Label:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
@@ -199,29 +183,18 @@ else
                             <Checkbox Label="Portal Access:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
                         </div>
                     </div>
-                    <div class="row" style="padding-top: 100px">
-                        <div class="col-md-3" style="text-align: center">
-                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">Submit Changes</PrimaryButton>
-                        </div>
-
-                        <div class="col-md-3" style="text-align: center">
-                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard Changes</PrimaryButton>
-                        </div>
-
-                        <div class="col-md-3" style="text-align: center">
-                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Delete">Delete User</PrimaryButton>
-                        </div>
-
-                        <div class="col-md-3" style="text-align: center">
-                            <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary"))>Send Welcome Email</PrimaryButton>
-                        </div>
-                    </div>
-                </div>
+                </div>                
+            </div>
+            <div class="row form-btns">
+                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">Submit Changes</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard Changes</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Delete">Delete User</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary"))>Send Welcome Email</PrimaryButton>
             </div>
         </EditForm>
 
         <DidListsDlg @ref="didListDlg"></DidListsDlg>
-        <ChangePwdDlg @ref="changeSipPwdDlg"></ChangePwdDlg>
-        <ChangePwdDlg @ref="changePortalPwdDlg"></ChangePwdDlg>
+        <ChangePasswordDlg @ref="changeSipPwdDlg"></ChangePasswordDlg>
+        <ChangePasswordDlg @ref="changePortalPwdDlg"></ChangePasswordDlg>
     }
 </div>
