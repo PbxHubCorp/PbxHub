@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Queues
 {
-    public partial class QueueMemberList : ComponentBase
+    public partial class QueueMemberList
     {
         [Parameter]
         public EventCallback<int> OnQueueMemberDeleted { get; set; }

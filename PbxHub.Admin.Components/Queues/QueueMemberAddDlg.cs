@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Queues
 {
-    public partial class QueueMemberAddDlg : ComponentBase
+    public partial class QueueMemberAddDlg
     {
         public bool ShowDialog { get; set; }
 

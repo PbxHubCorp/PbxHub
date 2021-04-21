@@ -5,7 +5,7 @@ using PbxHub.Admin.Components.PopUpBoxes;
 
 namespace PbxHub.Admin.Components.Users
 {
-    public partial class UserEdit : ComponentBase
+    public partial class UserEdit
     {
         [Parameter]
         public User UserModel { get; set; }

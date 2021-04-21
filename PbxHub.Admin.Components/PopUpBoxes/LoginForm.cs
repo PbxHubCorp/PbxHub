@@ -1,10 +1,9 @@
-﻿using System;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.PopUpBoxes
 {
-    public partial class LoginForm: ComponentBase
+    public partial class LoginForm
     {
 
         [Parameter]

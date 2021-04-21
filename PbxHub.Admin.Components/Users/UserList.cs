@@ -4,7 +4,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Users
 {
-    public partial class UserList : ComponentBase
+    public partial class UserList
     {
         [Parameter]
         public IEnumerable<User> Users { get; set; } = new List<User>();

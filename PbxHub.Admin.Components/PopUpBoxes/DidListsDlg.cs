@@ -2,7 +2,7 @@
 
 namespace PbxHub.Admin.Components.PopUpBoxes
 {
-    public partial class DidListsDlg: ComponentBase
+    public partial class DidListsDlg
     {
         public bool ShowDialog { get; set; }
 

@@ -3,7 +3,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Attendants
 {
-    public partial class RoutingEditDlg : ComponentBase
+    public partial class RoutingEditDlg
     {
         [Parameter]
         public Routing RoutingModel { get; set; }

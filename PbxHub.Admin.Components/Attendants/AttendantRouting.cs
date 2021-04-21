@@ -4,7 +4,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Attendants
 {
-    public partial class AttendantRouting : ComponentBase
+    public partial class AttendantRouting
     {
         [Parameter]
         public IEnumerable<Routing> Routings { get; set; } = new List<Routing>();

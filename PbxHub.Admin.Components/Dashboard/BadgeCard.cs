@@ -2,7 +2,7 @@
 
 namespace PbxHub.Admin.Components.Dashboard
 {
-    partial class BadgeCard : ComponentBase
+    partial class BadgeCard
     {
         [Parameter]
         public string BadgeText { get; set; }

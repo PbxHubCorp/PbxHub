@@ -4,7 +4,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Clients
 {
-    public partial class ClientList : ComponentBase
+    public partial class ClientList
     {
         [Parameter]
         public IEnumerable<Client> Clients { get; set; } = new List<Client>();

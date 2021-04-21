@@ -4,7 +4,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Queues
 {
-    public partial class QueueList : ComponentBase
+    public partial class QueueList
     {
         [Parameter]
         public IEnumerable<Queue> Queues { get; set; } = new List<Queue>();
