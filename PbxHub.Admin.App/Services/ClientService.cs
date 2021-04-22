@@ -14,6 +14,7 @@ namespace PbxHub.Admin.App.Services
         Task Update(int id, Client model);
         Task Delete(int id);
         Task<Client> Add(Client model);
+        Task<User> AddUser(int clientId, User user);
     }
 
     public class ClientService : IClientService
@@ -53,6 +54,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<Client> Add(Client model)
         {
             return await _httpClient.PostJsonAsync<Client>($"/api/Client", model);
+        }
+
+        public async Task<User> AddUser(int clientId, User user)
+        {
+            return await _httpClient.PostJsonAsync<User>($"/api/Client/AddUser/{clientId}", user);
         }
     }
 }

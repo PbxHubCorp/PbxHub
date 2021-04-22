@@ -10,11 +10,22 @@ namespace PbxHub.Admin.Components.Users
         [Parameter]
         public User UserModel { get; set; }
 
+        [Parameter]
+        public EventCallback<User> OnSaveUser { get; set; }
+
+        [Parameter]
+        public EventCallback OnDiscardUser { get; set; }
+
+        [Parameter]
+        public EventCallback<int> OnDeleteUser { get; set; }
+
         public DidListsDlg didListDlg { get; set; }
 
         public ChangePasswordDlg changeSipPwdDlg { get; set; }
 
         public ChangePasswordDlg changePortalPwdDlg { get; set; }
+
+        public ConfirmMessageBox DeleteConfirmation { get; set; }
 
         protected override Task OnInitializedAsync()
         {
@@ -38,6 +49,34 @@ namespace PbxHub.Admin.Components.Users
         protected void ShowChangePortalPwdDlg()
         {
             changePortalPwdDlg.Show();
+        }
+
+        protected async Task OnSaveHandler()
+        {
+            await OnSaveUser.InvokeAsync(UserModel);
+        }
+
+        protected async Task OnDiscardHandler()
+        {
+            await OnDiscardUser.InvokeAsync();
+        }
+
+        protected async Task OnDeleteHandler()
+        {
+            DeleteConfirmation.Show();
+        }
+
+        protected void OnSendMailHandler()
+        {
+
+        }
+
+        protected async Task ConfirmDelete(bool deleteConfirmed)
+        {
+            if (deleteConfirmed)
+            {
+                await OnDeleteUser.InvokeAsync(UserModel.userId);
+            }
         }
     }
 }

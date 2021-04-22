@@ -3,9 +3,12 @@
 @using PbxHub.Admin.Components.Users;
 @using PbxHub.Common;
 
+@inject IUserService UserService;
+@inject IClientService ClientService;
+
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add" Href="/users/new">New User</PrimaryButton>
+        <PrimaryButton IconName="Add" Href="@NewUserURL">New User</PrimaryButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
@@ -17,7 +20,7 @@
 <br />
 
 <div class="row">
-    <UserList Users="users"></UserList>
+    <UserList Users="Users" OnDeleteUser="DeleteUser"></UserList>
 </div>
 
 @code {
@@ -32,10 +35,9 @@
     [Parameter]
     public int Id { get; set; }
 
-    [Inject]
-    public IClientService ClientService { get; set; }
+    public IEnumerable<User> Users { get; set; } = new List<User>();
 
-    public IEnumerable<User> users { get; set; } = new List<User>();
+    private string NewUserURL { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -44,6 +46,14 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        users = await ClientService.GetUsersByClientId(Id);
+        NewUserURL = "/users/new/" + Id;
+        Users = await ClientService.GetUsersByClientId(Id);
+    }
+
+    protected async Task DeleteUser(int userId)
+    {
+        await UserService.Delete(userId);
+        Users = await ClientService.GetUsersByClientId(Id);
+        StateHasChanged();
     }
 }

@@ -155,7 +155,7 @@ else
                             <Checkbox Label="Voicemail:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
                         </div>
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="DND Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.dndAllowed" />
+                            <Checkbox Label="DND Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
                         </div>
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
                             <Checkbox Label="Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.enabled" />
@@ -169,32 +169,36 @@ else
                             <Checkbox Label="DND Allowed:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.dndAllowed" />
                         </div>
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="CallerID DID:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
+                            <Checkbox Label="CallerID DID:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="Default Label:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
+                            <Checkbox Label="Default Label:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
                         </div>
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
                             <Checkbox Label="Record Calls:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
                         </div>
                         <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="Portal Access:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
+                            <Checkbox Label="Portal Access:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
                         </div>
                     </div>
-                </div>                
+                </div>
             </div>
             <div class="row form-btns">
-                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Save">Submit Changes</PrimaryButton>
-                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Clear">Discard Changes</PrimaryButton>
-                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary")) IconName="Delete">Delete User</PrimaryButton>
-                <PrimaryButton OnClick=@(() => OnClickHandler("Default Primary"))>Send Welcome Email</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnSaveHandler()) IconName="Save">Submit Changes</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnDiscardHandler()) IconName="Clear">Discard Changes</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnDeleteHandler()) IconName="Delete">Delete User</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnSendMailHandler())>Send Welcome Email</PrimaryButton>
             </div>
         </EditForm>
 
         <DidListsDlg @ref="didListDlg"></DidListsDlg>
         <ChangePasswordDlg @ref="changeSipPwdDlg"></ChangePasswordDlg>
         <ChangePasswordDlg @ref="changePortalPwdDlg"></ChangePasswordDlg>
+        <ConfirmMessageBox @ref="DeleteConfirmation"
+                           Title="Delete Confirmation"
+                           Message=@($"Are you sure you want to delete the user \"{UserModel.firstName} {UserModel.lastName}\"?")
+                           ConfirmationChanged="ConfirmDelete" />
     }
 </div>

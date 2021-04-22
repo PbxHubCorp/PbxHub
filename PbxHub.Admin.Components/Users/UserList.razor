@@ -1,4 +1,6 @@
-﻿<table border="0">
+﻿@using PbxHub.Admin.Components.PopUpBoxes;
+ 
+<table border="0">
     <tr>
         <th>Name</th>
         <th>License Type</th>
@@ -27,7 +29,6 @@
                         @itemDid.phoneNumber
                     }
                 </td>
-
             }
             else
             {
@@ -36,14 +37,18 @@
             <td>@item.extension</td>
             <td>@item.recordCalls</td>
             <td>
-                <a href="/users/@item.userId">
+                <a href="/users/@item.userId" style="margin-right:10px">
                     <i class="fas fa-pen"></i>
+                </a>
+                <a @onclick="@(() => OnDeleteHandler(@item))">
+                    <i class="fa fa-times"></i>
                 </a>
             </td>
         </tr>
     }
 </table>
 
-@code {
-
-}
+<ConfirmMessageBox @ref="DeleteConfirmation"
+                    Title="Delete Confirmation"
+                    Message=@($"Are you sure you want to delete the user?")
+                    ConfirmationChanged="ConfirmDelete" />
