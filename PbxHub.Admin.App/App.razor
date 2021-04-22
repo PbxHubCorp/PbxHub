@@ -1,27 +1,48 @@
-﻿@using System.Threading;
-
-<Theme>
-    <Router AppAssembly="@typeof(App).Assembly">
-        <Found Context="routeData">
-            @*<RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />*@
-            <AppRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
-        </Found>
-        <NotFound>
+﻿@using Microsoft.AspNetCore.Components.Authorization;
+<Router AppAssembly="@typeof(App).Assembly">
+    <Found Context="routeData">
+        <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+            <NotAuthorized>
+                <p>Hey! You're not allowed in here.</p>
+            </NotAuthorized>
+            <Authorizing>
+                <p>Just checking with the boss you can come in.</p>
+            </Authorizing>
+        </AuthorizeRouteView>
+    </Found>
+    <NotFound>
+        <CascadingAuthenticationState>
             <LayoutView Layout="@typeof(MainLayout)">
                 <p>Sorry, there's nothing at this address.</p>
             </LayoutView>
-        </NotFound>
-    </Router>
-</Theme>
+        </CascadingAuthenticationState>
+    </NotFound>
+</Router>
+
+
 
 @code {
 
     [Inject]
     public IAccountService AccountService { get; set; }
 
-    protected override Task OnInitializedAsync()
+    public bool isinit;
+
+    protected override async Task OnInitializedAsync()
     {
-        return AccountService.Initialize();        
+        isinit = false;
+        try
+        {
+            await AccountService.Initialize();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+        }
+        finally
+        {
+            isinit = true;
+        }
 
     }
 }
