@@ -44,8 +44,9 @@
         }
         else
         {
-            await ClientService.Add(model);
+            model = await ClientService.Add(model);
         }
+        StateHasChanged();
     }
 
     protected async Task DiscardClient()

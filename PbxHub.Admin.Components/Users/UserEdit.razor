@@ -46,7 +46,7 @@ else
                             <Label ClassName="client-info-label">Extension:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.extension" Placeholder="Default Value" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Text" @bind-Value="UserModel.extension" Placeholder="Default Value" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -54,7 +54,7 @@ else
                             <Label ClassName="client-info-label">DID:</Label>
                         </div>
                         <div class="col-md-6">
-                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                            <TextField ClassName="client-info-text" Value="@UserModel.didListStr()" Placeholder="Default Value" />
                         </div>
                         <div class="col-md-1">
                             <button class="edit-btn" @onclick="ShowDidListDlg">
@@ -85,7 +85,7 @@ else
                             <Label ClassName="client-info-label">FollowMe#:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                            <TextField ClassName="client-info-text" Value="@UserModel.followMesStr()" Placeholder="Default Value" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -117,7 +117,7 @@ else
                             <Label ClassName="client-info-label">SipUsername:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="UserModel.sipUserName" Placeholder="Default Value" />
+                            <TextField ClassName="client-info-text" @bind-Value="UserModel.sipUserName" Placeholder="Default Value" ReadOnly="true"/>
                         </div>
                     </div>
                     <div class="client-info row">
@@ -193,7 +193,7 @@ else
             </div>
         </EditForm>
 
-        <DidListsDlg @ref="didListDlg"></DidListsDlg>
+        <DidListsDlg @ref="didListDlg" Dids="UserModel.didList"></DidListsDlg>
         <ChangePasswordDlg @ref="changeSipPwdDlg"></ChangePasswordDlg>
         <ChangePasswordDlg @ref="changePortalPwdDlg"></ChangePasswordDlg>
         <ConfirmMessageBox @ref="DeleteConfirmation"
