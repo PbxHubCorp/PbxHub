@@ -30,7 +30,6 @@ namespace PbxHub.Admin.Server
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
-            services.AddSingleton<WeatherForecastService>();
             services.AddBlazorFluentUI();
 
             services.AddScoped<AuthenticationStateProvider, CustomAuthenticationProvider>();

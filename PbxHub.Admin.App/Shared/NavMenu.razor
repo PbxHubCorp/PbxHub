@@ -60,17 +60,16 @@
             {
                 navClients = new List<NavBarItem> { };
 
-                foreach (var item in clients)
+            foreach (var item in clients)
+            {
+                navClients.Add(new NavBarItem()
                 {
-                    navClients.Add(new NavBarItem()
-                    {
-                        Text = item.clientName,
-                        Url = $"/clients/{item.clientId}",
-                        Id = $"client-{item.clientId}",
-                        IconName = "Contact",
-                        IsExpanded = false,
-                        Key = $"2-{item.clientId}",
-                        Items = new List<NavBarItem> {
+                    Text = item.clientName,
+                    Url = $"/clients/{item.clientId}",
+                    Id = $"client-{item.clientId}",
+                    IconName = "Contact",
+                    IsExpanded = false,
+                    Items = new List<NavBarItem> {
                         new NavBarItem
                         {
                             Text="Users",
@@ -78,7 +77,6 @@
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-1",
                             IconName="List",
-                            Key="2.1.1"
                         },
                         new NavBarItem
                         {
@@ -87,7 +85,6 @@
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-2",
                             IconName="List",
-                            Key="2.1.2"
                         },
                         new NavBarItem
                         {
@@ -96,7 +93,6 @@
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-3",
                             IconName="List",
-                            Key="2.1.3"
                         },
                         new NavBarItem
                         {
@@ -105,7 +101,6 @@
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-4",
                             IconName="List",
-                            Key="2.1.4"
                         },
                         new NavBarItem
                         {
@@ -114,7 +109,6 @@
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-5",
                             IconName="List",
-                            Key="2.1.5"
                         },
                         new NavBarItem
                         {
@@ -123,42 +117,40 @@
                             NavMatchType=NavMatchType.AnchorOnly,
                             Id = $"client-{item.clientId}-6",
                             IconName="List",
-                            Key="2.1.6"
                         }
                     }
                     }
                     );
                 }
 
-                navItems = new List<NavBarItem> {
-                    new NavBarItem() {
-                        Text= "Dashboard",
-                        Url="/dashboard",
-                        Id="Dashboard",
-                        IconName="Home",
-                        NavMatchType= NavMatchType.AnchorOnly,
-                        Key="1"},
-                    new NavBarItem() {
-                        Text= "Clients",
-                        Url="/clients",
-                        Id="test2",
-                        IconName="Contact",
-                        NavMatchType= NavMatchType.AnchorOnly,
-                        Key="2",
-                        IsExpanded=true,
-                        Items = navClients
-                    },
-                    new NavBarItem() {
-                        Text= "Maintenance",
-                        Url="/maintenance",
-                        NavMatchType= NavMatchType.AnchorOnly,
-                        Id="Maintenance",
-                        IconName="List",
-                        IsExpanded=false,
-                        Key="3",
-                        Items = new List<NavBarItem> {
-                            new NavBarItem
-                            {
+
+            navItems = new List<NavBarItem> {
+            new NavBarItem() {
+                Text= "Dashboard",
+                Url="/dashboard",
+                Id="Dashboard",
+                IconName="Home",
+                NavMatchType= NavMatchType.AnchorOnly
+            },
+            new NavBarItem() {
+                Text= "Clients",
+                Url="/clients",
+                Id="test2",
+                IconName="Contact",
+                NavMatchType= NavMatchType.AnchorOnly,
+                IsExpanded=true,
+                Items = navClients
+            },
+            new NavBarItem() {
+                Text= "Maintenance",
+                Url="/maintenance",
+                NavMatchType= NavMatchType.AnchorOnly,
+                Id="Maintenance",
+                IconName="List",
+                IsExpanded=false,
+                Items = new List<NavBarItem> {
+                    new NavBarItem
+                    {
 
                             }
                     }},

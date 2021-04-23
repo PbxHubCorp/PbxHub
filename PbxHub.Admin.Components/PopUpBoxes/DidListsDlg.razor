@@ -8,62 +8,23 @@
                 </div>
                 <div class="modal-body">
                     <table border="0">
-                        <tr>
-                            <th>DID</th>
-                            <th>Label</th>
-                            <th>Destination Type</th>
-                            <th>Destination</th>
-                            <th></th>
-                        </tr>
-                        <tr>
-                            <td>757-555-2520</td>
-                            <td>Main Number</td>
-                            <td>AutoAttendant</td>
-                            <td>3900</td>
-                            <td>
-                                <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>757-555-2521</td>
-                            <td>User1 Desk</td>
-                            <td>User</td>
-                            <td>2521</td>
-                            <td>
-                                <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>757-555-2522</td>
-                            <td>User3 Desk</td>
-                            <td>User</td>
-                            <td>2522</td>
-                            <td>
-                                <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>757-555-2523</td>
-                            <td>User4 webphone</td>
-                            <td>User</td>
-                            <td>2523</td>
-                            <td>
-                                <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-                            </td>
-                        </tr>
-
-                        <tr>
-                            <td>757-555-2524</td>
-                            <td>Available</td>
-                            <td>Unassigned</td>
-                            <td>None</td>
-                            <td>
-                                <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-                            </td>
-                        </tr>
+                        <thead>
+                            <tr>
+                                <th>DID</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(var item in Dids)
+                            { 
+                            <tr>
+                                <td>@item.phoneNumber</td>
+                                <td>
+                                    <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
+                                </td>
+                            </tr>
+                            }
+                        </tbody>
                     </table>
                 </div>
                 <div class="modal-footer">

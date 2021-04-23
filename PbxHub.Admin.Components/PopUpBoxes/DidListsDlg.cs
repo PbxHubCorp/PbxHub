@@ -1,9 +1,14 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System.Collections.Generic;
+using Microsoft.AspNetCore.Components;
+using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.PopUpBoxes
 {
     public partial class DidListsDlg
     {
+        [Parameter]
+        public IEnumerable<Did> Dids { get; set; } = new List<Did>();
+
         public bool ShowDialog { get; set; }
 
         public void Show()

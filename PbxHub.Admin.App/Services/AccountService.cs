@@ -90,7 +90,6 @@ namespace PbxHub.Admin.App.Services
                 User.lastName = model.lastName ;
                 User.email = model.email;
                 User.authLevel = model.authLevel;
-                User.currentClient = model.currentClient;
                 await _localStorageService.SetItem(_userKey, User);
             }
         }

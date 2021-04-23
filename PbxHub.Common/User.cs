@@ -1,18 +1,23 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace PbxHub.Common
 {
     public class User
     {
+        public User()
+        {
+            Guid g = Guid.NewGuid();
+            sipUserName = g.ToString();
+            didList = new List<Did>();
+            followMes = new List<FollowMe>();            
+        }
+
         public int userId { get; set; }
         public string firstName { get; set; }
         public string lastName { get; set; }
         public string email { get; set; }
         public int authLevel { get; set; }
-        public string authToken { get; set; }
-        public string authExpire { get; set; }
-        public int currentClient { get; set; }
-
         public int extension { get; set; }
         public List<Did> didList { get; set; }
         public List<FollowMe> followMes { get; set; }
@@ -25,15 +30,31 @@ namespace PbxHub.Common
         public bool dndAllowed { get; set; }
         public bool enabled { get; set; }
         public bool recordCalls { get; set; }
-    }
 
-    public class Did
-    {
-        public int phoneNumber { get; set; }
-    }
+        public string didListStr()
+        {
+            if (didList == null || didList.Count == 0)
+            {
+                return "N/N";
+            }
+            else
+            {
+                string firstNumber = didList[0].phoneNumber.ToString();
+                return firstNumber + " (" + didList.Count.ToString() + ")";
+            }
+        }
 
-    public class FollowMe
-    {
-        public string dialString { get; set; }
+        public string followMesStr()
+        {
+            if (followMes == null || followMes.Count == 0)
+            {
+                return "N/N";
+            }
+            else
+            {
+                string firstValue = followMes[0].dialString;
+                return firstValue + " (" + followMes.Count.ToString() + ")";
+            }
+        }
     }
 }
