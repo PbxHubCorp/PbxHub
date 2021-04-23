@@ -1,27 +1,45 @@
-﻿@using System.Threading;
-
+﻿@using Microsoft.AspNetCore.Components.Authorization;
 <Theme>
     <Router AppAssembly="@typeof(App).Assembly">
         <Found Context="routeData">
-            @*<RouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />*@
-            <AppRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)" />
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <NotAuthorized>
+                    <RedirectToLogin />
+                </NotAuthorized>
+                <Authorizing>
+                    <p>Just checking with the boss you can come in.</p>
+                </Authorizing>
+            </AuthorizeRouteView>
         </Found>
         <NotFound>
-            <LayoutView Layout="@typeof(MainLayout)">
-                <p>Sorry, there's nothing at this address.</p>
-            </LayoutView>
+            <CascadingAuthenticationState>
+                <LayoutView Layout="@typeof(MainLayout)">
+                    <p>Sorry, there's nothing at this address.</p>
+                </LayoutView>
+            </CascadingAuthenticationState>
         </NotFound>
     </Router>
 </Theme>
 
 @code {
 
-    [Inject]
-    public IAccountService AccountService { get; set; }
+    [CascadingParameter]
+    private Task<AuthenticationState> authenticationStateTask { get; set; }
 
-    protected override Task OnInitializedAsync()
+    private string _authMessage;
+
+    private async Task LogUsername()
     {
-        return AccountService.Initialize();        
+        var authState = await authenticationStateTask;
+        var user = authState.User;
 
+        if (user.Identity.IsAuthenticated)
+        {
+            _authMessage = $"{user.Identity.Name} is authenticated.";
+        }
+        else
+        {
+            _authMessage = "The user is NOT authenticated.";
+        }
     }
 }

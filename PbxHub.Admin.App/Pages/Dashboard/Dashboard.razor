@@ -1,4 +1,6 @@
 ﻿@page "/dashboard"
+@attribute [Authorize(Roles = "Administrator")]
+
 @using PbxHub.Admin.Components.Dashboard;
 
 <div class="row">

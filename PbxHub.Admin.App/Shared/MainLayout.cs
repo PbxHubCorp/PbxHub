@@ -12,7 +12,7 @@ namespace PbxHub.Admin.App.Shared
 
         public bool IsLogin { get; set; }
 
-        public Login _login { get; set; }
+        public LoginPage _login { get; set; }
 
         protected void AppVersionPop()
         {
