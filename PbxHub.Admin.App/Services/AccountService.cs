@@ -3,6 +3,8 @@ using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Common;
+using Microsoft.AspNetCore.Components.Authorization;
+using PbxHub.Admin.App.Services.Middlewares;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -26,13 +28,17 @@ namespace PbxHub.Admin.App.Services
         private ILocalStorageService _localStorageService;
         private string _userKey = "user";
 
+        private readonly AuthenticationStateProvider _authenticationStateProvider;
+
+
         public User User { get; private set; }
 
-        public AccountService(HttpClient httpClient, NavigationManager navigationManager, ILocalStorageService localStorageService)
+        public AccountService(HttpClient httpClient, NavigationManager navigationManager, ILocalStorageService localStorageService, AuthenticationStateProvider authenticationStateProvider)
         {
             _httpClient = httpClient;
             _localStorageService = localStorageService;
             _navigationManager = navigationManager;
+            _authenticationStateProvider = authenticationStateProvider;
         }
 
         public async Task Initialize()
@@ -44,6 +50,8 @@ namespace PbxHub.Admin.App.Services
         {
             User = await _httpClient.PostJsonAsync<User>("/api/Login", model);
             await _localStorageService.SetItem(_userKey, User);
+            (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
+
         }
 
         public async Task Logout()
@@ -51,6 +59,8 @@ namespace PbxHub.Admin.App.Services
             User = null;
             await _localStorageService.RemoveItem(_userKey);
             _navigationManager.NavigateTo("account/login");
+            (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
+
         }
 
         public async Task Register(User model)

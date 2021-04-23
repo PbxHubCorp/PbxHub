@@ -26,10 +26,34 @@ namespace PbxHub.Admin.App.Services.Middlewares
 				return anonymous;
 			}
 
+			string role = "";			
+			switch (User.authLevel)
+            {
+				case 1:
+					role = "Administrator";
+					break;
+				case 2:
+					role = "CustomerService";
+					break;
+				case 3:
+					role = "CustomerAdmin";
+					break;
+				case 4:
+					role = "User";
+					break;
+				default:
+					role = "";
+					break;
+            }
+
+			// role = "Administrator";
+			// role = "User";
+
 			var identity = new ClaimsIdentity(new[]
 				{
-				new Claim(ClaimTypes.Name, User.email),
-				new Claim(ClaimTypes.Email, User.email)
+				new Claim(ClaimTypes.Name, User.firstName),
+				new Claim(ClaimTypes.Email, User.email),
+				new Claim(ClaimTypes.Role, role)
 				}, "Authentication");
 
             var userClaimPrincipal = new ClaimsPrincipal(identity);
