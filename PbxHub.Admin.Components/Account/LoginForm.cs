@@ -8,10 +8,10 @@ namespace PbxHub.Admin.Components.Account
     public partial class LoginForm : ComponentBase
     {
 
-        LoginUser model = new LoginUser();
+        LoginInfo model = new LoginInfo();
 
         [Parameter]
-        public EventCallback<LoginUser> OnSubmit { get; set; }
+        public EventCallback<LoginInfo> OnSubmit { get; set; }
 
         private bool loading;
         

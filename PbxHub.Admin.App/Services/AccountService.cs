@@ -5,20 +5,17 @@ using System.Net.Http;
 using PbxHub.Common;
 using Microsoft.AspNetCore.Components.Authorization;
 using PbxHub.Admin.App.Services.Middlewares;
+using PbxHub.Admin.App.Helpers;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IAccountService
     {
-        User User { get; }
+        LoginUser User { get; }
         Task Initialize();
-        Task Login(LoginUser model);
+        Task Login(LoginInfo model);
         Task Logout();
-        Task Register(User model);
-        Task<IEnumerable<User>> GetAll();
-        Task<User> GetById(int id);
-        Task Update(int id, User model);
-        Task Delete(int id);
+        
     }
 
     public class AccountService : IAccountService
@@ -26,12 +23,11 @@ namespace PbxHub.Admin.App.Services
         private readonly HttpClient _httpClient;
         private NavigationManager _navigationManager;
         private ILocalStorageService _localStorageService;
-        private string _userKey = "user";
 
         private readonly AuthenticationStateProvider _authenticationStateProvider;
 
 
-        public User User { get; private set; }
+        public LoginUser User { get; private set; }
 
         public AccountService(HttpClient httpClient, NavigationManager navigationManager, ILocalStorageService localStorageService, AuthenticationStateProvider authenticationStateProvider)
         {
@@ -43,13 +39,13 @@ namespace PbxHub.Admin.App.Services
 
         public async Task Initialize()
         {
-            User = await _localStorageService.GetItem<User>(_userKey);
+            User = await _localStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
         }
 
-        public async Task Login(LoginUser model)
+        public async Task Login(LoginInfo model)
         {
-            User = await _httpClient.PostJsonAsync<User>("/api/Login", model);
-            await _localStorageService.SetItem(_userKey, User);
+            User = await _httpClient.PostJsonAsync<LoginUser>("/api/Login", model);
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
             (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
 
         }
@@ -57,50 +53,10 @@ namespace PbxHub.Admin.App.Services
         public async Task Logout()
         {
             User = null;
-            await _localStorageService.RemoveItem(_userKey);
+            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
             _navigationManager.NavigateTo("account/login");
             (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
 
-        }
-
-        public async Task Register(User model)
-        {
-            await _httpClient.PostJsonAsync("/api/Register", model);
-        }
-
-        public async Task<IEnumerable<User>> GetAll()
-        {
-            return await _httpClient.GetJsonAsync<User[]>("/api/User");
-        }
-
-        public async Task<User> GetById(int id)
-        {
-            return await _httpClient.GetJsonAsync<User>($"/api/User/{id}");
-        }
-
-        public async Task Update(int id, User model)
-        {
-            await _httpClient.PutJsonAsync($"/api/User/{id}", model);
-
-            // update stored user if the logged in user updated their own record
-            if (id == User.userId)
-            {
-                // update local storage
-                User.firstName = model.firstName;
-                User.lastName = model.lastName ;
-                User.email = model.email;
-                User.authLevel = model.authLevel;
-                await _localStorageService.SetItem(_userKey, User);
-            }
-        }
-
-        public async Task Delete(int id)
-        {
-            await _httpClient.DeleteAsync($"/api/User/{id}");
-
-            // auto logout if the logged in user deleted their own record
-            if (id == User.userId)
-                await Logout();
-        }
+        }        
     }
 }

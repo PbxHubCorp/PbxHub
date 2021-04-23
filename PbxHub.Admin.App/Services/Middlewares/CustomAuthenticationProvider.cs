@@ -19,7 +19,7 @@ namespace PbxHub.Admin.App.Services.Middlewares
 		public override async Task<AuthenticationState> GetAuthenticationStateAsync()
 		{
 
-			User = await _localStorageService.GetItem<User>("user");
+			User = await _localStorageService.GetItem<User>(Constant.STORAGE_ITEM_USER_KEY);
 			if (User == null)
 			{
 				var anonymous = new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity() { }));
@@ -30,16 +30,16 @@ namespace PbxHub.Admin.App.Services.Middlewares
 			switch (User.authLevel)
             {
 				case 1:
-					role = "Administrator";
+					role = Constant.AuthLevel.Administrator.ToString();
 					break;
 				case 2:
-					role = "CustomerService";
+					role = Constant.AuthLevel.CustomerService.ToString();
 					break;
 				case 3:
-					role = "CustomerAdmin";
+					role = Constant.AuthLevel.CustomerAdmin.ToString();
 					break;
 				case 4:
-					role = "User";
+					role = Constant.AuthLevel.User.ToString();
 					break;
 				default:
 					role = "";
@@ -54,11 +54,11 @@ namespace PbxHub.Admin.App.Services.Middlewares
 				new Claim(ClaimTypes.Name, User.firstName),
 				new Claim(ClaimTypes.Email, User.email),
 				new Claim(ClaimTypes.Role, role)
-				}, "Authentication");
+				}, Constant.CLAIM_AUTH_TYPE);
 
             var userClaimPrincipal = new ClaimsPrincipal(identity);
-			var loginUser = new AuthenticationState(userClaimPrincipal);
-			return loginUser;
+			var LoginInfo = new AuthenticationState(userClaimPrincipal);
+			return LoginInfo;
 		}
 
 		public void Notify()
