@@ -1,4 +1,6 @@
 ﻿
+using System;
+
 namespace PbxHub.Common
 {
     public class LoginUser
@@ -8,7 +10,7 @@ namespace PbxHub.Common
         public string email { get; set; }
         public int authLevel { get; set; }
         public string authToken { get; set; }
-        public string authExpire { get; set; }
+        public DateTime authExpire { get; set; }
         public int currentClient { get; set; }
 
     }

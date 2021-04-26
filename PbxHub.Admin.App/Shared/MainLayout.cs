@@ -12,8 +12,6 @@ namespace PbxHub.Admin.App.Shared
 
         public bool IsLogin { get; set; }
 
-        public LoginPage _login { get; set; }
-
         protected void AppVersionPop()
         {
             _versionpopup.Show();
