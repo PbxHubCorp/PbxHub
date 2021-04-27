@@ -60,104 +60,103 @@
             {
                 navClients = new List<NavBarItem> { };
 
-            foreach (var item in clients)
-            {
-                navClients.Add(new NavBarItem()
+                foreach (var item in clients)
                 {
-                    Text = item.clientName,
-                    Url = $"/clients/{item.clientId}",
-                    Id = $"client-{item.clientId}",
-                    IconName = "Contact",
-                    IsExpanded = false,
-                    Items = new List<NavBarItem> {
-                        new NavBarItem
-                        {
-                            Text="Users",
-                            Url=$"/clients/{item.clientId}/users",
-                            NavMatchType=NavMatchType.AnchorOnly,
-                            Id = $"client-{item.clientId}-1",
-                            IconName="List",
-                        },
-                        new NavBarItem
-                        {
-                            Text="Queues",
-                            Url=$"/clients/{item.clientId}/queues",
-                            NavMatchType=NavMatchType.AnchorOnly,
-                            Id = $"client-{item.clientId}-2",
-                            IconName="List",
-                        },
-                        new NavBarItem
-                        {
-                            Text="Auto Attendants",
-                            Url=$"/clients/{item.clientId}/attendants",
-                            NavMatchType=NavMatchType.AnchorOnly,
-                            Id = $"client-{item.clientId}-3",
-                            IconName="List",
-                        },
-                        new NavBarItem
-                        {
-                            Text="Phone Numbers",
-                            Url=$"/clients/{item.clientId}/phonenumbers",
-                            NavMatchType=NavMatchType.AnchorOnly,
-                            Id = $"client-{item.clientId}-4",
-                            IconName="List",
-                        },
-                        new NavBarItem
-                        {
-                            Text="Call Flows",
-                            Url="/Pages/Clients/Flow",
-                            NavMatchType=NavMatchType.AnchorOnly,
-                            Id = $"client-{item.clientId}-5",
-                            IconName="List",
-                        },
-                        new NavBarItem
-                        {
-                            Text="Reporting",
-                            Url="/Pages/Clients/Report",
-                            NavMatchType=NavMatchType.AnchorOnly,
-                            Id = $"client-{item.clientId}-6",
-                            IconName="List",
+                    navClients.Add(new NavBarItem()
+                    {
+                        Text = item.clientName,
+                        Url = $"/clients/{item.clientId}",
+                        Id = $"client-{item.clientId}",
+                        IconName = "Contact",
+                        IsExpanded = false,
+                        Items = new List<NavBarItem> {
+                            new NavBarItem
+                            {
+                                Text="Users",
+                                Url=$"/clients/{item.clientId}/users",
+                                NavMatchType=NavMatchType.AnchorOnly,
+                                Id = $"client-{item.clientId}-1",
+                                IconName="List",
+                            },
+                            new NavBarItem
+                            {
+                                Text="Queues",
+                                Url=$"/clients/{item.clientId}/queues",
+                                NavMatchType=NavMatchType.AnchorOnly,
+                                Id = $"client-{item.clientId}-2",
+                                IconName="List",
+                            },
+                            new NavBarItem
+                            {
+                                Text="Auto Attendants",
+                                Url=$"/clients/{item.clientId}/attendants",
+                                NavMatchType=NavMatchType.AnchorOnly,
+                                Id = $"client-{item.clientId}-3",
+                                IconName="List",
+                            },
+                            new NavBarItem
+                            {
+                                Text="Phone Numbers",
+                                Url=$"/clients/{item.clientId}/phonenumbers",
+                                NavMatchType=NavMatchType.AnchorOnly,
+                                Id = $"client-{item.clientId}-4",
+                                IconName="List",
+                            },
+                            new NavBarItem
+                            {
+                                Text="Call Flows",
+                                Url="/Pages/Clients/Flow",
+                                NavMatchType=NavMatchType.AnchorOnly,
+                                Id = $"client-{item.clientId}-5",
+                                IconName="List",
+                            },
+                            new NavBarItem
+                            {
+                                Text="Reporting",
+                                Url="/Pages/Clients/Report",
+                                NavMatchType=NavMatchType.AnchorOnly,
+                                Id = $"client-{item.clientId}-6",
+                                IconName="List",
+                            }
                         }
-                    }
-                    }
-                    );
+                    });
                 }
 
 
-            navItems = new List<NavBarItem> {
-            new NavBarItem() {
-                Text= "Dashboard",
-                Url="/dashboard",
-                Id="Dashboard",
-                IconName="Home",
-                NavMatchType= NavMatchType.AnchorOnly
-            },
-            new NavBarItem() {
-                Text= "Clients",
-                Url="/clients",
-                Id="test2",
-                IconName="Contact",
-                NavMatchType= NavMatchType.AnchorOnly,
-                IsExpanded=true,
-                Items = navClients
-            },
-            new NavBarItem() {
-                Text= "Maintenance",
-                Url="/maintenance",
-                NavMatchType= NavMatchType.AnchorOnly,
-                Id="Maintenance",
-                IconName="List",
-                IsExpanded=false,
-                Items = new List<NavBarItem> {
-                    new NavBarItem
-                    {
+                navItems = new List<NavBarItem> {
+                    new NavBarItem() {
+                        Text= "Dashboard",
+                        Url="/dashboard",
+                        Id="Dashboard",
+                        IconName="Home",
+                        NavMatchType= NavMatchType.AnchorOnly
+                    },
+                    new NavBarItem() {
+                        Text= "Clients",
+                        Url="/clients",
+                        Id="test2",
+                        IconName="Contact",
+                        NavMatchType= NavMatchType.AnchorOnly,
+                        IsExpanded=true,
+                        Items = navClients
+                    },
+                    new NavBarItem() {
+                        Text= "Maintenance",
+                        Url="/maintenance",
+                        NavMatchType= NavMatchType.AnchorOnly,
+                        Id="Maintenance",
+                        IconName="List",
+                        IsExpanded=false,
+                        Items = new List<NavBarItem> {
+                            new NavBarItem
+                            {
 
                             }
-                    }},
+                        }
+                    },
                 };
             }
             else
-
             {
                 Client client = new Client();
                 client.clientId = 2;
@@ -225,7 +224,6 @@
                         Key="2.1.6"
                     }
                 };
-
             }
         }
     }

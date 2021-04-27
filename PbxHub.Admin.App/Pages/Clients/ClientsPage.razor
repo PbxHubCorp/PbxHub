@@ -1,9 +1,9 @@
 ﻿@page "/clients"
 @attribute [Authorize]
 
-@using PbxHub.Admin.Components.Clients;
-@using PbxHub.Admin.Components.PopUpBoxes;
-@using PbxHub.Common;
+@using PbxHub.Admin.Components.Clients
+@using PbxHub.Admin.Components.PopUpBoxes
+@using PbxHub.Common
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
@@ -28,6 +28,7 @@
 
     [Inject]
     public IClientService ClientService { get; set; }
+
     public IEnumerable<Client> clients { get; set; } = new List<Client>();
     private ConfirmPasswordDlg confirmPwdDlg;
     private int selectedId { get; set; }
