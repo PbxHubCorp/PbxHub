@@ -1,17 +1,13 @@
+using System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using BlazorFluentUI;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Services.Middlewares;
-using BlazorFluentUI;
-using System;
-using System.Net.Http;
-
-
 
 namespace PbxHub.Admin.Server
 {
@@ -31,7 +27,7 @@ namespace PbxHub.Admin.Server
             services.AddRazorPages();
             services.AddServerSideBlazor();
             services.AddBlazorFluentUI();
-
+            
             services.AddScoped<AuthenticationStateProvider, CustomAuthenticationProvider>();
             services.AddAuthorizationCore();
 
@@ -71,12 +67,6 @@ namespace PbxHub.Admin.Server
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
-
-            
-
-
-            /*var accountService = services.BuildServiceProvider().GetRequiredService<IAccountService>();
-            accountService.Initialize();*/
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
