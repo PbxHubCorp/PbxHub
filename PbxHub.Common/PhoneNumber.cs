@@ -6,7 +6,7 @@ namespace PbxHub.Common
     public class PhoneNumber
     {
         [Required]
-        public int numberPoolId { get; set; }
+        public int numberId { get; set; }
         [Required]
         public long phoneNumber { get; set; }
         public Nullable <long> callerId { get; set; }

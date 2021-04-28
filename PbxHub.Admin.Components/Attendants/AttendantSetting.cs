@@ -6,10 +6,24 @@ namespace PbxHub.Admin.Components.Attendants
     public partial class AttendantSetting
     {
         [Parameter]
-        public Attendant AttendantModel { get; set; }
+        public AutoAttendant AttendantModel { get; set; }
+
+        public bool TtsType { get; set; }
+        protected override void OnInitialized()
+        {
+            TtsType = AttendantModel.ttsForOpenGreeting;
+        }
         private void OnClickHandler(string button)
         {
         }
 
+        private void CheckedGreeting(bool checkValue)
+        {
+            if (AttendantModel.ttsForOpenGreeting != checkValue)
+            {
+                StateHasChanged();
+                AttendantModel.ttsForOpenGreeting = checkValue;
+            }
+        }
     }
 }

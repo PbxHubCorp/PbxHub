@@ -9,12 +9,12 @@
         <AttendantSetting AttendantModel="@model"></AttendantSetting>
     </div>
     <div class="col-md-4">
-        <AttendantRouting Routings="@model.routings"></AttendantRouting>
+        <AttendantRouting Routings="@model.routing"></AttendantRouting>
     </div>
 </div>
 
 @code {
-    private Attendant model { get; set; }
+    private AutoAttendant model { get; set; }
 
     private bool loading { get; set; }
 
@@ -39,7 +39,7 @@
         }
         else
         {
-            model = new Attendant();
+            model = new AutoAttendant();
         }
 
         Console.WriteLine("Debug");

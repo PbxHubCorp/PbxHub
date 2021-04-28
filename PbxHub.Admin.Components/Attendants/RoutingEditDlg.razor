@@ -19,8 +19,13 @@
                         <div class="col-md-5">
                             <Label ClassName="client-info-label">Destination:</Label>
                         </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.destination" />
+                        <div class="col-md-6">
+                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.destinationName" />
+                        </div>
+                        <div class="col-md-1">
+                            <button class="edit-btn" @onclick="ShowDestinationListDlg">
+                                <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
+                            </button>
                         </div>
                     </div>
                 </div>

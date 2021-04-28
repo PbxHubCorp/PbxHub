@@ -18,7 +18,7 @@
                 <tr>
                     <td>@item.digit</td>
                     <td>@item.destinationType</td>
-                    <td>@item.destination</td>
+                    <td>@item.destinationName</td>
                     <td>
                         <a @onclick="@(() => ShowRoutingDlg(@item))" style="color:#0366d6">
                             <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
@@ -30,4 +30,4 @@
     }
 </table>
 
-<RoutingEditDlg @ref="routingEditDlg" RoutingModel="model"></RoutingEditDlg>
+<RoutingEditDlg @ref="routingEditDlg" RoutingModel="RoutingModel"></RoutingEditDlg>

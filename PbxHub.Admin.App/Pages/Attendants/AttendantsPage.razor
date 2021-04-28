@@ -35,7 +35,7 @@
     [Inject]
     public IAttendantService AttendantService { get; set; }
 
-    public IEnumerable<Attendant> attendants { get; set; } = new List<Attendant>();
+    public IEnumerable<AutoAttendant> attendants { get; set; } = new List<AutoAttendant>();
 
     protected override async Task OnInitializedAsync()
     {

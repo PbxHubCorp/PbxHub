@@ -8,8 +8,8 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IAttendantService
     {
-        Task<IEnumerable<Attendant>> GetAttendantsByClientId(int id);
-        Task<Attendant> GetById(int id);
+        Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int id);
+        Task<AutoAttendant> GetById(int id);
     }
     public class AttendantService : IAttendantService
     {
@@ -18,28 +18,14 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
-        public async Task<IEnumerable<Attendant>> GetAttendantsByClientId(int id)
+        public async Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int clientId)
         {
-            string json = System.IO.File.ReadAllText("wwwroot/mockups/attendants.json");
-            return Newtonsoft.Json.JsonConvert.DeserializeObject<Attendant[]>(json);
-            /*return await _httpClient.GetJsonAsync<Attendant[]>($"/api/Client/GetAttendants/{id}");*/
+            return await _httpClient.GetJsonAsync<AutoAttendant[]>($"/api/AutoAttendant/GetAutoAttendants/{clientId}");
         }
 
-        public async Task<Attendant> GetById(int id)
+        public async Task<AutoAttendant> GetById(int id)
         {
-            string json = System.IO.File.ReadAllText("wwwroot/mockups/attendants.json");
-            Attendant[] attendants = Newtonsoft.Json.JsonConvert.DeserializeObject<Attendant[]>(json);
-            for(int i = 0; i < attendants.Length; i++)
-            {
-                if (attendants[i].attendantId == id)
-                {
-                    return attendants[i];
-                }
-            }
-
-            return null;
-            /*return Newtonsoft.Json.JsonConvert.DeserializeObject<Attendant[]>(json);*/
-            /*return await _httpClient.GetJsonAsync<Attendant[]>($"/api/Client/GetAttendants/{id}");*/
+            return await _httpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendant/GetAutoAttendant/{id}");
         }
     }
 }

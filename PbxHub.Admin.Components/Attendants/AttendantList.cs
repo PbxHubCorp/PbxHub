@@ -7,6 +7,6 @@ namespace PbxHub.Admin.Components.Attendants
     public partial class AttendantList
     {
         [Parameter]
-        public IEnumerable<Attendant> Attendants { get; set; } = new List<Attendant>();
+        public IEnumerable<AutoAttendant> Attendants { get; set; } = new List<AutoAttendant>();
     }
 }

@@ -6,7 +6,7 @@ namespace PbxHub.Admin.Components.Attendants
     public partial class RoutingEditDlg
     {
         [Parameter]
-        public Routing RoutingModel { get; set; }
+        public DigitRoute RoutingModel { get; set; }
         public bool ShowDialog { get; set; }
 
         public void Show()
@@ -27,6 +27,11 @@ namespace PbxHub.Admin.Components.Attendants
             {
                 ShowDialog = false;
             }
+        }
+
+        private void ShowDestinationListDlg()
+        {
+
         }
     }
 }
