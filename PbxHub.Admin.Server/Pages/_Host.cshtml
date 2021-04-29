@@ -51,5 +51,16 @@
     </div>
 
     <script src="_framework/blazor.server.js"></script>
+    <script src="/_content/Sve.Blazor.DataTable/js/DataTable.js"></script>
+    <script>
+        $(document).ready(function () {
+            setTimeout(function () {
+                var app = $("app");
+                var div = app[0].children;
+                var ltr = div[1];
+                ltr.setAttribute("style", "width: 100%");
+            }, 1000);
+        });
+    </script>
 </body>
 </html>

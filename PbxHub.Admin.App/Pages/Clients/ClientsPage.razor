@@ -11,14 +11,14 @@
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" Placeholder="Search..." />
+        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
     </div>
 </div>
 
 <hr class="separate-line" />
 <br />
 <div class="row">
-    <ClientList Clients="@clients" OnClientDeleted="ShowConfirmPwdDlg"></ClientList>
+    <ClientList Clients="@clients" OnClientDeleted="ShowConfirmPwdDlg" SearchText="@searchText"></ClientList>   
 </div>
 <ConfirmPasswordDlg @ref="confirmPwdDlg" OnSubmitClicked="DeleteClient" WarningText="@warningText"></ConfirmPasswordDlg>
 
@@ -29,10 +29,12 @@
     [Inject]
     public IClientService ClientService { get; set; }
 
-    public IEnumerable<Client> clients { get; set; } = new List<Client>();
+    public List<Client> clients { get; set; } = new List<Client>();
     private ConfirmPasswordDlg confirmPwdDlg;
     private int selectedId { get; set; }
     private string warningText { get; set; }
+
+    public string searchText = "";
 
     protected override void OnInitialized()
     {
@@ -67,7 +69,8 @@
             await ClientService.Delete(selectedId);
         }
 
-        clients = await ClientService.GetAll();
+        clients = (await ClientService.GetAll()).ToList();
         StateHasChanged();
     }
+
 }
