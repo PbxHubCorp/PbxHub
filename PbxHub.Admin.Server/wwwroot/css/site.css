@@ -176,8 +176,9 @@ app {
 }
 
 .border {
-    border: 1px solid #dee2e6 !important;
+    border: none !important;
     background-color: transparent !important;
+    color: white;
 }
 
 .table {
@@ -186,10 +187,13 @@ app {
 
 .table thead th {
     background-color: transparent !important;
+    box-shadow: none !important;
 }
 
 .input-group > .custom-select:not(:first-child), .input-group > .form-control:not(:first-child) {
     background-color: transparent;
+    color: white;
+    border: none;
 }
 
 @media (min-width: 576px) {
