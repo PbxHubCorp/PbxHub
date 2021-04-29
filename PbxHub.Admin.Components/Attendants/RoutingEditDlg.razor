@@ -8,23 +8,36 @@
                 </div>
                 <div class="modal-body">
                     <div class="row dlg-info-field">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <Label ClassName="client-info-label">Type:</Label>
                         </div>
-                        <div class="col-md-7">
+                        <div class="col-md-8">
                             <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.destinationType" />
                         </div>
                     </div>
                     <div class="row dlg-info-field">
-                        <div class="col-md-5">
+                        <div class="col-md-4">
                             <Label ClassName="client-info-label">Destination:</Label>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-7">
                             <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.destinationName" />
                         </div>
                         <div class="col-md-1">
                             <button class="edit-btn" @onclick="ShowDestinationListDlg">
                                 <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row dlg-info-field">
+                        <div class="col-md-4">
+                            <Label ClassName="client-info-label">Transfer Message:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.transferMessage" />
+                        </div>
+                        <div class="col-md-1">
+                            <button class="edit-btn" @onclick="ShowDestinationListDlg">
+                                <i class="fas fa-trash ms-TextField-icon" role="presentation"></i>
                             </button>
                         </div>
                     </div>

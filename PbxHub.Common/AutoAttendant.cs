@@ -12,7 +12,9 @@ namespace PbxHub.Common
         public string planName { get; set; }
         public Nullable<int> clientId { get; set; }
         public Nullable<int> type { get; set; }
-        public OpenHours openHours { get; set; }
+        public OpenHours openHours1 { get; set; }
+        public OpenHours openHours2 { get; set; }
+        public OpenHours openHours3 { get; set; }
         public DigitRoute[] routing { get; set; }
         public bool ttsForOpenGreeting { get; set; }
         public bool ttsForClosedGreeting { get; set; }
@@ -24,7 +26,7 @@ namespace PbxHub.Common
 
         public bool timeBased()
         {
-            if (openHours != null)
+            if (openHours1 != null)
             {
                 return true;
             }

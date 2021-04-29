@@ -10,10 +10,10 @@
             <th></th>
         </tr>
     </thead>
-    @if (Routings != null)
+    @if (DigitRoutes != null)
     { 
         <tbody>
-            @foreach (var item in Routings)
+            @foreach (var item in DigitRoutes)
             {
                 <tr>
                     <td>@item.digit</td>
@@ -30,4 +30,4 @@
     }
 </table>
 
-<RoutingEditDlg @ref="routingEditDlg" RoutingModel="RoutingModel"></RoutingEditDlg>
+<RoutingEditDlg @ref="routingEditDlg" RoutingModel="RoutingModel" DestinationTypes="DestinationTypes"></RoutingEditDlg>

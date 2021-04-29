@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using PbxHub.Common;
+using System.Collections.Generic;
 
 namespace PbxHub.Admin.Components.Attendants
 {
@@ -7,6 +8,10 @@ namespace PbxHub.Admin.Components.Attendants
     {
         [Parameter]
         public DigitRoute RoutingModel { get; set; }
+
+        [Parameter]
+        public IEnumerable<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+
         public bool ShowDialog { get; set; }
 
         public void Show()

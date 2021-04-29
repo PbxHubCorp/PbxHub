@@ -8,8 +8,9 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IAttendantService
     {
-        Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int id);
+        Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int clientId);
         Task<AutoAttendant> GetById(int id);
+        Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
     }
     public class AttendantService : IAttendantService
     {
@@ -26,6 +27,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<AutoAttendant> GetById(int id)
         {
             return await _httpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendant/GetAutoAttendant/{id}");
+        }
+
+        public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
+        {
+            return await _httpClient.GetJsonAsync<DestinationType[]>($"/api/AutoAttendant/GetDestinationTypes/{clientId}");
         }
     }
 }

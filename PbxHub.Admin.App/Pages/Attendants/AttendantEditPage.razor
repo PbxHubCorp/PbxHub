@@ -6,15 +6,21 @@
 
 <div class="row">
     <div class="col-md-8">
-        <AttendantSetting AttendantModel="@model"></AttendantSetting>
+        <AttendantSetting AttendantModel="model" TTSForGreeting="ttsForGreeting"></AttendantSetting>
     </div>
     <div class="col-md-4">
-        <AttendantRouting Routings="@model.routing"></AttendantRouting>
+        <AttendantRouting DigitRoutes="digitRoutes" DestinationTypes="destinationTypes"></AttendantRouting>
     </div>
 </div>
 
 @code {
     private AutoAttendant model { get; set; }
+
+    private IEnumerable<DigitRoute> digitRoutes { get; set; }
+
+    private IEnumerable<DestinationType> destinationTypes { get; set; }
+
+    private bool ttsForGreeting { get; set; }
 
     private bool loading { get; set; }
 
@@ -36,12 +42,13 @@
         if (IsEditPage)
         {
             model = await AttendantService.GetById(Id);
+            ttsForGreeting = model.ttsForOpenGreeting;
+            digitRoutes = model.routing;
+            destinationTypes = await AttendantService.GetDestinationTypes((int)model.clientId);
         }
         else
         {
             model = new AutoAttendant();
         }
-
-        Console.WriteLine("Debug");
     }
 }

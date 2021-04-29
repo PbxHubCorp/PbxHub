@@ -7,8 +7,13 @@ namespace PbxHub.Admin.Components.Attendants
     public partial class AttendantRouting
     {
         [Parameter]
-        public IEnumerable<DigitRoute> Routings { get; set; } = new List<DigitRoute>();
+        public IEnumerable<DigitRoute> DigitRoutes { get; set; } = new List<DigitRoute>();
+
+        [Parameter]
+        public IEnumerable<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+
         private RoutingEditDlg routingEditDlg { get; set; }
+
         private DigitRoute RoutingModel { get; set; }
 
         private void ShowRoutingDlg(DigitRoute routing)

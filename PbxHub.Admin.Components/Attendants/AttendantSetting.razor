@@ -15,34 +15,57 @@ else
     <EditForm Model="@AttendantModel" style="width: 100%;">
         <div class="client-info row">
             <div class="col-md-2">
-                <Label ClassName="client-info-label">Default Label:</Label>
+                <Label ClassName="client-info-label">Name:</Label>
             </div>
             <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                <TextField ClassName="client-info-text" Placeholder="Default Value" @bind-Value="AttendantModel.planName" />
             </div>
         </div>
         <div class="client-info row">
             <div class="col-md-2">
-                <Label ClassName="client-info-label">Default Label:</Label>
+                <Label ClassName="client-info-label">TimeZone:</Label>
             </div>
             <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                <TextField ClassName="client-info-text" Placeholder="Default Value" @bind-Value="AttendantModel.timeZone.standardName" />
             </div>
         </div>
         <div class="client-info row">
             <div class="col-md-2">
-                <Label ClassName="client-info-label">Default Label:</Label>
+                <Label ClassName="client-info-label">Open Hours 1:</Label>
             </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours1)"/>
+            </div>
+            <div class="col-md-1">
+                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1))>
+                    <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
+                </button>
             </div>
         </div>
         <div class="client-info row">
             <div class="col-md-2">
-                <Label ClassName="client-info-label">Hours:</Label>
+                <Label ClassName="client-info-label">Open Hours 2:</Label>
             </div>
-            <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours2)" />
+            </div>
+            <div class="col-md-1">
+                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 2", AttendantModel.openHours2))>
+                    <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
+                </button>
+            </div>
+        </div>
+        <div class="client-info row">
+            <div class="col-md-2">
+                <Label ClassName="client-info-label">Open Hours 3:</Label>
+            </div>
+            <div class="col-md-7">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours3)" />
+            </div>
+            <div class="col-md-1">
+                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3))>
+                    <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
+                </button>
             </div>
         </div>
         <div class="client-info row">
@@ -53,7 +76,7 @@ else
                 <TextField ClassName="client-info-text" Placeholder="Default Value" />
             </div>
         </div>
-        @if (TtsType)
+        @if (TTSForGreeting)
         {
             <div class="client-info row">
                 <div class="col-md-2"></div>
@@ -97,7 +120,7 @@ else
         <div class="row">
             <div class="col-md-3"></div>
             <div class="col-md-3 everything-checkbox">
-                <Checkbox Label="TTS For Greeting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="TtsType" />
+                <Checkbox Label="TTS For Greeting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="TTSForGreeting" />
             </div>
         </div>
         <div class="row">
@@ -112,3 +135,5 @@ else
     </EditForm>
     }
 </div>
+
+<OpenHoursDlg @ref="openHoursDlg" Title="@OpenHoursDlgTitle" OpenHoursModel="@OpenHoursModel" />
