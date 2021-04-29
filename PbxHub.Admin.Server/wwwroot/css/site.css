@@ -171,6 +171,27 @@ app {
     justify-content: space-evenly;
 }
 
+.input-group {
+    justify-content: flex-end;
+}
+
+.border {
+    border: 1px solid #dee2e6 !important;
+    background-color: transparent !important;
+}
+
+.table {
+    color: white !important;
+}
+
+.table thead th {
+    background-color: transparent !important;
+}
+
+.input-group > .custom-select:not(:first-child), .input-group > .form-control:not(:first-child) {
+    background-color: transparent;
+}
+
 @media (min-width: 576px) {
     .modal-dialog {
         max-width: 540px;

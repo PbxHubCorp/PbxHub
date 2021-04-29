@@ -1,0 +1,86 @@
+﻿@using PbxHub.Common;
+@using System.Linq.Expressions
+@using System.Reflection
+@typeparam inputType
+
+@if (TItems != null)
+{
+<DataTable TModel=inputType Items=FilteredItems UsePaging="true" PageSize=PageSize>
+    @foreach (KeyValuePair<string, string> header in VisibleHeaders)
+    {
+        <DataTableColumn TModel=inputType TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" Property="CreatePropertyGetterExpression<inputType>(header.Key)" CustomTitle=@header.Value />
+    }
+    @if (IdFieldName != null && EditUrlPrefix != null) 
+    { 
+        <DataTableColumn TModel="inputType" TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" Property="CreatePropertyGetterExpression<inputType>(IdFieldName)" CustomTitle="">        
+            <RowTemplate Context="item">
+                <a href="@EditUrlPrefix/@item.GetType().GetProperty(IdFieldName).GetValue(item, null)" style="margin-right:10px;">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <a @onclick="@(() => DeleteItem((int)@item.GetType().GetProperty(IdFieldName).GetValue(item, null)))">
+                    <i class="fa fa-times"></i>
+                </a>
+            </RowTemplate>
+        </DataTableColumn>
+    }
+    
+</DataTable>
+
+}
+
+@code {
+
+    [Parameter]
+    public inputType TItem { get; set; }
+
+    [Parameter]
+    public List<inputType> TItems { get; set; }
+
+    [Parameter]
+    public string SearchText { get; set; }
+
+    [Parameter]
+    public string SearchFieldName { get; set; }
+
+    [Parameter]
+    public string IdFieldName { get; set; }
+
+    [Parameter]
+    public string EditUrlPrefix { get; set; }
+
+    [Parameter]
+    public int PageSize { get; set; }
+
+    [Parameter]
+    public Dictionary<string, string> VisibleHeaders { get; set; }
+
+    [Parameter]
+    public EventCallback<int> OnItemDeleted { get; set; }
+
+    protected async Task DeleteItem(int clientId)
+    {
+        await OnItemDeleted.InvokeAsync(clientId);
+    }
+
+    protected override void OnInitialized()
+    {
+    }
+
+    private static LambdaExpression CreatePropertyGetterExpression(Type entityType, string propertyName)
+    {
+        PropertyInfo property = entityType.GetProperty(propertyName);
+        var parameter = Expression.Parameter(entityType, "e");
+        var body = Expression.MakeMemberAccess(parameter, property);
+        var convert = Expression.Convert(body, typeof(object));
+        return Expression.Lambda(convert, parameter);
+    }
+
+    private static Expression<Func<TEntity, object>> CreatePropertyGetterExpression<TEntity>(string propertyName)
+    {
+        return (Expression<Func<TEntity, object>>)CreatePropertyGetterExpression(typeof(TEntity), propertyName);
+    }
+
+    List<inputType> FilteredItems => TItems.Where(
+        item => ((string)item.GetType().GetProperty(SearchFieldName).GetValue(item, null)).ToLower().Contains(SearchText.ToLower())).ToList();
+
+}

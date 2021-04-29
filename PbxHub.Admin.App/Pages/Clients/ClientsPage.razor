@@ -11,41 +11,14 @@
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" @bind-value="SearchText" @bind-value:event="oninput" Placeholder="Search..." />
+        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
     </div>
 </div>
 
 <hr class="separate-line" />
 <br />
 <div class="row">
-    @*<ClientList Clients="@clients" OnClientDeleted="ShowConfirmPwdDlg"></ClientList>*@
-    <br />
-
-    <div class="">        
-        <Label>rows per page: </Label>
-        <input type="number" @bind-value="PageSize"
-               @bind-value:event="oninput" placeholder="items per page" />
-    </div>
-    <DataTable TModel="Client" Items="FilteredClients" UsePaging="true" PageSize="PageSize" Styles="TableStyle.Dark">
-        <DataTableColumn TModel="Client" IsSortable="true" Property="(e) => e.clientName" CustomTitle="Name"/>
-        <DataTableColumn TModel="Client" IsSortable="true" Property="(e) => e.keyEnabled" CustomTitle="Key Status"/>
-        <DataTableColumn TModel="Client" IsSortable="true" Property="(e) => e.administratorEmail" CustomTitle="Admin Email"/>
-        <DataTableColumn TModel="Client" IsSortable="true" Property="(e) => e.dedicatedPbx" CustomTitle="Dedicated PBX"/>
-        <DataTableColumn TModel="Client" IsSortable="true" Property="(e) => e.callRecordingHistory" CustomTitle="Call History"/>
-        <DataTableColumn TModel="Client" IsSortable="true" Property="(e) => e.callRecording" CustomTitle="Call Recording"/>
-        <DataTableColumn TModel="Client" Property="(e) => e.clientId" CustomTitle="">
-            <HeaderTemplate Context="title">
-            </HeaderTemplate>
-            <RowTemplate Context="item">
-                <a href="clients/@item.clientId" style="margin-right:10px;">
-                    <i class="fas fa-pen"></i>
-                </a>
-                <a>
-                    <i class="fa fa-times"></i>
-                </a>
-            </RowTemplate>
-        </DataTableColumn>
-    </DataTable>
+    <ClientList Clients="@clients" OnClientDeleted="ShowConfirmPwdDlg" SearchText="@searchText"></ClientList>   
 </div>
 <ConfirmPasswordDlg @ref="confirmPwdDlg" OnSubmitClicked="DeleteClient" WarningText="@warningText"></ConfirmPasswordDlg>
 
@@ -60,8 +33,7 @@
     private int selectedId { get; set; }
     private string warningText { get; set; }
 
-    public string SearchText = "";
-    public int PageSize = 5;
+    public string searchText = "";
 
     protected override void OnInitialized()
     {
@@ -100,6 +72,4 @@
         StateHasChanged();
     }
 
-    List<Client> FilteredClients => clients.Where(
-        item => item.clientName.ToLower().Contains(SearchText.ToLower())).ToList();
 }
