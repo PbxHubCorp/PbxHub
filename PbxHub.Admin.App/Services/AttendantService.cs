@@ -11,6 +11,9 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int clientId);
         Task<AutoAttendant> GetById(int id);
         Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
+        Task<IEnumerable<PbxTimeZone>> GetTimeZones();
+        Task<AutoAttendant> Add(int clientId, AutoAttendant model);
+        Task<AutoAttendant> GetTemplate(int clientid);
     }
     public class AttendantService : IAttendantService
     {
@@ -19,6 +22,12 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
+
+        public async Task<AutoAttendant> Add(int clientId, AutoAttendant model)
+        {
+            return await _httpClient.PostJsonAsync<AutoAttendant>($"/api/AutoAttendant/CreateAutoAttendant/{clientId}", model);
+        }
+
         public async Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int clientId)
         {
             return await _httpClient.GetJsonAsync<AutoAttendant[]>($"/api/AutoAttendant/GetAutoAttendants/{clientId}");
@@ -32,6 +41,16 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
         {
             return await _httpClient.GetJsonAsync<DestinationType[]>($"/api/AutoAttendant/GetDestinationTypes/{clientId}");
+        }
+
+        public async Task<AutoAttendant> GetTemplate(int clientid)
+        {
+            return await _httpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendant/GetTemplate/{clientid}");
+        }
+
+        public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
+        {
+            return await _httpClient.GetJsonAsync<PbxTimeZone[]>($"/api/AutoAttendant/GetTimezones");
         }
     }
 }

@@ -192,6 +192,21 @@ app {
     background-color: transparent;
 }
 
+.client-info-select {
+    box-shadow: none;
+    margin: 0px;
+    padding: 0px;
+    box-sizing: border-box;
+    border-radius: 0;
+    background: none;
+    background-color: #1b1a19;
+    color: var(--semanticTextColors-InputText);
+    padding: 5px 8px;
+    width: 100%;
+    text-overflow: ellipsis;
+    outline: 0;
+}
+
 @media (min-width: 576px) {
     .modal-dialog {
         max-width: 540px;

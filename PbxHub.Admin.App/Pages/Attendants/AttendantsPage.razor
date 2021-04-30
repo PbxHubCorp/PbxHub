@@ -5,7 +5,7 @@
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add">New Attendant</PrimaryButton>
+        <PrimaryButton Href="@NewAttendantURL" IconName="Add">New Attendant</PrimaryButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
@@ -37,6 +37,8 @@
 
     public IEnumerable<AutoAttendant> attendants { get; set; } = new List<AutoAttendant>();
 
+    private string NewAttendantURL { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
 
@@ -44,7 +46,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        NewAttendantURL = "/attendants/new/" + Id;
         attendants = await AttendantService.GetAttendantsByClientId(Id);
-        Console.WriteLine("Debug");
     }
 }

@@ -26,18 +26,26 @@ else
                 <Label ClassName="client-info-label">TimeZone:</Label>
             </div>
             <div class="col-md-8">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" @bind-Value="AttendantModel.timeZone.standardName" />
+                <select class="client-info-select" @bind="@SelectedTimezoneId">
+                    @foreach(var pbxTimeZone in PbxTimeZones)
+                    { 
+                        <option value="@pbxTimeZone.pbxTimeZoneId">@pbxTimeZone.standardName</option>
+                    }
+                </select>
             </div>
+            @*<div class="col-md-8">
+                <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@TimeZoneName()" />
+            </div>*@
         </div>
         <div class="client-info row">
             <div class="col-md-2">
                 <Label ClassName="client-info-label">Open Hours 1:</Label>
             </div>
             <div class="col-md-7">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours1)"/>
+                <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours1)" />
             </div>
             <div class="col-md-1">
-                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1))>
+                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1, 1))>
                     <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
                 </button>
             </div>
@@ -50,7 +58,7 @@ else
                 <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours2)" />
             </div>
             <div class="col-md-1">
-                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 2", AttendantModel.openHours2))>
+                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 2", AttendantModel.openHours2, 2))>
                     <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
                 </button>
             </div>
@@ -63,7 +71,7 @@ else
                 <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours3)" />
             </div>
             <div class="col-md-1">
-                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3))>
+                <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3, 3))>
                     <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
                 </button>
             </div>
@@ -125,15 +133,18 @@ else
         </div>
         <div class="row">
             <div class="col-md-4" style="text-align: right">
-                <PrimaryButton OnClick=@(() => OnClickHandler("Submit")) IconName="Save">Submit Changes</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnSubmitHandler()) IconName="Save">Submit Changes</PrimaryButton>
             </div>
 
             <div class="col-md-4" style="text-align: right">
-                <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
+                <PrimaryButton OnClick=@(() => OnCancelHandler()) IconName="Clear">Discard Changes</PrimaryButton>
             </div>
         </div>
     </EditForm>
     }
 </div>
 
-<OpenHoursDlg @ref="openHoursDlg" Title="@OpenHoursDlgTitle" OpenHoursModel="@OpenHoursModel" />
+<OpenHoursDlg @ref="openHoursDlg" 
+              Title="@OpenHoursDlgTitle"
+              OpenHoursModel="@OpenHoursModel"
+              SubmitChanged="SetOpenHours"/>

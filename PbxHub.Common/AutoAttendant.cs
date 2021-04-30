@@ -15,7 +15,7 @@ namespace PbxHub.Common
         public OpenHours openHours1 { get; set; }
         public OpenHours openHours2 { get; set; }
         public OpenHours openHours3 { get; set; }
-        public DigitRoute[] routing { get; set; }
+        public IEnumerable<DigitRoute> routing { get; set; }
         public bool ttsForOpenGreeting { get; set; }
         public bool ttsForClosedGreeting { get; set; }
         public string openGreetingText { get; set; }
@@ -23,6 +23,7 @@ namespace PbxHub.Common
         public string openGreetingSoundFileName { get; set; }
         public string closedGreetingSoundFileName { get; set; }
         public PbxTimeZone timeZone { get; set; }
+        public IEnumerable<Did> didList { get; set; }
 
         public bool timeBased()
         {

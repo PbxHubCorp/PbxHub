@@ -1,15 +1,19 @@
 ﻿@page "/attendants/{Id:int}"
-@page "/attendants/new"
+@page "/attendants/new/{ClientId:int}"
 
 @using PbxHub.Admin.Components.Attendants;
 @using PbxHub.Common;
 
 <div class="row">
     <div class="col-md-8">
-        <AttendantSetting AttendantModel="model" TTSForGreeting="ttsForGreeting"></AttendantSetting>
+        <AttendantSetting AttendantModel="model" 
+                          TTSForGreeting="ttsForGreeting" 
+                          PbxTimeZones="pbxTimeZones"
+                          OnSaveAutoAttendant="SaveAutoAttendant"
+                          OnDiscardAntoAttendant="DiscardAutoAttendant" />
     </div>
     <div class="col-md-4">
-        <AttendantRouting DigitRoutes="digitRoutes" DestinationTypes="destinationTypes"></AttendantRouting>
+        <AttendantRouting DigitRoutes="digitRoutes" DestinationTypes="destinationTypes" />
     </div>
 </div>
 
@@ -20,6 +24,8 @@
 
     private IEnumerable<DestinationType> destinationTypes { get; set; }
 
+    private IEnumerable<PbxTimeZone> pbxTimeZones { get; set; }
+
     private bool ttsForGreeting { get; set; }
 
     private bool loading { get; set; }
@@ -28,6 +34,9 @@
 
     [Parameter]
     public int Id { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
 
     [Inject]
     public IAttendantService AttendantService { get; set; }
@@ -39,6 +48,47 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        pbxTimeZones = await AttendantService.GetTimeZones();
+
+        if (IsEditPage)
+        {
+            model = await AttendantService.GetById(Id);
+            destinationTypes = await AttendantService.GetDestinationTypes((int)model.clientId);
+        }
+        else
+        {
+            model = await AttendantService.GetTemplate(ClientId);
+            destinationTypes = await AttendantService.GetDestinationTypes(ClientId);
+        }
+
+        if (model != null)
+        {
+            ttsForGreeting = model.ttsForOpenGreeting;
+            digitRoutes = model.routing;
+        }
+        else
+        {
+            ttsForGreeting = false;
+            digitRoutes = new List<DigitRoute>();
+        }
+    }
+
+    protected async Task SaveAutoAttendant(AutoAttendant attendant)
+    {
+        if (IsEditPage)
+        {
+
+        }
+        else
+        {
+            await AttendantService.Add(ClientId, attendant);
+        }
+
+        StateHasChanged();
+    }
+
+    protected async Task DiscardAutoAttendant()
+    {
         if (IsEditPage)
         {
             model = await AttendantService.GetById(Id);
@@ -49,6 +99,11 @@
         else
         {
             model = new AutoAttendant();
+            ttsForGreeting = false;
+            digitRoutes = new List<DigitRoute>();
+            destinationTypes = new List<DestinationType>();
         }
+
+        StateHasChanged();
     }
 }
