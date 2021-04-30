@@ -9,26 +9,34 @@ namespace PbxHub.Admin.Components.Users
     public partial class UserList
     {
         [Parameter]
-        public IEnumerable<User> Users { get; set; } = new List<User>();
+        public List<User> Users { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
 
-        protected User SelectedUser { get; set; }
+        [Parameter]
+        public string SearchText { get; set; }
+
+        public static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
+        {
+            { "fullName", "Name" }, { "licenseType", "License Type" }, { "email", "Email" }, { "DidListStr", "DID" }, { "extension", "Extension" }, { "recordCalls", "Call Recording" }
+        };
+
+        protected int UserId { get; set; }
 
         protected ConfirmMessageBox DeleteConfirmation { get; set; }
 
-        protected async Task OnDeleteHandler(User user)
+        protected void OnDeleteHandler(int userId)
         {
-            SelectedUser = user;
-            DeleteConfirmation.Show();            
+            UserId = userId;
+            DeleteConfirmation.Show();
         }
 
         protected async Task ConfirmDelete(bool deleteConfirmed)
         {
             if (deleteConfirmed)
             {
-                await OnDeleteUser.InvokeAsync(SelectedUser.userId);
+                await OnDeleteUser.InvokeAsync(UserId);
             }
         }
     }

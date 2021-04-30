@@ -27,6 +27,7 @@ namespace PbxHub.Common
         [Required]
         public int wrapLength { get; set; }
         public QueueMember[] members { get; set; }
+        public string didStr { get; set; }
     }
 
     public class Pbxqueue

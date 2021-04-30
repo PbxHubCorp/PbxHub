@@ -9,7 +9,8 @@
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" Placeholder="Search..." />
+        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
+
     </div>
 </div>
 
@@ -17,12 +18,16 @@
 <br />
 
 <div class="row">
-    <QueueList Queues="queues"></QueueList>
+    <QueueList Queues="queues" OnDeleteQueue="DeleteQueue" SearchText="@searchText"></QueueList>
+
 </div>
 
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
+
+    public string searchText = "";
+
 
     protected override void OnInitialized()
     {
@@ -35,7 +40,7 @@
     [Inject]
     public IQueueService QueueService { get; set; }
 
-    public IEnumerable<Queue> queues { get; set; } = new List<Queue>();
+    public List<Queue> queues { get; set; } = new List<Queue>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -44,6 +49,11 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        queues = await QueueService.GetQueuesByClientId(Id);
+        queues = (await QueueService.GetQueuesByClientId(Id)).ToList();
+    }
+
+    protected void DeleteQueue(int queueId)
+    {
+        
     }
 }

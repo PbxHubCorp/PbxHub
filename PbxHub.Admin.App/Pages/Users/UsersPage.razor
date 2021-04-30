@@ -12,7 +12,8 @@
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" Placeholder="Search..." />
+        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
+
     </div>
 </div>
 
@@ -20,7 +21,7 @@
 <br />
 
 <div class="row">
-    <UserList Users="Users" OnDeleteUser="DeleteUser"></UserList>
+    <UserList Users="Users" OnDeleteUser="DeleteUser" SearchText="@searchText"></UserList>
 </div>
 
 @code {
@@ -35,9 +36,12 @@
     [Parameter]
     public int Id { get; set; }
 
-    public IEnumerable<User> Users { get; set; } = new List<User>();
+    public List<User> Users { get; set; } = new List<User>();
 
     private string NewUserURL { get; set; }
+
+    public string searchText = "";
+
 
     protected override async Task OnInitializedAsync()
     {
@@ -47,13 +51,13 @@
     protected override async Task OnParametersSetAsync()
     {
         NewUserURL = "/users/new/" + Id;
-        Users = await ClientService.GetUsersByClientId(Id);
+        Users = (await ClientService.GetUsersByClientId(Id)).ToList();
     }
 
     protected async Task DeleteUser(int userId)
     {
         await UserService.Delete(userId);
-        Users = await ClientService.GetUsersByClientId(Id);
+        Users = (await ClientService.GetUsersByClientId(Id)).ToList();
         StateHasChanged();
     }
 }
