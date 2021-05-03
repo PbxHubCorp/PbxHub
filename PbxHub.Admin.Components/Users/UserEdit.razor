@@ -1,4 +1,5 @@
 ﻿@using PbxHub.Admin.Components.PopUpBoxes
+@using PbxHub.Common 
 
 @if (UserModel != null)
 {
@@ -67,7 +68,13 @@ else
                             <Label ClassName="client-info-label">License Type:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.licenseType" Placeholder="Default Value" />
+                            <InputSelect @bind-Value="UserModel.licenseType">
+                                @foreach(var type in Enum.GetValues(typeof(LicenseType)))
+                                { 
+                                    <option value="@type">@type</option>
+                                }
+                            </InputSelect>
+                            @*<TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.licenseType" Placeholder="Default Value" />*@
                         </div>
                     </div>
                     <div class="client-info row">

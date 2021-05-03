@@ -9,16 +9,6 @@ namespace PbxHub.Common
         [Required]
         public string clientName { get; set; }
         [Required]
-        public string administratorEmail { get; set; }
-        [Required]
-        public string dedicatedPbx { get; set; }
-        [Required]
-        public int callReportingHistory { get; set; }
-        [Required]
-        public bool callRecording { get; set; }
-        [Required]
-        public bool keyEnabled { get; set; }
-        [Required]
         public string entryDate { get; set; }
         [Required]
         public string callStatusPostback { get; set; }
@@ -29,7 +19,13 @@ namespace PbxHub.Common
         [Required]
         public bool dialer { get; set; }
         [Required]
+        public string administratorEmail { get; set; }
+        [Required]
         public string agentStatusPostback { get; set; }
+        [Required]
+        public string dedicatedPbx { get; set; }
+        [Required]
+        public int callReportingHistory { get; set; }
         [Required]
         public int callRecordingHistory { get; set; }
         [Required]
@@ -43,8 +39,12 @@ namespace PbxHub.Common
         [Required]
         public bool reporting { get; set; }
         [Required]
+        public bool callRecording { get; set; }
+        [Required]
         public bool tts { get; set; }
         [Required]
         public bool sms { get; set; }
+        [Required]
+        public bool keyEnabled { get; set; }
     }
 }

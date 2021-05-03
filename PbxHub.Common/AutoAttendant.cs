@@ -12,6 +12,7 @@ namespace PbxHub.Common
         public string planName { get; set; }
         public Nullable<int> clientId { get; set; }
         public Nullable<int> type { get; set; }
+        public IEnumerable<Did> didList { get; set; }
         public OpenHours openHours1 { get; set; }
         public OpenHours openHours2 { get; set; }
         public OpenHours openHours3 { get; set; }
@@ -22,12 +23,11 @@ namespace PbxHub.Common
         public string closedGreetingText { get; set; }
         public string openGreetingSoundFileName { get; set; }
         public string closedGreetingSoundFileName { get; set; }
-        public PbxTimeZone timeZone { get; set; }
-        public IEnumerable<Did> didList { get; set; }
+        public PbxTimeZone timeZone { get; set; }        
 
         public bool timeBased()
         {
-            if (openHours1 != null)
+            if (openHours1 != null || openHours2 != null || openHours3 != null)
             {
                 return true;
             }

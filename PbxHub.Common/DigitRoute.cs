@@ -9,7 +9,7 @@ namespace PbxHub.Common
     public class DigitRoute
     {
         public string digit { get; set; }
-        public int extensionName { get; set; }
+        public int extensionLineNum { get; set; }
         public int applicationId { get; set; }
         public string destinationType { get; set; }
         public string destinationName { get; set; }

@@ -24,7 +24,7 @@ namespace PbxHub.Common
         public int ringTime { get; set; }
         public string sipUserName { get; set; }
         public string sipPassword { get; set; }
-        public int licenseType { get; set; }
+        public LicenseType licenseType { get; set; }
         public bool voiceMail { get; set; }
         public bool followMe { get; set; }
         public bool dndAllowed { get; set; }
