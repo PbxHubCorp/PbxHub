@@ -23,23 +23,12 @@ namespace PbxHub.Common
         public string closedGreetingText { get; set; }
         public string openGreetingSoundFileName { get; set; }
         public string closedGreetingSoundFileName { get; set; }
-        public PbxTimeZone timeZone { get; set; }        
+        public PbxTimeZone timeZone { get; set; }
 
-        public bool timeBased()
-        {
-            if (openHours1 != null || openHours2 != null || openHours3 != null)
-            {
-                return true;
-            }
-            else
-            {
-                return false;
-            }
-        }
+        public string ttsOpenGreetingType => ttsForOpenGreeting ? "Text" : "Sound";
 
-        public string ttsGreetingType(bool type)
-        {
-            return type ? "Text" : "Sound";
-        }
+        public string ttsClosedGreetingType => ttsForClosedGreeting ? "Text" : "Sound";
+
+        public bool timeBased => (openHours1 != null || openHours2 != null || openHours3 != null) ? true : false;
     }
 }

@@ -9,12 +9,23 @@ namespace PbxHub.Admin.Components.Attendants
     public partial class AttendantList
     {
         [Parameter]
-        public IEnumerable<AutoAttendant> Attendants { get; set; } = new List<AutoAttendant>();
+        public List<AutoAttendant> Attendants { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteAttendant { get; set; }
 
+        [Parameter]
+        public string SearchText { get; set; }
+
         protected int AttendantId { get; set; }
+
+        public static Dictionary<string, string> HEADER_TABLE_ATTENDANT = new Dictionary<string, string>()
+        {
+            { "planName", "Name" },
+            { "ttsOpenGreetingType", "TTS Open Type" },
+            { "ttsClosedGreetingType", "TTS Closed Type" },
+            { "timeBased", "Time Based" }
+        };
 
         protected ConfirmMessageBox DeleteConfirmation { get; set; }
 

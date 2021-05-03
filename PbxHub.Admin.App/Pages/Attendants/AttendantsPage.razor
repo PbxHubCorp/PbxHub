@@ -9,7 +9,7 @@
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" Placeholder="Search..." />
+        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
     </div>
 </div>
 
@@ -17,7 +17,7 @@
 <br />
 
 <div class="row">
-    <AttendantList Attendants="Attendants" OnDeleteAttendant="DeleteAttendant"></AttendantList>
+    <AttendantList Attendants="Attendants" OnDeleteAttendant="DeleteAttendant" SearchText="@searchText"></AttendantList>
 </div>
 
 @code {
@@ -38,6 +38,8 @@
     public List<AutoAttendant> Attendants { get; set; }
 
     private string NewAttendantURL { get; set; }
+
+    public string searchText = "";
 
     protected override async Task OnInitializedAsync()
     {

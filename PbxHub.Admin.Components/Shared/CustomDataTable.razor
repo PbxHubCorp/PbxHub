@@ -75,8 +75,8 @@ else
 
     protected override void OnParametersSet()
     {
-        FilteredItems = (TItems.Where(
-    item => ((string)item.GetType().GetProperty(SearchFieldName).GetValue(item, null)).ToLower().Contains(SearchText.ToLower()))).ToList();
+        FilteredItems = (TItems.Where( item => 
+            ((string)item.GetType().GetProperty(SearchFieldName).GetValue(item, null)).ToLower().Contains(SearchText.ToLower()))).ToList();
         StateHasChanged();
     }
 
