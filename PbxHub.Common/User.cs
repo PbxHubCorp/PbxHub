@@ -10,16 +10,31 @@ namespace PbxHub.Common
             Guid g = Guid.NewGuid();
             sipUserName = g.ToString();
             didList = new List<Did>();
-            followMes = new List<FollowMe>();            
+            followMes = new List<FollowMe>();
         }
 
         public int userId { get; set; }
         public string firstName { get; set; }
         public string lastName { get; set; }
+        public string fullName => firstName + " " + lastName;
         public string email { get; set; }
         public int authLevel { get; set; }
         public int extension { get; set; }
         public List<Did> didList { get; set; }
+        public string DidListStr
+        {
+            get {
+                if (didList == null || didList.Count == 0)
+                {
+                    return "N/N";
+                }
+                else
+                {
+                    string firstNumber = didList[0].phoneNumber.ToString();
+                    return firstNumber + " (" + didList.Count.ToString() + ")";
+                }
+            }
+        }
         public List<FollowMe> followMes { get; set; }
         public int ringTime { get; set; }
         public string sipUserName { get; set; }
@@ -55,6 +70,11 @@ namespace PbxHub.Common
                 string firstValue = followMes[0].dialString;
                 return firstValue + " (" + followMes.Count.ToString() + ")";
             }
+        }
+
+        public string getFullName()
+        {
+            return firstName + lastName;
         }
     }
 }

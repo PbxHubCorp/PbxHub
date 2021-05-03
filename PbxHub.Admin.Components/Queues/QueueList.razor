@@ -1,34 +1,9 @@
-﻿<table border="0">
-    <tr>
-        <th>Name</th>
-        <th>CallerID</th>
-        <th>DID</th>
-        <th>QueueType</th>
-        <th>Allow Follow Me</th>
-        <th>Allow Call Waiting</th>
-        <th></th>
-    </tr>
+﻿@using PbxHub.Admin.Components.Shared
+@using PbxHub.Common;
 
+@if (Queues != null)
+{
+    <CustomDataTable inputType=Queue TItems=Queues VisibleHeaders="HEADER_TABLE_QUEUE" SearchText="@SearchText" OnItemDeleted="OnDeleteHandler"
+                     SearchFieldName="queueName" PageSize="5" IdFieldName="queueId" EditUrlPrefix="queues"></CustomDataTable>
+}
 
-    @foreach (var item in Queues)
-    {
-        <tr>
-            <td>
-                <a href="/queues/@item.queueId">
-                    @item.queueName
-                </a>
-            </td>
-            <td>@item.appendCallerIdnameWith</td>
-            <td>N/A</td>
-            <td>@item.queueTypeId</td>
-            <td>@item.allowFollowMe</td>
-            <td>@item.allowCallWaiting</td>
-            <td>
-                <a href="/queues/@item.queueId">
-                    <i class="fas fa-pen"></i>
-                </a>
-            </td>
-        </tr>
-    }
-
-</table>

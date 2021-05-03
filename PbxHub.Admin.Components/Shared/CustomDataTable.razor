@@ -3,28 +3,32 @@
 @using System.Reflection
 @typeparam inputType
 
-@if (TItems != null)
+@if (FilteredItems == null)
 {
-<DataTable TModel=inputType Items=FilteredItems UsePaging="true" PageSize=PageSize>
-    @foreach (KeyValuePair<string, string> header in VisibleHeaders)
-    {
-        <DataTableColumn TModel=inputType TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" Property="CreatePropertyGetterExpression<inputType>(header.Key)" CustomTitle=@header.Value />
-    }
-    @if (IdFieldName != null && EditUrlPrefix != null) 
-    { 
-        <DataTableColumn TModel="inputType" TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" Property="CreatePropertyGetterExpression<inputType>(IdFieldName)" CustomTitle="">        
-            <RowTemplate Context="item">
-                <a href="@EditUrlPrefix/@item.GetType().GetProperty(IdFieldName).GetValue(item, null)" style="margin-right:10px;">
-                    <i class="fas fa-pen"></i>
-                </a>
-                <a @onclick="@(() => DeleteItem((int)@item.GetType().GetProperty(IdFieldName).GetValue(item, null)))">
-                    <i class="fa fa-times"></i>
-                </a>
-            </RowTemplate>
-        </DataTableColumn>
-    }
-    
-</DataTable>
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <DataTable TModel=inputType Items="FilteredItems" UsePaging="true" PageSize="5">
+        @foreach (KeyValuePair<string, string> header in VisibleHeaders)
+        {            
+            <DataTableColumn TModel=inputType TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" Property="CreatePropertyGetterExpression<inputType>(header.Key)" CustomTitle=@header.Value />
+        }
+        @if (IdFieldName != null && EditUrlPrefix != null)
+        {
+            <DataTableColumn TModel="inputType" TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" Property="CreatePropertyGetterExpression<inputType>(IdFieldName)" CustomTitle="">
+                <RowTemplate Context="item">
+                    <a href="@EditUrlPrefix/@item.GetType().GetProperty(IdFieldName).GetValue(item, null)" style="margin-right:10px;">
+                        <i class="fas fa-pen"></i>
+                    </a>
+                    <a @onclick="@(() => DeleteItem((int)@item.GetType().GetProperty(IdFieldName).GetValue(item, null)))">
+                        <i class="fa fa-times"></i>
+                    </a>
+                </RowTemplate>
+            </DataTableColumn>
+        }
+
+    </DataTable>
 
 }
 
@@ -49,13 +53,15 @@
     public string EditUrlPrefix { get; set; }
 
     [Parameter]
-    public int PageSize { get; set; }
+    public int PageSize { get; set; } = 5;
 
     [Parameter]
     public Dictionary<string, string> VisibleHeaders { get; set; }
 
     [Parameter]
     public EventCallback<int> OnItemDeleted { get; set; }
+
+    private List<inputType> FilteredItems;
 
     protected async Task DeleteItem(int clientId)
     {
@@ -64,6 +70,14 @@
 
     protected override void OnInitialized()
     {
+        PageSize = 5;
+    }
+
+    protected override void OnParametersSet()
+    {
+        FilteredItems = (TItems.Where(
+    item => ((string)item.GetType().GetProperty(SearchFieldName).GetValue(item, null)).ToLower().Contains(SearchText.ToLower()))).ToList();
+        StateHasChanged();
     }
 
     private static LambdaExpression CreatePropertyGetterExpression(Type entityType, string propertyName)
@@ -79,8 +93,5 @@
     {
         return (Expression<Func<TEntity, object>>)CreatePropertyGetterExpression(typeof(TEntity), propertyName);
     }
-
-    List<inputType> FilteredItems => TItems.Where(
-        item => ((string)item.GetType().GetProperty(SearchFieldName).GetValue(item, null)).ToLower().Contains(SearchText.ToLower())).ToList();
 
 }

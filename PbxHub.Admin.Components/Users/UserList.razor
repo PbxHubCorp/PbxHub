@@ -1,54 +1,15 @@
-﻿@using PbxHub.Admin.Components.PopUpBoxes
- 
-<table border="0">
-    <tr>
-        <th>Name</th>
-        <th>License Type</th>
-        <th>Email</th>
-        <th>DID</th>
-        <th>Extension</th>
-        <th>Call Recording</th>
-        <th></th>
-    </tr>
-    @foreach (var item in Users)
-    {
-        <tr>
-            <td class="client-name">
-                <a href="/users/@item.userId">
-                    @item.firstName @item.lastName
-                </a>
-            </td>
+﻿@using PbxHub.Admin.Components.Shared
+@using PbxHub.Common;
+@using PbxHub.Admin.Components.PopUpBoxes
 
-            <td>@item.licenseType</td>
-            <td>@item.email</td>
-            @if (item.didList != null)
-            {
-                <td>
-                    @foreach (var itemDid in item.didList)
-                    {
-                        @itemDid.phoneNumber
-                    }
-                </td>
-            }
-            else
-            {
-                <td></td>
-            }
-            <td>@item.extension</td>
-            <td>@item.recordCalls</td>
-            <td>
-                <a href="/users/@item.userId" style="margin-right:10px">
-                    <i class="fas fa-pen"></i>
-                </a>
-                <a @onclick="@(() => OnDeleteHandler(@item))">
-                    <i class="fa fa-times"></i>
-                </a>
-            </td>
-        </tr>
-    }
-</table>
+@if (Users != null) { 
+    <CustomDataTable inputType=User TItems=Users VisibleHeaders="HEADER_TABLE_USER" SearchText="@SearchText" OnItemDeleted="OnDeleteHandler"
+                 SearchFieldName="fullName" PageSize="5" IdFieldName="userId" EditUrlPrefix="users"></CustomDataTable>
+}
+
+
 
 <ConfirmMessageBox @ref="DeleteConfirmation"
-                    Title="Delete Confirmation"
-                    Message=@($"Are you sure you want to delete the user?")
-                    ConfirmationChanged="ConfirmDelete" />
+                   Title="Delete Confirmation"
+                   Message=@($"Are you sure you want to delete the user?")
+                   ConfirmationChanged="ConfirmDelete" />
