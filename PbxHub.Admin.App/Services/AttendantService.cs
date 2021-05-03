@@ -11,6 +11,7 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int clientId);
         Task<AutoAttendant> GetById(int id);
         Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
+        Task Delete(int attendantId, int clientId);
     }
     public class AttendantService : IAttendantService
     {
@@ -19,6 +20,12 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
+
+        public async Task Delete(int attendantId, int clientId)
+        {
+            await _httpClient.DeleteAsync($"/api/AutoAttendant/{attendantId}/{clientId}");
+        }
+
         public async Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int clientId)
         {
             return await _httpClient.GetJsonAsync<AutoAttendant[]>($"/api/AutoAttendant/GetAutoAttendants/{clientId}");
