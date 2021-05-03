@@ -14,6 +14,7 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<PbxTimeZone>> GetTimeZones();
         Task<AutoAttendant> Add(int clientId, AutoAttendant model);
         Task<AutoAttendant> GetTemplate(int clientid);
+        Task Delete(int attendantId, int clientId);
     }
     public class AttendantService : IAttendantService
     {
@@ -23,11 +24,15 @@ namespace PbxHub.Admin.App.Services
             _httpClient = httpClient;
         }
 
+        public async Task Delete(int attendantId, int clientId)
+        {
+            await _httpClient.DeleteAsync($"/api/AutoAttendant/{attendantId}/{clientId}");
+        }
+
         public async Task<AutoAttendant> Add(int clientId, AutoAttendant model)
         {
             return await _httpClient.PostJsonAsync<AutoAttendant>($"/api/AutoAttendant/CreateAutoAttendant/{clientId}", model);
         }
-
         public async Task<IEnumerable<AutoAttendant>> GetAttendantsByClientId(int clientId)
         {
             return await _httpClient.GetJsonAsync<AutoAttendant[]>($"/api/AutoAttendant/GetAutoAttendants/{clientId}");

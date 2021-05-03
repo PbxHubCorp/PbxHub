@@ -1,33 +1,43 @@
-﻿<table border="0">
-    <thead>
-        <tr>
-            <th>Name</th>
-            <th>TTS Open Type</th>
-            <th>TTS Closed Type</th>
-            <th>Time Based</th>
-            <th>DID</th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Attendants)
-        {
+﻿@using PbxHub.Admin.Components.PopUpBoxes
+
+@if (Attendants != null)
+{
+    <table border="0">
+        <thead>
             <tr>
-                <td class="client-name">
-                    <a href="attendants/@item.id">
-                        @item.planName
-                    </a>
-                </td>
-                <td>@item.ttsGreetingType(item.ttsForOpenGreeting)</td>
-                <td>@item.ttsGreetingType(item.ttsForOpenGreeting)</td>
-                <td>@item.timeBased()</td>
-                <td></td>
-                <td>
-                    <a href="attendants/@item.id">
-                        <i class="fas fa-pen"></i>
-                    </a>
-                </td>
+                <th>Name</th>
+                <th>TTS Open Type</th>
+                <th>TTS Closed Type</th>
+                <th>Time Based</th>
+                <th>DID</th>
+                <th></th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody>
+            @foreach (var item in Attendants)
+            {
+                <tr>
+                    <td class="client-name">
+                        <a href="attendants/@item.id">
+                            @item.planName
+                        </a>
+                    </td>
+                    <td>@item.ttsGreetingType(item.ttsForOpenGreeting)</td>
+                    <td>@item.ttsGreetingType(item.ttsForOpenGreeting)</td>
+                    <td>@item.timeBased()</td>
+                    <td></td>
+                    <td>
+                        <a href="attendants/@item.id">
+                            <i class="fas fa-pen"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<ConfirmMessageBox @ref="DeleteConfirmation"
+                   Title="Delete Confirmation"
+                   Message=@($"Are you sure you want to delete the Auto Attendant?")
+                   ConfirmationChanged="ConfirmDelete" />

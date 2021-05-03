@@ -17,7 +17,7 @@
 <br />
 
 <div class="row">
-    <AttendantList Attendants="attendants"></AttendantList>
+    <AttendantList Attendants="Attendants" OnDeleteAttendant="DeleteAttendant"></AttendantList>
 </div>
 
 @code {
@@ -35,7 +35,7 @@
     [Inject]
     public IAttendantService AttendantService { get; set; }
 
-    public IEnumerable<AutoAttendant> attendants { get; set; } = new List<AutoAttendant>();
+    public List<AutoAttendant> Attendants { get; set; }
 
     private string NewAttendantURL { get; set; }
 
@@ -47,6 +47,13 @@
     protected override async Task OnParametersSetAsync()
     {
         NewAttendantURL = "/attendants/new/" + Id;
-        attendants = await AttendantService.GetAttendantsByClientId(Id);
+        Attendants = (await AttendantService.GetAttendantsByClientId(Id)).ToList();
+    }
+
+    protected async Task DeleteAttendant(int attendantId)
+    {
+        await AttendantService.Delete(attendantId, Id);
+        Attendants = (await AttendantService.GetAttendantsByClientId(Id)).ToList();
+        StateHasChanged();
     }
 }
