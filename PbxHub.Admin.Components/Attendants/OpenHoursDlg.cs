@@ -36,10 +36,13 @@ namespace PbxHub.Admin.Components.Attendants
                 OpenHoursModel = new OpenHours();
             }
 
+            startTimeValue = GetTimeString(OpenHoursModel.startTime);
+            endTimeValue = GetTimeString(OpenHoursModel.endTime);
+
             InitDayChecked();
         }
 
-        private void InitDayChecked()
+        private void InitDayChecked(bool bClear = false)
         {
             DayChecked = new Dictionary<int, bool>();
 
@@ -50,6 +53,11 @@ namespace PbxHub.Admin.Components.Attendants
             DayChecked[DayOfWeek.Thursday.GetHashCode()] = false;
             DayChecked[DayOfWeek.Friday.GetHashCode()] = false;
             DayChecked[DayOfWeek.Saturday.GetHashCode()] = false;
+
+            if (bClear)
+            {
+                return;
+            }
 
             for (int i = OpenHoursModel.startDay.GetHashCode(); i <= OpenHoursModel.endDay.GetHashCode(); i++)
             {
@@ -79,6 +87,12 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void OnClickHandler(string button)
         {
+            if (button == "Clear")
+            {
+                startTimeValue = null;
+                endTimeValue = null;
+                InitDayChecked(true);
+            }
             if (button == "Cancel")
             {
                 ShowDialog = false;
@@ -100,56 +114,22 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        protected string GetOpenTime()
+        protected string GetTimeString(string time)
         {
-            if (OpenHoursModel != null)
+            try
             {
-                try
-                {
-                    DateTime startTime;
-                    DateTime.TryParse(OpenHoursModel.startTime, out startTime);
-                    return startTime.ToString("hh:mm tt");
-                }
-                catch (Exception ex)
-                {
-
-                }                
+                DateTime timeValue;
+                DateTime.TryParse(time, out timeValue);
+                return timeValue.ToString("hh:mm tt");
             }
-            return null;
-        }
-
-        protected void SetOpenTime(string value)
-        {
-            startTimeValue = value;
-        }
-
-        protected string GetClosedTime()
-        {
-            if (OpenHoursModel != null)
+            catch (Exception ex)
             {
-                try
-                {
-                    DateTime endTime;
-                    DateTime.TryParse(OpenHoursModel.endTime, out endTime);
-                    return endTime.ToString("hh:mm tt");
-                }
-                catch (Exception ex)
-                {
-
-                }
+                return null;
             }
-            return null;
-        }
-
-        protected void SetClosedTime(string value)
-        {
-            endTimeValue = value;
         }
 
         protected void OnCheckChanged(DayOfWeek day)
         {
-            int start, end;
-
             if (day < OpenHoursModel.startDay)
             {
                 OpenHoursModel.startDay = day;
@@ -169,7 +149,6 @@ namespace PbxHub.Admin.Components.Attendants
                     OpenHoursModel.endDay = day;
                 }
             }
-
             InitDayChecked();
         }
     }
