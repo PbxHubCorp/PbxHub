@@ -7,7 +7,7 @@
 
 <div class="row">
     <div class="col-md-8">
-        <QueueSetting QueueModel="@Queue" />
+        <QueueSetting QueueModel="@Queue"></QueueSetting>
     </div>
     <div class="col-md-4">
         <QueueMemberList QueueMembers="@QueueMembers" 
@@ -24,9 +24,7 @@
     [Parameter]
     public int Id { get; set; }
 
-    private Queue Queue;
-    private List<QueueMember> QueueMembers { get; set; }
-    private List<User> QueueEligibleMembers { get; set; }
+    private List<QueueMember> queueMembers { get; set; } = new List<QueueMember>();
 
     protected override void OnInitialized()
     {

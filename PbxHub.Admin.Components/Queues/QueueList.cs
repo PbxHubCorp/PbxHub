@@ -17,10 +17,15 @@ namespace PbxHub.Admin.Components.Queues
 
         public static Dictionary<string, string> HEADER_TABLE_QUEUE = new Dictionary<string, string>()
         {
-            { "queueName", "Name" }, { "appendCallerIdnameWith", "CallerID" }, { "didStr", "DID" }, { "queueTypeId", "QueueType" }, { "allowFollowMe", "Allow Follow Me" }, { "allowCallWaiting", "Allow Call Waiting" }
+            { "queueName", "Name" }, 
+            { "appendCallerIdnameWith", "CallerID" }, 
+            { "didStr", "DID" }, 
+            { "queueTypeId", "QueueType" }, 
+            { "allowFollowMe", "Allow Follow Me" }, 
+            { "allowCallWaiting", "Allow Call Waiting" }
         };
 
-        protected void OnDeleteHandler(int userId)
+        protected void OnDeleteHandler(int queueId)
         {
         }
     }

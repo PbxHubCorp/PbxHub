@@ -181,6 +181,10 @@ app {
     color: white;
 }
 
+.small-table {
+    min-width: 0px !important;
+}
+
 .table {
     color: white !important;
 }
