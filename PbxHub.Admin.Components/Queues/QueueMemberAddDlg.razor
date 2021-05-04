@@ -20,6 +20,7 @@
                                          PageSize="5"
                                          ClassName="small-table"
                                          ItemSelect="true"
+                                         OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))"
                                          IdFieldName="userId" />
                     }
                 </div>
