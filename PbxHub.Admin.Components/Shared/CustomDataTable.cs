@@ -8,12 +8,6 @@ using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Shared
 {
-    public class SelectItem
-    {
-        public int ItemId { get; set; }
-        public bool Selected { get; set; }
-    }
-
     public partial class CustomDataTable<InputType>
     {
         [Parameter]
@@ -53,7 +47,7 @@ namespace PbxHub.Admin.Components.Shared
         public EventCallback<InputType> OnItemEdited { get; set; }
 
         [Parameter]
-        public EventCallback<SelectItem> OnItemChecked { get; set; }
+        public EventCallback<(InputType, bool)> OnItemChecked { get; set; }
 
         private List<InputType> FilteredItems;
 
@@ -69,13 +63,7 @@ namespace PbxHub.Admin.Components.Shared
 
         protected async Task SelectedItem(InputType item, bool value)
         {
-            int itemId = (int)item.GetType().GetProperty(IdFieldName).GetValue(item, null);
-            SelectItem selItem = new SelectItem
-            {
-                ItemId = itemId,
-                Selected = value
-            };
-            await OnItemChecked.InvokeAsync(selItem);
+            await OnItemChecked.InvokeAsync((item, value));
         }
 
         protected override void OnInitialized()
