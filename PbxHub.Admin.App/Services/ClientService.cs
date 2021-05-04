@@ -11,6 +11,7 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<Client>> GetAll();
         Task<Client> GetById(int id);
         Task<IEnumerable<User>> GetUsersByClientId(int id);
+        Task<IEnumerable<PhoneNumber>> GetPhoneNumbersByClientId(int id);
         Task Update(int id, Client model);
         Task Delete(int id);
         Task<Client> Add(Client model);
@@ -39,6 +40,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<User>> GetUsersByClientId(int id)
         {
             return await _httpClient.GetJsonAsync<User[]>($"/api/Client/GetUsers/{id}");
+        }
+
+        public async Task<IEnumerable<PhoneNumber>> GetPhoneNumbersByClientId(int id)
+        {
+            return await _httpClient.GetJsonAsync<PhoneNumber[]>($"/api/Client/GetPhoneNumbers/{id}");
         }
 
         public async Task Update(int id, Client model)

@@ -12,14 +12,19 @@ namespace PbxHub.Admin.Components.Users
         public List<User> Users { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteUser { get; set; }
-
-        [Parameter]
         public string SearchText { get; set; }
 
+        [Parameter]
+        public EventCallback<int> OnDeleteUser { get; set; }
+        
         public static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
         {
-            { "fullName", "Name" }, { "licenseType", "License Type" }, { "email", "Email" }, { "DidListStr", "DID" }, { "extension", "Extension" }, { "recordCalls", "Call Recording" }
+            { "fullName", "Name" }, 
+            { "licenseType", "License Type" }, 
+            { "email", "Email" }, 
+            { "DidListStr", "DID" }, 
+            { "extension", "Extension" }, 
+            { "recordCalls", "Call Recording" }
         };
 
         protected int UserId { get; set; }

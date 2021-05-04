@@ -18,7 +18,12 @@ namespace PbxHub.Admin.Components.Clients
 
         public static Dictionary<string, string> HEADER_TABLE_CLIENT = new Dictionary<string, string>()
         {
-            { "clientName", "Name" }, { "keyEnabled", "Key Status" }, { "administratorEmail", "Admin Email" }, { "dedicatedPbx", "Dedicated PBX" }, { "callRecordingHistory", "Call History" }, { "callRecording", "Call Recording" }
+            { "clientName", "Name" }, 
+            { "keyEnabled", "Key Status" }, 
+            { "administratorEmail", "Admin Email" }, 
+            { "dedicatedPbx", "Dedicated PBX" }, 
+            { "callRecordingHistory", "Call History" }, 
+            { "callRecording", "Call Recording" }
         };
 
         protected async Task DeleteClient(int clientId)

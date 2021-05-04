@@ -10,7 +10,6 @@ namespace PbxHub.Admin.App.Services
     public interface IPhoneNumberService
     {
         Task<IEnumerable<PhoneNumber>> GetAll();
-        Task<IEnumerable<PhoneNumber>> GetPhoneNumbersByClientId(int id);
         Task<PhoneNumber> GetById(int id);
         Task Update(int id, PhoneNumber model);
         Task Delete(int id);
@@ -28,11 +27,6 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<PhoneNumber>> GetAll()
         {
             return await _httpClient.GetJsonAsync<PhoneNumber[]>("/api/PhoneNumber");
-        }
-
-        public async Task<IEnumerable<PhoneNumber>> GetPhoneNumbersByClientId(int id)
-        {
-            return await _httpClient.GetJsonAsync<PhoneNumber[]>($"/api/Client/GetPhoneNumbers/{id}");
         }
 
         public async Task<PhoneNumber> GetById(int id)

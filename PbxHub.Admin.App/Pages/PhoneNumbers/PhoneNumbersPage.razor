@@ -1,0 +1,55 @@
+﻿@page "/clients/{Id:int}/phonenumbers"
+
+@attribute [Authorize]
+
+@using PbxHub.Admin.Components.PhoneNumbers
+@using PbxHub.Common
+
+@inject IPhoneNumberService PhoneNumberService
+@inject IClientService ClientService
+
+<div class="page-header">
+    <div class="col-xs-5 col-sd-4 col-md-2">
+        <PrimaryButton IconName="Add" Href="@NewURL">New PhoneNumber</PrimaryButton>
+    </div>
+    <div class="col-md-6">
+    </div>
+    <div class="col-md-4">
+        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
+    </div>
+</div>
+
+<hr class="separate-line" />
+<br />
+
+<div class="row">
+    <PhoneNumberList PhoneNumbers="@phoneNumbers"
+                     SearchText="@searchText" />
+</div>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    public List<PhoneNumber> phoneNumbers { get; set; } = new List<PhoneNumber>();
+
+    private string NewURL { get; set; }
+
+    public string searchText { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        Layout.TopHeader = "Phone Numbers";
+        NewURL = "/phonenumbers/new/" + Id;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        phoneNumbers = (await ClientService.GetPhoneNumbersByClientId(Id)).ToList();
+        Console.WriteLine("Debug");
+    }
+}

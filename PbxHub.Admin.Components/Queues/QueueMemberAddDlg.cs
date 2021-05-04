@@ -13,7 +13,15 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<List<User>> OnAddQueueMembers { get; set; }
 
         [Parameter]
-        public IEnumerable<User> QueueEligibleMembers { get; set; } = new List<User>();
+        public List<User> QueueEligibleMembers { get; set; }
+
+        public string SearchText { get; set; }
+
+        public static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
+        {
+            { "fullName", "Name" },
+            { "extension", "Extension" }
+        };
 
         public List<User> AddMembers { get; set; } = new List<User>();
 

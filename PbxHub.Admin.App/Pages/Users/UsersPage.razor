@@ -13,7 +13,6 @@
     <div class="col-md-6"></div>
     <div class="col-md-4">
         <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
-
     </div>
 </div>
 
@@ -28,11 +27,6 @@
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    protected override void OnInitialized()
-    {
-        Layout.TopHeader = "Users";
-    }
-
     [Parameter]
     public int Id { get; set; }
 
@@ -45,13 +39,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-
+        Layout.TopHeader = "Users";
     }
 
     protected override async Task OnParametersSetAsync()
     {
         NewUserURL = "/users/new/" + Id;
         Users = (await ClientService.GetUsersByClientId(Id)).ToList();
+        Console.WriteLine("Debug");
     }
 
     protected async Task DeleteUser(int userId)

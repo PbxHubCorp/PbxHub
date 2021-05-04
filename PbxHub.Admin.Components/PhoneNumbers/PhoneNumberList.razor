@@ -1,34 +1,14 @@
-﻿<table border="0">
-    <tr>
-        <th>Phone Number</th>
-        <th>CallerId</th>
-        <th>User Destination</th>
-        <th>Destination Type</th>
-        <th>Destination</th>
-        <th>Description</th>
-        <th>CallerId Pool</th>
-    </tr>
-    @foreach (var item in PhoneNumbers)
-    {
-        <tr>
-            <td class="client-name">
-                <a href="phonenumbers/@item.numberId">
-                    @item.phoneNumber
-                </a>
-            </td>
+﻿@using PbxHub.Admin.Components.Shared
+@using PbxHub.Common;
 
-            <td>@item.callerId</td>
-            <td>@item.userId</td>
-            <td>@item.userId</td>
-            <td>@item.userId</td>
-            <td>@item.description</td>
-            <td>@item.numberPoolNameId</td>
-
-            <td>
-                <a href="phonenumbers/@item.numberId">
-                    <i class="fas fa-pen"></i>
-                </a>
-            </td>
-        </tr>
-    }
-</table>
+@if (PhoneNumbers != null)
+{ 
+    <CustomDataTable InputType=PhoneNumber
+                     TItems="PhoneNumbers"
+                     VisibleHeaders="HEADER_TABLE_PHONENUMBER"
+                     SearchText="@SearchText"
+                     SearchFieldName="phoneNumber"
+                     PageSize="5"
+                     IdFieldName="numberId"
+                     EditUrlPrefix="phonenumbers" />
+}

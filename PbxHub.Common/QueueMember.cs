@@ -20,5 +20,6 @@ namespace PbxHub.Common
         [Required]
         public int priority { get; set; }
         public int maxCallsPerDay { get; set; }
+        public string fullName => firstName + " " + lastName;
     }
 }

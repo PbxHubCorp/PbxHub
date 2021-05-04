@@ -1,33 +1,27 @@
-﻿@if (ShowDialog)
+﻿@using PbxHub.Admin.Components.Shared
+@using PbxHub.Common;
+
+@if (ShowDialog)
 {
     <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <TextField ClassName="searchbar" Placeholder="Search..." />
+                    <TextField ClassName="searchbar" @bind-value="@SearchText" @bind-value:event="oninput" Placeholder="Search..." />
                 </div>
                 <div class="modal-body">
-                    <table border="0">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Extension</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in QueueEligibleMembers)
-                            { 
-                                <tr>
-                                    <td>@item.firstName @item.lastName</td>
-                                    <td>@item.extension</td>
-                                    <td>
-                                        <input type="checkbox" id="member" class="checkbox style-2 pull-right" @onchange="eventArgs => { CheckboxClicked(item, (bool)eventArgs.Value); }" />
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+                    @if (QueueEligibleMembers != null)
+                    {
+                        <CustomDataTable InputType="User"
+                                         TItems="QueueEligibleMembers"
+                                         VisibleHeaders="HEADER_TABLE_USER"
+                                         SearchText="@SearchText"
+                                         SearchFieldName="fullName"
+                                         PageSize="5"
+                                         ClassName="small-table"
+                                         ItemSelect="true"
+                                         IdFieldName="userId" />
+                    }
                 </div>
                 <div class="modal-footer">
                     <div class="col-md-6" style="text-align: center">
