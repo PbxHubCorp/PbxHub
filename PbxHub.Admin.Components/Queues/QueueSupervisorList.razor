@@ -1,0 +1,31 @@
+﻿@using PbxHub.Admin.Components.Shared
+@using PbxHub.Common;
+
+<h3 class="page-title">Supervisors</h3>
+<hr class="separate-line" />
+
+@if (QueueMembers != null)
+{
+    <CustomDataTable InputType="QueueMember"
+                     TItems="QueueMembers"
+                     VisibleHeaders="HEADER_TABLE_QUEUEMEMBER"
+                     OnItemDeleted="DeleteQueueMember"
+                     OnItemEdited="ShowQueueMemberEditDlg"
+                     SearchFieldName="fullName"
+                     PageSize="10"
+                     ClassName="small-table"
+                     IdFieldName="queueMemberId" />
+}
+
+<div class="col-md-12">
+    <div class="row" style="justify-content: center; margin-top: 20px;">
+        <PrimaryButton IconName="Add" OnClick="@(() => ShowQueueMemeberAddDlg())">Add Supervisor</PrimaryButton>
+    </div>
+</div>
+
+<QueueMemberEditDlg @ref="MemberEditDlg"
+                    Model="@QueueMember" />
+
+<QueueMemberAddDlg @ref="MemberAddDlg"
+                   QueueEligibleMembers="@QueueEligibleMembers"
+                   OnAddQueueMembers="AddQueueMembers" />

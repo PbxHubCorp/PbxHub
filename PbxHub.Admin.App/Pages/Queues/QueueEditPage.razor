@@ -6,14 +6,20 @@
 @inject IQueueService QueueService
 
 <div class="row">
-    <div class="col-md-8">
+    <div class="col-md-6">
         <QueueSetting QueueModel="@Queue" />
     </div>
-    <div class="col-md-4">
-        <QueueMemberList QueueMembers="@QueueMembers" 
-                         QueueEligibleMembers="@QueueEligibleMembers" 
-                         OnQueueMemberDeleted="QueueMemberDeleted" 
+    <div class="col-md-3">
+        <QueueMemberList QueueMembers="@QueueMembers"
+                         QueueEligibleMembers="@QueueEligibleMembers"
+                         OnQueueMemberDeleted="QueueMemberDeleted"
                          OnAddMembersToQueue="AddMembersToQueue" />
+    </div>
+    <div class="col-md-3">
+        <QueueSupervisorList QueueMembers="@QueueMembers"
+                             QueueEligibleMembers="@QueueEligibleMembers"
+                             OnQueueMemberDeleted="QueueMemberDeleted"
+                             OnAddMembersToQueue="AddMembersToQueue" />
     </div>
 </div>
 

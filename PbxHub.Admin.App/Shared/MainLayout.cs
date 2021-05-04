@@ -8,14 +8,7 @@ namespace PbxHub.Admin.App.Shared
 {
     public partial class MainLayout
     {
-        protected AppVersion _versionpopup { get; set; }
-
         public bool IsLogin { get; set; }
-
-        protected void AppVersionPop()
-        {
-            _versionpopup.Show();
-        }
 
         public void login()
         {
