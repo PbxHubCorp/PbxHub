@@ -1,16 +1,24 @@
 ﻿@page "/clients/{Id:int}/queues"
+
 @attribute [Authorize]
-@using PbxHub.Admin.Components.Queues;
-@using PbxHub.Common;
+
+@using PbxHub.Admin.Components.Queues
+@using PbxHub.Common
+
+@inject IClientService ClientService
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add">New Queue</PrimaryButton>
+        <PrimaryButton IconName="Add">
+            New Queue
+        </PrimaryButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
-
+        <TextField ClassName="searchbar" 
+                   @bind-value="@SearchText" 
+                   @bind-value:event="oninput" 
+                   Placeholder="Search..." />
     </div>
 </div>
 
@@ -18,15 +26,20 @@
 <br />
 
 <div class="row">
-    <QueueList Queues="queues" OnDeleteQueue="DeleteQueue" SearchText="@searchText"></QueueList>
-
+    <QueueList Queues="@Queues" 
+               OnDeleteQueue="DeleteQueue" 
+               SearchText="@SearchText" />
 </div>
 
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    public string searchText = "";
+    [Parameter]
+    public int Id { get; set; }
+
+    private List<Queue> Queues { get; set; } = new List<Queue>();
+    private string SearchText = "";
 
 
     protected override void OnInitialized()
@@ -34,26 +47,13 @@
         Layout.TopHeader = "Queues";
     }
 
-    [Parameter]
-    public int Id { get; set; }
-
-    [Inject]
-    public IQueueService QueueService { get; set; }
-
-    public List<Queue> queues { get; set; } = new List<Queue>();
-
-    protected override async Task OnInitializedAsync()
-    {
-
-    }
-
     protected override async Task OnParametersSetAsync()
     {
-        queues = (await QueueService.GetQueuesByClientId(Id)).ToList();
+        Queues = (await ClientService.GetQueues(Id)).ToList();
     }
 
-    protected void DeleteQueue(int queueId)
+    private void DeleteQueue(int queueId)
     {
-        
+
     }
 }

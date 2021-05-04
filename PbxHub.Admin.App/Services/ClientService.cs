@@ -8,13 +8,15 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IClientService
     {
-        Task<IEnumerable<Client>> GetAll();
-        Task<Client> GetById(int id);
-        Task<IEnumerable<User>> GetUsersByClientId(int id);
-        Task Update(int id, Client model);
-        Task Delete(int id);
-        Task<Client> Add(Client model);
+        Task<IEnumerable<User>> GetUsers(int clientId);
         Task<User> AddUser(int clientId, User user);
+        Task<IEnumerable<PhoneNumber>> GetPhoneNumbers(int clientId);
+        Task<IEnumerable<Queue>> GetQueues(int clientId);
+        Task<IEnumerable<Client>> GetAll();
+        Task<Client> CreateClient(Client client);
+        Task<Client> GetById(int clientId);
+        Task Update(int clientId, Client client);
+        Task Delete(int clientId);
     }
 
     public class ClientService : IClientService
@@ -25,40 +27,50 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
-        
-        public async Task<IEnumerable<Client>> GetAll()
-        {            
-            return await _httpClient.GetJsonAsync<Client[]>("/api/Client");
-        }
 
-        public async Task<Client> GetById(int id)
+        public async Task<IEnumerable<User>> GetUsers(int clientId)
         {
-            return await _httpClient.GetJsonAsync<Client>($"/api/Client/{id}");
-        }
-
-        public async Task<IEnumerable<User>> GetUsersByClientId(int id)
-        {
-            return await _httpClient.GetJsonAsync<User[]>($"/api/Client/GetUsers/{id}");
-        }
-
-        public async Task Update(int id, Client model)
-        {
-            await _httpClient.PutJsonAsync($"/api/Client/{id}", model);
-        }
-
-        public async Task Delete(int id)
-        {
-            await _httpClient.DeleteAsync($"/api/Client/{id}");
-        }
-
-        public async Task<Client> Add(Client model)
-        {
-            return await _httpClient.PostJsonAsync<Client>($"/api/Client", model);
+            return await _httpClient.GetJsonAsync<User[]>($"/api/Client/GetUsers/{clientId}");
         }
 
         public async Task<User> AddUser(int clientId, User user)
         {
             return await _httpClient.PostJsonAsync<User>($"/api/Client/AddUser/{clientId}", user);
+        }
+
+        public async Task<IEnumerable<PhoneNumber>> GetPhoneNumbers(int clientId)
+        {
+            return await _httpClient.GetJsonAsync<PhoneNumber[]>($"/api/Client/GetPhoneNumbers/{clientId}");
+        }
+
+        public async Task<IEnumerable<Queue>> GetQueues(int clientId)
+        {
+            return await _httpClient.GetJsonAsync<Queue[]>($"/api/Client/GetQueues/{clientId}");
+        }
+
+        public async Task<IEnumerable<Client>> GetAll()
+        {
+            return await _httpClient.GetJsonAsync<Client[]>("/api/Client");
+        }
+
+        public async Task<Client> CreateClient(Client client)
+        {
+            return await _httpClient.PostJsonAsync<Client>($"/api/Client", client);
+        }
+
+        public async Task<Client> GetById(int clientId)
+        {
+            return await _httpClient.GetJsonAsync<Client>($"/api/Client/{clientId}");
+        }
+
+        public async Task Update(int clientId, Client client)
+        {
+            await _httpClient.PutJsonAsync($"/api/Client/{clientId}", client);
+        }
+
+        public async Task Delete(int clientId)
+        {
+            await _httpClient.DeleteAsync($"/api/Client/{clientId}");
         }
     }
 }

@@ -1,64 +1,66 @@
 ﻿@page "/clients/{Id:int}"
 @page "/clients/new"
+
 @attribute [Authorize]
 
-@using PbxHub.Admin.Components.Clients;
-@using PbxHub.Common;
+@using PbxHub.Admin.Components.Clients
+@using PbxHub.Common
 
-<ClientEdit ClientModel="@model" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient"></ClientEdit>
+@inject IClientService ClientService
+
+<ClientEdit ClientModel="@Client" 
+            OnSaveClient="SaveClient" 
+            OnDiscardClient="DiscardClient" />
 
 @code {
-    private Client model { get; set; }
-
-    private bool loading { get; set; }
-
-    private bool IsEditPage { get => Id > 0; }
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
 
     [Parameter]
     public int Id { get; set; }
 
-    [Inject]
-    public IClientService ClientService { get; set; }
+    private Client Client { get; set; }
+    private bool IsEditPage { get => Id > 0; }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-
+        Layout.TopHeader = "Edit Client";
     }
 
     protected override async Task OnParametersSetAsync()
     {
         if (IsEditPage)
         {
-            model = await ClientService.GetById(Id);
+            Client = await ClientService.GetById(Id);
         }
         else
         {
-            model = new Client();
+            Client = new Client();
         }
     }
 
-    protected async Task SaveClient(Client model)
+    private async Task SaveClient(Client client)
     {
         if (IsEditPage)
         {
-            await ClientService.Update(Id, model);
+            await ClientService.Update(Id, client);
         }
         else
         {
-            model = await ClientService.Add(model);
+            Client = await ClientService.CreateClient(client);
         }
         StateHasChanged();
     }
 
-    protected async Task DiscardClient()
+    private async Task DiscardClient()
     {
         if (IsEditPage)
         {
-            model = await ClientService.GetById(Id);
+            Client = await ClientService.GetById(Id);
         }
         else
         {
-            model = new Client();
+            Client = new Client();
         }
         StateHasChanged();
     }

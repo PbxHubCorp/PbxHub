@@ -1,25 +1,22 @@
 ﻿@page "/users/{Id:int}"
 @page "/users/new/{ClientId:int}"
 
-@using PbxHub.Admin.Components.Users;
-@using PbxHub.Common;
+@using PbxHub.Admin.Components.Users
+@using PbxHub.Common
 
 @inject NavigationManager NavigationManager;
 @inject IUserService UserService;
 @inject IClientService ClientService;
 
 
-<UserEdit UserModel="@model"
+<UserEdit UserModel="@User"
           OnSaveUser="SaveUser"
           OnDiscardUser="DiscardUser"
           OnDeleteUser="DeleteUser" />
 
 @code {
-    private User model { get; set; }
-
-    private bool loading { get; set; }
-
-    public bool IsEditPage { get => Id > 0; }
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
 
     [Parameter]
     public int Id { get; set; }
@@ -27,24 +24,27 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
+    private User User { get; set; }
+    private bool IsEditPage { get => Id > 0; }
 
+    protected override void OnInitialized()
+    {
+        Layout.TopHeader = "Edit User";
     }
 
     protected override async Task OnParametersSetAsync()
     {
         if (IsEditPage)
         {
-            model = await UserService.GetById(Id);
+            User = await UserService.GetById(Id);
         }
         else
         {
-            model = new User();
+            User = new User();
         }
     }
 
-    protected async Task SaveUser(User user)
+    private async Task SaveUser(User user)
     {
         if (IsEditPage)
         {
@@ -54,28 +54,26 @@
         {
             await ClientService.AddUser(ClientId, user);
         }
-
         StateHasChanged();
     }
 
-    protected async Task DiscardUser()
+    private async Task DiscardUser()
     {
         if (IsEditPage)
         {
-            model = await UserService.GetById(Id);
+            User = await UserService.GetById(Id);
         }
         else
         {
-            model = new User();
+            User = new User();
         }
-
         StateHasChanged();
     }
 
-    protected async Task DeleteUser(int userId)
+    private async Task DeleteUser(int userId)
     {
         await UserService.Delete(userId);
-        model = new User();
+        User = new User();
         StateHasChanged();
     }
 }

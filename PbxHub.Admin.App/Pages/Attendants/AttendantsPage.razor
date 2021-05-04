@@ -1,15 +1,23 @@
 ﻿@page "/clients/{Id:int}/attendants"
 
 @using PbxHub.Admin.Components.Attendants;
-@using PbxHub.Common; 
+@using PbxHub.Common;
+
+@inject IAttendantService AttendantService
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton Href="@NewAttendantURL" IconName="Add">New Attendant</PrimaryButton>
+        <PrimaryButton Href="@NewURL" 
+                       IconName="Add">
+            New Attendant
+        </PrimaryButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
+        <TextField ClassName="searchbar" 
+                   @bind-value="@SearchText" 
+                   @bind-value:event="oninput" 
+                   Placeholder="Search..." />
     </div>
 </div>
 
@@ -17,44 +25,38 @@
 <br />
 
 <div class="row">
-    <AttendantList Attendants="Attendants" OnDeleteAttendant="DeleteAttendant" SearchText="@searchText"></AttendantList>
+    <AttendantList Attendants="AutoAttendants" 
+                   OnDeleteAttendant="DeleteAttendant" 
+                   SearchText="@SearchText" />
 </div>
 
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    protected override void OnInitialized()
-    {
-        Layout.TopHeader = "Auto Attendants";
-    }
-
     [Parameter]
     public int Id { get; set; }
 
-    [Inject]
-    public IAttendantService AttendantService { get; set; }
+    private List<AutoAttendant> AutoAttendants { get; set; }
+    private string NewURL { get; set; }
+    private string SearchText = "";
 
-    public List<AutoAttendant> Attendants { get; set; }
-
-    private string NewAttendantURL { get; set; }
-
-    public string searchText = "";
-
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-
+        NewURL = "/attendants/new/" + Id;
+        Layout.TopHeader = "AutoAttendants";
     }
+
     protected override async Task OnParametersSetAsync()
     {
-        NewAttendantURL = "/attendants/new/" + Id;
-        Attendants = (await AttendantService.GetAttendantsByClientId(Id)).ToList();
+
+        AutoAttendants = (await AttendantService.GetAutoAttendants(Id)).ToList();
     }
 
-    protected async Task DeleteAttendant(int attendantId)
+    private async Task DeleteAttendant(int attendantId)
     {
         await AttendantService.Delete(attendantId, Id);
-        Attendants = (await AttendantService.GetAttendantsByClientId(Id)).ToList();
+        AutoAttendants = (await AttendantService.GetAutoAttendants(Id)).ToList();
         StateHasChanged();
     }
 }

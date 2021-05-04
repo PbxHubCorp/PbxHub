@@ -16,7 +16,7 @@ namespace PbxHub.Common
         public OpenHours openHours1 { get; set; }
         public OpenHours openHours2 { get; set; }
         public OpenHours openHours3 { get; set; }
-        public IEnumerable<DigitRoute> routing { get; set; }
+        public List<DigitRoute> routing { get; set; }
         public bool ttsForOpenGreeting { get; set; }
         public bool ttsForClosedGreeting { get; set; }
         public string openGreetingText { get; set; }

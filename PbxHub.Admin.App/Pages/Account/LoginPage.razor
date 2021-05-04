@@ -1,20 +1,18 @@
 ﻿@layout Layout
 @page "/account/login"
-@using PbxHub.Admin.Components.Account;
-@using System;
-@using Microsoft.AspNetCore.Components;
-@using PbxHub.Common;
-@using PbxHub.Admin.App.Services;
+
+@using PbxHub.Admin.Components.Account
+@using System
+@using Microsoft.AspNetCore.Components
+@using PbxHub.Common
+@using PbxHub.Admin.App.Services
+
+@inject IAccountService AccountService
+@inject NavigationManager NavigationManager
 
 <LoginForm OnSubmit="OnValidSubmit"></LoginForm>
 
 @code {
-    [Inject]
-    public IAccountService AccountService { get; set; }
-
-    [Inject]
-    public NavigationManager NavigationManager { get; set; }
-
     private async void OnValidSubmit(LoginInfo model)
     {
         try

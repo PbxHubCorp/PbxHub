@@ -1,7 +1,8 @@
 ﻿@page "/dashboard"
+
 @attribute [Authorize(Roles = "Administrator")]
 
-@using PbxHub.Admin.Components.Dashboard;
+@using PbxHub.Admin.Components.Dashboard
 
 <div class="row">
     <div class="col">
@@ -29,15 +30,8 @@
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    string buttonDebug = "";
-
     protected override void OnInitialized()
     {
         Layout.TopHeader = "Dashboard";
-    }
-
-    private void OnClickHandler(string button)
-    {
-        buttonDebug = $"{button.ToString()} button was clicked.";
     }
 }

@@ -14,8 +14,7 @@ namespace PbxHub.Admin.App.Services
         LoginUser User { get; }
         Task Initialize();
         Task Login(LoginInfo model);
-        Task Logout();
-        
+        Task Logout();        
     }
 
     public class AccountService : IAccountService

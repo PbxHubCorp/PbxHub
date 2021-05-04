@@ -8,10 +8,10 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IUserService
     {
-        Task<User> GetById(int userid);
-        Task Update(int userid, User model);
-        Task<User> Add(int clientId, User model);
-        Task Delete(int userid);
+        Task<User> GetById(int userId);
+        Task Update(int userId, User user);
+        Task Delete(int userId);
+        Task<User> CreateUser(int clientId, User user);
     }
 
     public class UserService : IUserService
@@ -23,24 +23,24 @@ namespace PbxHub.Admin.App.Services
             _httpClient = httpClient;
         }
 
-        public async Task<User> GetById(int userid)
+        public async Task<User> GetById(int userId)
         {
-            return await _httpClient.GetJsonAsync<User>($"/api/User/{userid}");
+            return await _httpClient.GetJsonAsync<User>($"/api/User/{userId}");
         }
 
-        public async Task Update(int userid, User model)
+        public async Task Update(int userId, User user)
         {
-            await _httpClient.PutJsonAsync($"/api/User/{userid}", model);
+            await _httpClient.PutJsonAsync($"/api/User/{userId}", user);
         }
 
-        public async Task<User> Add(int clientId, User model)
+        public async Task Delete(int userId)
         {
-            return await _httpClient.PostJsonAsync<User>($"/api/User/{clientId}", model);
+            await _httpClient.DeleteAsync($"/api/User/{userId}");
         }
 
-        public async Task Delete(int userid)
+        public async Task<User> CreateUser(int clientId, User user)
         {
-            await _httpClient.DeleteAsync($"/api/User/{userid}");
+            return await _httpClient.PostJsonAsync<User>($"/api/User/{clientId}", user);
         }
     }
 }

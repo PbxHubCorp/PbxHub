@@ -4,33 +4,25 @@
 @using PbxHub.Admin.Components.Attendants;
 @using PbxHub.Common;
 
+@inject IAttendantService AttendantService
+
 <div class="row">
     <div class="col-md-8">
-        <AttendantSetting AttendantModel="model" 
-                          TTSForGreeting="ttsForGreeting" 
-                          PbxTimeZones="pbxTimeZones"
+        <AttendantSetting AttendantModel="AutoAttendant" 
+                          TTSForGreeting="TtsForGreeting" 
+                          PbxTimeZones="PbxTimeZones"
                           OnSaveAutoAttendant="SaveAutoAttendant"
                           OnDiscardAntoAttendant="DiscardAutoAttendant" />
     </div>
     <div class="col-md-4">
-        <AttendantRouting DigitRoutes="digitRoutes" DestinationTypes="destinationTypes" />
+        <AttendantRouting DigitRoutes="DigitRoutes" 
+                          DestinationTypes="DestinationTypes" />
     </div>
 </div>
 
 @code {
-    private AutoAttendant model { get; set; }
-
-    private IEnumerable<DigitRoute> digitRoutes { get; set; }
-
-    private IEnumerable<DestinationType> destinationTypes { get; set; }
-
-    private IEnumerable<PbxTimeZone> pbxTimeZones { get; set; }
-
-    private bool ttsForGreeting { get; set; }
-
-    private bool loading { get; set; }
-
-    public bool IsEditPage { get => Id > 0; }
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
 
     [Parameter]
     public int Id { get; set; }
@@ -38,42 +30,25 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    [Inject]
-    public IAttendantService AttendantService { get; set; }
+    private AutoAttendant AutoAttendant { get; set; }
+    private List<DigitRoute> DigitRoutes { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; }
+    private List<PbxTimeZone> PbxTimeZones { get; set; }
+    private bool TtsForGreeting { get; set; }
+    private bool IsEditPage { get => Id > 0; }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-
+        Layout.TopHeader = "Edit AutoAttendant";
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        pbxTimeZones = await AttendantService.GetTimeZones();
-
-        if (IsEditPage)
-        {
-            model = await AttendantService.GetById(Id);
-            destinationTypes = await AttendantService.GetDestinationTypes((int)model.clientId);
-        }
-        else
-        {
-            model = await AttendantService.GetTemplate(ClientId);
-            destinationTypes = await AttendantService.GetDestinationTypes(ClientId);
-        }
-
-        if (model != null)
-        {
-            ttsForGreeting = model.ttsForOpenGreeting;
-            digitRoutes = model.routing;
-        }
-        else
-        {
-            ttsForGreeting = false;
-            digitRoutes = new List<DigitRoute>();
-        }
+        PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
+        await InitAttendantModel();
     }
 
-    protected async Task SaveAutoAttendant(AutoAttendant attendant)
+    private async Task SaveAutoAttendant(AutoAttendant attendant)
     {
         if (IsEditPage)
         {
@@ -81,29 +56,40 @@
         }
         else
         {
-            await AttendantService.Add(ClientId, attendant);
+            await AttendantService.CreateAutoAttendant(ClientId, attendant);
         }
 
         StateHasChanged();
     }
 
-    protected async Task DiscardAutoAttendant()
+    private async Task DiscardAutoAttendant()
+    {
+        await InitAttendantModel();
+        StateHasChanged();
+    }
+
+    private async Task InitAttendantModel()
     {
         if (IsEditPage)
         {
-            model = await AttendantService.GetById(Id);
-            ttsForGreeting = model.ttsForOpenGreeting;
-            digitRoutes = model.routing;
-            destinationTypes = await AttendantService.GetDestinationTypes((int)model.clientId);
+            AutoAttendant = await AttendantService.GetAutoAttendant(Id);
+            DestinationTypes = (await AttendantService.GetDestinationTypes((int)AutoAttendant.clientId)).ToList();
         }
         else
         {
-            model = new AutoAttendant();
-            ttsForGreeting = false;
-            digitRoutes = new List<DigitRoute>();
-            destinationTypes = new List<DestinationType>();
+            AutoAttendant = await AttendantService.GetTemplate(ClientId);
+            DestinationTypes = (await AttendantService.GetDestinationTypes(ClientId)).ToList();
         }
 
-        StateHasChanged();
+        if (AutoAttendant != null)
+        {
+            TtsForGreeting = AutoAttendant.ttsForOpenGreeting;
+            DigitRoutes = AutoAttendant.routing;
+        }
+        else
+        {
+            TtsForGreeting = false;
+            DigitRoutes = new List<DigitRoute>();
+        }
     }
 }

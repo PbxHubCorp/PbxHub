@@ -1,11 +1,10 @@
-﻿@layout MainLayout
-@using PbxHub.Admin.Components.Shared
-@using PbxHub.Common;
+﻿@page "/"
+
+@layout MainLayout
+
 @attribute [Authorize]
-@page "/"
 
 <h1>Dashboard</h1>
-
 
 @code{
     // Gets a reference to the MainLayout component
@@ -14,8 +13,6 @@
 
     protected override void OnInitialized()
     {
-        Layout.TopHeader = "Home";       
-
+        Layout.TopHeader = "Dashboard";
     }
-
 }

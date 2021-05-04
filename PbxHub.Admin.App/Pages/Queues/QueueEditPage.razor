@@ -1,62 +1,61 @@
 ﻿@page "/queues/{Id:int}"
-@using PbxHub.Admin.Components.Queues;
-@using PbxHub.Common;
+
+@using PbxHub.Admin.Components.Queues
+@using PbxHub.Common
+
+@inject IQueueService QueueService
 
 <div class="row">
     <div class="col-md-8">
-        <QueueSetting QueueModel="@model"></QueueSetting>
+        <QueueSetting QueueModel="@Queue" />
     </div>
     <div class="col-md-4">
-        <QueueMemberList QueueMembers="@queueMembers" QueueEligibleMembers="@queueEligibleMembers" OnQueueMemberDeleted="QueueMemberDeleted" OnAddMembersToQueue="AddMembersToQueue"></QueueMemberList>
+        <QueueMemberList QueueMembers="@QueueMembers" 
+                         QueueEligibleMembers="@QueueEligibleMembers" 
+                         OnQueueMemberDeleted="QueueMemberDeleted" 
+                         OnAddMembersToQueue="AddMembersToQueue" />
     </div>
 </div>
 
 @code {
-    private Queue model;
-
-    private bool loading;
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
 
     [Parameter]
     public int Id { get; set; }
 
-    public IEnumerable<QueueMember> queueMembers { get; set; } = new List<QueueMember>();
+    private Queue Queue;
+    private List<QueueMember> QueueMembers { get; set; }
+    private List<User> QueueEligibleMembers { get; set; }
 
-    public IEnumerable<User> queueEligibleMembers { get; set; } = new List<User>();
-
-    [Inject]
-    public IQueueService QueueService { get; set; }
-
-    [Inject]
-    public IQueueMemberService QueueMemberService { get; set; }
-
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-
+        Layout.TopHeader = "Edit Queue";
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        model = await QueueService.GetById(Id);
-        queueMembers = await QueueService.GetMembers(Id);
-        queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
+        Queue = await QueueService.GetById(Id);
+        QueueMembers = (await QueueService.GetMembers(Id)).ToList();
+        QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
     }
 
-    protected async Task QueueMemberDeleted(int queueMemberId)
+    private async Task QueueMemberDeleted(int queueMemberId)
     {
-        await QueueService.DeleteQueueMember(queueMemberId);
-        UpdatePage();
+        await QueueService.DeleteMember(queueMemberId);
+        await UpdatePage();
     }
 
-    protected async Task AddMembersToQueue(List<User> members)
+    private async Task AddMembersToQueue(List<User> members)
     {
-        await QueueService.AddMembers(Id, members.ToArray<User>());
-        UpdatePage();
+        await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
+        await UpdatePage();
     }
 
-    protected async Task UpdatePage()
+    private async Task UpdatePage()
     {
-        queueMembers = await QueueService.GetMembers(Id);
-        queueEligibleMembers = await QueueService.GetEligibleMembers(Id);
+        QueueMembers = (await QueueService.GetMembers(Id)).ToList();
+        QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
         StateHasChanged();
     }
 }

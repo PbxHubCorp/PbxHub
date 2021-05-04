@@ -1,15 +1,21 @@
 ﻿@page "/clients/{Id:int}/phonenumbers"
 
-@using PbxHub.Admin.Components.PhoneNumbers;
-@using PbxHub.Common;
+@using PbxHub.Admin.Components.PhoneNumbers
+@using PbxHub.Common
+
+@inject IClientService ClientService
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add" Href="/phonenumbers/new">New PhoneNumber</PrimaryButton>
+        <PrimaryButton IconName="Add" 
+                       Href="/phonenumbers/new">
+            New PhoneNumber
+        </PrimaryButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" Placeholder="Search..." />
+        <TextField ClassName="searchbar" 
+                   Placeholder="Search..." />
     </div>
 </div>
 
@@ -17,33 +23,25 @@
 <br />
 
 <div class="row">
-    <PhoneNumberList PhoneNumbers="phonenumbers"></PhoneNumberList>
+    <PhoneNumberList PhoneNumbers="PhoneNumbers" />
 </div>
 
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    protected override void OnInitialized()
-    {
-        Layout.TopHeader = "Phone Numbers";
-    }
-
     [Parameter]
     public int Id { get; set; }
 
-    [Inject]
-    public IPhoneNumberService PhoneNumberService { get; set; }
+    private List<PhoneNumber> PhoneNumbers { get; set; }
 
-    public IEnumerable<PhoneNumber> phonenumbers { get; set; } = new List<PhoneNumber>();
-
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-
+        Layout.TopHeader = "PhoneNumbers";
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        phonenumbers = await PhoneNumberService.GetPhoneNumbersByClientId(Id);
+        PhoneNumbers = (await ClientService.GetPhoneNumbers(Id)).ToList();
     }
 }

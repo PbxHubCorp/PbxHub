@@ -1,16 +1,15 @@
 ﻿@inherits LayoutComponentBase
+
 @using Microsoft.AspNetCore.Components
 @using BlazorFluentUI.Themes.Default
-@using BlazorFluentUI.Routing
+
+@inject ThemeProvider ThemeProvider
 
 <div style="height: 100vh; width: 100vw; @dark">
     @Body
 </div>
 
 @code{
-    [Inject]
-    public ThemeProvider ThemeProvider { get; set; }
-
     private bool? customTheme;
     private string dark;
 

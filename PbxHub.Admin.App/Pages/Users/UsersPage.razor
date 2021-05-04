@@ -8,11 +8,17 @@
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add" Href="@NewUserURL">New User</PrimaryButton>
+        <PrimaryButton IconName="Add" 
+                       Href="@NewUserURL">
+            New User
+        </PrimaryButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
+        <TextField ClassName="searchbar" 
+                   @bind-value="@SearchText" 
+                   @bind-value:event="oninput" 
+                   Placeholder="Search..." />
 
     </div>
 </div>
@@ -21,43 +27,38 @@
 <br />
 
 <div class="row">
-    <UserList Users="Users" OnDeleteUser="DeleteUser" SearchText="@searchText"></UserList>
+    <UserList Users="Users" 
+              OnDeleteUser="DeleteUser" 
+              SearchText="@SearchText" />
 </div>
 
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
+    [Parameter]
+    public int Id { get; set; }
+
+    private List<User> Users { get; set; } = new List<User>();
+    private string NewUserURL { get; set; }
+    private string SearchText = "";
+
+
     protected override void OnInitialized()
     {
         Layout.TopHeader = "Users";
     }
 
-    [Parameter]
-    public int Id { get; set; }
-
-    public List<User> Users { get; set; } = new List<User>();
-
-    private string NewUserURL { get; set; }
-
-    public string searchText = "";
-
-
-    protected override async Task OnInitializedAsync()
-    {
-
-    }
-
     protected override async Task OnParametersSetAsync()
     {
         NewUserURL = "/users/new/" + Id;
-        Users = (await ClientService.GetUsersByClientId(Id)).ToList();
+        Users = (await ClientService.GetUsers(Id)).ToList();
     }
 
-    protected async Task DeleteUser(int userId)
+    private async Task DeleteUser(int userId)
     {
         await UserService.Delete(userId);
-        Users = (await ClientService.GetUsersByClientId(Id)).ToList();
+        Users = (await ClientService.GetUsers(Id)).ToList();
         StateHasChanged();
     }
 }

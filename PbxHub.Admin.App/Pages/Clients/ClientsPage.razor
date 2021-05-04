@@ -1,76 +1,77 @@
 ﻿@page "/clients"
+
 @attribute [Authorize]
 
 @using PbxHub.Admin.Components.Clients
 @using PbxHub.Admin.Components.PopUpBoxes
 @using PbxHub.Common
 
+@inject IClientService ClientService
+
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton Href="/clients/new" IconName="Add">New Client</PrimaryButton>
+        <PrimaryButton Href="/clients/new" 
+                       IconName="Add">
+            New Client
+        </PrimaryButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
+        <TextField ClassName="searchbar" 
+                   @bind-value="@SearchText" 
+                   @bind-value:event="oninput" 
+                   Placeholder="Search..." />
     </div>
 </div>
 
 <hr class="separate-line" />
 <br />
+
 <div class="row">
-    <ClientList Clients="@clients" OnClientDeleted="ShowConfirmPwdDlg" SearchText="@searchText"></ClientList>   
+    <ClientList Clients="@Clients" 
+                OnClientDeleted="ShowConfirmPwdDlg" 
+                SearchText="@SearchText" />
 </div>
-<ConfirmPasswordDlg @ref="confirmPwdDlg" OnSubmitClicked="DeleteClient" WarningText="@warningText"></ConfirmPasswordDlg>
+
+<ConfirmPasswordDlg @ref="ConfirmPwdDlg" 
+                    OnSubmitClicked="DeleteClient" 
+                    WarningText="@WarningText" />
 
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    [Inject]
-    public IClientService ClientService { get; set; }
-
-    public List<Client> clients { get; set; } = new List<Client>();
-    private ConfirmPasswordDlg confirmPwdDlg;
-    private int selectedId { get; set; }
-    private string warningText { get; set; }
-
-    public string searchText = "";
+    private List<Client> Clients { get; set; } = new List<Client>();
+    private ConfirmPasswordDlg ConfirmPwdDlg;
+    private int SelectedId { get; set; }
+    private string WarningText { get; set; }
+    private string SearchText = "";
 
     protected override void OnInitialized()
     {
         Layout.TopHeader = "Clients";
-        warningText = "This action cannot be undone. This will permanently delete the selected client and all information related to this from the server.\nPlease type your password to confirm your permission.";
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-
+        WarningText = "This action cannot be undone. This will permanently delete the selected client and all information related to this from the server.\nPlease type your password to confirm your permission.";
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        clients = (await ClientService.GetAll()).ToList();
+        Clients = (await ClientService.GetAll()).ToList();
     }
 
-    private void OnClickHandler(string button)
+    private async Task ShowConfirmPwdDlg(int clientId)
     {
+        ConfirmPwdDlg.Show();
+        SelectedId = clientId;
     }
 
-    protected async Task ShowConfirmPwdDlg(int clientId)
-    {
-        confirmPwdDlg.Show();
-        selectedId = clientId;
-    }
-
-    protected async Task DeleteClient(string pwdValue)
+    private async Task DeleteClient(string pwdValue)
     {
         if (pwdValue != null)
         {
-            await ClientService.Delete(selectedId);
+            await ClientService.Delete(SelectedId);
         }
 
-        clients = (await ClientService.GetAll()).ToList();
+        Clients = (await ClientService.GetAll()).ToList();
         StateHasChanged();
     }
-
 }
