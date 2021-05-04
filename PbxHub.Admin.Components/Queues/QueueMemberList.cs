@@ -8,49 +8,47 @@ namespace PbxHub.Admin.Components.Queues
     public partial class QueueMemberList
     {
         [Parameter]
-        public EventCallback<int> OnQueueMemberDeleted { get; set; }
-
-        [Parameter]
-        public EventCallback<List<User>> OnAddMembersToQueue { get; set; }
-
-        [Parameter]
         public List<QueueMember> QueueMembers { get; set; }
 
         [Parameter]
         public List<User> QueueEligibleMembers { get; set; }
 
-        public static Dictionary<string, string> HEADER_TABLE_QUEUEMEMBER = new Dictionary<string, string>()
+        [Parameter]
+        public EventCallback<int> OnQueueMemberDeleted { get; set; }
+
+        [Parameter]
+        public EventCallback<List<User>> OnAddMembersToQueue { get; set; }
+
+        private static Dictionary<string, string> HEADER_TABLE_QUEUEMEMBER = new Dictionary<string, string>()
         {
             { "fullName", "Name" },
             { "extension", "Extension" },
             { "priority", "Prority" }
         };
 
-        public QueueMember model;
+        private QueueMember QueueMember;
+        private QueueMemberEditDlg MemberEditDlg { get; set; }
+        private QueueMemberAddDlg MemberAddDlg { get; set; }
 
-        public QueueMemberEditDlg memberEditDlg { get; set; }
-
-        public QueueMemberAddDlg memberAddDlg { get; set; }
-
-        protected async Task DeleteQueueMember(int queueMemberId)
+        private async Task DeleteQueueMember(int queueMemberId)
         {
             await OnQueueMemberDeleted.InvokeAsync(queueMemberId);
         }
 
-        protected void ShowQueueMemberEditDlg(QueueMember qmodel)
+        private void ShowQueueMemberEditDlg(QueueMember qmodel)
         {
-            model = qmodel;
+            QueueMember = qmodel;
             StateHasChanged();
-            memberEditDlg.Show();
+            MemberEditDlg.Show();
         }
 
-        protected void ShowQueueMemeberAddDlg()
+        private void ShowQueueMemeberAddDlg()
         {
             StateHasChanged();
-            memberAddDlg.Show();
+            MemberAddDlg.Show();
         }
 
-        protected async Task AddQueueMembers(List<User> members)
+        private async Task AddQueueMembers(List<User> members)
         {
             await OnAddMembersToQueue.InvokeAsync(members);
         }

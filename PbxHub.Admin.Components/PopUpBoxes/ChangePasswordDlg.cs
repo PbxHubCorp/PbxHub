@@ -4,7 +4,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 {
     public partial class ChangePasswordDlg
     {
-        public bool ShowDialog { get; set; }
+        private bool ShowDialog { get; set; }
 
         public void Show()
         {

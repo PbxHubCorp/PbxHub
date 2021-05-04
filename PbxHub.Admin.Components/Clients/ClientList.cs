@@ -11,12 +11,12 @@ namespace PbxHub.Admin.Components.Clients
         public List<Client> Clients { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnClientDeleted { get; set; }        
-
-        [Parameter]
         public string SearchText { get; set; }
 
-        public static Dictionary<string, string> HEADER_TABLE_CLIENT = new Dictionary<string, string>()
+        [Parameter]
+        public EventCallback<int> OnClientDeleted { get; set; }        
+
+        private static Dictionary<string, string> HEADER_TABLE_CLIENT = new Dictionary<string, string>()
         {
             { "clientName", "Name" }, 
             { "keyEnabled", "Key Status" }, 
@@ -26,7 +26,7 @@ namespace PbxHub.Admin.Components.Clients
             { "callRecording", "Call Recording" }
         };
 
-        protected async Task DeleteClient(int clientId)
+        private async Task DeleteClient(int clientId)
         {
             await OnClientDeleted.InvokeAsync(clientId);
         }

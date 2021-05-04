@@ -7,12 +7,10 @@ namespace PbxHub.Admin.Components.Account
 {
     public partial class LoginForm : ComponentBase
     {
-
-        LoginInfo model = new LoginInfo();
-
         [Parameter]
         public EventCallback<LoginInfo> OnSubmit { get; set; }
 
+        LoginInfo model = new LoginInfo();
         private bool loading;
         
         private async Task OnValidSubmit()

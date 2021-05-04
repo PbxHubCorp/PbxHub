@@ -7,23 +7,20 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueMemberAddDlg
     {
-        public bool ShowDialog { get; set; }
-
         [Parameter]
         public EventCallback<List<User>> OnAddQueueMembers { get; set; }
 
         [Parameter]
         public List<User> QueueEligibleMembers { get; set; }
 
-        public string SearchText { get; set; }
-
-        public static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
+        private bool ShowDialog { get; set; }
+        private string SearchText { get; set; }
+        private List<User> AddMembers { get; set; } = new List<User>();
+        private static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
         {
             { "fullName", "Name" },
             { "extension", "Extension" }
         };
-
-        public List<User> AddMembers { get; set; } = new List<User>();
 
         public void Show()
         {

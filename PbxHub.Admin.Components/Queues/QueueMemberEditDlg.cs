@@ -5,10 +5,10 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueMemberEditDlg
     {
-        public bool ShowDialog { get; set; }
-
         [Parameter]
         public QueueMember Model { get; set; }
+
+        private bool ShowDialog { get; set; }
 
         public void Show()
         {

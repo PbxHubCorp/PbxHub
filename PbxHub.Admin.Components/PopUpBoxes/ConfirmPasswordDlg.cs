@@ -6,16 +6,15 @@ namespace PbxHub.Admin.Components.PopUpBoxes
     public partial class ConfirmPasswordDlg
     {
         [Parameter]
-        public EventCallback<string> OnSubmitClicked { get; set; }
-
-        [Parameter]
         public string WarningText { get; set; }
 
-        public bool ShowDialog { get; set; }
+        [Parameter]
+        public EventCallback<string> OnSubmitClicked { get; set; }
 
+        private bool ShowDialog { get; set; }
         private string PasswordValue { get; set; }
 
-        protected override async Task OnParametersSetAsync()
+        protected override void OnParametersSet()
         {
             PasswordValue = null;
         }

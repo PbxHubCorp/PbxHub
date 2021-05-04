@@ -1,73 +1,73 @@
 ﻿@if (ShowDialog)
 {
-    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 class="modal-title">@Title</h3>
+<div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">@Title</h3>
+            </div>
+            <div class="modal-body">
+                <div class="row dlg-info-field" style="justify-content:center;">
+                    <p>Selected Days Must be Consecutive</p>
                 </div>
-                <div class="modal-body">
-                    <div class="row dlg-info-field" style="justify-content:center;">
-                        <p>Selected Days Must be Consecutive</p>
+                @if (OpenHoursModel != null)
+                {
+                <div class="row dlg-info-field">
+                    <div class="col-md-3">
+                        <Label ClassName="client-info-label">Open Time:</Label>
                     </div>
-                    @if (OpenHoursModel != null)
-                    {
-                    <div class="row dlg-info-field">
-                        <div class="col-md-3">
-                            <Label ClassName="client-info-label">Open Time:</Label>
-                        </div>
-                        <div class="col-md-3">
-                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="startTimeValue" />
-                        </div>
-                        <div class="col-md-3">
-                            <Label ClassName="client-info-label">Closed Time:</Label>
-                        </div>
-                        <div class="col-md-3">
-                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="endTimeValue" />
-                        </div>
+                    <div class="col-md-3">
+                        <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="startTimeValue" />
                     </div>
-                    <div class="row dlg-info-field">
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Sunday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Sunday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Sunday)" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Monday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Monday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Monday)" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Tuesday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Tuesday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Tuesday)" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Wednesday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Wednesday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Wednesday)" />
-                        </div>
+                    <div class="col-md-3">
+                        <Label ClassName="client-info-label">Closed Time:</Label>
+                    </div>
+                    <div class="col-md-3">
+                        <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="endTimeValue" />
+                    </div>
+                </div>
+                <div class="row dlg-info-field">
+                    <div class="col-md-3 everything-checkbox">
+                        <Checkbox Label="Sunday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Sunday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Sunday)" />
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <Checkbox Label="Monday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Monday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Monday)" />
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <Checkbox Label="Tuesday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Tuesday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Tuesday)" />
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <Checkbox Label="Wednesday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Wednesday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Wednesday)" />
+                    </div>
                         
-                    </div>
-                    <div class="row dlg-info-field">
-                        <div class="col-md-2"></div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Thursday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Thursday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Thursday)" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Friday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Friday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Friday)" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Saturday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Saturday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Saturday)" />
-                        </div>
-                    </div>
-                    }
                 </div>
-                <div class="modal-footer">
-                    <div class="col-md-4" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnSubmitChanged()) IconName="Save">Submit</PrimaryButton>
+                <div class="row dlg-info-field">
+                    <div class="col-md-2"></div>
+                    <div class="col-md-3 everything-checkbox">
+                        <Checkbox Label="Thursday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Thursday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Thursday)" />
                     </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <Checkbox Label="Friday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Friday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Friday)" />
+                    </div>
+                    <div class="col-md-3 everything-checkbox">
+                        <Checkbox Label="Saturday:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" Checked="DayChecked[DayOfWeek.Saturday.GetHashCode()]" CheckedChanged="() => OnCheckChanged(DayOfWeek.Saturday)" />
+                    </div>
+                </div>
+                }
+            </div>
+            <div class="modal-footer">
+                <div class="col-md-4" style="text-align: center">
+                    <PrimaryButton OnClick=@(() => OnSubmitChanged()) IconName="Save">Submit</PrimaryButton>
+                </div>
 
-                    <div class="col-md-4" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
-                    </div>
-                    <div class="col-md-4" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Clear")) IconName="Trash">Clear</PrimaryButton>
-                    </div>
+                <div class="col-md-4" style="text-align: center">
+                    <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
+                </div>
+                <div class="col-md-4" style="text-align: center">
+                    <PrimaryButton OnClick=@(() => OnClickHandler("Clear")) IconName="Trash">Clear</PrimaryButton>
                 </div>
             </div>
         </div>
     </div>
+</div>
 }

@@ -7,20 +7,20 @@ namespace PbxHub.Admin.Components.Clients
     public partial class ClientEdit
     {
         [Parameter]
+        public Client ClientModel { get; set; }
+
+        [Parameter]
         public EventCallback<Client> OnSaveClient { get; set; }
 
         [Parameter]
         public EventCallback OnDiscardClient { get; set; }
 
-        [Parameter]
-        public Client ClientModel { get; set; }
-
-        protected async Task OnSaveHandler()
+        private async Task OnSaveHandler()
         {
             await OnSaveClient.InvokeAsync(ClientModel);
         }
 
-        protected async Task OnDiscardHandler()
+        private async Task OnDiscardHandler()
         {
             await OnDiscardClient.InvokeAsync();
         }

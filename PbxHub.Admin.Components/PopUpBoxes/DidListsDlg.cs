@@ -9,7 +9,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         [Parameter]
         public IEnumerable<Did> Dids { get; set; } = new List<Did>();
 
-        public bool ShowDialog { get; set; }
+        private bool ShowDialog { get; set; }
 
         public void Show()
         {

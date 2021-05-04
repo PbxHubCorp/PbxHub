@@ -17,7 +17,7 @@ namespace PbxHub.Admin.Components.Users
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
         
-        public static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
+        private static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
         {
             { "fullName", "Name" }, 
             { "licenseType", "License Type" }, 
@@ -27,17 +27,16 @@ namespace PbxHub.Admin.Components.Users
             { "recordCalls", "Call Recording" }
         };
 
-        protected int UserId { get; set; }
+        private int UserId { get; set; }
+        private ConfirmMessageBox DeleteConfirmation { get; set; }
 
-        protected ConfirmMessageBox DeleteConfirmation { get; set; }
-
-        protected void OnDeleteHandler(int userId)
+        private void OnDeleteHandler(int userId)
         {
             UserId = userId;
             DeleteConfirmation.Show();
         }
 
-        protected async Task ConfirmDelete(bool deleteConfirmed)
+        private async Task ConfirmDelete(bool deleteConfirmed)
         {
             if (deleteConfirmed)
             {

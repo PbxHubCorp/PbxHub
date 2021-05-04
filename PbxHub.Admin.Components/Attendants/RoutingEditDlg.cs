@@ -10,9 +10,9 @@ namespace PbxHub.Admin.Components.Attendants
         public DigitRoute RoutingModel { get; set; }
 
         [Parameter]
-        public IEnumerable<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+        public List<DestinationType> DestinationTypes { get; set; }
 
-        public bool ShowDialog { get; set; }
+        private bool ShowDialog { get; set; }
 
         public void Show()
         {
