@@ -10,12 +10,18 @@
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add" Href="@NewURL">New PhoneNumber</PrimaryButton>
+        <PrimaryButton IconName="Add" 
+                       Href="@NewURL">
+            New PhoneNumber
+        </PrimaryButton>
     </div>
     <div class="col-md-6">
     </div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" @bind-value="@searchText" @bind-value:event="oninput" Placeholder="Search..." />
+        <TextField ClassName="searchbar" 
+                   @bind-value="@SearchText" 
+                   @bind-value:event="oninput" 
+                   Placeholder="Search..." />
     </div>
 </div>
 
@@ -23,8 +29,8 @@
 <br />
 
 <div class="row">
-    <PhoneNumberList PhoneNumbers="@phoneNumbers"
-                     SearchText="@searchText" />
+    <PhoneNumberList PhoneNumbers="@PhoneNumbers"
+                     SearchText="@SearchText" />
 </div>
 
 @code {
@@ -34,14 +40,11 @@
     [Parameter]
     public int Id { get; set; }
 
-    public List<PhoneNumber> phoneNumbers { get; set; } = new List<PhoneNumber>();
-
+    private List<PhoneNumber> PhoneNumbers { get; set; }
     private string NewURL { get; set; }
+    public string SearchText { get; set; }
 
-    public string searchText { get; set; }
-
-
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         Layout.TopHeader = "Phone Numbers";
         NewURL = "/phonenumbers/new/" + Id;
@@ -49,7 +52,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        phoneNumbers = (await ClientService.GetPhoneNumbersByClientId(Id)).ToList();
-        Console.WriteLine("Debug");
+        PhoneNumbers = (await ClientService.GetPhoneNumbers(Id)).ToList();
     }
 }

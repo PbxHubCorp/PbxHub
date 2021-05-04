@@ -11,11 +11,6 @@ namespace PbxHub.Admin.App.Services
         Task Update(int memberId, QueueMember queueMember);
         Task Delete(int memberId);
         Task<QueueMember> CreateMember(QueueMember queueMember);
-        /*Task<QueueMember> GetMemberById(int memberId);
-        Task UpdateMember(int memberId, QueueMember model);
-        Task DeleteMember(int memberId);
-
-        Task<QueueMember> AddMember(QueueMember model);*/
     }
 
     public class QueueMemberService : IQueueMemberService
