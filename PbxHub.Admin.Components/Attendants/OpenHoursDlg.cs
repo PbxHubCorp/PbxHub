@@ -38,6 +38,18 @@ namespace PbxHub.Admin.Components.Attendants
             InitDayChecked();
         }
 
+        public void Show()
+        {
+            ShowDialog = true;
+            StateHasChanged();
+        }
+
+        public void Close()
+        {
+            ShowDialog = false;
+            StateHasChanged();
+        }
+
         private void InitDayChecked(bool bClear = false)
         {
             DayChecked = new Dictionary<int, bool>();
@@ -59,18 +71,6 @@ namespace PbxHub.Admin.Components.Attendants
             {
                 DayChecked[i] = true;
             }
-        }
-
-        public void Show()
-        {
-            ShowDialog = true;
-            StateHasChanged();
-        }
-
-        public void Close()
-        {
-            ShowDialog = false;
-            StateHasChanged();
         }
 
         private async Task OnSubmitChanged()

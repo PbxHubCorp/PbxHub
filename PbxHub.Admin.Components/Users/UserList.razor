@@ -4,17 +4,17 @@
 
 @if (Users != null) 
 {
-<CustomDataTable InputType=User
-                 TItems=Users
-                 VisibleHeaders="HEADER_TABLE_USER"
-                 SearchText="@SearchText"                 
-                 SearchFieldName="fullName"
-                 PageSize="10"
-                 IdFieldName="userId"
-                 ItemEdit="true"
-                 EditUrlPrefix="users"
-                 ItemDelete="true"
-                 OnItemDeleted="OnDeleteHandler"/>
+    <CustomDataTable InputType=User
+                     TItems=Users
+                     VisibleHeaders="HEADER_TABLE_USER"
+                     SearchText="@SearchText"
+                     SearchFieldName="fullName"
+                     PageSize="10"
+                     IdFieldName="userId"
+                     ItemEdit="true"
+                     EditUrlPrefix="users"
+                     ItemDelete="true"
+                     OnItemDeleted="OnDeleteHandler" />
 }
 
 <ConfirmMessageBox @ref="DeleteConfirmation"

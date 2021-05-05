@@ -24,6 +24,7 @@ namespace PbxHub.Admin.Components.Queues
             { "fullName", "Name" },
             { "extension", "Extension" }
         };
+
         private QueueAddUserDlg SupervisorAddDlg { get; set; }
 
         private async Task DeleteQueueSupervisor(int queueSupervisorId)

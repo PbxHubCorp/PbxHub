@@ -1,10 +1,10 @@
 ﻿@if (ClientModel != null)
 {
-<h3 class="page-title">@ClientModel.clientName</h3>
+    <h3 class="page-title">@ClientModel.clientName</h3>
 }
 else
 {
-<h3 class="page-title">Client Name</h3>
+    <h3 class="page-title">Client Name</h3>
 }
 
 <hr class="separate-line" />
@@ -12,155 +12,155 @@ else
 <div class="row">
     @if (ClientModel != null)
     {
-    <EditForm Model="@ClientModel" style="width: 100%;">
-        <div class="row">
-            <div class="col-md-5">
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Client Name:</Label>
+        <EditForm Model="@ClientModel" style="width: 100%;">
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Client Name:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.clientName" Placeholder="Default Value" />
+                        </div>
                     </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.clientName" Placeholder="Default Value" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Entry Date:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.entryDate" Placeholder="Default Value" ReadOnly="true" />
+                        </div>
                     </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Entry Date:</Label>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Call Status Postback:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.callStatusPostback" Placeholder="Default Value" />
+                        </div>
                     </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.entryDate" Placeholder="Default Value" ReadOnly="true" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Call Reporting History:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.callReportingHistory" />
+                        </div>
                     </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Call Status Postback:</Label>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Max Dial Cpr:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.maxDialerCpr" />
+                        </div>
                     </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.callStatusPostback" Placeholder="Default Value" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Parent Client:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.parentClient" />
+                        </div>
                     </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Call Reporting History:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.callReportingHistory" />
-                    </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Max Dial Cpr:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.maxDialerCpr" />
-                    </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Parent Client:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.parentClient" />
-                    </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Mid Level Users:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.midLevelUsers" />
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-5">
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Admin Email:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.administratorEmail" Placeholder="Default Value" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Mid Level Users:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.midLevelUsers" />
+                        </div>
                     </div>
                 </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Dedicated PBX:</Label>
+                <div class="col-md-5">
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Admin Email:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.administratorEmail" Placeholder="Default Value" />
+                        </div>
                     </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.dedicatedPbx" Placeholder="Default Value" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Dedicated PBX:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.dedicatedPbx" Placeholder="Default Value" />
+                        </div>
                     </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Agent Status Postback:</Label>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Agent Status Postback:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.agentStatusPostback" Placeholder="Default Value" />
+                        </div>
                     </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" @bind-Value="ClientModel.agentStatusPostback" Placeholder="Default Value" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Call Recording History:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.callRecordingHistory" />
+                        </div>
                     </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Call Recording History:</Label>
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Time Between EachDialQueue:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.timeBetweenEachDialerQueryInSeconds" />
+                        </div>
                     </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.callRecordingHistory" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Advanced Users:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.advancedUsers" />
+                        </div>
                     </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Time Between EachDialQueue:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.timeBetweenEachDialerQueryInSeconds" />
-                    </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Advanced Users:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.advancedUsers" />
-                    </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-5">
-                        <Label ClassName="client-info-label">Basic Level Users:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.basicLevelUsers" />
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="col-md-3 everything-checkbox">
-                        <Checkbox Label="TTS:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.tts" />
-                    </div>
-                    <div class="col-md-3 everything-checkbox">
-                        <Checkbox Label="Messaging:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.sms" />
-                    </div>
-                    <div class="col-md-3 everything-checkbox">
-                        <Checkbox Label="Key Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.keyEnabled" />
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-3 everything-checkbox">
-                        <Checkbox Label="Reporting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.reporting" />
-                    </div>
-                    <div class="col-md-3 everything-checkbox">
-                        <Checkbox Label="Dialer:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.dialer" />
-                    </div>
-                    <div class="col-md-3 everything-checkbox">
-                        <Checkbox Label="Call Recording:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.callRecording" />
+                    <div class="client-info row">
+                        <div class="col-md-5">
+                            <Label ClassName="client-info-label">Basic Level Users:</Label>
+                        </div>
+                        <div class="col-md-7">
+                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="ClientModel.basicLevelUsers" />
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="row form-btns">
-            <PrimaryButton IconName="Save" OnClick="@(() => OnSaveHandler())">Submit Changes</PrimaryButton>
-            <PrimaryButton IconName="Clear" OnClick="@(() => OnDiscardHandler())">Discard Changes</PrimaryButton>
-        </div>
-    </EditForm>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="row">
+                        <div class="col-md-3 everything-checkbox">
+                            <Checkbox Label="TTS:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.tts" />
+                        </div>
+                        <div class="col-md-3 everything-checkbox">
+                            <Checkbox Label="Messaging:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.sms" />
+                        </div>
+                        <div class="col-md-3 everything-checkbox">
+                            <Checkbox Label="Key Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.keyEnabled" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 everything-checkbox">
+                            <Checkbox Label="Reporting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.reporting" />
+                        </div>
+                        <div class="col-md-3 everything-checkbox">
+                            <Checkbox Label="Dialer:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.dialer" />
+                        </div>
+                        <div class="col-md-3 everything-checkbox">
+                            <Checkbox Label="Call Recording:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.callRecording" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row form-btns">
+                <PrimaryButton IconName="Save" OnClick="@(() => OnSaveHandler())">Submit Changes</PrimaryButton>
+                <PrimaryButton IconName="Clear" OnClick="@(() => OnDiscardHandler())">Discard Changes</PrimaryButton>
+            </div>
+        </EditForm>
     }
 </div>

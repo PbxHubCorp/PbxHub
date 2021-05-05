@@ -4,17 +4,17 @@
 
 @if (Attendants != null)
 {
-<CustomDataTable InputType=AutoAttendant
-                 TItems=Attendants
-                 VisibleHeaders="HEADER_TABLE_ATTENDANT"
-                 SearchText="@SearchText"                 
-                 SearchFieldName="planName"                 
-                 PageSize="5"
-                 IdFieldName="id"
-                 ItemEdit="true"
-                 EditUrlPrefix="attendants"
-                 ItemDelete="true"
-                 OnItemDeleted="OnDeleteHandler" />
+    <CustomDataTable InputType=AutoAttendant
+                     TItems=Attendants
+                     VisibleHeaders="HEADER_TABLE_ATTENDANT"
+                     SearchText="@SearchText"
+                     SearchFieldName="planName"
+                     PageSize="5"
+                     IdFieldName="id"
+                     ItemEdit="true"
+                     EditUrlPrefix="attendants"
+                     ItemDelete="true"
+                     OnItemDeleted="OnDeleteHandler" />
 }
 
 <ConfirmMessageBox @ref="DeleteConfirmation"

@@ -12,16 +12,16 @@
                 <div class="modal-body">
                     @if (QueueEligibleUsers != null)
                     {
-                    <CustomDataTable ClassName="small-table"
-                                     InputType="User"
-                                     TItems="QueueEligibleUsers"
-                                     VisibleHeaders="HEADER_TABLE_USER"
-                                     SearchText="@SearchText"
-                                     SearchFieldName="fullName"
-                                     PageSize="5"
-                                     IdFieldName="userId"
-                                     ItemSelect="true"
-                                     OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))" />
+                        <CustomDataTable ClassName="small-table"
+                                         InputType="User"
+                                         TItems="QueueEligibleUsers"
+                                         VisibleHeaders="HEADER_TABLE_USER"
+                                         SearchText="@SearchText"
+                                         SearchFieldName="fullName"
+                                         PageSize="5"
+                                         IdFieldName="userId"
+                                         ItemSelect="true"
+                                         OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))" />
                     }
                 </div>
                 <div class="modal-footer">

@@ -26,9 +26,7 @@ namespace PbxHub.Common
         public PbxTimeZone timeZone { get; set; }
 
         public string ttsOpenGreetingType => ttsForOpenGreeting ? "Text" : "Sound";
-
         public string ttsClosedGreetingType => ttsForClosedGreeting ? "Text" : "Sound";
-
         public bool timeBased => (openHours1 != null || openHours2 != null || openHours3 != null) ? true : false;
     }
 }

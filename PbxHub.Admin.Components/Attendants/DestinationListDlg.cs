@@ -16,13 +16,14 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
-        private bool ShowDialog { get; set; }
-        private string SearchText { get; set; }
         private static Dictionary<string, string> HEADER_TABLE_DESTINATIONTYPE = new Dictionary<string, string>()
         {
             { "name", "Name" }
         };
 
+        private bool ShowDialog { get; set; }
+        private string SearchText { get; set; }
+        
         public void Show()
         {
             ShowDialog = true;
@@ -34,7 +35,6 @@ namespace PbxHub.Admin.Components.Attendants
             ShowDialog = false;
             StateHasChanged();
         }
-
 
         private void OnClickHandler(string button)
         {

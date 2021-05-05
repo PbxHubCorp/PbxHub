@@ -13,7 +13,6 @@ namespace PbxHub.Admin.Components.Attendants
         public List<DestinationType> DestinationTypes { get; set; }
 
         private bool ShowDialog { get; set; }
-
         private DestinationListDlg DestinationListDlg { get; set; }
 
         public void Show()

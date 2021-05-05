@@ -6,16 +6,16 @@
 
 @if (QueueMembers != null)
 {
-<CustomDataTable ClassName="small-table"
-                 InputType="QueueMember"
-                 TItems="QueueMembers"
-                 VisibleHeaders="HEADER_TABLE_QUEUEMEMBER"
-                 PageSize="10"
-                 IdFieldName="queueMemberId"
-                 ItemEdit="true"
-                 OnItemEdited="ShowQueueMemberEditDlg"
-                 ItemDelete="true"
-                 OnItemDeleted="DeleteQueueMember" />
+    <CustomDataTable ClassName="small-table"
+                     InputType="QueueMember"
+                     TItems="QueueMembers"
+                     VisibleHeaders="HEADER_TABLE_QUEUEMEMBER"
+                     PageSize="10"
+                     IdFieldName="queueMemberId"
+                     ItemEdit="true"
+                     OnItemEdited="ShowQueueMemberEditDlg"
+                     ItemDelete="true"
+                     OnItemDeleted="DeleteQueueMember" />
 }
 
 <div class="col-md-12">

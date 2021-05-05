@@ -12,6 +12,5 @@ namespace PbxHub.Common
         public string authToken { get; set; }
         public DateTime authExpire { get; set; }
         public int currentClient { get; set; }
-
     }
 }

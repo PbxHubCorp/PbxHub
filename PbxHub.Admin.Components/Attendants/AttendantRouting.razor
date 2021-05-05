@@ -6,16 +6,16 @@
 
 @if (DigitRoutes != null)
 {
-<CustomDataTable ClassName="small-table"
-                 InputType=DigitRoute
-                 TItems=DigitRoutes
-                 VisibleHeaders="HEADER_TABLE_DIGITROUTES"                 
-                 PageSize="10"
-                 IdFieldName="digit"
-                 ItemEdit="true"
-                 OnItemEdited="ShowRoutingDlg" />                 
+    <CustomDataTable ClassName="small-table"
+                     InputType=DigitRoute
+                     TItems=DigitRoutes
+                     VisibleHeaders="HEADER_TABLE_DIGITROUTES"
+                     PageSize="10"
+                     IdFieldName="digit"
+                     ItemEdit="true"
+                     OnItemEdited="ShowRoutingDlg" />                 
 }
 
-<RoutingEditDlg @ref="routingEditDlg" 
-                RoutingModel="RoutingModel" 
+<RoutingEditDlg @ref="routingEditDlg"
+                RoutingModel="RoutingModel"
                 DestinationTypes="DestinationTypes" />

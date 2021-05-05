@@ -3,16 +3,16 @@
 
 @if (Queues != null)
 {
-<CustomDataTable InputType=Queue
-                 TItems=Queues
-                 VisibleHeaders="HEADER_TABLE_QUEUE"
-                 SearchText="@SearchText"                 
-                 SearchFieldName="queueName"
-                 PageSize="10"
-                 IdFieldName="queueId"
-                 ItemEdit="true"
-                 EditUrlPrefix="queues"
-                 ItemDelete="true"
-                 OnItemDeleted="OnDeleteHandler" />
+    <CustomDataTable InputType=Queue
+                     TItems=Queues
+                     VisibleHeaders="HEADER_TABLE_QUEUE"
+                     SearchText="@SearchText"
+                     SearchFieldName="queueName"
+                     PageSize="10"
+                     IdFieldName="queueId"
+                     ItemEdit="true"
+                     EditUrlPrefix="queues"
+                     ItemDelete="true"
+                     OnItemDeleted="OnDeleteHandler" />
 }
 

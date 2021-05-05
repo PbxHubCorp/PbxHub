@@ -56,22 +56,7 @@ namespace PbxHub.Admin.Components.Shared
         public EventCallback<(InputType, bool)> OnItemChecked { get; set; }
 
         private List<InputType> FilteredItems;
-
-        protected async Task DeleteItem(int itemId)
-        {
-            await OnItemDeleted.InvokeAsync(itemId);
-        }
-
-        protected async Task EditItem(InputType item)
-        {
-            await OnItemEdited.InvokeAsync(item);
-        }
-
-        protected async Task SelectedItem(InputType item, bool value)
-        {
-            await OnItemChecked.InvokeAsync((item, value));
-        }
-
+                
         protected override void OnInitialized()
         {
         }
@@ -87,6 +72,21 @@ namespace PbxHub.Admin.Components.Shared
                 FilteredItems = TItems;
             }
             StateHasChanged();
+        }
+
+        private async Task DeleteItem(int itemId)
+        {
+            await OnItemDeleted.InvokeAsync(itemId);
+        }
+
+        private async Task EditItem(InputType item)
+        {
+            await OnItemEdited.InvokeAsync(item);
+        }
+
+        private async Task SelectedItem(InputType item, bool value)
+        {
+            await OnItemChecked.InvokeAsync((item, value));
         }
 
         private static LambdaExpression CreatePropertyGetterExpression(Type entityType, string propertyName)

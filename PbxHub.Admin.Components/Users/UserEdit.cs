@@ -29,10 +29,6 @@ namespace PbxHub.Admin.Components.Users
             return base.OnInitializedAsync();
         }
 
-        private void OnClickHandler(string button)
-        {
-        }
-
         private void ShowDidListDlg()
         {
             DidListDlg.Show();

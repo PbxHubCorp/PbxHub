@@ -12,15 +12,15 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
-        private RoutingEditDlg routingEditDlg { get; set; }
-        private DigitRoute RoutingModel { get; set; }
-
         private static Dictionary<string, string> HEADER_TABLE_DIGITROUTES = new Dictionary<string, string>()
         {
             { "digit", "Digit" },
             { "destinationType", "Destination Type" },
             { "destinationName", "Destinationi" }
         };
+
+        private RoutingEditDlg routingEditDlg { get; set; }
+        private DigitRoute RoutingModel { get; set; }
 
         private void ShowRoutingDlg(DigitRoute routing)
         {

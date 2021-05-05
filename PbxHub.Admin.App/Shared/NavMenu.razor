@@ -1,10 +1,11 @@
 ﻿@using BlazorFluentUI.Routing
-@using System.Collections.Generic;
-@using System.Linq;
-@using System.Threading;
-@using PbxHub.Common;
-@using Microsoft.AspNetCore.Components.Authorization;
+@using System.Collections.Generic
+@using System.Linq
+@using System.Threading
+@using PbxHub.Common
+@using Microsoft.AspNetCore.Components.Authorization
 
+@inject IClientService ClientService
 
 <Stack Horizontal="false" VerticalFill="true" Style="overflow:hidden;">
     <StackItem Grow="0" VerticalFill="false">
@@ -23,18 +24,15 @@
     [CascadingParameter]
     private Task<AuthenticationState> authenticationStateTask { get; set; }
 
-    private static SemaphoreSlim processCallsSemaphore = new SemaphoreSlim(1, 1);
+    [Parameter]
+    public EventCallback<BlazorFluentUI.Routing.NavLink> OnLinkClicked { get; set; }
 
-
-    [Parameter] public EventCallback<BlazorFluentUI.Routing.NavLink> OnLinkClicked { get; set; }
-    public IEnumerable<Client> clients { get; set; } = new List<Client>();
-
-    [Inject]
-    public IClientService ClientService { get; set; }
+    public IEnumerable<Client> clients { get; set; }
 
     private List<NavBarItem> navItems = new List<NavBarItem> { };
     private List<NavBarItem> navClients;
     private List<NavBarItem> navUsers;
+    private static SemaphoreSlim processCallsSemaphore = new SemaphoreSlim(1, 1);
 
     protected override async Task OnInitializedAsync()
     {

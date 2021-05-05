@@ -1,8 +1,9 @@
 ﻿@using Microsoft.AspNetCore.Components
 @using BlazorFluentUI.Themes.Default
-@using BlazorFluentUI.Routing
 
 @inherits LayoutComponentBase
+
+@inject ThemeProvider ThemeProvider
 
 <CascadingValue Value="this">
     <div class="siteWrapper">
@@ -41,15 +42,15 @@
 </CascadingValue>
 
 @code {
-    public string TopHeader = "Home";
+    [CascadingParameter]
+    public ResponsiveMode CurrentMode { get; set; }
 
-    [Inject]
-    public ThemeProvider ThemeProvider { get; set; }
+    public string TopHeader = "Home";
 
     private bool? customTheme;
     private string dark;
-
     private Rule ScrollbarRule = new Rule();
+    private bool isPanelOpen = false;
 
     protected override void OnInitialized()
     {
@@ -62,10 +63,6 @@
 
         base.OnInitialized();
     }
-
-    private bool isPanelOpen = false;
-
-    [CascadingParameter] public ResponsiveMode CurrentMode { get; set; }
 
     void ShowMenu()
     {

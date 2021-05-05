@@ -13,14 +13,15 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public List<User> QueueEligibleUsers { get; set; }
 
-        private bool ShowDialog { get; set; }
-        private string SearchText { get; set; }
-        private List<User> AddUsers { get; set; } = new List<User>();
         private static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
         {
             { "fullName", "Name" },
             { "extension", "Extension" }
         };
+
+        private bool ShowDialog { get; set; }
+        private string SearchText { get; set; }
+        private List<User> AddUsers { get; set; } = new List<User>();
 
         public void Show()
         {

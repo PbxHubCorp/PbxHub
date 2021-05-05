@@ -1,10 +1,10 @@
 ﻿@if (QueueModel != null)
 {
-<h3 class="page-title">@QueueModel.queueName</h3>
+    <h3 class="page-title">@QueueModel.queueName</h3>
 }
 else
 {
-<h3 class="page-title">New Queue</h3>
+    <h3 class="page-title">New Queue</h3>
 }
 
 <hr class="separate-line" />
@@ -12,77 +12,77 @@ else
 <div class="row">
     @if (QueueModel != null)
     {
-    <EditForm Model="@QueueModel" style="width: 100%;">
-        <div class="client-info row">
-            <div class="col-md-4">
-                <Label ClassName="client-info-label">Queue Name:</Label>
+        <EditForm Model="@QueueModel" style="width: 100%;">
+            <div class="client-info row">
+                <div class="col-md-4">
+                    <Label ClassName="client-info-label">Queue Name:</Label>
+                </div>
+                <div class="col-md-6">
+                    <TextField ClassName="client-info-text" @bind-Value="QueueModel.queueName" Placeholder="Default Value" />
+                </div>
             </div>
-            <div class="col-md-6">
-                <TextField ClassName="client-info-text" @bind-Value="QueueModel.queueName" Placeholder="Default Value" />
+            <div class="client-info row">
+                <div class="col-md-4">
+                    <Label ClassName="client-info-label">Append Caller ID:</Label>
+                </div>
+                <div class="col-md-6">
+                    <TextField ClassName="client-info-text" @bind-Value="QueueModel.appendCallerIdnameWith" Placeholder="Default Value" />
+                </div>
             </div>
-        </div>
-        <div class="client-info row">
-            <div class="col-md-4">
-                <Label ClassName="client-info-label">Append Caller ID:</Label>
+            <div class="client-info row">
+                <div class="col-md-4">
+                    <Label ClassName="client-info-label">Max Queue Wait:</Label>
+                </div>
+                <div class="col-md-6">
+                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.maxQueueWait" />
+                </div>
             </div>
-            <div class="col-md-6">
-                <TextField ClassName="client-info-text" @bind-Value="QueueModel.appendCallerIdnameWith" Placeholder="Default Value" />
+            <div class="client-info row">
+                <div class="col-md-4">
+                    <Label ClassName="client-info-label">Queue Type:</Label>
+                </div>
+                <div class="col-md-6">
+                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.queueTypeId" />
+                </div>
             </div>
-        </div>
-        <div class="client-info row">
-            <div class="col-md-4">
-                <Label ClassName="client-info-label">Max Queue Wait:</Label>
+            <div class="client-info row">
+                <div class="col-md-4">
+                    <Label ClassName="client-info-label">No Answer Time:</Label>
+                </div>
+                <div class="col-md-6">
+                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.noAnswerAdvanceTimer" />
+                </div>
             </div>
-            <div class="col-md-6">
-                <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.maxQueueWait" />
+            <div class="client-info row">
+                <div class="col-md-4">
+                    <Label ClassName="client-info-label">Wrap Timer:</Label>
+                </div>
+                <div class="col-md-6">
+                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.wrapLength" />
+                </div>
             </div>
-        </div>
-        <div class="client-info row">
-            <div class="col-md-4">
-                <Label ClassName="client-info-label">Queue Type:</Label>
+            <div class="client-info row">
+                <div class="col-md-4">
+                    <Label ClassName="client-info-label">DID:</Label>
+                </div>
+                <div class="col-md-6">
+                    <TextField ClassName="client-info-text" Placeholder="Default Value" />
+                </div>
             </div>
-            <div class="col-md-6">
-                <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.queueTypeId" />
+            <div class="row">
+                <div class="col-md-3 everything-checkbox">
+                    <Checkbox Label="Follow Me:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="QueueModel.allowFollowMe" />
+                </div>
+                <div class="col-md-3 everything-checkbox">
+                    <Checkbox Label="Call Waiting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="QueueModel.allowCallWaiting" />
+                </div>
+                <div class="col-md-3 everything-checkbox">
+                    <Checkbox Label="Wrap Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="QueueModel.wrapEnabled" />
+                </div>
             </div>
-        </div>
-        <div class="client-info row">
-            <div class="col-md-4">
-                <Label ClassName="client-info-label">No Answer Time:</Label>
+            <div class="row form-btns">
+                <PrimaryButton IconName="Save">Submit Changes</PrimaryButton>
             </div>
-            <div class="col-md-6">
-                <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.noAnswerAdvanceTimer" />
-            </div>
-        </div>
-        <div class="client-info row">
-            <div class="col-md-4">
-                <Label ClassName="client-info-label">Wrap Timer:</Label>
-            </div>
-            <div class="col-md-6">
-                <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.wrapLength" />
-            </div>
-        </div>
-        <div class="client-info row">
-            <div class="col-md-4">
-                <Label ClassName="client-info-label">DID:</Label>
-            </div>
-            <div class="col-md-6">
-                <TextField ClassName="client-info-text" Placeholder="Default Value" />
-            </div>
-        </div>
-        <div class="row">
-            <div class="col-md-3 everything-checkbox">
-                <Checkbox Label="Follow Me:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="QueueModel.allowFollowMe" />
-            </div>
-            <div class="col-md-3 everything-checkbox">
-                <Checkbox Label="Call Waiting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="QueueModel.allowCallWaiting" />
-            </div>
-            <div class="col-md-3 everything-checkbox">
-                <Checkbox Label="Wrap Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="QueueModel.wrapEnabled" />
-            </div>
-        </div>
-        <div class="row form-btns">
-            <PrimaryButton IconName="Save">Submit Changes</PrimaryButton>
-        </div>
-    </EditForm>
+        </EditForm>
     }
 </div>

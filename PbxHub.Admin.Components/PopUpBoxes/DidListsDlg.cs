@@ -9,13 +9,14 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         [Parameter]
         public List<Did> Dids { get; set; }
 
-        private bool ShowDialog { get; set; }
-        private string SearchText { get; set; }
         private static Dictionary<string, string> HEADER_TABLE_DID = new Dictionary<string, string>()
         {
             { "phoneNumber", "Phone Number" }
         };
 
+        private bool ShowDialog { get; set; }
+        private string SearchText { get; set; }
+        
         public void Show()
         {
             ShowDialog = true;
