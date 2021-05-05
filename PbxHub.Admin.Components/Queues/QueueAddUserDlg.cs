@@ -5,17 +5,17 @@ using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Queues
 {
-    public partial class QueueMemberAddDlg
+    public partial class QueueAddUserDlg
     {
         [Parameter]
-        public EventCallback<List<User>> OnAddQueueMembers { get; set; }
+        public EventCallback<List<User>> OnAddQueueUsers { get; set; }
 
         [Parameter]
-        public List<User> QueueEligibleMembers { get; set; }
+        public List<User> QueueEligibleUsers { get; set; }
 
         private bool ShowDialog { get; set; }
         private string SearchText { get; set; }
-        private List<User> AddMembers { get; set; } = new List<User>();
+        private List<User> AddUsers { get; set; } = new List<User>();
         private static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
         {
             { "fullName", "Name" },
@@ -39,8 +39,8 @@ namespace PbxHub.Admin.Components.Queues
             if (button == "Assign")
             {
                 ShowDialog = false;
-                await OnAddQueueMembers.InvokeAsync(AddMembers);
-                AddMembers.Clear();
+                await OnAddQueueUsers.InvokeAsync(AddUsers);
+                AddUsers.Clear();
             }
 
             if (button == "Cancel")
@@ -53,16 +53,16 @@ namespace PbxHub.Admin.Components.Queues
         {
             if (checkedValue)
             {
-                if (!AddMembers.Contains(item))
+                if (!AddUsers.Contains(item))
                 {
-                    AddMembers.Add(item);
+                    AddUsers.Add(item);
                 }
             }
             else
             {
-                if (AddMembers.Contains(item))
+                if (AddUsers.Contains(item))
                 {
-                    AddMembers.Remove(item);
+                    AddUsers.Remove(item);
                 }
             }
         }

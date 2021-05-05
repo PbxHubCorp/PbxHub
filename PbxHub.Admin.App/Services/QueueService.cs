@@ -1,11 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Common;
-using Newtonsoft.Json;
-using System.Text;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -14,6 +11,10 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<QueueMember>> GetMembers(int queueId);
         Task<IEnumerable<User>> GetEligibleMembers(int queueId);
         Task<IEnumerable<QueueMember>> AddEligibleMembers(int queueId, User[] users);
+        Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId);
+        Task<IEnumerable<User>> GetEligibleSupervisors(int queueId);
+        Task<IEnumerable<QueueSupervisor>> AddEligibleSupervisors(int queueId, User[] users);
+        Task DeleteSupervisor(int supervisorId);
         Task<Queue> GetById(int queueId);
         Task Delete(int queueId);
         Task Update(int queueId, Queue queue);
@@ -43,6 +44,26 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<QueueMember>> AddEligibleMembers(int queueId, User[] users)
         {
             return await _httpClient.PostJsonAsync<QueueMember[]>($"/api/Queue/AddEligibleMembers/{queueId}", users);
+        }
+
+        public async Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId)
+        {
+            return await _httpClient.GetJsonAsync<QueueSupervisor[]>($"/api/Queue/GetSupervisors/{queueId}");
+        }
+
+        public async Task<IEnumerable<User>> GetEligibleSupervisors(int queueId)
+        {
+            return await _httpClient.GetJsonAsync<User[]>($"/api/Queue/GetEligibleSupervisors/{queueId}");
+        }
+
+        public async Task<IEnumerable<QueueSupervisor>> AddEligibleSupervisors(int queueId, User[] users)
+        {
+            return await _httpClient.PostJsonAsync<QueueSupervisor[]>($"/api/Queue/AddEligibleSupervisors/{queueId}", users);
+        }
+
+        public async Task DeleteSupervisor(int supervisorId)
+        {
+            await _httpClient.DeleteAsync($"​/api​/Queue​/DeleteSupervisor​/{supervisorId}");
         }
 
         public async Task<Queue> GetById(int queueId)

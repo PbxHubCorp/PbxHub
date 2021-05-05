@@ -1,0 +1,37 @@
+﻿@using PbxHub.Admin.Components.Shared
+@using PbxHub.Common;
+
+@if (ShowDialog)
+{
+    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <TextField ClassName="searchbar" @bind-value="@SearchText" @bind-value:event="oninput" Placeholder="Search..." />
+                </div>
+                <div class="modal-body">
+                    @if (QueueEligibleUsers != null)
+                    {
+                    <CustomDataTable InputType="User"
+                                     TItems="QueueEligibleUsers"
+                                     VisibleHeaders="HEADER_TABLE_USER"
+                                     SearchText="@SearchText"
+                                     SearchFieldName="fullName"
+                                     PageSize="5"
+                                     ClassName="small-table"
+                                     ItemSelect="true"
+                                     IdFieldName="userId" />
+                    }
+                </div>
+                <div class="modal-footer">
+                    <div class="col-md-6" style="text-align: center">
+                        <PrimaryButton OnClick=@(() => OnClickHandler("Assign")) IconName="Save">Assign Selected</PrimaryButton>
+                    </div>
+                    <div class="col-md-6" style="text-align: center">
+                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}

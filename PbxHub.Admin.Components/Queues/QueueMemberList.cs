@@ -25,10 +25,9 @@ namespace PbxHub.Admin.Components.Queues
             { "extension", "Extension" },
             { "priority", "Prority" }
         };
-
         private QueueMember QueueMember;
         private QueueMemberEditDlg MemberEditDlg { get; set; }
-        private QueueMemberAddDlg MemberAddDlg { get; set; }
+        private QueueAddUserDlg MemberAddDlg { get; set; }
 
         private async Task DeleteQueueMember(int queueMemberId)
         {

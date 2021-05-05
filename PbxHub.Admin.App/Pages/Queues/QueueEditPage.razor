@@ -16,10 +16,10 @@
                          OnAddMembersToQueue="AddMembersToQueue" />
     </div>
     <div class="col-md-3">
-        <QueueSupervisorList QueueMembers="@QueueMembers"
-                             QueueEligibleMembers="@QueueEligibleMembers"
-                             OnQueueMemberDeleted="QueueMemberDeleted"
-                             OnAddMembersToQueue="AddMembersToQueue" />
+        <QueueSupervisorList QueueSupervisors="@QueueSupervisors"
+                             QueueEligibleSupervisors="@QueueEligibleSupervisors"
+                             OnQueueSupervisorDeleted="QueueSupervisorDeleted"
+                             OnAddSupervisorsToQueue="AddSupervisorsToQueue" />
     </div>
 </div>
 
@@ -33,6 +33,8 @@
     private Queue Queue { get; set; }
     private List<QueueMember> QueueMembers { get; set; }
     private List<User> QueueEligibleMembers { get; set; }
+    private List<QueueSupervisor> QueueSupervisors { get; set; }
+    private List<User> QueueEligibleSupervisors { get; set; }
 
     protected override void OnInitialized()
     {
@@ -44,24 +46,46 @@
         Queue = await QueueService.GetById(Id);
         QueueMembers = (await QueueService.GetMembers(Id)).ToList();
         QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
+        QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
+        QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
     }
 
-    private async Task QueueMemberDeleted(int queueMemberId)
+    private async Task QueueMemberDeleted(int memberId)
     {
-        await QueueService.DeleteMember(queueMemberId);
-        await UpdatePage();
+        await QueueService.DeleteMember(memberId);
+        await UpdatePage("members");
     }
 
     private async Task AddMembersToQueue(List<User> members)
     {
         await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
-        await UpdatePage();
+        await UpdatePage("members");
     }
 
-    private async Task UpdatePage()
+    private async Task QueueSupervisorDeleted(int supervisorId)
     {
-        QueueMembers = (await QueueService.GetMembers(Id)).ToList();
-        QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
+        await QueueService.DeleteSupervisor(supervisorId);
+        await UpdatePage("supervisors");
+    }
+
+    private async Task AddSupervisorsToQueue(List<User> supervisors)
+    {
+        await QueueService.AddEligibleSupervisors(Id, supervisors.ToArray<User>());
+        await UpdatePage("supervisors");
+    }
+
+    private async Task UpdatePage(string type)
+    {
+        if (type == "members")
+        {
+            QueueMembers = (await QueueService.GetMembers(Id)).ToList();
+            QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
+        }
+        if (type == "supervisors")
+        {
+            QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
+            QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
+        }
         StateHasChanged();
     }
 }
