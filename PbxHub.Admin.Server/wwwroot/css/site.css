@@ -14,6 +14,10 @@ a, .btn-link {
     border-color: #1861ac;
 }
 
+.btn:focus {
+    box-shadow: none !important;
+}
+
 app {
     position: relative;
     display: flex;
@@ -51,7 +55,6 @@ app {
 }
 
 .sidebar {
-    /*background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);*/
     background-image: linear-gradient(180deg, rgb(229, 229, 229) 0%, #e5e5e5 70%);
 }
 
@@ -175,10 +178,16 @@ app {
     justify-content: flex-end;
 }
 
+.form-control {
+    border: none !important;
+    background-color: #ffffff !important;
+    color: black;
+}
+
 .border {
     border: none !important;
-    background-color: transparent !important;
-    color: white;
+    background-color: #ffffff !important;
+    color: black;
 }
 
 .small-table {
@@ -195,9 +204,9 @@ app {
 }
 
 .input-group > .custom-select:not(:first-child), .input-group > .form-control:not(:first-child) {
-    background-color: transparent;
-    color: white;
-    border: none;
+    border: none !important;
+    background-color: #ffffff !important;
+    color: black;
 }
 
 .client-info-select {
@@ -262,7 +271,6 @@ app {
     }
 
     .sidebar .collapse {
-        /* Never collapse the sidebar for wide screens */
         display: block;
     }
 
@@ -298,8 +306,7 @@ app {
     }
 
     .searchbar {
-        /*position: absolute;
-        right: 90px;*/
+        
     }
 
     .separate-line {

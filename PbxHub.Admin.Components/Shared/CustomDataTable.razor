@@ -2,56 +2,56 @@
 
 @if (FilteredItems == null)
 {
-    <p><em>Loading...</em></p>
+<p><em>Loading...</em></p>
 }
 else
 {
     <DataTable TModel=InputType 
                Items="FilteredItems" 
                UsePaging="true"
-               PageSize="5">
+               PageSize="@PageSize">
+
         @foreach (KeyValuePair<string, string> header in VisibleHeaders)
         {
-            <DataTableColumn TModel=InputType
-                             CssClass="@ClassName"
-                             TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" 
-                             Property="CreatePropertyGetterExpression<InputType>(header.Key)" 
-                             CustomTitle=@header.Value />
+        <DataTableColumn TModel=InputType
+                         CssClass="@ClassName"
+                         TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center"
+                         Property="CreatePropertyGetterExpression<InputType>(header.Key)"
+                         CustomTitle=@header.Value />
         }
         @if (IdFieldName != null)
         {
-            <DataTableColumn TModel="InputType"
-                             CssClass="@ClassName"
-                             TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center" 
-                             Property="CreatePropertyGetterExpression<InputType>(IdFieldName)" 
-                             CustomTitle="">
+        <DataTableColumn TModel="InputType"
+                         CssClass="@ClassName"
+                         TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center"
+                         Property="CreatePropertyGetterExpression<InputType>(IdFieldName)"
+                         CustomTitle="">
 
-                <RowTemplate Context="item">
-                    @if (ItemSelect == true)
+            <RowTemplate Context="item">
+                @if (ItemSelect == true)
+                {
+                    <input type="checkbox" id="member" class="checkbox style-2 pull-right" @onchange="eventArgs => { SelectedItem(item, (bool)eventArgs.Value); }" />
+                }
+                else
+                {
+                    @if (EditUrlPrefix != null)
                     {
-                        <input type="checkbox" id="member" class="checkbox style-2 pull-right" @onchange="eventArgs => { SelectedItem(item, (bool)eventArgs.Value); }" />
+                    <a href="@EditUrlPrefix/@item.GetType().GetProperty(IdFieldName).GetValue(item, null)" style="margin-right:10px;">
+                        <i class="fas fa-pen"></i>
+                    </a>
                     }
                     else
                     {
-                        @if (EditUrlPrefix != null)
-                        {
-                            <a href="@EditUrlPrefix/@item.GetType().GetProperty(IdFieldName).GetValue(item, null)" style="margin-right:10px;">
-                                <i class="fas fa-pen"></i>
-                            </a>
-                        }
-                        else
-                        {
-                            <a @onclick="@(() => EditItem(@item))" style="margin-right:10px;">
-                                <i class="fas fa-pen"></i>
-                            </a>
-                        }
-
-                        <a @onclick="@(() => DeleteItem((int)@item.GetType().GetProperty(IdFieldName).GetValue(item, null)))">
-                            <i class="fa fa-times"></i>
-                        </a>
+                    <a @onclick="@(() => EditItem(@item))" style="margin-right:10px; color:#0366d6">
+                        <i class="fas fa-pen"></i>
+                    </a>
                     }
-                </RowTemplate>
-            </DataTableColumn>
+                    <a @onclick="@(() => DeleteItem((int)@item.GetType().GetProperty(IdFieldName).GetValue(item, null)))">
+                        <i class="fa fa-times"></i>
+                    </a>
+                }
+            </RowTemplate>
+        </DataTableColumn>
         }
     </DataTable>
 }

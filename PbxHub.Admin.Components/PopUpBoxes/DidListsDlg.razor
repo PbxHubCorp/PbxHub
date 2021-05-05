@@ -1,31 +1,31 @@
-﻿@if (ShowDialog)
+﻿@using PbxHub.Common
+@using PbxHub.Admin.Components.Shared
+
+@if (ShowDialog)
 {
     <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <TextField ClassName="searchbar" Placeholder="Search..." />
+                    <TextField ClassName="searchbar"
+                               @bind-value="@SearchText"
+                               @bind-value:event="oninput"
+                               Placeholder="Search..." />
                 </div>
                 <div class="modal-body">
-                    <table border="0">
-                        <thead>
-                            <tr>
-                                <th>DID</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach(var item in Dids)
-                            { 
-                            <tr>
-                                <td>@item.phoneNumber</td>
-                                <td>
-                                    <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-                                </td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
+                    @if (Dids != null)
+                    { 
+                    <CustomDataTable InputType=Did
+                                     TItems=Dids
+                                     VisibleHeaders="HEADER_TABLE_DID"
+                                     PageSize="5"
+                                     SearchFieldName="phoneNumber"
+                                     IdFieldName="phoneNumber"
+                                     SearchText="@SearchText"
+                                     ItemSelect="true"
+                                     OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))"
+                                     ClassName="small-table" />
+                    }
                 </div>
                 <div class="modal-footer">
                     <div class="col-md-6" style="text-align: center">
