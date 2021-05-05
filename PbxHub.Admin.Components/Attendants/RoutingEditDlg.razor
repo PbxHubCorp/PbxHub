@@ -48,10 +48,13 @@
                     </div>
 
                     <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
+                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel Changes</PrimaryButton>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <DestinationListDlg @ref="DestinationListDlg"
+                        DestinationTypes="@DestinationTypes" />
 }
