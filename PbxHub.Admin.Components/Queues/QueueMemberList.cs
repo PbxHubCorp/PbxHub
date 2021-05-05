@@ -17,7 +17,7 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<int> OnQueueMemberDeleted { get; set; }
 
         [Parameter]
-        public EventCallback<List<User>> OnAddMembersToQueue { get; set; }
+        public EventCallback<List<User>> OnQueueMembersAdded { get; set; }
 
         private static Dictionary<string, string> HEADER_TABLE_QUEUEMEMBER = new Dictionary<string, string>()
         {
@@ -49,7 +49,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task AddQueueMembers(List<User> members)
         {
-            await OnAddMembersToQueue.InvokeAsync(members);
+            await OnQueueMembersAdded.InvokeAsync(members);
         }
     }
 }

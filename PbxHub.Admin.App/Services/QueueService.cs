@@ -63,7 +63,7 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteSupervisor(int supervisorId)
         {
-            await _httpClient.DeleteAsync($"​/api​/Queue​/DeleteSupervisor​/{supervisorId}");
+            await _httpClient.DeleteAsync($"/api/Queue/DeleteSupervisor/{supervisorId}");
         }
 
         public async Task<Queue> GetById(int queueId)

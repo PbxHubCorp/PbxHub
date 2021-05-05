@@ -20,7 +20,8 @@
                                      SearchFieldName="fullName"
                                      PageSize="5"
                                      IdFieldName="userId"
-                                     ItemSelect="true" />
+                                     ItemSelect="true"
+                                     OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))" />
                     }
                 </div>
                 <div class="modal-footer">

@@ -12,14 +12,14 @@
     <div class="col-md-3">
         <QueueMemberList QueueMembers="@QueueMembers"
                          QueueEligibleMembers="@QueueEligibleMembers"
-                         OnQueueMemberDeleted="QueueMemberDeleted"
-                         OnAddMembersToQueue="AddMembersToQueue" />
+                         OnQueueMemberDeleted="QueueMemberDelete"
+                         OnQueueMembersAdded="QueueMembersAdd" />
     </div>
     <div class="col-md-3">
         <QueueSupervisorList QueueSupervisors="@QueueSupervisors"
                              QueueEligibleSupervisors="@QueueEligibleSupervisors"
-                             OnQueueSupervisorDeleted="QueueSupervisorDeleted"
-                             OnAddSupervisorsToQueue="AddSupervisorsToQueue" />
+                             OnQueueSupervisorDeleted="QueueSupervisorDelete"
+                             OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
     </div>
 </div>
 
@@ -50,25 +50,25 @@
         QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
     }
 
-    private async Task QueueMemberDeleted(int memberId)
+    private async Task QueueMemberDelete(int memberId)
     {
         await QueueService.DeleteMember(memberId);
         await UpdatePage("members");
     }
 
-    private async Task AddMembersToQueue(List<User> members)
+    private async Task QueueMembersAdd(List<User> members)
     {
         await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
         await UpdatePage("members");
     }
 
-    private async Task QueueSupervisorDeleted(int supervisorId)
+    private async Task QueueSupervisorDelete(int supervisorId)
     {
         await QueueService.DeleteSupervisor(supervisorId);
         await UpdatePage("supervisors");
     }
 
-    private async Task AddSupervisorsToQueue(List<User> supervisors)
+    private async Task QueueSupervisorsAdd(List<User> supervisors)
     {
         await QueueService.AddEligibleSupervisors(Id, supervisors.ToArray<User>());
         await UpdatePage("supervisors");

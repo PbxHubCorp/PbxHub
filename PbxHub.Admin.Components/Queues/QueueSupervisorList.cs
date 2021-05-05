@@ -17,7 +17,7 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<int> OnQueueSupervisorDeleted { get; set; }
 
         [Parameter]
-        public EventCallback<List<User>> OnAddSupervisorsToQueue { get; set; }
+        public EventCallback<List<User>> OnQueueSupervisorsAdded { get; set; }
 
         private static Dictionary<string, string> HEADER_TABLE_QUEUESUPERVISOR = new Dictionary<string, string>()
         {
@@ -39,7 +39,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task AddQueueSupervisors(List<User> users)
         {
-            await OnAddSupervisorsToQueue.InvokeAsync(users);
+            await OnQueueSupervisorsAdded.InvokeAsync(users);
         }
     }
 }
