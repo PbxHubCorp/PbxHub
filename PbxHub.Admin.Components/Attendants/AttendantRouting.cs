@@ -15,6 +15,13 @@ namespace PbxHub.Admin.Components.Attendants
         private RoutingEditDlg routingEditDlg { get; set; }
         private DigitRoute RoutingModel { get; set; }
 
+        private static Dictionary<string, string> HEADER_TABLE_DIGITROUTES = new Dictionary<string, string>()
+        {
+            { "digit", "Digit" },
+            { "destinationType", "Destination Type" },
+            { "destinationName", "Destinationi" }
+        };
+
         private void ShowRoutingDlg(DigitRoute routing)
         {
             RoutingModel = routing;

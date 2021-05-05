@@ -13,7 +13,15 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public DigitRoute DigitRouteModel { get; set; }
 
+        [Parameter]
+        public List<DestinationType> DestinationTypes { get; set; }
+
         private bool ShowDialog { get; set; }
+        private string SearchText { get; set; }
+        private static Dictionary<string, string> HEADER_TABLE_DESTINATIONTYPE = new Dictionary<string, string>()
+        {
+            { "name", "Name" }
+        };
 
         public void Show()
         {
@@ -33,6 +41,16 @@ namespace PbxHub.Admin.Components.Attendants
             if (button == "Cancel")
             {
                 ShowDialog = false;
+            }
+        }
+
+        private void CheckboxClicked(DestinationType item, bool checkedValue)
+        {
+            if (checkedValue)
+            {
+            }
+            else
+            {
             }
         }
     }

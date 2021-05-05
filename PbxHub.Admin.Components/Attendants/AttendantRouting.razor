@@ -1,34 +1,19 @@
-﻿<h3 class="page-title">Routing</h3>
+﻿@using PbxHub.Admin.Components.Shared
+@using PbxHub.Common;
+
+<h3 class="page-title">Routing</h3>
 <hr class="separate-line" />
 
-<table border="0">
-    <thead>
-        <tr>
-            <th>Digit</th>
-            <th>Destination Type</th>
-            <th>Destination</th>
-            <th></th>
-        </tr>
-    </thead>
-    @if (DigitRoutes != null)
-    { 
-    <tbody>
-        @foreach (var item in DigitRoutes)
-        {
-        <tr>
-            <td>@item.digit</td>
-            <td>@item.destinationType</td>
-            <td>@item.destinationName</td>
-            <td>
-                <a @onclick="@(() => ShowRoutingDlg(@item))" style="color:#0366d6">
-                    <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
-                </a>
-            </td>
-        </tr>
-        }
-    </tbody>
-    }
-</table>
+@if (DigitRoutes != null)
+{
+<CustomDataTable InputType=DigitRoute
+                 TItems=DigitRoutes
+                 VisibleHeaders="HEADER_TABLE_DIGITROUTES"
+                 OnItemEdited="ShowRoutingDlg"
+                 PageSize="10"
+                 IdFieldName="digit"
+                 ClassName="small-table" />
+}
 
 <RoutingEditDlg @ref="routingEditDlg" 
                 RoutingModel="RoutingModel" 

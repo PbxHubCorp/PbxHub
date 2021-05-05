@@ -14,6 +14,8 @@ namespace PbxHub.Admin.Components.Attendants
 
         private bool ShowDialog { get; set; }
 
+        private DestinationListDlg DestinationListDlg { get; set; }
+
         public void Show()
         {
             ShowDialog = true;
@@ -36,7 +38,7 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void ShowDestinationListDlg()
         {
-
+            DestinationListDlg.Show();
         }
     }
 }
