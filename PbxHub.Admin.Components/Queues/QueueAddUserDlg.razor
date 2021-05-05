@@ -12,15 +12,15 @@
                 <div class="modal-body">
                     @if (QueueEligibleUsers != null)
                     {
-                    <CustomDataTable InputType="User"
+                    <CustomDataTable ClassName="small-table"
+                                     InputType="User"
                                      TItems="QueueEligibleUsers"
                                      VisibleHeaders="HEADER_TABLE_USER"
                                      SearchText="@SearchText"
                                      SearchFieldName="fullName"
                                      PageSize="5"
-                                     ClassName="small-table"
-                                     ItemSelect="true"
-                                     IdFieldName="userId" />
+                                     IdFieldName="userId"
+                                     ItemSelect="true" />
                     }
                 </div>
                 <div class="modal-footer">

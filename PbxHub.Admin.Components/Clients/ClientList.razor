@@ -6,10 +6,12 @@
 <CustomDataTable InputType="Client"
                  TItems="Clients"
                  VisibleHeaders="HEADER_TABLE_CLIENT"
-                 SearchText="@SearchText"
-                 OnItemDeleted="DeleteClient"
+                 SearchText="@SearchText"                 
                  SearchFieldName="clientName"
                  PageSize="10"
                  IdFieldName="clientId"
-                 EditUrlPrefix="clients" />
+                 ItemEdit="true"
+                 EditUrlPrefix="clients" 
+                 ItemDelete="true"
+                 OnItemDeleted="DeleteClient"/>
 }

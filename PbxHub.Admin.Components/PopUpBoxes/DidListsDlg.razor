@@ -15,16 +15,16 @@
                 <div class="modal-body">
                     @if (Dids != null)
                     { 
-                    <CustomDataTable InputType=Did
+                    <CustomDataTable ClassName="small-table"
+                                     InputType=Did
                                      TItems=Dids
-                                     VisibleHeaders="HEADER_TABLE_DID"
-                                     PageSize="5"
-                                     SearchFieldName="phoneNumber"
-                                     IdFieldName="phoneNumber"
+                                     VisibleHeaders="HEADER_TABLE_DID"                                     
                                      SearchText="@SearchText"
+                                     SearchFieldName="phoneNumber"
+                                     PageSize="5"
+                                     IdFieldName="phoneNumber"                                     
                                      ItemSelect="true"
-                                     OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))"
-                                     ClassName="small-table" />
+                                     OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))" />
                     }
                 </div>
                 <div class="modal-footer">

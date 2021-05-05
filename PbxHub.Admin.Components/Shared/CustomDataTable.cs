@@ -38,7 +38,13 @@ namespace PbxHub.Admin.Components.Shared
         public string ClassName { get; set; }
 
         [Parameter]
+        public bool ItemEdit { get; set; }
+
+        [Parameter]
         public bool ItemSelect { get; set; }
+
+        [Parameter]
+        public bool ItemDelete { get; set; }
 
         [Parameter]
         public EventCallback<int> OnItemDeleted { get; set; }

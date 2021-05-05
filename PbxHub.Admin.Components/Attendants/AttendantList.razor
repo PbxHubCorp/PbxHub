@@ -7,12 +7,14 @@
 <CustomDataTable InputType=AutoAttendant
                  TItems=Attendants
                  VisibleHeaders="HEADER_TABLE_ATTENDANT"
-                 SearchText="@SearchText"
-                 OnItemDeleted="OnDeleteHandler"
-                 SearchFieldName="planName"
+                 SearchText="@SearchText"                 
+                 SearchFieldName="planName"                 
                  PageSize="5"
                  IdFieldName="id"
-                 EditUrlPrefix="attendants" />
+                 ItemEdit="true"
+                 EditUrlPrefix="attendants"
+                 ItemDelete="true"
+                 OnItemDeleted="OnDeleteHandler" />
 }
 
 <ConfirmMessageBox @ref="DeleteConfirmation"

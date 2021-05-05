@@ -6,14 +6,14 @@
 
 @if (QueueSupervisors != null)
 {
-<CustomDataTable InputType="QueueSupervisor"
+<CustomDataTable ClassName="small-table"
+                 InputType="QueueSupervisor"
                  TItems="QueueSupervisors"
                  VisibleHeaders="HEADER_TABLE_QUEUESUPERVISOR"
-                 OnItemDeleted="DeleteQueueSupervisor"
-                 SearchFieldName="fullName"
                  PageSize="10"
-                 ClassName="small-table"
-                 IdFieldName="queueSupervisorId" />
+                 IdFieldName="queueSupervisorId"
+                 ItemDelete="true"
+                 OnItemDeleted="DeleteQueueSupervisor" />
 }
 
 <div class="col-md-12">

@@ -7,12 +7,14 @@
 <CustomDataTable InputType=User
                  TItems=Users
                  VisibleHeaders="HEADER_TABLE_USER"
-                 SearchText="@SearchText"
-                 OnItemDeleted="OnDeleteHandler"
+                 SearchText="@SearchText"                 
                  SearchFieldName="fullName"
                  PageSize="10"
                  IdFieldName="userId"
-                 EditUrlPrefix="users" />
+                 ItemEdit="true"
+                 EditUrlPrefix="users"
+                 ItemDelete="true"
+                 OnItemDeleted="OnDeleteHandler"/>
 }
 
 <ConfirmMessageBox @ref="DeleteConfirmation"

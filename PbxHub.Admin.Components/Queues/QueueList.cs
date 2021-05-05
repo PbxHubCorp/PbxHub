@@ -7,7 +7,7 @@ namespace PbxHub.Admin.Components.Queues
     public partial class QueueList
     {
         [Parameter]
-        public List<Queue> Queues { get; set; } = new List<Queue>();
+        public List<Queue> Queues { get; set; }
 
         [Parameter]
         public string SearchText { get; set; }

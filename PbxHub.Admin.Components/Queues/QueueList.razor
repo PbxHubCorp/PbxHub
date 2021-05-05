@@ -6,11 +6,13 @@
 <CustomDataTable InputType=Queue
                  TItems=Queues
                  VisibleHeaders="HEADER_TABLE_QUEUE"
-                 SearchText="@SearchText"
-                 OnItemDeleted="OnDeleteHandler"
+                 SearchText="@SearchText"                 
                  SearchFieldName="queueName"
                  PageSize="10"
                  IdFieldName="queueId"
-                 EditUrlPrefix="queues" />
+                 ItemEdit="true"
+                 EditUrlPrefix="queues"
+                 ItemDelete="true"
+                 OnItemDeleted="OnDeleteHandler" />
 }
 
