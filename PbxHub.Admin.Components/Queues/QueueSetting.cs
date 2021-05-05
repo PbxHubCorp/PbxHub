@@ -8,5 +8,8 @@ namespace PbxHub.Admin.Components.Queues
     {
         [Parameter]
         public Queue QueueModel { get; set; }
+
+        [Parameter]
+        public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
     }
 }

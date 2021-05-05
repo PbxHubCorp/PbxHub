@@ -42,7 +42,13 @@ else
                     <Label ClassName="client-info-label">Queue Type:</Label>
                 </div>
                 <div class="col-md-6">
-                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.queueTypeId" />
+                    <select class="client-info-select" @bind="@QueueModel.queueTypeId">
+                        @foreach (var type in QueueTypes)
+                        {
+                            <option value="@type.queueTypeId">@type.queueTypeName</option>
+                        }
+                    </select>
+                    @*<TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.queueTypeId" />*@
                 </div>
             </div>
             <div class="client-info row">
