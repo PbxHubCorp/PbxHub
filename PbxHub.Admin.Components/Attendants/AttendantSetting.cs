@@ -16,7 +16,7 @@ namespace PbxHub.Admin.Components.Attendants
         public bool TTSForGreeting { get; set; }
 
         [Parameter]
-        public IEnumerable<PbxTimeZone> PbxTimeZones { get; set; }
+        public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
@@ -24,11 +24,11 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback<AutoAttendant> OnDiscardAntoAttendant { get; set; }
 
-        private OpenHoursDlg openHoursDlg;
+        private OpenHoursDlg OpenHoursDlg;
         private string OpenHoursDlgTitle { get; set; }
         private OpenHours OpenHoursModel { get; set; }        
-        protected int CurOpenHoursId { get; set; }
-        protected int SelectedTimezoneId { get; set; }
+        private int CurOpenHoursId { get; set; }
+        private int SelectedTimezoneId { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -38,7 +38,7 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        protected async Task OnSubmitHandler()
+        private async Task OnSubmitHandler()
         {
             AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.pbxTimeZoneId == SelectedTimezoneId);
             AttendantModel.ttsForOpenGreeting = TTSForGreeting;
@@ -58,18 +58,9 @@ namespace PbxHub.Admin.Components.Attendants
             await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
         }
 
-        protected async Task OnCancelHandler()
+        private async Task OnCancelHandler()
         {
             await OnDiscardAntoAttendant.InvokeAsync();
-        }
-
-        private void CheckedGreeting(bool checkValue)
-        {
-            if (AttendantModel.ttsForOpenGreeting != checkValue)
-            {
-                StateHasChanged();
-                AttendantModel.ttsForOpenGreeting = checkValue;
-            }
         }
 
         private void ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
@@ -77,7 +68,7 @@ namespace PbxHub.Admin.Components.Attendants
             OpenHoursDlgTitle = title;
             OpenHoursModel = openHours;
             CurOpenHoursId = index;
-            openHoursDlg.Show();
+            OpenHoursDlg.Show();
         }
 
         private string OpenHoursString(OpenHours openHours)
@@ -97,16 +88,7 @@ namespace PbxHub.Admin.Components.Attendants
             return null;            
         }
 
-        private string TimeZoneName()
-        {
-            if (AttendantModel.timeZone != null)
-            {
-                return AttendantModel.timeZone.standardName;
-            }
-            return "None";
-        }
-
-        protected void SetOpenHours(OpenHours openHours)
+        private void SetOpenHours(OpenHours openHours)
         {
             switch (CurOpenHoursId)
             {
@@ -122,7 +104,6 @@ namespace PbxHub.Admin.Components.Attendants
                 default:
                     break;
             }
-            Console.WriteLine("Debug");
         }
     }
 }

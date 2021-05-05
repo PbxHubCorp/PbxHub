@@ -4,28 +4,24 @@
 <h3 class="page-title">Supervisors</h3>
 <hr class="separate-line" />
 
-@if (QueueMembers != null)
+@if (QueueSupervisors != null)
 {
-    <CustomDataTable InputType="QueueMember"
-                     TItems="QueueMembers"
-                     VisibleHeaders="HEADER_TABLE_QUEUEMEMBER"
-                     OnItemDeleted="DeleteQueueMember"
-                     OnItemEdited="ShowQueueMemberEditDlg"
-                     SearchFieldName="fullName"
-                     PageSize="10"
-                     ClassName="small-table"
-                     IdFieldName="queueMemberId" />
+<CustomDataTable InputType="QueueSupervisor"
+                 TItems="QueueSupervisors"
+                 VisibleHeaders="HEADER_TABLE_QUEUESUPERVISOR"
+                 OnItemDeleted="DeleteQueueSupervisor"
+                 SearchFieldName="fullName"
+                 PageSize="10"
+                 ClassName="small-table"
+                 IdFieldName="queueSupervisorId" />
 }
 
 <div class="col-md-12">
     <div class="row" style="justify-content: center; margin-top: 20px;">
-        <PrimaryButton IconName="Add" OnClick="@(() => ShowQueueMemeberAddDlg())">Add Supervisor</PrimaryButton>
+        <PrimaryButton IconName="Add" OnClick="@(() => ShowQueueSupervisorAddDlg())">Add Supervisor</PrimaryButton>
     </div>
 </div>
 
-<QueueMemberEditDlg @ref="MemberEditDlg"
-                    Model="@QueueMember" />
-
-<QueueMemberAddDlg @ref="MemberAddDlg"
-                   QueueEligibleMembers="@QueueEligibleMembers"
-                   OnAddQueueMembers="AddQueueMembers" />
+<QueueAddUserDlg @ref="SupervisorAddDlg"
+                 QueueEligibleUsers="@QueueEligibleSupervisors"
+                 OnAddQueueUsers="AddQueueSupervisors" />

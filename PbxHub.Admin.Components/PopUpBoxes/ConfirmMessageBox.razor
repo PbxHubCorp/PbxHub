@@ -1,23 +1,23 @@
 ﻿@if (ShowMessageBox)
 {
-    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 class="modal-title">@Title</h3>
+<div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">@Title</h3>
+            </div>
+            <div class="modal-body">
+                @Message
+            </div>
+            <div class="modal-footer">
+                <div class="col-md-6" style="text-align: center">
+                    <PrimaryButton OnClick=@(() => OnConfirmationChange(true)) IconName="Delete">Delete</PrimaryButton>
                 </div>
-                <div class="modal-body">
-                    @Message
-                </div>
-                <div class="modal-footer">
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnConfirmationChange(true)) IconName="Delete">Delete</PrimaryButton>
-                    </div>
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnConfirmationChange(false)) IconName="Clear">Cancel</PrimaryButton>
-                    </div>
+                <div class="col-md-6" style="text-align: center">
+                    <PrimaryButton OnClick=@(() => OnConfirmationChange(false)) IconName="Clear">Cancel</PrimaryButton>
                 </div>
             </div>
         </div>
     </div>
+</div>
 }

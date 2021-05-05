@@ -17,12 +17,10 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback<OpenHours> SubmitChanged { get; set; }
 
-        protected Dictionary<int, bool> DayChecked { get; set; }
-
-        public bool ShowDialog { get; set; }
-
-        protected string startTimeValue { get; set; }
-        protected string endTimeValue { get; set; }
+        private bool ShowDialog { get; set; }
+        private Dictionary<int, bool> DayChecked { get; set; }
+        private string startTimeValue { get; set; }
+        private string endTimeValue { get; set; }
 
         protected override void OnInitialized()
         {            
@@ -35,10 +33,8 @@ namespace PbxHub.Admin.Components.Attendants
             {
                 OpenHoursModel = new OpenHours();
             }
-
             startTimeValue = GetTimeString(OpenHoursModel.startTime);
             endTimeValue = GetTimeString(OpenHoursModel.endTime);
-
             InitDayChecked();
         }
 
@@ -99,7 +95,7 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        protected string GetDateTimeFromString(string value)
+        private string GetDateTimeFromString(string value)
         {
             DateTime curDate = DateTime.Now;
             DateTime endTime;
@@ -114,7 +110,7 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        protected string GetTimeString(string time)
+        private string GetTimeString(string time)
         {
             try
             {
@@ -128,7 +124,7 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        protected void OnCheckChanged(DayOfWeek day)
+        private void OnCheckChanged(DayOfWeek day)
         {
             if (day < OpenHoursModel.startDay)
             {

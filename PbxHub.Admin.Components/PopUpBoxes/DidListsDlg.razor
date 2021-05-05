@@ -1,41 +1,41 @@
 ﻿@if (ShowDialog)
 {
-    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <TextField ClassName="searchbar" Placeholder="Search..." />
+<div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <TextField ClassName="searchbar" Placeholder="Search..." />
+            </div>
+            <div class="modal-body">
+                <table border="0">
+                    <thead>
+                        <tr>
+                            <th>DID</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach(var item in Dids)
+                        { 
+                        <tr>
+                            <td>@item.phoneNumber</td>
+                            <td>
+                                <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <div class="col-md-6" style="text-align: center">
+                    <PrimaryButton OnClick=@(() => OnClickHandler("Assign")) IconName="Save">Assign Selected</PrimaryButton>
                 </div>
-                <div class="modal-body">
-                    <table border="0">
-                        <thead>
-                            <tr>
-                                <th>DID</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach(var item in Dids)
-                            { 
-                            <tr>
-                                <td>@item.phoneNumber</td>
-                                <td>
-                                    <input type="checkbox" id="voicemail" class="checkbox style-2 pull-right" checked="checked" />
-                                </td>
-                            </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-                <div class="modal-footer">
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Assign")) IconName="Save">Assign Selected</PrimaryButton>
-                    </div>
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
-                    </div>
+                <div class="col-md-6" style="text-align: center">
+                    <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
                 </div>
             </div>
         </div>
     </div>
+</div>
 }

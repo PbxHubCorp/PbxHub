@@ -12,14 +12,15 @@ namespace PbxHub.Admin.Components.Attendants
         public List<AutoAttendant> Attendants { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteAttendant { get; set; }
-
-        [Parameter]
         public string SearchText { get; set; }
 
-        protected int AttendantId { get; set; }
+        [Parameter]
+        public EventCallback<int> OnDeleteAttendant { get; set; }
 
-        public static Dictionary<string, string> HEADER_TABLE_ATTENDANT = new Dictionary<string, string>()
+        private int AttendantId { get; set; }
+        private ConfirmMessageBox DeleteConfirmation { get; set; }
+
+        private static Dictionary<string, string> HEADER_TABLE_ATTENDANT = new Dictionary<string, string>()
         {
             { "planName", "Name" },
             { "ttsOpenGreetingType", "TTS Open Type" },
@@ -27,15 +28,13 @@ namespace PbxHub.Admin.Components.Attendants
             { "timeBased", "Time Based" }
         };
 
-        protected ConfirmMessageBox DeleteConfirmation { get; set; }
-
-        protected void OnDeleteHandler(int attendantId)
+        private void OnDeleteHandler(int attendantId)
         {
             AttendantId = attendantId;
             DeleteConfirmation.Show();
         }
 
-        protected async Task ConfirmDelete(bool deleteConfirmed)
+        private async Task ConfirmDelete(bool deleteConfirmed)
         {
             if (deleteConfirmed)
             {

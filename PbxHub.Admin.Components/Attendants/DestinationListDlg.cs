@@ -12,7 +12,9 @@ namespace PbxHub.Admin.Components.Attendants
     {
         [Parameter]
         public DigitRoute DigitRouteModel { get; set; }
+
         private bool ShowDialog { get; set; }
+
         public void Show()
         {
             ShowDialog = true;

@@ -12,22 +12,24 @@
     </thead>
     @if (DigitRoutes != null)
     { 
-        <tbody>
-            @foreach (var item in DigitRoutes)
-            {
-                <tr>
-                    <td>@item.digit</td>
-                    <td>@item.destinationType</td>
-                    <td>@item.destinationName</td>
-                    <td>
-                        <a @onclick="@(() => ShowRoutingDlg(@item))" style="color:#0366d6">
-                            <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
-                        </a>
-                    </td>
-                </tr>
-            }
-        </tbody>
+    <tbody>
+        @foreach (var item in DigitRoutes)
+        {
+        <tr>
+            <td>@item.digit</td>
+            <td>@item.destinationType</td>
+            <td>@item.destinationName</td>
+            <td>
+                <a @onclick="@(() => ShowRoutingDlg(@item))" style="color:#0366d6">
+                    <i class="fas fa-pen" style="margin-right: 10px" data-toggle="modal" data-target="#MemberPriorityModal"></i>
+                </a>
+            </td>
+        </tr>
+        }
+    </tbody>
     }
 </table>
 
-<RoutingEditDlg @ref="routingEditDlg" RoutingModel="RoutingModel" DestinationTypes="DestinationTypes"></RoutingEditDlg>
+<RoutingEditDlg @ref="routingEditDlg" 
+                RoutingModel="RoutingModel" 
+                DestinationTypes="DestinationTypes" />

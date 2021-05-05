@@ -10,18 +10,17 @@
                     <TextField ClassName="searchbar" @bind-value="@SearchText" @bind-value:event="oninput" Placeholder="Search..." />
                 </div>
                 <div class="modal-body">
-                    @if (QueueEligibleMembers != null)
+                    @if (QueueEligibleUsers != null)
                     {
-                        <CustomDataTable InputType="User"
-                                         TItems="QueueEligibleMembers"
-                                         VisibleHeaders="HEADER_TABLE_USER"
-                                         SearchText="@SearchText"
-                                         SearchFieldName="fullName"
-                                         PageSize="5"
-                                         ClassName="small-table"
-                                         ItemSelect="true"
-                                         OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))"
-                                         IdFieldName="userId" />
+                    <CustomDataTable InputType="User"
+                                     TItems="QueueEligibleUsers"
+                                     VisibleHeaders="HEADER_TABLE_USER"
+                                     SearchText="@SearchText"
+                                     SearchFieldName="fullName"
+                                     PageSize="5"
+                                     ClassName="small-table"
+                                     ItemSelect="true"
+                                     IdFieldName="userId" />
                     }
                 </div>
                 <div class="modal-footer">

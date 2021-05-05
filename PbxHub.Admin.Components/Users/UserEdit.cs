@@ -19,13 +19,10 @@ namespace PbxHub.Admin.Components.Users
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
 
-        public DidListsDlg didListDlg { get; set; }
-
-        public ChangePasswordDlg changeSipPwdDlg { get; set; }
-
-        public ChangePasswordDlg changePortalPwdDlg { get; set; }
-
-        public ConfirmMessageBox DeleteConfirmation { get; set; }
+        private DidListsDlg DidListDlg { get; set; }
+        private ChangePasswordDlg ChangeSipPwdDlg { get; set; }
+        private ChangePasswordDlg ChangePortalPwdDlg { get; set; }
+        private ConfirmMessageBox DeleteConfirmation { get; set; }
 
         protected override Task OnInitializedAsync()
         {
@@ -36,42 +33,42 @@ namespace PbxHub.Admin.Components.Users
         {
         }
 
-        protected void ShowDidListDlg()
+        private void ShowDidListDlg()
         {
-            didListDlg.Show();
+            DidListDlg.Show();
         }
 
-        protected void ShowChangeSipPwdDlg()
+        private void ShowChangeSipPwdDlg()
         {
-            changeSipPwdDlg.Show();
+            ChangeSipPwdDlg.Show();
         }
 
-        protected void ShowChangePortalPwdDlg()
+        private void ShowChangePortalPwdDlg()
         {
-            changePortalPwdDlg.Show();
+            ChangePortalPwdDlg.Show();
         }
 
-        protected async Task OnSaveHandler()
+        private async Task OnSaveHandler()
         {
             await OnSaveUser.InvokeAsync(UserModel);
         }
 
-        protected async Task OnDiscardHandler()
+        private async Task OnDiscardHandler()
         {
             await OnDiscardUser.InvokeAsync();
         }
 
-        protected async Task OnDeleteHandler()
+        private async Task OnDeleteHandler()
         {
             DeleteConfirmation.Show();
         }
 
-        protected void OnSendMailHandler()
+        private void OnSendMailHandler()
         {
 
         }
 
-        protected async Task ConfirmDelete(bool deleteConfirmed)
+        private async Task ConfirmDelete(bool deleteConfirmed)
         {
             if (deleteConfirmed)
             {

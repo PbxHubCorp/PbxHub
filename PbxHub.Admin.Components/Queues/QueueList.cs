@@ -10,12 +10,12 @@ namespace PbxHub.Admin.Components.Queues
         public List<Queue> Queues { get; set; } = new List<Queue>();
 
         [Parameter]
-        public EventCallback<int> OnDeleteQueue { get; set; }
-
-        [Parameter]
         public string SearchText { get; set; }
 
-        public static Dictionary<string, string> HEADER_TABLE_QUEUE = new Dictionary<string, string>()
+        [Parameter]
+        public EventCallback<int> OnDeleteQueue { get; set; }
+
+        private static Dictionary<string, string> HEADER_TABLE_QUEUE = new Dictionary<string, string>()
         {
             { "queueName", "Name" }, 
             { "appendCallerIdnameWith", "CallerID" }, 
@@ -25,7 +25,7 @@ namespace PbxHub.Admin.Components.Queues
             { "allowCallWaiting", "Allow Call Waiting" }
         };
 
-        protected void OnDeleteHandler(int queueId)
+        private void OnDeleteHandler(int queueId)
         {
         }
     }
