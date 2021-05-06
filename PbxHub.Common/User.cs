@@ -31,6 +31,14 @@ namespace PbxHub.Common
         public bool enabled { get; set; }
         public bool recordCalls { get; set; }
 
+        public string licenseTypeName
+        {
+            get
+            {
+                return licenseType.name;
+            }
+        }
+
         public string fullName => firstName + " " + lastName;
         public string DidListStr
         {

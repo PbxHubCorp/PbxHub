@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Components;
 using PbxHub.Common;
 using PbxHub.Admin.Components.PopUpBoxes;
+using System.Collections.Generic;
 
 namespace PbxHub.Admin.Components.Users
 {
@@ -9,6 +10,9 @@ namespace PbxHub.Admin.Components.Users
     {
         [Parameter]
         public User UserModel { get; set; }
+
+        [Parameter]
+        public List<LicenseType> LicenseTypes { get; set; }
 
         [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
@@ -46,6 +50,8 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnSaveHandler()
         {
+            LicenseType type = LicenseTypes.Find(x => x.id == UserModel.licenseType.id);
+            UserModel.licenseType = type;
             await OnSaveUser.InvokeAsync(UserModel);
         }
 

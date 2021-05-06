@@ -9,6 +9,7 @@
 
 
 <UserEdit UserModel="@User"
+          LicenseTypes="@LicenseTypes"
           OnSaveUser="SaveUser"
           OnDiscardUser="DiscardUser"
           OnDeleteUser="DeleteUser" />
@@ -25,6 +26,7 @@
 
     private User User { get; set; }
     private bool IsEditPage { get => Id > 0; }
+    private List<LicenseType> LicenseTypes { get; set; }
 
     protected override void OnInitialized()
     {
@@ -33,6 +35,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        LicenseTypes = (await UserService.GetLicenseType()).ToList();
         if (IsEditPage)
         {
             User = await UserService.GetById(Id);
@@ -40,6 +43,7 @@
         else
         {
             User = new User();
+            User.licenseType = new LicenseType();
         }
     }
 

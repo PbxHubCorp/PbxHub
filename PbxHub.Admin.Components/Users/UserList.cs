@@ -20,7 +20,7 @@ namespace PbxHub.Admin.Components.Users
         private static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
         {
             { "fullName", "Name" }, 
-            { "licenseType", "License Type" }, 
+            { "licenseTypeName", "License Type" }, 
             { "email", "Email" }, 
             { "DidListStr", "DID" }, 
             { "extension", "Extension" }, 

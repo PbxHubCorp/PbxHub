@@ -68,10 +68,10 @@ else
                             <Label ClassName="client-info-label">License Type:</Label>
                         </div>
                         <div class="col-md-7">
-                            <select class="client-info-select" @bind="@UserModel.licenseType">
-                                @foreach (var type in Enum.GetValues(typeof(LicenseType)))
+                            <select class="client-info-select" @bind="@UserModel.licenseType.id">
+                                @foreach (var type in LicenseTypes)
                                 {
-                                <option value="@type">@type</option>
+                                <option value="@type.id">@type.name</option>
                                 }
                             </select>
                         </div>

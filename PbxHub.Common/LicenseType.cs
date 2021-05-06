@@ -1,10 +1,8 @@
 ﻿namespace PbxHub.Common
 {
-    public enum LicenseType
+    public class LicenseType
     {
-        Type0,
-        Type1,
-        Type2,
-        Type3
+        public int id { get; set; }
+        public string name { get; set; }
     }
 }

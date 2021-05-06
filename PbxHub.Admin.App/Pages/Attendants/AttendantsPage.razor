@@ -49,7 +49,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-
         AutoAttendants = (await AttendantService.GetAutoAttendants(Id)).ToList();
     }
 
