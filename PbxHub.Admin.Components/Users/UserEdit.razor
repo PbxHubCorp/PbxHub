@@ -47,7 +47,7 @@ else
                             <Label ClassName="client-info-label">Extension:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Text" @bind-Value="UserModel.extension" Placeholder="Default Value" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Text"*@ @bind-Value="UserModel.extension" Placeholder="Default Value" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -107,7 +107,7 @@ else
                             <Label ClassName="client-info-label">Ring Time:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="UserModel.ringTime" Placeholder="Default Value" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="UserModel.ringTime" Placeholder="Default Value" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -131,7 +131,7 @@ else
                             <Label ClassName="client-info-label">SipPassword:</Label>
                         </div>
                         <div class="col-md-6">
-                            <TextField ClassName="client-info-text" InputType="InputType.Password" @bind-Value="UserModel.sipPassword" />
+                            <TextField ClassName="client-info-text" @*InputType="InputType.Password"*@ @bind-Value="UserModel.sipPassword" />
                         </div>
                         <div class="col-md-1">
                             <button class="edit-btn" @onclick="ShowChangeSipPwdDlg">
@@ -144,7 +144,7 @@ else
                             <Label ClassName="client-info-label">PortalPassword:</Label>
                         </div>
                         <div class="col-md-6">
-                            <TextField ClassName="client-info-text" InputType="InputType.Password" />
+                            <TextField ClassName="client-info-text" @*InputType="InputType.Password"*@ />
                         </div>
                         <div class="col-md-1">
                             <button class="edit-btn" @onclick="ShowChangePortalPwdDlg">

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using MudBlazor.Services;
 using BlazorFluentUI;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Services.Middlewares;
@@ -27,6 +28,7 @@ namespace PbxHub.Admin.Server
             services.AddRazorPages();
             services.AddServerSideBlazor();
             services.AddBlazorFluentUI();
+            services.AddMudServices();
             
             services.AddScoped<AuthenticationStateProvider, CustomAuthenticationProvider>();
             services.AddAuthorizationCore();

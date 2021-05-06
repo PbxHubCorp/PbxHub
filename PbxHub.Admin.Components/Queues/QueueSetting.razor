@@ -34,7 +34,7 @@ else
                     <Label ClassName="client-info-label">Max Queue Wait:</Label>
                 </div>
                 <div class="col-md-6">
-                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.maxQueueWait" />
+                    <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="QueueModel.maxQueueWait" />
                 </div>
             </div>
             <div class="client-info row">
@@ -55,7 +55,7 @@ else
                     <Label ClassName="client-info-label">No Answer Time:</Label>
                 </div>
                 <div class="col-md-6">
-                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.noAnswerAdvanceTimer" />
+                    <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="QueueModel.noAnswerAdvanceTimer" />
                 </div>
             </div>
             <div class="client-info row">
@@ -63,7 +63,7 @@ else
                     <Label ClassName="client-info-label">Wrap Timer:</Label>
                 </div>
                 <div class="col-md-6">
-                    <TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.wrapLength" />
+                    <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="QueueModel.wrapLength" />
                 </div>
             </div>
             <div class="client-info row">

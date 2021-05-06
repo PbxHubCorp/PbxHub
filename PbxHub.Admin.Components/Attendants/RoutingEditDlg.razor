@@ -12,7 +12,7 @@
                             <Label ClassName="client-info-label">Type:</Label>
                         </div>
                         <div class="col-md-8">
-                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.destinationType" />
+                            <TextField ClassName="client-info-text" @*InputType="InputType.Text"*@ @bind-Value="RoutingModel.destinationType" />
                         </div>
                     </div>
                     <div class="row dlg-info-field">
@@ -20,7 +20,7 @@
                             <Label ClassName="client-info-label">Destination:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.destinationName" />
+                            <TextField ClassName="client-info-text" @*InputType="InputType.Text"*@ @bind-Value="RoutingModel.destinationName" />
                         </div>
                         <div class="col-md-1">
                             <button class="edit-btn" @onclick="ShowDestinationListDlg">
@@ -33,7 +33,7 @@
                             <Label ClassName="client-info-label">Transfer Message:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextField ClassName="client-info-text" InputType="InputType.Text" @bind-Value="RoutingModel.transferMessage" />
+                            <TextField ClassName="client-info-text" @*InputType="InputType.Text"*@ @bind-Value="RoutingModel.transferMessage" />
                         </div>
                         <div class="col-md-1">
                             <button class="edit-btn" @onclick="ShowDestinationListDlg">
