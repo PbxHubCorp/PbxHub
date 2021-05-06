@@ -1,4 +1,5 @@
 ﻿@page "/queues/{Id:int}"
+@page "/queues/new/{ClientId:int}"
 
 @using PbxHub.Admin.Components.Queues
 @using PbxHub.Common
@@ -8,7 +9,8 @@
 <div class="row">
     <div class="col-md-6">
         <QueueSetting QueueModel="@Queue"
-                      QueueTypes="@QueueTypes" />
+                      QueueTypes="@QueueTypes"
+                      OnSaveQueue="SaveQueue" />
     </div>
     <div class="col-md-3">
         <QueueMemberList QueueMembers="@QueueMembers"
@@ -31,12 +33,16 @@
     [Parameter]
     public int Id { get; set; }
 
+    [Parameter]
+    public int ClientId { get; set; }
+
     private Queue Queue { get; set; }
     private List<QueueType> QueueTypes { get; set; }
     private List<QueueMember> QueueMembers { get; set; }
     private List<User> QueueEligibleMembers { get; set; }
     private List<QueueSupervisor> QueueSupervisors { get; set; }
     private List<User> QueueEligibleSupervisors { get; set; }
+    private bool IsEditPage { get => Id > 0; }
 
     protected override void OnInitialized()
     {
@@ -45,12 +51,37 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        Queue = await QueueService.GetById(Id);
+        await InitQueueModel();
+    }
+
+    private async Task InitQueueModel()
+    {
         QueueTypes = (await QueueService.GetQueueTypes()).ToList();
-        QueueMembers = (await QueueService.GetMembers(Id)).ToList();
-        QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
-        QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
-        QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
+        if (IsEditPage)
+        {
+            Queue = await QueueService.GetById(Id);
+            QueueMembers = (await QueueService.GetMembers(Id)).ToList();
+            QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
+            QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
+            QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
+        }
+        else
+        {
+            Queue = new Queue();
+        }
+    }
+
+    private async Task SaveQueue(Queue queue)
+    {
+        if (IsEditPage)
+        {
+            await QueueService.Update(Id, queue);
+        }
+        else
+        {
+            await QueueService.AddNewQueue(ClientId, queue);
+        }
+        StateHasChanged();
     }
 
     private async Task QueueMemberDelete(int memberId)

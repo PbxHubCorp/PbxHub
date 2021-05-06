@@ -1,5 +1,6 @@
 ﻿@using PbxHub.Admin.Components.Shared
 @using PbxHub.Common;
+@using PbxHub.Admin.Components.PopUpBoxes
 
 @if (Queues != null)
 {
@@ -16,3 +17,7 @@
                      OnItemDeleted="OnDeleteHandler" />
 }
 
+<ConfirmMessageBox @ref="DeleteConfirmation"
+                   Title="Delete Confirmation"
+                   Message=@($"Are you sure you want to delete the queue?")
+                   ConfirmationChanged="ConfirmDelete" />

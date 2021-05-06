@@ -1,4 +1,4 @@
-﻿@if (QueueModel != null)
+﻿@if (QueueModel != null && QueueModel.queueId > 0)
 {
     <h3 class="page-title">@QueueModel.queueName</h3>
 }
@@ -48,7 +48,6 @@ else
                             <option value="@type.queueTypeId">@type.queueTypeName</option>
                         }
                     </select>
-                    @*<TextFieldBase ClassName="client-info-text" TValue="int" InputType="InputType.Number" @bind-Value="QueueModel.queueTypeId" />*@
                 </div>
             </div>
             <div class="client-info row">
@@ -87,7 +86,7 @@ else
                 </div>
             </div>
             <div class="row form-btns">
-                <PrimaryButton IconName="Save">Submit Changes</PrimaryButton>
+                <PrimaryButton IconName="Save" OnClick=@(() => OnSaveHandler())>Submit Changes</PrimaryButton>
             </div>
         </EditForm>
     }

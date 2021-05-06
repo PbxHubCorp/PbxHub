@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
 using PbxHub.Common;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Queues
 {
@@ -11,5 +13,20 @@ namespace PbxHub.Admin.Components.Queues
 
         [Parameter]
         public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
+
+        [Parameter]
+        public EventCallback<Queue> OnSaveQueue { get; set; }
+
+        private async Task OnSaveHandler()
+        {
+            if (QueueModel.queueId < 1)
+            {
+                Guid g = Guid.NewGuid();
+                QueueModel.queueKey = g.ToString();
+                QueueType type = QueueTypes.Find(x => x.queueTypeId == QueueModel.queueTypeId);
+                QueueModel.queueTypeName = type.queueTypeName;
+            }
+            await OnSaveQueue.InvokeAsync(QueueModel);
+        }
     }
 }

@@ -6,10 +6,12 @@
 @using PbxHub.Common
 
 @inject IClientService ClientService
+@inject IQueueService QueueService
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add">
+        <PrimaryButton IconName="Add"
+                       Href="@NewURL">
             New Queue
         </PrimaryButton>
     </div>
@@ -40,9 +42,11 @@
 
     private List<Queue> Queues { get; set; }
     private string SearchText = "";
+    private string NewURL { get; set; }
 
     protected override void OnInitialized()
     {
+        NewURL = "/queues/new/" + Id;
         Layout.TopHeader = "Queues";
     }
 
@@ -51,8 +55,10 @@
         Queues = (await ClientService.GetQueues(Id)).ToList();
     }
 
-    private void DeleteQueue(int queueId)
+    private async Task DeleteQueue(int queueId)
     {
-
+        await QueueService.Delete(queueId);
+        Queues = (await ClientService.GetQueues(Id)).ToList();
+        StateHasChanged();
     }
 }
