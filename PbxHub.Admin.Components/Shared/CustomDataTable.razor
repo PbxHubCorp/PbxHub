@@ -1,4 +1,6 @@
-﻿@typeparam InputType
+﻿@using Sve.Blazor.Core.Models
+
+@typeparam InputType
 
 @if (FilteredItems == null)
 {
@@ -15,7 +17,7 @@ else
         {
             <DataTableColumn TModel=InputType
                              CssClass="@ClassName"
-                             TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center"
+                             TextAlignment="TextAlignment.Center"
                              Property="CreatePropertyGetterExpression<InputType>(header.Key)"
                              CustomTitle=@header.Value />
         }
@@ -23,14 +25,14 @@ else
         {
             <DataTableColumn TModel="InputType"
                              CssClass="@ClassName"
-                             TextAlignment="Sve.Blazor.Core.Models.TextAlignment.Center"
+                             TextAlignment="TextAlignment.Center"
                              Property="CreatePropertyGetterExpression<InputType>(IdFieldName)"
                              CustomTitle="">
 
                 <RowTemplate Context="item">
                     @if (ItemSelect == true)
                     {
-                        <input type="checkbox" id="member" class="checkbox style-2 pull-right" @onchange="eventArgs => { SelectedItem(item, (bool)eventArgs.Value); }" />
+                        <input type="checkbox" id="member" class="checkbox style-2 pull-right" @onchange="@(e => SelectedItem(item, (bool)e.Value))" />
                     }
                     @if (ItemEdit == true)
                     {
