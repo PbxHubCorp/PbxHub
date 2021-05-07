@@ -14,17 +14,18 @@
                 </div>
                 <div class="modal-body">
                     @if (Dids != null)
-                    { 
-                        <CustomDataTable ClassName="small-table"
-                                         InputType=Did
-                                         TItems=Dids
-                                         VisibleHeaders="HEADER_TABLE_DID"
-                                         SearchText="@SearchText"
-                                         SearchFieldName="phoneNumber"
-                                         PageSize="5"
-                                         IdFieldName="phoneNumber"
-                                         ItemSelect="true"
-                                         OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))" />
+                    {
+                        <MudTable Items="@Dids" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;" MultiSelection="true">
+                            <HeaderContent>
+                                <MudTh>Phone Number</MudTh>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd DataLabel="Phone Number">@context.phoneNumber</MudTd>
+                            </RowTemplate>
+                            <PagerContent>
+                                <MudTablePager />
+                            </PagerContent>
+                        </MudTable>
                     }
                 </div>
                 <div class="modal-footer">

@@ -4,17 +4,36 @@
 
 @if (Attendants != null)
 {
-    <CustomDataTable InputType=AutoAttendant
-                     TItems=Attendants
-                     VisibleHeaders="HEADER_TABLE_ATTENDANT"
-                     SearchText="@SearchText"
-                     SearchFieldName="planName"
-                     PageSize="5"
-                     IdFieldName="id"
-                     ItemEdit="true"
-                     EditUrlPrefix="attendants"
-                     ItemDelete="true"
-                     OnItemDeleted="OnDeleteHandler" />
+    <MudTable Items="@Attendants" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>TTS Open Type</MudTh>
+            <MudTh>TTS Closed Type</MudTh>
+            <MudTh>Time Based</MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Name">
+                <a href="/attendants/@context.id" style="margin-right:10px;">
+                    @context.planName
+                </a>
+            </MudTd>
+            <MudTd DataLabel="TTS Open Type">@context.ttsOpenGreetingType</MudTd>
+            <MudTd DataLabel="TTS Closed Type">@context.ttsClosedGreetingType</MudTd>
+            <MudTd DataLabel="Time Based">@context.timeBased</MudTd>
+            <MudTd>
+                <a href="/attendants/@context.id" style="margin-right:10px;">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <a @onclick="@(() => OnDeleteHandler(context.id))">
+                    <i class="fa fa-times"></i>
+                </a>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
 }
 
 <ConfirmMessageBox @ref="DeleteConfirmation"

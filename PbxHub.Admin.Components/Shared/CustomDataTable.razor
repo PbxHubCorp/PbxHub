@@ -8,7 +8,29 @@
 }
 else
 {
-    <DataTable TModel=InputType
+    <MudTable Items="FilteredItems"
+              Dense="false"
+              Hover="true"
+              Bordered="false">
+        <HeaderContent>
+            @foreach (KeyValuePair<string, string> header in VisibleHeaders)
+            {
+                <MudTh>@header.Value</MudTh>
+            }
+        </HeaderContent>
+        <RowTemplate>
+            @foreach (KeyValuePair<string, string> header in VisibleHeaders)
+            {
+                <MudTd DataLabel="@header.Value">@header.Key</MudTd>
+            }
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+
+
+    @*<DataTable TModel=InputType
                Items="FilteredItems"
                UsePaging="true"
                PageSize="@PageSize">
@@ -58,5 +80,5 @@ else
                 </RowTemplate>
             </DataTableColumn>
         }
-    </DataTable>
+    </DataTable>*@
 }

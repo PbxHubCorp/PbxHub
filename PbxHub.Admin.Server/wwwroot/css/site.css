@@ -224,6 +224,10 @@ app {
     outline: 0;
 }
 
+.mud-table-cell {
+    text-align: center !important;
+}
+
 @media (min-width: 576px) {
     .modal-dialog {
         max-width: 540px;

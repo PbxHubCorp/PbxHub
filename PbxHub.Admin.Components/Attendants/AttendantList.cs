@@ -17,14 +17,6 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback<int> OnDeleteAttendant { get; set; }
 
-        private static Dictionary<string, string> HEADER_TABLE_ATTENDANT = new Dictionary<string, string>()
-        {
-            { "planName", "Name" },
-            { "ttsOpenGreetingType", "TTS Open Type" },
-            { "ttsClosedGreetingType", "TTS Closed Type" },
-            { "timeBased", "Time Based" }
-        };
-
         private int AttendantId { get; set; }
         private ConfirmMessageBox DeleteConfirmation { get; set; }
 

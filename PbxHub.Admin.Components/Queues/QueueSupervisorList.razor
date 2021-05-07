@@ -6,15 +6,25 @@
 
 @if (QueueSupervisors != null)
 {
-    <CustomDataTable ClassName="small-table"
-                     InputType="QueueSupervisor"
-                     TItems="QueueSupervisors"
-                     VisibleHeaders="HEADER_TABLE_QUEUESUPERVISOR"
-                     PageSize="10"
-                     IdFieldName="queueSupervisorId"
-                     ItemEdit="true"
-                     ItemDelete="true"
-                     OnItemDeleted="DeleteQueueSupervisor" />
+    <MudTable Items="@QueueSupervisors" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Extension</MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Name">@context.fullName</MudTd>
+            <MudTd DataLabel="Extension">@context.extension</MudTd>
+            <MudTd>
+                <a @onclick="@(() => DeleteQueueSupervisor(context.userId))">
+                    <i class="fa fa-times"></i>
+                </a>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
 }
 
 <div class="col-md-12">

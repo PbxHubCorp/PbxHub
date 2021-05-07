@@ -2,15 +2,29 @@
 @using PbxHub.Common;
 
 @if (PhoneNumbers != null)
-{ 
-    <CustomDataTable InputType=PhoneNumber
-                     TItems="PhoneNumbers"
-                     VisibleHeaders="HEADER_TABLE_PHONENUMBER"
-                     SearchText="@SearchText"
-                     SearchFieldName="phoneNumber"
-                     PageSize="10"
-                     IdFieldName="numberId"
-                     ItemEdit="true"
-                     EditUrlPrefix="phonenumbers"
-                     ItemDelete="true" />
+{
+    <MudTable Items="@PhoneNumbers" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+        <HeaderContent>
+            <MudTh>Phone Number</MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Phone Number">
+                <a href="/phonenumbers/@context.numberId">
+                    @context.phoneNumber
+                </a>
+            </MudTd>
+            <MudTd>
+                <a href="/phonenumbers/@context.numberId" style="margin-right:10px;">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <a @onclick="@(() => OnDeleteHandler(context.numberId))">
+                    <i class="fa fa-times"></i>
+                </a>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
 }

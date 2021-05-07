@@ -6,16 +6,30 @@
 
 @if (QueueMembers != null)
 {
-    <CustomDataTable ClassName="small-table"
-                     InputType="QueueMember"
-                     TItems="QueueMembers"
-                     VisibleHeaders="HEADER_TABLE_QUEUEMEMBER"
-                     PageSize="10"
-                     IdFieldName="queueMemberId"
-                     ItemEdit="true"
-                     OnItemEdited="ShowQueueMemberEditDlg"
-                     ItemDelete="true"
-                     OnItemDeleted="DeleteQueueMember" />
+    <MudTable Items="@QueueMembers" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>Extension</MudTh>
+            <MudTh>Priority</MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Name">@context.fullName</MudTd>
+            <MudTd DataLabel="Extension">@context.extension</MudTd>
+            <MudTd DataLabel="Priority">@context.priority</MudTd>
+            <MudTd>
+                <a @onclick="@(() => ShowQueueMemberEditDlg(context))" style="margin-right:10px;">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <a @onclick="@(() => DeleteQueueMember(context.userId))">
+                    <i class="fa fa-times"></i>
+                </a>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
 }
 
 <div class="col-md-12">

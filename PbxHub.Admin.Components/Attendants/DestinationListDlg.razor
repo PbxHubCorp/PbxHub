@@ -15,16 +15,17 @@
                 <div class="modal-body">
                     @if (DestinationTypes != null)
                     {
-                        <CustomDataTable ClassName="small-table"
-                                         InputType=DestinationType
-                                         TItems=DestinationTypes
-                                         VisibleHeaders="HEADER_TABLE_DESTINATIONTYPE"
-                                         SearchText="@SearchText"
-                                         SearchFieldName="name"
-                                         PageSize="5"
-                                         IdFieldName="id"
-                                         ItemSelect="true"
-                                         OnItemChecked="@((args) => CheckboxClicked(args.Item1, args.Item2))" />
+                        <MudTable Items="@DestinationTypes" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;" MultiSelection="true">
+                            <HeaderContent>
+                                <MudTh>Name</MudTh>
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd DataLabel="Name">@context.name</MudTd>
+                            </RowTemplate>
+                            <PagerContent>
+                                <MudTablePager />
+                            </PagerContent>
+                        </MudTable>
                     }
                 </div>
                 <div class="modal-footer">

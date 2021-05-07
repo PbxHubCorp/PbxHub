@@ -19,13 +19,6 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<List<User>> OnQueueMembersAdded { get; set; }
 
-        private static Dictionary<string, string> HEADER_TABLE_QUEUEMEMBER = new Dictionary<string, string>()
-        {
-            { "fullName", "Name" },
-            { "extension", "Extension" },
-            { "priority", "Prority" }
-        };
-
         private QueueMember QueueMember;
         private QueueMemberEditDlg MemberEditDlg { get; set; }
         private QueueAddUserDlg MemberAddDlg { get; set; }

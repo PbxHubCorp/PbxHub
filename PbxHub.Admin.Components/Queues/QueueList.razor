@@ -4,17 +4,40 @@
 
 @if (Queues != null)
 {
-    <CustomDataTable InputType=Queue
-                     TItems=Queues
-                     VisibleHeaders="HEADER_TABLE_QUEUE"
-                     SearchText="@SearchText"
-                     SearchFieldName="queueName"
-                     PageSize="10"
-                     IdFieldName="queueId"
-                     ItemEdit="true"
-                     EditUrlPrefix="queues"
-                     ItemDelete="true"
-                     OnItemDeleted="OnDeleteHandler" />
+    <MudTable Items="@Queues" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+        <HeaderContent>
+            <MudTh>Name</MudTh>
+            <MudTh>CallerID</MudTh>
+            <MudTh>DID</MudTh>
+            <MudTh>QueueType</MudTh>
+            <MudTh>Allow Follow Me</MudTh>
+            <MudTh>Allow Call Waiting</MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="Name">
+                <a href="/queues/@context.queueId" style="margin-right:10px;">
+                    @context.queueName
+                </a>
+            </MudTd>
+            <MudTd DataLabel="CallerID">@context.appendCallerIdnameWith</MudTd>
+            <MudTd DataLabel="DID">@context.didStr</MudTd>
+            <MudTd DataLabel="QueueType">@context.queueTypeName</MudTd>
+            <MudTd DataLabel="Allow Follow Me">@context.allowFollowMe</MudTd>
+            <MudTd DataLabel="Allow Call Waiting">@context.allowCallWaiting</MudTd>
+            <MudTd>
+                <a href="/queues/@context.queueId" style="margin-right:10px;">
+                    <i class="fas fa-pen"></i>
+                </a>
+                <a @onclick="@(() => OnDeleteHandler(context.queueId))">
+                    <i class="fa fa-times"></i>
+                </a>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
 }
 
 <ConfirmMessageBox @ref="DeleteConfirmation"

@@ -17,16 +17,6 @@ namespace PbxHub.Admin.Components.Users
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
         
-        private static Dictionary<string, string> HEADER_TABLE_USER = new Dictionary<string, string>()
-        {
-            { "fullName", "Name" }, 
-            { "licenseTypeName", "License Type" }, 
-            { "email", "Email" }, 
-            { "DidListStr", "DID" }, 
-            { "extension", "Extension" }, 
-            { "recordCalls", "Call Recording" }
-        };
-
         private int UserId { get; set; }
         private ConfirmMessageBox DeleteConfirmation { get; set; }
 

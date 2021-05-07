@@ -16,16 +16,6 @@ namespace PbxHub.Admin.Components.Clients
         [Parameter]
         public EventCallback<int> OnClientDeleted { get; set; }        
 
-        private static Dictionary<string, string> HEADER_TABLE_CLIENT = new Dictionary<string, string>()
-        {
-            { "clientName", "Name" }, 
-            { "keyEnabled", "Key Status" }, 
-            { "administratorEmail", "Admin Email" }, 
-            { "dedicatedPbx", "Dedicated PBX" }, 
-            { "callRecordingHistory", "Call History" }, 
-            { "callRecording", "Call Recording" }
-        };
-
         private async Task DeleteClient(int clientId)
         {
             await OnClientDeleted.InvokeAsync(clientId);

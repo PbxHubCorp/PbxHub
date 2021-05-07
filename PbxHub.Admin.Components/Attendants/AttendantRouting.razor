@@ -6,14 +6,27 @@
 
 @if (DigitRoutes != null)
 {
-    <CustomDataTable ClassName="small-table"
-                     InputType=DigitRoute
-                     TItems=DigitRoutes
-                     VisibleHeaders="HEADER_TABLE_DIGITROUTES"
-                     PageSize="10"
-                     IdFieldName="digit"
-                     ItemEdit="true"
-                     OnItemEdited="ShowRoutingDlg" />                 
+    <MudTable Items="@DigitRoutes" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+        <HeaderContent>
+            <MudTh>Digit</MudTh>
+            <MudTh>Destination Type</MudTh>
+            <MudTh>Destination</MudTh>
+            <MudTh />
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="License Type">@context.digit</MudTd>
+            <MudTd DataLabel="Email">@context.destinationType</MudTd>
+            <MudTd DataLabel="DID">@context.destinationName</MudTd>
+            <MudTd>
+                <a @onclick="@(() => ShowRoutingDlg(context))">
+                    <i class="fas fa-pen"></i>
+                </a>
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
 }
 
 <RoutingEditDlg @ref="routingEditDlg"
