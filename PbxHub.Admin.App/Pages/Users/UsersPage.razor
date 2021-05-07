@@ -8,18 +8,18 @@
 
 <div class="page-header">
     <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add" 
-                       Href="@NewUserURL">
-            New User
-        </PrimaryButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mb-3">
+            <a href="@NewUserURL" style="color:white;">
+                <MudIcon Icon="@Icons.Material.Filled.Add" />
+                New User
+            </a>
+        </MudButton>
     </div>
     <div class="col-md-6"></div>
     <div class="col-md-4">
-        <TextField ClassName="searchbar" 
-                   @bind-value="@SearchText" 
-                   @bind-value:event="oninput" 
-                   Placeholder="Search..." />
-
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" 
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Filled.Search" AdornmentColor="Color.Info" 
+                      Margin="Margin.Dense" Immediate="true" />
     </div>
 </div>
 
@@ -45,7 +45,7 @@
 
     protected override void OnInitialized()
     {
-        Layout.TopHeader = "Users";
+        @*Layout.TopHeader = "Users";*@
     }
 
     protected override async Task OnParametersSetAsync()

@@ -3,9 +3,32 @@
 
 @inherits LayoutComponentBase
 
-@inject ThemeProvider ThemeProvider
+<MudLayout>
+    <MudAppBar Elevation="1">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+        <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
+        <MudAppBarSpacer />
+        <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
+    </MudAppBar>
+    <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+        <NavMenu />
+    </MudDrawer>
+    <MudMainContent>
+        <MudPaper Elevation="3" Class="site-content">
+            @Body
+        </MudPaper>
+        @*<MudGrid Class="pa-30">
+            <MudItem xs="12">
+                
+                <MudPaper>
+                    
+                </MudPaper>
+            </MudItem>
+        </MudGrid>*@
+    </MudMainContent>
+</MudLayout>
 
-<CascadingValue Value="this">
+@*<CascadingValue Value="this">
     <div class="siteWrapper">
         <Stack Horizontal="true">
             <ResponsiveLayout MinWidth="ResponsiveMode.Medium.ToMinCssValue()">
@@ -40,42 +63,23 @@
         </Stack>
     </div>
 </CascadingValue>
-
+*@
 @code {
     [CascadingParameter]
     public ResponsiveMode CurrentMode { get; set; }
 
     public string TopHeader = "Home";
 
-    private bool? customTheme;
-    private string dark;
-    private Rule ScrollbarRule = new Rule();
-    private bool isPanelOpen = false;
+    bool _drawerOpen = true;
 
+    void DrawerToggle()
+    {
+        _drawerOpen = !_drawerOpen;
+    }
+
+    
     protected override void OnInitialized()
     {
-        customTheme = ThemeProvider.Theme.Palette.GetType() == typeof(DefaultPaletteDark);
-
-        var palette = new DefaultPaletteDark();
-        ThemeProvider.UpdateTheme(palette, new DefaultSemanticColorsDark(palette), new DefaultSemanticTextColorsDark(palette));
-
-        dark = $"background-color: {ThemeProvider.Theme.SemanticColors.BodyBackground}";
-
         base.OnInitialized();
-    }
-
-    void ShowMenu()
-    {
-        isPanelOpen = true;
-    }
-
-    void HideMenu()
-    {
-        isPanelOpen = false;
-    }
-
-    void OnNavLinkClick(BlazorFluentUI.Routing.NavLink linkBase)
-    {
-        isPanelOpen = false;
     }
 }

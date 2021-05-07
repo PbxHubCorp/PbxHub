@@ -6,7 +6,10 @@
 
 <div class="row">
     <div class="col">
-        <button class="btn btn-primary mb-3"> + New Title</button>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mb-3">
+            <MudIcon Icon="@Icons.Material.Filled.Add" />
+            New Title
+        </MudButton>
     </div>
 </div>
 <div class="row">
@@ -32,6 +35,6 @@
 
     protected override void OnInitialized()
     {
-        Layout.TopHeader = "Dashboard";
+        @*Layout.TopHeader = "Dashboard";*@
     }
 }
