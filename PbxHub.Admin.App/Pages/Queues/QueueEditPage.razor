@@ -6,25 +6,25 @@
 
 @inject IQueueService QueueService
 
-<div class="row">
-    <div class="col-md-6">
+<MudGrid>
+    <MudItem xs="12" sm="12" md="4">
         <QueueSetting QueueModel="@Queue"
                       QueueTypes="@QueueTypes"
                       OnSaveQueue="SaveQueue" />
-    </div>
-    <div class="col-md-3">
+    </MudItem>
+    <MudItem xs="12" sm="12" md="4">
         <QueueMemberList QueueMembers="@QueueMembers"
                          QueueEligibleMembers="@QueueEligibleMembers"
                          OnQueueMemberDeleted="QueueMemberDelete"
                          OnQueueMembersAdded="QueueMembersAdd" />
-    </div>
-    <div class="col-md-3">
+    </MudItem>
+    <MudItem xs="12" sm="12" md="4">
         <QueueSupervisorList QueueSupervisors="@QueueSupervisors"
                              QueueEligibleSupervisors="@QueueEligibleSupervisors"
                              OnQueueSupervisorDeleted="QueueSupervisorDelete"
                              OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
-    </div>
-</div>
+    </MudItem>
+</MudGrid>
 
 @code {
     [CascadingParameter]

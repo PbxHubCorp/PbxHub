@@ -28,19 +28,20 @@
         </RowTemplate>
         <PagerContent>
             <MudTablePager />
+            <MudGrid Justify="Justify.Center">
+                <MudItem>
+                    <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick=@(() => ShowQueueMemeberAddDlg())>
+                        <MudIcon Icon="@Icons.Material.Filled.Add" />Add Member
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
         </PagerContent>
     </MudTable>
 }
-
-<div class="col-md-12">
-    <div class="row" style="justify-content: center; margin-top: 20px;">
-        <PrimaryButton IconName="Add" OnClick="@(() => ShowQueueMemeberAddDlg())">Add Member</PrimaryButton>
-    </div>
-</div>
 
 <QueueMemberEditDlg @ref="MemberEditDlg"
                     Model="@QueueMember" />
 
 <QueueAddUserDlg @ref="MemberAddDlg"
-                 QueueEligibleUsers="@QueueEligibleMembers"
-                 OnAddQueueUsers="AddQueueMembers" />
+                    QueueEligibleUsers="@QueueEligibleMembers"
+                    OnAddQueueUsers="AddQueueMembers" />
