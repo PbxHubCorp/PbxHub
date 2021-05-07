@@ -7,7 +7,28 @@
 
 @inject IClientService ClientService
 
-<Stack Horizontal="false" VerticalFill="true" Style="overflow:hidden;">
+<MudNavMenu Class="mud-width-full" Style="margin-top:30px;">
+    <MudNavLink Href="/dashboard" Icon="@Icons.Outlined.Dashboard">Dashboard</MudNavLink>
+    <MudNavGroup Title="Clients" Icon="@Icons.Outlined.Group">
+        @if (Clients != null)
+        {
+            @foreach (var client in Clients)
+            {
+                <MudNavGroup Title="@client.clientName" >
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/users")">Users</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/queues")">Queues</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/attendants")">Auto Attendants</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/phonenumbers")" Icon="@Icons.Outlined.Phone">Phone Numbers</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/callflows")">Call Flows</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/reportings")"  Icon="@Icons.Outlined.Info">Reporting</MudNavLink>
+                </MudNavGroup>
+            }
+        }
+    </MudNavGroup>
+    <MudNavLink Href="/maintenance">Maintenance</MudNavLink>
+</MudNavMenu>
+
+@*<Stack Horizontal="false" VerticalFill="true" Style="overflow:hidden;">
     <StackItem Grow="0" VerticalFill="false">
         <div class="top-row">
             <Link Href="/">@Constant.APP_NAME</Link>
@@ -17,7 +38,7 @@
         <NavBar Direction="LayoutDirection.Vertical" Items=@navItems>
         </NavBar>
     </StackItem>
-</Stack>
+</Stack>*@
 
 @code {
 
@@ -27,7 +48,7 @@
     [Parameter]
     public EventCallback<BlazorFluentUI.Routing.NavLink> OnLinkClicked { get; set; }
 
-    public IEnumerable<Client> clients { get; set; }
+    public List<Client> Clients { get; set; }
 
     private List<NavBarItem> navItems = new List<NavBarItem> { };
     private List<NavBarItem> navClients;
@@ -42,7 +63,7 @@
         try
         {
             if (user.IsInRole(Constant.AuthLevel.Administrator.ToString())) {
-                clients = (await ClientService.GetAll()).ToList();
+                Clients = (await ClientService.GetAll()).ToList();
             } else {
             }
         }
@@ -58,7 +79,7 @@
             {
                 navClients = new List<NavBarItem> { };
 
-                foreach (var item in clients)
+                foreach (var item in Clients)
                 {
                     navClients.Add(new NavBarItem()
                     {

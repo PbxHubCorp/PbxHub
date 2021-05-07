@@ -346,21 +346,15 @@ app {
         justify-content: center;
     }
 
-    .siteContent {
-        background-color: #cfcfcf;
+    .site-content {
         padding: 30px;
-        height: calc(100vh - 56px);
+        margin: 30px;
     }
 
     .sectionWrapper {
         padding: 30px;
         background-color: white;
         height: 100%;
-    }
-
-    .top-row {
-        /*background-color: #e5e5e5;*/
-        /*border: 2px solid #d0d0d0;*/
     }
 
     .top-row a {
