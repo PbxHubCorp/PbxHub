@@ -41,6 +41,10 @@ namespace PbxHub.Common
                 }
                 return null;
             }
+            set
+            {
+
+            }
         }
 
         public string fullName => firstName + " " + lastName;
@@ -58,6 +62,10 @@ namespace PbxHub.Common
                     return firstNumber + " (" + didList.Count.ToString() + ")";
                 }
             }
+            set
+            {
+
+            }
         }
         public string FollowMesStr
         {
@@ -73,6 +81,15 @@ namespace PbxHub.Common
                     return firstValue + " (" + followMes.Count.ToString() + ")";
                 }
             }
+            set
+            {
+
+            }
         }
+
+        public string followMeDelay { get; set; }
+        public string otherSetting { get; set; }
+        public string phoneType { get; set; }
+        public string portalPassword { get; set; }
     }
 }

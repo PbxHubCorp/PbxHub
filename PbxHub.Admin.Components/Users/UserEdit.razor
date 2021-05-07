@@ -15,189 +15,127 @@ else
 <div class="row">
     @if (UserModel != null)
     {
-        <EditForm Model="@UserModel" style="width: 100%;">
-            <div class="row">
-                <div class="col-md-5">
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">First Name:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="UserModel.firstName" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Last Name:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="UserModel.lastName" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Email:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="UserModel.email" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Extension:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Text"*@ @bind-Value="UserModel.extension" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">DID:</Label>
-                        </div>
-                        <div class="col-md-6">
-                            <TextField ClassName="client-info-text" Value="@UserModel.DidListStr" Placeholder="Default Value" />
-                        </div>
-                        <div class="col-md-1">
-                            <button class="edit-btn" @onclick="ShowDidListDlg">
-                                <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">License Type:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <select class="client-info-select" @bind="@UserModel.licenseType.id">
+        <MudCard Style="width:100%;">
+            <MudCardContent>
+                <MudForm>
+                    <MudGrid>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.firstName" Label="First Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.FollowMesStr" Label="Follow Me#" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.lastName" Label="Last Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudNumericField @bind-Value="UserModel.followMeDelay" Label="Follow Me Delay" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                                             Adornment="Adornment.End" AdornmentText="Second" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudNumericField @bind-Value="UserModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                                             Adornment="Adornment.End" AdornmentText="Second" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.extension" Label="Extension" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.phoneType" Label="Phone Type" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg"/>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.sipUserName" Label="SIP User Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudSelect T="string" Label="License Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="UserModel.licenseTypeName">
                                 @foreach (var type in LicenseTypes)
                                 {
-                                <option value="@type.id">@type.name</option>
+                                    <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
                                 }
-                            </select>
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Other Setting:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">FollowMe#:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" Value="@UserModel.FollowMesStr" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">FollowMeDelay:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Ring Time:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="UserModel.ringTime" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Phone Type:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">SipUsername:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="UserModel.sipUserName" Placeholder="Default Value" ReadOnly="true"/>
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">SipPassword:</Label>
-                        </div>
-                        <div class="col-md-6">
-                            <TextField ClassName="client-info-text" @*InputType="InputType.Password"*@ @bind-Value="UserModel.sipPassword" />
-                        </div>
-                        <div class="col-md-1">
-                            <button class="edit-btn" @onclick="ShowChangeSipPwdDlg">
-                                <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">PortalPassword:</Label>
-                        </div>
-                        <div class="col-md-6">
-                            <TextField ClassName="client-info-text" @*InputType="InputType.Password"*@ />
-                        </div>
-                        <div class="col-md-1">
-                            <button class="edit-btn" @onclick="ShowChangePortalPwdDlg">
-                                <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="row">
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="Voicemail:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
-                        </div>
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="DND Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
-                        </div>
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.enabled" />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="FollowMe:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.followMe" />
-                        </div>
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="DND Allowed:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.dndAllowed" />
-                        </div>
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="CallerID DID:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="Default Label:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
-                        </div>
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="Record Calls:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.recordCalls" />
-                        </div>
-                        <div class="col-xs-3 col-sm-3 col-md-3 col-md-offset-2 everything-checkbox">
-                            <Checkbox Label="Portal Access:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="UserModel.voiceMail" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row form-btns">
-                <PrimaryButton OnClick=@(() => OnSaveHandler()) IconName="Save">Submit Changes</PrimaryButton>
-                <PrimaryButton OnClick=@(() => OnDiscardHandler()) IconName="Clear">Discard Changes</PrimaryButton>
-                <PrimaryButton OnClick=@(() => OnDeleteHandler()) IconName="Delete">Delete User</PrimaryButton>
-                <PrimaryButton OnClick=@(() => OnSendMailHandler())>Send Welcome Email</PrimaryButton>
-            </div>
-        </EditForm>
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password" 
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangeSipPwdDlg" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.otherSetting" Label="Other Setting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="12" sm="6" md="6">
+                            <MudTextField @bind-Value="UserModel.portalPassword" Label="Portal Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password" 
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangePortalPwdDlg" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="VoiceMail" Color="Color.Info" />
+                        </MudItem>
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="DND Enabled" Color="Color.Info" />
+                        </MudItem>
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.enabled" Label="Enabled" Color="Color.Info" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.followMe" Label="FollowMe" Color="Color.Info" />
+                        </MudItem>
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.dndAllowed" Label="DND Allowed" Color="Color.Info" />
+                        </MudItem>
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="CallerID DID" Color="Color.Info" />
+                        </MudItem>
+
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="Default Label" Color="Color.Info" />
+                        </MudItem>
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.recordCalls" Label="Record Calls" Color="Color.Info" />
+                        </MudItem>
+                        <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                            <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="Portal Access" Color="Color.Info" />
+                        </MudItem>
+                    </MudGrid>
+                </MudForm>
+            </MudCardContent>
+            <MudCardActions>
+                <MudGrid Spacing="6" Justify="Justify.Center">
+                    <MudItem>
+                        <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick=@(() => OnSaveHandler())>
+                            <MudIcon Icon="@Icons.Material.Filled.Save" />Submit Changes
+                        </MudButton>
+                    </MudItem>
+                    <MudItem>
+                        <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick=@(() => OnDiscardHandler())>
+                            <MudIcon Icon="@Icons.Material.Filled.Clear" />Discard Changes
+                        </MudButton>
+                    </MudItem>
+                    <MudItem>
+                        <MudButton Variant="Variant.Filled" Color="Color.Error" OnClick=@(() => OnDeleteHandler())>
+                            <MudIcon Icon="@Icons.Material.Filled.Delete" />Delete User
+                        </MudButton>
+                    </MudItem>
+                    <MudItem>
+                        <MudButton Variant="Variant.Filled" Color="Color.Success" OnClick=@(() => OnSendMailHandler())>
+                            <MudIcon Icon="@Icons.Material.Filled.Send" />Send Welcome Email
+                        </MudButton>
+                    </MudItem>
+                </MudGrid>
+                
+            </MudCardActions>
+        </MudCard>
 
         <DidListsDlg @ref="DidListDlg" 
                      Dids="UserModel.didList" />

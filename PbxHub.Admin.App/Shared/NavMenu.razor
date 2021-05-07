@@ -8,8 +8,8 @@
 @inject IClientService ClientService
 
 <MudNavMenu Class="mud-width-full" Style="margin-top:30px;">
-    <MudNavLink Href="/dashboard" Icon="@Icons.Outlined.Dashboard">Dashboard</MudNavLink>
-    <MudNavGroup Title="Clients" Icon="@Icons.Outlined.Group">
+    <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
+    <MudNavGroup Title="Clients" Icon="@Icons.Material.Outlined.Group">
         @if (Clients != null)
         {
             @foreach (var client in Clients)
@@ -18,9 +18,9 @@
                     <MudNavLink Href="@("/clients/"+client.clientId+"/users")">Users</MudNavLink>
                     <MudNavLink Href="@("/clients/"+client.clientId+"/queues")">Queues</MudNavLink>
                     <MudNavLink Href="@("/clients/"+client.clientId+"/attendants")">Auto Attendants</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/phonenumbers")" Icon="@Icons.Outlined.Phone">Phone Numbers</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/phonenumbers")" Icon="@Icons.Material.Outlined.Phone">Phone Numbers</MudNavLink>
                     <MudNavLink Href="@("/clients/"+client.clientId+"/callflows")">Call Flows</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/reportings")"  Icon="@Icons.Outlined.Info">Reporting</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/reportings")"  Icon="@Icons.Material.Outlined.Info">Reporting</MudNavLink>
                 </MudNavGroup>
             }
         }
