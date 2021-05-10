@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Queues
@@ -6,27 +7,26 @@ namespace PbxHub.Admin.Components.Queues
     public partial class QueueMemberEditDlg
     {
         [Parameter]
-        public QueueMember Model { get; set; }
+        public QueueMember QueueMember { get; set; }
 
-        private bool ShowDialog { get; set; }
+        [Parameter]
+        public string MemberName { get; set; }
 
-        public void Show()
-        {
-            ShowDialog = true;
-            StateHasChanged();
-        }
+        [Parameter]
+        public int MemberPriority { get; set; }
 
-        public void Close()
-        {
-            ShowDialog = false;
-            StateHasChanged();
-        }
+        [CascadingParameter]
+        public MudDialogInstance MudDialog { get; set; }
 
         private void OnClickHandler(string button)
         {
+            if (button == "Submit")
+            {
+                MudDialog.Close(DialogResult.Ok<int>(MemberPriority));
+            }
             if (button == "Cancel")
             {
-                ShowDialog = false;
+                MudDialog.Cancel();
             }
         }
     }

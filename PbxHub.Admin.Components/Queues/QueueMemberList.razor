@@ -3,7 +3,7 @@
 
 <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Members</MudText>
 
-<hr class="separate-line" />
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 
 @if (QueueMembers != null)
 {
@@ -19,7 +19,7 @@
             <MudTd DataLabel="Extension">@context.extension</MudTd>
             <MudTd DataLabel="Priority">@context.priority</MudTd>
             <MudTd>
-                <a @onclick="@(() => ShowQueueMemberEditDlg(context))" style="margin-right:10px;">
+                <a @onclick="@(() => ShowQueueMemberEditDlg(context))" class="edit-pen">
                     <i class="fas fa-pen"></i>
                 </a>
                 <a @onclick="@(() => DeleteQueueMember(context.userId))">
@@ -31,18 +31,11 @@
             <MudTablePager />
             <MudGrid Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick=@(() => ShowQueueMemeberAddDlg())>
-                        <MudIcon Icon="@Icons.Material.Filled.Add" />Add Member
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick=@(() => ShowQueueMemeberAddDlg())>
+                        Add Member
                     </MudButton>
                 </MudItem>
             </MudGrid>
         </PagerContent>
     </MudTable>
 }
-
-<QueueMemberEditDlg @ref="MemberEditDlg"
-                    Model="@QueueMember" />
-
-<QueueAddUserDlg @ref="MemberAddDlg"
-                    QueueEligibleUsers="@QueueEligibleMembers"
-                    OnAddQueueUsers="AddQueueMembers" />

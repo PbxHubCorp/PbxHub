@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Queues
@@ -19,11 +21,8 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<List<User>> OnQueueSupervisorsAdded { get; set; }
 
-        private static Dictionary<string, string> HEADER_TABLE_QUEUESUPERVISOR = new Dictionary<string, string>()
-        {
-            { "fullName", "Name" },
-            { "extension", "Extension" }
-        };
+        [Inject]
+        public IDialogService DialogService { get; set; }
 
         private QueueAddUserDlg SupervisorAddDlg { get; set; }
 
@@ -32,10 +31,16 @@ namespace PbxHub.Admin.Components.Queues
             await OnQueueSupervisorDeleted.InvokeAsync(queueSupervisorId);
         }
 
-        private void ShowQueueSupervisorAddDlg()
+        private async Task ShowQueueSupervisorAddDlgAsync()
         {
-            StateHasChanged();
-            SupervisorAddDlg.Show();
+            var parameters = new DialogParameters { ["QueueEligibleUsers"] = QueueEligibleSupervisors };
+            var dialog = DialogService.Show<QueueAddUserDlg>("Add Members", parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                HashSet<User> data = (HashSet<User>)result.Data;
+                await AddQueueSupervisors(data.ToList());
+            }
         }
 
         private async Task AddQueueSupervisors(List<User> users)

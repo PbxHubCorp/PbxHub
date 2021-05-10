@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -13,52 +14,22 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public List<User> QueueEligibleUsers { get; set; }
 
-        private bool ShowDialog { get; set; }
+        [CascadingParameter]
+        public MudDialogInstance MudDialog { get; set; }
+
         private string SearchText { get; set; }
-        private List<User> AddUsers { get; set; } = new List<User>();
+        private HashSet<User> SelectedUsers { get; set; } = new HashSet<User>();
 
-        public void Show()
-        {
-            ShowDialog = true;
-            StateHasChanged();
-        }
-
-        public void Close()
-        {
-            ShowDialog = false;
-            StateHasChanged();
-        }
-
-        private async Task OnClickHandler(string button)
+        private void OnClickHandler(string button)
         {
             if (button == "Assign")
             {
-                ShowDialog = false;
-                await OnAddQueueUsers.InvokeAsync(AddUsers);
-                AddUsers.Clear();
+                MudDialog.Close(DialogResult.Ok<HashSet<User>>(SelectedUsers));
             }
-
             if (button == "Cancel")
             {
-                ShowDialog = false;
-            }
-        }
-
-        private void CheckboxClicked(User item, bool checkedValue)
-        {
-            if (checkedValue)
-            {
-                if (!AddUsers.Contains(item))
-                {
-                    AddUsers.Add(item);
-                }
-            }
-            else
-            {
-                if (AddUsers.Contains(item))
-                {
-                    AddUsers.Remove(item);
-                }
+                SelectedUsers.Clear();
+                MudDialog.Cancel();
             }
         }
     }

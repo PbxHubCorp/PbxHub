@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -19,31 +21,42 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<List<User>> OnQueueMembersAdded { get; set; }
 
+        [Parameter]
+        public EventCallback<QueueMember> OnQueueMemberSaved { get; set; }
+
+        [Inject]
+        public IDialogService DialogService { get; set; }
+
         private QueueMember QueueMember;
-        private QueueMemberEditDlg MemberEditDlg { get; set; }
-        private QueueAddUserDlg MemberAddDlg { get; set; }
 
         private async Task DeleteQueueMember(int queueMemberId)
         {
             await OnQueueMemberDeleted.InvokeAsync(queueMemberId);
         }
 
-        private void ShowQueueMemberEditDlg(QueueMember qmodel)
+        private async Task ShowQueueMemberEditDlg(QueueMember queueMember)
         {
-            QueueMember = qmodel;
-            StateHasChanged();
-            MemberEditDlg.Show();
+            var parameters = new DialogParameters { ["MemberName"] = queueMember.fullName, ["MemberPriority"] = queueMember.priority };
+            var dialog = DialogService.Show<QueueMemberEditDlg>("Edit Queue Memeber", parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                int prioirty = (int)result.Data;
+                queueMember.priority = prioirty;
+                await OnQueueMemberSaved.InvokeAsync(queueMember);
+            }
         }
 
-        private void ShowQueueMemeberAddDlg()
+        private async Task ShowQueueMemeberAddDlg()
         {
-            StateHasChanged();
-            MemberAddDlg.Show();
-        }
-
-        private async Task AddQueueMembers(List<User> members)
-        {
-            await OnQueueMembersAdded.InvokeAsync(members);
+            var parameters = new DialogParameters { ["QueueEligibleUsers"] = QueueEligibleMembers };
+            var dialog = DialogService.Show<QueueAddUserDlg>("Add Members", parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                HashSet<User> data = (HashSet<User>)result.Data;
+                await OnQueueMembersAdded.InvokeAsync(data.ToList());
+            }
         }
     }
 }
