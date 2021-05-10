@@ -43,7 +43,7 @@ namespace PbxHub.Common
             }
             set
             {
-
+                licenseType.name = value;
             }
         }
 

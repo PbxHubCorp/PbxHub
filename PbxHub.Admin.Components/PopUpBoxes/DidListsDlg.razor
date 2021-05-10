@@ -1,42 +1,39 @@
-﻿@using PbxHub.Common
-@using PbxHub.Admin.Components.Shared
-
-@if (ShowDialog)
-{
-    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <TextField ClassName="searchbar"
-                               @bind-value="@SearchText"
-                               @bind-value:event="oninput"
-                               Placeholder="Search..." />
-                </div>
-                <div class="modal-body">
-                    @if (Dids != null)
-                    {
-                        <MudTable Items="@Dids" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;" MultiSelection="true">
-                            <HeaderContent>
-                                <MudTh>Phone Number</MudTh>
-                            </HeaderContent>
-                            <RowTemplate>
-                                <MudTd DataLabel="Phone Number">@context.phoneNumber</MudTd>
-                            </RowTemplate>
-                            <PagerContent>
-                                <MudTablePager />
-                            </PagerContent>
-                        </MudTable>
-                    }
-                </div>
-                <div class="modal-footer">
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Assign")) IconName="Save">Assign Selected</PrimaryButton>
-                    </div>
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel</PrimaryButton>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-}
+﻿<MudDialog>
+    <TitleContent>
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="6">
+                <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+            </MudItem>
+        </MudGrid>        
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <MudGrid>
+            <MudItem xs="12">
+                @if (Dids != null)
+                {
+                    <MudTable Items="@Dids" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;" MultiSelection="true">
+                        <HeaderContent>
+                            <MudTh>Phone Number</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="Phone Number">@context.phoneNumber</MudTd>
+                        </RowTemplate>
+                        <PagerContent>
+                            <MudTablePager />
+                        </PagerContent>
+                    </MudTable>
+                }
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnClickHandler("Assign"))>
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick=@(() => OnClickHandler("Cancel"))>
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>

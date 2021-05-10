@@ -6,31 +6,24 @@
 @inject IUserService UserService
 @inject IClientService ClientService
 
-<div class="page-header">
-    <div class="col-xs-5 col-sd-4 col-md-2">
-        <MudButton Variant="Variant.Filled" Color="Color.Info" Class="mb-3">
-            <a href="@NewUserURL" style="color:white;">
-                <MudIcon Icon="@Icons.Material.Filled.Add" />
-                New User
-            </a>
+<MudGrid>
+    <MudItem xs="2">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
+            <MudLink Href="@NewUserURL" Underline="Underline.None" Color="Color.Info">New User</MudLink>
         </MudButton>
-    </div>
-    <div class="col-md-6"></div>
-    <div class="col-md-4">
-        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" 
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Search" AdornmentColor="Color.Info" 
-                      Margin="Margin.Dense" Immediate="true" />
-    </div>
-</div>
-
-<hr class="separate-line" />
-<br />
-
-<div class="row">
-    <UserList Users="Users" 
-              OnDeleteUser="DeleteUser" 
-              SearchText="@SearchText" />
-</div>
+    </MudItem>
+    <MudItem xs="6" />
+    <MudItem xs="4">
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <UserList Users="Users" OnDeleteUser="DeleteUser" SearchText="@SearchText" />
+    </MudItem>
+</MudGrid>
 
 @code {
     [CascadingParameter]

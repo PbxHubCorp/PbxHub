@@ -24,10 +24,10 @@ namespace PbxHub.Admin.Components.Users
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
 
-        private DidListsDlg DidListDlg { get; set; }
-        private ChangePasswordDlg ChangeSipPwdDlg { get; set; }
-        private ChangePasswordDlg ChangePortalPwdDlg { get; set; }
-        private ConfirmMessageBox DeleteConfirmation { get; set; }
+        [Inject]
+        public IDialogService DialogService { get; set; }
+
+        private MudMessageBox MBox { get; set; }
 
         protected override Task OnInitializedAsync()
         {
@@ -36,22 +36,23 @@ namespace PbxHub.Admin.Components.Users
 
         private void ShowDidListDlg()
         {
-            DidListDlg.Show();
+            var parameters = new DialogParameters { ["Dids"] = UserModel.didList };
+            DialogService.Show<DidListsDlg>(null, parameters);
         }
 
         private void ShowChangeSipPwdDlg()
         {
-            ChangeSipPwdDlg.Show();
+            DialogService.Show<ChangePasswordDlg>();
         }
 
         private void ShowChangePortalPwdDlg()
         {
-            ChangePortalPwdDlg.Show();
+            DialogService.Show<ChangePasswordDlg>();
         }
 
         private async Task OnSaveHandler()
         {
-            LicenseType type = LicenseTypes.Find(x => x.id == UserModel.licenseType.id);
+            LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
             UserModel.licenseType = type;
             await OnSaveUser.InvokeAsync(UserModel);
         }
@@ -63,20 +64,16 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnDeleteHandler()
         {
-            DeleteConfirmation.Show();
+            bool? result = await MBox.Show();
+            if (result != null)
+            {
+                await OnDeleteUser.InvokeAsync(UserModel.userId);
+            }
         }
 
         private void OnSendMailHandler()
         {
 
-        }
-
-        private async Task ConfirmDelete(bool deleteConfirmed)
-        {
-            if (deleteConfirmed)
-            {
-                await OnDeleteUser.InvokeAsync(UserModel.userId);
-            }
         }
     }
 }
