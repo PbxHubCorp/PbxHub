@@ -17,9 +17,9 @@
             <MudTd DataLabel="Name">@context.fullName</MudTd>
             <MudTd DataLabel="Extension">@context.extension</MudTd>
             <MudTd>
-                <a @onclick="@(() => DeleteQueueSupervisor(context.userId))">
-                    <i class="fa fa-times"></i>
-                </a>
+                <MudLink @onclick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" Underline="Underline.None" Color="Color.Error">
+                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
+                </MudLink>
             </MudTd>
         </RowTemplate>
         <PagerContent>
@@ -34,7 +34,3 @@
         </PagerContent>
     </MudTable>
 }
-
-<QueueAddUserDlg @ref="SupervisorAddDlg"
-                 QueueEligibleUsers="@QueueEligibleSupervisors"
-                 OnAddQueueUsers="AddQueueSupervisors" />

@@ -24,8 +24,6 @@ namespace PbxHub.Admin.Components.Queues
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private QueueAddUserDlg SupervisorAddDlg { get; set; }
-
         private async Task DeleteQueueSupervisor(int queueSupervisorId)
         {
             await OnQueueSupervisorDeleted.InvokeAsync(queueSupervisorId);

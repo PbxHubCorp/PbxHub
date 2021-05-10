@@ -19,12 +19,12 @@
             <MudTd DataLabel="Extension">@context.extension</MudTd>
             <MudTd DataLabel="Priority">@context.priority</MudTd>
             <MudTd>
-                <a @onclick="@(() => ShowQueueMemberEditDlg(context))" class="edit-pen">
-                    <i class="fas fa-pen"></i>
-                </a>
-                <a @onclick="@(() => DeleteQueueMember(context.userId))">
-                    <i class="fa fa-times"></i>
-                </a>
+                <MudLink @onclick="@(() => ShowQueueMemberEditDlg(context))" Underline="Underline.None" Color="Color.Info">
+                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+                </MudLink>
+                <MudLink @onclick="@(() => DeleteQueueMember(context.queueMemberId))" Underline="Underline.None" Color="Color.Error">
+                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
+                </MudLink>
             </MudTd>
         </RowTemplate>
         <PagerContent>
