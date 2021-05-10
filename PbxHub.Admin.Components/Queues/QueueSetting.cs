@@ -23,7 +23,8 @@ namespace PbxHub.Admin.Components.Queues
             {
                 Guid g = Guid.NewGuid();
                 QueueModel.queueKey = g.ToString();
-                QueueType type = QueueTypes.Find(x => x.queueTypeId == QueueModel.queueTypeId);
+                QueueType type = QueueTypes.Find(x => x.queueTypeName == QueueModel.queueTypeName);
+                QueueModel.queueTypeId = type.queueTypeId;
                 QueueModel.queueTypeName = type.queueTypeName;
             }
             await OnSaveQueue.InvokeAsync(QueueModel);

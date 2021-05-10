@@ -1,8 +1,9 @@
 ﻿@using PbxHub.Admin.Components.Shared
 @using PbxHub.Common;
 
-<h3 class="page-title">Supervisors</h3>
-<hr class="separate-line" />
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
+
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 
 @if (QueueSupervisors != null)
 {
@@ -25,8 +26,8 @@
             <MudTablePager />
             <MudGrid Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Filled" Color="Color.Info" OnClick=@(() => ShowQueueSupervisorAddDlg())>
-                        <MudIcon Icon="@Icons.Material.Filled.Add" />Add Supervisor
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick=@(() => ShowQueueSupervisorAddDlgAsync())>
+                        Add Supervisor
                     </MudButton>
                 </MudItem>
             </MudGrid>

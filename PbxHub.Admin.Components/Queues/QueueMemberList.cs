@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -19,26 +21,32 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<List<User>> OnQueueMembersAdded { get; set; }
 
+        [Inject]
+        public IDialogService DialogService { get; set; }
+
         private QueueMember QueueMember;
-        private QueueMemberEditDlg MemberEditDlg { get; set; }
-        private QueueAddUserDlg MemberAddDlg { get; set; }
 
         private async Task DeleteQueueMember(int queueMemberId)
         {
             await OnQueueMemberDeleted.InvokeAsync(queueMemberId);
         }
 
-        private void ShowQueueMemberEditDlg(QueueMember qmodel)
+        private void ShowQueueMemberEditDlg(QueueMember queueMember)
         {
-            QueueMember = qmodel;
-            StateHasChanged();
-            MemberEditDlg.Show();
+            var parameters = new DialogParameters { ["MemberName"] = queueMember.fullName, ["MemberPriority"] = queueMember.priority };
+            DialogService.Show<QueueMemberEditDlg>("Edit Queue Memeber", parameters);
         }
 
-        private void ShowQueueMemeberAddDlg()
+        private async Task ShowQueueMemeberAddDlgAsync()
         {
-            StateHasChanged();
-            MemberAddDlg.Show();
+            var parameters = new DialogParameters { ["QueueEligibleUsers"] = QueueEligibleMembers };
+            var dialog = DialogService.Show<QueueAddUserDlg>("Add Members", parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                HashSet<User> data = (HashSet<User>)result.Data;
+                await AddQueueMembers(data.ToList());
+            }
         }
 
         private async Task AddQueueMembers(List<User> members)

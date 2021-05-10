@@ -8,20 +8,14 @@
 
 <MudGrid>
     <MudItem xs="12" sm="12" md="4">
-        <QueueSetting QueueModel="@Queue"
-                      QueueTypes="@QueueTypes"
-                      OnSaveQueue="SaveQueue" />
+        <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
     </MudItem>
     <MudItem xs="12" sm="12" md="4">
-        <QueueMemberList QueueMembers="@QueueMembers"
-                         QueueEligibleMembers="@QueueEligibleMembers"
-                         OnQueueMemberDeleted="QueueMemberDelete"
+        <QueueMemberList QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers" OnQueueMemberDeleted="QueueMemberDelete" 
                          OnQueueMembersAdded="QueueMembersAdd" />
     </MudItem>
     <MudItem xs="12" sm="12" md="4">
-        <QueueSupervisorList QueueSupervisors="@QueueSupervisors"
-                             QueueEligibleSupervisors="@QueueEligibleSupervisors"
-                             OnQueueSupervisorDeleted="QueueSupervisorDelete"
+        <QueueSupervisorList QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" OnQueueSupervisorDeleted="QueueSupervisorDelete" 
                              OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
     </MudItem>
 </MudGrid>

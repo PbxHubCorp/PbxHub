@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
 
@@ -17,20 +18,16 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<int> OnDeleteQueue { get; set; }
 
-        private int QueueId { get; set; }
-        private ConfirmMessageBox DeleteConfirmation { get; set; }
+        private MudMessageBox MBox { get; set; }
+        private Queue SelectedQueue { get; set; }
 
-        private void OnDeleteHandler(int queueId)
+        private async Task OnDeleteHandlerAsync(int queueId)
         {
-            QueueId = queueId;
-            DeleteConfirmation.Show();
-        }
-
-        private async Task ConfirmDelete(bool deleteConfirmed)
-        {
-            if (deleteConfirmed)
+            SelectedQueue = Queues.Find(x => x.queueId == queueId);
+            bool? result = await MBox.Show();
+            if (result != null)
             {
-                await OnDeleteQueue.InvokeAsync(QueueId);
+                await OnDeleteQueue.InvokeAsync(queueId);
             }
         }
     }
