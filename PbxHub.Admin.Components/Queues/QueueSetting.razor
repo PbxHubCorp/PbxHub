@@ -1,10 +1,10 @@
 ﻿@if (QueueModel != null && QueueModel.queueId > 0)
 {
-    <h3 class="page-title">@QueueModel.queueName</h3>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@QueueModel.queueName</MudText>
 }
 else
 {
-    <h3 class="page-title">New Queue</h3>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Queue</MudText>
 }
 
 <hr class="separate-line" />

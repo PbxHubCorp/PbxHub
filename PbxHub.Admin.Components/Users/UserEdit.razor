@@ -1,13 +1,13 @@
 ﻿@using PbxHub.Admin.Components.PopUpBoxes
-@using PbxHub.Common 
+@using PbxHub.Common
 
 @if (UserModel != null)
 {
-    <h3 class="page-title">@UserModel.firstName @UserModel.lastName</h3>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@UserModel.firstName @UserModel.lastName</MudText>
 }
 else
 {
-    <h3 class="page-title">New User</h3>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New User</MudText>
 }
 
 <hr class="separate-line" />
@@ -30,7 +30,7 @@ else
                             <MudTextField @bind-Value="UserModel.lastName" Label="Last Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
                         </MudItem>
                         <MudItem xs="12" sm="6" md="6">
-                            <MudNumericField @bind-Value="UserModel.followMeDelay" Label="Follow Me Delay" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                            <MudNumericField @bind-Value="UserModel.followMeDelay" Label="Follow Me Delay" Margin="Margin.Dense" Variant="Variant.Outlined"
                                              Adornment="Adornment.End" AdornmentText="Second" />
                         </MudItem>
 
@@ -38,7 +38,7 @@ else
                             <MudTextField @bind-Value="UserModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined" />
                         </MudItem>
                         <MudItem xs="12" sm="6" md="6">
-                            <MudNumericField @bind-Value="UserModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                            <MudNumericField @bind-Value="UserModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined"
                                              Adornment="Adornment.End" AdornmentText="Second" />
                         </MudItem>
 
@@ -50,8 +50,8 @@ else
                         </MudItem>
 
                         <MudItem xs="12" sm="6" md="6">
-                            <MudTextField @bind-Value="UserModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" 
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg"/>
+                            <MudTextField @bind-Value="UserModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
                         </MudItem>
                         <MudItem xs="12" sm="6" md="6">
                             <MudTextField @bind-Value="UserModel.sipUserName" Label="SIP User Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
@@ -66,7 +66,7 @@ else
                             </MudSelect>
                         </MudItem>
                         <MudItem xs="12" sm="6" md="6">
-                            <MudTextField @bind-Value="UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password" 
+                            <MudTextField @bind-Value="UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
                                           Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangeSipPwdDlg" />
                         </MudItem>
 
@@ -74,7 +74,7 @@ else
                             <MudTextField @bind-Value="UserModel.otherSetting" Label="Other Setting" Margin="Margin.Dense" Variant="Variant.Outlined" />
                         </MudItem>
                         <MudItem xs="12" sm="6" md="6">
-                            <MudTextField @bind-Value="UserModel.portalPassword" Label="Portal Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password" 
+                            <MudTextField @bind-Value="UserModel.portalPassword" Label="Portal Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
                                           Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Filled.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangePortalPwdDlg" />
                         </MudItem>
 
@@ -133,11 +133,11 @@ else
                         </MudButton>
                     </MudItem>
                 </MudGrid>
-                
+
             </MudCardActions>
         </MudCard>
 
-        <DidListsDlg @ref="DidListDlg" 
+        <DidListsDlg @ref="DidListDlg"
                      Dids="UserModel.didList" />
 
         <ChangePasswordDlg @ref="ChangeSipPwdDlg" />
@@ -145,8 +145,8 @@ else
         <ChangePasswordDlg @ref="ChangePortalPwdDlg" />
 
         <ConfirmMessageBox @ref="DeleteConfirmation"
-                            Title="Delete Confirmation"
-                            Message=@($"Are you sure you want to delete the user \"{UserModel.firstName} {UserModel.lastName}\"?")
-                            ConfirmationChanged="ConfirmDelete" />
+                           Title="Delete Confirmation"
+                           Message=@($"Are you sure you want to delete the user \"{UserModel.firstName} {UserModel.lastName}\"?")
+                           ConfirmationChanged="ConfirmDelete" />
     }
 </div>

@@ -1,10 +1,10 @@
 ﻿@if (ClientModel != null)
 {
-    <h3 class="page-title">@ClientModel.clientName</h3>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@ClientModel.clientName</MudText>
 }
 else
 {
-    <h3 class="page-title">Client Name</h3>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Client Name</MudText>
 }
 
 <hr class="separate-line" />
@@ -44,7 +44,7 @@ else
                             <Label ClassName="client-info-label">Call Reporting History:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.callReportingHistory" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.callReportingHistory" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -52,7 +52,7 @@ else
                             <Label ClassName="client-info-label">Max Dial Cpr:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.maxDialerCpr" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.maxDialerCpr" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -60,7 +60,7 @@ else
                             <Label ClassName="client-info-label">Parent Client:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.parentClient" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.parentClient" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -68,7 +68,7 @@ else
                             <Label ClassName="client-info-label">Mid Level Users:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.midLevelUsers" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.midLevelUsers" />
                         </div>
                     </div>
                 </div>
@@ -102,7 +102,7 @@ else
                             <Label ClassName="client-info-label">Call Recording History:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.callRecordingHistory" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.callRecordingHistory" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -110,7 +110,7 @@ else
                             <Label ClassName="client-info-label">Time Between EachDialQueue:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.timeBetweenEachDialerQueryInSeconds" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.timeBetweenEachDialerQueryInSeconds" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -118,7 +118,7 @@ else
                             <Label ClassName="client-info-label">Advanced Users:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.advancedUsers" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.advancedUsers" />
                         </div>
                     </div>
                     <div class="client-info row">
@@ -126,7 +126,7 @@ else
                             <Label ClassName="client-info-label">Basic Level Users:</Label>
                         </div>
                         <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number"*@ @bind-Value="ClientModel.basicLevelUsers" />
+                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.basicLevelUsers" />
                         </div>
                     </div>
                 </div>

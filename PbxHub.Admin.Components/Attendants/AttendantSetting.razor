@@ -1,10 +1,10 @@
-﻿@if(AttendantModel != null)
-{ 
-    <h3 class="page-title">@AttendantModel.planName Settings</h3>
+﻿@if (AttendantModel != null)
+{
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@AttendantModel.planName Settings</MudText>
 }
 else
 {
-    <h3 class="page-title">New Attendant</h3>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Attendant</MudText>
 }
 
 <hr class="separate-line" />
@@ -27,8 +27,8 @@ else
                 </div>
                 <div class="col-md-8">
                     <select class="client-info-select" @bind="@SelectedTimezoneId">
-                        @foreach(var pbxTimeZone in PbxTimeZones)
-                        { 
+                        @foreach (var pbxTimeZone in PbxTimeZones)
+                        {
                             <option value="@pbxTimeZone.pbxTimeZoneId">@pbxTimeZone.standardName</option>
                         }
                     </select>
