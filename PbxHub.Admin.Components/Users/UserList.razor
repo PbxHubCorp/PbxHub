@@ -4,7 +4,7 @@
 
 @if (Users != null)
 {
-    <MudTable Items="@Users" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+    <MudTable Items="@Users" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;" SelectedItem="@SelectedUser">
         <HeaderContent>
             <MudTh>Name</MudTh>
             <MudTh>License Type</MudTh>
@@ -16,9 +16,9 @@
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <a href="/users/@context.userId" style="margin-right:10px;">
+                <MudLink Href=@("/users/" + @context.userId) Underline="Underline.None" Color="Color.Info">
                     @context.fullName
-                </a>                
+                </MudLink>
             </MudTd>
             <MudTd DataLabel="License Type">@context.licenseTypeName</MudTd>
             <MudTd DataLabel="Email">@context.email</MudTd>
@@ -26,21 +26,28 @@
             <MudTd DataLabel="Extension">@context.extension</MudTd>
             <MudTd DataLabel="Call Recording">@context.recordCalls</MudTd>
             <MudTd>
-                <a href="/users/@context.userId" style="margin-right:10px;">
-                    <i class="fas fa-pen"></i>
-                </a>
-                <a @onclick="@(() => OnDeleteHandler(context.userId))">
-                    <i class="fa fa-times"></i>
-                </a>
+                <MudLink Href=@("/users/" + @context.userId) Underline="Underline.None" Color="Color.Info">
+                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+                </MudLink>
+                <MudLink @onclick="@(() => OnDeleteHandler(context.userId))" Color="Color.Error">
+                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
+                </MudLink>
             </MudTd>
         </RowTemplate>
         <PagerContent>
             <MudTablePager />
         </PagerContent>
     </MudTable>
-}
 
-<ConfirmMessageBox @ref="DeleteConfirmation"
-                   Title="Delete Confirmation"
-                   Message=@($"Are you sure you want to delete the user?")
-                   ConfirmationChanged="ConfirmDelete" />
+    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
+        <MessageContent>
+            @($"Are you sure you want to delete the user \"{SelectedUser.firstName} {SelectedUser.lastName}\"?")
+        </MessageContent>
+        <YesButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+        </YesButton>
+        <CancelButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+        </CancelButton>
+    </MudMessageBox>
+}

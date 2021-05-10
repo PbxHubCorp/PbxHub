@@ -5,10 +5,10 @@
 
 <MudLayout>
     <MudAppBar Elevation="1">
-        <MudIconButton Icon="@Icons.Material.Filled.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+        <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
         <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
         <MudAppBarSpacer />
-        <MudIconButton Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
+        <MudIconButton Icon="@Icons.Material.Outlined.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
     </MudAppBar>
     <MudDrawer @bind-Open="_drawerOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
         <NavMenu />
@@ -17,53 +17,9 @@
         <MudPaper Elevation="3" Class="site-content">
             @Body
         </MudPaper>
-        @*<MudGrid Class="pa-30">
-            <MudItem xs="12">
-                
-                <MudPaper>
-                    
-                </MudPaper>
-            </MudItem>
-        </MudGrid>*@
     </MudMainContent>
 </MudLayout>
 
-@*<CascadingValue Value="this">
-    <div class="siteWrapper">
-        <Stack Horizontal="true">
-            <ResponsiveLayout MinWidth="ResponsiveMode.Medium.ToMinCssValue()">
-                <StackItem Grow="0" DisableShrink="true" Style="height:100%;overflow:hidden;">
-                    <NavMenu />
-                </StackItem>
-            </ResponsiveLayout>
-            <StackItem Grow="1" Style="overflow:hidden">
-                <Stack VerticalFill="true" Style="width:100%;">
-                    <ResponsiveLayout MaxWidth="ResponsiveMode.Medium.ToMaxCssValue()">
-                        <StackItem Grow="0" VerticalFill="false">
-                            <IconButton IconName="GlobalNavButton" OnClick=@ShowMenu />
-                        </StackItem>
-                    </ResponsiveLayout>
-                    <ResponsiveLayout MinWidth="ResponsiveMode.Medium.ToMinCssValue()">
-                        <Stack Horizontal="true" HorizontalAlign="Alignment.SpaceBetween" VerticalAlign="Alignment.Center" Style="width:100%;">
-                            <StackItem Grow="0" VerticalFill="false" Style="padding:10px 40px;">
-                                <Link Href="" Target="_blank" ClassName="cucumber">@TopHeader</Link>
-                            </StackItem>
-                            <StackItem Grow="0" VerticalFill="false" Style="padding-right: 40px;">
-                                <Link Href="/account/logout">Logout</Link>
-                            </StackItem>
-                        </Stack>
-                    </ResponsiveLayout>
-                    <div class="siteContent" style="@dark">
-                        <div class="sectionWrapper" style="@dark">
-                            @Body
-                        </div>
-                    </div>
-                </Stack>
-            </StackItem>
-        </Stack>
-    </div>
-</CascadingValue>
-*@
 @code {
     [CascadingParameter]
     public ResponsiveMode CurrentMode { get; set; }

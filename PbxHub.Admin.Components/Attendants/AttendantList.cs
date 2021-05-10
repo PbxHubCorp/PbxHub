@@ -18,12 +18,12 @@ namespace PbxHub.Admin.Components.Attendants
         public EventCallback<int> OnDeleteAttendant { get; set; }
 
         private int AttendantId { get; set; }
-        private ConfirmMessageBox DeleteConfirmation { get; set; }
+        /*private ConfirmMessageBox DeleteConfirmation { get; set; }*/
 
         private void OnDeleteHandler(int attendantId)
         {
             AttendantId = attendantId;
-            DeleteConfirmation.Show();
+            /*DeleteConfirmation.Show();*/
         }
 
         private async Task ConfirmDelete(bool deleteConfirmed)

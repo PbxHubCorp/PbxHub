@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 using PbxHub.Admin.Components.PopUpBoxes;
 
@@ -17,20 +18,16 @@ namespace PbxHub.Admin.Components.Users
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
         
-        private int UserId { get; set; }
-        private ConfirmMessageBox DeleteConfirmation { get; set; }
+        private MudMessageBox MBox { get; set; }
+        private User SelectedUser { get; set; }
 
-        private void OnDeleteHandler(int userId)
+        private async Task OnDeleteHandler(int userId)
         {
-            UserId = userId;
-            DeleteConfirmation.Show();
-        }
-
-        private async Task ConfirmDelete(bool deleteConfirmed)
-        {
-            if (deleteConfirmed)
+            SelectedUser = Users.Find(x => x.userId == userId);
+            bool? result = await MBox.Show();
+            if (result != null)
             {
-                await OnDeleteUser.InvokeAsync(UserId);
+                await OnDeleteUser.InvokeAsync(userId);
             }
         }
     }

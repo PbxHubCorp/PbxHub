@@ -327,7 +327,8 @@ app {
     }
 
     .separate-line {
-        border-top: 3px solid #7fadcb;
+        height: 2px;
+        background-color: #2196f3;
     }
 
     .page-title {

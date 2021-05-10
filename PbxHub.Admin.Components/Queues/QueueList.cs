@@ -18,12 +18,12 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<int> OnDeleteQueue { get; set; }
 
         private int QueueId { get; set; }
-        private ConfirmMessageBox DeleteConfirmation { get; set; }
+        /*private ConfirmMessageBox DeleteConfirmation { get; set; }*/
 
         private void OnDeleteHandler(int queueId)
         {
             QueueId = queueId;
-            DeleteConfirmation.Show();
+            /*DeleteConfirmation.Show();*/
         }
 
         private async Task ConfirmDelete(bool deleteConfirmed)
