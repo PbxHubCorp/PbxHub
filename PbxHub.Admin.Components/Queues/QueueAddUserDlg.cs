@@ -32,23 +32,5 @@ namespace PbxHub.Admin.Components.Queues
                 MudDialog.Cancel();
             }
         }
-
-        private void CheckboxClicked(User item, bool checkedValue)
-        {
-            if (checkedValue)
-            {
-                if (!SelectedUsers.Contains(item))
-                {
-                    SelectedUsers.Add(item);
-                }
-            }
-            else
-            {
-                if (SelectedUsers.Contains(item))
-                {
-                    SelectedUsers.Remove(item);
-                }
-            }
-        }
     }
 }

@@ -20,6 +20,10 @@ namespace PbxHub.Admin.Components.Queues
 
         private void OnClickHandler(string button)
         {
+            if (button == "Submit")
+            {
+                MudDialog.Close(DialogResult.Ok<int>(MemberPriority));
+            }
             if (button == "Cancel")
             {
                 MudDialog.Cancel();

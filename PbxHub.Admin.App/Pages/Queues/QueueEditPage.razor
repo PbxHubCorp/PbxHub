@@ -5,6 +5,7 @@
 @using PbxHub.Common
 
 @inject IQueueService QueueService
+@inject IQueueMemberService QueueMemberService
 
 <MudGrid>
     <MudItem xs="12" sm="12" md="4">
@@ -12,7 +13,7 @@
     </MudItem>
     <MudItem xs="12" sm="12" md="4">
         <QueueMemberList QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers" OnQueueMemberDeleted="QueueMemberDelete" 
-                         OnQueueMembersAdded="QueueMembersAdd" />
+                         OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
     </MudItem>
     <MudItem xs="12" sm="12" md="4">
         <QueueSupervisorList QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" OnQueueSupervisorDeleted="QueueSupervisorDelete" 
@@ -88,6 +89,11 @@
     {
         await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
         await UpdatePage("members");
+    }
+
+    private async Task QueueMemberSave(QueueMember member)
+    {
+        await QueueMemberService.Update(member.queueMemberId, member);
     }
 
     private async Task QueueSupervisorDelete(int supervisorId)
