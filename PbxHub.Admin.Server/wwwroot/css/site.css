@@ -232,6 +232,11 @@ app {
     outline: 0;
 }
 
+.edit-pen {
+    margin-right: 20px;
+    color: #2196f3 !important;
+}
+
 .mud-table-cell {
     text-align: center !important;
 }
