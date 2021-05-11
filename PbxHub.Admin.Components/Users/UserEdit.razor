@@ -30,7 +30,7 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudNumericField @bind-Value="UserModel.followMeDelay" Label="Follow Me Delay" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                            Adornment="Adornment.End" AdornmentText="Second" />
+                                         Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
 
                     <MudItem xs="12" sm="6" md="6">
@@ -38,7 +38,7 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudNumericField @bind-Value="UserModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                            Adornment="Adornment.End" AdornmentText="Second" />
+                                         Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
 
                     <MudItem xs="12" sm="6" md="6">
@@ -50,7 +50,7 @@ else
 
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="UserModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="UserModel.sipUserName" Label="SIP User Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
@@ -66,7 +66,7 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
-                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangeSipPwdDlg" />
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangeSipPwdDlg" />
                     </MudItem>
 
                     <MudItem xs="12" sm="6" md="6">
@@ -74,38 +74,47 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="UserModel.portalPassword" Label="Portal Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
-                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangePortalPwdDlg" />
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangePortalPwdDlg" />
                     </MudItem>
-
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="3" />
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="VoiceMail" Color="Color.Info" />
                     </MudItem>
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="DND Enabled" Color="Color.Info" />
                     </MudItem>
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.enabled" Label="Enabled" Color="Color.Info" />
                     </MudItem>
-
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="3" />
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="3" />
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.followMe" Label="FollowMe" Color="Color.Info" />
                     </MudItem>
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.dndAllowed" Label="DND Allowed" Color="Color.Info" />
                     </MudItem>
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="CallerID DID" Color="Color.Info" />
                     </MudItem>
-
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="3" />
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="3" />
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="Default Label" Color="Color.Info" />
                     </MudItem>
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.recordCalls" Label="Record Calls" Color="Color.Info" />
                     </MudItem>
-                    <MudItem xs="12" sm="4" md="4" Class="mb-1">
+                    <MudItem xs="2">
                         <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="Portal Access" Color="Color.Info" />
                     </MudItem>
+                    <MudItem xs="3" />
                 </MudGrid>
             </MudForm>
         </MudCardContent>

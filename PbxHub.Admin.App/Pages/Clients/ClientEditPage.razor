@@ -8,9 +8,7 @@
 
 @inject IClientService ClientService
 
-<ClientEdit ClientModel="@Client" 
-            OnSaveClient="SaveClient" 
-            OnDiscardClient="DiscardClient" />
+<ClientEdit ClientModel="@Client" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
 
 @code {
     [CascadingParameter]

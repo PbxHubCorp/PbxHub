@@ -1,4 +1,5 @@
 ﻿using System.Threading.Tasks;
+using MudBlazor;
 using Microsoft.AspNetCore.Components;
 
 namespace PbxHub.Admin.Components.PopUpBoxes
@@ -6,41 +7,47 @@ namespace PbxHub.Admin.Components.PopUpBoxes
     public partial class ConfirmPasswordDlg
     {
         [Parameter]
-        public string WarningText { get; set; }
-
-        [Parameter]
         public EventCallback<string> OnSubmitClicked { get; set; }
 
-        private bool ShowDialog { get; set; }
+        [CascadingParameter]
+        public MudDialogInstance MudDialog { get; set; }
+
+
         private string PasswordValue { get; set; }
+        private bool IsShowPassword { get; set; }
+        private InputType PasswordInput = InputType.Password;
+        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
 
         protected override void OnParametersSet()
         {
             PasswordValue = null;
         }
 
-        public void Show()
+        private void OnShowPassword()
         {
-            ShowDialog = true;
-            StateHasChanged();
+            if (IsShowPassword)
+            {
+                IsShowPassword = false;
+                PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+                PasswordInput = InputType.Password;
+            }
+            else
+            {
+                IsShowPassword = true;
+                PasswordInputIcon = Icons.Material.Outlined.Visibility;
+                PasswordInput = InputType.Text;
+            }
         }
 
-        public void Close()
-        {
-            ShowDialog = false;
-            StateHasChanged();
-        }
-
-        private async Task OnClickHandlerAsync(string button)
+        private async Task OnClickHandler(string button)
         {
             if (button == "Submit")
             {
-                ShowDialog = false;
                 await OnSubmitClicked.InvokeAsync(PasswordValue);                
             }
             if (button == "Cancel")
             {
-                ShowDialog = false;
+                MudDialog.Cancel();
             }
         }
     }
