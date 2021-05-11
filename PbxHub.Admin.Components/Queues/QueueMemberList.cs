@@ -27,8 +27,6 @@ namespace PbxHub.Admin.Components.Queues
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private QueueMember QueueMember;
-
         private async Task DeleteQueueMember(int queueMemberId)
         {
             await OnQueueMemberDeleted.InvokeAsync(queueMemberId);
@@ -37,7 +35,7 @@ namespace PbxHub.Admin.Components.Queues
         private async Task ShowQueueMemberEditDlg(QueueMember queueMember)
         {
             var parameters = new DialogParameters { ["MemberName"] = queueMember.fullName, ["MemberPriority"] = queueMember.priority };
-            var dialog = DialogService.Show<QueueMemberEditDlg>("Edit Queue Memeber", parameters);
+            var dialog = DialogService.Show<QueueMemberEditDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
@@ -50,7 +48,7 @@ namespace PbxHub.Admin.Components.Queues
         private async Task ShowQueueMemeberAddDlg()
         {
             var parameters = new DialogParameters { ["QueueEligibleUsers"] = QueueEligibleMembers };
-            var dialog = DialogService.Show<QueueAddUserDlg>("Add Members", parameters);
+            var dialog = DialogService.Show<QueueAddUserDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {

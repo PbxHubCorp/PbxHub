@@ -42,12 +42,12 @@ namespace PbxHub.Admin.Components.Users
 
         private void ShowChangeSipPwdDlg()
         {
-            DialogService.Show<ChangePasswordDlg>();
+            DialogService.Show<ChangePasswordDlg>(null);
         }
 
         private void ShowChangePortalPwdDlg()
         {
-            DialogService.Show<ChangePasswordDlg>();
+            DialogService.Show<ChangePasswordDlg>(null);
         }
 
         private async Task OnSaveHandler()

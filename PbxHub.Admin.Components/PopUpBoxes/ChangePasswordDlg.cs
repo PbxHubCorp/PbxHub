@@ -29,7 +29,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
                 PasswordInputIcon = Icons.Material.Outlined.Visibility;
                 PasswordInput = InputType.Text;
             }
-        }        
+        }
 
         private void OnClickHandler(string button)
         {

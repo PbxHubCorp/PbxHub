@@ -7,160 +7,105 @@ else
     <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Client Name</MudText>
 }
 
-<hr class="separate-line" />
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 
-<div class="row">
-    @if (ClientModel != null)
-    {
-        <EditForm Model="@ClientModel" style="width: 100%;">
-            <div class="row">
-                <div class="col-md-5">
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Client Name:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.clientName" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Entry Date:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.entryDate" Placeholder="Default Value" ReadOnly="true" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Call Status Postback:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.callStatusPostback" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Call Reporting History:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.callReportingHistory" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Max Dial Cpr:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.maxDialerCpr" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Parent Client:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.parentClient" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Mid Level Users:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.midLevelUsers" />
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-5">
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Admin Email:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.administratorEmail" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Dedicated PBX:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.dedicatedPbx" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Agent Status Postback:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @bind-Value="ClientModel.agentStatusPostback" Placeholder="Default Value" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Call Recording History:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.callRecordingHistory" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Time Between EachDialQueue:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.timeBetweenEachDialerQueryInSeconds" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Advanced Users:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.advancedUsers" />
-                        </div>
-                    </div>
-                    <div class="client-info row">
-                        <div class="col-md-5">
-                            <Label ClassName="client-info-label">Basic Level Users:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextFieldBase ClassName="client-info-text" TValue="int" @*InputType="InputType.Number" *@ @bind-Value="ClientModel.basicLevelUsers" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="row">
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="TTS:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.tts" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Messaging:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.sms" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Key Enabled:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.keyEnabled" />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Reporting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.reporting" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Dialer:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.dialer" />
-                        </div>
-                        <div class="col-md-3 everything-checkbox">
-                            <Checkbox Label="Call Recording:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="ClientModel.callRecording" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row form-btns">
-                <PrimaryButton IconName="Save" OnClick="@(() => OnSaveHandler())">Submit Changes</PrimaryButton>
-                <PrimaryButton IconName="Clear" OnClick="@(() => OnDiscardHandler())">Discard Changes</PrimaryButton>
-            </div>
-        </EditForm>
-    }
-</div>
+@if (ClientModel != null)
+{
+    <MudCard Style="width:100%;">
+        <MudCardContent>
+            <MudForm>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.clientName" Label="Client Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.entryDate" Label="Entry Date" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+
+
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.callStatusPostback" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.agentStatusPostback" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.maxDialerCpr" Label="Max Dial Cpr" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.timeBetweenEachDialerQueryInSeconds" Label="Time Between Each DialQueue" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.midLevelUsers" Label="Mid Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="ClientModel.basicLevelUsers" Label="Basic Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="3" />
+                    <MudItem xs="2">
+                        <MudCheckBox @bind-Checked="@ClientModel.tts" Label="TTS" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="2">
+                        <MudCheckBox @bind-Checked="@ClientModel.sms" Label="Messaging" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="2">
+                        <MudCheckBox @bind-Checked="@ClientModel.keyEnabled" Label="Key Enabled" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="3" />
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="3" />
+                    <MudItem xs="2">
+                        <MudCheckBox @bind-Checked="@ClientModel.reporting" Label="Reporting" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="2">
+                        <MudCheckBox @bind-Checked="@ClientModel.dialer" Label="Dialer" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="2">
+                        <MudCheckBox @bind-Checked="@ClientModel.callRecording" Label="Call Recording" Color="Color.Info" />
+                    </MudItem>
+                    <MudItem xs="3" />
+                </MudGrid>
+            </MudForm>
+        </MudCardContent>
+        <MudCardActions>
+            <MudGrid Spacing="6" Justify="Justify.Center">
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnSaveHandler())>
+                        Submit Changes
+                    </MudButton>
+                </MudItem>
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick=@(() => OnDiscardHandler())>
+                        Discard Changes
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudCardActions>
+    </MudCard>
+}

@@ -32,7 +32,7 @@ namespace PbxHub.Admin.Components.Queues
         private async Task ShowQueueSupervisorAddDlgAsync()
         {
             var parameters = new DialogParameters { ["QueueEligibleUsers"] = QueueEligibleSupervisors };
-            var dialog = DialogService.Show<QueueAddUserDlg>("Add Members", parameters);
+            var dialog = DialogService.Show<QueueAddUserDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {

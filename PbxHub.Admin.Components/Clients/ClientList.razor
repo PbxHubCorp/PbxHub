@@ -15,9 +15,9 @@
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <a href="/clients/@context.clientId" style="margin-right:10px;">
+                <MudLink Href=@("/clients/" + context.clientId) Underline="Underline.None" Color="Color.Info">
                     @context.clientName
-                </a>
+                </MudLink>
             </MudTd>
             <MudTd DataLabel="Key Status">@context.keyEnabled</MudTd>
             <MudTd DataLabel="Admin Email">@context.administratorEmail</MudTd>
@@ -25,12 +25,12 @@
             <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
             <MudTd DataLabel="Call Recording">@context.callRecording</MudTd>
             <MudTd>
-                <a href="/clients/@context.clientId" style="margin-right:10px;">
-                    <i class="fas fa-pen"></i>
-                </a>
-                <a @onclick="@(() => DeleteClient(context.clientId))">
-                    <i class="fa fa-times"></i>
-                </a>
+                <MudLink Href=@("/clients/" + context.clientId) Underline="Underline.None" Color="Color.Info">
+                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+                </MudLink>
+                <MudLink @onclick="(() => DeleteClient(context.clientId))" Underline="Underline.None" Color="Color.Error">
+                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
+                </MudLink>
             </MudTd>
         </RowTemplate>
         <PagerContent>
