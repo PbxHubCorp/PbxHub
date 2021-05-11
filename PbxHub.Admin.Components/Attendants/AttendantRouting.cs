@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Attendants
@@ -12,21 +13,13 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
-        private static Dictionary<string, string> HEADER_TABLE_DIGITROUTES = new Dictionary<string, string>()
-        {
-            { "digit", "Digit" },
-            { "destinationType", "Destination Type" },
-            { "destinationName", "Destinationi" }
-        };
-
-        private RoutingEditDlg routingEditDlg { get; set; }
-        private DigitRoute RoutingModel { get; set; }
+        [Inject]
+        public IDialogService DialogService { get; set; }
 
         private void ShowRoutingDlg(DigitRoute routing)
         {
-            RoutingModel = routing;
-            StateHasChanged();
-            routingEditDlg.Show();
+            var parameters = new DialogParameters { ["RoutingModel"] = routing, ["DestinationTypes"] = DestinationTypes };
+            var dialog = DialogService.Show<RoutingEditDlg>(null, parameters);
         }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 using System.Collections.Generic;
 
@@ -12,32 +13,24 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
-        private bool ShowDialog { get; set; }
-        private DestinationListDlg DestinationListDlg { get; set; }
+        [CascadingParameter]
+        public MudDialogInstance MudDialog { get; set; }
 
-        public void Show()
-        {
-            ShowDialog = true;
-            StateHasChanged();
-        }
-
-        public void Close()
-        {
-            ShowDialog = false;
-            StateHasChanged();
-        }
+        [Inject]
+        public IDialogService DialogService { get; set; }
 
         private void OnClickHandler(string button)
         {
             if (button == "Cancel")
             {
-                ShowDialog = false;
+                MudDialog.Cancel();
             }
         }
 
         private void ShowDestinationListDlg()
         {
-            DestinationListDlg.Show();
+            var parameters = new DialogParameters { ["DestinationTypes"] = DestinationTypes };
+            var dialog = DialogService.Show<DestinationListDlg>(null, parameters);
         }
     }
 }

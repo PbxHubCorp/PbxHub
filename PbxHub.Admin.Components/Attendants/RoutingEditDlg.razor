@@ -1,60 +1,33 @@
-﻿@if (ShowDialog)
-{
-    <div class="modal fade show d-block" id="exampleModal" tabindex="1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h3 class="modal-title">Digit @RoutingModel.digit Routing</h3>
-                </div>
-                <div class="modal-body">
-                    <div class="row dlg-info-field">
-                        <div class="col-md-4">
-                            <Label ClassName="client-info-label">Type:</Label>
-                        </div>
-                        <div class="col-md-8">
-                            <TextField ClassName="client-info-text" @*InputType="InputType.Text"*@ @bind-Value="RoutingModel.destinationType" />
-                        </div>
-                    </div>
-                    <div class="row dlg-info-field">
-                        <div class="col-md-4">
-                            <Label ClassName="client-info-label">Destination:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @*InputType="InputType.Text"*@ @bind-Value="RoutingModel.destinationName" />
-                        </div>
-                        <div class="col-md-1">
-                            <button class="edit-btn" @onclick="ShowDestinationListDlg">
-                                <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
-                            </button>
-                        </div>
-                    </div>
-                    <div class="row dlg-info-field">
-                        <div class="col-md-4">
-                            <Label ClassName="client-info-label">Transfer Message:</Label>
-                        </div>
-                        <div class="col-md-7">
-                            <TextField ClassName="client-info-text" @*InputType="InputType.Text"*@ @bind-Value="RoutingModel.transferMessage" />
-                        </div>
-                        <div class="col-md-1">
-                            <button class="edit-btn" @onclick="ShowDestinationListDlg">
-                                <i class="fas fa-trash ms-TextField-icon" role="presentation"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Change")) IconName="Save">Submit Changes</PrimaryButton>
-                    </div>
-
-                    <div class="col-md-6" style="text-align: center">
-                        <PrimaryButton OnClick=@(() => OnClickHandler("Cancel")) IconName="Clear">Cancel Changes</PrimaryButton>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <DestinationListDlg @ref="DestinationListDlg"
-                        DestinationTypes="@DestinationTypes" />
-}
+﻿<MudDialog>
+    <TitleContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Digit @RoutingModel.digit Routing</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12">
+                <MudTextField @bind-Value="@RoutingModel.destinationType" Label="Type" Margin="Margin.Dense" Variant="Variant.Outlined" />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="@RoutingModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined"
+                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                              OnAdornmentClick=@(() => ShowDestinationListDlg()) />
+            </MudItem>
+            <MudItem xs="12">
+                <MudTextField @bind-Value="@RoutingModel.transferMessage" Label="Transfer Message" Margin="Margin.Dense" Variant="Variant.Outlined" />
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnClickHandler("Submit"))>
+            Submit Changes
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Cancel" OnClick=@(() => OnClickHandler("Cancel"))>
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>

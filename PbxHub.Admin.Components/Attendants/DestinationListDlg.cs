@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Attendants
@@ -16,36 +17,16 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
-        private bool ShowDialog { get; set; }
-        private string SearchText { get; set; }
-        
-        public void Show()
-        {
-            ShowDialog = true;
-            StateHasChanged();
-        }
+        [CascadingParameter]
+        public MudDialogInstance MudDialog { get; set; }
 
-        public void Close()
-        {
-            ShowDialog = false;
-            StateHasChanged();
-        }
+        private string SearchText { get; set; }
 
         private void OnClickHandler(string button)
         {
             if (button == "Cancel")
             {
-                ShowDialog = false;
-            }
-        }
-
-        private void CheckboxClicked(DestinationType item, bool checkedValue)
-        {
-            if (checkedValue)
-            {
-            }
-            else
-            {
+                MudDialog.Cancel();
             }
         }
     }
