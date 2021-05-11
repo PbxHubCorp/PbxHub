@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 using System;
 using System.Collections.Generic;
@@ -24,10 +25,9 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback<AutoAttendant> OnDiscardAntoAttendant { get; set; }
 
-        private OpenHoursDlg OpenHoursDlg;
-        private string OpenHoursDlgTitle { get; set; }
-        private OpenHours OpenHoursModel { get; set; }        
-        private int CurOpenHoursId { get; set; }
+        [Inject]
+        public IDialogService DialogService { get; set; }
+
         private string SelectedTimezoneName { get; set; }
 
         protected override void OnParametersSet()
@@ -63,12 +63,16 @@ namespace PbxHub.Admin.Components.Attendants
             await OnDiscardAntoAttendant.InvokeAsync();
         }
 
-        private void ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
+        private async Task ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
         {
-            OpenHoursDlgTitle = title;
-            OpenHoursModel = openHours;
-            CurOpenHoursId = index;
-            OpenHoursDlg.Show();
+            var parameters = new DialogParameters { ["Title"] = title, ["OpenHoursModel"] = openHours };
+            IDialogReference dialog = DialogService.Show<OpenHoursDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                OpenHours openHoursModel = (OpenHours)result.Data;
+                SetOpenHours(openHoursModel, index);
+            }
         }
 
         private string OpenHoursString(OpenHours openHours)
@@ -88,9 +92,9 @@ namespace PbxHub.Admin.Components.Attendants
             return null;            
         }
 
-        private void SetOpenHours(OpenHours openHours)
+        private void SetOpenHours(OpenHours openHours, int curOpenHoursId)
         {
-            switch (CurOpenHoursId)
+            switch (curOpenHoursId)
             {
                 case 1:
                     AttendantModel.openHours1 = openHours;

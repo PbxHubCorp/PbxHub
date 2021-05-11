@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 using System;
 using System.Collections.Generic;
@@ -17,15 +18,13 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback<OpenHours> SubmitChanged { get; set; }
 
-        private bool ShowDialog { get; set; }
-        private Dictionary<int, bool> DayChecked { get; set; }
-        private string startTimeValue { get; set; }
-        private string endTimeValue { get; set; }
+        [CascadingParameter]
+        public MudDialogInstance MudDialog { get; set; }
 
-        protected override void OnInitialized()
-        {            
-            base.OnInitialized();
-        }
+        private Dictionary<int, bool> DayChecked { get; set; }
+
+        private TimeSpan? startTimeSpan { get; set; }
+        private TimeSpan? endTimeSpan { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -33,21 +32,9 @@ namespace PbxHub.Admin.Components.Attendants
             {
                 OpenHoursModel = new OpenHours();
             }
-            startTimeValue = GetTimeString(OpenHoursModel.startTime);
-            endTimeValue = GetTimeString(OpenHoursModel.endTime);
+            startTimeSpan = GetTimeSpan(OpenHoursModel.startTime);
+            endTimeSpan = GetTimeSpan(OpenHoursModel.endTime);
             InitDayChecked();
-        }
-
-        public void Show()
-        {
-            ShowDialog = true;
-            StateHasChanged();
-        }
-
-        public void Close()
-        {
-            ShowDialog = false;
-            StateHasChanged();
         }
 
         private void InitDayChecked(bool bClear = false)
@@ -73,36 +60,33 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private async Task OnSubmitChanged()
+        private void OnSubmitChanged()
         {
-            OpenHoursModel.startTime = GetDateTimeFromString(startTimeValue);
-            OpenHoursModel.endTime = GetDateTimeFromString(endTimeValue);
-            await SubmitChanged.InvokeAsync(OpenHoursModel);
-            ShowDialog = false;
+            OpenHoursModel.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
+            OpenHoursModel.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
+            MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));            
         }
 
         private void OnClickHandler(string button)
         {
             if (button == "Clear")
             {
-                startTimeValue = null;
-                endTimeValue = null;
+                startTimeSpan = new TimeSpan(0, 0, 0);
+                endTimeSpan = new TimeSpan(0, 0, 0);
                 InitDayChecked(true);
             }
             if (button == "Cancel")
             {
-                ShowDialog = false;
+                MudDialog.Cancel();
             }
         }
 
-        private string GetDateTimeFromString(string value)
+        private string GetDateTimeFromTimespan(TimeSpan value)
         {
-            DateTime curDate = DateTime.Now;
-            DateTime endTime;
+            DateTime curDate = DateTime.Today + value;
             try
             {
-                DateTime.TryParse(value, out endTime);
-                return curDate.ToString("yyyy-MM-dd") + "T" + endTime.ToString("HH:mm");
+                return curDate.ToString("yyyy-MM-ddTHH:mm");
             }
             catch (Exception ex)
             {
@@ -110,17 +94,17 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private string GetTimeString(string time)
-        {
+        private TimeSpan GetTimeSpan(string time)
+        {            
             try
             {
                 DateTime timeValue;
                 DateTime.TryParse(time, out timeValue);
-                return timeValue.ToString("hh:mm tt");
+                return timeValue.TimeOfDay;
             }
             catch (Exception ex)
             {
-                return null;
+                return new TimeSpan(0, 0, 0);
             }
         }
 
