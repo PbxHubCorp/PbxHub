@@ -1,13 +1,8 @@
-﻿@using PbxHub.Admin.Components.Shared
-@using PbxHub.Common;
-
-<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Members</MudText>
-
+﻿<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Members</MudText>
 <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-
 @if (QueueMembers != null)
 {
-    <MudTable Items="@QueueMembers" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;">
+    <MudTable Items="@QueueMembers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
             <MudTh>Name</MudTh>
             <MudTh>Extension</MudTh>
