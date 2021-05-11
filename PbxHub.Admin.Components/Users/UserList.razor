@@ -1,10 +1,6 @@
-﻿@using PbxHub.Admin.Components.Shared
-@using PbxHub.Common;
-@using PbxHub.Admin.Components.PopUpBoxes
-
-@if (Users != null)
+﻿@if (Users != null)
 {
-    <MudTable Items="@Users" Dense="false" Hover="true" Bordered="false" Striped="false" Style="width:100%;" SelectedItem="@SelectedUser">
+    <MudTable Items="@Users" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
             <MudTh>Name</MudTh>
             <MudTh>License Type</MudTh>
