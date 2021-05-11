@@ -12,7 +12,7 @@ namespace PbxHub.Common
         public string planName { get; set; }
         public Nullable<int> clientId { get; set; }
         public Nullable<int> type { get; set; }
-        public IEnumerable<Did> didList { get; set; }
+        /*public List<Did> didList { get; set; }*/
         public OpenHours openHours1 { get; set; }
         public OpenHours openHours2 { get; set; }
         public OpenHours openHours3 { get; set; }

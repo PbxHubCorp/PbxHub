@@ -14,29 +14,41 @@
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <a href="/attendants/@context.id" style="margin-right:10px;">
+                <MudLink Href=@("/attendants/" + context.id) Underline="Underline.None" Color="Color.Info">
                     @context.planName
-                </a>
+                </MudLink>
             </MudTd>
             <MudTd DataLabel="TTS Open Type">@context.ttsOpenGreetingType</MudTd>
             <MudTd DataLabel="TTS Closed Type">@context.ttsClosedGreetingType</MudTd>
             <MudTd DataLabel="Time Based">@context.timeBased</MudTd>
             <MudTd>
-                <a href="/attendants/@context.id" style="margin-right:10px;">
-                    <i class="fas fa-pen"></i>
-                </a>
-                <a @onclick="@(() => OnDeleteHandler(context.id))">
-                    <i class="fa fa-times"></i>
-                </a>
+                <MudLink Href=@("/attendants/" + context.id) Underline="Underline.None" Color="Color.Info">
+                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+                </MudLink>
+                <MudLink @onclick="@(() => OnDeleteHandler(context))" Underline="Underline.None" Color="Color.Error">
+                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
+                </MudLink>
             </MudTd>
         </RowTemplate>
         <PagerContent>
             <MudTablePager />
         </PagerContent>
     </MudTable>
+
+    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
+        <MessageContent>
+            @($"Are you sure you want to delete the auto attendant \"{SelectedAttendant.planName}\"?")
+        </MessageContent>
+        <YesButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+        </YesButton>
+        <CancelButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+        </CancelButton>
+    </MudMessageBox>
 }
 
 @*<ConfirmMessageBox @ref="DeleteConfirmation"
-                   Title="Delete Confirmation"
-                   Message=@($"Are you sure you want to delete the Auto Attendant?")
-                   ConfirmationChanged="ConfirmDelete" />*@
+    Title="Delete Confirmation"
+    Message=@($"Are you sure you want to delete the Auto Attendant?")
+    ConfirmationChanged="ConfirmDelete" />*@

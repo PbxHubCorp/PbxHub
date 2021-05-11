@@ -7,139 +7,83 @@ else
     <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Attendant</MudText>
 }
 
-<hr class="separate-line" />
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 
-<div class="row">
-    @if (AttendantModel != null)
-    {
-        <EditForm Model="@AttendantModel" style="width: 100%;">
-            <div class="client-info row">
-                <div class="col-md-2">
-                    <Label ClassName="client-info-label">Name:</Label>
-                </div>
-                <div class="col-md-8">
-                    <TextField ClassName="client-info-text" Placeholder="Default Value" @bind-Value="AttendantModel.planName" />
-                </div>
-            </div>
-            <div class="client-info row">
-                <div class="col-md-2">
-                    <Label ClassName="client-info-label">TimeZone:</Label>
-                </div>
-                <div class="col-md-8">
-                    <select class="client-info-select" @bind="@SelectedTimezoneId">
-                        @foreach (var pbxTimeZone in PbxTimeZones)
-                        {
-                            <option value="@pbxTimeZone.pbxTimeZoneId">@pbxTimeZone.standardName</option>
-                        }
-                    </select>
-                </div>
-            </div>
-            <div class="client-info row">
-                <div class="col-md-2">
-                    <Label ClassName="client-info-label">Open Hours 1:</Label>
-                </div>
-                <div class="col-md-7">
-                    <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours1)" />
-                </div>
-                <div class="col-md-1">
-                    <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1, 1))>
-                        <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="client-info row">
-                <div class="col-md-2">
-                    <Label ClassName="client-info-label">Open Hours 2:</Label>
-                </div>
-                <div class="col-md-7">
-                    <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours2)" />
-                </div>
-                <div class="col-md-1">
-                    <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 2", AttendantModel.openHours2, 2))>
-                        <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="client-info row">
-                <div class="col-md-2">
-                    <Label ClassName="client-info-label">Open Hours 3:</Label>
-                </div>
-                <div class="col-md-7">
-                    <TextField ClassName="client-info-text" Placeholder="Default Value" Value="@OpenHoursString(AttendantModel.openHours3)" />
-                </div>
-                <div class="col-md-1">
-                    <button class="edit-btn" @onclick=@(e => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3, 3))>
-                        <i class="fas fa-pen ms-TextField-icon" role="presentation"></i>
-                    </button>
-                </div>
-            </div>
-            <div class="client-info row">
-                <div class="col-md-2">
-                    <Label ClassName="client-info-label">DID:</Label>
-                </div>
-                <div class="col-md-8">
-                    <TextField ClassName="client-info-text" Placeholder="Default Value" />
-                </div>
-            </div>
-            @if (TTSForGreeting)
-            {
-                <div class="client-info row">
-                    <div class="col-md-2"></div>
-                    <div class="col-md-4">
-                        <TextField Label="Open Greeting" Multiline="true" Resizable="false" rows="6" @bind-Value="AttendantModel.openGreetingText" />
-                    </div>
-                    <div class="col-md-4">
-                        <TextField Label="Closed Greeting" Multiline="true" Resizable="false" rows="6" @bind-Value="AttendantModel.closedGreetingText" />
-                    </div>
-                </div>
-            }
-            else
-            {
-                <div class="client-info row">
-                    <div class="col-md-2">
-                        <Label ClassName="client-info-label">Open Greeting:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" Placeholder="Default Value" @bind-Value="AttendantModel.openGreetingSoundFileName" />
-                    </div>
-                    <div class="col-md-1">
-                        <button class="edit-btn">
-                            <i class="fas fa-play ms-TextField-icon" role="presentation"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="client-info row">
-                    <div class="col-md-2">
-                        <Label ClassName="client-info-label">Closed Greeting:</Label>
-                    </div>
-                    <div class="col-md-7">
-                        <TextField ClassName="client-info-text" Placeholder="Default Value" @bind-Value="AttendantModel.closedGreetingSoundFileName" />
-                    </div>
-                    <div class="col-md-1">
-                        <button class="edit-btn">
-                            <i class="fas fa-play ms-TextField-icon" role="presentation"></i>
-                        </button>
-                    </div>
-                </div>
-            }
-            <div class="row">
-                <div class="col-md-3"></div>
-                <div class="col-md-3 everything-checkbox">
-                    <Checkbox Label="TTS For Greeting:" ClassName="checkbox style-2 pull-right" BoxSide="BoxSide.End" @bind-Checked="TTSForGreeting" />
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4" style="text-align: right">
-                    <PrimaryButton OnClick=@(() => OnSubmitHandler()) IconName="Save">Submit Changes</PrimaryButton>
-                </div>
-
-                <div class="col-md-4" style="text-align: right">
-                    <PrimaryButton OnClick=@(() => OnCancelHandler()) IconName="Clear">Discard Changes</PrimaryButton>
-                </div>
-            </div>
-        </EditForm>
-    }
-</div>
+@if (AttendantModel != null)
+{
+    <MudCard Style="width:100%">
+        <MudCardContent>
+            <MudForm>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="8">
+                        <MudTextField @bind-Value="AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="8">
+                        <MudSelect T="string" Label="Timezone" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@SelectedTimezoneName">
+                            @foreach (var timeZone in PbxTimeZones)
+                            {
+                                <MudSelectItem Value="@timeZone.standardName">@timeZone.standardName</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                    <MudItem xs="8">
+                        <MudTextField Label="Open Hours 1:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@OpenHoursString(AttendantModel.openHours1)"
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                      OnAdornmentClick=@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1, 1)) />
+                    </MudItem>
+                    <MudItem xs="8">
+                        <MudTextField Label="Open Hours 2:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@OpenHoursString(AttendantModel.openHours2)"
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                      OnAdornmentClick=@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours2, 2)) />
+                    </MudItem>
+                    <MudItem xs="8">
+                        <MudTextField Label="Open Hours 3:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@OpenHoursString(AttendantModel.openHours3)"
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                      OnAdornmentClick=@(() => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3, 3)) />
+                    </MudItem>
+                    <MudItem xs="8">
+                        <MudTextField @bind-Value="AttendantModel.planName" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    @if (TTSForGreeting)
+                    {
+                        <MudItem xs="5">
+                            <MudTextField @bind-Value="AttendantModel.openGreetingText" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
+                        </MudItem>
+                        <MudItem xs="5">
+                            <MudTextField @bind-Value="AttendantModel.closedGreetingText" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
+                        </MudItem>
+                    }
+                    else
+                    {
+                        <MudItem xs="8">
+                            <MudTextField @bind-Value="AttendantModel.openGreetingSoundFileName" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+                        <MudItem xs="8">
+                            <MudTextField @bind-Value="AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudItem>
+                    }
+                    <MudItem xs="8" Class="mb-1">
+                        <MudCheckBox @bind-Checked="@TTSForGreeting" Label="TTS For Greeting" Color="Color.Info" />
+                    </MudItem>
+                </MudGrid>
+            </MudForm>
+        </MudCardContent>
+        <MudCardActions>
+            <MudGrid Justify="Justify.Center" Spacing="6">
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnSubmitHandler())>
+                        Submit Changes
+                    </MudButton>
+                </MudItem>
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick=@(() => OnCancelHandler())>
+                        Discard Changes
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudCardActions>
+    </MudCard>
+}
 
 <OpenHoursDlg @ref="@OpenHoursDlg"
               Title="@OpenHoursDlgTitle"

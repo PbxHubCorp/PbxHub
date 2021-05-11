@@ -28,19 +28,19 @@ namespace PbxHub.Admin.Components.Attendants
         private string OpenHoursDlgTitle { get; set; }
         private OpenHours OpenHoursModel { get; set; }        
         private int CurOpenHoursId { get; set; }
-        private int SelectedTimezoneId { get; set; }
+        private string SelectedTimezoneName { get; set; }
 
         protected override void OnParametersSet()
         {
             if (AttendantModel != null && AttendantModel.timeZone != null)
             {
-                SelectedTimezoneId = AttendantModel.timeZone.pbxTimeZoneId;
+                SelectedTimezoneName = AttendantModel.timeZone.standardName;
             }
         }
 
         private async Task OnSubmitHandler()
         {
-            AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.pbxTimeZoneId == SelectedTimezoneId);
+            AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == SelectedTimezoneName);
             AttendantModel.ttsForOpenGreeting = TTSForGreeting;
             AttendantModel.ttsForClosedGreeting = TTSForGreeting;
 

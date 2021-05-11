@@ -5,30 +5,24 @@
 
 @inject IAttendantService AttendantService
 
-<div class="page-header">
-    <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton Href="@NewURL" 
-                       IconName="Add">
-            New Attendant
-        </PrimaryButton>
-    </div>
-    <div class="col-md-6"></div>
-    <div class="col-md-4">
-        <TextField ClassName="searchbar" 
-                   @bind-value="@SearchText" 
-                   @bind-value:event="oninput" 
-                   Placeholder="Search..." />
-    </div>
-</div>
-
-<hr class="separate-line" />
-<br />
-
-<div class="row">
-    <AttendantList Attendants="AutoAttendants" 
-                   OnDeleteAttendant="DeleteAttendant" 
-                   SearchText="@SearchText" />
-</div>
+<MudGrid>
+    <MudItem xs="2">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
+            <MudLink Href="@NewURL" Underline="Underline.None" Color="Color.Info">New Attendant</MudLink>
+        </MudButton>
+    </MudItem>
+    <MudItem xs="6" />
+    <MudItem xs="4">
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <AttendantList Attendants="AutoAttendants" OnDeleteAttendant="DeleteAttendant" SearchText="@SearchText" />
+    </MudItem>
+</MudGrid>
 
 @code {
     [CascadingParameter]
@@ -50,6 +44,7 @@
     protected override async Task OnParametersSetAsync()
     {
         AutoAttendants = (await AttendantService.GetAutoAttendants(Id)).ToList();
+        Console.WriteLine("Debug");
     }
 
     private async Task DeleteAttendant(int attendantId)

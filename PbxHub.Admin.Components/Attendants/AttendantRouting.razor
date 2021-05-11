@@ -3,7 +3,7 @@
 
 <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
 
-<hr class="separate-line" />
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 
 @if (DigitRoutes != null)
 {
@@ -19,9 +19,9 @@
             <MudTd DataLabel="Email">@context.destinationType</MudTd>
             <MudTd DataLabel="DID">@context.destinationName</MudTd>
             <MudTd>
-                <a @onclick="@(() => ShowRoutingDlg(context))">
-                    <i class="fas fa-pen"></i>
-                </a>
+                <MudLink @onclick="@(() => ShowRoutingDlg(context))" Underline="Underline.None" Color="Color.Info">
+                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+                </MudLink>
             </MudTd>
         </RowTemplate>
         <PagerContent>
