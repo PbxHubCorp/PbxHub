@@ -6,7 +6,7 @@
 
 @inject IUserService UserService
 @inject IClientService ClientService
-
+@inject ISnackbar Snackbar
 
 <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnDeleteUser="DeleteUser" />
 
@@ -41,22 +41,31 @@
             User = new User();
         }
         if (User.licenseType == null)
-        { 
+        {
             User.licenseType = new LicenseType();
         }
     }
 
     private async Task SaveUser(User user)
     {
-        if (IsEditPage)
+        try
         {
-            await UserService.Update(Id, user);
+            if (IsEditPage)
+            {
+                await UserService.Update(Id, user);
+            }
+            else
+            {
+                await ClientService.AddUser(ClientId, user);
+            }
+            StateHasChanged();
+            Snackbar.Add("The user was saved successfully.", Severity.Success);
         }
-        else
+        catch (Exception ex)
         {
-            await ClientService.AddUser(ClientId, user);
+            Snackbar.Add("Failed to save the user.", Severity.Error);
         }
-        StateHasChanged();
+
     }
 
     private async Task DiscardUser()

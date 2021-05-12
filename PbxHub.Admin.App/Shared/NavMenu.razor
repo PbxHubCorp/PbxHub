@@ -67,7 +67,7 @@
         var user = authState.User;
         try
         {
-            if (user.IsInRole(Constant.AuthLevel.Administrator.ToString()))
+            if (user.IsInRole(Helpers.AuthLevel.Administrator.ToString()))
             {
                 Clients = (await ClientService.GetAll()).ToList();
                 IsClientsExpanded = false;

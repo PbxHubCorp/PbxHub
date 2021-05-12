@@ -9,6 +9,7 @@ using MudBlazor.Services;
 using BlazorFluentUI;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Services.Middlewares;
+using MudBlazor;
 
 namespace PbxHub.Admin.Server
 {
@@ -28,7 +29,17 @@ namespace PbxHub.Admin.Server
             services.AddRazorPages();
             services.AddServerSideBlazor();
             services.AddBlazorFluentUI();
-            services.AddMudServices();
+            services.AddMudServices(config =>
+            {
+                config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.TopRight;
+                config.SnackbarConfiguration.PreventDuplicates = false;
+                config.SnackbarConfiguration.NewestOnTop = false;
+                config.SnackbarConfiguration.ShowCloseIcon = false;
+                config.SnackbarConfiguration.VisibleStateDuration = 10000;
+                config.SnackbarConfiguration.HideTransitionDuration = 500;
+                config.SnackbarConfiguration.ShowTransitionDuration = 500;
+                config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
+            });
             
             services.AddScoped<AuthenticationStateProvider, CustomAuthenticationProvider>();
             services.AddAuthorizationCore();

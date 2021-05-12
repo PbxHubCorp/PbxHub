@@ -10,10 +10,10 @@
 @inject IAccountService AccountService
 @inject NavigationManager NavigationManager
 
-<LoginForm OnSubmit="OnValidSubmit"></LoginForm>
+<LoginForm OnLogined="Login"></LoginForm>
 
 @code {
-    private async void OnValidSubmit(LoginInfo model)
+    private async void Login(LoginInfo model)
     {
         try
         {

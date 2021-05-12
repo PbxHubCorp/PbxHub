@@ -1,29 +1,17 @@
-﻿@inherits LayoutComponentBase
-
-@using Microsoft.AspNetCore.Components
+﻿@using Microsoft.AspNetCore.Components
 @using BlazorFluentUI.Themes.Default
 
-@inject ThemeProvider ThemeProvider
+@inherits LayoutComponentBase
 
-<div style="height: 100vh; width: 100vw; @dark">
-    @Body
-</div>
+<MudLayout>
+    <MudMainContent Class="login-content">
+        @Body
+    </MudMainContent>
+</MudLayout>
 
 @code{
-    private bool? customTheme;
-    private string dark;
-
-    private Rule ScrollbarRule = new Rule();
-
     protected override void OnInitialized()
     {
-        customTheme = ThemeProvider.Theme.Palette.GetType() == typeof(DefaultPaletteDark);
-
-        var palette = new DefaultPaletteDark();
-        ThemeProvider.UpdateTheme(palette, new DefaultSemanticColorsDark(palette), new DefaultSemanticTextColorsDark(palette));
-
-        dark = $"background-color: {ThemeProvider.Theme.SemanticColors.BodyBackground}";
-
         base.OnInitialized();
     }
 }
