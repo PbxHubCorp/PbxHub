@@ -1,15 +1,15 @@
-﻿@using PbxHub.Admin.Components.PopUpBoxes
+﻿@using PbxHub.Common
 
-@if (Queues != null)
+@if (FilteredQueues != null)
 {
-    <MudTable Items="@Queues" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@FilteredQueues" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh>Name</MudTh>
-            <MudTh>CallerID</MudTh>
-            <MudTh>DID</MudTh>
-            <MudTh>QueueType</MudTh>
-            <MudTh>Allow Follow Me</MudTh>
-            <MudTh>Allow Call Waiting</MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<Queue, object>(x => x.queueName)">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.appendCallerIdnameWith)">CallerID</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.didStr)">DID</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.queueTypeName)">QueueType</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.allowFollowMe)">Allow Follow Me</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.allowCallWaiting)">Allow Call Waiting</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>

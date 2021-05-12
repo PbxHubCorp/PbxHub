@@ -1,12 +1,14 @@
-﻿<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
+﻿@using PbxHub.Common
+
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
 <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 @if (DigitRoutes != null)
 {
     <MudTable Items="@DigitRoutes" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh>Digit</MudTh>
-            <MudTh>Destination Type</MudTh>
-            <MudTh>Destination</MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<DigitRoute, object>(x => x.digit)">Digit</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<DigitRoute, object>(x => x.destinationType)">Destination Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<DigitRoute, object>(x => x.destinationName)">Destination</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>

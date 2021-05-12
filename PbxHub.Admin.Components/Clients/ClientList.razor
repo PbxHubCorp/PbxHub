@@ -1,13 +1,15 @@
-﻿@if (Clients != null)
+﻿@using PbxHub.Common
+
+@if (FilteredClients != null)
 {
-    <MudTable Items="@Clients" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@FilteredClients" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh>Name</MudTh>
-            <MudTh>Key Status</MudTh>
-            <MudTh>Admin Email</MudTh>
-            <MudTh>Dedicated PBX</MudTh>
-            <MudTh>Call History</MudTh>
-            <MudTh>Call Recording</MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<Client, object>(x => x.clientName)">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.keyEnabled)">Key Status</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.administratorEmail)">Admin Email</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.dedicatedPbx)">Dedicated PBX</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.callRecordingHistory)">Call History</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.callRecording)">Call Recording</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>

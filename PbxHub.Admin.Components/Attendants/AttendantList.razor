@@ -1,11 +1,13 @@
-﻿@if (Attendants != null)
+﻿@using PbxHub.Common
+ 
+@if (FilteredAttendants != null)
 {
-    <MudTable Items="@Attendants" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@FilteredAttendants" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh>Name</MudTh>
-            <MudTh>TTS Open Type</MudTh>
-            <MudTh>TTS Closed Type</MudTh>
-            <MudTh>Time Based</MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<AutoAttendant, object>(x=>x.planName)">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<AutoAttendant, object>(x => x.ttsOpenGreetingType)">TTS Open Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<AutoAttendant, object>(x => x.ttsClosedGreetingType)">TTS Closed Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<AutoAttendant, object>(x => x.timeBased)">Time Based</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>

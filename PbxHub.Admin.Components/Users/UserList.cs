@@ -1,9 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
-using PbxHub.Admin.Components.PopUpBoxes;
 
 namespace PbxHub.Admin.Components.Users
 {
@@ -17,9 +17,22 @@ namespace PbxHub.Admin.Components.Users
 
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
-        
+
+        private List<User> FilteredUsers { get; set; }
         private MudMessageBox MBox { get; set; }
         private User SelectedUser { get; set; }
+
+        protected override void OnParametersSet()
+        {
+            if (SearchText != null && SearchText.Length > 0)
+            {
+                FilteredUsers = Users.Where(user => user.fullName.ToLower().Contains(SearchText.ToLower())).ToList();
+            }
+            else
+            {
+                FilteredUsers = Users;
+            }            
+        }
 
         private async Task OnDeleteHandler(int userId)
         {

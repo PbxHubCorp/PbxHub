@@ -1,9 +1,12 @@
-﻿<MudDialog>
+﻿@using PbxHub.Common
+
+<MudDialog>
     <TitleContent>
         <MudGrid Justify="Justify.Center">
             <MudItem xs="6">
                 <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"
+                              TextChanged="@(() => OnSearchHandler())"/>
             </MudItem>
         </MudGrid>        
         <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
@@ -11,13 +14,13 @@
     <DialogContent>
         <MudGrid>
             <MudItem xs="12">
-                @if (QueueEligibleUsers != null)
+                @if (FilteredUsers != null)
                 {
-                    <MudTable Items="@QueueEligibleUsers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
+                    <MudTable Items="@FilteredUsers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
                               @bind-SelectedItems="SelectedUsers" Style="width:100%;" >
                         <HeaderContent>
-                            <MudTh>Name</MudTh>
-                            <MudTh>Extension</MudTh>
+                            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<User, object>(x => x.fullName)">Name</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.extension)">Extension</MudTableSortLabel></MudTh>
                         </HeaderContent>
                         <RowTemplate>
                             <MudTd DataLabel="Name">@context.fullName</MudTd>

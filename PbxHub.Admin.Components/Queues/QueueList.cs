@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Linq;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
-using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Queues
@@ -18,8 +18,22 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<int> OnDeleteQueue { get; set; }
 
+        private List<Queue> FilteredQueues { get; set; }
         private MudMessageBox MBox { get; set; }
         private Queue SelectedQueue { get; set; }
+
+        protected override void OnParametersSet()
+        {
+            if (SearchText != null && SearchText.Length > 0)
+            {
+                FilteredQueues = Queues.Where(queue => queue.queueName.ToLower().Contains(SearchText.ToLower())).ToList();
+            }
+            else
+            {
+                FilteredQueues = Queues;
+            }
+            base.OnParametersSet();
+        }
 
         private async Task OnDeleteHandlerAsync(int queueId)
         {

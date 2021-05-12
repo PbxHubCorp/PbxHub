@@ -1,11 +1,13 @@
-﻿<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
+﻿@using PbxHub.Common
+
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
 <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 @if (QueueSupervisors != null)
 {
     <MudTable Items="@QueueSupervisors" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh>Name</MudTh>
-            <MudTh>Extension</MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<QueueSupervisor, object>(x => x.fullName)">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<QueueSupervisor, object>(x => x.extension)">Extension</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>
