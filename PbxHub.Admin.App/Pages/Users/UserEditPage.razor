@@ -26,7 +26,7 @@
 
     protected override void OnInitialized()
     {
-        @*Layout.TopHeader = "Edit User";*@
+        Layout.NavHeader = "Edit User";
     }
 
     protected override async Task OnParametersSetAsync()
@@ -58,12 +58,19 @@
             {
                 await ClientService.AddUser(ClientId, user);
             }
-            StateHasChanged();
             Snackbar.Add("The user was saved successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The user was saved successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            }) ;
+            StateHasChanged();
         }
         catch (Exception ex)
         {
             Snackbar.Add("Failed to save the user.", Severity.Error);
+            Console.WriteLine(ex.Message);
         }
 
     }
@@ -83,8 +90,17 @@
 
     private async Task DeleteUser(int userId)
     {
-        await UserService.Delete(userId);
-        User = new User();
-        StateHasChanged();
+        try
+        {
+            await UserService.Delete(userId);
+            User = new User();
+            Snackbar.Add("The user was deleted successfully.", Severity.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to delete the user.", Severity.Error);
+            Console.WriteLine(ex.Message);
+        }
     }
 }
