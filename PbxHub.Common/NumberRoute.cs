@@ -9,11 +9,11 @@ namespace PbxHub.Common
     public class NumberRoute
     {
         public int numberRouteId { get; set; }
-        public int phoneNumber { get; set; }
-        public int callerId { get; set; }
+        public long phoneNumber { get; set; }
+        public Nullable <long> callerId { get; set; }
         public Destination destination { get; set; }
         public UserLite userFirst { get; set; }
-        public int clientId { get; set; }
+        public Nullable <int> clientId { get; set; }
         public string assignDate { get; set; }
         public CallerIdPool callerIdPool { get; set; }
         public string lastUsedInPoolDateTime { get; set; }

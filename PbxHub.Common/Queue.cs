@@ -18,7 +18,7 @@ namespace PbxHub.Common
         [Required]
         public int queueTypeId { get; set; }
         public string queueTypeName { get; set; }
-        public Nullable<int> overrideRingTime { get; set; }
+        public Nullable <int> overrideRingTime { get; set; }
         public bool allowCallWaiting { get; set; }
         [Required]
         public int noAnswerAdvanceTimer { get; set; }

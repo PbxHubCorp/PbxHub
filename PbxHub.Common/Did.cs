@@ -8,6 +8,6 @@ namespace PbxHub.Common
 {
     public class Did
     {
-        public int phoneNumber { get; set; }
+        public long phoneNumber { get; set; }
     }
 }
