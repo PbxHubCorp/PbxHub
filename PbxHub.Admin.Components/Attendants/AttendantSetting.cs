@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using PbxHub.Admin.Components.PopUpBoxes;
 
 namespace PbxHub.Admin.Components.Attendants
 {
@@ -108,6 +109,12 @@ namespace PbxHub.Admin.Components.Attendants
                 default:
                     break;
             }
+        }
+
+        private void ShowDidListDlg()
+        {
+            var parameters = new DialogParameters { ["Dids"] = AttendantModel.didList };
+            DialogService.Show<DidListsDlg>(null, parameters);
         }
     }
 }

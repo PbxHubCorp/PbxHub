@@ -1,5 +1,5 @@
 ﻿@using PbxHub.Common
- 
+
 @if (FilteredAttendants != null)
 {
     <MudTable Items="@FilteredAttendants" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
@@ -45,8 +45,7 @@
         </CancelButton>
     </MudMessageBox>
 }
-
-@*<ConfirmMessageBox @ref="DeleteConfirmation"
-    Title="Delete Confirmation"
-    Message=@($"Are you sure you want to delete the Auto Attendant?")
-    ConfirmationChanged="ConfirmDelete" />*@
+else
+{
+    <MudText Typo="Typo.overline" Color="Color.Info">No Data of Auto Attendants</MudText>
+}
