@@ -45,7 +45,21 @@
     protected override async Task OnParametersSetAsync()
     {
         NewUserURL = "/users/new/" + Id;
-        Users = (await ClientService.GetUsers(Id)).ToList();
+        try
+        {
+            Users = (await ClientService.GetUsers(Id)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
+        }
     }
 
     private async Task DeleteUser(int userId)
@@ -55,11 +69,23 @@
             await UserService.Delete(userId);
             Users = (await ClientService.GetUsers(Id)).ToList();
             Snackbar.Add("The user was deleted successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The user was deleted successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
             StateHasChanged();
         }
         catch (Exception ex)
         {
             Snackbar.Add("Failed to delete the user.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to delete the user.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
             Console.WriteLine(ex.Message);
         }
     }

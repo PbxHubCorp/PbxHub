@@ -7,6 +7,7 @@
 @using PbxHub.Common
 
 @inject IClientService ClientService
+@inject ISnackbar Snackbar
 
 <ClientEdit ClientModel="@Client" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
 
@@ -27,39 +28,88 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        if (IsEditPage)
+        try
         {
-            Client = await ClientService.GetById(Id);
+            if (IsEditPage)
+            {
+                Client = await ClientService.GetById(Id);
+            }
+            else
+            {
+                Client = new Client();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            Client = new Client();
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
     }
 
     private async Task SaveClient(Client client)
     {
-        if (IsEditPage)
+        try
         {
-            await ClientService.Update(Id, client);
+            if (IsEditPage)
+            {
+                await ClientService.Update(Id, client);
+            }
+            else
+            {
+                Client = await ClientService.CreateClient(client);
+            }
+            Snackbar.Add("The client was saved successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The client was saved successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            StateHasChanged();
         }
-        else
+        catch (Exception ex)
         {
-            Client = await ClientService.CreateClient(client);
+            Snackbar.Add("Failed to save the client.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to save the client.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
-        StateHasChanged();
     }
 
     private async Task DiscardClient()
     {
-        if (IsEditPage)
+        try
         {
-            Client = await ClientService.GetById(Id);
+            if (IsEditPage)
+            {
+                Client = await ClientService.GetById(Id);
+            }
+            else
+            {
+                Client = new Client();
+            }
+            StateHasChanged();
         }
-        else
+        catch (Exception ex)
         {
-            Client = new Client();
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
-        StateHasChanged();
     }
 }

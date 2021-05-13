@@ -7,6 +7,7 @@
 
 @inject IClientService ClientService
 @inject IQueueService QueueService
+@inject ISnackbar Snackbar
 
 <MudGrid>
     <MudItem xs="2">
@@ -46,13 +47,48 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        Queues = (await ClientService.GetQueues(Id)).ToList();
+        try
+        {
+            Queues = (await ClientService.GetQueues(Id)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
+        }
     }
 
     private async Task DeleteQueue(int queueId)
     {
-        await QueueService.Delete(queueId);
-        Queues = (await ClientService.GetQueues(Id)).ToList();
-        StateHasChanged();
+        try
+        {
+            await QueueService.Delete(queueId);
+            Queues = (await ClientService.GetQueues(Id)).ToList();
+            Snackbar.Add("The queue was deleted successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The queue was deleted successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to delete the queue.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to delete the queue.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
+        }
     }
 }

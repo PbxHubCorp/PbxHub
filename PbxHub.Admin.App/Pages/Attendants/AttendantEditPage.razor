@@ -5,20 +5,16 @@
 @using PbxHub.Common
 
 @inject IAttendantService AttendantService
+@inject ISnackbar Snackbar
 
-<div class="row">
-    <div class="col-md-8">
-        <AttendantSetting AttendantModel="AutoAttendant" 
-                          TTSForGreeting="TtsForGreeting" 
-                          PbxTimeZones="PbxTimeZones"
-                          OnSaveAutoAttendant="SaveAutoAttendant"
-                          OnDiscardAntoAttendant="DiscardAutoAttendant" />
-    </div>
-    <div class="col-md-4">
-        <AttendantRouting DigitRoutes="DigitRoutes" 
-                          DestinationTypes="DestinationTypes" />
-    </div>
-</div>
+<MudGrid>
+    <MudItem xs="12" sm="12" md="8">
+        <AttendantSetting AttendantModel="AutoAttendant" TTSForGreeting="TtsForGreeting" PbxTimeZones="PbxTimeZones" OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="4">
+        <AttendantRouting DigitRoutes="DigitRoutes" DestinationTypes="DestinationTypes" />
+    </MudItem>
+</MudGrid>
 
 @code {
     [CascadingParameter]
@@ -44,22 +40,56 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
         await InitAttendantModel();
+        try
+        {
+            PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
+        }
     }
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)
     {
-        if (IsEditPage)
+        try
         {
+            if (IsEditPage)
+            {
 
+            }
+            else
+            {
+                await AttendantService.CreateAutoAttendant(ClientId, attendant);
+            }
+            Snackbar.Add("The auto attendant was saved successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The auto attendant was saved successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            StateHasChanged();
         }
-        else
+        catch (Exception ex)
         {
-            await AttendantService.CreateAutoAttendant(ClientId, attendant);
+            Snackbar.Add("Failed to save the auto attendant.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to save the auto attendant.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
-
-        StateHasChanged();
     }
 
     private async Task DiscardAutoAttendant()
@@ -70,26 +100,40 @@
 
     private async Task InitAttendantModel()
     {
-        if (IsEditPage)
+        try
         {
-            AutoAttendant = await AttendantService.GetAutoAttendant(Id);
-            DestinationTypes = (await AttendantService.GetDestinationTypes((int)AutoAttendant.clientId)).ToList();
-        }
-        else
-        {
-            AutoAttendant = await AttendantService.GetTemplate(ClientId);
-            DestinationTypes = (await AttendantService.GetDestinationTypes(ClientId)).ToList();
-        }
+            if (IsEditPage)
+            {
+                AutoAttendant = await AttendantService.GetAutoAttendant(Id);
+                DestinationTypes = (await AttendantService.GetDestinationTypes((int)AutoAttendant.clientId)).ToList();
+            }
+            else
+            {
+                AutoAttendant = await AttendantService.GetTemplate(ClientId);
+                DestinationTypes = (await AttendantService.GetDestinationTypes(ClientId)).ToList();
+            }
 
-        if (AutoAttendant != null)
-        {
-            TtsForGreeting = AutoAttendant.ttsForOpenGreeting;
-            DigitRoutes = AutoAttendant.routing;
+            if (AutoAttendant != null)
+            {
+                TtsForGreeting = AutoAttendant.ttsForOpenGreeting;
+                DigitRoutes = AutoAttendant.routing;
+            }
+            else
+            {
+                TtsForGreeting = false;
+                DigitRoutes = new List<DigitRoute>();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            TtsForGreeting = false;
-            DigitRoutes = new List<DigitRoute>();
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
     }
 }

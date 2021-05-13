@@ -31,18 +31,32 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        LicenseTypes = (await UserService.GetLicenseType()).ToList();
-        if (IsEditPage)
+        try
         {
-            User = await UserService.GetById(Id);
+            LicenseTypes = (await UserService.GetLicenseType()).ToList();
+            if (IsEditPage)
+            {
+                User = await UserService.GetById(Id);
+            }
+            else
+            {
+                User = new User();
+            }
+            if (User.licenseType == null)
+            {
+                User.licenseType = new LicenseType();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            User = new User();
-        }
-        if (User.licenseType == null)
-        {
-            User.licenseType = new LicenseType();
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
     }
 
@@ -64,12 +78,18 @@
                 Message = "The user was saved successfully.",
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Success
-            }) ;
+            });
             StateHasChanged();
         }
         catch (Exception ex)
         {
             Snackbar.Add("Failed to save the user.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to save the user.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
             Console.WriteLine(ex.Message);
         }
 
@@ -77,15 +97,29 @@
 
     private async Task DiscardUser()
     {
-        if (IsEditPage)
+        try
         {
-            User = await UserService.GetById(Id);
+            if (IsEditPage)
+            {
+                User = await UserService.GetById(Id);
+            }
+            else
+            {
+                User = new User();
+            }
+            StateHasChanged();
         }
-        else
+        catch (Exception ex)
         {
-            User = new User();
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
-        StateHasChanged();
     }
 
     private async Task DeleteUser(int userId)
@@ -95,11 +129,23 @@
             await UserService.Delete(userId);
             User = new User();
             Snackbar.Add("The user was deleted successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The user was deleted successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
             StateHasChanged();
         }
         catch (Exception ex)
         {
             Snackbar.Add("Failed to delete the user.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to delete the user.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
             Console.WriteLine(ex.Message);
         }
     }
