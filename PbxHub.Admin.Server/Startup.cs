@@ -6,7 +6,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using MudBlazor.Services;
-using BlazorFluentUI;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Services.Middlewares;
 using MudBlazor;
@@ -28,7 +27,6 @@ namespace PbxHub.Admin.Server
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
-            services.AddBlazorFluentUI();
             services.AddMudServices(config =>
             {
                 config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.TopRight;
