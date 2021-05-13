@@ -38,7 +38,7 @@
 
     protected override void OnInitialized()
     {
-        @*Layout.TopHeader = "Clients";*@
+        Layout.NavHeader = "Clients";
     }
 
     protected override async Task OnParametersSetAsync()
@@ -46,7 +46,7 @@
         Clients = (await ClientService.GetAll()).ToList();
     }
 
-    private async Task ShowConfirmPwdDlg(int clientId)
+    private void ShowConfirmPwdDlg(int clientId)
     {
         SelectedId = clientId;
         DialogService.Show<ConfirmPasswordDlg>(null);

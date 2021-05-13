@@ -5,6 +5,7 @@
 
 @inject IUserService UserService
 @inject IClientService ClientService
+@inject ISnackbar Snackbar
 
 <MudGrid>
     <MudItem xs="2">
@@ -38,7 +39,7 @@
 
     protected override void OnInitialized()
     {
-        @*Layout.TopHeader = "Users";*@
+        Layout.NavHeader = "Users";
     }
 
     protected override async Task OnParametersSetAsync()
@@ -49,8 +50,17 @@
 
     private async Task DeleteUser(int userId)
     {
-        await UserService.Delete(userId);
-        Users = (await ClientService.GetUsers(Id)).ToList();
-        StateHasChanged();
+        try
+        {
+            await UserService.Delete(userId);
+            Users = (await ClientService.GetUsers(Id)).ToList();
+            Snackbar.Add("The user was deleted successfully.", Severity.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to delete the user.", Severity.Error);
+            Console.WriteLine(ex.Message);
+        }
     }
 }

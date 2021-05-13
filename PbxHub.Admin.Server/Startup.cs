@@ -43,7 +43,6 @@ namespace PbxHub.Admin.Server
             
             services.AddScoped<AuthenticationStateProvider, CustomAuthenticationProvider>();
             services.AddAuthorizationCore();
-
             services.AddScoped<ILocalStorageService, LocalStorageService>();
 
             services.AddHttpClient<IClientService, ClientService>(client =>
