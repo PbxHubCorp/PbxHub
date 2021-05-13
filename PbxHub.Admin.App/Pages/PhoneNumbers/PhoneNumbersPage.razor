@@ -8,30 +8,24 @@
 @inject IPhoneNumberService PhoneNumberService
 @inject IClientService ClientService
 
-<div class="page-header">
-    <div class="col-xs-5 col-sd-4 col-md-2">
-        <PrimaryButton IconName="Add" 
-                       Href="@NewURL">
-            New PhoneNumber
-        </PrimaryButton>
-    </div>
-    <div class="col-md-6">
-    </div>
-    <div class="col-md-4">
-        <TextField ClassName="searchbar" 
-                   @bind-value="@SearchText" 
-                   @bind-value:event="oninput" 
-                   Placeholder="Search..." />
-    </div>
-</div>
-
-<hr class="separate-line" />
-<br />
-
-<div class="row">
-    <PhoneNumberList PhoneNumbers="@PhoneNumbers"
-                     SearchText="@SearchText" />
-</div>
+<MudGrid>
+    <MudItem xs="4">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
+            <MudLink Href="@NewURL" Underline="Underline.None" Color="Color.Info">New Number</MudLink>
+        </MudButton>
+    </MudItem>
+    <MudItem xs="4" />
+    <MudItem xs="4">
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <PhoneNumberList PhoneNumbers="@PhoneNumbers" SearchText="@SearchText" />
+    </MudItem>
+</MudGrid>
 
 @code {
     [CascadingParameter]
