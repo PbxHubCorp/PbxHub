@@ -11,11 +11,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="BlazorFluentUI.CoreComponents" Version="5.2.7" />
-    <PackageReference Include="BlazorFluentUI.ListComponents" Version="5.2.7" />
     <PackageReference Include="Microsoft.AspNetCore.Blazor.HttpClient" Version="3.2.0-preview1.20073.1" />
     <PackageReference Include="MudBlazor" Version="5.0.8" />
-    <PackageReference Include="Sve.Blazor.DataTable" Version="1.0.11-alpha" />
   </ItemGroup>
 
   <ItemGroup>
