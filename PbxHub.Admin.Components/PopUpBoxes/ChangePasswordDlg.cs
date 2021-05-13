@@ -13,7 +13,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         private string ConfirmPassword { get; set; }
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
-        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;        
+        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
 
         private void OnShowPassword()
         {

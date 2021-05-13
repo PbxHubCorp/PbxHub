@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Account
@@ -8,22 +9,45 @@ namespace PbxHub.Admin.Components.Account
     public partial class LoginForm : ComponentBase
     {
         [Parameter]
-        public EventCallback<LoginInfo> OnSubmit { get; set; }
+        public EventCallback<LoginInfo> OnLogined { get; set; }
+
+        private MudForm form { get; set; }
+        private bool success { get; set; }
 
         private LoginInfo model = new LoginInfo();
-        private bool loading;
-        
-        private async Task OnValidSubmit()
-        {            
-            try
+        private bool IsShowPassword { get; set; }
+        private InputType PasswordInput = InputType.Password;
+        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+
+        private void OnShowPassword()
+        {
+            if (IsShowPassword)
             {
-                loading = true;
-                await OnSubmit.InvokeAsync(model);
+                IsShowPassword = false;
+                PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+                PasswordInput = InputType.Password;
             }
-            catch (Exception ex)
+            else
             {
-                loading = false;
-                Console.WriteLine(ex);
+                IsShowPassword = true;
+                PasswordInputIcon = Icons.Material.Outlined.Visibility;
+                PasswordInput = InputType.Text;
+            }
+        }
+
+        private async Task OnSubmit()
+        {
+            form.Validate();
+            if (success)
+            {
+                try
+                {
+                    await OnLogined.InvokeAsync(model);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                }
             }
         }
     }
