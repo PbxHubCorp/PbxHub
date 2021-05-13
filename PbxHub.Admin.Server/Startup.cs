@@ -65,11 +65,6 @@ namespace PbxHub.Admin.Server
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
 
-            services.AddHttpClient<IPhoneNumberService, PhoneNumberService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
             services.AddHttpClient<INumberRouteService, NumberRouteService>(client =>
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
