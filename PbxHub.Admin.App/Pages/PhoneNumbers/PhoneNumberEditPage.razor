@@ -1,0 +1,37 @@
+﻿@page "/phonenumbers/{Id:int}"
+@page "/phonenumbers/new"
+
+@using PbxHub.Admin.Components.PhoneNumbers
+@using PbxHub.Common
+
+@inject IPhoneNumberService PhoneNumberService
+
+<PhoneNumberEdit PhoneNumberModel="@PhoneNumber" />
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private PhoneNumber PhoneNumber { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+
+    protected override void OnInitialized()
+    {
+        Layout.NavHeader = "Edit PhoneNumber";
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsEditPage)
+        {
+            PhoneNumber = await PhoneNumberService.GetById(Id);
+        }
+        else
+        {
+            PhoneNumber = new PhoneNumber();
+        }
+    }
+}
