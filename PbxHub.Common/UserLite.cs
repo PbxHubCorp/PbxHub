@@ -1,0 +1,9 @@
+﻿namespace PbxHub.Common
+{
+    public class UserLite
+    {
+        public int id { get; set; }
+        public string firstName { get; set; }
+        public string lastName { get; set; }
+    }
+}

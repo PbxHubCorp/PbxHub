@@ -1,0 +1,23 @@
+﻿@layout Layout
+@page "/account/login"
+
+@inject IAccountService AccountService
+@inject NavigationManager NavigationManager
+
+<LoginForm OnLogined="Login" />
+
+@code 
+{
+    private async void Login(LoginInfo model)
+    {
+        try
+        {
+            await AccountService.Login(model);
+            NavigationManager.NavigateTo("/dashboard");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex);
+        }
+    }
+}

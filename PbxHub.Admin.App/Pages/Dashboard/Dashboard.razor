@@ -1,0 +1,43 @@
+﻿@page "/dashboard"
+
+@attribute [Authorize(Roles = "Administrator")]
+
+<MudGrid>
+    <MudItem xs="2">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" Class="mb-3" StartIcon="@Icons.Material.Outlined.Add">
+            New Title
+        </MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudGrid>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Devices Online" ItemValue="9" ItemColor="#00ff00" />
+            </MudItem>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Devices Offline" ItemValue="9" ItemColor="#ff0000" />
+            </MudItem>
+        </MudGrid>
+        <MudGrid>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Inbound Calls" ItemValue="200" ItemColor="#00ff00" />
+            </MudItem>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Outbound Calls" ItemValue="500" ItemColor="#ff0000" />
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+</MudGrid>
+
+@code 
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Layout.NavHeader = "Dashboard";
+    }
+}
