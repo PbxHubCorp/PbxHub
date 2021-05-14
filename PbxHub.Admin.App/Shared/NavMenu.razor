@@ -19,14 +19,14 @@
                     <MudNavLink Href="@("/clients/"+client.clientId+"/users")" Icon="@Icons.Material.Outlined.Group" >Users</MudNavLink>
                     <MudNavLink Href="@("/clients/"+client.clientId+"/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
                     <MudNavLink Href="@("/clients/"+client.clientId+"/attendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/numberroutes")" Icon="@Icons.Material.Outlined.Dialpad">PhoneNumber Routes</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/callflows")" Icon="@Icons.Material.Outlined.Call">Call Flows</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/reportings")"  Icon="@Icons.Material.Outlined.Pageview">Reporting</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
+                    <MudNavLink Href="@("/clients/"+client.clientId+"/reportings")"  Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
                 </MudNavGroup>
             }
         }
     </MudNavGroup>
-    <MudNavLink Href="/maintenance" Icon="@Icons.Material.Outlined.Build">Maintenance</MudNavLink>
+    <MudNavLink Href="/maintenance" Icon="@Icons.Material.Outlined.Settings">Maintenance</MudNavLink>
 </MudNavMenu>
 
 @code {
