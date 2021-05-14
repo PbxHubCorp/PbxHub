@@ -2,10 +2,8 @@
 
 @attribute [Authorize]
 
-@using PbxHub.Admin.Components.NumberRoutes
-@using PbxHub.Common
-
 @inject INumberRouteService NumberRouteService
+@inject ISnackbar Snackbar
 
 <MudGrid>
     <MudItem xs="4">
@@ -40,7 +38,7 @@
 
     protected override void OnInitialized()
     {
-        @*Layout.TopHeader = "Phone Numbers";*@
+        Layout.NavHeader = "Number Routes";
         NewURL = "/numberroutes/new/" + Id;
     }
 
@@ -52,6 +50,13 @@
         }
         catch (Exception ex)
         {
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
             NumberRoutes = null;
             Console.WriteLine(ex.Message);
         }

@@ -3,15 +3,13 @@
 
 @attribute [Authorize]
 
-@using PbxHub.Admin.Components.Clients
-@using PbxHub.Common
-
 @inject IClientService ClientService
 @inject ISnackbar Snackbar
 
 <ClientEdit ClientModel="@Client" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

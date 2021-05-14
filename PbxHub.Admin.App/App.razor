@@ -18,14 +18,14 @@
                 <RedirectToLogin />
             </NotAuthorized>
             <Authorizing>
-                <p>Just checking with the boss you can come in.</p>
+                <MudText Typo="Typo.body2" Align="Align.Center" Color="Color.Warning">Just checking with the boss you can come in.</MudText>
             </Authorizing>
         </AuthorizeRouteView>
     </Found>
     <NotFound>
         <CascadingAuthenticationState>
             <LayoutView Layout="@typeof(MainLayout)">
-                <p>Sorry, there's nothing at this address.</p>
+                <MudText Typo="Typo.body2" Align="Align.Center" Color="Color.Error">Sorry, there's nothing at this address.</MudText>
             </LayoutView>
         </CascadingAuthenticationState>
     </NotFound>

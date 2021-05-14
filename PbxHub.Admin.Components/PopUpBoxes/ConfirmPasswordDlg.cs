@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
-using MudBlazor;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 
 namespace PbxHub.Admin.Components.PopUpBoxes
 {
@@ -11,7 +11,6 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
-
 
         private string PasswordValue { get; set; }
         private bool IsShowPassword { get; set; }

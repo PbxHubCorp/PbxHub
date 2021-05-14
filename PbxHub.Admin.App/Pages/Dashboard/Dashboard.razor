@@ -2,8 +2,6 @@
 
 @attribute [Authorize(Roles = "Administrator")]
 
-@using PbxHub.Admin.Components.Dashboard
-
 <MudGrid>
     <MudItem xs="2">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" Class="mb-3" StartIcon="@Icons.Material.Outlined.Add">
@@ -33,7 +31,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

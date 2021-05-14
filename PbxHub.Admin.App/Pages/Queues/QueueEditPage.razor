@@ -1,9 +1,6 @@
 ﻿@page "/queues/{Id:int}"
 @page "/queues/new/{ClientId:int}"
 
-@using PbxHub.Admin.Components.Queues
-@using PbxHub.Common
-
 @inject IQueueService QueueService
 @inject IQueueMemberService QueueMemberService
 @inject ISnackbar Snackbar
@@ -22,7 +19,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

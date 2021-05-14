@@ -7,20 +7,23 @@
     @foreach (var notification in Layout.Notifications)
     {
         <MudCard Outlined="true" Class="mb-1">
-            <MudCardHeader>
+            <MudCardHeader Class="pa-1">
                 <CardHeaderContent>
-                    <MudText Typo="Typo.overline" Color="@GetColor(notification.Type)">@notification.NotifyTime.ToString("yyyy-MM-dd HH:mm")</MudText>
-                    <MudText Typo="Typo.body1" Color="@GetColor(notification.Type)">@notification.Message</MudText>
+                    <MudText Typo="Typo.overline" Color="Color.Inherit">@notification.NotifyTime.ToString("yyyy-MM-dd HH:mm")</MudText>                    
                 </CardHeaderContent>
                 <CardHeaderActions>
-                    <MudIconButton Icon="@Icons.Material.Outlined.Close" Color="Color.Default" @onclick="@(() => Layout.DeleteNotification(notification))" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Close" Color="Color.Default" Size="Size.Small" @onclick="@(() => Layout.DeleteNotification(notification))" />
                 </CardHeaderActions>
             </MudCardHeader>
+            <MudCardContent Class="pa-1">
+                <MudText Typo="Typo.body1" Color="@GetColor(notification.Type)">@notification.Message</MudText>
+            </MudCardContent>
         </MudCard>
     }
 </MudDrawerContainer>
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

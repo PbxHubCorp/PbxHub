@@ -4,12 +4,10 @@
 
 @attribute [Authorize]
 
-@using PbxHub.Admin.App.Pages.Dashboard
-
 <Dashboard />
 
-@code{
-    // Gets a reference to the MainLayout component
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

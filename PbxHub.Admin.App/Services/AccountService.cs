@@ -1,5 +1,4 @@
-﻿using System.Collections.Generic;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Common;
@@ -22,9 +21,7 @@ namespace PbxHub.Admin.App.Services
         private readonly HttpClient _httpClient;
         private NavigationManager _navigationManager;
         private ILocalStorageService _localStorageService;
-
         private readonly AuthenticationStateProvider _authenticationStateProvider;
-
 
         public LoginUser User { get; private set; }
 
@@ -46,7 +43,6 @@ namespace PbxHub.Admin.App.Services
             User = await _httpClient.PostJsonAsync<LoginUser>("/api/Login", model);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
             (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
-
         }
 
         public async Task Logout()
@@ -55,7 +51,6 @@ namespace PbxHub.Admin.App.Services
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
             _navigationManager.NavigateTo("account/login");
             (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
-
         }        
     }
 }

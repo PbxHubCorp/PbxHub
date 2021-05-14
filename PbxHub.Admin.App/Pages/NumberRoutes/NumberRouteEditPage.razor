@@ -1,14 +1,16 @@
 ﻿@page "/numberroutes/{Id:int}"
 @page "/numberroutes/new/{ClientId:int}"
 
-@using PbxHub.Admin.Components.NumberRoutes
-@using PbxHub.Common
-
 @inject INumberRouteService NumberRouteService
+@inject ISnackbar Snackbar
 
 <NumberRouteEdit NumberRouteModel="@NumberRoute" />
 
-@code {
+@code 
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
     [Parameter]
     public int Id { get; set; }
 
@@ -18,15 +20,35 @@
     private NumberRoute NumberRoute { get; set; }
     private bool IsEditPage { get => Id > 0; }
 
+    protected override void OnInitialized()
+    {
+        Layout.NavHeader = "Edit Number Route";
+    }
+
     protected override async Task OnParametersSetAsync()
     {
-        if (IsEditPage)
+        try
         {
-            NumberRoute = await NumberRouteService.GetNumberRoute(Id);
+            if (IsEditPage)
+            {
+                NumberRoute = await NumberRouteService.GetNumberRoute(Id);
+            }
+            else
+            {
+                NumberRoute = new NumberRoute();
+            }
         }
-        else
+        catch (Exception ex)
         {
-            NumberRoute = new NumberRoute();
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
         }
+
     }
 }

@@ -48,7 +48,7 @@ namespace PbxHub.Admin.App.Services.Middlewares
                 return anonymous;
             }
 
-            string role = "";
+            string role;
             switch (User.authLevel)
             {
                 case 1:
@@ -68,19 +68,13 @@ namespace PbxHub.Admin.App.Services.Middlewares
                     break;
             }
 
-            // role = "Administrator";
-            // role = "User";
-
             var identity = new ClaimsIdentity(new[]
                 {
-                new Claim(ClaimTypes.Name, User.firstName),
-                new Claim(ClaimTypes.Email, User.email),
-                new Claim(ClaimTypes.Role, role)
-                }, Constant.CLAIM_AUTH_TYPE);
-
-            /*var identityToken = string.IsNullOrEmpty(token)
-                ? new ClaimsIdentity()
-                : new ClaimsIdentity(JwtParser.ParseClaimsFromJwt(token), Constant.CLAIM_AUTH_TYPE);*/
+					new Claim(ClaimTypes.Name, User.firstName),
+					new Claim(ClaimTypes.Email, User.email),
+					new Claim(ClaimTypes.Role, role)
+                }, 
+				Constant.CLAIM_AUTH_TYPE);
 
             var userClaimPrincipal = new ClaimsPrincipal(identity);
 			var authState = new AuthenticationState(userClaimPrincipal);

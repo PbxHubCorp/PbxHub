@@ -1,8 +1,5 @@
 ﻿@page "/clients/{Id:int}/attendants"
 
-@using PbxHub.Admin.Components.Attendants
-@using PbxHub.Common
-
 @inject IAttendantService AttendantService
 @inject ISnackbar Snackbar
 
@@ -25,7 +22,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -57,6 +55,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
+            AutoAttendants = null;
             Console.WriteLine(ex.Message);
         }
     }

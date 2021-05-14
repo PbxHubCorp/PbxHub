@@ -2,10 +2,6 @@
 
 @attribute [Authorize]
 
-@using PbxHub.Admin.Components.Clients
-@using PbxHub.Admin.Components.PopUpBoxes
-@using PbxHub.Common
-
 @inject IClientService ClientService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
@@ -29,7 +25,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -57,6 +54,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
+            Clients = null;
             Console.WriteLine(ex.Message);
         }
     }

@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PbxHub.Common
 {
@@ -28,7 +25,6 @@ namespace PbxHub.Common
         public string ttsOpenGreetingType => ttsForOpenGreeting ? "Text" : "Sound";
         public string ttsClosedGreetingType => ttsForClosedGreeting ? "Text" : "Sound";
         public bool timeBased => (openHours1 != null || openHours2 != null || openHours3 != null) ? true : false;
-
         public string DidListStr
         {
             get

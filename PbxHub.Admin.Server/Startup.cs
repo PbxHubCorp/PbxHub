@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Services.Middlewares;
-using MudBlazor;
 
 namespace PbxHub.Admin.Server
 {
@@ -21,12 +21,12 @@ namespace PbxHub.Admin.Server
 
         public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
-        // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddRazorPages();
+
             services.AddServerSideBlazor();
+
             services.AddMudServices(config =>
             {
                 config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.TopRight;
@@ -40,7 +40,9 @@ namespace PbxHub.Admin.Server
             });
             
             services.AddScoped<AuthenticationStateProvider, CustomAuthenticationProvider>();
+
             services.AddAuthorizationCore();
+
             services.AddScoped<ILocalStorageService, LocalStorageService>();
 
             services.AddHttpClient<IClientService, ClientService>(client =>
@@ -79,7 +81,6 @@ namespace PbxHub.Admin.Server
             });
         }
 
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
             if (env.IsDevelopment())
@@ -89,7 +90,6 @@ namespace PbxHub.Admin.Server
             else
             {
                 app.UseExceptionHandler("/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 

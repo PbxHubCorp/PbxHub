@@ -5,14 +5,6 @@ namespace PbxHub.Common
 {
     public class User
     {
-        public User()
-        {
-            Guid g = Guid.NewGuid();
-            sipUserName = g.ToString();
-            didList = new List<Did>();
-            followMes = new List<FollowMe>();
-        }
-
         public int userId { get; set; }
         public string firstName { get; set; }
         public string lastName { get; set; }        
@@ -30,6 +22,18 @@ namespace PbxHub.Common
         public bool dndAllowed { get; set; }
         public bool enabled { get; set; }
         public bool recordCalls { get; set; }
+        public string followMeDelay { get; set; }
+        public string otherSetting { get; set; }
+        public string phoneType { get; set; }
+        public string portalPassword { get; set; }
+
+        public User()
+        {
+            Guid g = Guid.NewGuid();
+            sipUserName = g.ToString();
+            didList = new List<Did>();
+            followMes = new List<FollowMe>();
+        }
 
         public string licenseTypeName
         {
@@ -85,11 +89,6 @@ namespace PbxHub.Common
             {
 
             }
-        }
-
-        public string followMeDelay { get; set; }
-        public string otherSetting { get; set; }
-        public string phoneType { get; set; }
-        public string portalPassword { get; set; }
+        }        
     }
 }

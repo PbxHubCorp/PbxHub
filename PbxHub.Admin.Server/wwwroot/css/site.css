@@ -152,23 +152,6 @@ app {
     outline: unset;
 }
 
-/*.modal-dialog {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.modal-content {
-    padding: 10px 20px;
-    background-color: #27272f;
-}
-
-.modal-header {
-    justify-content: center;
-}*/
-
 .login-content {
     width: 100vw;
     height: 100vh;
@@ -248,9 +231,6 @@ app {
 }
 
 @media (min-width: 576px) {
-    /*.modal-dialog {
-        max-width: 540px;
-    }*/
 }
 
 @media (max-width: 767.98px) {

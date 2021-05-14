@@ -1,16 +1,14 @@
 ﻿@page "/users/{Id:int}"
 @page "/users/new/{ClientId:int}"
 
-@using PbxHub.Admin.Components.Users
-@using PbxHub.Common
-
 @inject IUserService UserService
 @inject IClientService ClientService
 @inject ISnackbar Snackbar
 
 <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnDeleteUser="DeleteUser" />
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

@@ -13,7 +13,6 @@ namespace PbxHub.Admin.Components.Account
 
         private MudForm form { get; set; }
         private bool success { get; set; }
-
         private LoginInfo model = new LoginInfo();
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;

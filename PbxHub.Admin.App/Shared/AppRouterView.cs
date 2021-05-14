@@ -12,12 +12,10 @@ namespace PbxHub.Admin.App.Shared
         public NavigationManager NavigationManager { get; set; }
 
         [Inject]
-        public IAccountService AccountService { get; set; }
-        
+        public IAccountService AccountService { get; set; }        
 
         protected override void Render(RenderTreeBuilder builder)
         {
-
             var authorize = Attribute.GetCustomAttribute(RouteData.PageType, typeof(AuthorizeAttribute)) != null;
             if (authorize && AccountService.User == null)
             {
@@ -27,7 +25,6 @@ namespace PbxHub.Admin.App.Shared
             {
                 base.Render(builder);
             }
-        }       
-        
+        }
     }
 }

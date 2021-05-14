@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
 
-
 namespace PbxHub.Admin.App.Shared
 {
     public class RedirectToLogin : ComponentBase

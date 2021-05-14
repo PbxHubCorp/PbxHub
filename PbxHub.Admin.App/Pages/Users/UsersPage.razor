@@ -1,8 +1,5 @@
 ﻿@page "/clients/{Id:int}/users"
 
-@using PbxHub.Admin.Components.Users
-@using PbxHub.Common
-
 @inject IUserService UserService
 @inject IClientService ClientService
 @inject ISnackbar Snackbar
@@ -26,7 +23,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -58,6 +56,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
+            Users = null;
             Console.WriteLine(ex.Message);
         }
     }

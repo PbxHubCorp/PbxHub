@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PbxHub.Common
 {
@@ -18,6 +14,7 @@ namespace PbxHub.Common
         public CallerIdPool callerIdPool { get; set; }
         public string lastUsedInPoolDateTime { get; set; }
         public string description { get; set; }
+
         public string userFullName
         {
             get

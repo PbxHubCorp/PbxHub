@@ -1,14 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace PbxHub.Common
+﻿namespace PbxHub.Common
 {
     public class AuthLevel
     {
-        public int authLevel1;
-        public string description;
+        public int authLevel1 { get; set; }
+        public string description { get; set; }
     }
 }

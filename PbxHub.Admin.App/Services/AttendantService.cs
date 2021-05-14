@@ -20,6 +20,7 @@ namespace PbxHub.Admin.App.Services
     public class AttendantService : IAttendantService
     {
         private readonly HttpClient _httpClient;
+
         public AttendantService(HttpClient httpClient)
         {
             _httpClient = httpClient;

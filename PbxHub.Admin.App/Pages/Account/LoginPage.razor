@@ -1,18 +1,13 @@
 ﻿@layout Layout
 @page "/account/login"
 
-@using PbxHub.Admin.Components.Account
-@using System
-@using Microsoft.AspNetCore.Components
-@using PbxHub.Common
-@using PbxHub.Admin.App.Services
-
 @inject IAccountService AccountService
 @inject NavigationManager NavigationManager
 
-<LoginForm OnLogined="Login"></LoginForm>
+<LoginForm OnLogined="Login" />
 
-@code {
+@code 
+{
     private async void Login(LoginInfo model)
     {
         try

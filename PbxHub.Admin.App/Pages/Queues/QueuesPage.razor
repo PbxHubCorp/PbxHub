@@ -2,9 +2,6 @@
 
 @attribute [Authorize]
 
-@using PbxHub.Admin.Components.Queues
-@using PbxHub.Common
-
 @inject IClientService ClientService
 @inject IQueueService QueueService
 @inject ISnackbar Snackbar
@@ -28,7 +25,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code 
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -60,6 +58,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
+            Queues = null;
             Console.WriteLine(ex.Message);
         }
     }
