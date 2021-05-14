@@ -1,6 +1,6 @@
 ﻿<MudDrawerHeader>
     <MudText Typo="Typo.h5" Class="mt-2 mr-3">Notifications</MudText>
-    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Outlined.Delete" />
+    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Outlined.Delete" @onclick="@(() => Layout.ClearNotifications())"/>
 </MudDrawerHeader>
 <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
 <MudDrawerContainer Class="mt-2 pa-1">

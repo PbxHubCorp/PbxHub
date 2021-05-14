@@ -4,29 +4,34 @@
 
 @using PbxHub.Admin.Components.Dashboard
 
-<div class="row">
-    <div class="col">
+<MudGrid>
+    <MudItem xs="2">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" Class="mb-3" StartIcon="@Icons.Material.Outlined.Add">
             New Title
         </MudButton>
-    </div>
-</div>
-<div class="row">
-    <div class="col-sm-3">
-        <BadgeCard BadgeText="Devices Online" BadgeValue="9" BadgeColor="#00ff00"></BadgeCard>
-    </div>
-    <div class="col-sm-3">
-        <BadgeCard BadgeText="Devices Offline" BadgeValue="2" BadgeColor="#ff0000"></BadgeCard>
-    </div>
-</div>
-<div class="row">
-    <div class="col-sm-3">
-        <BadgeCard BadgeText="Inbound Calls" BadgeValue="200" BadgeColor="#ff0000"></BadgeCard>
-    </div>
-    <div class="col-sm-3">
-        <BadgeCard BadgeText="Outbound Calls" BadgeValue="500" BadgeColor="#ff0000"></BadgeCard>
-    </div>
-</div>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudGrid>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Devices Online" ItemValue="9" ItemColor="#00ff00" />
+            </MudItem>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Devices Offline" ItemValue="9" ItemColor="#ff0000" />
+            </MudItem>
+        </MudGrid>
+        <MudGrid>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Inbound Calls" ItemValue="200" ItemColor="#00ff00" />
+            </MudItem>
+            <MudItem xs="3">
+                <DashboardItem ItemText="Outbound Calls" ItemValue="500" ItemColor="#ff0000" />
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+</MudGrid>
 
 @code {
     [CascadingParameter]
