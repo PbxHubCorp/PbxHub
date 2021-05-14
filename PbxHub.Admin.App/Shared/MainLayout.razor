@@ -3,6 +3,7 @@
 @inherits LayoutComponentBase
 
 @inject ILocalStorageService StorageService
+@inject IAccountService AccountService
 
 @if (isLoaded)
 {
@@ -15,7 +16,9 @@
                 <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
                     <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@((e) => NotificationsToggle())" />
                 </MudBadge>
-                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.MoreVert" Color="Color.Inherit" Edge="Edge.End" />
+                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Error" OnClick="@((e) => Logout())">
+                    Logout
+                </MudButton>
             </MudAppBar>
             <MudDrawer @bind-Open="_navMenuOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
                 <NavMenu />
@@ -69,6 +72,11 @@
     private void NotificationsToggle()
     {
         _notificationsOpen = !_notificationsOpen;
+    }
+
+    private async Task Logout()
+    {
+        await AccountService.Logout();
     }
 
     public async Task AddNotification(Notification notification)
