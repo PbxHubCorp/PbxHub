@@ -23,6 +23,8 @@ namespace PbxHub.Admin.Components.Attendants
         private Dictionary<int, bool> DayChecked { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -60,9 +62,13 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void OnSubmitChanged()
         {
-            OpenHoursModel.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
-            OpenHoursModel.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
-            MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));            
+            form.Validate();
+            if (ValidSuccess)
+            {
+                OpenHoursModel.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
+                OpenHoursModel.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
+                MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
+            }                
         }
 
         private void OnClickHandler(string button)

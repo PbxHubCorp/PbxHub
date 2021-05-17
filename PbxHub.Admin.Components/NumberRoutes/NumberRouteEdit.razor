@@ -13,10 +13,11 @@ else
 {
     <MudCard Style="width:100%;">
         <MudCardContent>
-            <MudForm>
+            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="NumberRouteModel.phoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="NumberRouteModel.phoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                                      Required="true" RequiredError="Phone number is required!"/>
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

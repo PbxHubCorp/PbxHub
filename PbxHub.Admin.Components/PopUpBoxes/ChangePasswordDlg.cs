@@ -8,12 +8,18 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
 
+        [Parameter]
+        public string CurPassword { get; set; }
+
         private string CurrentPassword { get; set; }
         private string NewPassword { get; set; }
         private string ConfirmPassword { get; set; }
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+        private MudTextField<string> NewPwdField { get; set; }
 
         private void OnShowPassword()
         {
@@ -31,12 +37,32 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             }
         }
 
-        private void OnClickHandler(string button)
+        private void OnSubmitHandler()
         {
-            if (button == "Cancel")
+            form.Validate();
+        }
+
+        private void OnCancelHandler()
+        {
+            MudDialog.Cancel();
+        }
+
+        private string ValidateCurrentPassword(string currentPassword)
+        {
+            if (CurPassword != null && CurPassword != currentPassword)
             {
-                MudDialog.Cancel();
+                return "Current password is not correct!";
             }
+            return null;
+        }
+
+        private string ValidateConfirmPassword(string confirmPassword)
+        {
+            if (NewPwdField.Value != confirmPassword)
+            {
+                return "Passwords don't match!";
+            }
+            return null;
         }
     }
 }

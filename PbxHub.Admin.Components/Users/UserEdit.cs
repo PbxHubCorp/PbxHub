@@ -27,12 +27,9 @@ namespace PbxHub.Admin.Components.Users
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private MudMessageBox MBox { get; set; }
-
-        protected override Task OnInitializedAsync()
-        {
-            return base.OnInitializedAsync();
-        }
+        /*private MudMessageBox MBox { get; set; }*/
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
 
         private void ShowDidListDlg()
         {
@@ -42,19 +39,25 @@ namespace PbxHub.Admin.Components.Users
 
         private void ShowChangeSipPwdDlg()
         {
-            DialogService.Show<ChangePasswordDlg>(null);
+            var parameters = new DialogParameters { ["CurPassword"] = UserModel.sipPassword };
+            DialogService.Show<ChangePasswordDlg>(null, parameters);
         }
 
         private void ShowChangePortalPwdDlg()
         {
-            DialogService.Show<ChangePasswordDlg>(null);
+            var parameters = new DialogParameters { ["CurPassword"] = UserModel.portalPassword };
+            DialogService.Show<ChangePasswordDlg>(null, parameters);
         }
 
         private async Task OnSaveHandler()
         {
-            LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-            UserModel.licenseType = type;
-            await OnSaveUser.InvokeAsync(UserModel);
+            form.Validate();
+            if (ValidSuccess)
+            {
+                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
+                UserModel.licenseType = type;
+                await OnSaveUser.InvokeAsync(UserModel);
+            }            
         }
 
         private async Task OnDiscardHandler()
@@ -62,14 +65,14 @@ namespace PbxHub.Admin.Components.Users
             await OnDiscardUser.InvokeAsync();
         }
 
-        private async Task OnDeleteHandler()
+        /*private async Task OnDeleteHandler()
         {
             bool? result = await MBox.Show();
             if (result != null)
             {
                 await OnDeleteUser.InvokeAsync(UserModel.userId);
             }
-        }
+        }*/
 
         private void OnSendMailHandler()
         {

@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.NumberRoutes
@@ -15,9 +16,16 @@ namespace PbxHub.Admin.Components.NumberRoutes
         [Parameter]
         public EventCallback OnDiscardNumberRoute { get; set; }
 
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+
         private async Task OnSaveHandler()
         {
-            await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
+            form.Validate();
+            if (ValidSuccess)
+            {
+                await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
+            }            
         }
 
         private async Task OnDiscardHandler()

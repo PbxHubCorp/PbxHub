@@ -16,6 +16,8 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -38,16 +40,18 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             }
         }
 
-        private async Task OnClickHandler(string button)
+        private async Task OnSubmitHandler()
         {
-            if (button == "Submit")
+            form.Validate();
+            if (ValidSuccess)
             {
-                await OnSubmitClicked.InvokeAsync(PasswordValue);                
+                await OnSubmitClicked.InvokeAsync(PasswordValue);
             }
-            if (button == "Cancel")
-            {
-                MudDialog.Cancel();
-            }
+        }
+
+        private void OnCancelHandler()
+        {
+            MudDialog.Cancel();
         }
     }
 }

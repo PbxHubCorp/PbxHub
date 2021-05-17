@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Queues
@@ -17,6 +18,9 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<Queue> OnSaveQueue { get; set; }
 
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+
         private async Task OnSaveHandler()
         {
             if (QueueModel.queueId < 1)
@@ -27,7 +31,12 @@ namespace PbxHub.Admin.Components.Queues
                 QueueModel.queueTypeId = type.queueTypeId;
                 QueueModel.queueTypeName = type.queueTypeName;
             }
-            await OnSaveQueue.InvokeAsync(QueueModel);
+
+            form.Validate();
+            if (ValidSuccess)
+            {   
+                await OnSaveQueue.InvokeAsync(QueueModel);
+            }            
         }
     }
 }
