@@ -40,6 +40,10 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         private void OnSubmitHandler()
         {
             form.Validate();
+            if (ValidSuccess)
+            {
+                MudDialog.Close(DialogResult.Ok<string>(NewPassword));
+            }            
         }
 
         private void OnCancelHandler()

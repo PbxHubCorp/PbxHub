@@ -37,16 +37,26 @@ namespace PbxHub.Admin.Components.Users
             DialogService.Show<DidListsDlg>(null, parameters);
         }
 
-        private void ShowChangeSipPwdDlg()
+        private async Task ShowChangeSipPwdDlg()
         {
             var parameters = new DialogParameters { ["CurPassword"] = UserModel.sipPassword };
-            DialogService.Show<ChangePasswordDlg>(null, parameters);
+            var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                UserModel.sipPassword = result.Data.ToString();
+            }
         }
 
-        private void ShowChangePortalPwdDlg()
+        private async Task ShowChangePortalPwdDlg()
         {
             var parameters = new DialogParameters { ["CurPassword"] = UserModel.portalPassword };
-            DialogService.Show<ChangePasswordDlg>(null, parameters);
+            var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                UserModel.portalPassword = result.Data.ToString();
+            }
         }
 
         private async Task OnSaveHandler()
