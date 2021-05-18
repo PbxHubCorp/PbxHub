@@ -12,7 +12,7 @@
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <MudLink Href=@("/queues/" + @context.queueId) Underline="Underline.None" Color="Color.Info">
+                <MudLink Href=@($"/{ClientId}/queues/{context.queueId}") Underline="Underline.None" Color="Color.Info">
                     @context.queueName
                 </MudLink>
             </MudTd>
@@ -22,7 +22,7 @@
             <MudTd DataLabel="Allow Follow Me">@context.allowFollowMe</MudTd>
             <MudTd DataLabel="Allow Call Waiting">@context.allowCallWaiting</MudTd>
             <MudTd>
-                <MudLink Href=@("/queues/" + @context.queueId) Underline="Underline.None" Color="Color.Info">
+                <MudLink Href=@($"/{ClientId}/queues/{context.queueId}") Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
                 <MudLink @onclick="@(() => OnDeleteHandlerAsync(context.queueId))" Color="Color.Error">

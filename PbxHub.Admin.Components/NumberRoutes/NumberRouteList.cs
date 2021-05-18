@@ -9,6 +9,9 @@ namespace PbxHub.Admin.Components.NumberRoutes
     public partial class NumberRouteList
     {
         [Parameter]
+        public int ClientId { get; set; }
+
+        [Parameter]
         public List<NumberRoute> NumberRoutes { get; set; }
 
         [Parameter]

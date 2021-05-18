@@ -5,12 +5,11 @@
 @inject IClientService ClientService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="2">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
-            <MudLink Href="/clients/new" Underline="Underline.None" Color="Color.Info">New Client</MudLink>
-        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
     </MudItem>
     <MudItem xs="6" />
     <MudItem xs="4">
@@ -25,7 +24,7 @@
     </MudItem>
 </MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
@@ -57,6 +56,11 @@
             Clients = null;
             Console.WriteLine(ex.Message);
         }
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}clients/new");
     }
 
     private void ShowConfirmPwdDlg(int clientId)

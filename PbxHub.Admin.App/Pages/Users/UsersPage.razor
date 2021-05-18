@@ -1,14 +1,13 @@
-﻿@page "/clients/{Id:int}/users"
+﻿@page "/client/{ClientId:int}/users"
 
 @inject IUserService UserService
 @inject IClientService ClientService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="2">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
-            <MudLink Href="@NewUserURL" Underline="Underline.None" Color="Color.Info">New User</MudLink>
-        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New User</MudButton>
     </MudItem>
     <MudItem xs="6" />
     <MudItem xs="4">
@@ -19,20 +18,19 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12">
-        <UserList Users="Users" OnDeleteUser="DeleteUser" SearchText="@SearchText" />
+        <UserList ClientId="@ClientId" Users="Users" OnDeleteUser="DeleteUser" SearchText="@SearchText" />
     </MudItem>
 </MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
     [Parameter]
-    public int Id { get; set; }
+    public int ClientId { get; set; }
 
     private List<User> Users { get; set; }
-    private string NewUserURL { get; set; }
     private string SearchText = "";
 
     protected override void OnInitialized()
@@ -42,10 +40,9 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        NewUserURL = "/users/new/" + Id;
         try
         {
-            Users = (await ClientService.GetUsers(Id)).ToList();
+            Users = (await ClientService.GetUsers(ClientId)).ToList();
         }
         catch (Exception ex)
         {
@@ -61,12 +58,17 @@
         }
     }
 
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/new/");
+    }
+
     private async Task DeleteUser(int userId)
     {
         try
         {
             await UserService.Delete(userId);
-            Users = (await ClientService.GetUsers(Id)).ToList();
+            Users = (await ClientService.GetUsers(ClientId)).ToList();
             Snackbar.Add("The user was deleted successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
             {

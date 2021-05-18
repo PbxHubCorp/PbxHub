@@ -10,6 +10,9 @@ namespace PbxHub.Admin.Components.Attendants
     public partial class AttendantList
     {
         [Parameter]
+        public int ClientId { get; set; }
+
+        [Parameter]
         public List<AutoAttendant> Attendants { get; set; }
 
         [Parameter]

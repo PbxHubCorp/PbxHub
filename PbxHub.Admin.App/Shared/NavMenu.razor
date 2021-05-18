@@ -16,12 +16,12 @@
             {
                 <MudNavGroup Title="@client.clientName" @onclick=@(() => GotoClient(client.clientId)) @bind-Expanded="@IsClientExpands[client.clientId]"
                              Icon="@Icons.Material.Outlined.BusinessCenter">
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/users")" Icon="@Icons.Material.Outlined.Group" >Users</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/attendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
-                    <MudNavLink Href="@("/clients/"+client.clientId+"/reportings")"  Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
+                    <MudNavLink Href="@("/client/"+client.clientId+"/users")" Icon="@Icons.Material.Outlined.Group" >Users</MudNavLink>
+                    <MudNavLink Href="@("/client/"+client.clientId+"/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
+                    <MudNavLink Href="@("/client/"+client.clientId+"/attendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
+                    <MudNavLink Href="@("/client/"+client.clientId+"/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
+                    <MudNavLink Href="@("/client/"+client.clientId+"/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
+                    <MudNavLink Href="@("/client/"+client.clientId+"/reportings")"  Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
                 </MudNavGroup>
             }
         }
@@ -41,24 +41,6 @@
     private Dictionary<int, bool> IsClientExpands { get; set; } = new Dictionary<int, bool>();
     private Dictionary<int, bool> PrevClientExpands { get; set; } = new Dictionary<int, bool>();
     private static SemaphoreSlim processCallsSemaphore = new SemaphoreSlim(1, 1);
-
-    private void GotoClients()
-    {
-        if (IsClientsExpanded != PrevClientsExpanded)
-        {
-            Nav.NavigateTo($"{Nav.BaseUri}clients");
-            PrevClientsExpanded = IsClientsExpanded;
-        }
-    }
-
-    private void GotoClient(int clientId)
-    {
-        if (IsClientExpands[clientId] != PrevClientExpands[clientId])
-        {
-            Nav.NavigateTo($"{Nav.BaseUri}clients/{clientId}");
-            PrevClientExpands[clientId] = IsClientExpands[clientId];
-        }
-    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -90,6 +72,24 @@
         finally
         {
             processCallsSemaphore.Release();
+        }
+    }
+
+    private void GotoClients()
+    {
+        if (IsClientsExpanded != PrevClientsExpanded)
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}clients");
+            PrevClientsExpanded = IsClientsExpanded;
+        }
+    }
+
+    private void GotoClient(int clientId)
+    {
+        if (IsClientExpands[clientId] != PrevClientExpands[clientId])
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}clients/{clientId}");
+            PrevClientExpands[clientId] = IsClientExpands[clientId];
         }
     }
 }

@@ -1,16 +1,15 @@
-﻿@page "/clients/{Id:int}/queues"
+﻿@page "/client/{ClientId:int}/queues"
 
 @attribute [Authorize]
 
 @inject IClientService ClientService
 @inject IQueueService QueueService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="2">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
-            <MudLink Href="@NewURL" Underline="Underline.None" Color="Color.Info">New Queue</MudLink>
-        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Queue</MudButton>
     </MudItem>
     <MudItem xs="6" />
     <MudItem xs="4">
@@ -21,25 +20,23 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12">
-        <QueueList Queues="@Queues" SearchText="@SearchText" OnDeleteQueue="DeleteQueue" />
+        <QueueList ClientId="@ClientId" Queues="@Queues" SearchText="@SearchText" OnDeleteQueue="DeleteQueue" />
     </MudItem>
 </MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
     [Parameter]
-    public int Id { get; set; }
+    public int ClientId { get; set; }
 
     private List<Queue> Queues { get; set; }
     private string SearchText = "";
-    private string NewURL { get; set; }
 
     protected override void OnInitialized()
     {
-        NewURL = "/queues/new/" + Id;
         Layout.NavHeader = "Queues";
     }
 
@@ -47,7 +44,7 @@
     {
         try
         {
-            Queues = (await ClientService.GetQueues(Id)).ToList();
+            Queues = (await ClientService.GetQueues(ClientId)).ToList();
         }
         catch (Exception ex)
         {
@@ -63,12 +60,17 @@
         }
     }
 
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/new/");
+    }
+
     private async Task DeleteQueue(int queueId)
     {
         try
         {
             await QueueService.Delete(queueId);
-            Queues = (await ClientService.GetQueues(Id)).ToList();
+            Queues = (await ClientService.GetQueues(ClientId)).ToList();
             Snackbar.Add("The queue was deleted successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
             {

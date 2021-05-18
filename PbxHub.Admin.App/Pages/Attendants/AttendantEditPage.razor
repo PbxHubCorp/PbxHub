@@ -1,10 +1,14 @@
-﻿@page "/attendants/{Id:int}"
-@page "/attendants/new/{ClientId:int}"
+﻿@page "/{ClientId:int}/attendants/{Id:int}"
+@page "/{ClientId:int}/attendants/new"
 
 @inject IAttendantService AttendantService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
 <MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
     <MudItem xs="12" sm="12" md="8">
         <AttendantSetting AttendantModel="AutoAttendant" TTSForGreeting="TtsForGreeting" PbxTimeZones="PbxTimeZones" OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
     </MudItem>
@@ -13,7 +17,7 @@
     </MudItem>
 </MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
@@ -54,6 +58,11 @@
             });
             Console.WriteLine(ex.Message);
         }
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/attendants");
     }
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)

@@ -1,15 +1,14 @@
-﻿@page "/clients/{Id:int}/numberroutes"
+﻿@page "/client/{ClientId:int}/numberroutes"
 
 @attribute [Authorize]
 
 @inject INumberRouteService NumberRouteService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="4">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
-            <MudLink Href="@NewURL" Underline="Underline.None" Color="Color.Info">New Number</MudLink>
-        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number</MudButton>
     </MudItem>
     <MudItem xs="4" />
     <MudItem xs="4">
@@ -20,33 +19,31 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12">
-        <NumberRouteList NumberRoutes="@NumberRoutes" SearchText="@SearchText" />
+        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" SearchText="@SearchText" />
     </MudItem>
 </MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
     [Parameter]
-    public int Id { get; set; }
+    public int ClientId { get; set; }
 
     private List<NumberRoute> NumberRoutes { get; set; }
-    private string NewURL { get; set; }
     private string SearchText { get; set; }
 
     protected override void OnInitialized()
     {
         Layout.NavHeader = "Number Routes";
-        NewURL = "/numberroutes/new/" + Id;
     }
 
     protected override async Task OnParametersSetAsync()
     {
         try
         {
-            NumberRoutes = (await NumberRouteService.GetNumberRoutes(Id)).ToList();
+            NumberRoutes = (await NumberRouteService.GetNumberRoutes(ClientId)).ToList();
         }
         catch (Exception ex)
         {
@@ -60,5 +57,10 @@
             NumberRoutes = null;
             Console.WriteLine(ex.Message);
         }
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/new");
     }
 }

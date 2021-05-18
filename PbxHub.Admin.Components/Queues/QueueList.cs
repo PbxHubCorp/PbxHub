@@ -10,6 +10,9 @@ namespace PbxHub.Admin.Components.Queues
     public partial class QueueList
     {
         [Parameter]
+        public int ClientId { get; set; }
+
+        [Parameter]
         public List<Queue> Queues { get; set; }
 
         [Parameter]

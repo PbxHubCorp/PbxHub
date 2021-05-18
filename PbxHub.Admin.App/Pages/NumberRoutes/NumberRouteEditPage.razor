@@ -1,12 +1,20 @@
-﻿@page "/numberroutes/{Id:int}"
-@page "/numberroutes/new/{ClientId:int}"
+﻿@page "/{ClientId:int}/numberroutes/{Id:int}"
+@page "/{ClientId:int}/numberroutes/new"
 
 @inject INumberRouteService NumberRouteService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
-<NumberRouteEdit NumberRouteModel="@NumberRoute" />
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" />
+    </MudItem>
+</MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
@@ -49,6 +57,10 @@
             });
             Console.WriteLine(ex.Message);
         }
+    }
 
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/numberroutes");
     }
 }

@@ -10,6 +10,9 @@ namespace PbxHub.Admin.Components.Users
     public partial class UserList
     {
         [Parameter]
+        public int ClientId { get; set; }
+
+        [Parameter]
         public List<User> Users { get; set; }
 
         [Parameter]
