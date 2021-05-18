@@ -16,6 +16,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         private List<Did> FilteredDids { get; set; }
         private string SearchText { get; set; }
+        private HashSet<Did> SelectedDids { get; set; } = new HashSet<Did>();
 
         protected override void OnParametersSet()
         {
@@ -44,6 +45,10 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         private void OnClickHandler(string button)
         {
+            if (button == "Assign")
+            {
+                MudDialog.Close(DialogResult.Ok<HashSet<Did>>(SelectedDids));
+            }
             if (button == "Cancel")
             {
                 MudDialog.Cancel();

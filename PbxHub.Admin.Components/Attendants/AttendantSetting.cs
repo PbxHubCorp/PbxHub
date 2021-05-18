@@ -73,7 +73,7 @@ namespace PbxHub.Admin.Components.Attendants
         private async Task ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
         {
             var parameters = new DialogParameters { ["Title"] = title, ["OpenHoursModel"] = openHours };
-            IDialogReference dialog = DialogService.Show<OpenHoursDlg>(null, parameters);
+            var dialog = DialogService.Show<OpenHoursDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
@@ -117,10 +117,16 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private void ShowDidListDlg()
+        private async Task ShowDidListDlg()
         {
             var parameters = new DialogParameters { ["Dids"] = AttendantModel.didList };
-            DialogService.Show<DidListsDlg>(null, parameters);
+            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && AttendantModel != null)
+            {
+                HashSet<Did> data = (HashSet<Did>)result.Data;
+                AttendantModel.didList = data.ToList();
+            }
         }
 
         private string PlanNameLength(string planName)

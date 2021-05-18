@@ -63,10 +63,15 @@
         Nav.NavigateTo($"{Nav.BaseUri}clients/new");
     }
 
-    private void ShowConfirmPwdDlg(int clientId)
+    private async Task ShowConfirmPwdDlg(int clientId)
     {
         SelectedId = clientId;
-        DialogService.Show<ConfirmPasswordDlg>(null);
+        var dialog = DialogService.Show<ConfirmPasswordDlg>(null);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            await DeleteClient(result.Data.ToString());
+        }
     }
 
     private async Task DeleteClient(string pwdValue)

@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
@@ -31,10 +32,16 @@ namespace PbxHub.Admin.Components.Users
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        private void ShowDidListDlg()
+        private async Task ShowDidListDlg()
         {
             var parameters = new DialogParameters { ["Dids"] = UserModel.didList };
-            DialogService.Show<DidListsDlg>(null, parameters);
+            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                HashSet<Did> data = (HashSet<Did>)result.Data;
+                UserModel.didList = data.ToList();
+            }
         }
 
         private async Task ShowChangeSipPwdDlg()

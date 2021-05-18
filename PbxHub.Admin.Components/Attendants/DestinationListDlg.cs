@@ -47,6 +47,10 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void OnClickHandler(string button)
         {
+            if (button == "Assign")
+            {
+                
+            }
             if (button == "Cancel")
             {
                 MudDialog.Cancel();

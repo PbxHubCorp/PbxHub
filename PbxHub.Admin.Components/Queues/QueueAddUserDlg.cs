@@ -9,9 +9,6 @@ namespace PbxHub.Admin.Components.Queues
     public partial class QueueAddUserDlg
     {
         [Parameter]
-        public EventCallback<List<User>> OnAddQueueUsers { get; set; }
-
-        [Parameter]
         public List<User> QueueEligibleUsers { get; set; }
 
         [CascadingParameter]

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -27,10 +28,16 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private void ShowDestinationListDlg()
+        private async Task ShowDestinationListDlg()
         {
             var parameters = new DialogParameters { ["DestinationTypes"] = DestinationTypes };
             var dialog = DialogService.Show<DestinationListDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                HashSet<Destination> data = (HashSet<Destination>)result.Data;
+            }
+
         }
     }
 }
