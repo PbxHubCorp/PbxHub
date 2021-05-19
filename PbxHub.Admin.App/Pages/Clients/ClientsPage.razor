@@ -20,7 +20,7 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12">
-        <ClientList Clients="@Layout.Clients" OnClientDeleted="ShowConfirmPwdDlg" SearchText="@SearchText" />
+        <ClientList Clients="@Layout.Clients" SearchText="@SearchText" OnDeleteClient="ShowConfirmPwdDlg" />
     </MudItem>
 </MudGrid>
 
