@@ -74,6 +74,7 @@
             else
             {
                 Client = await ClientService.CreateClient(client);
+                await Layout.ReloadClients();
             }
             Snackbar.Add("The client was saved successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
