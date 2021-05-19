@@ -1,86 +1,73 @@
-﻿@using System.Collections.Generic
-@using System.Linq
-@using System.Threading
-@using PbxHub.Common
-@using Microsoft.AspNetCore.Components.Authorization
-
-@inject IClientService ClientService
+﻿@inject IClientService ClientService
 @inject NavigationManager Nav
 
-<MudNavMenu Class="mud-width-full" Style="margin-top:30px;">
-    <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
-    <MudNavGroup Title="Clients" Icon="@Icons.Material.Outlined.Business" @onclick=@(() => GotoClients()) @bind-Expanded="IsClientsExpanded">
-        @if (Clients != null)
-        {
-            @foreach (var client in Clients)
+<CascadingValue Value="this">
+    <MudNavMenu Class="mud-width-full" Style="margin-top:30px;">
+        <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
+        <MudNavGroup Title="Clients" Icon="@Icons.Material.Outlined.Business" @onclick=@(() => GotoClients()) @bind-Expanded="IsClientExpands[0]">
+            @if (Clients != null)
             {
-                <MudNavGroup Title="@client.clientName" @onclick=@(() => GotoClient(client.clientId)) @bind-Expanded="@IsClientExpands[client.clientId]"
-                             Icon="@Icons.Material.Outlined.BusinessCenter">
-                    <MudNavLink Href="@("/client/"+client.clientId+"/users")" Icon="@Icons.Material.Outlined.Group" >Users</MudNavLink>
-                    <MudNavLink Href="@("/client/"+client.clientId+"/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
-                    <MudNavLink Href="@("/client/"+client.clientId+"/attendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
-                    <MudNavLink Href="@("/client/"+client.clientId+"/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
-                    <MudNavLink Href="@("/client/"+client.clientId+"/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
-                    <MudNavLink Href="@("/client/"+client.clientId+"/reportings")"  Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
-                </MudNavGroup>
+                @foreach (var client in Clients)
+                {
+                    <MudNavGroup Title="@client.clientName" @onclick=@(() => GotoClient(client.clientId)) @bind-Expanded="@IsClientExpands[client.clientId]"
+                                 Icon="@Icons.Material.Outlined.BusinessCenter">
+                        <MudNavLink Href="@("/client/"+client.clientId+"/users")" Icon="@Icons.Material.Outlined.Group">Users</MudNavLink>
+                        <MudNavLink Href="@("/client/"+client.clientId+"/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
+                        <MudNavLink Href="@("/client/"+client.clientId+"/attendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
+                        <MudNavLink Href="@("/client/"+client.clientId+"/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
+                        <MudNavLink Href="@("/client/"+client.clientId+"/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
+                        <MudNavLink Href="@("/client/"+client.clientId+"/reportings")" Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
+                    </MudNavGroup>
+                }
             }
-        }
-    </MudNavGroup>
-    <MudNavLink Href="/maintenance" Icon="@Icons.Material.Outlined.Settings">Maintenance</MudNavLink>
-</MudNavMenu>
+        </MudNavGroup>
+        <MudNavLink Href="/maintenance" Icon="@Icons.Material.Outlined.Settings">Maintenance</MudNavLink>
+    </MudNavMenu>
+</CascadingValue>
 
-@code 
+@code
 {
     [CascadingParameter]
     public Task<AuthenticationState> authenticationStateTask { get; set; }
 
+    [Parameter]
     public List<Client> Clients { get; set; }
 
     private bool IsClientsExpanded { get; set; }
     private bool PrevClientsExpanded { get; set; }
     private Dictionary<int, bool> IsClientExpands { get; set; } = new Dictionary<int, bool>();
     private Dictionary<int, bool> PrevClientExpands { get; set; } = new Dictionary<int, bool>();
-    private static SemaphoreSlim processCallsSemaphore = new SemaphoreSlim(1, 1);
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnParametersSet()
     {
-        await processCallsSemaphore.WaitAsync();
-        var authState = await authenticationStateTask;
-        var user = authState.User;
-        try
+        if (IsClientExpands.ContainsKey(0) == false)
         {
-            if (user.IsInRole(Helpers.AuthLevel.Administrator.ToString()))
+            IsClientExpands.Add(0, false);
+        }
+        if (PrevClientExpands.ContainsKey(0) == false)
+        {
+            PrevClientExpands.Add(0, false);
+        }
+        foreach (var client in Clients)
+        {
+            if (IsClientExpands.ContainsKey(client.clientId) == false)
             {
-                Clients = (await ClientService.GetAll()).ToList();
-                IsClientsExpanded = false;
-                PrevClientsExpanded = false;
-                foreach (var client in Clients)
-                {
-                    IsClientExpands.Add(client.clientId, false);
-                    PrevClientExpands.Add(client.clientId, false);
-                }
+                IsClientExpands.Add(client.clientId, false);
             }
-            else
+            if (PrevClientExpands.ContainsKey(client.clientId) == false)
             {
+                PrevClientExpands.Add(client.clientId, false);
             }
         }
-        catch (Exception ex)
-        {
-            StateHasChanged();
-            Console.WriteLine(ex.Message);
-        }
-        finally
-        {
-            processCallsSemaphore.Release();
-        }
+        base.OnParametersSet();
     }
 
     private void GotoClients()
     {
-        if (IsClientsExpanded != PrevClientsExpanded)
+        if (IsClientExpands[0] != PrevClientExpands[0])
         {
             Nav.NavigateTo($"{Nav.BaseUri}clients");
-            PrevClientsExpanded = IsClientsExpanded;
+            PrevClientExpands[0] = IsClientExpands[0];
         }
     }
 

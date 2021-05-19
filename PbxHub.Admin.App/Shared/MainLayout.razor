@@ -1,9 +1,8 @@
-﻿@using Microsoft.AspNetCore.Components
-
-@inherits LayoutComponentBase
+﻿@inherits LayoutComponentBase
 
 @inject ILocalStorageService StorageService
 @inject IAccountService AccountService
+@inject IClientService ClientService
 
 @if (isLoaded)
 {
@@ -21,7 +20,7 @@
                 </MudButton>
             </MudAppBar>
             <MudDrawer @bind-Open="_navMenuOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
-                <NavMenu />
+                <NavMenu Clients="@Clients" />
             </MudDrawer>
             <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="2" Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
                 <NotificationList />
@@ -38,18 +37,29 @@
 
 @code
 {
-    private bool isLoaded;
+    [CascadingParameter]
+    public Task<AuthenticationState> authenticationStateTask { get; set; }
 
     public string NavHeader = "Home";
     public List<Notification> Notifications { get; set; }
+    public List<Client> Clients { get; set; }
 
+    private bool isLoaded;
     private bool _navMenuOpen = true;
     private bool _notificationsOpen = false;
 
     protected override async Task OnInitializedAsync()
     {
+        var authState = await authenticationStateTask;
+        var user = authState.User;
+
         try
         {
+            if (user.IsInRole(Helpers.AuthLevel.Administrator.ToString()))
+            {
+                Clients = (await ClientService.GetAll()).ToList();
+            }
+
             Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
             if (Notifications == null)
             {
@@ -83,17 +93,26 @@
     {
         Notifications.Add(notification);
         await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        StateHasChanged();
     }
 
     public async Task DeleteNotification(Notification notification)
     {
         Notifications.Remove(notification);
         await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        StateHasChanged();
     }
 
     public async Task ClearNotifications()
     {
         Notifications.Clear();
         await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        StateHasChanged();
+    }
+
+    public async Task ReloadClients()
+    {
+        Clients = (await ClientService.GetAll()).ToList();
+        StateHasChanged();
     }
 }
