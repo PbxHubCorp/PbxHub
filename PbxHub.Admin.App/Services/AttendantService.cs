@@ -9,8 +9,7 @@ namespace PbxHub.Admin.App.Services
     public interface IAttendantService
     {
         Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId);
-        Task<IEnumerable<PbxTimeZone>> GetTimeZones();
-        Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
+        Task<IEnumerable<PbxTimeZone>> GetTimeZones();        
         Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
         Task<AutoAttendant> GetTemplate(int clientId);
         Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant);
@@ -34,11 +33,6 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
         {
             return await _httpClient.GetJsonAsync<PbxTimeZone[]>($"/api/AutoAttendant/GetTimezones");
-        }
-
-        public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
-        {
-            return await _httpClient.GetJsonAsync<DestinationType[]>($"/api/AutoAttendant/GetDestinationTypes/{clientId}");
         }
 
         public async Task<AutoAttendant> GetAutoAttendant(int autoAttendantId)

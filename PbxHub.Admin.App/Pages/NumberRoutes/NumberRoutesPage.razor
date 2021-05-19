@@ -19,7 +19,7 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12">
-        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" SearchText="@SearchText" />
+        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" SearchText="@SearchText" OnDeleteNumberRoute="DeleteNumberRoute" />
     </MudItem>
 </MudGrid>
 
@@ -62,5 +62,33 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/new");
+    }
+
+    private async Task DeleteNumberRoute(int numberRouteId)
+    {
+        try
+        {
+            await NumberRouteService.Delete(numberRouteId);
+            NumberRoutes = (await NumberRouteService.GetNumberRoutes(ClientId)).ToList();
+            Snackbar.Add("The number route was deleted successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The number route was deleted successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to delete the number route.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to delete the number route.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Console.WriteLine(ex.Message);
+        }
     }
 }

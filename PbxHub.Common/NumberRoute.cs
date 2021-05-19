@@ -30,25 +30,35 @@ namespace PbxHub.Common
             }
             set
             {
-                userFirst.firstName = value;
+                if (userFirst == null)
+                {
+                    userFirst = new UserLite();
+                }
+                string[] names = value.Split(" ");
+                userFirst.firstName = names[0] != null ? names[0] : null;
+                userFirst.lastName = names[1] != null ? names[1] : null;
             }
         }
-        public string destinationType
+        public DestinationType destinationType
         {
             get
             {
                 if (destination != null)
                 {
-                    return destination.type.name;
+                    return destination.type;
                 }
                 else
                 {
-                    return null;
+                    return new DestinationType();
                 }
             }
             set
             {
-
+                if (destination == null)
+                {
+                    destination = new Destination();
+                }
+                destination.type = value;
             }
         }
         public string destinationName
@@ -66,7 +76,11 @@ namespace PbxHub.Common
             }
             set
             {
-
+                if (destination == null)
+                {
+                    destination = new Destination();
+                }
+                destination.name = value;
             }
         }
         public string callerIdPoolName
@@ -84,7 +98,12 @@ namespace PbxHub.Common
             }
             set
             {
-
+                if (callerIdPool == null)
+                {
+                    callerIdPool = new CallerIdPool();
+                }
+                callerIdPool.poolId = 1;
+                callerIdPool.poolName = value;
             }
         }
     }
