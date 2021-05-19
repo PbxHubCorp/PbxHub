@@ -18,7 +18,7 @@
             </MudTd>
             <MudTd DataLabel="Caller ID">@context.callerId</MudTd>
             <MudTd DataLabel="User Destination">@context.userFullName</MudTd>
-            <MudTd DataLabel="Destination Type">@context.destinationType</MudTd>
+            <MudTd DataLabel="Destination Type">@context.destinationType.name</MudTd>
             <MudTd DataLabel="Destination">@context.destinationName</MudTd>
             <MudTd DataLabel="Description">@context.description</MudTd>
             <MudTd DataLabel="Caller ID Pool">@context.callerIdPoolName</MudTd>
@@ -35,6 +35,18 @@
             <MudTablePager />
         </PagerContent>
     </MudTable>
+
+    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
+        <MessageContent>
+            @($"Are you sure you want to delete the number route \"{SelectedNumberRoute.phoneNumber}\"?")
+        </MessageContent>
+        <YesButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+        </YesButton>
+        <CancelButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+        </CancelButton>
+    </MudMessageBox>
 }
 else
 {

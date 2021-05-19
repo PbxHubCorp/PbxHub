@@ -37,7 +37,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             }
         }
 
-        private async Task OnSubmitHandler()
+        private void OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)

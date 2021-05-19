@@ -2,6 +2,7 @@
 @page "/{ClientId:int}/attendants/new"
 
 @inject IAttendantService AttendantService
+@inject IClientService ClientService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
@@ -10,10 +11,11 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12" sm="12" md="8">
-        <AttendantSetting AttendantModel="AutoAttendant" TTSForGreeting="TtsForGreeting" PbxTimeZones="PbxTimeZones" OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
+        <AttendantSetting AttendantModel="@AutoAttendant" TTSForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones" 
+                          OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
     </MudItem>
     <MudItem xs="12" sm="12" md="4">
-        <AttendantRouting DigitRoutes="DigitRoutes" DestinationTypes="DestinationTypes" />
+        <AttendantRouting DigitRoutes="@DigitRoutes" DestinationTypes="@DestinationTypes" />
     </MudItem>
 </MudGrid>
 
@@ -109,15 +111,15 @@
     {
         try
         {
+            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
+
             if (IsEditPage)
             {
                 AutoAttendant = await AttendantService.GetAutoAttendant(Id);
-                DestinationTypes = (await AttendantService.GetDestinationTypes((int)AutoAttendant.clientId)).ToList();
             }
             else
             {
                 AutoAttendant = await AttendantService.GetTemplate(ClientId);
-                DestinationTypes = (await AttendantService.GetDestinationTypes(ClientId)).ToList();
             }
 
             if (AutoAttendant != null)

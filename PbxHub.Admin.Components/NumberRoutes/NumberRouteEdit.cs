@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -9,6 +10,9 @@ namespace PbxHub.Admin.Components.NumberRoutes
     {
         [Parameter]
         public NumberRoute NumberRouteModel { get; set; }
+
+        [Parameter]
+        public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
         public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
@@ -24,6 +28,8 @@ namespace PbxHub.Admin.Components.NumberRoutes
             form.Validate();
             if (ValidSuccess)
             {
+                DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationType.name);
+                NumberRouteModel.destinationType = type;
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
             }            
         }

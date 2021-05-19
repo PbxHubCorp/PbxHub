@@ -32,7 +32,12 @@ else
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="NumberRouteModel.destinationType" Label="Destination Type" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="NumberRouteModel.destinationType.name">
+                            @foreach (var type in DestinationTypes)
+                            {
+                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                            }
+                        </MudSelect>                        
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
