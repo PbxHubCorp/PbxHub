@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 
 namespace PbxHub.Common
 {
@@ -18,6 +19,26 @@ namespace PbxHub.Common
         public bool wrapEnabled { get; set; }
         public int wrapLength { get; set; }
         public QueueMember[] members { get; set; }
-        public string didStr { get; set; }
+        public List<Did> didList { get; set; }
+
+        public string DidListStr
+        {
+            get
+            {
+                if (didList == null || didList.Count == 0)
+                {
+                    return "N/N";
+                }
+                else
+                {
+                    string firstNumber = didList[0].phoneNumber.ToString();
+                    return firstNumber + " (" + didList.Count.ToString() + ")";
+                }
+            }
+            set
+            {
+
+            }
+        }
     }
 }

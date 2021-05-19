@@ -4,7 +4,7 @@
         <HeaderContent>
             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<Queue, object>(x => x.queueName)">Name</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.appendCallerIdnameWith)">CallerID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.didStr)">DID</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.DidListStr)">DID</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.queueTypeName)">QueueType</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.allowFollowMe)">Allow Follow Me</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="new Func<Queue, object>(x => x.allowCallWaiting)">Allow Call Waiting</MudTableSortLabel></MudTh>
@@ -17,7 +17,7 @@
                 </MudLink>
             </MudTd>
             <MudTd DataLabel="CallerID">@context.appendCallerIdnameWith</MudTd>
-            <MudTd DataLabel="DID">@context.didStr</MudTd>
+            <MudTd DataLabel="DID">@context.DidListStr</MudTd>
             <MudTd DataLabel="QueueType">@context.queueTypeName</MudTd>
             <MudTd DataLabel="Allow Follow Me">@context.allowFollowMe</MudTd>
             <MudTd DataLabel="Allow Call Waiting">@context.allowCallWaiting</MudTd>
