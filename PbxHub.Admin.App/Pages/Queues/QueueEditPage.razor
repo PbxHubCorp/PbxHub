@@ -6,21 +6,34 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid>
+<MudGrid Justify="Justify.Center">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    <MudItem xs="12" sm="12" md="4">
-        <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
-    </MudItem>
-    <MudItem xs="12" sm="12" md="4">
-        <QueueMemberList QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
-                         OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
-    </MudItem>
-    <MudItem xs="12" sm="12" md="4">
-        <QueueSupervisorList QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors"
-                             OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
-    </MudItem>
+    @if (IsEditPage)
+    {
+        <MudItem xs="12" sm="12" md="4">
+            <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
+        </MudItem>
+        <MudItem xs="12" sm="12" md="4">
+            <QueueMemberList QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
+                             OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
+        </MudItem>
+        <MudItem xs="12" sm="12" md="4">
+            <QueueSupervisorList QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors"
+                                 OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Queue</MudText>
+            <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+        </MudItem>
+        <MudItem xs="12" sm="12" md="6">
+            <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
+        </MudItem>
+    }
 </MudGrid>
 
 @code
