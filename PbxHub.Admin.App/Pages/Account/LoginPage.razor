@@ -8,6 +8,9 @@
 
 @code 
 {
+    [CascadingParameter]
+    public Error Error { get; set; }
+
     private async void Login(LoginInfo model)
     {
         try
@@ -17,7 +20,7 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex);
+            Error.ProcessError(ex);
         }
     }
 }

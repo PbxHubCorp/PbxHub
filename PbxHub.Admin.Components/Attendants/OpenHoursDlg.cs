@@ -94,7 +94,6 @@ namespace PbxHub.Admin.Components.Attendants
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
                 return curDate.ToString("yyyy-MM-ddTHH:mm");
             }
         }
@@ -109,7 +108,6 @@ namespace PbxHub.Admin.Components.Attendants
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message);
                 return new TimeSpan(0, 0, 0);
             }
         }

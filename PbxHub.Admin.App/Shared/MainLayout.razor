@@ -40,9 +40,12 @@
     [CascadingParameter]
     public Task<AuthenticationState> authenticationStateTask { get; set; }
 
+    [CascadingParameter]
+    public Error Error { get; set; }
+
     public string NavHeader = "Home";
     public List<Notification> Notifications { get; set; }
-    public List<Client> Clients { get; set; }
+    public List<Client> Clients { get; set; } = new List<Client>();
 
     private bool isLoaded;
     private bool _navMenuOpen = true;
@@ -68,7 +71,7 @@
         }
         catch (Exception ex)
         {
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
         isLoaded = true;
         await base.OnInitializedAsync();

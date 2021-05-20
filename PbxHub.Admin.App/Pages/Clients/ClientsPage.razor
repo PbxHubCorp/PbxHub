@@ -29,6 +29,9 @@
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
+    [CascadingParameter]
+    public Error Error { get; set; }
+
     private int SelectedId { get; set; }
     private string SearchText = "";
 
@@ -80,7 +83,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 }

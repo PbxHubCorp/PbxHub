@@ -39,14 +39,7 @@ namespace PbxHub.Admin.Components.Account
             form.Validate();
             if (ValidSuccess)
             {
-                try
-                {
-                    await OnLogined.InvokeAsync(model);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
+                await OnLogined.InvokeAsync(model);
             }
         }
     }

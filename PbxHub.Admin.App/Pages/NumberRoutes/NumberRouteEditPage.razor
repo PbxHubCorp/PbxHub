@@ -20,6 +20,9 @@
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
+    [CascadingParameter]
+    public Error Error { get; set; }
+
     [Parameter]
     public int Id { get; set; }
 
@@ -58,7 +61,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 
@@ -97,7 +100,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 }
