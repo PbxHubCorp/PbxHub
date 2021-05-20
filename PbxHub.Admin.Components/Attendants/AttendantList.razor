@@ -33,7 +33,8 @@
 
     <MudMessageBox @ref="MBox" Title="Delete Confirmation">
         <MessageContent>
-            @($"Are you sure you want to delete the auto attendant \"{SelectedAttendant.planName}\"?")
+            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+            @($"Are you sure you want to remove this Auto Attendant \"{SelectedAttendant.planName}\"?")
         </MessageContent>
         <YesButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>

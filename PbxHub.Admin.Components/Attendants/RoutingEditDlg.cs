@@ -16,28 +16,15 @@ namespace PbxHub.Admin.Components.Attendants
 
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
-
-        [Inject]
-        public IDialogService DialogService { get; set; }
-
-        private void OnClickHandler(string button)
+                
+        private void OnCancelHandler()
         {
-            if (button == "Cancel")
-            {
-                MudDialog.Cancel();
-            }
+            MudDialog.Cancel();
         }
 
-        private async Task ShowDestinationListDlg()
+        private void OnSubmitHandler()
         {
-            var parameters = new DialogParameters { ["DestinationTypes"] = DestinationTypes };
-            var dialog = DialogService.Show<DestinationListDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                HashSet<Destination> data = (HashSet<Destination>)result.Data;
-            }
-
+            MudDialog.Close(DialogResult.Ok<DigitRoute>(RoutingModel));
         }
     }
 }
