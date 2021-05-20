@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -16,10 +17,15 @@ namespace PbxHub.Admin.Components.Attendants
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private void ShowRoutingDlg(DigitRoute routing)
+        private async Task ShowRoutingDlg(DigitRoute routing)
         {
             var parameters = new DialogParameters { ["RoutingModel"] = routing, ["DestinationTypes"] = DestinationTypes };
             var dialog = DialogService.Show<RoutingEditDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                _ = (DigitRoute)result.Data;
+            }
         }
     }
 }

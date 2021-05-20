@@ -153,6 +153,7 @@ else
 
     @*<MudMessageBox @ref="MBox" Title="Delete Confirmation">
         <MessageContent>
+            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
             @($"Are you sure you want to delete the user \"{UserModel.firstName} {UserModel.lastName}\"?")
         </MessageContent>
         <YesButton>

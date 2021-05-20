@@ -1,9 +1,10 @@
 ﻿<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Members</MudText>
 <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-<MudGrid Justify="Justify.Center">
-    <MudItem xs="12">
-        @if (QueueMembers != null)
-        {
+
+@if (QueueMembers != null)
+{
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12">
             <MudTable Items="@QueueMembers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
                 <HeaderContent>
                     <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<QueueMember, object>(x => x.fullName)">Name</MudTableSortLabel></MudTh>
@@ -28,11 +29,25 @@
                     <MudTablePager />
                 </PagerContent>
             </MudTable>
-        }
-    </MudItem>
-    <MudItem>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick=@(() => ShowQueueMemeberAddDlg())>
-            Add Member
-        </MudButton>
-    </MudItem>
-</MudGrid>
+        </MudItem>
+        <MudItem>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick=@(() => ShowQueueMemeberAddDlg())>
+                Add Member
+            </MudButton>
+        </MudItem>
+    </MudGrid>
+
+    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
+        <MessageContent>
+            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+            @($"Are you sure you want to remove this Member \"{SelectedMember.fullName}\" from the queue?")
+        </MessageContent>
+        <YesButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+        </YesButton>
+        <CancelButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+        </CancelButton>
+    </MudMessageBox>
+}
+

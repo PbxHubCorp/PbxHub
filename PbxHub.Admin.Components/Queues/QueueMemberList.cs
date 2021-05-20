@@ -27,9 +27,17 @@ namespace PbxHub.Admin.Components.Queues
         [Inject]
         public IDialogService DialogService { get; set; }
 
+        private QueueMember SelectedMember { get; set; }
+        private MudMessageBox MBox { get; set; }
+
         private async Task DeleteQueueMember(int queueMemberId)
         {
-            await OnQueueMemberDeleted.InvokeAsync(queueMemberId);
+            SelectedMember = QueueMembers.Find(x => x.queueMemberId == queueMemberId);
+            bool? result = await MBox.Show();
+            if (result != null)
+            {
+                await OnQueueMemberDeleted.InvokeAsync(queueMemberId);
+            }
         }
 
         private async Task ShowQueueMemberEditDlg(QueueMember queueMember)
