@@ -44,11 +44,11 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
                         <MudNumericField @bind-Value="ClientModel.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                                         Validation="@(new Func<int, string>(ValidateHistories))" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudNumericField @bind-Value="ClientModel.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                                         Validation="@(new Func<int, string>(ValidateHistories))" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

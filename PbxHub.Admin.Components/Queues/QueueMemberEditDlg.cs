@@ -18,16 +18,30 @@ namespace PbxHub.Admin.Components.Queues
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
 
-        private void OnClickHandler(string button)
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+
+        private void OnSubmitHandler()
         {
-            if (button == "Submit")
+            form.Validate();
+            if (ValidSuccess)
             {
                 MudDialog.Close(DialogResult.Ok<int>(MemberPriority));
             }
-            if (button == "Cancel")
+        }
+
+        private void OnCancelHandler()
+        {
+            MudDialog.Cancel();
+        }
+
+        private string ValidatePriority(int priority)
+        {
+            if (priority < 1 || priority > 100)
             {
-                MudDialog.Cancel();
+                return "Value for Priority must be between 1 and 100.";
             }
+            return null;
         }
     }
 }

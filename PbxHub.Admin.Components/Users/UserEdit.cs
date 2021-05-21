@@ -82,15 +82,6 @@ namespace PbxHub.Admin.Components.Users
             await OnDiscardUser.InvokeAsync();
         }
 
-        /*private async Task OnDeleteHandler()
-        {
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteUser.InvokeAsync(UserModel.userId);
-            }
-        }*/
-
         private void OnSendMailHandler()
         {
 

@@ -137,11 +137,6 @@ else
                         Discard Changes
                     </MudButton>
                 </MudItem>
-                @*<MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete" OnClick=@(() => OnDeleteHandler())>
-                        Delete User
-                    </MudButton>
-                </MudItem>*@
                 <MudItem>
                     <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Send" OnClick=@(() => OnSendMailHandler())>
                         Send Welcome Email
@@ -150,17 +145,4 @@ else
             </MudGrid>
         </MudCardActions>
     </MudCard>
-
-    @*<MudMessageBox @ref="MBox" Title="Delete Confirmation">
-        <MessageContent>
-            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-            @($"Are you sure you want to delete the user \"{UserModel.firstName} {UserModel.lastName}\"?")
-        </MessageContent>
-        <YesButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-        </YesButton>
-        <CancelButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-        </CancelButton>
-    </MudMessageBox>*@
 }

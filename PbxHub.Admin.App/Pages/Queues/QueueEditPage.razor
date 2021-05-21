@@ -114,7 +114,7 @@
             }
             else
             {
-                await QueueService.AddNewQueue(ClientId, queue);
+                await QueueService.CreateQueue(ClientId, queue);
             }
             Snackbar.Add("The queue was saved successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
