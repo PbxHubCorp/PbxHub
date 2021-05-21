@@ -15,6 +15,12 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
+        public List<User> Users { get; set; }
+
+        [Parameter]
+        public List<AutoAttendant> AutoAttendants { get; set; }
+
+        [Parameter]
         public List<CallerIdPool> CallerIdPools { get; set; }
 
         [Parameter]
@@ -26,13 +32,35 @@ namespace PbxHub.Admin.Components.NumberRoutes
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
+        private void SetDestinationName()
+        {
+            DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationTypeName);
+            NumberRouteModel.destination.type = type;
+            if (type.name == "Unnasigned")
+            {
+                NumberRouteModel.destination.id = 0;
+                NumberRouteModel.destination.name = null;
+            }
+            if (type.name == "User")
+            {
+                User user = Users.Find(x => x.fullName == NumberRouteModel.destinationName);
+                NumberRouteModel.destination.id = user.userId;
+                NumberRouteModel.destination.name = user.fullName;
+            }
+            if (type.name == "AutoAttendant")
+            {
+                AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == NumberRouteModel.destinationName);
+                NumberRouteModel.destination.id = autoAttendant.id;
+                NumberRouteModel.destination.name = autoAttendant.planName;
+            }
+        }
+
         private async Task OnSaveHandler()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationType.name);
-                NumberRouteModel.destinationType = type;
+                SetDestinationName();
                 CallerIdPool callerIdPool = CallerIdPools.Find(x => x.poolName == NumberRouteModel.callerIdPoolName);
                 NumberRouteModel.callerIdPool = callerIdPool;
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);

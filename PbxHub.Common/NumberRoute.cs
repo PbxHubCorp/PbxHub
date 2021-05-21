@@ -15,18 +15,19 @@ namespace PbxHub.Common
         public string lastUsedInPoolDateTime { get; set; }
         public string description { get; set; }
 
-        public string userFullName
+        public string userFirstName
         {
             get
             {
                 if (userFirst != null)
                 {
+                    if (userFirst.firstName == null && userFirst.lastName == null)
+                    {
+                        return "None";
+                    }
                     return userFirst.firstName + " " + userFirst.lastName;
                 }
-                else
-                {
-                    return null;
-                }
+                return "None";
             }
             set
             {
@@ -34,9 +35,17 @@ namespace PbxHub.Common
                 {
                     userFirst = new UserLite();
                 }
-                string[] names = value.Split(" ");
-                userFirst.firstName = names.Length > 0 ? names[0] : null;
-                userFirst.lastName = names.Length > 1 ? names[1] : null;
+                if (value == "None")
+                {
+                    userFirst.firstName = null;
+                    userFirst.lastName = null;
+                }
+                else
+                {
+                    string[] names = value.Split(" ");
+                    userFirst.firstName = names.Length > 0 ? names[0] : null;
+                    userFirst.lastName = names.Length > 1 ? names[1] : null;
+                }                
             }
         }
         public string destinationTypeName
@@ -107,7 +116,6 @@ namespace PbxHub.Common
                 {
                     callerIdPool = new CallerIdPool();
                 }
-                callerIdPool.poolId = 1;
                 callerIdPool.poolName = value;
             }
         }
