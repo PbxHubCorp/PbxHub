@@ -12,7 +12,7 @@ namespace PbxHub.Admin.Components.Account
         public EventCallback<LoginInfo> OnLogined { get; set; }
 
         private MudForm form { get; set; }
-        private bool success { get; set; }
+        private bool ValidSuccess { get; set; }
         private LoginInfo model = new LoginInfo();
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
@@ -37,16 +37,9 @@ namespace PbxHub.Admin.Components.Account
         private async Task OnSubmit()
         {
             form.Validate();
-            if (success)
+            if (ValidSuccess)
             {
-                try
-                {
-                    await OnLogined.InvokeAsync(model);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
+                await OnLogined.InvokeAsync(model);
             }
         }
     }

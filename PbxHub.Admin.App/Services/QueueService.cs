@@ -18,7 +18,7 @@ namespace PbxHub.Admin.App.Services
         Task<Queue> GetById(int queueId);
         Task Delete(int queueId);
         Task Update(int queueId, Queue queue);
-        Task<Queue> AddNewQueue(int clientId, Queue queue);
+        Task<Queue> CreateQueue(int clientId, Queue queue);
         Task DeleteMember(int memberId);
         Task<IEnumerable<QueueType>> GetQueueTypes();
     }
@@ -82,7 +82,7 @@ namespace PbxHub.Admin.App.Services
             await _httpClient.PutJsonAsync($"/api/Queue/{queueId}", queue);
         }
 
-        public async Task<Queue> AddNewQueue(int clientId, Queue queue)
+        public async Task<Queue> CreateQueue(int clientId, Queue queue)
         {
             return await _httpClient.PostJsonAsync<Queue>($"/api/Queue/AddNewQueue/{clientId}", queue);
         }

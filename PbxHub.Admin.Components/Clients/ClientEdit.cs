@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Clients
@@ -15,14 +16,30 @@ namespace PbxHub.Admin.Components.Clients
         [Parameter]
         public EventCallback OnDiscardClient { get; set; }
 
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+
         private async Task OnSaveHandler()
         {
-            await OnSaveClient.InvokeAsync(ClientModel);
+            form.Validate();
+            if (ValidSuccess)
+            {
+                await OnSaveClient.InvokeAsync(ClientModel);
+            }            
         }
 
         private async Task OnDiscardHandler()
         {
             await OnDiscardClient.InvokeAsync();
+        }
+
+        private string ValidateHistories(int value)
+        {
+            if (value >= 0 && value <= 365)
+            {
+                return null;
+            }
+            return "The history is value of 0~365!";
         }
     }
 }

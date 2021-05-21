@@ -1,5 +1,7 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.NumberRoutes
@@ -10,19 +12,69 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public NumberRoute NumberRouteModel { get; set; }
 
         [Parameter]
+        public List<DestinationType> DestinationTypes { get; set; }
+
+        [Parameter]
+        public List<User> Users { get; set; }
+
+        [Parameter]
+        public List<AutoAttendant> AutoAttendants { get; set; }
+
+        [Parameter]
+        public List<CallerIdPool> CallerIdPools { get; set; }
+
+        [Parameter]
         public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
 
         [Parameter]
         public EventCallback OnDiscardNumberRoute { get; set; }
 
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+
+        private void SetDestinationName()
+        {
+            DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationTypeName);
+            NumberRouteModel.destination.type = type;
+            if (type.name == "Unnasigned")
+            {
+                NumberRouteModel.destination.id = 0;
+                NumberRouteModel.destination.name = null;
+            }
+            if (type.name == "User")
+            {
+                User user = Users.Find(x => x.fullName == NumberRouteModel.destinationName);
+                NumberRouteModel.destination.id = user.userId;
+                NumberRouteModel.destination.name = user.fullName;
+            }
+            if (type.name == "AutoAttendant")
+            {
+                AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == NumberRouteModel.destinationName);
+                NumberRouteModel.destination.id = autoAttendant.id;
+                NumberRouteModel.destination.name = autoAttendant.planName;
+            }
+        }
+
         private async Task OnSaveHandler()
         {
-            await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
+            form.Validate();
+            if (ValidSuccess)
+            {
+                SetDestinationName();
+                CallerIdPool callerIdPool = CallerIdPools.Find(x => x.poolName == NumberRouteModel.callerIdPoolName);
+                NumberRouteModel.callerIdPool = callerIdPool;
+                await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
+            }            
         }
 
         private async Task OnDiscardHandler()
         {
             await OnDiscardNumberRoute.InvokeAsync();
+        }
+
+        private void OnDestinationTypeChanged(string value)
+        {
+            
         }
     }
 }

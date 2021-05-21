@@ -5,12 +5,11 @@
 @inject IClientService ClientService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="2">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">
-            <MudLink Href="/clients/new" Underline="Underline.None" Color="Color.Info">New Client</MudLink>
-        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
     </MudItem>
     <MudItem xs="6" />
     <MudItem xs="4">
@@ -21,16 +20,18 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12">
-        <ClientList Clients="@Clients" OnClientDeleted="ShowConfirmPwdDlg" SearchText="@SearchText" />
+        <ClientList Clients="@Layout.Clients" SearchText="@SearchText" OnDeleteClient="ShowConfirmPwdDlg" />
     </MudItem>
 </MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    private List<Client> Clients { get; set; }
+    [CascadingParameter]
+    public Error Error { get; set; }
+
     private int SelectedId { get; set; }
     private string SearchText = "";
 
@@ -39,30 +40,20 @@
         Layout.NavHeader = "Clients";
     }
 
-    protected override async Task OnParametersSetAsync()
+    private void GotoNewURL()
     {
-        try
-        {
-            Clients = (await ClientService.GetAll()).ToList();
-        }
-        catch (Exception ex)
-        {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
-            Clients = null;
-            Console.WriteLine(ex.Message);
-        }
+        Nav.NavigateTo($"{Nav.BaseUri}clients/new");
     }
 
-    private void ShowConfirmPwdDlg(int clientId)
+    private async Task ShowConfirmPwdDlg(int clientId)
     {
         SelectedId = clientId;
-        DialogService.Show<ConfirmPasswordDlg>(null);
+        var dialog = DialogService.Show<ConfirmPasswordDlg>(null);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            await DeleteClient(result.Data.ToString());
+        }
     }
 
     private async Task DeleteClient(string pwdValue)
@@ -72,8 +63,8 @@
             if (pwdValue != null)
             {
                 await ClientService.Delete(SelectedId);
+                await Layout.ReloadClients();
             }
-            Clients = (await ClientService.GetAll()).ToList();
             Snackbar.Add("The client was deleted successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
             {
@@ -92,7 +83,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 }

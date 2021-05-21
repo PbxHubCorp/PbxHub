@@ -8,17 +8,20 @@
         <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem xs="12">
-                <MudTextField @bind-Value="@MemberPriority" Label="Priority" Margin="Margin.Dense" Variant="Variant.Outlined" />
-            </MudItem>
-        </MudGrid>
+        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12">
+                    <MudNumericField @bind-Value="@MemberPriority" Label="Priority" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                     Required="true" RequiredError="Priority is required!" Validation="@(new Func<int, string>(ValidatePriority))" />
+                </MudItem>
+            </MudGrid>
+        </MudForm>
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnClickHandler("Submit"))>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnSubmitHandler())>
             Submit Changes
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick=@(() => OnClickHandler("Cancel"))>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick=@(() => OnCancelHandler())>
             Cancel
         </MudButton>
     </DialogActions>

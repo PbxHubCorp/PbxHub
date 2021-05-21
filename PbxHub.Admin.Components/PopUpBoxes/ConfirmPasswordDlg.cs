@@ -6,9 +6,6 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 {
     public partial class ConfirmPasswordDlg
     {
-        [Parameter]
-        public EventCallback<string> OnSubmitClicked { get; set; }
-
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
 
@@ -16,6 +13,8 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -38,16 +37,18 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             }
         }
 
-        private async Task OnClickHandler(string button)
+        private void OnSubmitHandler()
         {
-            if (button == "Submit")
+            form.Validate();
+            if (ValidSuccess)
             {
-                await OnSubmitClicked.InvokeAsync(PasswordValue);                
+                MudDialog.Close(DialogResult.Ok<string>(PasswordValue));
             }
-            if (button == "Cancel")
-            {
-                MudDialog.Cancel();
-            }
+        }
+
+        private void OnCancelHandler()
+        {
+            MudDialog.Cancel();
         }
     }
 }

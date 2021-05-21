@@ -1,15 +1,29 @@
-﻿@page "/numberroutes/{Id:int}"
-@page "/numberroutes/new/{ClientId:int}"
+﻿@page "/{ClientId:int}/numberroutes/{Id:int}"
+@page "/{ClientId:int}/numberroutes/new"
 
 @inject INumberRouteService NumberRouteService
+@inject IClientService ClientService
+@inject IAttendantService AttendantService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
-<NumberRouteEdit NumberRouteModel="@NumberRoute" />
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants"
+                         CallerIdPools="@CallerIdPools" OnSaveNumberRoute="SaveNumberRoute" />
+    </MudItem>
+</MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
 
     [Parameter]
     public int Id { get; set; }
@@ -17,8 +31,12 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    private NumberRoute NumberRoute { get; set; }
     private bool IsEditPage { get => Id > 0; }
+    private NumberRoute NumberRoute { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; }
+    private List<User> Users { get; set; }
+    private List<AutoAttendant> AutoAttendants { get; set; }
+    private List<CallerIdPool> CallerIdPools { get; set; }
 
     protected override void OnInitialized()
     {
@@ -29,6 +47,10 @@
     {
         try
         {
+            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
+            Users = (await ClientService.GetUsers(ClientId)).ToList();
+            AutoAttendants = (await AttendantService.GetAutoAttendants(ClientId)).ToList();
+            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
             if (IsEditPage)
             {
                 NumberRoute = await NumberRouteService.GetNumberRoute(Id);
@@ -47,8 +69,46 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
+    }
 
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/numberroutes");
+    }
+
+    private async Task SaveNumberRoute(NumberRoute numberRoute)
+    {
+        try
+        {
+            if (IsEditPage)
+            {
+                await NumberRouteService.Update(Id, numberRoute);
+            }
+            else
+            {
+                await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
+            }
+            Snackbar.Add("The number route was saved successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The number route was saved successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to save the number route.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to save the number route.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Error.ProcessError(ex);
+        }
     }
 }

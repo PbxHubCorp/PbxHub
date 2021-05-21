@@ -17,6 +17,7 @@ namespace PbxHub.Admin.App.Services
         Task<Client> GetById(int clientId);
         Task Update(int clientId, Client client);
         Task Delete(int clientId);
+        Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
     }
 
     public class ClientService : IClientService
@@ -71,6 +72,11 @@ namespace PbxHub.Admin.App.Services
         public async Task Delete(int clientId)
         {
             await _httpClient.DeleteAsync($"/api/Client/{clientId}");
+        }
+
+        public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
+        {
+            return await _httpClient.GetJsonAsync<DestinationType[]>($"/api/Client/GetDestinationTypes/{clientId}");
         }
     }
 }

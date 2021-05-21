@@ -14,7 +14,8 @@
             <MudItem xs="12">
                 @if (FilteredDids != null)
                 {
-                    <MudTable Items="@FilteredDids" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true" Style="width:100%;" >
+                    <MudTable Items="@FilteredDids" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
+                              @bind-SelectedItems="@SelectedDids" Style="width:100%;" >
                         <HeaderContent>
                             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<Did, object>(x => x.phoneNumber)">Phone Number</MudTableSortLabel></MudTh>
                         </HeaderContent>

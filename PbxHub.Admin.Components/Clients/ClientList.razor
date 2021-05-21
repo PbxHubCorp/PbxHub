@@ -12,7 +12,7 @@
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <MudLink Href=@("/clients/" + context.clientId) Underline="Underline.None" Color="Color.Info">
+                <MudLink Href=@($"/clients/{context.clientId}") Underline="Underline.None" Color="Color.Info">
                     @context.clientName
                 </MudLink>
             </MudTd>
@@ -22,7 +22,7 @@
             <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
             <MudTd DataLabel="Call Recording">@context.callRecording</MudTd>
             <MudTd>
-                <MudLink Href=@("/clients/" + context.clientId) Underline="Underline.None" Color="Color.Info">
+                <MudLink Href=@($"/clients/{context.clientId}") Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
                 <MudLink @onclick="(() => DeleteClient(context.clientId))" Underline="Underline.None" Color="Color.Error">

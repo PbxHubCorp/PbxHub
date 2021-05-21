@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.NumberRoutes
@@ -9,15 +10,20 @@ namespace PbxHub.Admin.Components.NumberRoutes
     public partial class NumberRouteList
     {
         [Parameter]
+        public int ClientId { get; set; }
+
+        [Parameter]
         public List<NumberRoute> NumberRoutes { get; set; }
 
         [Parameter]
         public string SearchText { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnNumberRouteDeleted { get; set; }
+        public EventCallback<int> OnDeleteNumberRoute { get; set; }
 
         private List<NumberRoute> FilteredNumberRoutes { get; set; }
+        private MudMessageBox MBox { get; set; }
+        private NumberRoute SelectedNumberRoute { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -34,7 +40,12 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private async Task DeleteNumberRoute(int numberRouteId)
         {
-            await OnNumberRouteDeleted.InvokeAsync(numberRouteId);
+            SelectedNumberRoute = NumberRoutes.Find(x => x.numberRouteId == numberRouteId);
+            bool? result = await MBox.Show();
+            if (result != null)
+            {
+                await OnDeleteNumberRoute.InvokeAsync(numberRouteId);
+            }            
         }
     }
 }

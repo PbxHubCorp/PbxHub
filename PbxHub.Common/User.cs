@@ -11,7 +11,7 @@ namespace PbxHub.Common
         public string email { get; set; }
         public int authLevel { get; set; }
         public int extension { get; set; }
-        public List<Did> didList { get; set; }        
+        public List<Did> didList { get; set; }
         public List<FollowMe> followMes { get; set; }        
         public int ringTime { get; set; }
         public string sipUserName { get; set; }

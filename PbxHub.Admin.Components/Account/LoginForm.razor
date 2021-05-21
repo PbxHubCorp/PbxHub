@@ -6,7 +6,7 @@
     </MudCardHeader>
     <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     <MudCardContent>
-        <MudForm @ref="form" @bind-IsValid="@success">
+        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12">
                     <MudTextField T="string" @bind-Value="model.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined"

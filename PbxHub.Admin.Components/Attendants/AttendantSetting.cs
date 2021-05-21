@@ -30,6 +30,8 @@ namespace PbxHub.Admin.Components.Attendants
         public IDialogService DialogService { get; set; }
 
         private string SelectedTimezoneName { get; set; }
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -41,22 +43,26 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task OnSubmitHandler()
         {
-            AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == SelectedTimezoneName);
-            AttendantModel.ttsForOpenGreeting = TTSForGreeting;
-            AttendantModel.ttsForClosedGreeting = TTSForGreeting;
-
-            if (TTSForGreeting)
+            form.Validate();
+            if (ValidSuccess)
             {
-                AttendantModel.openGreetingSoundFileName = null;
-                AttendantModel.closedGreetingSoundFileName = null;
-            }
-            else
-            {
-                AttendantModel.openGreetingText = null;
-                AttendantModel.closedGreetingText = null;
-            }
+                AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == SelectedTimezoneName);
+                AttendantModel.ttsForOpenGreeting = TTSForGreeting;
+                AttendantModel.ttsForClosedGreeting = TTSForGreeting;
 
-            await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
+                if (TTSForGreeting)
+                {
+                    AttendantModel.openGreetingSoundFileName = null;
+                    AttendantModel.closedGreetingSoundFileName = null;
+                }
+                else
+                {
+                    AttendantModel.openGreetingText = null;
+                    AttendantModel.closedGreetingText = null;
+                }
+
+                await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
+            }            
         }
 
         private async Task OnCancelHandler()
@@ -67,7 +73,7 @@ namespace PbxHub.Admin.Components.Attendants
         private async Task ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
         {
             var parameters = new DialogParameters { ["Title"] = title, ["OpenHoursModel"] = openHours };
-            IDialogReference dialog = DialogService.Show<OpenHoursDlg>(null, parameters);
+            var dialog = DialogService.Show<OpenHoursDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
@@ -111,10 +117,23 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private void ShowDidListDlg()
+        private async Task ShowDidListDlg()
         {
             var parameters = new DialogParameters { ["Dids"] = AttendantModel.didList };
-            DialogService.Show<DidListsDlg>(null, parameters);
+            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && AttendantModel != null)
+            {
+                HashSet<Did> data = (HashSet<Did>)result.Data;
+                AttendantModel.didList = data.ToList();
+            }
+        }
+
+        private string PlanNameLength(string planName)
+        {
+            if (planName.Length > 50)
+                return "Plan name must be smaller than length 50";
+            return null;
         }
     }
 }

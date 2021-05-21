@@ -1,16 +1,28 @@
-﻿@page "/users/{Id:int}"
-@page "/users/new/{ClientId:int}"
+﻿@page "/{ClientId:int}/users/{Id:int}"
+@page "/{ClientId:int}/users/new"
 
 @inject IUserService UserService
 @inject IClientService ClientService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
-<UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnDeleteUser="DeleteUser" />
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnDeleteUser="DeleteUser" />
+    </MudItem>
+</MudGrid>
 
-@code 
+
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
 
     [Parameter]
     public int Id { get; set; }
@@ -54,8 +66,13 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
     }
 
     private async Task SaveUser(User user)
@@ -88,9 +105,8 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
-
     }
 
     private async Task DiscardUser()
@@ -116,7 +132,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 
@@ -144,7 +160,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 }

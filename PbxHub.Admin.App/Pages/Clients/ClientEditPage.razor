@@ -5,13 +5,24 @@
 
 @inject IClientService ClientService
 @inject ISnackbar Snackbar
+@inject NavigationManager Nav
 
-<ClientEdit ClientModel="@Client" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <ClientEdit ClientModel="@Client" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+    </MudItem>
+</MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
 
     [Parameter]
     public int Id { get; set; }
@@ -46,8 +57,13 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}clients");
     }
 
     private async Task SaveClient(Client client)
@@ -61,6 +77,7 @@
             else
             {
                 Client = await ClientService.CreateClient(client);
+                await Layout.ReloadClients();
             }
             Snackbar.Add("The client was saved successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
@@ -80,7 +97,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 
@@ -107,7 +124,7 @@
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
-            Console.WriteLine(ex.Message);
+            Error.ProcessError(ex);
         }
     }
 }

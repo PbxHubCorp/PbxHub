@@ -10,7 +10,7 @@
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <MudLink Href=@("/attendants/" + context.id) Underline="Underline.None" Color="Color.Info">
+                <MudLink Href=@($"{ClientId}/attendants/{context.id}") Underline="Underline.None" Color="Color.Info">
                     @context.planName
                 </MudLink>
             </MudTd>
@@ -18,7 +18,7 @@
             <MudTd DataLabel="TTS Closed Type">@context.ttsClosedGreetingType</MudTd>
             <MudTd DataLabel="Time Based">@context.timeBased</MudTd>
             <MudTd>
-                <MudLink Href=@("/attendants/" + context.id) Underline="Underline.None" Color="Color.Info">
+                <MudLink Href=@($"{ClientId}/attendants/{context.id}") Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
                 <MudLink @onclick="@(() => OnDeleteHandler(context))" Underline="Underline.None" Color="Color.Error">
@@ -33,7 +33,8 @@
 
     <MudMessageBox @ref="MBox" Title="Delete Confirmation">
         <MessageContent>
-            @($"Are you sure you want to delete the auto attendant \"{SelectedAttendant.planName}\"?")
+            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+            @($"Are you sure you want to remove this Auto Attendant \"{SelectedAttendant.planName}\"?")
         </MessageContent>
         <YesButton>
             <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>

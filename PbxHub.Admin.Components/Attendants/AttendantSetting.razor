@@ -11,10 +11,11 @@ else
 {
     <MudCard Style="width:100%">
         <MudCardContent>
-            <MudForm>
+            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8">
-                        <MudTextField @bind-Value="AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                      Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(PlanNameLength))"/>
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

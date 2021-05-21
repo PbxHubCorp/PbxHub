@@ -15,7 +15,7 @@ namespace PbxHub.Admin.Components.Clients
         public string SearchText { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnClientDeleted { get; set; }
+        public EventCallback<int> OnDeleteClient { get; set; }
 
         private List<Client> FilteredClients { get; set; }
 
@@ -34,7 +34,7 @@ namespace PbxHub.Admin.Components.Clients
 
         private async Task DeleteClient(int clientId)
         {
-            await OnClientDeleted.InvokeAsync(clientId);
+            await OnDeleteClient.InvokeAsync(clientId);
         }
     }
 }

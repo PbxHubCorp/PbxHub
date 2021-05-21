@@ -1,5 +1,6 @@
 ﻿using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
@@ -27,48 +28,71 @@ namespace PbxHub.Admin.Components.Users
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private MudMessageBox MBox { get; set; }
+        /*private MudMessageBox MBox { get; set; }*/
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
 
-        protected override Task OnInitializedAsync()
-        {
-            return base.OnInitializedAsync();
-        }
-
-        private void ShowDidListDlg()
+        private async Task ShowDidListDlg()
         {
             var parameters = new DialogParameters { ["Dids"] = UserModel.didList };
-            DialogService.Show<DidListsDlg>(null, parameters);
+            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                HashSet<Did> data = (HashSet<Did>)result.Data;
+                UserModel.didList = data.ToList();
+            }
         }
 
-        private void ShowChangeSipPwdDlg()
+        private async Task ShowChangeSipPwdDlg()
         {
-            DialogService.Show<ChangePasswordDlg>(null);
+            var parameters = new DialogParameters { ["CurPassword"] = UserModel.sipPassword };
+            var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                UserModel.sipPassword = result.Data.ToString();
+            }
         }
 
-        private void ShowChangePortalPwdDlg()
+        private async Task ShowChangePortalPwdDlg()
         {
-            DialogService.Show<ChangePasswordDlg>(null);
+            var parameters = new DialogParameters { ["CurPassword"] = UserModel.portalPassword };
+            var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                UserModel.portalPassword = result.Data.ToString();
+            }
+        }
+
+        private void SetLicenseType()
+        {
+            if (UserModel.licenseTypeName == "None")
+            {
+                UserModel.licenseType = null;
+            }
+            else
+            {
+                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
+                UserModel.licenseType = type;
+            }
         }
 
         private async Task OnSaveHandler()
         {
-            LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-            UserModel.licenseType = type;
-            await OnSaveUser.InvokeAsync(UserModel);
+            form.Validate();
+            if (ValidSuccess)
+            {
+                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
+                UserModel.licenseType = type;
+                await OnSaveUser.InvokeAsync(UserModel);
+            }            
         }
 
         private async Task OnDiscardHandler()
         {
             await OnDiscardUser.InvokeAsync();
-        }
-
-        private async Task OnDeleteHandler()
-        {
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteUser.InvokeAsync(UserModel.userId);
-            }
         }
 
         private void OnSendMailHandler()
