@@ -43,5 +43,10 @@ namespace PbxHub.Admin.Components.NumberRoutes
         {
             await OnDiscardNumberRoute.InvokeAsync();
         }
+
+        private void OnDestinationTypeChanged(string value)
+        {
+            
+        }
     }
 }

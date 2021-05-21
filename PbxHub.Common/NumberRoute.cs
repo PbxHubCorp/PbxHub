@@ -35,21 +35,21 @@ namespace PbxHub.Common
                     userFirst = new UserLite();
                 }
                 string[] names = value.Split(" ");
-                userFirst.firstName = names[0] != null ? names[0] : null;
-                userFirst.lastName = names[1] != null ? names[1] : null;
+                userFirst.firstName = names.Length > 0 ? names[0] : null;
+                userFirst.lastName = names.Length > 1 ? names[1] : null;
             }
         }
-        public DestinationType destinationType
+        public string destinationTypeName
         {
             get
             {
-                if (destination != null)
+                if (destination != null && destination.type != null)
                 {
-                    return destination.type;
+                    return destination.type.name;
                 }
                 else
                 {
-                    return new DestinationType();
+                    return null;
                 }
             }
             set
@@ -58,7 +58,12 @@ namespace PbxHub.Common
                 {
                     destination = new Destination();
                 }
-                destination.type = value;
+                if (destination.type == null)
+                {
+                    destination.type = new DestinationType();
+                }
+
+                destination.type.name = value;
             }
         }
         public string destinationName

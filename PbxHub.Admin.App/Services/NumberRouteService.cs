@@ -10,7 +10,7 @@ namespace PbxHub.Admin.App.Services
     {
         Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId);
         Task<NumberRoute> GetNumberRoute(int id);
-        Task<NumberRoute> AddNumberRoute(int clientId, NumberRoute numberRoute);
+        Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute);
         Task Delete(int id);
         Task<NumberRoute> Update(int id, NumberRoute numberRoute);
         Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId);
@@ -35,7 +35,7 @@ namespace PbxHub.Admin.App.Services
             return await _httpClient.GetJsonAsync<NumberRoute>($"/api/NumberRoute/GetNumberRoute/{id}");
         }
 
-        public async Task<NumberRoute> AddNumberRoute(int clientId, NumberRoute numberRoute)
+        public async Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute)
         {
             return await _httpClient.PostJsonAsync<NumberRoute>($"/api/NumberRoute/AddNumberRoute/{clientId}", numberRoute);
         }

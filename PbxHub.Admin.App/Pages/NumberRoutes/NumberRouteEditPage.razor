@@ -82,7 +82,7 @@
             }
             else
             {
-                await NumberRouteService.AddNumberRoute(ClientId, numberRoute);
+                await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
             }
             Snackbar.Add("The number route was saved successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
