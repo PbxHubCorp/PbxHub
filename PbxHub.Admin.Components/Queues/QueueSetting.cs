@@ -26,20 +26,32 @@ namespace PbxHub.Admin.Components.Queues
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        private async Task OnSaveHandler()
+        private void SetQueueType()
         {
-            if (QueueModel.queueId < 1)
+            if (QueueModel.queueTypeName == "None")
             {
-                Guid g = Guid.NewGuid();
-                QueueModel.queueKey = g.ToString();
+                QueueModel.queueTypeId = 0;
+                QueueModel.queueTypeName = null;
+            }
+            else
+            {
                 QueueType type = QueueTypes.Find(x => x.queueTypeName == QueueModel.queueTypeName);
                 QueueModel.queueTypeId = type.queueTypeId;
                 QueueModel.queueTypeName = type.queueTypeName;
-            }
+            }            
+        }
 
+        private async Task OnSaveHandler()
+        {
             form.Validate();
             if (ValidSuccess)
-            {   
+            {
+                if (QueueModel.queueId < 1)
+                {
+                    Guid g = Guid.NewGuid();
+                    QueueModel.queueKey = g.ToString();
+                }
+                SetQueueType();
                 await OnSaveQueue.InvokeAsync(QueueModel);
             }            
         }

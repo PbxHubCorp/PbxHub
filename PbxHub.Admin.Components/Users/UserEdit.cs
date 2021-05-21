@@ -66,6 +66,19 @@ namespace PbxHub.Admin.Components.Users
             }
         }
 
+        private void SetLicenseType()
+        {
+            if (UserModel.licenseTypeName == "None")
+            {
+                UserModel.licenseType = null;
+            }
+            else
+            {
+                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
+                UserModel.licenseType = type;
+            }
+        }
+
         private async Task OnSaveHandler()
         {
             form.Validate();
