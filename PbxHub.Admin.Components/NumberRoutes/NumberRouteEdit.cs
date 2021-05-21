@@ -28,8 +28,8 @@ namespace PbxHub.Admin.Components.NumberRoutes
             form.Validate();
             if (ValidSuccess)
             {
-                DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationType.name);
-                NumberRouteModel.destinationType = type;
+                DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationTypeName);
+                NumberRouteModel.destination.type = type;
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
             }            
         }
@@ -37,6 +37,11 @@ namespace PbxHub.Admin.Components.NumberRoutes
         private async Task OnDiscardHandler()
         {
             await OnDiscardNumberRoute.InvokeAsync();
+        }
+
+        private void OnDestinationTypeChanged(string value)
+        {
+            
         }
     }
 }
