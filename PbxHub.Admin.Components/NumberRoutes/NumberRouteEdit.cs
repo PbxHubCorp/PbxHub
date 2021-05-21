@@ -15,6 +15,9 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
+        public List<CallerIdPool> CallerIdPools { get; set; }
+
+        [Parameter]
         public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
 
         [Parameter]
@@ -30,6 +33,8 @@ namespace PbxHub.Admin.Components.NumberRoutes
             {
                 DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationType.name);
                 NumberRouteModel.destinationType = type;
+                CallerIdPool callerIdPool = CallerIdPools.Find(x => x.poolName == NumberRouteModel.callerIdPoolName);
+                NumberRouteModel.callerIdPool = callerIdPool;
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
             }            
         }
