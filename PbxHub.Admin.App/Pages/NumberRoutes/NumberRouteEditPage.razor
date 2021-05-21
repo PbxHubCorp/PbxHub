@@ -3,6 +3,7 @@
 
 @inject INumberRouteService NumberRouteService
 @inject IClientService ClientService
+@inject IAttendantService AttendantService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
@@ -11,7 +12,8 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" OnSaveNumberRoute="SaveNumberRoute" />
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants"
+                         CallerIdPools="@CallerIdPools" OnSaveNumberRoute="SaveNumberRoute" />
     </MudItem>
 </MudGrid>
 
@@ -32,6 +34,9 @@
     private bool IsEditPage { get => Id > 0; }
     private NumberRoute NumberRoute { get; set; }
     private List<DestinationType> DestinationTypes { get; set; }
+    private List<User> Users { get; set; }
+    private List<AutoAttendant> AutoAttendants { get; set; }
+    private List<CallerIdPool> CallerIdPools { get; set; }
 
     protected override void OnInitialized()
     {
@@ -43,6 +48,9 @@
         try
         {
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
+            Users = (await ClientService.GetUsers(ClientId)).ToList();
+            AutoAttendants = (await AttendantService.GetAutoAttendants(ClientId)).ToList();
+            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
             if (IsEditPage)
             {
                 NumberRoute = await NumberRouteService.GetNumberRoute(Id);
@@ -76,7 +84,7 @@
         {
             if (IsEditPage)
             {
-                @*await NumberRouteService.Update(Id, numberRoute);*@
+                await NumberRouteService.Update(Id, numberRoute);
             }
             else
             {
