@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
+using System.Collections.Generic;
 using PbxHub.Common;
 using Microsoft.AspNetCore.Components.Authorization;
 using PbxHub.Admin.App.Services.Middlewares;
@@ -13,7 +14,8 @@ namespace PbxHub.Admin.App.Services
         LoginUser User { get; }
         Task Initialize();
         Task Login(LoginInfo model);
-        Task Logout();        
+        Task Logout();
+        Task<IEnumerable<AuthLevel>> AuthLevels();
     }
 
     public class AccountService : IAccountService
@@ -51,6 +53,11 @@ namespace PbxHub.Admin.App.Services
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
             _navigationManager.NavigateTo("account/login");
             (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
-        }        
+        }
+
+        public async Task<IEnumerable<AuthLevel>> AuthLevels()
+        {
+            return await _httpClient.GetJsonAsync<AuthLevel[]>($"/api/Authlevels");
+        }
     }
 }

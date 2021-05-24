@@ -17,6 +17,9 @@ namespace PbxHub.Admin.Components.Users
         public List<LicenseType> LicenseTypes { get; set; }
 
         [Parameter]
+        public List<AuthLevel> AuthLevels { get; set; }
+
+        [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]
@@ -68,15 +71,8 @@ namespace PbxHub.Admin.Components.Users
 
         private void SetLicenseType()
         {
-            if (UserModel.licenseTypeName == "None")
-            {
-                UserModel.licenseType = null;
-            }
-            else
-            {
-                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-                UserModel.licenseType = type;
-            }
+            LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
+            UserModel.licenseType = type;
         }
 
         private async Task OnSaveHandler()
@@ -84,8 +80,7 @@ namespace PbxHub.Admin.Components.Users
             form.Validate();
             if (ValidSuccess)
             {
-                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-                UserModel.licenseType = type;
+                SetLicenseType();
                 await OnSaveUser.InvokeAsync(UserModel);
             }            
         }

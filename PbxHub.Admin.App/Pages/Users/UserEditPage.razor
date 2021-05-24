@@ -3,6 +3,7 @@
 
 @inject IUserService UserService
 @inject IClientService ClientService
+@inject IAccountService AccountService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
@@ -11,7 +12,8 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnDeleteUser="DeleteUser" />
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
+                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnDeleteUser="DeleteUser" />
     </MudItem>
 </MudGrid>
 
@@ -33,6 +35,7 @@
     private User User { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private List<LicenseType> LicenseTypes { get; set; }
+    private List<AuthLevel> AuthLevels { get; set; }
 
     protected override void OnInitialized()
     {
@@ -44,6 +47,7 @@
         try
         {
             LicenseTypes = (await UserService.GetLicenseType()).ToList();
+            AuthLevels = (await AccountService.AuthLevels()).ToList();
             if (IsEditPage)
             {
                 User = await UserService.GetById(Id);
