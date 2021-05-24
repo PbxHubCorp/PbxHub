@@ -63,7 +63,6 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
                         <MudSelect T="string" Label="License Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="UserModel.licenseTypeName">
-                            <MudSelectItem Value=@("None")>None</MudSelectItem>
                             @foreach (var type in LicenseTypes)
                             {
                                 <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
@@ -84,7 +83,7 @@ else
                             {
                                 <MudSelectItem Value="@level.authLevel1">@level.description</MudSelectItem>
                             }
-                        </MudSelect>                        
+                        </MudSelect>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="UserModel.portalPassword" Label="Portal Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
