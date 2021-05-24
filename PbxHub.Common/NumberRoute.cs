@@ -37,6 +37,7 @@ namespace PbxHub.Common
                 }
                 if (value == "None")
                 {
+                    userFirst.id = 0;
                     userFirst.firstName = null;
                     userFirst.lastName = null;
                 }
@@ -45,7 +46,7 @@ namespace PbxHub.Common
                     string[] names = value.Split(" ");
                     userFirst.firstName = names.Length > 0 ? names[0] : null;
                     userFirst.lastName = names.Length > 1 ? names[1] : null;
-                }                
+                }
             }
         }
         public string destinationTypeName
