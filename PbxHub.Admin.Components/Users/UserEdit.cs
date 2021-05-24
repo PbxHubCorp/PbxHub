@@ -17,6 +17,9 @@ namespace PbxHub.Admin.Components.Users
         public List<LicenseType> LicenseTypes { get; set; }
 
         [Parameter]
+        public List<AuthLevel> AuthLevels { get; set; }
+
+        [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]

@@ -58,7 +58,7 @@
 
         try
         {
-            if (user.IsInRole(Helpers.AuthLevel.Administrator.ToString()))
+            if (user.IsInRole(Helpers.PermissionLevel.Administrator.ToString()))
             {
                 Clients = (await ClientService.GetAll()).ToList();
             }

@@ -52,16 +52,16 @@ namespace PbxHub.Admin.App.Services.Middlewares
             switch (User.authLevel)
             {
                 case 1:
-                    role = Helpers.AuthLevel.Administrator.ToString();
+                    role = Helpers.PermissionLevel.Administrator.ToString();
                     break;
                 case 2:
-                    role = Helpers.AuthLevel.CustomerService.ToString();
+                    role = Helpers.PermissionLevel.CustomerService.ToString();
                     break;
                 case 3:
-                    role = Helpers.AuthLevel.CustomerAdmin.ToString();
+                    role = Helpers.PermissionLevel.CustomerAdmin.ToString();
                     break;
                 case 4:
-                    role = Helpers.AuthLevel.User.ToString();
+                    role = Helpers.PermissionLevel.User.ToString();
                     break;
                 default:
                     role = "";

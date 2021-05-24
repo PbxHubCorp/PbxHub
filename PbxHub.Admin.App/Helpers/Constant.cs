@@ -1,6 +1,6 @@
 ﻿namespace PbxHub.Admin.App.Helpers
 {
-    public enum AuthLevel 
+    public enum PermissionLevel 
     { 
         Administrator = 1, 
         CustomerService = 2, 
