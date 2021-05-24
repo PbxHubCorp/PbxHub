@@ -71,15 +71,8 @@ namespace PbxHub.Admin.Components.Users
 
         private void SetLicenseType()
         {
-            if (UserModel.licenseTypeName == "None")
-            {
-                UserModel.licenseType = null;
-            }
-            else
-            {
-                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-                UserModel.licenseType = type;
-            }
+            LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
+            UserModel.licenseType = type;
         }
 
         private async Task OnSaveHandler()
@@ -87,8 +80,7 @@ namespace PbxHub.Admin.Components.Users
             form.Validate();
             if (ValidSuccess)
             {
-                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-                UserModel.licenseType = type;
+                SetLicenseType();
                 await OnSaveUser.InvokeAsync(UserModel);
             }            
         }
