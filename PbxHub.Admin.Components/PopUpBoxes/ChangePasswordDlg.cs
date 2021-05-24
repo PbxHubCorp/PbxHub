@@ -5,11 +5,11 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 {
     public partial class ChangePasswordDlg
     {
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
-
         [Parameter]
         public string CurPassword { get; set; }
+
+        [CascadingParameter]
+        public MudDialogInstance MudDialog { get; set; }
 
         private string CurrentPassword { get; set; }
         private string NewPassword { get; set; }

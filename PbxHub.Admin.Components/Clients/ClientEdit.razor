@@ -16,64 +16,64 @@ else
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="ClientModel.clientName" Label="Client Name" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                        <MudTextField @bind-Value="@ClientModel.clientName" Label="Client Name" Margin="Margin.Dense" Variant="Variant.Outlined" 
                                       Required="true" RequiredError="Client name is required!"/>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Required="true" RequiredError="Admin email is required!" 
                                       Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})"/>
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="ClientModel.entryDate" Label="Entry Date" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="@ClientModel.entryDate" Label="Entry Date" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="ClientModel.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="ClientModel.callStatusPostback" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="ClientModel.agentStatusPostback" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="@ClientModel.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="ClientModel.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@ClientModel.callStatusPostback" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTextField @bind-Value="@ClientModel.agentStatusPostback" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudNumericField @bind-Value="@ClientModel.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined"
                                          Validation="@(new Func<int, string>(ValidateHistories))" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="ClientModel.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudNumericField @bind-Value="@ClientModel.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined"
                                          Validation="@(new Func<int, string>(ValidateHistories))" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="ClientModel.maxDialerCpr" Label="Max Dial Cpr" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudNumericField @bind-Value="@ClientModel.maxDialerCpr" Label="Max Dial Cpr" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="ClientModel.timeBetweenEachDialerQueryInSeconds" Label="Time Between Each DialQueue" Margin="Margin.Dense" 
+                        <MudNumericField @bind-Value="@ClientModel.timeBetweenEachDialerQueryInSeconds" Label="Time Between Each DialQueue" Margin="Margin.Dense" 
                                          Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="ClientModel.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="@ClientModel.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="ClientModel.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudNumericField @bind-Value="@ClientModel.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="ClientModel.midLevelUsers" Label="Mid Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudNumericField @bind-Value="@ClientModel.midLevelUsers" Label="Mid Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="ClientModel.basicLevelUsers" Label="Basic Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudNumericField @bind-Value="@ClientModel.basicLevelUsers" Label="Basic Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
@@ -107,12 +107,12 @@ else
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnSaveHandler())>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
                         Submit Changes
                     </MudButton>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick=@(() => OnDiscardHandler())>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
                         Discard Changes
                     </MudButton>
                 </MudItem>

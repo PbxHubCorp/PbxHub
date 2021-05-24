@@ -14,49 +14,49 @@ else
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.firstName" Label="First Name" Margin="Margin.Dense" Variant="Variant.Outlined" 
+                        <MudTextField @bind-Value="@UserModel.firstName" Label="First Name" Margin="Margin.Dense" Variant="Variant.Outlined" 
                                       Required="true" RequiredError="First name is required!"/>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.FollowMesStr" Label="Follow Me#" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="@UserModel.FollowMesStr" Label="Follow Me#" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.lastName" Label="Last Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@UserModel.lastName" Label="Last Name" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Required="true" RequiredError="Last name is required!" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="UserModel.followMeDelay" Label="Follow Me Delay" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudNumericField @bind-Value="@UserModel.followMeDelay" Label="Follow Me Delay" Margin="Margin.Dense" Variant="Variant.Outlined"
                                          Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" 
-                                      RequiredError="Email is required!" Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})"/>
+                        <MudTextField @bind-Value="@UserModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" 
+                                      RequiredError="Email is required!" Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="UserModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudNumericField @bind-Value="@UserModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined"
                                          Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.extension" Label="Extension" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@UserModel.extension" Label="Extension" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Required="true" RequiredError="Extension is required!"/>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.phoneType" Label="Phone Type" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="@UserModel.phoneType" Label="Phone Type" Margin="Margin.Dense" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@UserModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.sipUserName" Label="SIP User Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@UserModel.sipUserName" Label="SIP User Name" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Required="true" RequiredError="Sip user name is required!"/>
                     </MudItem>
                 </MudGrid>
@@ -70,7 +70,7 @@ else
                         </MudSelect>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
+                        <MudTextField @bind-Value="@UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangeSipPwdDlg"
                                       ReadOnly="true" Required="true" RequiredError="SIP password is required!"/>
                     </MudItem>
@@ -86,7 +86,7 @@ else
                         </MudSelect>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.portalPassword" Label="Portal Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
+                        <MudTextField @bind-Value="@UserModel.portalPassword" Label="Portal Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@MudBlazor.InputType.Password"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowChangePortalPwdDlg" ReadOnly="true" />
                     </MudItem>
                 </MudGrid>
@@ -134,17 +134,17 @@ else
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnSaveHandler())>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
                         Submit Changes
                     </MudButton>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick=@(() => OnDiscardHandler())>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
                         Discard Changes
                     </MudButton>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Send" OnClick=@(() => OnSendMailHandler())>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Send" OnClick="@(() => OnSendMailHandler())">
                         Send Welcome Email
                     </MudButton>
                 </MudItem>

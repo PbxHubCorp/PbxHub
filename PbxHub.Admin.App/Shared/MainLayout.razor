@@ -9,13 +9,13 @@
     <CascadingValue Value="this">
         <MudLayout>
             <MudAppBar Elevation="1">
-                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => NavMenuToggle())" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
                 <MudAppBarSpacer />
                 <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
-                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@((e) => NotificationsToggle())" />
+                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
-                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Error" OnClick="@((e) => Logout())">
+                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Error" OnClick="@(() => Logout())">
                     Logout
                 </MudButton>
             </MudAppBar>

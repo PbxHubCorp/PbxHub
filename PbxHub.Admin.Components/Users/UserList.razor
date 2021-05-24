@@ -2,17 +2,17 @@
 {
     <MudTable Items="@FilteredUsers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<User, object>(x=>x.fullName)">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.licenseTypeName)">License Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.email)">Email</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.DidListStr)">DID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.extension)">Extension</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.recordCalls)">Call Recording</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<User, object>(x=>x.fullName))">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.licenseTypeName))">License Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.email))">Email</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.DidListStr))">DID</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.recordCalls))">Call Recording</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <MudLink Href=@($"/{ClientId}/users/{context.userId}") Underline="Underline.None" Color="Color.Info">
+                <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">
                     @context.fullName
                 </MudLink>
             </MudTd>
@@ -22,7 +22,7 @@
             <MudTd DataLabel="Extension">@context.extension</MudTd>
             <MudTd DataLabel="Call Recording">@context.recordCalls</MudTd>
             <MudTd>
-                <MudLink Href=@($"/{ClientId}/users/{context.userId}") Underline="Underline.None" Color="Color.Info">
+                <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
                 <MudLink @onclick="@(() => OnDeleteHandler(context.userId))" Color="Color.Error">

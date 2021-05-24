@@ -24,15 +24,15 @@
             <MudItem xs="12">
                 <MudTextField @bind-Value="@RoutingModel.transferMessage" Label="Transfer Message" Margin="Margin.Dense" Variant="Variant.Outlined"
                               Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Delete" AdornmentColor="Color.Error"
-                              OnAdornmentClick=@(() => {RoutingModel.transferMessage = "";})/>
+                              OnAdornmentClick="@(() => {RoutingModel.transferMessage = "";})" />
             </MudItem>
         </MudGrid>
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnSubmitHandler())>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
             Submit Changes
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick=@(() => OnCancelHandler())>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
             Cancel
         </MudButton>
     </DialogActions>
