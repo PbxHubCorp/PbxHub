@@ -7,9 +7,9 @@
         <MudItem xs="12">
             <MudTable Items="@QueueMembers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
                 <HeaderContent>
-                    <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<QueueMember, object>(x => x.fullName)">Name</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortBy="new Func<QueueMember, object>(x => x.extension)">Extension</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortBy="new Func<QueueMember, object>(x => x.priority)">Priority</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<QueueMember, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="@(new Func<QueueMember, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="@(new Func<QueueMember, object>(x => x.priority))">Priority</MudTableSortLabel></MudTh>
                     <MudTh />
                 </HeaderContent>
                 <RowTemplate>
@@ -31,7 +31,7 @@
             </MudTable>
         </MudItem>
         <MudItem>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick=@(() => ShowQueueMemeberAddDlg())>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowQueueMemeberAddDlg())">
                 Add Member
             </MudButton>
         </MudItem>

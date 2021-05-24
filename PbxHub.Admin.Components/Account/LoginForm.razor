@@ -9,11 +9,11 @@
         <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12">
-                    <MudTextField T="string" @bind-Value="model.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined"
+                    <MudTextField @bind-Value="@LoginModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined"
                                   Required="true" RequiredError="User email is required!" />
                 </MudItem>
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="model.password" Label="Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@PasswordInput"
+                    <MudTextField @bind-Value="@LoginModel.password" Label="Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@PasswordInput"
                                   Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" AdornmentColor="Color.Info" OnAdornmentClick="OnShowPassword"
                                   Required="true" RequiredError="The password is required!" />
                 </MudItem>
@@ -21,7 +21,7 @@
         </MudForm>
     </MudCardContent>
     <MudCardActions Style="justify-content: center;">
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Login" OnClick=@(() => OnSubmit())>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Login" OnClick="@(() => OnSubmit())">
             Login
         </MudButton>
     </MudCardActions>

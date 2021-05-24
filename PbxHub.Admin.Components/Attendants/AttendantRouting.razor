@@ -4,9 +4,9 @@
 {
     <MudTable Items="@DigitRoutes" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<DigitRoute, object>(x => x.digit)">Digit</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<DigitRoute, object>(x => x.destinationType)">Destination Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<DigitRoute, object>(x => x.destinationName)">Destination</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DigitRoute, object>(x => x.digit))">Digit</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationType))">Destination Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationName))">Destination</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>

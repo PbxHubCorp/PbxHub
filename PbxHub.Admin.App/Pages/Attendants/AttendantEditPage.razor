@@ -48,21 +48,6 @@
     protected override async Task OnParametersSetAsync()
     {
         await InitAttendantModel();
-        try
-        {
-            PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
-        }
-        catch (Exception ex)
-        {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
-            Error.ProcessError(ex);
-        }
     }
 
     private void GotoList()
@@ -114,6 +99,7 @@
     {
         try
         {
+            PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
 
             if (IsEditPage)

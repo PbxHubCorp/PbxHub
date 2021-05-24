@@ -28,7 +28,6 @@ namespace PbxHub.Admin.Components.Users
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        /*private MudMessageBox MBox { get; set; }*/
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 

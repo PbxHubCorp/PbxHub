@@ -4,7 +4,7 @@
             <MudItem xs="6">
                 <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                               Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"
-                              TextChanged="@(() => OnSearchHandler())"/>
+                              TextChanged="@(() => OnSearchHandler())" />
             </MudItem>
         </MudGrid>        
         <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
@@ -15,10 +15,10 @@
                 @if (FilteredUsers != null)
                 {
                     <MudTable Items="@FilteredUsers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
-                              @bind-SelectedItems="SelectedUsers" Style="width:100%;" >
+                              @bind-SelectedItems="@SelectedUsers" Style="width:100%;" >
                         <HeaderContent>
-                            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<User, object>(x => x.fullName)">Name</MudTableSortLabel></MudTh>
-                            <MudTh><MudTableSortLabel SortBy="new Func<User, object>(x => x.extension)">Extension</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<User, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
                         </HeaderContent>
                         <RowTemplate>
                             <MudTd DataLabel="Name">@context.fullName</MudTd>
@@ -33,10 +33,10 @@
         </MudGrid>        
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnClickHandler("Assign"))>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnClickHandler("Assign"))">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick=@(() => OnClickHandler("Cancel"))>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnClickHandler("Cancel"))">
             Cancel
         </MudButton>
     </DialogActions>
