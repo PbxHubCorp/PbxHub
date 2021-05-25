@@ -1,6 +1,6 @@
 ﻿@page "/client/{ClientId:int}/numberroutes"
 
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject INumberRouteService NumberRouteService
 @inject ISnackbar Snackbar

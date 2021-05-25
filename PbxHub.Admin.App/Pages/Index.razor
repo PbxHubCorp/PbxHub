@@ -1,18 +1,30 @@
 ﻿@page "/"
 
-@layout MainLayout
-
 @attribute [Authorize]
 
-<Dashboard />
+@inject NavigationManager Nav
 
 @code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
-    protected override void OnInitialized()
+    [CascadingParameter]
+    public Task<AuthenticationState> authenticationStateTask { get; set; }
+
+    protected override async Task OnInitializedAsync()
     {
-        Layout.NavHeader = "Dashboard";
+        var authState = await authenticationStateTask;
+        var user = authState.User;
+
+        if (user.IsInRole(PermissionLevel.Administrator.ToString()))
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}dashboard/");
+        }
+        else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()) ||
+            user.IsInRole(PermissionLevel.CustomerService.ToString()))
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}clients/");
+        }
     }
 }

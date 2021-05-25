@@ -17,36 +17,36 @@ namespace PbxHub.Admin.App.Services
 
     public class UserService : IUserService
     {
-        private readonly HttpClient _httpClient;
+        private readonly HttpClient HttpClient;
 
         public UserService(HttpClient httpClient)
         {
-            _httpClient = httpClient;
+            HttpClient = httpClient;
         }
 
         public async Task<User> GetById(int userId)
         {
-            return await _httpClient.GetJsonAsync<User>($"/api/User/{userId}");
+            return await HttpClient.GetJsonAsync<User>($"/api/User/{userId}");
         }
 
         public async Task Update(int userId, User user)
         {
-            await _httpClient.PutJsonAsync($"/api/User/{userId}", user);
+            await HttpClient.PutJsonAsync($"/api/User/{userId}", user);
         }
 
         public async Task Delete(int userId)
         {
-            await _httpClient.DeleteAsync($"/api/User/{userId}");
+            await HttpClient.DeleteAsync($"/api/User/{userId}");
         }
 
         public async Task<User> CreateUser(int clientId, User user)
         {
-            return await _httpClient.PostJsonAsync<User>($"/api/User/{clientId}", user);
+            return await HttpClient.PostJsonAsync<User>($"/api/User/{clientId}", user);
         }
 
         public async Task<IEnumerable<LicenseType>> GetLicenseType()
         {
-            return await _httpClient.GetJsonAsync<LicenseType[]>($"/api/User/GetLicenseType");
+            return await HttpClient.GetJsonAsync<LicenseType[]>($"/api/User/GetLicenseType");
         }
     }
 }

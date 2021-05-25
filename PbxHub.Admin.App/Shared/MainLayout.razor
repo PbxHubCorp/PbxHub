@@ -1,5 +1,7 @@
 ﻿@inherits LayoutComponentBase
 
+@attribute [Authorize]
+
 @inject ILocalStorageService StorageService
 @inject IAccountService AccountService
 @inject IClientService ClientService
@@ -38,7 +40,7 @@
 @code
 {
     [CascadingParameter]
-    public Task<AuthenticationState> authenticationStateTask { get; set; }
+    public Task<AuthenticationState> AuthenticationState { get; set; }
 
     [CascadingParameter]
     public Error Error { get; set; }
@@ -53,14 +55,20 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await authenticationStateTask;
-        var user = authState.User;
+        var AuthState = await AuthenticationState;
+        var user = AuthState.User;
 
         try
         {
-            if (user.IsInRole(Helpers.PermissionLevel.Administrator.ToString()))
+            if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
+                user.IsInRole(PermissionLevel.CustomerService.ToString()))
             {
                 Clients = (await ClientService.GetAll()).ToList();
+            }
+            else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
+            {
+                LoginUser loginUser = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+                Clients = (await ClientService.GetClients(loginUser.clientId)).ToList();
             }
 
             Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);

@@ -18,46 +18,46 @@ namespace PbxHub.Admin.App.Services
     }
     public class NumberRouteService : INumberRouteService
     {
-        private readonly HttpClient _httpClient;
+        private readonly HttpClient HttpClient;
 
         public NumberRouteService(HttpClient httpClient)
         {
-            _httpClient = httpClient;
+            HttpClient = httpClient;
         }
 
         public async Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId)
         {
-            return await _httpClient.GetJsonAsync<NumberRoute[]>($"/api/NumberRoute/GetNumberRoutes/{clientId}");
+            return await HttpClient.GetJsonAsync<NumberRoute[]>($"/api/NumberRoute/GetNumberRoutes/{clientId}");
         }
 
         public async Task<NumberRoute> GetNumberRoute(int id)
         {
-            return await _httpClient.GetJsonAsync<NumberRoute>($"/api/NumberRoute/GetNumberRoute/{id}");
+            return await HttpClient.GetJsonAsync<NumberRoute>($"/api/NumberRoute/GetNumberRoute/{id}");
         }
 
         public async Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute)
         {
-            return await _httpClient.PostJsonAsync<NumberRoute>($"/api/NumberRoute/AddNumberRoute/{clientId}", numberRoute);
+            return await HttpClient.PostJsonAsync<NumberRoute>($"/api/NumberRoute/AddNumberRoute/{clientId}", numberRoute);
         }
 
         public async Task Delete(int id)
         {
-            await _httpClient.DeleteAsync($"/api/NumberRoute/{id}");
+            await HttpClient.DeleteAsync($"/api/NumberRoute/{id}");
         }
 
         public async Task<NumberRoute> Update(int id, NumberRoute numberRoute)
         {
-            return await _httpClient.PutJsonAsync<NumberRoute>($"/api/NumberRoute/edit/{id}", numberRoute);
+            return await HttpClient.PutJsonAsync<NumberRoute>($"/api/NumberRoute/edit/{id}", numberRoute);
         }
 
         public async Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId)
         {
-            return await _httpClient.GetJsonAsync<CallerIdPool[]>($"/api/NumberRoute/GetCallerIdPools/{clientId}");
+            return await HttpClient.GetJsonAsync<CallerIdPool[]>($"/api/NumberRoute/GetCallerIdPools/{clientId}");
         }
         
         public async Task<CallerIdPool> GetCallerIdPool(int poolId)
         {
-            return await _httpClient.GetJsonAsync<CallerIdPool>($"/api/NumberRoute/GetCallerIdPool/{poolId}");
+            return await HttpClient.GetJsonAsync<CallerIdPool>($"/api/NumberRoute/GetCallerIdPool/{poolId}");
         }
     }
 }

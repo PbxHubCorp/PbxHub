@@ -1,6 +1,6 @@
 ﻿@page "/clients"
 
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IClientService ClientService
 @inject IDialogService DialogService
