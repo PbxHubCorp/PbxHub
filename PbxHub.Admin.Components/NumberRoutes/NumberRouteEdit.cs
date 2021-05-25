@@ -99,22 +99,10 @@ namespace PbxHub.Admin.Components.NumberRoutes
             await OnDiscardNumberRoute.InvokeAsync();
         }
 
-        private void ChangedUserFirst()
+        private void ChangedUserFirst(string value)
         {
             NumberRouteModel.destinationTypeName = "Unnasigned";
-            if (NumberRouteModel.userFirstName == "None")
-            {
-                NumberRouteModel.userFirst.id = 0;
-                NumberRouteModel.userFirst.firstName = null;
-                NumberRouteModel.userFirst.lastName = null;
-            }
-            else
-            {
-                User userFirst = Users.Find(x => x.fullName == NumberRouteModel.userFirstName);
-                NumberRouteModel.userFirst.id = userFirst.userId;
-                NumberRouteModel.userFirst.firstName = userFirst.firstName;
-                NumberRouteModel.userFirst.lastName = userFirst.lastName;
-            }
+            NumberRouteModel.userFirstName = value;
         }
     }
 }
