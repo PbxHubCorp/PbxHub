@@ -1,15 +1,15 @@
-﻿using PbxHub.Admin.App.Services;
+﻿using System;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
-using System;
+using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Shared
 {
     public partial class AppRouteView : RouteView
     {
         [Inject]
-        public NavigationManager NavigationManager { get; set; }
+        public NavigationManager Nav { get; set; }
 
         [Inject]
         public IAccountService AccountService { get; set; }        
@@ -19,7 +19,7 @@ namespace PbxHub.Admin.App.Shared
             var authorize = Attribute.GetCustomAttribute(RouteData.PageType, typeof(AuthorizeAttribute)) != null;
             if (authorize && AccountService.User == null)
             {
-                NavigationManager.NavigateTo("account/login");
+                Nav.NavigateTo($"{Nav.BaseUri}account/login");
             }
             else
             {

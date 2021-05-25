@@ -1,6 +1,8 @@
 ﻿@page "/{ClientId:int}/numberroutes/{Id:int}"
 @page "/{ClientId:int}/numberroutes/new"
 
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
 @inject INumberRouteService NumberRouteService
 @inject IClientService ClientService
 @inject IAttendantService AttendantService
@@ -12,7 +14,7 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools" 
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
                          OnSaveNumberRoute="SaveNumberRoute" />
     </MudItem>
 </MudGrid>

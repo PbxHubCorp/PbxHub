@@ -1,6 +1,8 @@
 ﻿@page "/{ClientId:int}/queues/{Id:int}"
 @page "/{ClientId:int}/queues/new"
 
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
 @inject IQueueService QueueService
 @inject IQueueMemberService QueueMemberService
 @inject ISnackbar Snackbar

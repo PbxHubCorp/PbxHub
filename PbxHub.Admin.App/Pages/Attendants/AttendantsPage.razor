@@ -1,5 +1,7 @@
 ﻿@page "/client/{ClientId:int}/attendants"
 
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
 @inject IAttendantService AttendantService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav

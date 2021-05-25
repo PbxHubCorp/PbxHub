@@ -10,6 +10,6 @@ namespace PbxHub.Common
         public int authLevel { get; set; }
         public string authToken { get; set; }
         public DateTime authExpire { get; set; }
-        public int currentClient { get; set; }
+        public int clientId { get; set; }
     }
 }

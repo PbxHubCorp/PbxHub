@@ -1,6 +1,8 @@
 ﻿@page "/{ClientId:int}/users/{Id:int}"
 @page "/{ClientId:int}/users/new"
 
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
 @inject IUserService UserService
 @inject IClientService ClientService
 @inject IAccountService AccountService

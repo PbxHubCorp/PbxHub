@@ -2,7 +2,7 @@
 @page "/account/login"
 
 @inject IAccountService AccountService
-@inject NavigationManager NavigationManager
+@inject NavigationManager Nav
 
 <LoginForm OnLogined="Login" />
 
@@ -16,7 +16,7 @@
         try
         {
             await AccountService.Login(model);
-            NavigationManager.NavigateTo("/dashboard");
+            Nav.NavigateTo(Nav.BaseUri);
         }
         catch (Exception ex)
         {

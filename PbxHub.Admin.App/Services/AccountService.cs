@@ -20,44 +20,44 @@ namespace PbxHub.Admin.App.Services
 
     public class AccountService : IAccountService
     {
-        private readonly HttpClient _httpClient;
-        private NavigationManager _navigationManager;
-        private ILocalStorageService _localStorageService;
-        private readonly AuthenticationStateProvider _authenticationStateProvider;
+        private readonly HttpClient HttpClient;
+        private NavigationManager Nav;
+        private ILocalStorageService LocalStorageService;
+        private readonly AuthenticationStateProvider AuthenticationStateProvider;
 
         public LoginUser User { get; private set; }
 
         public AccountService(HttpClient httpClient, NavigationManager navigationManager, ILocalStorageService localStorageService, AuthenticationStateProvider authenticationStateProvider)
         {
-            _httpClient = httpClient;
-            _localStorageService = localStorageService;
-            _navigationManager = navigationManager;
-            _authenticationStateProvider = authenticationStateProvider;
+            HttpClient = httpClient;
+            LocalStorageService = localStorageService;
+            Nav = navigationManager;
+            AuthenticationStateProvider = authenticationStateProvider;
         }
 
         public async Task Initialize()
         {
-            User = await _localStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+            User = await LocalStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
         }
 
         public async Task Login(LoginInfo model)
         {
-            User = await _httpClient.PostJsonAsync<LoginUser>("/api/Login", model);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
-            (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
+            User = await HttpClient.PostJsonAsync<LoginUser>("/api/Login", model);
+            await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
+            (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
         }
 
         public async Task Logout()
         {
             User = null;
-            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
-            _navigationManager.NavigateTo("account/login");
-            (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
+            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
+            Nav.NavigateTo($"{Nav.BaseUri}account/login");
+            (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
         }
 
         public async Task<IEnumerable<AuthLevel>> AuthLevels()
         {
-            return await _httpClient.GetJsonAsync<AuthLevel[]>($"/api/Authlevels");
+            return await HttpClient.GetJsonAsync<AuthLevel[]>($"/api/Authlevels");
         }
     }
 }

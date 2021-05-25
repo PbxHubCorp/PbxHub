@@ -1,6 +1,8 @@
-﻿<MudDrawerHeader>
+﻿@attribute [Authorize]
+
+<MudDrawerHeader>
     <MudText Typo="Typo.h5" Class="mt-2 mr-3">Notifications</MudText>
-    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Outlined.Delete" @onclick="@(() => Layout.ClearNotifications())"/>
+    <MudIconButton Color="Color.Error" Icon="@Icons.Material.Outlined.Delete" @onclick="@(() => Layout.ClearNotifications())" />
 </MudDrawerHeader>
 <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
 <MudDrawerContainer Class="mt-2 pa-1">
@@ -9,7 +11,7 @@
         <MudCard Outlined="true" Class="mb-1">
             <MudCardHeader Class="pa-1">
                 <CardHeaderContent>
-                    <MudText Typo="Typo.overline" Color="Color.Inherit">@notification.NotifyTime.ToString("yyyy-MM-dd HH:mm")</MudText>                    
+                    <MudText Typo="Typo.overline" Color="Color.Inherit">@notification.NotifyTime.ToString("yyyy-MM-dd HH:mm")</MudText>
                 </CardHeaderContent>
                 <CardHeaderActions>
                     <MudIconButton Icon="@Icons.Material.Outlined.Close" Color="Color.Default" Size="Size.Small" @onclick="@(() => Layout.DeleteNotification(notification))" />
@@ -22,7 +24,7 @@
     }
 </MudDrawerContainer>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
@@ -30,7 +32,7 @@
     private Color GetColor(NotificationType type)
     {
         Color color = Color.Default;
-        switch(type)
+        switch (type)
         {
             case NotificationType.Success:
                 color = Color.Success;

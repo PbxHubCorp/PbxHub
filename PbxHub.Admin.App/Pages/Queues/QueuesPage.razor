@@ -1,6 +1,6 @@
 ﻿@page "/client/{ClientId:int}/queues"
 
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IClientService ClientService
 @inject IQueueService QueueService
