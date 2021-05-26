@@ -6,6 +6,10 @@
 @inject IAccountService AccountService
 @inject IClientService ClientService
 
+<MudThemeProvider Theme="@CurrentTheme" />
+<MudDialogProvider FullWidth="false" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
+<MudSnackbarProvider />
+
 @if (isLoaded)
 {
     <CascadingValue Value="this">
@@ -14,6 +18,7 @@
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
                 <MudAppBarSpacer />
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
                 <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
                     <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
@@ -28,7 +33,6 @@
                 <NotificationList />
             </MudDrawer>
             <MudMainContent>
-                @*<MudText Typo="Typo.h5" Style="padding:20px 30px;">@NavHeader</MudText>*@
                 <MudPaper Elevation="3" Class="site-content">
                     @Body
                 </MudPaper>
@@ -45,7 +49,6 @@
     [CascadingParameter]
     public Error Error { get; set; }
 
-    public string NavHeader = "Home";
     public List<Notification> Notifications { get; set; } = new List<Notification>();
     public List<Client> Clients { get; set; } = new List<Client>();
 
@@ -53,10 +56,50 @@
     private bool _navMenuOpen = true;
     private bool _notificationsOpen = false;
 
+    private string ThemeIcon { get; set; }
+
+    MudTheme CurrentTheme = new MudTheme();
+    MudTheme DefaultTheme = new MudTheme()
+    {
+        Palette = new Palette()
+        {
+            Black = "#272c34"
+        }
+    };
+    MudTheme DarkTheme = new MudTheme()
+    {
+        Palette = new Palette()
+        {
+            Black = "#27272f",
+            Background = "#32333d",
+            BackgroundGrey = "#27272f",
+            Surface = "#373740",
+            DrawerBackground = "#27272f",
+            DrawerText = "rgba(255,255,255, 0.50)",
+            DrawerIcon = "rgba(255,255,255, 0.50)",
+            AppbarBackground = "#27272f",
+            AppbarText = "rgba(255,255,255, 0.70)",
+            TextPrimary = "rgba(255,255,255, 0.70)",
+            TextSecondary = "rgba(255,255,255, 0.50)",
+            ActionDefault = "#adadb1",
+            ActionDisabled = "rgba(255,255,255, 0.26)",
+            ActionDisabledBackground = "rgba(255,255,255, 0.12)",
+            Divider = "rgba(255,255,255, 0.12)",
+            DividerLight = "rgba(255,255,255, 0.06)",
+            TableLines = "rgba(255,255,255, 0.12)",
+            LinesDefault = "rgba(255,255,255, 0.12)",
+            LinesInputs = "rgba(255,255,255, 0.3)",
+            TextDisabled = "rgba(255,255,255, 0.2)"
+        }
+    };
+
     protected override async Task OnInitializedAsync()
     {
         var AuthState = await AuthenticationState;
         var user = AuthState.User;
+
+        ThemeIcon = Icons.Material.Filled.Brightness5;
+        CurrentTheme = DarkTheme;
 
         try
         {
@@ -83,6 +126,20 @@
         }
         isLoaded = true;
         await base.OnInitializedAsync();
+    }
+
+    private void ChangeTheme()
+    {
+        if (CurrentTheme == DefaultTheme)
+        {
+            ThemeIcon = Icons.Material.Filled.Brightness5;
+            CurrentTheme = DarkTheme;
+        }
+        else
+        {
+            ThemeIcon = Icons.Material.Filled.Brightness4;
+            CurrentTheme = DefaultTheme;
+        }
     }
 
     private void NavMenuToggle()
