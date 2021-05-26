@@ -5,6 +5,7 @@
 @inject ILocalStorageService StorageService
 @inject IAccountService AccountService
 @inject IClientService ClientService
+@inject IDialogService DialogService
 
 @if (isLoaded)
 {
@@ -14,6 +15,7 @@
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
                 <MudAppBarSpacer />
+                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Info" OnClick="@(() => ShowPhoneDlg())" />
                 <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
                     <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
@@ -83,6 +85,11 @@
         }
         isLoaded = true;
         await base.OnInitializedAsync();
+    }
+
+    private void ShowPhoneDlg()
+    {
+        DialogService.Show<WebPhoneDlg>();
     }
 
     private void NavMenuToggle()

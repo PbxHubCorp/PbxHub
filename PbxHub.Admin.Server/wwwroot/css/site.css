@@ -230,6 +230,10 @@ app {
     text-align: center !important;
 }
 
+.phone-dlg-content {
+    padding: unset !important;
+}
+
 @media (min-width: 576px) {
 }
 
