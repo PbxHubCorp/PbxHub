@@ -16,6 +16,7 @@ namespace PbxHub.Admin.App.Services
         Task Login(LoginInfo model);
         Task Logout();
         Task<IEnumerable<AuthLevel>> AuthLevels();
+        Task<LoginUser> ChangeTheme(LoginUser loginUser);
     }
 
     public class AccountService : IAccountService
@@ -58,6 +59,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<AuthLevel>> AuthLevels()
         {
             return await HttpClient.GetJsonAsync<AuthLevel[]>($"/api/Authlevels");
+        }
+
+        public async Task<LoginUser> ChangeTheme(LoginUser loginUser)
+        {
+            return await HttpClient.PutJsonAsync<LoginUser>($"/api/ChangeTheme", loginUser);
         }
     }
 }

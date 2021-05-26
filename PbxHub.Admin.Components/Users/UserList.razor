@@ -4,7 +4,7 @@
         <HeaderContent>
             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<User, object>(x=>x.fullName))">Name</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.licenseTypeName))">License Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.email))">Email</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.voiceMailEmail))">Email</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.DidListStr))">DID</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.recordCalls))">Call Recording</MudTableSortLabel></MudTh>
@@ -17,7 +17,7 @@
                 </MudLink>
             </MudTd>
             <MudTd DataLabel="License Type">@context.licenseTypeName</MudTd>
-            <MudTd DataLabel="Email">@context.email</MudTd>
+            <MudTd DataLabel="Email">@context.voiceMailEmail</MudTd>
             <MudTd DataLabel="DID">@context.DidListStr</MudTd>
             <MudTd DataLabel="Extension">@context.extension</MudTd>
             <MudTd DataLabel="Call Recording">@context.recordCalls</MudTd>

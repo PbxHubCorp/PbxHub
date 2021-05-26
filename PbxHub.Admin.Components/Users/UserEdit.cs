@@ -57,17 +57,6 @@ namespace PbxHub.Admin.Components.Users
             }
         }
 
-        private async Task ShowChangePortalPwdDlg()
-        {
-            var parameters = new DialogParameters { ["CurPassword"] = UserModel.portalPassword };
-            var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                UserModel.portalPassword = result.Data.ToString();
-            }
-        }
-
         private void SetLicenseType()
         {
             LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);

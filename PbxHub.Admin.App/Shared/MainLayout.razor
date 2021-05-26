@@ -55,7 +55,7 @@
     private bool isLoaded;
     private bool _navMenuOpen = true;
     private bool _notificationsOpen = false;
-
+    private LoginUser LoginUserData { get; set; }
     private string ThemeIcon { get; set; }
 
     MudTheme CurrentTheme = new MudTheme();
@@ -116,21 +116,31 @@
         var AuthState = await AuthenticationState;
         var user = AuthState.User;
 
-        ThemeIcon = Icons.Material.Filled.Brightness5;
-        CurrentTheme = DarkTheme;
-
         try
         {
+            LoginUserData = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+
             if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
-                user.IsInRole(PermissionLevel.CustomerService.ToString()))
+            user.IsInRole(PermissionLevel.CustomerService.ToString()))
             {
                 Clients = (await ClientService.GetAll()).ToList();
             }
             else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
             {
-                LoginUser loginUser = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
-                Clients = (await ClientService.GetClients(loginUser.clientId)).ToList();
+                Clients = (await ClientService.GetClients(LoginUserData.clientId)).ToList();
             }
+
+            if (LoginUserData != null && LoginUserData.darkMode == false)
+            {
+                ThemeIcon = Icons.Material.Filled.Brightness4;
+                CurrentTheme = DefaultTheme;
+            }
+            else
+            {
+                ThemeIcon = Icons.Material.Filled.Brightness5;
+                CurrentTheme = DarkTheme;
+            }
+
 
             Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
             if (Notifications == null)
@@ -146,18 +156,27 @@
         await base.OnInitializedAsync();
     }
 
-    private void ChangeTheme()
+    private async Task ChangeTheme()
     {
+        if (LoginUserData == null)
+        {
+            return;
+        }
+
         if (CurrentTheme == DefaultTheme)
         {
             ThemeIcon = Icons.Material.Filled.Brightness5;
             CurrentTheme = DarkTheme;
+            LoginUserData.darkMode = true;
         }
         else
         {
             ThemeIcon = Icons.Material.Filled.Brightness4;
             CurrentTheme = DefaultTheme;
+            LoginUserData.darkMode = false;
         }
+        LoginUserData = await AccountService.ChangeTheme(LoginUserData);
+        await StorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, LoginUserData);
     }
 
     private void NavMenuToggle()

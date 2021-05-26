@@ -8,7 +8,7 @@ namespace PbxHub.Common
         public int userId { get; set; }
         public string firstName { get; set; }
         public string lastName { get; set; }        
-        public string email { get; set; }
+        public string voiceMailEmail { get; set; }
         public int authLevel { get; set; }
         public int extension { get; set; }
         public List<Did> didList { get; set; }
@@ -22,10 +22,8 @@ namespace PbxHub.Common
         public bool dndAllowed { get; set; }
         public bool enabled { get; set; }
         public bool recordCalls { get; set; }
-        public string followMeDelay { get; set; }
-        public string otherSetting { get; set; }
-        public string phoneType { get; set; }
-        public string portalPassword { get; set; }
+        public string portalEmail { get; set; }
+        public bool portalLocked { get; set; }
 
         public User()
         {
