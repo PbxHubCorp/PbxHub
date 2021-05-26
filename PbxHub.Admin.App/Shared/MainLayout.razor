@@ -18,7 +18,7 @@
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
                 <MudAppBarSpacer />
-                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Info" OnClick="@(() => ChangeTheme())" />
                 <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
                     <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
