@@ -14,6 +14,7 @@ namespace PbxHub.Common
         public int clientId { get; set; }
         public bool locked { get; set; }
         public bool darkMode { get; set; }
+        public bool passwordChangeRequired { get; set; }
         public int attemptsRemaining { get; set; }
     }
 }

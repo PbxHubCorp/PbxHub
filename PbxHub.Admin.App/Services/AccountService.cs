@@ -13,10 +13,12 @@ namespace PbxHub.Admin.App.Services
     {
         LoginUser User { get; }
         Task Initialize();
-        Task Login(LoginInfo model);
+        Task<LoginUser> Login(LoginInfo model);
         Task Logout();
         Task<IEnumerable<AuthLevel>> AuthLevels();
         Task<LoginUser> ChangeTheme(LoginUser loginUser);
+        Task ChangePasswordUser(LoginInfo model);
+        Task SetUserPassword(int userId, LoginInfo model);
     }
 
     public class AccountService : IAccountService
@@ -41,11 +43,12 @@ namespace PbxHub.Admin.App.Services
             User = await LocalStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
         }
 
-        public async Task Login(LoginInfo model)
+        public async Task<LoginUser> Login(LoginInfo model)
         {
             User = await HttpClient.PostJsonAsync<LoginUser>("/api/Login", model);
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
             (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
+            return User;
         }
 
         public async Task Logout()
@@ -64,6 +67,16 @@ namespace PbxHub.Admin.App.Services
         public async Task<LoginUser> ChangeTheme(LoginUser loginUser)
         {
             return await HttpClient.PutJsonAsync<LoginUser>($"/api/ChangeTheme", loginUser);
+        }
+
+        public async Task ChangePasswordUser(LoginInfo model)
+        {
+            await HttpClient.PutJsonAsync($"/api/ChangePasswordUser", model);
+        }
+
+        public async Task SetUserPassword(int userId, LoginInfo model)
+        {
+            await HttpClient.PutJsonAsync($"/api/SetUserPassword/{userId}", model);
         }
     }
 }

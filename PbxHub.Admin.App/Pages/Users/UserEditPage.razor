@@ -15,7 +15,7 @@
     </MudItem>
     <MudItem xs="12">
         <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
-                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnDeleteUser="DeleteUser" />
+                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
     </MudItem>
 </MudGrid>
 
@@ -141,27 +141,25 @@
         }
     }
 
-    private async Task DeleteUser(int userId)
+    private async Task SetUserPassword(LoginInfo loginInfo)
     {
         try
         {
-            await UserService.Delete(userId);
-            User = new User();
-            Snackbar.Add("The user was deleted successfully.", Severity.Success);
+            await AccountService.SetUserPassword(Id, loginInfo);
+            Snackbar.Add("The user password was set successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
             {
-                Message = "The user was deleted successfully.",
+                Message = "The user password was set successfully.",
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Success
             });
-            StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the user.", Severity.Error);
+            Snackbar.Add("Failed to set the password of the user.", Severity.Error);
             await Layout.AddNotification(new Notification
             {
-                Message = "Failed to delete the user.",
+                Message = "Failed to set the password of the user.",
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
