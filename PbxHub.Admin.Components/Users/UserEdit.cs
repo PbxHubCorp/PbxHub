@@ -26,7 +26,7 @@ namespace PbxHub.Admin.Components.Users
         public EventCallback OnDiscardUser { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteUser { get; set; }
+        public EventCallback<LoginInfo> OnSetUserPassword { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -76,6 +76,18 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnDiscardHandler()
         {
             await OnDiscardUser.InvokeAsync();
+        }
+
+        private async Task ShowSetPasswordDlg()
+        {
+            var parameters = new DialogParameters { ["UserEmail"] = UserModel.portalEmail };
+            var dialog = DialogService.Show<SetUserPasswordDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                LoginInfo loginUser = (LoginInfo)result.Data;
+                await OnSetUserPassword.InvokeAsync(loginUser);
+            }
         }
 
         private void OnSendMailHandler()

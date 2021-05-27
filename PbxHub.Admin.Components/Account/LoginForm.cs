@@ -8,11 +8,14 @@ namespace PbxHub.Admin.Components.Account
     public partial class LoginForm : ComponentBase
     {
         [Parameter]
+        public string ResetPasswordURL { get; set; }
+
+        [Parameter]
         public EventCallback<LoginInfo> OnLogined { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private LoginInfo LoginModel = new LoginInfo();
+        private LoginInfo LoginModel { get; set; } = new LoginInfo();
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
