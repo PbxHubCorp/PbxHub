@@ -62,6 +62,10 @@
                 ltr.setAttribute("style", "width: 100%");
             }, 1000);
         });
+        function OpenWebPhone() {
+            window.open('/webphone/index.html', 'Test', 'resizable=0, width=320, height=430, scrollbars=no, toolbar=no, location=no');
+            return false;
+        }
     </script>
     <script src="libs/webphone/polyfills.js" type="module"></script>
     <script src="libs/webphone/webphone.js" type="module"></script>

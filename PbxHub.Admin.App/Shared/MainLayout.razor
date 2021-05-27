@@ -2,6 +2,7 @@
 
 @attribute [Authorize]
 
+@inject IJSRuntime JSRuntime
 @inject ILocalStorageService StorageService
 @inject IAccountService AccountService
 @inject IClientService ClientService
@@ -158,9 +159,10 @@
         await base.OnInitializedAsync();
     }
 
-    private void ShowPhoneDlg()
+    private async Task ShowPhoneDlg()
     {
-        DialogService.Show<WebPhoneDlg>();
+        await JSRuntime.InvokeVoidAsync("OpenWebPhone");
+        @*DialogService.Show<WebPhoneDlg>();*@
     }
 
     private async Task ChangeTheme()
