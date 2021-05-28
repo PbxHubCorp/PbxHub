@@ -14,9 +14,7 @@
             <MudTd DataLabel="Email">@context.destinationType</MudTd>
             <MudTd DataLabel="DID">@context.destinationName</MudTd>
             <MudTd>
-                <MudLink @onclick="@(() => ShowRoutingDlg(context))" Underline="Underline.None" Color="Color.Info">
-                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-                </MudLink>
+                <MudIconButton OnClick="@(() => ShowRoutingDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

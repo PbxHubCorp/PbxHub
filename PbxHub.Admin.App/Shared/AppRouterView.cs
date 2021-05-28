@@ -12,7 +12,7 @@ namespace PbxHub.Admin.App.Shared
         public NavigationManager Nav { get; set; }
 
         [Inject]
-        public IAccountService AccountService { get; set; }        
+        public IAccountService AccountService { get; set; }
 
         protected override void Render(RenderTreeBuilder builder)
         {

@@ -25,9 +25,7 @@
                 <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudLink @onclick="@(() => OnDeleteHandlerAsync(context.queueId))" Color="Color.Error">
-                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                </MudLink>
+                <MudIconButton OnClick="@(() => OnDeleteHandlerAsync(context.queueId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

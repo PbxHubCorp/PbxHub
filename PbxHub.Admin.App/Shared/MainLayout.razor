@@ -22,7 +22,7 @@
                 <MudAppBarSpacer />
                 <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Info" OnClick="@(() => ShowPhoneDlg())" />
                 <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Info" OnClick="@(() => ChangeTheme())" />
-                <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
+                <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-4 my-4">
                     <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
                 <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Inherit" OnClick="@(() => Logout())">
@@ -132,7 +132,6 @@
             {
                 Clients = (await ClientService.GetClients(LoginUserData.clientId)).ToList();
             }
-
             if (LoginUserData != null && LoginUserData.darkMode == false)
             {
                 ThemeIcon = Icons.Material.Filled.Brightness4;
@@ -143,8 +142,6 @@
                 ThemeIcon = Icons.Material.Filled.Brightness5;
                 CurrentTheme = DarkTheme;
             }
-
-
             Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
             if (Notifications == null)
             {
@@ -162,7 +159,6 @@
     private async Task ShowPhoneDlg()
     {
         await JSRuntime.InvokeVoidAsync("OpenWebPhone");
-        @*DialogService.Show<WebPhoneDlg>();*@
     }
 
     private async Task ChangeTheme()

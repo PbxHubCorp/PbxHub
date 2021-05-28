@@ -14,9 +14,7 @@
                     <MudTd DataLabel="Name">@context.fullName</MudTd>
                     <MudTd DataLabel="Extension">@context.extension</MudTd>
                     <MudTd>
-                        <MudLink @onclick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" Underline="Underline.None" Color="Color.Error">
-                            <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                        </MudLink>
+                        <MudIconButton OnClick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                     </MudTd>
                 </RowTemplate>
                 <PagerContent>
