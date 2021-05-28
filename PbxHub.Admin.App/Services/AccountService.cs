@@ -47,6 +47,7 @@ namespace PbxHub.Admin.App.Services
         {
             User = await HttpClient.PostJsonAsync<LoginUser>("/api/Login", model);
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
+            await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USEREMAIL_KEY, User.email);
             (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
             return User;
         }
