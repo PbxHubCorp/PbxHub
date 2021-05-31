@@ -9,14 +9,23 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid>
+<MudGrid Style="min-height:600px;">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    <MudItem xs="12">
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
-                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
-    </MudItem>
+    @if (IsLoading == true)
+    {
+        <MudItem xs="12">
+            <div class="spinner"></div>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
+                      OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
+        </MudItem>
+    }
 </MudGrid>
 
 
@@ -38,6 +47,7 @@
     private bool IsEditPage { get => Id > 0; }
     private List<LicenseType> LicenseTypes { get; set; }
     private List<AuthLevel> AuthLevels { get; set; }
+    private bool IsLoading { get; set; }
 
     protected override void OnInitialized()
     {
@@ -47,6 +57,7 @@
     {
         try
         {
+            IsLoading = true;
             LicenseTypes = (await UserService.GetLicenseType()).ToList();
             AuthLevels = (await AccountService.AuthLevels()).ToList();
             if (IsEditPage)
@@ -61,6 +72,7 @@
             {
                 User.licenseType = new LicenseType();
             }
+            IsLoading = false;
         }
         catch (Exception ex)
         {
@@ -118,6 +130,7 @@
     {
         try
         {
+            IsLoading = true;
             if (IsEditPage)
             {
                 User = await UserService.GetById(Id);
@@ -126,7 +139,8 @@
             {
                 User = new User();
             }
-            StateHasChanged();
+            IsLoading = false;
+            StateHasChanged();            
         }
         catch (Exception ex)
         {

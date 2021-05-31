@@ -14,7 +14,7 @@
             <MudItem xs="12">
                 @if (FilteredTypes != null)
                 {
-                    <MudTable Items="@FilteredTypes" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
+                    <MudTable Items="@FilteredTypes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
                               Style="width:100%;">
                         <HeaderContent>
                             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DestinationType, object>(x => x.name))">Name</MudTableSortLabel></MudTh>

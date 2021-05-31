@@ -4,7 +4,7 @@
 {
     <MudGrid Justify="Justify.Center">
         <MudItem xs="12">
-            <MudTable Items="@QueueSupervisors" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+            <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
                 <HeaderContent>
                     <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<QueueSupervisor, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
                     <MudTh><MudTableSortLabel SortBy="@(new Func<QueueSupervisor, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>

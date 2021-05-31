@@ -1,6 +1,6 @@
 ﻿@if (FilteredNumberRoutes != null)
 {
-    <MudTable Items="@FilteredNumberRoutes" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@FilteredNumberRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<NumberRoute, object>(x => x.phoneNumber))">Phone Number</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.callerId))">Caller ID</MudTableSortLabel></MudTh>

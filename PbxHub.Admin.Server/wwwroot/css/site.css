@@ -234,6 +234,28 @@ app {
     padding: unset !important;
 }
 
+.spinner {
+    border: 10px solid silver;
+    border-top: 10px solid #ffffff;
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    animation: spin 700ms linear infinite;
+    top: 50%;
+    left: 55%;
+    position: absolute;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg)
+    }
+
+    100% {
+        transform: rotate(360deg)
+    }
+}
+
 @media (min-width: 576px) {
 }
 
