@@ -25,16 +25,13 @@
                 <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudLink @onclick="@(() => OnDeleteHandler(context.userId))" Color="Color.Error">
-                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                </MudLink>
+                <MudIconButton OnClick="@(() => OnDeleteHandler(context.userId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
             </MudTd>
         </RowTemplate>
         <PagerContent>
             <MudTablePager />
         </PagerContent>
     </MudTable>
-
     <MudMessageBox @ref="MBox" Title="Delete Confirmation">
         <MessageContent>
             <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />

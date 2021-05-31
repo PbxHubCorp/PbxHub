@@ -6,6 +6,14 @@
     </MudCardHeader>
     <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     <MudCardContent>
+        @if (ErrorMessage != null && ErrorMessage.Length > 0)
+        {
+            <MudGrid Justify="Justify.Center">
+                <MudItem>
+                    <MudText Align="Align.Center" Color="Color.Error">@ErrorMessage</MudText>
+                </MudItem>
+            </MudGrid>
+        }
         <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12">

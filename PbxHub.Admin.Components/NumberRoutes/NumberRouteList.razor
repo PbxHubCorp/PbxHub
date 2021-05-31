@@ -26,9 +26,7 @@
                 <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudLink @onclick="@(() => DeleteNumberRoute(context.numberRouteId))" Underline="Underline.None" Color="Color.Error">
-                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                </MudLink>
+                <MudIconButton OnClick="@(() => DeleteNumberRoute(context.numberRouteId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

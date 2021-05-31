@@ -11,6 +11,9 @@ namespace PbxHub.Admin.Components.Account
         public string LoginURL { get; set; }
 
         [Parameter]
+        public bool Required { get; set; }
+
+        [Parameter]
         public EventCallback<LoginInfo> OnResetPassword { get; set; }
 
         private MudForm form { get; set; }
