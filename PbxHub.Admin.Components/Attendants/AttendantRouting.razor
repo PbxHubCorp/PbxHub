@@ -2,7 +2,7 @@
 <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 @if (DigitRoutes != null)
 {
-    <MudTable Items="@DigitRoutes" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DigitRoute, object>(x => x.digit))">Digit</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationType))">Destination Type</MudTableSortLabel></MudTh>

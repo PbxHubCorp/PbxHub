@@ -9,14 +9,23 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid>
+<MudGrid Style="min-height:600px;">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    <MudItem xs="12">
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
-                         OnSaveNumberRoute="SaveNumberRoute" />
-    </MudItem>
+    @if (IsLoading == true)
+    {
+        <MudItem xs="12">
+            <div class="spinner"></div>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
+                             OnSaveNumberRoute="SaveNumberRoute" />
+        </MudItem>
+    }
 </MudGrid>
 
 @code
@@ -39,6 +48,7 @@
     private List<User> Users { get; set; }
     private List<AutoAttendant> AutoAttendants { get; set; }
     private List<CallerIdPool> CallerIdPools { get; set; }
+    private bool IsLoading { get; set; }
 
     protected override void OnInitialized()
     {
@@ -48,6 +58,7 @@
     {
         try
         {
+            IsLoading = true;
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await AttendantService.GetAutoAttendants(ClientId)).ToList();
@@ -60,6 +71,7 @@
             {
                 NumberRoute = new NumberRoute();
             }
+            IsLoading = false;
         }
         catch (Exception ex)
         {

@@ -124,7 +124,7 @@
             LoginUserData = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
 
             if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
-            user.IsInRole(PermissionLevel.CustomerService.ToString()))
+                user.IsInRole(PermissionLevel.CustomerService.ToString()))
             {
                 Clients = (await ClientService.GetAll()).ToList();
             }

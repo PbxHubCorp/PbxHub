@@ -7,21 +7,30 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid>
+<MudGrid Style="min-height:600px;">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    <MudItem xs="12">
-        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.Administrator" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.CustomerService.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerService" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerAdmin" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-    </MudItem>
+    @if (IsLoading == true)
+    {
+        <MudItem xs="12">
+            <div class="spinner"></div>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
+                <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.Administrator" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            </AuthorizeView>
+            <AuthorizeView Roles="@(PermissionLevel.CustomerService.ToString())">
+                <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerService" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            </AuthorizeView>
+            <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString())">
+                <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerAdmin" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            </AuthorizeView>
+        </MudItem>
+    }
 </MudGrid>
 
 @code
@@ -37,6 +46,7 @@
 
     private Client Client { get; set; }
     private bool IsEditPage { get => Id > 0; }
+    private bool IsLoading { get; set; }
 
     protected override void OnInitialized()
     {
@@ -46,6 +56,7 @@
     {
         try
         {
+            IsLoading = true;
             if (IsEditPage)
             {
                 Client = await ClientService.GetById(Id);
@@ -54,6 +65,7 @@
             {
                 Client = new Client();
             }
+            IsLoading = false;
         }
         catch (Exception ex)
         {
@@ -112,6 +124,7 @@
     {
         try
         {
+            IsLoading = true;
             if (IsEditPage)
             {
                 Client = await ClientService.GetById(Id);
@@ -120,6 +133,7 @@
             {
                 Client = new Client();
             }
+            IsLoading = false;
             StateHasChanged();
         }
         catch (Exception ex)

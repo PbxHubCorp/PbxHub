@@ -6,7 +6,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid>
+<MudGrid Style="min-height:600px;">
     <MudItem xs="2">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Attendant</MudButton>
     </MudItem>
@@ -15,12 +15,21 @@
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-    </MudItem>
-    <MudItem xs="12">
-        <AttendantList ClientId="@ClientId" Attendants="@AutoAttendants" SearchText="@SearchText" OnDeleteAttendant="DeleteAttendant" />
-    </MudItem>
+    @if (AutoAttendants == null)
+    {
+        <MudItem xs="12">
+            <div class="spinner"></div>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        </MudItem>
+        <MudItem xs="12">
+            <AttendantList ClientId="@ClientId" Attendants="@AutoAttendants" SearchText="@SearchText" OnDeleteAttendant="DeleteAttendant" />
+        </MudItem>
+    }
 </MudGrid>
 
 @code

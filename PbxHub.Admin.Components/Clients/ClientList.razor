@@ -1,6 +1,6 @@
 ﻿@if (FilteredClients != null)
 {
-    <MudTable Items="@FilteredClients" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@FilteredClients" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<Client, object>(x => x.clientName))">Name</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<Client, object>(x => x.keyEnabled))">Key Status</MudTableSortLabel></MudTh>
