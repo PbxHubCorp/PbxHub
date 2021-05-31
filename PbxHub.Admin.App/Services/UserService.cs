@@ -13,6 +13,7 @@ namespace PbxHub.Admin.App.Services
         Task Delete(int userId);
         Task<User> CreateUser(int clientId, User user);
         Task<IEnumerable<LicenseType>> GetLicenseType();
+        Task<WebPhoneInfo> GetWebPhoneInfo(int userId, LoginUser loginUser);
     }
 
     public class UserService : IUserService
@@ -47,6 +48,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<LicenseType>> GetLicenseType()
         {
             return await HttpClient.GetJsonAsync<LicenseType[]>($"/api/User/GetLicenseType");
+        }
+
+        public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId, LoginUser loginUser)
+        {
+            return await HttpClient.GetJsonAsync<WebPhoneInfo>($"/api/User/GetWebPhoneInfo/{userId}");
         }
     }
 }
