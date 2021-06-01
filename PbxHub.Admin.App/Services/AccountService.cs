@@ -26,14 +26,20 @@ namespace PbxHub.Admin.App.Services
         private readonly HttpClient HttpClient;
         private NavigationManager Nav;
         private ILocalStorageService LocalStorageService;
+        private IUserService UserService;
         private readonly AuthenticationStateProvider AuthenticationStateProvider;
 
         public LoginUser User { get; private set; }
 
-        public AccountService(HttpClient httpClient, NavigationManager navigationManager, ILocalStorageService localStorageService, AuthenticationStateProvider authenticationStateProvider)
+        public AccountService(HttpClient httpClient,
+            NavigationManager navigationManager,
+            ILocalStorageService localStorageService,
+            IUserService userService,
+            AuthenticationStateProvider authenticationStateProvider)
         {
             HttpClient = httpClient;
             LocalStorageService = localStorageService;
+            UserService = userService;
             Nav = navigationManager;
             AuthenticationStateProvider = authenticationStateProvider;
         }
@@ -47,6 +53,8 @@ namespace PbxHub.Admin.App.Services
         {
             User = await HttpClient.PostJsonAsync<LoginUser>("/api/Login", model);
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
+            WebPhoneInfo WebPhoneInfo = await UserService.GetWebPhoneInfo(User.userId);
+            await LocalStorageService.SetItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY, WebPhoneInfo);
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USEREMAIL_KEY, User.email);
             (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
             return User;
