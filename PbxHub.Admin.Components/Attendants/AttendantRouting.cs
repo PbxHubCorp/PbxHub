@@ -19,7 +19,8 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task ShowRoutingDlg(DigitRoute routing)
         {
-            var parameters = new DialogParameters { ["RoutingModel"] = routing, ["DestinationTypes"] = DestinationTypes };
+            DigitRoute routingModel = routing;
+            var parameters = new DialogParameters { ["RoutingModel"] = routingModel, ["DestinationTypes"] = DestinationTypes };
             var dialog = DialogService.Show<RoutingEditDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
