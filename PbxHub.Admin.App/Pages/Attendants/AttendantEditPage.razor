@@ -1,22 +1,33 @@
 ﻿@page "/{ClientId:int}/attendants/{Id:int}"
 @page "/{ClientId:int}/attendants/new"
 
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
 @inject IAttendantService AttendantService
 @inject IClientService ClientService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid>
+<MudGrid Style="min-height:600px;">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    <MudItem xs="12" sm="12" md="8">
-        <AttendantSetting AttendantModel="@AutoAttendant" TTSForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones" 
-                          OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
-    </MudItem>
-    <MudItem xs="12" sm="12" md="4">
-        <AttendantRouting DigitRoutes="@DigitRoutes" DestinationTypes="@DestinationTypes" />
-    </MudItem>
+    @if (IsLoading == true)
+    {
+        <MudItem xs="12">
+            <div class="spinner"></div>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12" sm="12" md="8">
+            <AttendantSetting AttendantModel="@AutoAttendant" TTSForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones"
+                              OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
+        </MudItem>
+        <MudItem xs="12" sm="12" md="4">
+            <AttendantRouting DigitRoutes="@DigitRoutes" DestinationTypes="@DestinationTypes" />
+        </MudItem>
+    }
 </MudGrid>
 
 @code
@@ -39,30 +50,15 @@
     private List<PbxTimeZone> PbxTimeZones { get; set; }
     private bool TtsForGreeting { get; set; }
     private bool IsEditPage { get => Id > 0; }
+    private bool IsLoading { get; set; }
 
     protected override void OnInitialized()
     {
-        Layout.NavHeader = "Edit AutoAttendant";
     }
 
     protected override async Task OnParametersSetAsync()
     {
         await InitAttendantModel();
-        try
-        {
-            PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
-        }
-        catch (Exception ex)
-        {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
-            Error.ProcessError(ex);
-        }
     }
 
     private void GotoList()
@@ -114,6 +110,8 @@
     {
         try
         {
+            IsLoading = true;
+            PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
 
             if (IsEditPage)
@@ -135,6 +133,7 @@
                 TtsForGreeting = false;
                 DigitRoutes = new List<DigitRoute>();
             }
+            IsLoading = false;
         }
         catch (Exception ex)
         {

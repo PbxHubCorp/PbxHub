@@ -1,18 +1,18 @@
 ﻿@if (FilteredClients != null)
 {
-    <MudTable Items="@FilteredClients" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@FilteredClients" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<Client, object>(x => x.clientName)">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.keyEnabled)">Key Status</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.administratorEmail)">Admin Email</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.dedicatedPbx)">Dedicated PBX</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.callRecordingHistory)">Call History</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<Client, object>(x => x.callRecording)">Call Recording</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<Client, object>(x => x.clientName))">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<Client, object>(x => x.keyEnabled))">Key Status</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<Client, object>(x => x.administratorEmail))">Admin Email</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<Client, object>(x => x.dedicatedPbx))">Dedicated PBX</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<Client, object>(x => x.callRecordingHistory))">Call History</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<Client, object>(x => x.callRecording))">Call Recording</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <MudLink Href=@($"/clients/{context.clientId}") Underline="Underline.None" Color="Color.Info">
+                <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">
                     @context.clientName
                 </MudLink>
             </MudTd>
@@ -22,12 +22,10 @@
             <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
             <MudTd DataLabel="Call Recording">@context.callRecording</MudTd>
             <MudTd>
-                <MudLink Href=@($"/clients/{context.clientId}") Underline="Underline.None" Color="Color.Info">
+                <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudLink @onclick="(() => DeleteClient(context.clientId))" Underline="Underline.None" Color="Color.Error">
-                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                </MudLink>
+                <MudIconButton OnClick="@(() => DeleteClient(context.clientId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

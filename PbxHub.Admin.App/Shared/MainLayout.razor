@@ -1,21 +1,31 @@
 ﻿@inherits LayoutComponentBase
 
+@attribute [Authorize]
+
+@inject IJSRuntime JSRuntime
 @inject ILocalStorageService StorageService
 @inject IAccountService AccountService
 @inject IClientService ClientService
+@inject IDialogService DialogService
+
+<MudThemeProvider Theme="@CurrentTheme" />
+<MudDialogProvider FullWidth="false" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
+<MudSnackbarProvider />
 
 @if (isLoaded)
 {
     <CascadingValue Value="this">
         <MudLayout>
             <MudAppBar Elevation="1">
-                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@((e) => NavMenuToggle())" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
                 <MudAppBarSpacer />
-                <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-6 my-4">
-                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@((e) => NotificationsToggle())" />
+                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Info" OnClick="@(() => ShowPhoneDlg())" />
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Info" OnClick="@(() => ChangeTheme())" />
+                <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-4 my-4">
+                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
-                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Error" OnClick="@((e) => Logout())">
+                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Inherit" OnClick="@(() => Logout())">
                     Logout
                 </MudButton>
             </MudAppBar>
@@ -26,7 +36,6 @@
                 <NotificationList />
             </MudDrawer>
             <MudMainContent>
-                @*<MudText Typo="Typo.h5" Style="padding:20px 30px;">@NavHeader</MudText>*@
                 <MudPaper Elevation="3" Class="site-content">
                     @Body
                 </MudPaper>
@@ -38,31 +47,101 @@
 @code
 {
     [CascadingParameter]
-    public Task<AuthenticationState> authenticationStateTask { get; set; }
+    public Task<AuthenticationState> AuthenticationState { get; set; }
 
     [CascadingParameter]
     public Error Error { get; set; }
 
-    public string NavHeader = "Home";
     public List<Notification> Notifications { get; set; } = new List<Notification>();
     public List<Client> Clients { get; set; } = new List<Client>();
 
     private bool isLoaded;
     private bool _navMenuOpen = true;
     private bool _notificationsOpen = false;
+    private LoginUser LoginUserData { get; set; }
+    private string ThemeIcon { get; set; }
+
+    MudTheme CurrentTheme = new MudTheme();
+    MudTheme DefaultTheme = new MudTheme()
+    {
+        Palette = new Palette()
+        {
+            Black = "#272c34",
+            Background = "#cfcfcf",
+            Surface = "#ffffff",
+            DrawerBackground = "#e5e5e5",
+            DrawerText = "rgba(23, 102, 155, 0.70)",
+            DrawerIcon = "rgba(23, 102, 155, 0.70)",
+            AppbarBackground = "#bbbbbb",
+            AppbarText = "rgba(0, 0, 0, 0.70)",
+            TextPrimary = "rgba(0, 0, 0, 1.0)",
+            TextSecondary = "rgba(0, 0, 0, 1.0)",
+            ActionDefault = "#adadb1",
+            ActionDisabled = "rgba(0, 0, 0, 0.26)",
+            ActionDisabledBackground = "rgba(0, 0, 0, 0.12)",
+            Divider = "rgba(0, 0, 0, 0.12)",
+            DividerLight = "rgba(0, 0, 0, 0.06)",
+            TableLines = "rgba(0, 0, 0, 0.12)",
+            LinesDefault = "rgba(0, 0, 0, 0.12)",
+            LinesInputs = "rgba(0, 0, 0, 0.3)",
+            TextDisabled = "rgba(0, 0, 0, 0.2)"
+        }
+    };
+    MudTheme DarkTheme = new MudTheme()
+    {
+        Palette = new Palette()
+        {
+            Black = "#27272f",
+            Background = "#32333d",
+            BackgroundGrey = "#27272f",
+            Surface = "#373740",
+            DrawerBackground = "#27272f",
+            DrawerText = "rgba(255, 255, 255, 0.50)",
+            DrawerIcon = "rgba(255, 255, 255, 0.50)",
+            AppbarBackground = "#27272f",
+            AppbarText = "rgba(255, 255, 255, 0.70)",
+            TextPrimary = "rgba(255, 255, 255, 0.70)",
+            TextSecondary = "rgba(255, 255, 255, 0.50)",
+            ActionDefault = "#adadb1",
+            ActionDisabled = "rgba(255, 255, 255, 0.26)",
+            ActionDisabledBackground = "rgba(255, 255, 255, 0.12)",
+            Divider = "rgba(255, 255, 255, 0.12)",
+            DividerLight = "rgba(255, 255, 255, 0.06)",
+            TableLines = "rgba(255,255,255, 0.12)",
+            LinesDefault = "rgba(255, 255, 255, 0.12)",
+            LinesInputs = "rgba(255, 255, 255, 0.3)",
+            TextDisabled = "rgba(255,255,255, 0.2)"
+        }
+    };
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await authenticationStateTask;
-        var user = authState.User;
+        var AuthState = await AuthenticationState;
+        var user = AuthState.User;
 
         try
         {
-            if (user.IsInRole(Helpers.AuthLevel.Administrator.ToString()))
+            LoginUserData = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+
+            if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
+                user.IsInRole(PermissionLevel.CustomerService.ToString()))
             {
                 Clients = (await ClientService.GetAll()).ToList();
             }
-
+            else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
+            {
+                Clients = (await ClientService.GetClients(LoginUserData.clientId)).ToList();
+            }
+            if (LoginUserData != null && LoginUserData.darkMode == false)
+            {
+                ThemeIcon = Icons.Material.Filled.Brightness4;
+                CurrentTheme = DefaultTheme;
+            }
+            else
+            {
+                ThemeIcon = Icons.Material.Filled.Brightness5;
+                CurrentTheme = DarkTheme;
+            }
             Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
             if (Notifications == null)
             {
@@ -75,6 +154,34 @@
         }
         isLoaded = true;
         await base.OnInitializedAsync();
+    }
+
+    private async Task ShowPhoneDlg()
+    {
+        await JSRuntime.InvokeVoidAsync("OpenWebPhone");
+    }
+
+    private async Task ChangeTheme()
+    {
+        if (LoginUserData == null)
+        {
+            return;
+        }
+
+        if (CurrentTheme == DefaultTheme)
+        {
+            ThemeIcon = Icons.Material.Filled.Brightness5;
+            CurrentTheme = DarkTheme;
+            LoginUserData.darkMode = true;
+        }
+        else
+        {
+            ThemeIcon = Icons.Material.Filled.Brightness4;
+            CurrentTheme = DefaultTheme;
+            LoginUserData.darkMode = false;
+        }
+        LoginUserData = await AccountService.ChangeTheme(LoginUserData);
+        await StorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, LoginUserData);
     }
 
     private void NavMenuToggle()

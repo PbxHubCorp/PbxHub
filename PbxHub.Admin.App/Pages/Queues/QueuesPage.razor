@@ -1,13 +1,13 @@
 ﻿@page "/client/{ClientId:int}/queues"
 
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IClientService ClientService
 @inject IQueueService QueueService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid>
+<MudGrid Style="min-height:600px;">
     <MudItem xs="2">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Queue</MudButton>
     </MudItem>
@@ -16,12 +16,21 @@
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-    </MudItem>
-    <MudItem xs="12">
-        <QueueList ClientId="@ClientId" Queues="@Queues" SearchText="@SearchText" OnDeleteQueue="DeleteQueue" />
-    </MudItem>
+    @if (Queues == null)
+    {
+        <MudItem xs="12">
+            <div class="spinner"></div>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        </MudItem>
+        <MudItem xs="12">
+            <QueueList ClientId="@ClientId" Queues="@Queues" SearchText="@SearchText" OnDeleteQueue="DeleteQueue" />
+        </MudItem>
+    }
 </MudGrid>
 
 @code
@@ -40,7 +49,6 @@
 
     protected override void OnInitialized()
     {
-        Layout.NavHeader = "Queues";
     }
 
     protected override async Task OnParametersSetAsync()

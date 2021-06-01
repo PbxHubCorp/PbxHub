@@ -60,7 +60,7 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private void OnSubmitChanged()
+        private void OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)
@@ -71,18 +71,16 @@ namespace PbxHub.Admin.Components.Attendants
             }                
         }
 
-        private void OnClickHandler(string button)
+        private void OnClearHandler()
         {
-            if (button == "Clear")
-            {
-                startTimeSpan = new TimeSpan(0, 0, 0);
-                endTimeSpan = new TimeSpan(0, 0, 0);
-                InitDayChecked(true);
-            }
-            if (button == "Cancel")
-            {
-                MudDialog.Cancel();
-            }
+            startTimeSpan = new TimeSpan(0, 0, 0);
+            endTimeSpan = new TimeSpan(0, 0, 0);
+            InitDayChecked(true);
+        }
+
+        private void OnCancelHandler()
+        {
+            MudDialog.Cancel();
         }
 
         private string GetDateTimeFromTimespan(TimeSpan value)

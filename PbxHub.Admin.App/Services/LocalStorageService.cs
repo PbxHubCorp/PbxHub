@@ -13,16 +13,16 @@ namespace PbxHub.Admin.App.Services
 
     public class LocalStorageService : ILocalStorageService
     {
-        private IJSRuntime _jsRuntime;
+        private IJSRuntime JSRuntime;
 
         public LocalStorageService(IJSRuntime jsRuntime)
         {
-            _jsRuntime = jsRuntime;
+            JSRuntime = jsRuntime;
         }
 
         public async Task<T> GetItem<T>(string key)
         {
-            var json = await _jsRuntime.InvokeAsync<string>("localStorage.getItem", key);
+            var json = await JSRuntime.InvokeAsync<string>("localStorage.getItem", key);
 
             if (json == null)
                 return default;
@@ -32,12 +32,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task SetItem<T>(string key, T value)
         {
-            await _jsRuntime.InvokeVoidAsync("localStorage.setItem", key, JsonSerializer.Serialize(value));
+            await JSRuntime.InvokeVoidAsync("localStorage.setItem", key, JsonSerializer.Serialize(value));
         }
 
         public async Task RemoveItem(string key)
         {
-            await _jsRuntime.InvokeVoidAsync("localStorage.removeItem", key);
+            await JSRuntime.InvokeVoidAsync("localStorage.removeItem", key);
         }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
+using System.Collections.Generic;
 using PbxHub.Common;
 using Microsoft.AspNetCore.Components.Authorization;
 using PbxHub.Admin.App.Services.Middlewares;
@@ -12,45 +13,71 @@ namespace PbxHub.Admin.App.Services
     {
         LoginUser User { get; }
         Task Initialize();
-        Task Login(LoginInfo model);
-        Task Logout();        
+        Task<LoginUser> Login(LoginInfo model);
+        Task Logout();
+        Task<IEnumerable<AuthLevel>> AuthLevels();
+        Task<LoginUser> ChangeTheme(LoginUser loginUser);
+        Task ChangePasswordUser(LoginInfo model);
+        Task SetUserPassword(int userId, LoginInfo model);
     }
 
     public class AccountService : IAccountService
     {
-        private readonly HttpClient _httpClient;
-        private NavigationManager _navigationManager;
-        private ILocalStorageService _localStorageService;
-        private readonly AuthenticationStateProvider _authenticationStateProvider;
+        private readonly HttpClient HttpClient;
+        private NavigationManager Nav;
+        private ILocalStorageService LocalStorageService;
+        private readonly AuthenticationStateProvider AuthenticationStateProvider;
 
         public LoginUser User { get; private set; }
 
         public AccountService(HttpClient httpClient, NavigationManager navigationManager, ILocalStorageService localStorageService, AuthenticationStateProvider authenticationStateProvider)
         {
-            _httpClient = httpClient;
-            _localStorageService = localStorageService;
-            _navigationManager = navigationManager;
-            _authenticationStateProvider = authenticationStateProvider;
+            HttpClient = httpClient;
+            LocalStorageService = localStorageService;
+            Nav = navigationManager;
+            AuthenticationStateProvider = authenticationStateProvider;
         }
 
         public async Task Initialize()
         {
-            User = await _localStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+            User = await LocalStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
         }
 
-        public async Task Login(LoginInfo model)
+        public async Task<LoginUser> Login(LoginInfo model)
         {
-            User = await _httpClient.PostJsonAsync<LoginUser>("/api/Login", model);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
-            (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
+            User = await HttpClient.PostJsonAsync<LoginUser>("/api/Login", model);
+            await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
+            await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USEREMAIL_KEY, User.email);
+            (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
+            return User;
         }
 
         public async Task Logout()
         {
             User = null;
-            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
-            _navigationManager.NavigateTo("account/login");
-            (_authenticationStateProvider as CustomAuthenticationProvider).Notify();
-        }        
+            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
+            Nav.NavigateTo($"{Nav.BaseUri}account/login");
+            (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
+        }
+
+        public async Task<IEnumerable<AuthLevel>> AuthLevels()
+        {
+            return await HttpClient.GetJsonAsync<AuthLevel[]>($"/api/Authlevels");
+        }
+
+        public async Task<LoginUser> ChangeTheme(LoginUser loginUser)
+        {
+            return await HttpClient.PutJsonAsync<LoginUser>($"/api/ChangeTheme", loginUser);
+        }
+
+        public async Task ChangePasswordUser(LoginInfo model)
+        {
+            await HttpClient.PutJsonAsync($"/api/ChangePasswordUser", model);
+        }
+
+        public async Task SetUserPassword(int userId, LoginInfo model)
+        {
+            await HttpClient.PutJsonAsync($"/api/SetUserPassword/{userId}", model);
+        }
     }
 }

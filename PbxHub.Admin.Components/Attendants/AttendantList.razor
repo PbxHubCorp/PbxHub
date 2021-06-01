@@ -1,16 +1,16 @@
 ﻿@if (FilteredAttendants != null)
 {
-    <MudTable Items="@FilteredAttendants" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@FilteredAttendants" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<AutoAttendant, object>(x=>x.planName)">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<AutoAttendant, object>(x => x.ttsOpenGreetingType)">TTS Open Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<AutoAttendant, object>(x => x.ttsClosedGreetingType)">TTS Closed Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<AutoAttendant, object>(x => x.timeBased)">Time Based</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<AutoAttendant, object>(x=>x.planName))">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<AutoAttendant, object>(x => x.ttsOpenGreetingType))">TTS Open Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<AutoAttendant, object>(x => x.ttsClosedGreetingType))">TTS Closed Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<AutoAttendant, object>(x => x.timeBased))">Time Based</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <MudLink Href=@($"{ClientId}/attendants/{context.id}") Underline="Underline.None" Color="Color.Info">
+                <MudLink Href="@($"{ClientId}/attendants/{context.id}")" Underline="Underline.None" Color="Color.Info">
                     @context.planName
                 </MudLink>
             </MudTd>
@@ -18,12 +18,10 @@
             <MudTd DataLabel="TTS Closed Type">@context.ttsClosedGreetingType</MudTd>
             <MudTd DataLabel="Time Based">@context.timeBased</MudTd>
             <MudTd>
-                <MudLink Href=@($"{ClientId}/attendants/{context.id}") Underline="Underline.None" Color="Color.Info">
+                <MudLink Href="@($"{ClientId}/attendants/{context.id}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudLink @onclick="@(() => OnDeleteHandler(context))" Underline="Underline.None" Color="Color.Error">
-                    <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                </MudLink>
+                <MudIconButton OnClick="@(() => OnDeleteHandler(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

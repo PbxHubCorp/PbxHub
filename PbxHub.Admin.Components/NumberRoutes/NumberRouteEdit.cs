@@ -43,9 +43,18 @@ namespace PbxHub.Admin.Components.NumberRoutes
             }
             if (type.name == "User")
             {
-                User user = Users.Find(x => x.fullName == NumberRouteModel.destinationName);
-                NumberRouteModel.destination.id = user.userId;
-                NumberRouteModel.destination.name = user.fullName;
+                if (NumberRouteModel.userFirstName == "None")
+                {
+                    User user = Users.Find(x => x.fullName == NumberRouteModel.destinationName);
+                    NumberRouteModel.destination.id = user.userId;
+                    NumberRouteModel.destination.name = user.fullName;
+                }
+                else
+                {
+                    NumberRouteModel.destination.id = 0;
+                    NumberRouteModel.destination.name = null;
+                    NumberRouteModel.destination.type = null;
+                }
             }
             if (type.name == "AutoAttendant")
             {
@@ -55,11 +64,29 @@ namespace PbxHub.Admin.Components.NumberRoutes
             }
         }
 
+        private void SetUserFirst()
+        {
+            if (NumberRouteModel.userFirstName == "None")
+            {
+                NumberRouteModel.userFirst.id = 0;
+                NumberRouteModel.userFirst.firstName = null;
+                NumberRouteModel.userFirst.lastName = null;
+            }
+            else
+            {
+                User userFirst = Users.Find(x => x.fullName == NumberRouteModel.userFirstName);
+                NumberRouteModel.userFirst.id = userFirst.userId;
+                NumberRouteModel.userFirst.firstName = userFirst.firstName;
+                NumberRouteModel.userFirst.lastName = userFirst.lastName;
+            }
+        }
+
         private async Task OnSaveHandler()
         {
             form.Validate();
             if (ValidSuccess)
             {
+                SetUserFirst();
                 SetDestinationName();
                 CallerIdPool callerIdPool = CallerIdPools.Find(x => x.poolName == NumberRouteModel.callerIdPoolName);
                 NumberRouteModel.callerIdPool = callerIdPool;
@@ -72,9 +99,10 @@ namespace PbxHub.Admin.Components.NumberRoutes
             await OnDiscardNumberRoute.InvokeAsync();
         }
 
-        private void OnDestinationTypeChanged(string value)
+        private void ChangedUserFirst(string value)
         {
-            
+            NumberRouteModel.destinationTypeName = "Unnasigned";
+            NumberRouteModel.userFirstName = value;
         }
     }
 }

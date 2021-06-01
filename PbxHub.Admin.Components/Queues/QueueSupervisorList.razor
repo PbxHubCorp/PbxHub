@@ -4,19 +4,17 @@
 {
     <MudGrid Justify="Justify.Center">
         <MudItem xs="12">
-            <MudTable Items="@QueueSupervisors" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+            <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
                 <HeaderContent>
-                    <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<QueueSupervisor, object>(x => x.fullName)">Name</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortBy="new Func<QueueSupervisor, object>(x => x.extension)">Extension</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<QueueSupervisor, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="@(new Func<QueueSupervisor, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
                     <MudTh />
                 </HeaderContent>
                 <RowTemplate>
                     <MudTd DataLabel="Name">@context.fullName</MudTd>
                     <MudTd DataLabel="Extension">@context.extension</MudTd>
                     <MudTd>
-                        <MudLink @onclick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" Underline="Underline.None" Color="Color.Error">
-                            <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                        </MudLink>
+                        <MudIconButton OnClick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                     </MudTd>
                 </RowTemplate>
                 <PagerContent>
@@ -25,7 +23,7 @@
             </MudTable>
         </MudItem>
         <MudItem>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick=@(() => ShowQueueSupervisorAddDlgAsync())>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowQueueSupervisorAddDlgAsync())">
                 Add Supervisor
             </MudButton>
         </MudItem>

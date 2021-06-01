@@ -17,18 +17,20 @@ namespace PbxHub.Admin.Components.Users
         public List<LicenseType> LicenseTypes { get; set; }
 
         [Parameter]
+        public List<AuthLevel> AuthLevels { get; set; }
+
+        [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]
         public EventCallback OnDiscardUser { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteUser { get; set; }
+        public EventCallback<LoginInfo> OnSetUserPassword { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        /*private MudMessageBox MBox { get; set; }*/
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
@@ -55,28 +57,10 @@ namespace PbxHub.Admin.Components.Users
             }
         }
 
-        private async Task ShowChangePortalPwdDlg()
-        {
-            var parameters = new DialogParameters { ["CurPassword"] = UserModel.portalPassword };
-            var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                UserModel.portalPassword = result.Data.ToString();
-            }
-        }
-
         private void SetLicenseType()
         {
-            if (UserModel.licenseTypeName == "None")
-            {
-                UserModel.licenseType = null;
-            }
-            else
-            {
-                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-                UserModel.licenseType = type;
-            }
+            LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
+            UserModel.licenseType = type;
         }
 
         private async Task OnSaveHandler()
@@ -84,8 +68,7 @@ namespace PbxHub.Admin.Components.Users
             form.Validate();
             if (ValidSuccess)
             {
-                LicenseType type = LicenseTypes.Find(x => x.name == UserModel.licenseTypeName);
-                UserModel.licenseType = type;
+                SetLicenseType();
                 await OnSaveUser.InvokeAsync(UserModel);
             }            
         }
@@ -93,6 +76,18 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnDiscardHandler()
         {
             await OnDiscardUser.InvokeAsync();
+        }
+
+        private async Task ShowSetPasswordDlg()
+        {
+            var parameters = new DialogParameters { ["UserEmail"] = UserModel.portalEmail };
+            var dialog = DialogService.Show<SetUserPasswordDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                LoginInfo loginUser = (LoginInfo)result.Data;
+                await OnSetUserPassword.InvokeAsync(loginUser);
+            }
         }
 
         private void OnSendMailHandler()

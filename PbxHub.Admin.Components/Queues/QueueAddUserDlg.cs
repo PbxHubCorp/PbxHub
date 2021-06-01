@@ -43,17 +43,15 @@ namespace PbxHub.Admin.Components.Queues
             }
         }
 
-        private void OnClickHandler(string button)
+        private void OnAssignHandler()
         {
-            if (button == "Assign")
-            {
-                MudDialog.Close(DialogResult.Ok<HashSet<User>>(SelectedUsers));
-            }
-            if (button == "Cancel")
-            {
-                SelectedUsers.Clear();
-                MudDialog.Cancel();
-            }
+            MudDialog.Close(DialogResult.Ok<HashSet<User>>(SelectedUsers));
+        }
+
+        private void OnCancelHandler()
+        {
+            SelectedUsers.Clear();
+            MudDialog.Cancel();
         }
     }
 }

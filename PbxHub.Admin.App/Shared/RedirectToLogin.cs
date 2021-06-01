@@ -5,11 +5,11 @@ namespace PbxHub.Admin.App.Shared
     public class RedirectToLogin : ComponentBase
     {
         [Inject]
-        protected NavigationManager NavigationManager { get; set; }
+        protected NavigationManager Nav { get; set; }
 
         protected override void OnInitialized()
         {
-            NavigationManager.NavigateTo("account/login");
+            Nav.NavigateTo($"{Nav.BaseUri}account/login");
         }
     }
 }

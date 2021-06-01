@@ -14,7 +14,7 @@ else
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8">
-                        <MudTextField @bind-Value="AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(PlanNameLength))"/>
                     </MudItem>
                 </MudGrid>
@@ -30,28 +30,28 @@ else
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8">
-                        <MudTextField Label="Open Hours 1:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@OpenHoursString(AttendantModel.openHours1)"
+                        <MudTextField Label="Open Hours 1:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours1))"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                      OnAdornmentClick=@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1, 1)) />
+                                      OnAdornmentClick="@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1, 1))" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8">
-                        <MudTextField Label="Open Hours 2:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@OpenHoursString(AttendantModel.openHours2)"
+                        <MudTextField Label="Open Hours 2:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours2))"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                      OnAdornmentClick=@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours2, 2)) />
+                                      OnAdornmentClick="@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours2, 2))" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8">
-                        <MudTextField Label="Open Hours 3:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@OpenHoursString(AttendantModel.openHours3)"
+                        <MudTextField Label="Open Hours 3:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours3))"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                      OnAdornmentClick=@(() => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3, 3)) />
+                                      OnAdornmentClick="@(() => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3, 3))" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8">
-                        <MudTextField @bind-Value="AttendantModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@AttendantModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
                     </MudItem>
                 </MudGrid>
@@ -59,10 +59,10 @@ else
                 {
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="5">
-                            <MudTextField @bind-Value="AttendantModel.openGreetingText" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
+                            <MudTextField @bind-Value="@AttendantModel.openGreetingText" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
                         </MudItem>
                         <MudItem xs="5">
-                            <MudTextField @bind-Value="AttendantModel.closedGreetingText" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
+                            <MudTextField @bind-Value="@AttendantModel.closedGreetingText" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
                         </MudItem>
                     </MudGrid>
                 }
@@ -70,12 +70,12 @@ else
                 {
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="8">
-                            <MudTextField @bind-Value="AttendantModel.openGreetingSoundFileName" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                            <MudTextField @bind-Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
                         </MudItem>
                     </MudGrid>
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="8">
-                            <MudTextField @bind-Value="AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                            <MudTextField @bind-Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
                         </MudItem>
                     </MudGrid>
                 }
@@ -89,12 +89,12 @@ else
         <MudCardActions>
             <MudGrid Justify="Justify.Center" Spacing="6">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick=@(() => OnSubmitHandler())>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
                         Submit Changes
                     </MudButton>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick=@(() => OnCancelHandler())>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnCancelHandler())">
                         Discard Changes
                     </MudButton>
                 </MudItem>

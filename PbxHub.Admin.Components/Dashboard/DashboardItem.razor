@@ -1,11 +1,11 @@
-﻿<MudPaper Class="ma-2" Outlined="true" Square="true" Elevation="3" Style="border:1px solid white;">
+﻿<MudPaper Class="ma-2" Outlined="true" Square="true" Elevation="3" Style=@($"border:1px solid {ItemColor};")>
     <MudGrid>
         <MudItem xs="4">
             <div style="height:100%; background-color:@ItemColor;"></div>
         </MudItem>
         <MudItem xs="8" Class="pa-4">
-            <MudText Typo="Typo.h6" Class="card-text" Align="Align.Center">@ItemValue</MudText>
-            <MudText Typo="Typo.h5" Class="card-text" Align="Align.Center">@ItemText</MudText>
+            <MudText Typo="Typo.h6" Class="card-text" Align="Align.Center" Color="Color.Inherit">@ItemValue</MudText>
+            <MudText Typo="Typo.h5" Class="card-text" Align="Align.Center" Color="Color.Inherit">@ItemText</MudText>
         </MudItem>
     </MudGrid>
 </MudPaper>

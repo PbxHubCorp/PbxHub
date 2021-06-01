@@ -2,11 +2,11 @@
 <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 @if (DigitRoutes != null)
 {
-    <MudTable Items="@DigitRoutes" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<DigitRoute, object>(x => x.digit)">Digit</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<DigitRoute, object>(x => x.destinationType)">Destination Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="new Func<DigitRoute, object>(x => x.destinationName)">Destination</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DigitRoute, object>(x => x.digit))">Digit</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationType))">Destination Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationName))">Destination</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>
@@ -14,9 +14,7 @@
             <MudTd DataLabel="Email">@context.destinationType</MudTd>
             <MudTd DataLabel="DID">@context.destinationName</MudTd>
             <MudTd>
-                <MudLink @onclick="@(() => ShowRoutingDlg(context))" Underline="Underline.None" Color="Color.Info">
-                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-                </MudLink>
+                <MudIconButton OnClick="@(() => ShowRoutingDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

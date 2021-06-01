@@ -5,11 +5,11 @@
 {
     <MudGrid Justify="Justify.Center">
         <MudItem xs="12">
-            <MudTable Items="@QueueMembers" Dense="false" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+            <MudTable Items="@QueueMembers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
                 <HeaderContent>
-                    <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="new Func<QueueMember, object>(x => x.fullName)">Name</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortBy="new Func<QueueMember, object>(x => x.extension)">Extension</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortBy="new Func<QueueMember, object>(x => x.priority)">Priority</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<QueueMember, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="@(new Func<QueueMember, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortBy="@(new Func<QueueMember, object>(x => x.priority))">Priority</MudTableSortLabel></MudTh>
                     <MudTh />
                 </HeaderContent>
                 <RowTemplate>
@@ -17,12 +17,8 @@
                     <MudTd DataLabel="Extension">@context.extension</MudTd>
                     <MudTd DataLabel="Priority">@context.priority</MudTd>
                     <MudTd>
-                        <MudLink @onclick="@(() => ShowQueueMemberEditDlg(context))" Underline="Underline.None" Color="Color.Info">
-                            <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-                        </MudLink>
-                        <MudLink @onclick="@(() => DeleteQueueMember(context.queueMemberId))" Underline="Underline.None" Color="Color.Error">
-                            <MudIcon Icon="@Icons.Material.Outlined.Delete" />
-                        </MudLink>
+                        <MudIconButton OnClick="@(() => ShowQueueMemberEditDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                        <MudIconButton OnClick="@(() => DeleteQueueMember(context.queueMemberId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                     </MudTd>
                 </RowTemplate>
                 <PagerContent>
@@ -31,7 +27,7 @@
             </MudTable>
         </MudItem>
         <MudItem>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick=@(() => ShowQueueMemeberAddDlg())>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowQueueMemeberAddDlg())">
                 Add Member
             </MudButton>
         </MudItem>
