@@ -55,7 +55,6 @@ namespace PbxHub.Admin.App.Services
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
             WebPhoneInfo WebPhoneInfo = await UserService.GetWebPhoneInfo(User.userId);
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY, WebPhoneInfo);
-            await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USEREMAIL_KEY, User.email);
             (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
             return User;
         }
@@ -64,6 +63,7 @@ namespace PbxHub.Admin.App.Services
         {
             User = null;
             await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
+            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
             Nav.NavigateTo($"{Nav.BaseUri}account/login");
             (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
         }

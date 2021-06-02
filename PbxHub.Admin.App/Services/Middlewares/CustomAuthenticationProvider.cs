@@ -30,6 +30,7 @@ namespace PbxHub.Admin.App.Services.Middlewares
 				else
 				{
 					await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
+					await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
 				}
 			}
 			return null;
