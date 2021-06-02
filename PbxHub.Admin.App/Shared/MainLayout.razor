@@ -20,10 +20,10 @@
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
                 <MudAppBarSpacer />
-                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Info" OnClick="@(() => ShowPhoneDlg())" />
-                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Info" OnClick="@(() => ChangeTheme())" />
-                <MudBadge Content="@Notifications.Count" Color="Color.Error" Overlap="true" Class="mx-4 my-4">
-                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Info" @onclick="@(() => NotificationsToggle())" />
+                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
+                <MudBadge Content="@Notifications.Count" Color="Color.Info" Overlap="true" Class="mx-4 my-4">
+                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
                 <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Inherit" OnClick="@(() => Logout())">
                     Logout

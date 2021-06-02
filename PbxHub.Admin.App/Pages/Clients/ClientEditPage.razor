@@ -7,13 +7,13 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid Style="min-height:600px;">
+<MudGrid>
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (IsLoading == true)
+    @if (Client == null)
     {
-        <MudItem xs="12">
+        <MudItem xs="12" Style="min-height:600px;">
             <div class="spinner"></div>
         </MudItem>
     }
@@ -46,7 +46,6 @@
 
     private Client Client { get; set; }
     private bool IsEditPage { get => Id > 0; }
-    private bool IsLoading { get; set; }
 
     protected override void OnInitialized()
     {
@@ -56,7 +55,6 @@
     {
         try
         {
-            IsLoading = true;
             if (IsEditPage)
             {
                 Client = await ClientService.GetById(Id);
@@ -65,7 +63,6 @@
             {
                 Client = new Client();
             }
-            IsLoading = false;
         }
         catch (Exception ex)
         {
@@ -124,7 +121,6 @@
     {
         try
         {
-            IsLoading = true;
             if (IsEditPage)
             {
                 Client = await ClientService.GetById(Id);
@@ -133,7 +129,6 @@
             {
                 Client = new Client();
             }
-            IsLoading = false;
             StateHasChanged();
         }
         catch (Exception ex)

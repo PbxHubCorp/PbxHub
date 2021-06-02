@@ -4,18 +4,17 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IUserService UserService
-@inject IClientService ClientService
 @inject IAccountService AccountService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid Style="min-height:600px;">
+<MudGrid>
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (IsLoading == true)
+    @if (User == null || LicenseTypes == null || AuthLevels == null)
     {
-        <MudItem xs="12">
+        <MudItem xs="12" Style="min-height:600px;">
             <div class="spinner"></div>
         </MudItem>
     }
@@ -47,7 +46,6 @@
     private bool IsEditPage { get => Id > 0; }
     private List<LicenseType> LicenseTypes { get; set; }
     private List<AuthLevel> AuthLevels { get; set; }
-    private bool IsLoading { get; set; }
 
     protected override void OnInitialized()
     {
@@ -57,7 +55,6 @@
     {
         try
         {
-            IsLoading = true;
             LicenseTypes = (await UserService.GetLicenseType()).ToList();
             AuthLevels = (await AccountService.AuthLevels()).ToList();
             if (IsEditPage)
@@ -72,7 +69,6 @@
             {
                 User.licenseType = new LicenseType();
             }
-            IsLoading = false;
         }
         catch (Exception ex)
         {
@@ -102,7 +98,7 @@
             }
             else
             {
-                await ClientService.AddUser(ClientId, user);
+                await UserService.CreateUser(ClientId, user);
             }
             Snackbar.Add("The user was saved successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
@@ -130,7 +126,6 @@
     {
         try
         {
-            IsLoading = true;
             if (IsEditPage)
             {
                 User = await UserService.GetById(Id);
@@ -139,7 +134,6 @@
             {
                 User = new User();
             }
-            IsLoading = false;
             StateHasChanged();            
         }
         catch (Exception ex)

@@ -6,7 +6,7 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid Style="min-height:600px;">
+<MudGrid>
     <MudItem xs="4">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number</MudButton>
     </MudItem>
@@ -17,7 +17,7 @@
     </MudItem>
     @if (NumberRoutes == null)
     {
-        <MudItem xs="12">
+        <MudItem xs="12" Style="min-height:600px;">
             <div class="spinner"></div>
         </MudItem>
     }

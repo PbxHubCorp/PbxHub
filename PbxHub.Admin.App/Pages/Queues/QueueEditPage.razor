@@ -8,19 +8,21 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid Justify="Justify.Center" Style="min-height:600px;">
+<MudGrid Justify="Justify.Center">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (IsLoading)
+
+    @if (IsEditPage)
     {
-        <MudItem xs="12">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        @if (IsEditPage)
+        @if (Queue == null || QueueTypes == null || QueueMembers == null || QueueEligibleMembers == null 
+            || QueueSupervisors == null || QueueEligibleSupervisors == null)
+        {
+            <MudItem xs="12" Style="min-height:600px;">
+                <div class="spinner"></div>
+            </MudItem>
+        }
+        else
         {
             <MudItem xs="12" sm="12" md="4">
                 <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
@@ -32,6 +34,15 @@
             <MudItem xs="12" sm="12" md="4">
                 <QueueSupervisorList QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors"
                                      OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+            </MudItem>
+        }
+    }
+    else
+    {
+        @if (Queue == null || QueueTypes == null)
+        {
+            <MudItem xs="12" Style="min-height:600px;">
+                <div class="spinner"></div>
             </MudItem>
         }
         else
@@ -68,7 +79,6 @@
     private List<QueueSupervisor> QueueSupervisors { get; set; }
     private List<User> QueueEligibleSupervisors { get; set; }
     private bool IsEditPage { get => Id > 0; }
-    private bool IsLoading { get; set; }
 
     protected override void OnInitialized()
     {
@@ -88,7 +98,6 @@
     {
         try
         {
-            IsLoading = true;
             QueueTypes = (await QueueService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
@@ -102,7 +111,6 @@
             {
                 Queue = new Queue();
             }
-            IsLoading = false;
         }
         catch (Exception ex)
         {
