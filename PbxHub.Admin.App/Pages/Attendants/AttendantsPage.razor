@@ -3,6 +3,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IAttendantService AttendantService
+@inject IClientService ClientService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
@@ -54,7 +55,7 @@
     {
         try
         {
-            AutoAttendants = (await AttendantService.GetAutoAttendants(ClientId)).ToList();
+            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
         }
         catch (Exception ex)
         {
@@ -80,7 +81,7 @@
         try
         {
             await AttendantService.Delete(attendantId, ClientId);
-            AutoAttendants = (await AttendantService.GetAutoAttendants(ClientId)).ToList();
+            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             Snackbar.Add("The auto attendant was deleted successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
             {

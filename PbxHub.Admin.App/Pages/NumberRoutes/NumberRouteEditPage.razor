@@ -13,7 +13,8 @@
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (NumberRoute == null || DestinationTypes == null || Users == null || AutoAttendants == null || CallerIdPools == null)
+    @if (NumberRoute == null || DestinationTypes == null || Users == null || 
+        AutoAttendants == null || CallerIdPools == null || EligibleNumbers == null)
     {
         <MudItem xs="12" Style="min-height:600px;">
             <div class="spinner"></div>
@@ -22,8 +23,8 @@
     else
     {
         <MudItem xs="12">
-            <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
-                             OnSaveNumberRoute="SaveNumberRoute" />
+            <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" 
+                             CallerIdPools="@CallerIdPools" EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" />
         </MudItem>
     }
 </MudGrid>
@@ -48,6 +49,7 @@
     private List<User> Users { get; set; }
     private List<AutoAttendant> AutoAttendants { get; set; }
     private List<CallerIdPool> CallerIdPools { get; set; }
+    private List<PhoneNumber> EligibleNumbers { get; set; }
 
     protected override void OnInitialized()
     {
@@ -59,8 +61,9 @@
         {
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
-            AutoAttendants = (await AttendantService.GetAutoAttendants(ClientId)).ToList();
+            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
             {
                 NumberRoute = await NumberRouteService.GetNumberRoute(Id);

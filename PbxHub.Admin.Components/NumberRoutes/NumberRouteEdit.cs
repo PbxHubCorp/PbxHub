@@ -24,13 +24,31 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<CallerIdPool> CallerIdPools { get; set; }
 
         [Parameter]
+        public List<PhoneNumber> EligibleNumbers { get; set; }
+
+        [Parameter]
         public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
 
         [Parameter]
         public EventCallback OnDiscardNumberRoute { get; set; }
 
+        [Inject]
+        public IDialogService DialogService { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+
+        private async Task ShowNumberListDlg()
+        {
+            var parameters = new DialogParameters { ["QueueEligibleNumbers"] = EligibleNumbers };
+            var dialog = DialogService.Show<PhoneNumberListDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && NumberRouteModel != null)
+            {
+                PhoneNumber number = (PhoneNumber)result.Data;
+                NumberRouteModel.phoneNumber = number.phoneNumber1;
+            }
+        }
 
         private void SetDestinationName()
         {

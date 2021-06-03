@@ -8,7 +8,6 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IAttendantService
     {
-        Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId);
         Task<IEnumerable<PbxTimeZone>> GetTimeZones();        
         Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
         Task<AutoAttendant> GetTemplate(int clientId);
@@ -23,11 +22,6 @@ namespace PbxHub.Admin.App.Services
         public AttendantService(HttpClient httpClient)
         {
             HttpClient = httpClient;
-        }
-
-        public async Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId)
-        {
-            return await HttpClient.GetJsonAsync<AutoAttendant[]>($"/api/AutoAttendant/GetAutoAttendants/{clientId}");
         }
 
         public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()

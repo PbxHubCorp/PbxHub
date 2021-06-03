@@ -202,22 +202,19 @@
     public async Task AddNotification(Notification notification)
     {
         Notifications.Add(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
-        StateHasChanged();
+        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);        
     }
 
     public async Task DeleteNotification(Notification notification)
     {
         Notifications.Remove(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
-        StateHasChanged();
+        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);        
     }
 
     public async Task ClearNotifications()
     {
         Notifications.Clear();
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
-        StateHasChanged();
+        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);        
     }
 
     public async Task ReloadClients()

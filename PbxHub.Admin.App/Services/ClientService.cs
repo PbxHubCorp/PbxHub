@@ -9,9 +9,9 @@ namespace PbxHub.Admin.App.Services
     public interface IClientService
     {
         Task<IEnumerable<User>> GetUsers(int clientId);
-        Task<User> AddUser(int clientId, User user);
-        Task<IEnumerable<PhoneNumber>> GetPhoneNumbers(int clientId);
         Task<IEnumerable<Queue>> GetQueues(int clientId);
+        Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId);
+        Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId);
         Task<IEnumerable<Client>> GetAll();
         Task<Client> CreateClient(Client client);
         Task<Client> GetById(int clientId);
@@ -35,19 +35,19 @@ namespace PbxHub.Admin.App.Services
             return await HttpClient.GetJsonAsync<User[]>($"/api/Client/GetUsers/{clientId}");
         }
 
-        public async Task<User> AddUser(int clientId, User user)
-        {
-            return await HttpClient.PostJsonAsync<User>($"/api/Client/AddUser/{clientId}", user);
-        }
-
-        public async Task<IEnumerable<PhoneNumber>> GetPhoneNumbers(int clientId)
-        {
-            return await HttpClient.GetJsonAsync<PhoneNumber[]>($"/api/Client/GetPhoneNumbers/{clientId}");
-        }
-
         public async Task<IEnumerable<Queue>> GetQueues(int clientId)
         {
             return await HttpClient.GetJsonAsync<Queue[]>($"/api/Client/GetQueues/{clientId}");
+        }
+
+        public async Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId)
+        {
+            return await HttpClient.GetJsonAsync<NumberRoute[]>($"/api/Client/GetNumberRoutes/{clientId}");
+        }
+
+        public async Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId)
+        {
+            return await HttpClient.GetJsonAsync<AutoAttendant[]>($"/api/Client/GetAutoAttendants/{clientId}");
         }
 
         public async Task<IEnumerable<Client>> GetAll()
