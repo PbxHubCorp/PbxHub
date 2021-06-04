@@ -2,9 +2,8 @@
     <TitleContent>
         <MudGrid Justify="Justify.Center">
             <MudItem xs="6">
-                <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"
-                              TextChanged="@(() => OnSearchHandler())" />
+                <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" Adornment="Adornment.End" 
+                              AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" TextChanged="@(() => OnSearchHandler())" />
             </MudItem>
         </MudGrid>        
         <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />

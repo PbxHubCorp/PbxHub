@@ -2,9 +2,8 @@
     <TitleContent>
         <MudGrid Justify="Justify.Center">
             <MudItem xs="6">
-                <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"
-                              TextChanged="@(() => OnSearchHandler())" />
+                <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" Adornment="Adornment.End" 
+                              AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" TextChanged="@(() => OnSearchHandler())" />
             </MudItem>
         </MudGrid>
         <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
@@ -17,7 +16,9 @@
                     <MudTable Items="@FilteredTypes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
                               Style="width:100%;">
                         <HeaderContent>
-                            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DestinationType, object>(x => x.name))">Name</MudTableSortLabel></MudTh>
+                            <MudTh>
+                                <MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DestinationType, object>(x => x.name))">Name</MudTableSortLabel>
+                            </MudTh>
                         </HeaderContent>
                         <RowTemplate>
                             <MudTd DataLabel="Name">@context.name</MudTd>

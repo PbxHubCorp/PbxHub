@@ -44,7 +44,7 @@ namespace PbxHub.Admin.Components.NumberRoutes
             }
         }
 
-        private async Task OnSelectedItemsChanged(HashSet<PhoneNumber> selectedNumbers)
+        private void OnSelectedItemsChanged(HashSet<PhoneNumber> selectedNumbers)
         {
             SelectedNumber = selectedNumbers.Last();
         }
