@@ -14,5 +14,9 @@ namespace PbxHub.Common
         public string phoneApi { get; set; }
         public bool allowRegistration { get; set; }
         public string registeredIp { get; set; }
+        public string firstName { get; set; }
+        public string lastName { get; set; }
+        public int extension { get; set; }
+        public int userId { get; set; }
     }
 }

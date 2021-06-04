@@ -7,8 +7,8 @@ namespace PbxHub.Common
     {
         public int id { get; set; }
         public string planName { get; set; }
-        public Nullable <int> clientId { get; set; }
-        public Nullable <int> type { get; set; }
+        public Nullable<int> clientId { get; set; }
+        public Nullable<int> type { get; set; }
         public List<Did> didList { get; set; }
         public OpenHours openHours1 { get; set; }
         public OpenHours openHours2 { get; set; }
@@ -31,17 +31,13 @@ namespace PbxHub.Common
             {
                 if (didList == null || didList.Count == 0)
                 {
-                    return "N/N";
+                    return "N/A";
                 }
                 else
                 {
                     string firstNumber = didList[0].phoneNumber.ToString();
                     return firstNumber + " (" + didList.Count.ToString() + ")";
                 }
-            }
-            set
-            {
-
             }
         }
     }

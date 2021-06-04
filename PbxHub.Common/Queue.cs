@@ -13,7 +13,7 @@ namespace PbxHub.Common
         public int maxQueueWait { get; set; }
         public int queueTypeId { get; set; }
         public string queueTypeName { get; set; }
-        public Nullable <int> overrideRingTime { get; set; }
+        public Nullable<int> overrideRingTime { get; set; }
         public bool allowCallWaiting { get; set; }
         public int noAnswerAdvanceTimer { get; set; }
         public bool wrapEnabled { get; set; }
@@ -27,17 +27,13 @@ namespace PbxHub.Common
             {
                 if (didList == null || didList.Count == 0)
                 {
-                    return "N/N";
+                    return "N/A";
                 }
                 else
                 {
                     string firstNumber = didList[0].phoneNumber.ToString();
                     return firstNumber + " (" + didList.Count.ToString() + ")";
                 }
-            }
-            set
-            {
-
             }
         }
     }

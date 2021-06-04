@@ -86,19 +86,15 @@ namespace PbxHub.Admin.Components.Attendants
         private string GetDateTimeFromTimespan(TimeSpan value)
         {
             DateTime curDate = DateTime.Today + value;
-            try
-            {
-                return curDate.ToString("yyyy-MM-ddTHH:mm");
-            }
-            catch (Exception ex)
-            {
-                return curDate.ToString("yyyy-MM-ddTHH:mm");
-            }
+            return curDate.ToString("yyyy-MM-ddTHH:mm");
         }
 
         private TimeSpan GetTimeSpan(string time)
-        {            
-            try
+        {
+            DateTime timeValue;
+            DateTime.TryParse(time, out timeValue);
+            return timeValue.TimeOfDay;
+            /*try
             {
                 DateTime timeValue;
                 DateTime.TryParse(time, out timeValue);
@@ -107,7 +103,7 @@ namespace PbxHub.Admin.Components.Attendants
             catch (Exception ex)
             {
                 return new TimeSpan(0, 0, 0);
-            }
+            }*/
         }
 
         private void OnCheckChanged(DayOfWeek day)

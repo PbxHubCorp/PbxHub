@@ -8,13 +8,13 @@ namespace PbxHub.Admin.App.Services
 {
     public interface INumberRouteService
     {
-        Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId);
         Task<NumberRoute> GetNumberRoute(int id);
         Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute);
         Task Delete(int id);
         Task<NumberRoute> Update(int id, NumberRoute numberRoute);
         Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId);
         Task<CallerIdPool> GetCallerIdPool(int poolId);
+        Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId);
     }
     public class NumberRouteService : INumberRouteService
     {
@@ -23,11 +23,6 @@ namespace PbxHub.Admin.App.Services
         public NumberRouteService(HttpClient httpClient)
         {
             HttpClient = httpClient;
-        }
-
-        public async Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId)
-        {
-            return await HttpClient.GetJsonAsync<NumberRoute[]>($"/api/NumberRoute/GetNumberRoutes/{clientId}");
         }
 
         public async Task<NumberRoute> GetNumberRoute(int id)
@@ -58,6 +53,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<CallerIdPool> GetCallerIdPool(int poolId)
         {
             return await HttpClient.GetJsonAsync<CallerIdPool>($"/api/NumberRoute/GetCallerIdPool/{poolId}");
+        }
+
+        public async Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId)
+        {
+            return await HttpClient.GetJsonAsync<PhoneNumber[]>($"/api/NumberRoute/GetEligiblePhoneNumbers/{clientId}");
         }
     }
 }

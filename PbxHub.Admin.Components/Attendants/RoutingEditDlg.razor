@@ -18,13 +18,11 @@
                 </MudSelect>                
             </MudItem>
             <MudItem xs="12">
-                <MudTextField @bind-Value="@RoutingModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined"
-                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" />
+                <MudTextField @bind-Value="@RoutingModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined" />
             </MudItem>
             <MudItem xs="12">
-                <MudTextField @bind-Value="@RoutingModel.transferMessage" Label="Transfer Message" Margin="Margin.Dense" Variant="Variant.Outlined"
-                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Delete" AdornmentColor="Color.Error"
-                              OnAdornmentClick="@(() => {RoutingModel.transferMessage = "";})" />
+                <MudTextField @bind-Value="@RoutingModel.transferMessage" Label="Transfer Message" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                              AdornmentIcon="@Icons.Material.Outlined.Delete" AdornmentColor="Color.Error" OnAdornmentClick="@(() => {RoutingModel.transferMessage = "";})" />
             </MudItem>
         </MudGrid>
     </DialogContent>

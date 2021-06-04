@@ -19,8 +19,8 @@
             <MudTd DataLabel="CallerID">@context.appendCallerIdnameWith</MudTd>
             <MudTd DataLabel="DID">@context.DidListStr</MudTd>
             <MudTd DataLabel="QueueType">@context.queueTypeName</MudTd>
-            <MudTd DataLabel="Allow Follow Me">@context.allowFollowMe</MudTd>
-            <MudTd DataLabel="Allow Call Waiting">@context.allowCallWaiting</MudTd>
+            <MudTd DataLabel="Allow Follow Me">@(context.allowFollowMe? "Yes" : "No" )</MudTd>
+            <MudTd DataLabel="Allow Call Waiting">@(context.allowCallWaiting? "Yes" : "No")</MudTd>
             <MudTd>
                 <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />

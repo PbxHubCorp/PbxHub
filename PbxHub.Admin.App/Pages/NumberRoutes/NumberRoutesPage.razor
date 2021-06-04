@@ -3,12 +3,13 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject INumberRouteService NumberRouteService
+@inject IClientService ClientService
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-<MudGrid Style="min-height:600px;">
+<MudGrid>
     <MudItem xs="4">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number Route</MudButton>
     </MudItem>
     <MudItem xs="4" />
     <MudItem xs="4">
@@ -17,7 +18,7 @@
     </MudItem>
     @if (NumberRoutes == null)
     {
-        <MudItem xs="12">
+        <MudItem xs="12" Style="min-height:600px;">
             <div class="spinner"></div>
         </MudItem>
     }
@@ -54,7 +55,7 @@
     {
         try
         {
-            NumberRoutes = (await NumberRouteService.GetNumberRoutes(ClientId)).ToList();
+            NumberRoutes = (await ClientService.GetNumberRoutes(ClientId)).ToList();
         }
         catch (Exception ex)
         {
@@ -80,7 +81,7 @@
         try
         {
             await NumberRouteService.Delete(numberRouteId);
-            NumberRoutes = (await NumberRouteService.GetNumberRoutes(ClientId)).ToList();
+            NumberRoutes = (await ClientService.GetNumberRoutes(ClientId)).ToList();
             Snackbar.Add("The number route was deleted successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
             {

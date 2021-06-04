@@ -56,17 +56,13 @@ namespace PbxHub.Common
             {
                 if (didList == null || didList.Count == 0)
                 {
-                    return "N/N";
+                    return "N/A";
                 }
                 else
                 {
                     string firstNumber = didList[0].phoneNumber.ToString();
                     return firstNumber + " (" + didList.Count.ToString() + ")";
                 }
-            }
-            set
-            {
-
             }
         }
         public string FollowMesStr
@@ -75,17 +71,13 @@ namespace PbxHub.Common
             {
                 if (followMes == null || followMes.Count == 0)
                 {
-                    return "N/N";
+                    return "N/A";
                 }
                 else
                 {
                     string firstValue = followMes[0].dialString;
                     return firstValue + " (" + followMes.Count.ToString() + ")";
                 }
-            }
-            set
-            {
-
             }
         }        
     }

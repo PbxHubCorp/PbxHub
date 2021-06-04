@@ -23,9 +23,8 @@ else
                                           Required="true" RequiredError="Client name is required!" />
                         </MudItem>
                         <MudItem xs="12" sm="6" md="6">
-                            <MudTextField @bind-Value="@ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Required="true" RequiredError="Admin email is required!"
-                                          Validation="@(new EmailAddressAttribute() { ErrorMessage = "The email address is invalid" })" />
+                            <MudTextField @bind-Value="@ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true"
+                                          RequiredError="Admin email is required!" Validation="@(new EmailAddressAttribute() { ErrorMessage = "The email address is invalid" })" />
                         </MudItem>
                     </MudGrid>
                     <MudGrid Justify="Justify.Center">

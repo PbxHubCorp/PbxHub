@@ -1,0 +1,15 @@
+﻿@layout WebPhoneLayout
+
+@page "/webphone"
+
+@attribute [Authorize]
+
+@inject IJSRuntime JSRuntime
+
+@code
+{
+    protected override async Task OnInitializedAsync()
+    {
+        await JSRuntime.InvokeVoidAsync("OpenWebPhone");
+    }
+}
