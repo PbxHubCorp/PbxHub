@@ -12,9 +12,7 @@
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Name">
-                <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">
-                    @context.clientName
-                </MudLink>
+                <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">@context.clientName</MudLink>
             </MudTd>
             <MudTd DataLabel="Key Status">@context.keyEnabled</MudTd>
             <MudTd DataLabel="Admin Email">@context.administratorEmail</MudTd>

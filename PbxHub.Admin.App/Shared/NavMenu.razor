@@ -4,7 +4,7 @@
 @inject NavigationManager Nav
 
 <CascadingValue Value="this">
-    <MudNavMenu Class="mud-width-full" Style="margin-top:30px;">
+    <MudNavMenu Style="margin-top:30px;">
         <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
             <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
         </AuthorizeView>
