@@ -28,7 +28,7 @@ namespace PbxHub.Admin.Components.Clients
             if (ValidSuccess)
             {
                 await OnSaveClient.InvokeAsync(ClientModel);
-            }            
+            }
         }
 
         private async Task OnDiscardHandler()

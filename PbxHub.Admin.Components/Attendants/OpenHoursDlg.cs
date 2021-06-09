@@ -68,7 +68,7 @@ namespace PbxHub.Admin.Components.Attendants
                 OpenHoursModel.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
                 OpenHoursModel.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
                 MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
-            }                
+            }
         }
 
         private void OnClearHandler()
@@ -94,16 +94,6 @@ namespace PbxHub.Admin.Components.Attendants
             DateTime timeValue;
             DateTime.TryParse(time, out timeValue);
             return timeValue.TimeOfDay;
-            /*try
-            {
-                DateTime timeValue;
-                DateTime.TryParse(time, out timeValue);
-                return timeValue.TimeOfDay;
-            }
-            catch (Exception ex)
-            {
-                return new TimeSpan(0, 0, 0);
-            }*/
         }
 
         private void OnCheckChanged(DayOfWeek day)

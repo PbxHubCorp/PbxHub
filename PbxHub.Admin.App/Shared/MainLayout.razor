@@ -36,7 +36,7 @@
                 <NotificationList />
             </MudDrawer>
             <MudMainContent>
-                <MudPaper Elevation="3" Class="site-content">
+                <MudPaper Elevation="3" Class="content">
                     @Body
                 </MudPaper>
             </MudMainContent>
@@ -202,19 +202,19 @@
     public async Task AddNotification(Notification notification)
     {
         Notifications.Add(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);        
+        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task DeleteNotification(Notification notification)
     {
         Notifications.Remove(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);        
+        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ClearNotifications()
     {
         Notifications.Clear();
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);        
+        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ReloadClients()
