@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -22,6 +23,7 @@ namespace PbxHub.Admin.Components.Account
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+        private bool loading;
 
         private void OnShowPassword()
         {
@@ -41,11 +43,21 @@ namespace PbxHub.Admin.Components.Account
 
         private async Task OnSubmit()
         {
-            form.Validate();
-            if (ValidSuccess)
+            loading = true;
+            try
             {
                 await OnLogined.InvokeAsync(LoginModel);
             }
+            catch (Exception ex)
+            {
+                loading = false;
+            }
+            
+            /*form.Validate();
+            if (ValidSuccess)
+            {
+                await OnLogined.InvokeAsync(LoginModel);
+            }*/
         }
     }
 }

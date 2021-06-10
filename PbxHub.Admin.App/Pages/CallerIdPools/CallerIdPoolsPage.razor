@@ -1,0 +1,105 @@
+﻿@page "/client/{ClientId:int}/calleridpools"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject INumberRouteService NumberRouteService
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="4">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Caller Id Pool</MudButton>
+    </MudItem>
+    <MudItem xs="4" />
+    <MudItem xs="4">
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </MudItem>
+    @if (CallerIdPools == null)
+    {
+        <MudItem xs="12" Style="min-height:600px;">
+            <div class="spinner"></div>
+        </MudItem>
+    }
+    else
+    {
+        <MudItem xs="12">
+            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        </MudItem>
+        <MudItem xs="12">
+            <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" />
+        </MudItem>
+    }
+</MudGrid>
+
+@code 
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private List<CallerIdPool> CallerIdPools { get; set; }
+    private string SearchText { get; set; }
+
+    protected override void OnInitialized()
+    {
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            CallerIdPools = null;
+            Error.ProcessError(ex);
+        }
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/new");
+    }
+
+    @*private async Task DeleteNumberRoute(int numberRouteId)
+    {
+        try
+        {
+            await NumberRouteService.Delete(numberRouteId);
+            NumberRoutes = (await ClientService.GetNumberRoutes(ClientId)).ToList();
+            Snackbar.Add("The number route was deleted successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The number route was deleted successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to delete the number route.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to delete the number route.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Error.ProcessError(ex);
+        }
+    }*@
+}
