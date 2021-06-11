@@ -14,7 +14,7 @@
                 </MudItem>
             </MudGrid>
         }
-        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+        <EditForm Model="@LoginModel" @bind-IsValid="@ValidSuccess" OnValidSubmit="OnSubmit">
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12">
                     <MudTextField @bind-Value="@LoginModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" 
@@ -26,19 +26,25 @@
                                   Required="true" RequiredError="The password is required!" />
                 </MudItem>
             </MudGrid>
-        </MudForm>
+            <MudGrid Justify="Justify.Center">
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Disabled="@loading" Color="Color.Warning" ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Outlined.Login">
+                        Login
+                        @if (loading)
+                        {
+                            <span class="spinner-border spinner-border-sm mr-1"></span>
+                        }
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </EditForm>
     </MudCardContent>
-    <MudCardActions Style="justify-content: center;">
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Login" OnClick="@(() => OnSubmit())">
-            Login
-        </MudButton>
-    </MudCardActions>
     <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
     <MudGrid Justify="Justify.FlexStart" Class="pa-4">
         <MudItem>
             <MudLink Href="@ResetPasswordURL" Color="Color.Info">
                 Reset Password
             </MudLink>
-        </MudItem>        
+        </MudItem>
     </MudGrid>
 </MudCard>

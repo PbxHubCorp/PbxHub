@@ -4,7 +4,7 @@
 @inject NavigationManager Nav
 
 <CascadingValue Value="this">
-    <MudNavMenu Class="mud-width-full" Style="margin-top:30px;">
+    <MudNavMenu Style="margin-top:30px;">
         <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
             <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
         </AuthorizeView>
@@ -20,6 +20,7 @@
                             <MudNavLink Href="@("/client/" + client.clientId + "/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/attendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/calleridpools")" Icon="@Icons.Material.Outlined.CallMerge">Caller ID Pools</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/reportings")" Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
                         </MudNavGroup>

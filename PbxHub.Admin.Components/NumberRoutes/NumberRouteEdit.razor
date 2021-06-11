@@ -61,8 +61,7 @@ else
                     <MudItem xs="12" sm="12" md="6">
                         @if (NumberRouteModel.destinationTypeName == "User")
                         {
-                            <MudSelect T="string" Label="Destination Name" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" 
-                                       @bind-Value="@NumberRouteModel.destinationName">
+                            <MudSelect T="string" Label="Destination Name" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@NumberRouteModel.destinationName">
                                 @foreach (var user in Users)
                                 {
                                     <MudSelectItem Value="@user.fullName">@user.fullName</MudSelectItem>
@@ -79,7 +78,7 @@ else
                                 }
                             </MudSelect>
                         }
-                    </MudItem>                    
+                    </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
@@ -94,7 +93,7 @@ else
                             { 
                                 <MudSelectItem Value="@callerIdPool.poolName">@callerIdPool.poolName</MudSelectItem>
                             }
-                        </MudSelect>                        
+                        </MudSelect>
                     </MudItem>
                 </MudGrid>
             </MudForm>

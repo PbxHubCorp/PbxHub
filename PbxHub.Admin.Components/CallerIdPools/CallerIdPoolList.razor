@@ -1,0 +1,43 @@
+﻿@if (FilteredPools != null)
+{
+    <MudTable Items="@FilteredPools" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+        <HeaderContent>
+            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallerIdPool, object>(x => x.poolTypeName))">Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<CallerIdPool, object>(x => x.poolName))">Name</MudTableSortLabel></MudTh>
+        </HeaderContent>
+        <RowTemplate>
+            <MudTd DataLabel="CallerId Pool">
+                <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">
+                    @context.poolTypeName
+                </MudLink>
+            </MudTd>
+            <MudTd DataLabel="Caller ID">@context.poolName</MudTd>
+            <MudTd>
+                <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">
+                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+                </MudLink>
+                <MudIconButton OnClick="@(() => DeleteCallerIdPool(context.poolId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+            </MudTd>
+        </RowTemplate>
+        <PagerContent>
+            <MudTablePager />
+        </PagerContent>
+    </MudTable>
+
+    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
+        <MessageContent>
+            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+            @($"Are you sure you want to remove this Caller Id Pool \"{SelectedPool.poolName}\"?")
+        </MessageContent>
+        <YesButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+        </YesButton>
+        <CancelButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+        </CancelButton>
+    </MudMessageBox>
+}
+else
+{
+    <MudText Typo="Typo.overline" Color="Color.Info">No Data of PhoneNumber Routes</MudText>
+}

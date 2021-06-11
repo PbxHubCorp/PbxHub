@@ -45,7 +45,7 @@ namespace PbxHub.Admin.Components.NumberRoutes
             if (result != null)
             {
                 await OnDeleteNumberRoute.InvokeAsync(numberRouteId);
-            }            
+            }
         }
     }
 }

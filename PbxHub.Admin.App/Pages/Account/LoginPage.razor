@@ -7,7 +7,7 @@
 
 <LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" ErrorMessage="@ErrorMsg" OnLogined="Login" />
 
-@code 
+@code
 {
     [CascadingParameter]
     public Error Error { get; set; }
