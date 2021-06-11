@@ -19,10 +19,11 @@
             }
             set
             {
-                if (poolType != null)
+                if (poolType == null)
                 {
-                    poolType.name = value;
+                    poolType = new PoolType();
                 }
+                poolType.name = value;
             }
         }
     }

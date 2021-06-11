@@ -16,11 +16,9 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         private List<Did> FilteredDids { get; set; }
         private string SearchText { get; set; }
-        private HashSet<Did> SelectedDids { get; set; } = new HashSet<Did>();
 
         protected override void OnParametersSet()
         {
-            SelectedDids = Dids.ToHashSet<Did>();
             if (SearchText != null && SearchText.Length > 0)
             {
                 FilteredDids = Dids.Where(did => did.phoneNumber.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
@@ -45,11 +43,6 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         }
 
         private void OnAssignHandler()
-        {
-            MudDialog.Cancel();
-        }
-
-        private void OnCancelHandler()
         {
             MudDialog.Cancel();
         }

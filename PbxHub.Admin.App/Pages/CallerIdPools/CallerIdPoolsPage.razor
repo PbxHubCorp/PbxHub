@@ -27,7 +27,7 @@
             <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
         </MudItem>
         <MudItem xs="12">
-            <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" />
+            <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" OnDeleteCallerIdPool="DeleteCallerIdPool" />
         </MudItem>
     }
 </MudGrid>
@@ -75,12 +75,12 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/new");
     }
 
-    @*private async Task DeleteNumberRoute(int numberRouteId)
+    private async Task DeleteCallerIdPool(int poolId)
     {
         try
         {
-            await NumberRouteService.Delete(numberRouteId);
-            NumberRoutes = (await ClientService.GetNumberRoutes(ClientId)).ToList();
+            await NumberRouteService.DeleteCallerIdPool(poolId);
+            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
             Snackbar.Add("The number route was deleted successfully.", Severity.Success);
             await Layout.AddNotification(new Notification
             {
@@ -101,5 +101,5 @@
             });
             Error.ProcessError(ex);
         }
-    }*@
+    }
 }

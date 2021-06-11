@@ -23,8 +23,8 @@
     else
     {
         <MudItem xs="12">
-            <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" 
-                             CallerIdPools="@CallerIdPools" EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" />
+            <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
+                             EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
         </MudItem>
     }
 </MudGrid>
@@ -56,6 +56,11 @@
     }
 
     protected override async Task OnParametersSetAsync()
+    {
+        await InitNumberRouteModel();
+    }
+
+    private async Task InitNumberRouteModel()
     {
         try
         {
@@ -123,5 +128,11 @@
             });
             Error.ProcessError(ex);
         }
+    }
+
+    private async Task DiscardNumberRoute()
+    {
+        await InitNumberRouteModel();
+        StateHasChanged();
     }
 }
