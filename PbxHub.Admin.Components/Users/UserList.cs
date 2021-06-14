@@ -19,6 +19,9 @@ namespace PbxHub.Admin.Components.Users
         public string SearchText { get; set; }
 
         [Parameter]
+        public bool Processing { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
 
         private List<User> FilteredUsers { get; set; }

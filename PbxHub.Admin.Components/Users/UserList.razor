@@ -1,4 +1,9 @@
-﻿@if (FilteredUsers != null)
+﻿@if (Processing == true)
+{
+    <div class="spinner"></div>
+}
+
+@if (FilteredUsers != null)
 {
     <MudTable Items="@FilteredUsers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
@@ -44,8 +49,4 @@
             <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
         </CancelButton>
     </MudMessageBox>
-}
-else
-{
-    <MudText Typo="Typo.overline" Color="Color.Info">No Data of Users</MudText>
 }

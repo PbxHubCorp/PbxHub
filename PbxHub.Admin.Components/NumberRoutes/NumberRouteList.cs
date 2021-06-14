@@ -19,6 +19,9 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public string SearchText { get; set; }
 
         [Parameter]
+        public bool Processing { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteNumberRoute { get; set; }
 
         private List<NumberRoute> FilteredNumberRoutes { get; set; }

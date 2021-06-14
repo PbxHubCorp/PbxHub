@@ -16,21 +16,12 @@
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    @if (Users == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-        </MudItem>
-        <MudItem xs="12">
-            <UserList ClientId="@ClientId" Users="Users" SearchText="@SearchText" OnDeleteUser="DeleteUser" />
-        </MudItem>
-    }
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <UserList ClientId="@ClientId" Users="Users" SearchText="@SearchText" Processing="@processing" OnDeleteUser="DeleteUser" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -46,6 +37,7 @@
 
     private List<User> Users { get; set; }
     private string SearchText = "";
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -53,6 +45,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        processing = true;
         try
         {
             Users = (await ClientService.GetUsers(ClientId)).ToList();
@@ -69,6 +62,7 @@
             Users = null;
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private void GotoNewURL()
@@ -78,6 +72,7 @@
 
     private async Task DeleteUser(int userId)
     {
+        processing = true;
         try
         {
             await UserService.Delete(userId);
@@ -102,5 +97,6 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 }

@@ -15,6 +15,9 @@ namespace PbxHub.Admin.Components.Account
         public string ErrorMessage { get; set; }
 
         [Parameter]
+        public bool Processing { get; set; }
+
+        [Parameter]
         public EventCallback<LoginInfo> OnLogined { get; set; }
 
         private MudForm form { get; set; }
@@ -23,7 +26,6 @@ namespace PbxHub.Admin.Components.Account
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
-        private bool loading;
 
         private void OnShowPassword()
         {
@@ -43,16 +45,7 @@ namespace PbxHub.Admin.Components.Account
 
         private async Task OnSubmit()
         {
-            loading = true;
-            try
-            {
-                await OnLogined.InvokeAsync(LoginModel);
-            }
-            catch (Exception ex)
-            {
-                loading = false;
-            }
-            
+            await OnLogined.InvokeAsync(LoginModel);
             /*form.Validate();
             if (ValidSuccess)
             {

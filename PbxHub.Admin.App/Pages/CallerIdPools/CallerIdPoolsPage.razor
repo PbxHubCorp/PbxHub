@@ -15,21 +15,12 @@
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    @if (CallerIdPools == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-        </MudItem>
-        <MudItem xs="12">
-            <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" OnDeleteCallerIdPool="DeleteCallerIdPool" />
-        </MudItem>
-    }
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" Processing="@processing" OnDeleteCallerIdPool="DeleteCallerIdPool" />
+    </MudItem>
 </MudGrid>
 
 @code 
@@ -45,6 +36,7 @@
 
     private List<CallerIdPool> CallerIdPools { get; set; }
     private string SearchText { get; set; }
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -52,6 +44,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        processing = true;
         try
         {
             CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
@@ -68,6 +61,7 @@
             CallerIdPools = null;
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private void GotoNewURL()
@@ -77,6 +71,7 @@
 
     private async Task DeleteCallerIdPool(int poolId)
     {
+        processing = true;
         try
         {
             await NumberRouteService.DeleteCallerIdPool(poolId);
@@ -101,5 +96,6 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 }

@@ -1,0 +1,14 @@
+﻿@if (Processing)
+{
+    <div class="spinner"></div>
+}
+
+<MudGrid>
+    <MudItem xs="12" sm="12" md="8">
+        <AttendantSetting AttendantModel="@AutoAttendant" TTSForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones"
+                          OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
+    </MudItem>
+    <MudItem xs="12" sm="12" md="4">
+        <AttendantRouting DigitRoutes="@DigitRoutes" DestinationTypes="@DestinationTypes" />
+    </MudItem>
+</MudGrid>

@@ -16,21 +16,12 @@
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    @if (Queues == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-        </MudItem>
-        <MudItem xs="12">
-            <QueueList ClientId="@ClientId" Queues="@Queues" SearchText="@SearchText" OnDeleteQueue="DeleteQueue" />
-        </MudItem>
-    }
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <QueueList ClientId="@ClientId" Queues="@Queues" SearchText="@SearchText" Processing="@processing" OnDeleteQueue="DeleteQueue" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -46,6 +37,7 @@
 
     private List<Queue> Queues { get; set; }
     private string SearchText = "";
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -53,6 +45,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        processing = true;
         try
         {
             Queues = (await ClientService.GetQueues(ClientId)).ToList();
@@ -69,6 +62,7 @@
             Queues = null;
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private void GotoNewURL()
@@ -78,6 +72,7 @@
 
     private async Task DeleteQueue(int queueId)
     {
+        processing = true;
         try
         {
             await QueueService.Delete(queueId);
@@ -102,5 +97,6 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 }

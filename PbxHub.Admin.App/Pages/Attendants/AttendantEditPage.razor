@@ -12,22 +12,11 @@
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (PbxTimeZones == null || AutoAttendant == null || DigitRoutes == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12" sm="12" md="8">
-            <AttendantSetting AttendantModel="@AutoAttendant" TTSForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones"
-                              OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
-        </MudItem>
-        <MudItem xs="12" sm="12" md="4">
-            <AttendantRouting DigitRoutes="@DigitRoutes" DestinationTypes="@DestinationTypes" />
-        </MudItem>
-    }
+    <MudItem xs="12" Class="sub-content">
+        <AttendantEdit AutoAttendant="@AutoAttendant" TtsForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones" DigitRoutes="@DigitRoutes" 
+                       DestinationTypes="@DestinationTypes" Processing="@processing"
+                       OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -50,6 +39,7 @@
     private List<PbxTimeZone> PbxTimeZones { get; set; }
     private bool TtsForGreeting { get; set; }
     private bool IsEditPage { get => Id > 0; }
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -67,6 +57,7 @@
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)
     {
+        processing = true;
         try
         {
             if (IsEditPage)
@@ -97,6 +88,7 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private async Task DiscardAutoAttendant()
@@ -107,6 +99,7 @@
 
     private async Task InitAttendantModel()
     {
+        processing = true;
         try
         {
             PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
@@ -143,5 +136,6 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 }

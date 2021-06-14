@@ -5,7 +5,7 @@
 @inject IAccountService AccountService
 @inject NavigationManager Nav
 
-<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" ErrorMessage="@ErrorMsg" OnLogined="Login" />
+<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" Processing="@processing" ErrorMessage="@ErrorMsg" OnLogined="Login" />
 
 @code
 {
@@ -14,11 +14,15 @@
 
     private string ErrorMsg { get; set; }
 
+    private bool processing { get; set; }
+
     private async Task Login(LoginInfo model)
     {
+        processing = true;
         try
         {
             LoginUser user = await AccountService.Login(model);
+            processing = false;
             if (user.passwordChangeRequired)
             {
                 Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{user.passwordChangeRequired}");
@@ -30,7 +34,8 @@
         }
         catch (Exception ex)
         {
-            ErrorMsg = "Your email or password is not correct.";
+            processing = false;
+            ErrorMsg = "Your email or password is not valid.";
             StateHasChanged();
         }
     }

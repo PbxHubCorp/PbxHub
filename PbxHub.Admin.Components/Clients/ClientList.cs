@@ -15,6 +15,9 @@ namespace PbxHub.Admin.Components.Clients
         public string SearchText { get; set; }
 
         [Parameter]
+        public bool Processing { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteClient { get; set; }
 
         private List<Client> FilteredClients { get; set; }

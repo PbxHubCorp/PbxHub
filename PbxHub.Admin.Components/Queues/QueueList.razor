@@ -1,4 +1,9 @@
-﻿@if (FilteredQueues != null)
+﻿@if (Processing)
+{
+    <div class="spinner"></div>
+}
+
+@if (FilteredQueues != null)
 {
     <MudTable Items="@FilteredQueues" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>
