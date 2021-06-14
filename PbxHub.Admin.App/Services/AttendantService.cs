@@ -12,6 +12,7 @@ namespace PbxHub.Admin.App.Services
         Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
         Task<AutoAttendant> GetTemplate(int clientId);
         Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant);
+        Task<AutoAttendant> EditAutoAttendant(AutoAttendant autoAttendant);
         Task Delete(int autoAttendantId, int clientId);
     }
 
@@ -42,6 +43,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant)
         {
             return await HttpClient.PostJsonAsync<AutoAttendant>($"/api/AutoAttendant/CreateAutoAttendant/{clientId}", autoAttendant);
+        }
+
+        public async Task<AutoAttendant> EditAutoAttendant(AutoAttendant autoAttendant)
+        {
+            return await HttpClient.PutJsonAsync<AutoAttendant>($"/api/AutoAttendant/EditAutoAttendant", autoAttendant);
         }
 
         public async Task Delete(int autoAttendantId, int clientId)
