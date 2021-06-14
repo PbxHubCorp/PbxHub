@@ -16,21 +16,12 @@
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    @if (Layout != null && Layout.Clients == null)
-    {
-        <MudItem xs="12" Style="min-height:600px">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-        </MudItem>
-        <MudItem xs="12">
-            <ClientList Clients="@Layout.Clients" SearchText="@SearchText" OnDeleteClient="ShowConfirmPwdDlg" />
-        </MudItem>
-    }
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <ClientList Clients="@Layout.Clients" SearchText="@SearchText" Processing="@processing" OnDeleteClient="ShowConfirmPwdDlg" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -43,6 +34,7 @@
 
     private int SelectedId { get; set; }
     private string SearchText = "";
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -66,6 +58,7 @@
 
     private async Task DeleteClient(string pwdValue)
     {
+        processing = true;
         try
         {
             if (pwdValue != null)
@@ -93,5 +86,6 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 }

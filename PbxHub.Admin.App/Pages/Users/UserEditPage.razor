@@ -12,19 +12,10 @@
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (User == null || LicenseTypes == null || AuthLevels == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
-                      OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
-        </MudItem>
-    }
+    <MudItem xs="12" Class="sub-content">
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" Processing="@processing"
+                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
+    </MudItem>
 </MudGrid>
 
 
@@ -46,6 +37,7 @@
     private bool IsEditPage { get => Id > 0; }
     private List<LicenseType> LicenseTypes { get; set; }
     private List<AuthLevel> AuthLevels { get; set; }
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -53,6 +45,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        processing = true;
         try
         {
             LicenseTypes = (await UserService.GetLicenseType()).ToList();
@@ -81,6 +74,7 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private void GotoList()
@@ -90,6 +84,7 @@
 
     private async Task SaveUser(User user)
     {
+        processing = true;
         try
         {
             if (IsEditPage)
@@ -120,10 +115,12 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private async Task DiscardUser()
     {
+        processing = true;
         try
         {
             if (IsEditPage)
@@ -134,7 +131,7 @@
             {
                 User = new User();
             }
-            StateHasChanged();            
+            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -147,10 +144,12 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private async Task SetUserPassword(LoginInfo loginInfo)
     {
+        processing = true;
         try
         {
             await AccountService.SetUserPassword(Id, loginInfo);
@@ -173,5 +172,6 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 }

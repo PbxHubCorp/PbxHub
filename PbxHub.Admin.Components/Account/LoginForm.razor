@@ -28,11 +28,11 @@
             </MudGrid>
             <MudGrid Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Disabled="@loading" Color="Color.Warning" ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Outlined.Login">
+                    <MudButton Variant="Variant.Outlined" Disabled="@Processing" Color="Color.Warning" ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Outlined.Login">
                         Login
-                        @if (loading)
+                        @if (Processing)
                         {
-                            <span class="spinner-border spinner-border-sm mr-1"></span>
+                            <span class="spinner-border spinner-border-sm ml-1"></span>
                         }
                     </MudButton>
                 </MudItem>

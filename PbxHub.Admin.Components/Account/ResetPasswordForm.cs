@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -12,6 +13,12 @@ namespace PbxHub.Admin.Components.Account
 
         [Parameter]
         public bool Required { get; set; }
+
+        [Parameter]
+        public string ErrorMessage { get; set; }
+
+        [Parameter]
+        public bool Processing { get; set; }
 
         [Parameter]
         public EventCallback<LoginInfo> OnResetPassword { get; set; }

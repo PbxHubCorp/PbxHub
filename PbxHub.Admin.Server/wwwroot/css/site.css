@@ -39,6 +39,10 @@ app {
     background-color: #2196f3;
 }
 
+.sub-content {
+    min-height: 600px;
+}
+
 .spinner {
     border: 10px solid silver;
     border-top: 10px solid #ffffff;
@@ -49,6 +53,7 @@ app {
     top: 50%;
     left: 55%;
     position: absolute;
+    z-index: 9999;
 }
 
 @keyframes spin {

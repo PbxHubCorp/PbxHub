@@ -11,26 +11,17 @@
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (Client == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
-                <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.Administrator" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-            </AuthorizeView>
-            <AuthorizeView Roles="@(PermissionLevel.CustomerService.ToString())">
-                <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerService" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-            </AuthorizeView>
-            <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString())">
-                <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerAdmin" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-            </AuthorizeView>
-        </MudItem>
-    }
+    <MudItem xs="12" Class="sub-content">
+        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
+            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.Administrator" Processing="@processing" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+        </AuthorizeView>
+        <AuthorizeView Roles="@(PermissionLevel.CustomerService.ToString())">
+            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerService" Processing="@processing" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+        </AuthorizeView>
+        <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString())">
+            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerAdmin" Processing="@processing" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+        </AuthorizeView>
+    </MudItem>
 </MudGrid>
 
 @code
@@ -46,6 +37,7 @@
 
     private Client Client { get; set; }
     private bool IsEditPage { get => Id > 0; }
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -53,6 +45,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        processing = true;
         try
         {
             if (IsEditPage)
@@ -75,6 +68,7 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private void GotoList()
@@ -84,6 +78,7 @@
 
     private async Task SaveClient(Client client)
     {
+        processing = true;
         try
         {
             if (IsEditPage)
@@ -115,10 +110,12 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private async Task DiscardClient()
     {
+        processing = true;
         try
         {
             if (IsEditPage)
@@ -142,5 +139,6 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 }

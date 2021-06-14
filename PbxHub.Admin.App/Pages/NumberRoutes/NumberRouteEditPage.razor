@@ -13,20 +13,10 @@
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (NumberRoute == null || DestinationTypes == null || Users == null || 
-        AutoAttendants == null || CallerIdPools == null || EligibleNumbers == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
-                             EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
-        </MudItem>
-    }
+    <MudItem xs="12" Class="sub-content">
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
+                         EligibleNumbers="@EligibleNumbers" Processing="@processing" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -50,6 +40,7 @@
     private List<AutoAttendant> AutoAttendants { get; set; }
     private List<CallerIdPool> CallerIdPools { get; set; }
     private List<PhoneNumber> EligibleNumbers { get; set; }
+    private bool processing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -57,7 +48,9 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        processing = true;
         await InitNumberRouteModel();
+        processing = false;
     }
 
     private async Task InitNumberRouteModel()
@@ -98,6 +91,7 @@
 
     private async Task SaveNumberRoute(NumberRoute numberRoute)
     {
+        processing = true;
         try
         {
             if (IsEditPage)
@@ -128,11 +122,14 @@
             });
             Error.ProcessError(ex);
         }
+        processing = false;
     }
 
     private async Task DiscardNumberRoute()
     {
+        processing = true;
         await InitNumberRouteModel();
         StateHasChanged();
+        processing = false;
     }
 }

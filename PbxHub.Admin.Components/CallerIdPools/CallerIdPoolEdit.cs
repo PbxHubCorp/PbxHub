@@ -15,6 +15,9 @@ namespace PbxHub.Admin.Components.CallerIdPools
         public List<PoolType> PoolTypes { get; set; }
 
         [Parameter]
+        public bool Processing { get; set; }
+
+        [Parameter]
         public EventCallback<CallerIdPool> OnSaveCallerIdPool { get; set; }
 
         [Parameter]
