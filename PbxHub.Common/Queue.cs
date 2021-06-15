@@ -11,8 +11,7 @@ namespace PbxHub.Common
         public string appendCallerIdnameWith { get; set; }
         public bool allowFollowMe { get; set; }
         public int maxQueueWait { get; set; }
-        public int queueTypeId { get; set; }
-        public string queueTypeName { get; set; }
+        public QueueType queueType { get; set; }
         public Nullable<int> overrideRingTime { get; set; }
         public bool allowCallWaiting { get; set; }
         public int noAnswerAdvanceTimer { get; set; }
@@ -20,6 +19,26 @@ namespace PbxHub.Common
         public int wrapLength { get; set; }
         public QueueMember[] members { get; set; }
         public List<Did> didList { get; set; }
+
+        public string queueTypeName
+        {
+            get
+            {
+                if (queueType != null)
+                {
+                    return queueType.queueTypeName;
+                }
+                return null;
+            }
+            set
+            {
+                if (queueType == null)
+                {
+                    queueType = new QueueType();
+                }
+                queueType.queueTypeName = value;
+            }
+        }
 
         public string DidListStr
         {
