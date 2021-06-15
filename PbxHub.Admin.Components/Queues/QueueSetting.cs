@@ -30,15 +30,14 @@ namespace PbxHub.Admin.Components.Queues
         {
             if (QueueModel.queueTypeName == "None")
             {
-                QueueModel.queueTypeId = 0;
-                QueueModel.queueTypeName = null;
+                QueueModel.queueType.queueTypeId = 0;
+                QueueModel.queueType.queueTypeName = "None";
             }
             else
             {
                 QueueType type = QueueTypes.Find(x => x.queueTypeName == QueueModel.queueTypeName);
-                QueueModel.queueTypeId = type.queueTypeId;
-                QueueModel.queueTypeName = type.queueTypeName;
-            }            
+                QueueModel.queueType = type;
+            }
         }
 
         private async Task OnSaveHandler()
