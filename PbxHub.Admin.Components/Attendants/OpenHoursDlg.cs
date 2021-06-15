@@ -98,24 +98,41 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void OnCheckChanged(DayOfWeek day)
         {
-            if (day < OpenHoursModel.startDay)
+            if (day <= OpenHoursModel.startDay)
             {
-                OpenHoursModel.startDay = day;
-            }
-            if (day > OpenHoursModel.endDay)
-            {
-                OpenHoursModel.endDay = day;
-            }
-            else
-            {
-                if (day - OpenHoursModel.startDay <= OpenHoursModel.endDay - day )
+                if (DayChecked[day.GetHashCode()] == true)
+                {
+                    OpenHoursModel.startDay = day + 1;
+                }
+                else
                 {
                     OpenHoursModel.startDay = day;
+                }
+                InitDayChecked();
+                return;
+            }
+
+            if (day >= OpenHoursModel.endDay)
+            {
+                if (DayChecked[day.GetHashCode()] == true)
+                {
+                    OpenHoursModel.endDay = day - 1;
                 }
                 else
                 {
                     OpenHoursModel.endDay = day;
                 }
+                InitDayChecked();
+                return;
+            }
+
+            if (day - OpenHoursModel.startDay <= OpenHoursModel.endDay - day )
+            {
+                OpenHoursModel.startDay = day;
+            }
+            else
+            {
+                OpenHoursModel.endDay = day;
             }
             InitDayChecked();
         }
