@@ -21,22 +21,39 @@ namespace PbxHub.Admin.Components.Attendants
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
+        public List<User> Users { get; set; }
+
+        [Parameter]
+        public List<AutoAttendant> AutoAttendants { get; set; }
+
+        [Parameter]
         public bool Processing { get; set; }
 
         [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
         [Parameter]
-        public EventCallback<AutoAttendant> OnDiscardAntoAttendant { get; set; }
+        public EventCallback<AutoAttendant> OnDiscardAutoAttendant { get; set; }
 
         private async Task SaveAutoAttendant(AutoAttendant attendant)
         {
+            attendant.routing = AutoAttendant.routing;
             await OnSaveAutoAttendant.InvokeAsync(attendant);
         }
 
         private async Task DiscardAutoAttendant()
         {
-            await OnDiscardAntoAttendant.InvokeAsync();
+            await OnDiscardAutoAttendant.InvokeAsync();
+        }
+
+        private void ChangeDigitRoute(DigitRoute routing)
+        {
+            int index = AutoAttendant.routing.FindIndex(dr => dr.digit == routing.digit);
+            AutoAttendant.routing[index] = routing;
+            /*if (index > 0)
+            {
+                AutoAttendant.routing[index - 1] = routing;
+            }            */
         }
     }
 }

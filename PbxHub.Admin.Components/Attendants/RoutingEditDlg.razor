@@ -18,7 +18,28 @@
                 </MudSelect>
             </MudItem>
             <MudItem xs="12">
-                <MudTextField @bind-Value="@RoutingModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                @if (RoutingModel.destinationType.ToLower() == "unnasigned")
+                {
+                    <MudTextField @bind-Value="@RoutingModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                }
+                @if (RoutingModel.destinationType.ToLower() == "user")
+                {
+                    <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@RoutingModel.destinationName">
+                        @foreach (var user in Users)
+                        {
+                            <MudSelectItem Value="@user.fullName">@user.fullName</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                @if (RoutingModel.destinationType.ToLower() == "autoattendant")
+                {
+                    <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@RoutingModel.destinationName">
+                        @foreach (var attendant in AutoAttendants)
+                        {
+                            <MudSelectItem Value="@attendant.planName">@attendant.planName</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
             </MudItem>
             <MudItem xs="12">
                 <MudTextField @bind-Value="@RoutingModel.transferMessage" Label="Transfer Message" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"

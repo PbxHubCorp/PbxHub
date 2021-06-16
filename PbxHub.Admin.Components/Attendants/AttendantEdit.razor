@@ -9,13 +9,17 @@
         <MudItem xs="12" sm="12" md="8">
             <CascadingValue Value="@AutoAttendant">
                 <CascadingValue Value="@PbxTimeZones">
-                    <AttendantSetting OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
+                    <AttendantSetting OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
                 </CascadingValue>
             </CascadingValue>            
         </MudItem>
         <MudItem xs="12" sm="12" md="4">
             <CascadingValue Value="@DestinationTypes">
-                <AttendantRouting DigitRoutes="@AutoAttendant.routing" />
+                <CascadingValue Value="@Users">
+                    <CascadingValue Value="@AutoAttendants">
+                        <AttendantRouting DigitRoutes="@AutoAttendant.routing" />
+                    </CascadingValue>
+                </CascadingValue>
             </CascadingValue>            
         </MudItem>
     </MudGrid>

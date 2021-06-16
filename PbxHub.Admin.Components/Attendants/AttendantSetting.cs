@@ -21,7 +21,7 @@ namespace PbxHub.Admin.Components.Attendants
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
         [Parameter]
-        public EventCallback<AutoAttendant> OnDiscardAntoAttendant { get; set; }
+        public EventCallback<AutoAttendant> OnDiscardAutoAttendant { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -64,7 +64,7 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task OnCancelHandler()
         {
-            await OnDiscardAntoAttendant.InvokeAsync();
+            await OnDiscardAutoAttendant.InvokeAsync();
         }
 
         private async Task ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
