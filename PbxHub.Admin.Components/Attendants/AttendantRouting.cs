@@ -11,7 +11,7 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<DigitRoute> DigitRoutes { get; set; }
 
-        [Parameter]
+        [CascadingParameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
         [Inject]

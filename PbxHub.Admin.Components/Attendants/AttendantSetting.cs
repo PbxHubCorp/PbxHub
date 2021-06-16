@@ -11,13 +11,10 @@ namespace PbxHub.Admin.Components.Attendants
 {
     public partial class AttendantSetting
     {
-        [Parameter]
+        [CascadingParameter]
         public AutoAttendant AttendantModel { get; set; }
 
-        [Parameter]
-        public bool TTSForGreeting { get; set; }
-
-        [Parameter]
+        [CascadingParameter]
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
@@ -47,10 +44,10 @@ namespace PbxHub.Admin.Components.Attendants
             if (ValidSuccess)
             {
                 AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == SelectedTimezoneName);
-                AttendantModel.ttsForOpenGreeting = TTSForGreeting;
-                AttendantModel.ttsForClosedGreeting = TTSForGreeting;
+                AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
+                AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
 
-                if (TTSForGreeting)
+                if (AttendantModel.ttsForGreeting)
                 {
                     AttendantModel.openGreetingSoundFileName = null;
                     AttendantModel.closedGreetingSoundFileName = null;

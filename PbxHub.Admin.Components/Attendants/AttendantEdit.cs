@@ -15,16 +15,10 @@ namespace PbxHub.Admin.Components.Attendants
         public AutoAttendant AutoAttendant { get; set; }
 
         [Parameter]
-        public List<DigitRoute> DigitRoutes { get; set; }
-
-        [Parameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
         public List<PbxTimeZone> PbxTimeZones { get; set; }
-
-        [Parameter]
-        public bool TtsForGreeting { get; set; }
 
         [Parameter]
         public bool Processing { get; set; }

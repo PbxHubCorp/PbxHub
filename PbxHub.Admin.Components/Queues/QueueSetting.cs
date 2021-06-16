@@ -11,10 +11,10 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueSetting
     {
-        [Parameter]
+        [CascadingParameter]
         public Queue QueueModel { get; set; }
 
-        [Parameter]
+        [CascadingParameter]
         public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
 
         [Parameter]

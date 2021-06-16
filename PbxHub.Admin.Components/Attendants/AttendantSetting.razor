@@ -55,7 +55,7 @@ else
                                       AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
                     </MudItem>
                 </MudGrid>
-                @if (TTSForGreeting)
+                @if (AttendantModel.ttsForGreeting)
                 {
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="5">
@@ -81,7 +81,7 @@ else
                 }
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8" Class="mb-1">
-                        <MudCheckBox @bind-Checked="@TTSForGreeting" Label="TTS For Greeting" Color="Color.Info" />
+                        <MudCheckBox @bind-Checked="@AttendantModel.ttsForGreeting" Label="TTS For Greeting" Color="Color.Info" />
                     </MudItem>
                 </MudGrid>
             </MudForm>

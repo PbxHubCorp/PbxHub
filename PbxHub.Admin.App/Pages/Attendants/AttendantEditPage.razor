@@ -13,8 +13,7 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
-        <AttendantEdit AutoAttendant="@AutoAttendant" TtsForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones" DigitRoutes="@DigitRoutes" 
-                       DestinationTypes="@DestinationTypes" Processing="@processing"
+        <AttendantEdit AutoAttendant="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" Processing="@processing"
                        OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
     </MudItem>
 </MudGrid>
@@ -34,10 +33,8 @@
     public int ClientId { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
-    private List<DigitRoute> DigitRoutes { get; set; }
     private List<DestinationType> DestinationTypes { get; set; }
     private List<PbxTimeZone> PbxTimeZones { get; set; }
-    private bool TtsForGreeting { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool processing { get; set; }
 
@@ -112,17 +109,6 @@
             else
             {
                 AutoAttendant = await AttendantService.GetTemplate(ClientId);
-            }
-
-            if (AutoAttendant != null)
-            {
-                TtsForGreeting = AutoAttendant.ttsForOpenGreeting;
-                DigitRoutes = AutoAttendant.routing;
-            }
-            else
-            {
-                TtsForGreeting = false;
-                DigitRoutes = new List<DigitRoute>();
             }
         }
         catch (Exception ex)

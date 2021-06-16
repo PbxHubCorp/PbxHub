@@ -40,5 +40,17 @@ namespace PbxHub.Common
                 }
             }
         }
+
+        public bool ttsForGreeting
+        {
+            get
+            {
+                return ttsForOpenGreeting;
+            }
+            set
+            {
+                ttsForOpenGreeting = value;
+            }
+        }
     }
 }

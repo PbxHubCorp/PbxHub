@@ -7,15 +7,25 @@
     @if (IsEdit)
     {
         <MudItem xs="12" sm="12" md="4">
-            <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
+            <CascadingValue Value="@Queue">
+                <CascadingValue Value="@QueueTypes">
+                    <QueueSetting OnSaveQueue="SaveQueue" />
+                </CascadingValue>
+            </CascadingValue>            
         </MudItem>
         <MudItem xs="12" sm="12" md="4">
-            <QueueMemberList QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
-                             OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
+            <CascadingValue Value="@QueueMembers">
+                <CascadingValue Value="@QueueEligibleMembers">
+                    <QueueMemberList OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
+                </CascadingValue>
+            </CascadingValue>            
         </MudItem>
         <MudItem xs="12" sm="12" md="4">
-            <QueueSupervisorList QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors"
-                                 OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+            <CascadingValue Value="@QueueSupervisors">
+                <CascadingValue Value="@QueueEligibleSupervisors">
+                    <QueueSupervisorList OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+                </CascadingValue>
+            </CascadingValue>            
         </MudItem>
     }
     else
@@ -25,7 +35,11 @@
             <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
         </MudItem>
         <MudItem xs="12" sm="12" md="6">
-            <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
+            <CascadingValue Value="@Queue">
+                <CascadingValue Value="@QueueTypes">
+                    <QueueSetting OnSaveQueue="SaveQueue" />
+                </CascadingValue>
+            </CascadingValue>
         </MudItem>
     }
 </MudGrid>
