@@ -39,7 +39,7 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task ShowDidListDlg()
         {
-            var parameters = new DialogParameters { ["Dids"] = UserModel.didList };
+            var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
             var dialog = DialogService.Show<DidListsDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled && UserModel != null)
