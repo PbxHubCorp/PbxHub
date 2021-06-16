@@ -128,11 +128,25 @@ namespace PbxHub.Admin.Components.Attendants
 
             if (day - OpenHoursModel.startDay <= OpenHoursModel.endDay - day )
             {
-                OpenHoursModel.startDay = day;
+                if (DayChecked[day.GetHashCode()] == true)
+                {
+                    OpenHoursModel.startDay = day + 1;
+                }
+                else
+                {
+                    OpenHoursModel.startDay = day;
+                }
             }
             else
             {
-                OpenHoursModel.endDay = day;
+                if (DayChecked[day.GetHashCode()] == true)
+                {
+                    OpenHoursModel.endDay = day - 1;
+                }
+                else
+                {
+                    OpenHoursModel.endDay = day;
+                }
             }
             InitDayChecked();
         }

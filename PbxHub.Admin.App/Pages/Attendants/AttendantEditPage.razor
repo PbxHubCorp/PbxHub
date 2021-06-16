@@ -14,7 +14,7 @@
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         <AttendantEdit AutoAttendant="@AutoAttendant" TtsForGreeting="@TtsForGreeting" PbxTimeZones="@PbxTimeZones" DigitRoutes="@DigitRoutes" 
-                       DestinationTypes="@DestinationTypes" Processing="@processing"
+                       DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" Processing="@processing"
                        OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAntoAttendant="DiscardAutoAttendant" />
     </MudItem>
 </MudGrid>
@@ -37,6 +37,8 @@
     private List<DigitRoute> DigitRoutes { get; set; }
     private List<DestinationType> DestinationTypes { get; set; }
     private List<PbxTimeZone> PbxTimeZones { get; set; }
+    private List<User> Users { get; set; }
+    private List<AutoAttendant> AutoAttendants { get; set; }
     private bool TtsForGreeting { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool processing { get; set; }
@@ -104,6 +106,8 @@
         {
             PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
+            Users = (await ClientService.GetUsers(ClientId)).ToList();
+            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
 
             if (IsEditPage)
             {

@@ -24,6 +24,12 @@ namespace PbxHub.Admin.Components.Attendants
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
+        public List<User> Users { get; set; }
+
+        [Parameter]
+        public List<AutoAttendant> AutoAttendants { get; set; }
+
+        [Parameter]
         public bool TtsForGreeting { get; set; }
 
         [Parameter]
@@ -37,12 +43,23 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task SaveAutoAttendant(AutoAttendant attendant)
         {
+            attendant.routing = AutoAttendant.routing;
             await OnSaveAutoAttendant.InvokeAsync(attendant);
         }
 
         private async Task DiscardAutoAttendant()
         {
             await OnDiscardAntoAttendant.InvokeAsync();
+        }
+
+        private void ChangeDigitRoute(DigitRoute routing)
+        {
+            int index = AutoAttendant.routing.FindIndex(dr => dr.digit == routing.digit);
+            AutoAttendant.routing[index] = routing;
+            /*if (index > 0)
+            {
+                AutoAttendant.routing[index - 1] = routing;
+            }            */
         }
     }
 }

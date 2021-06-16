@@ -14,6 +14,12 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<DestinationType> DestinationTypes { get; set; }
 
+        [Parameter]
+        public List<User> Users { get; set; }
+
+        [Parameter]
+        public List<AutoAttendant> AutoAttendants { get; set; }
+
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
                 
