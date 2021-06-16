@@ -3,24 +3,134 @@
     <div class="spinner"></div>
 }
 
-@if (AutoAttendant != null)
+@if (AttendantModel != null)
 {
-    <MudGrid>
-        <MudItem xs="12" sm="12" md="8">
-            <CascadingValue Value="@AutoAttendant">
-                <CascadingValue Value="@PbxTimeZones">
-                    <AttendantSetting OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
-                </CascadingValue>
-            </CascadingValue>            
-        </MudItem>
-        <MudItem xs="12" sm="12" md="4">
-            <CascadingValue Value="@DestinationTypes">
-                <CascadingValue Value="@Users">
-                    <CascadingValue Value="@AutoAttendants">
-                        <AttendantRouting DigitRoutes="@AutoAttendant.routing" />
-                    </CascadingValue>
-                </CascadingValue>
-            </CascadingValue>            
-        </MudItem>
-    </MudGrid>
+    <MudCard Style="width:100%">
+        <MudCardContent>
+            <MudGrid>
+                <MudItem xs="12" sm="12" md="8">
+                    @if (AttendantModel.planName != null)
+                    {
+                        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@AttendantModel.planName Settings</MudText>
+                    }
+                    else
+                    {
+                        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Attendant</MudText>
+                    }
+                    <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+                    <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="8">
+                                <MudTextField @bind-Value="@AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                              Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(PlanNameLength))" />
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="8">
+                                <MudSelect T="string" Label="Timezone" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@AttendantModel.timeZoneName">
+                                    @foreach (var timeZone in PbxTimeZones)
+                                    {
+                                        <MudSelectItem Value="@timeZone.standardName">@timeZone.standardName</MudSelectItem>
+                                    }
+                                </MudSelect>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="8">
+                                <MudTextField Label="Open Hours 1:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours1))"
+                                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours1, 1))" />
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="8">
+                                <MudTextField Label="Open Hours 2:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours2))"
+                                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => ShowOpenHoursDlg("Open Hours 1", AttendantModel.openHours2, 2))" />
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="8">
+                                <MudTextField Label="Open Hours 3:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours3))"
+                                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => ShowOpenHoursDlg("Open Hours 3", AttendantModel.openHours3, 3))" />
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="8">
+                                <MudTextField Value="@AttendantModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                              AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
+                            </MudItem>
+                        </MudGrid>
+                        @if (AttendantModel.ttsForGreeting)
+                        {
+                            <MudGrid Justify="Justify.Center">
+                                <MudItem xs="5">
+                                    <MudTextField @bind-Value="@AttendantModel.openGreetingText" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
+                                </MudItem>
+                                <MudItem xs="5">
+                                    <MudTextField @bind-Value="@AttendantModel.closedGreetingText" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" Lines="5" />
+                                </MudItem>
+                            </MudGrid>
+                        }
+                        else
+                        {
+                            <MudGrid Justify="Justify.Center">
+                                <MudItem xs="8">
+                                    <MudTextField @bind-Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                                </MudItem>
+                            </MudGrid>
+                            <MudGrid Justify="Justify.Center">
+                                <MudItem xs="8">
+                                    <MudTextField @bind-Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                                </MudItem>
+                            </MudGrid>
+                        }
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="8" Class="mb-1">
+                                <MudCheckBox @bind-Checked="@AttendantModel.ttsForGreeting" Label="TTS For Greeting" Color="Color.Info" />
+                            </MudItem>
+                        </MudGrid>
+                    </MudForm>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="4">
+                    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
+                    <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+                    <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+                        <HeaderContent>
+                            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DigitRoute, object>(x => x.digit))">Digit</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationType))">Destination Type</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationName))">Destination</MudTableSortLabel></MudTh>
+                            <MudTh />
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="License Type">@context.digit</MudTd>
+                            <MudTd DataLabel="Email">@context.destinationType</MudTd>
+                            <MudTd DataLabel="DID">@context.destinationName</MudTd>
+                            <MudTd>
+                                <MudIconButton OnClick="@(() => ShowRoutingDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                            </MudTd>
+                        </RowTemplate>
+                        <PagerContent>
+                            <MudTablePager />
+                        </PagerContent>
+                    </MudTable>
+                </MudItem>
+            </MudGrid>
+        </MudCardContent>
+        <MudCardActions>
+            <MudGrid Justify="Justify.Center" Spacing="6">
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                        Submit Changes
+                    </MudButton>
+                </MudItem>
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                        Discard Changes
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudCardActions>
+    </MudCard>
 }

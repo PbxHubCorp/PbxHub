@@ -30,6 +30,16 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void OnSubmitHandler()
         {
+            if (RoutingModel.destinationType.ToLower() == "user")
+            {
+                User user = Users.Find(x => x.fullName == RoutingModel.destinationName);
+                RoutingModel.destinationId = user.userId;
+            }
+            else if (RoutingModel.destinationType.ToLower() == "autoattendant")
+            {
+                AutoAttendant attendant = AutoAttendants.Find(x => x.planName == RoutingModel.destinationName);
+                RoutingModel.destinationId = attendant.id;
+            }
             MudDialog.Close(DialogResult.Ok<DigitRoute>(RoutingModel));
         }
     }
