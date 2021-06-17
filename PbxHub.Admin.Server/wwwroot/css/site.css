@@ -152,6 +152,10 @@ app {
     display: none;
 }
 
+.mud-dialog {
+    min-width: 500px;
+}
+
 @media (min-width: 576px) {
 }
 

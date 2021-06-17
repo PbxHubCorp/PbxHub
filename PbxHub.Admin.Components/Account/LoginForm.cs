@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using PbxHub.Common;
 
@@ -12,20 +13,21 @@ namespace PbxHub.Admin.Components.Account
         public string ResetPasswordURL { get; set; }
 
         [Parameter]
-        public string ErrorMessage { get; set; }
-
-        [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<LoginInfo> OnLogined { get; set; }
 
-        private MudForm form { get; set; }
-        private bool ValidSuccess { get; set; }
         private LoginInfo LoginModel { get; set; } = new LoginInfo();
+        private bool IsProcessing { get; set; }
+        private string ErrorMessage { get; set; }
+
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+
+        protected override Task OnInitializedAsync()
+        {
+            IsProcessing = false;
+            return base.OnInitializedAsync();
+        }
 
         private void OnShowPassword()
         {
@@ -43,14 +45,22 @@ namespace PbxHub.Admin.Components.Account
             }
         }
 
-        private async Task OnSubmit()
+        private async Task OnSubmit(EditContext context)
         {
-            await OnLogined.InvokeAsync(LoginModel);
-            /*form.Validate();
-            if (ValidSuccess)
+            if (context.Validate())
             {
-                await OnLogined.InvokeAsync(LoginModel);
-            }*/
+                IsProcessing = true;
+                try
+                {
+                    await OnLogined.InvokeAsync(LoginModel);
+                }
+                catch (Exception ex)
+                {
+                    ErrorMessage = "Your email or password is not valid.";
+                    Console.WriteLine(ex.Message);
+                }
+                IsProcessing = false;
+            }
         }
     }
 }
