@@ -19,9 +19,6 @@ namespace PbxHub.Admin.Components.CallerIdPools
         public string SearchText { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<int> OnDeleteCallerIdPool { get; set; }
 
         private List<CallerIdPool> FilteredPools { get; set; }

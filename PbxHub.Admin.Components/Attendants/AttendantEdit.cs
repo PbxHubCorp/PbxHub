@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
@@ -27,9 +28,6 @@ namespace PbxHub.Admin.Components.Attendants
         public List<AutoAttendant> AutoAttendants { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
         [Parameter]
@@ -38,16 +36,10 @@ namespace PbxHub.Admin.Components.Attendants
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private string SelectedTimezoneName { get; set; }
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private List<DigitRoute> DigitRoutes
-        {
-            get
-            {
-                return AttendantModel.routing;
-            }
-        }
+        private IBrowserFile OpenFile { get; set; }
+        private IBrowserFile CloseFile { get; set; }
 
         private async Task OnSubmitHandler()
         {
@@ -154,6 +146,24 @@ namespace PbxHub.Admin.Components.Attendants
                 routing = (DigitRoute)result.Data;
                 int index = AttendantModel.routing.FindIndex(dr => dr.digit == routing.digit);
                 AttendantModel.routing[index] = routing;
+            }
+        }
+
+        private void UploadOpenFile(InputFileChangeEventArgs e)
+        {
+            OpenFile = e.File;
+            if (AttendantModel != null)
+            {
+                AttendantModel.openGreetingSoundFileName = OpenFile.Name;
+            }
+        }
+
+        private void UploadCloseFile(InputFileChangeEventArgs e)
+        {
+            CloseFile = e.File;
+            if (AttendantModel != null)
+            {
+                AttendantModel.closedGreetingSoundFileName = CloseFile.Name;
             }
         }
     }

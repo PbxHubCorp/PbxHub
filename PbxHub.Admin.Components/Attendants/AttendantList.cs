@@ -19,9 +19,6 @@ namespace PbxHub.Admin.Components.Attendants
         public string SearchText { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<int> OnDeleteAttendant { get; set; }
 
         private List<AutoAttendant> FilteredAttendants { get; set; }

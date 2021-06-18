@@ -7,6 +7,10 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid>
     <MudItem xs="2">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
@@ -20,7 +24,7 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12" Class="sub-content">
-        <ClientList Clients="@Layout.Clients" SearchText="@SearchText" Processing="@processing" OnDeleteClient="ShowConfirmPwdDlg" />
+        <ClientList Clients="@Layout.Clients" SearchText="@SearchText" OnDeleteClient="ShowConfirmPwdDlg" />
     </MudItem>
 </MudGrid>
 
@@ -34,7 +38,7 @@
 
     private int SelectedId { get; set; }
     private string SearchText = "";
-    private bool processing { get; set; }
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -58,7 +62,7 @@
 
     private async Task DeleteClient(string pwdValue)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             if (pwdValue != null)
@@ -86,6 +90,6 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 }

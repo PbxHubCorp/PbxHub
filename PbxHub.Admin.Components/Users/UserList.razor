@@ -1,9 +1,4 @@
-﻿@if (Processing == true)
-{
-    <DataLoading />
-}
-
-@if (FilteredUsers != null)
+﻿@if (FilteredUsers != null)
 {
     <MudTable Items="@FilteredUsers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
         <HeaderContent>

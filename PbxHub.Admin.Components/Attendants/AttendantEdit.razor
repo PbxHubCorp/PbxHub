@@ -1,9 +1,4 @@
-﻿@if (Processing)
-{
-    <DataLoading />
-}
-
-@if (AttendantModel != null)
+﻿@if (AttendantModel != null)
 {
     <MudCard Style="width:100%">
         <MudCardContent>
@@ -76,14 +71,22 @@
                         else
                         {
                             <MudGrid Justify="Justify.Center">
-                                <MudItem xs="8">
-                                    <MudTextField @bind-Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                                <InputFile id="openFile" OnChange="@((e) => UploadOpenFile(e))" hidden />
+                                <MudItem xs="7">
+                                    <MudTextField @bind-Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                                </MudItem>
+                                <MudItem xs="1">
+                                    <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="openFile" />
                                 </MudItem>
                             </MudGrid>
                             <MudGrid Justify="Justify.Center">
-                                <MudItem xs="8">
-                                    <MudTextField @bind-Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                                <InputFile id="closeFile" OnChange="@((e) => UploadCloseFile(e))" hidden />
+                                <MudItem xs="7">
+                                    <MudTextField @bind-Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" />
                                 </MudItem>
+                                <MudItem xs="1">
+                                    <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="closeFile" />
+                                </MudItem>                                
                             </MudGrid>
                         }
                         <MudGrid Justify="Justify.Center">
@@ -96,7 +99,7 @@
                 <MudItem xs="12" sm="12" md="4">
                     <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
                     <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-                    <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+                    <MudTable Items="@AttendantModel.routing" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
                         <HeaderContent>
                             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DigitRoute, object>(x => x.digit))">Digit</MudTableSortLabel></MudTh>
                             <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationType))">Destination Type</MudTableSortLabel></MudTh>

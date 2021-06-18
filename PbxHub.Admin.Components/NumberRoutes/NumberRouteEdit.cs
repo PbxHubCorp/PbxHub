@@ -27,9 +27,6 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<PhoneNumber> EligibleNumbers { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
 
         [Parameter]
