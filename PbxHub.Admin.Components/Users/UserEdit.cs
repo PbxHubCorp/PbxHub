@@ -20,9 +20,6 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]

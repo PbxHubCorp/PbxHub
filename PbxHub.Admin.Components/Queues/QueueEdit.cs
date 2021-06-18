@@ -33,9 +33,6 @@ namespace PbxHub.Admin.Components.Queues
         public bool IsEdit { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<Queue> OnSaveQueue { get; set; }
 
         [Parameter]

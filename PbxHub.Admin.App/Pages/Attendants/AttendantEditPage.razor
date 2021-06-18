@@ -8,13 +8,17 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid>
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants"
-                       Processing="@processing" OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
+                       OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
     </MudItem>
 </MudGrid>
 
@@ -38,7 +42,7 @@
     private List<User> Users { get; set; }
     private List<AutoAttendant> AutoAttendants { get; set; }
     private bool IsEditPage { get => Id > 0; }
-    private bool processing { get; set; }
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -56,7 +60,7 @@
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             if (IsEditPage)
@@ -87,7 +91,7 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 
     private async Task DiscardAutoAttendant()
@@ -98,7 +102,7 @@
 
     private async Task InitAttendantModel()
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
@@ -126,6 +130,6 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 }

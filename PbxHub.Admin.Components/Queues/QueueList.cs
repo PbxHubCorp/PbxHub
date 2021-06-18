@@ -19,9 +19,6 @@ namespace PbxHub.Admin.Components.Queues
         public string SearchText { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<int> OnDeleteQueue { get; set; }
 
         private List<Queue> FilteredQueues { get; set; }

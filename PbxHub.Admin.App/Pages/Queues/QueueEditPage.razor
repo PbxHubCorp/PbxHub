@@ -8,13 +8,17 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid Justify="Justify.Center">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         <QueueEdit Queue="@Queue" QueueTypes="@QueueTypes" QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
-                   QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" IsEdit="@IsEditPage" Processing="@processing"
+                   QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" IsEdit="@IsEditPage"
                    OnSaveQueue="SaveQueue" OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave"
                    OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
     </MudItem>
@@ -41,7 +45,7 @@
     private List<QueueSupervisor> QueueSupervisors { get; set; }
     private List<User> QueueEligibleSupervisors { get; set; }
     private bool IsEditPage { get => Id > 0; }
-    private bool processing { get; set; }
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -49,9 +53,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        processing = true;
         await InitQueueModel();
-        processing = false;
     }
 
     private void GotoList()
@@ -61,6 +63,7 @@
 
     private async Task InitQueueModel()
     {
+        IsProcessing = true;
         try
         {
             QueueTypes = (await QueueService.GetQueueTypes()).ToList();
@@ -88,11 +91,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task SaveQueue(Queue queue)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             if (IsEditPage)
@@ -123,12 +127,12 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 
     private async Task QueueMemberDelete(int memberId)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             await QueueService.DeleteMember(memberId);
@@ -152,12 +156,12 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 
     private async Task QueueMembersAdd(List<User> members)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
@@ -181,12 +185,12 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 
     private async Task QueueMemberSave(QueueMember member)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             await QueueMemberService.Update(member.queueMemberId, member);
@@ -209,12 +213,12 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 
     private async Task QueueSupervisorDelete(int supervisorId)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             await QueueService.DeleteSupervisor(supervisorId);
@@ -238,12 +242,12 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 
     private async Task QueueSupervisorsAdd(List<User> supervisors)
     {
-        processing = true;
+        IsProcessing = true;
         try
         {
             await QueueService.AddEligibleSupervisors(Id, supervisors.ToArray<User>());
@@ -267,7 +271,7 @@
             });
             Error.ProcessError(ex);
         }
-        processing = false;
+        IsProcessing = false;
     }
 
     private async Task UpdatePage(string type)

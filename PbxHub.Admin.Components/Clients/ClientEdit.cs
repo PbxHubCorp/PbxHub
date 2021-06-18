@@ -14,9 +14,6 @@ namespace PbxHub.Admin.Components.Clients
         public PermissionLevel Permission { get; set; }
 
         [Parameter]
-        public bool Processing { get; set; }
-
-        [Parameter]
         public EventCallback<Client> OnSaveClient { get; set; }
 
         [Parameter]
