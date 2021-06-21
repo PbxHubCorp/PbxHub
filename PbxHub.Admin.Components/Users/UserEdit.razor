@@ -85,30 +85,34 @@ else
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
-                    <MudItem xs="3" />
-                    <MudItem xs="2">
-                        <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="VoiceMail" Color="Color.Info" />
+                    <MudItem xs="12" sm="8" md="6">
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="4">
+                                <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="VoiceMail" Color="Color.Info" />
+                            </MudItem>
+                            <MudItem xs="4">
+                                <MudCheckBox @bind-Checked="@UserModel.portalLocked" Label="Portal Locked" Color="Color.Info" />
+                            </MudItem>
+                            <MudItem xs="4">
+                                <MudCheckBox @bind-Checked="@UserModel.enabled" Label="Enabled" Color="Color.Info" />
+                            </MudItem>
+                        </MudGrid>
                     </MudItem>
-                    <MudItem xs="2">
-                        <MudCheckBox @bind-Checked="@UserModel.portalLocked" Label="Portal Locked" Color="Color.Info" />
-                    </MudItem>
-                    <MudItem xs="2">
-                        <MudCheckBox @bind-Checked="@UserModel.enabled" Label="Enabled" Color="Color.Info" />
-                    </MudItem>
-                    <MudItem xs="3" />
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
-                    <MudItem xs="3" />
-                    <MudItem xs="2">
-                        <MudCheckBox @bind-Checked="@UserModel.followMe" Label="FollowMe" Color="Color.Info" />
+                    <MudItem xs="12" sm="8" md="6">
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="4">
+                                <MudCheckBox @bind-Checked="@UserModel.followMe" Label="FollowMe" Color="Color.Info" />
+                            </MudItem>
+                            <MudItem xs="4">
+                                <MudCheckBox @bind-Checked="@UserModel.dndAllowed" Label="DND Allowed" Color="Color.Info" />
+                            </MudItem>
+                            <MudItem xs="4">
+                                <MudCheckBox @bind-Checked="@UserModel.recordCalls" Label="Record Calls" Color="Color.Info" />
+                            </MudItem>
+                        </MudGrid>
                     </MudItem>
-                    <MudItem xs="2">
-                        <MudCheckBox @bind-Checked="@UserModel.dndAllowed" Label="DND Allowed" Color="Color.Info" />
-                    </MudItem>
-                    <MudItem xs="2">
-                        <MudCheckBox @bind-Checked="@UserModel.recordCalls" Label="Record Calls" Color="Color.Info" />
-                    </MudItem>
-                    <MudItem xs="3" />
                 </MudGrid>
             </MudForm>
         </MudCardContent>
