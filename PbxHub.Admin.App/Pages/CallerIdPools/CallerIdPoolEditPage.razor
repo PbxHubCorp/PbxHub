@@ -7,15 +7,15 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-@if (IsProcessing)
-{
-    <DataLoading />
-}
 <MudGrid>
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
         <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool" PoolTypes="@PoolTypes" OnSaveCallerIdPool="SaveCallerIdPool" OnDiscardCallerIdPool="DiscardCallerIdPool" />
     </MudItem>
 </MudGrid>

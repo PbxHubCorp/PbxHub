@@ -8,15 +8,15 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-@if (IsProcessing)
-{
-    <DataLoading />
-}
 <MudGrid Justify="Justify.Center">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
         <QueueEdit Queue="@Queue" QueueTypes="@QueueTypes" QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
                    QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" IsEdit="@IsEditPage"
                    OnSaveQueue="SaveQueue" OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave"
