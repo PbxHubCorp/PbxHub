@@ -31,7 +31,7 @@ app {
 
 .content {
     padding: 30px;
-    margin: 20px 30px;
+    margin: 20px 30px;    
 }
 
 .separate-line {
@@ -41,6 +41,7 @@ app {
 
 .sub-content {
     min-height: 600px;
+    position: relative;
 }
 
 .spinner {
@@ -51,7 +52,7 @@ app {
     height: 80px;
     animation: spin 700ms linear infinite;
     top: 50%;
-    left: 55%;
+    left: calc(50% - 40px);
     position: absolute;
     z-index: 9999;
 }
@@ -182,15 +183,9 @@ app {
         border-top: 1px solid #dddddd;
         border-bottom: 1px solid #dddddd;
     }
-
-    
 }
 
 @media only screen and (max-width: 767px) {
-    .spinner {
-        left: 45%;
-    }
-
     .colorlib-notfound .colorlib-notfound-404 {
         height: 200px;
     }
@@ -201,10 +196,6 @@ app {
 }
 
 @media only screen and (max-width: 480px) {
-    .spinner {
-        left: 45%;
-    }
-
     .notfound .notfound-404 {
         height: 162px;
     }
@@ -221,10 +212,6 @@ app {
 }
 
 @media only screen and (max-height:600px) {
-    .spinner {
-        left: 45%;
-    }
-
     #colorlib-notfound {
         height: 100vh;
     }
