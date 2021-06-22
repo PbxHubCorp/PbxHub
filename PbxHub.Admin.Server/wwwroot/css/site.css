@@ -39,6 +39,10 @@ app {
     background-color: #2196f3;
 }
 
+.sub-content {
+    min-height: 600px;
+}
+
 .spinner {
     border: 10px solid silver;
     border-top: 10px solid #ffffff;
@@ -49,6 +53,7 @@ app {
     top: 50%;
     left: 55%;
     position: absolute;
+    z-index: 9999;
 }
 
 @keyframes spin {
@@ -147,6 +152,10 @@ app {
     display: none;
 }
 
+.mud-dialog {
+    min-width: 350px;
+}
+
 @media (min-width: 576px) {
 }
 
@@ -173,9 +182,15 @@ app {
         border-top: 1px solid #dddddd;
         border-bottom: 1px solid #dddddd;
     }
+
+    
 }
 
 @media only screen and (max-width: 767px) {
+    .spinner {
+        left: 45%;
+    }
+
     .colorlib-notfound .colorlib-notfound-404 {
         height: 200px;
     }
@@ -186,6 +201,10 @@ app {
 }
 
 @media only screen and (max-width: 480px) {
+    .spinner {
+        left: 45%;
+    }
+
     .notfound .notfound-404 {
         height: 162px;
     }
@@ -202,6 +221,10 @@ app {
 }
 
 @media only screen and (max-height:600px) {
+    .spinner {
+        left: 45%;
+    }
+
     #colorlib-notfound {
         height: 100vh;
     }

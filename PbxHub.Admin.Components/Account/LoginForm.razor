@@ -14,25 +14,25 @@
                 </MudItem>
             </MudGrid>
         }
-        <EditForm Model="@LoginModel" @bind-IsValid="@ValidSuccess" OnValidSubmit="OnSubmit">
+        <EditForm Model="@LoginModel" OnValidSubmit="OnSubmit">
+            <DataAnnotationsValidator />
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="@LoginModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" 
-                                  RequiredError="User email is required!" Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
+                    <MudTextField @bind-Value="@LoginModel.email" Label="Email" Margin="Margin.Dense" Variant="Variant.Outlined" For="@(() => LoginModel.email)" />
                 </MudItem>
                 <MudItem xs="12">
                     <MudTextField @bind-Value="@LoginModel.password" Label="Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@PasswordInput"
                                   Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" AdornmentColor="Color.Info" OnAdornmentClick="OnShowPassword"
-                                  Required="true" RequiredError="The password is required!" />
+                                  For="@(() => LoginModel.password)" />
                 </MudItem>
             </MudGrid>
             <MudGrid Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Disabled="@loading" Color="Color.Warning" ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Outlined.Login">
+                    <MudButton Variant="Variant.Outlined" Disabled="@IsProcessing" Color="Color.Warning" ButtonType="ButtonType.Submit" StartIcon="@Icons.Material.Outlined.Login">
                         Login
-                        @if (loading)
+                        @if (IsProcessing)
                         {
-                            <span class="spinner-border spinner-border-sm mr-1"></span>
+                            <span class="spinner-border spinner-border-sm ml-1"></span>
                         }
                     </MudButton>
                 </MudItem>

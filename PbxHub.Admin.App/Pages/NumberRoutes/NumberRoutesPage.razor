@@ -7,30 +7,24 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid>
-    <MudItem xs="4">
+    <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number Route</MudButton>
     </MudItem>
-    <MudItem xs="4" />
-    <MudItem xs="4">
+    <MudItem xs="12" sm="6">
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    @if (NumberRoutes == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-        </MudItem>
-        <MudItem xs="12">
-            <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" SearchText="@SearchText" OnDeleteNumberRoute="DeleteNumberRoute" />
-        </MudItem>
-    }
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" SearchText="@SearchText" OnDeleteNumberRoute="DeleteNumberRoute" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -46,6 +40,7 @@
 
     private List<NumberRoute> NumberRoutes { get; set; }
     private string SearchText { get; set; }
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -53,6 +48,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         try
         {
             NumberRoutes = (await ClientService.GetNumberRoutes(ClientId)).ToList();
@@ -69,6 +65,7 @@
             NumberRoutes = null;
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private void GotoNewURL()
@@ -83,6 +80,7 @@
 
     private async Task DeleteNumberRoute(int numberRouteId)
     {
+        IsProcessing = true;
         try
         {
             await NumberRouteService.Delete(numberRouteId);
@@ -107,5 +105,6 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 }

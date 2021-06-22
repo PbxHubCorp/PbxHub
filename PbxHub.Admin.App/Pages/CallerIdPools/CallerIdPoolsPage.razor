@@ -6,33 +6,27 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid>
-    <MudItem xs="4">
+    <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Caller Id Pool</MudButton>
     </MudItem>
-    <MudItem xs="4" />
-    <MudItem xs="4">
+    <MudItem xs="12" sm="6">
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    @if (CallerIdPools == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-        </MudItem>
-        <MudItem xs="12">
-            <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" OnDeleteCallerIdPool="DeleteCallerIdPool" />
-        </MudItem>
-    }
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" OnDeleteCallerIdPool="DeleteCallerIdPool" />
+    </MudItem>
 </MudGrid>
 
-@code 
+@code
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
@@ -45,6 +39,7 @@
 
     private List<CallerIdPool> CallerIdPools { get; set; }
     private string SearchText { get; set; }
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -52,6 +47,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         try
         {
             CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
@@ -68,6 +64,7 @@
             CallerIdPools = null;
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private void GotoNewURL()
@@ -77,6 +74,7 @@
 
     private async Task DeleteCallerIdPool(int poolId)
     {
+        IsProcessing = true;
         try
         {
             await NumberRouteService.DeleteCallerIdPool(poolId);
@@ -101,5 +99,6 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 }

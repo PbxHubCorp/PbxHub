@@ -7,30 +7,24 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid>
-    <MudItem xs="2">
+    <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Attendant</MudButton>
     </MudItem>
-    <MudItem xs="6" />
-    <MudItem xs="4">
+    <MudItem xs="12" sm="6">
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </MudItem>
-    @if (AutoAttendants == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-        </MudItem>
-        <MudItem xs="12">
-            <AttendantList ClientId="@ClientId" Attendants="@AutoAttendants" SearchText="@SearchText" OnDeleteAttendant="DeleteAttendant" />
-        </MudItem>
-    }
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <AttendantList ClientId="@ClientId" Attendants="@AutoAttendants" SearchText="@SearchText" OnDeleteAttendant="DeleteAttendant" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -46,6 +40,7 @@
 
     private List<AutoAttendant> AutoAttendants { get; set; }
     private string SearchText = "";
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -53,6 +48,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         try
         {
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
@@ -69,6 +65,7 @@
             AutoAttendants = null;
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private void GotoNewURL()
@@ -78,6 +75,7 @@
 
     private async Task DeleteAttendant(int attendantId)
     {
+        IsProcessing = true;
         try
         {
             await AttendantService.Delete(attendantId, ClientId);
@@ -102,5 +100,6 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 }

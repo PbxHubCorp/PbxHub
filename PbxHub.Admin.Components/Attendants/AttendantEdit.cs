@@ -3,54 +3,54 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Attendants
 {
-    public partial class AttendantSetting
+    public partial class AttendantEdit
     {
         [Parameter]
         public AutoAttendant AttendantModel { get; set; }
 
         [Parameter]
-        public bool TTSForGreeting { get; set; }
+        public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
+        public List<User> Users { get; set; }
+
+        [Parameter]
+        public List<AutoAttendant> AutoAttendants { get; set; }
+
+        [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
         [Parameter]
-        public EventCallback<AutoAttendant> OnDiscardAntoAttendant { get; set; }
+        public EventCallback<AutoAttendant> OnDiscardAutoAttendant { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private string SelectedTimezoneName { get; set; }
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            if (AttendantModel != null && AttendantModel.timeZone != null)
-            {
-                SelectedTimezoneName = AttendantModel.timeZone.standardName;
-            }
-        }
+        private IBrowserFile OpenFile { get; set; }
+        private IBrowserFile CloseFile { get; set; }
 
         private async Task OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == SelectedTimezoneName);
-                AttendantModel.ttsForOpenGreeting = TTSForGreeting;
-                AttendantModel.ttsForClosedGreeting = TTSForGreeting;
+                AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == AttendantModel.timeZoneName);
+                AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
+                AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
 
-                if (TTSForGreeting)
+                if (AttendantModel.ttsForGreeting)
                 {
                     AttendantModel.openGreetingSoundFileName = null;
                     AttendantModel.closedGreetingSoundFileName = null;
@@ -62,12 +62,12 @@ namespace PbxHub.Admin.Components.Attendants
                 }
 
                 await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
-            }            
+            }
         }
 
-        private async Task OnCancelHandler()
+        private async Task OnDiscardHandler()
         {
-            await OnDiscardAntoAttendant.InvokeAsync();
+            await OnDiscardAutoAttendant.InvokeAsync();
         }
 
         private async Task ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
@@ -96,7 +96,7 @@ namespace PbxHub.Admin.Components.Attendants
                 string endTimeStr = endTime.ToString("hh:mm tt");
                 return startDayStr + " - " + endDayStr + " " + startTimeStr + " to " + endTimeStr;
             }
-            return null;            
+            return null;
         }
 
         private void SetOpenHours(OpenHours openHours, int curOpenHoursId)
@@ -134,6 +134,37 @@ namespace PbxHub.Admin.Components.Attendants
             if (planName.Length > 50)
                 return "Plan name must be smaller than length 50";
             return null;
+        }
+
+        private async Task ShowRoutingDlg(DigitRoute routing)
+        {
+            var parameters = new DialogParameters { ["RoutingModel"] = routing, ["DestinationTypes"] = DestinationTypes, ["Users"] = Users, ["AutoAttendants"] = AutoAttendants };
+            var dialog = DialogService.Show<RoutingEditDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                routing = (DigitRoute)result.Data;
+                int index = AttendantModel.routing.FindIndex(dr => dr.digit == routing.digit);
+                AttendantModel.routing[index] = routing;
+            }
+        }
+
+        private void UploadOpenFile(InputFileChangeEventArgs e)
+        {
+            OpenFile = e.File;
+            if (AttendantModel != null)
+            {
+                AttendantModel.openGreetingSoundFileName = OpenFile.Name;
+            }
+        }
+
+        private void UploadCloseFile(InputFileChangeEventArgs e)
+        {
+            CloseFile = e.File;
+            if (AttendantModel != null)
+            {
+                AttendantModel.closedGreetingSoundFileName = CloseFile.Name;
+            }
         }
     }
 }

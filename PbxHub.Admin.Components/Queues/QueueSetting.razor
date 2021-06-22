@@ -1,10 +1,4 @@
-﻿@if (QueueModel != null && QueueModel.queueId > 0)
-{
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@QueueModel.queueName</MudText>
-    <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-}
-
-@if (QueueModel != null)
+﻿@if (QueueModel != null)
 {
     <MudCard>
         <MudCardContent>
@@ -29,12 +23,17 @@
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudSelect T="string" Label="Queue Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@QueueModel.queueTypeName">
-                            <MudSelectItem Value="@("None")">None</MudSelectItem>
                             @foreach (var type in QueueTypes)
                             {
                                 <MudSelectItem Value="@type.queueTypeName">@type.queueTypeName</MudSelectItem>
                             }
                         </MudSelect>
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12">
+                        <MudNumericField @bind-Value="@QueueModel.overrideRingTime" Label="Override Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                         Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

@@ -8,25 +8,18 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid>
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    @if (User == null || LicenseTypes == null || AuthLevels == null)
-    {
-        <MudItem xs="12" Style="min-height:600px;">
-            <div class="spinner"></div>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="12">
-            <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
-                      OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
-        </MudItem>
-    }
+    <MudItem xs="12" Class="sub-content">
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
+    </MudItem>
 </MudGrid>
-
 
 @code
 {
@@ -46,6 +39,7 @@
     private bool IsEditPage { get => Id > 0; }
     private List<LicenseType> LicenseTypes { get; set; }
     private List<AuthLevel> AuthLevels { get; set; }
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -53,6 +47,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         try
         {
             LicenseTypes = (await UserService.GetLicenseType()).ToList();
@@ -81,6 +76,7 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private void GotoList()
@@ -90,6 +86,7 @@
 
     private async Task SaveUser(User user)
     {
+        IsProcessing = true;
         try
         {
             if (IsEditPage)
@@ -120,10 +117,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task DiscardUser()
     {
+        IsProcessing = true;
         try
         {
             if (IsEditPage)
@@ -134,7 +133,7 @@
             {
                 User = new User();
             }
-            StateHasChanged();            
+            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -147,10 +146,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task SetUserPassword(LoginInfo loginInfo)
     {
+        IsProcessing = true;
         try
         {
             await AccountService.SetUserPassword(Id, loginInfo);
@@ -173,5 +174,6 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 }

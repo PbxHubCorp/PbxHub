@@ -8,54 +8,20 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
+@if (IsProcessing)
+{
+    <DataLoading />
+}
 <MudGrid Justify="Justify.Center">
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-
-    @if (IsEditPage)
-    {
-        @if (Queue == null || QueueTypes == null || QueueMembers == null || QueueEligibleMembers == null 
-            || QueueSupervisors == null || QueueEligibleSupervisors == null)
-        {
-            <MudItem xs="12" Style="min-height:600px;">
-                <div class="spinner"></div>
-            </MudItem>
-        }
-        else
-        {
-            <MudItem xs="12" sm="12" md="4">
-                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
-            </MudItem>
-            <MudItem xs="12" sm="12" md="4">
-                <QueueMemberList QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
-                                 OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
-            </MudItem>
-            <MudItem xs="12" sm="12" md="4">
-                <QueueSupervisorList QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors"
-                                     OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
-            </MudItem>
-        }
-    }
-    else
-    {
-        @if (Queue == null || QueueTypes == null)
-        {
-            <MudItem xs="12" Style="min-height:600px;">
-                <div class="spinner"></div>
-            </MudItem>
-        }
-        else
-        {
-            <MudItem xs="12">
-                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Queue</MudText>
-                <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-            </MudItem>
-            <MudItem xs="12" sm="12" md="6">
-                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
-            </MudItem>
-        }
-    }
+    <MudItem xs="12" Class="sub-content">
+        <QueueEdit Queue="@Queue" QueueTypes="@QueueTypes" QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
+                   QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" IsEdit="@IsEditPage"
+                   OnSaveQueue="SaveQueue" OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave"
+                   OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+    </MudItem>
 </MudGrid>
 
 @code
@@ -79,6 +45,7 @@
     private List<QueueSupervisor> QueueSupervisors { get; set; }
     private List<User> QueueEligibleSupervisors { get; set; }
     private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
@@ -96,6 +63,7 @@
 
     private async Task InitQueueModel()
     {
+        IsProcessing = true;
         try
         {
             QueueTypes = (await QueueService.GetQueueTypes()).ToList();
@@ -123,10 +91,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task SaveQueue(Queue queue)
     {
+        IsProcessing = true;
         try
         {
             if (IsEditPage)
@@ -157,10 +127,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task QueueMemberDelete(int memberId)
     {
+        IsProcessing = true;
         try
         {
             await QueueService.DeleteMember(memberId);
@@ -184,10 +156,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task QueueMembersAdd(List<User> members)
     {
+        IsProcessing = true;
         try
         {
             await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
@@ -211,10 +185,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task QueueMemberSave(QueueMember member)
     {
+        IsProcessing = true;
         try
         {
             await QueueMemberService.Update(member.queueMemberId, member);
@@ -237,10 +213,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task QueueSupervisorDelete(int supervisorId)
     {
+        IsProcessing = true;
         try
         {
             await QueueService.DeleteSupervisor(supervisorId);
@@ -264,10 +242,12 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task QueueSupervisorsAdd(List<User> supervisors)
     {
+        IsProcessing = true;
         try
         {
             await QueueService.AddEligibleSupervisors(Id, supervisors.ToArray<User>());
@@ -291,6 +271,7 @@
             });
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task UpdatePage(string type)

@@ -1,37 +1,27 @@
-﻿@layout Layout
+﻿@layout AccountLayout
 
 @page "/account/login"
 
 @inject IAccountService AccountService
 @inject NavigationManager Nav
 
-<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" ErrorMessage="@ErrorMsg" OnLogined="Login" />
+<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" OnLogined="Login" />
 
 @code
 {
     [CascadingParameter]
     public Error Error { get; set; }
 
-    private string ErrorMsg { get; set; }
-
     private async Task Login(LoginInfo model)
     {
-        try
+        LoginUser user = await AccountService.Login(model);
+        if (user.passwordChangeRequired)
         {
-            LoginUser user = await AccountService.Login(model);
-            if (user.passwordChangeRequired)
-            {
-                Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{user.passwordChangeRequired}");
-            }
-            else
-            {
-                Nav.NavigateTo($"{Nav.BaseUri}");
-            }
+            Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{user.passwordChangeRequired}");
         }
-        catch (Exception ex)
+        else
         {
-            ErrorMsg = "Your email or password is not correct.";
-            StateHasChanged();
-        }
+            Nav.NavigateTo($"{Nav.BaseUri}");
+        }        
     }
 }

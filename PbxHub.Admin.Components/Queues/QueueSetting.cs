@@ -11,10 +11,10 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueSetting
     {
-        [Parameter]
+        [CascadingParameter]
         public Queue QueueModel { get; set; }
 
-        [Parameter]
+        [CascadingParameter]
         public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
 
         [Parameter]
@@ -30,15 +30,14 @@ namespace PbxHub.Admin.Components.Queues
         {
             if (QueueModel.queueTypeName == "None")
             {
-                QueueModel.queueTypeId = 0;
-                QueueModel.queueTypeName = null;
+                QueueModel.queueType.queueTypeId = 0;
+                QueueModel.queueType.queueTypeName = "None";
             }
             else
             {
                 QueueType type = QueueTypes.Find(x => x.queueTypeName == QueueModel.queueTypeName);
-                QueueModel.queueTypeId = type.queueTypeId;
-                QueueModel.queueTypeName = type.queueTypeName;
-            }            
+                QueueModel.queueType = type;
+            }
         }
 
         private async Task OnSaveHandler()
@@ -58,7 +57,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task ShowDidListDlg()
         {
-            var parameters = new DialogParameters { ["Dids"] = QueueModel.didList };
+            var parameters = new DialogParameters { ["Dids"] = QueueModel.didList == null ? new List<Did>() : QueueModel.didList };
             var dialog = DialogService.Show<DidListsDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled && QueueModel != null)

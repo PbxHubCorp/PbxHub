@@ -9,10 +9,10 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueSupervisorList
     {
-        [Parameter]
+        [CascadingParameter]
         public List<QueueSupervisor> QueueSupervisors { get; set; }
 
-        [Parameter]
+        [CascadingParameter]
         public List<User> QueueEligibleSupervisors { get; set; }
 
         [Parameter]
