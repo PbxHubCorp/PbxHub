@@ -12,8 +12,4 @@
     <ProjectReference Include="..\PbxHub.Admin.App\PbxHub.Admin.App.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="wwwroot\libs\webphone\" />
-  </ItemGroup>
-
 </Project>

@@ -11,15 +11,21 @@ namespace PbxHub.Admin.Components.NumberRoutes
         [Parameter]
         public List<PhoneNumber> QueueEligibleNumbers { get; set; }
 
+        [Parameter]
+        public PhoneNumber SelectedNumber { get; set; }
+
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
 
         private List<PhoneNumber> FilteredNumbers { get; set; }
         private string SearchText { get; set; }
-        private PhoneNumber SelectedNumber { get; set; }
+        private HashSet<PhoneNumber> SelectedNumbers { get; set; }
 
         protected override void OnParametersSet()
         {
+            SelectedNumbers = new HashSet<PhoneNumber>();
+            SelectedNumbers.Add(SelectedNumber);
+
             if (SearchText != null && SearchText.Length > 0)
             {
                 FilteredNumbers = QueueEligibleNumbers.Where(number => number.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
@@ -45,7 +51,17 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private void OnSelectedItemsChanged(HashSet<PhoneNumber> selectedNumbers)
         {
-            SelectedNumber = selectedNumbers.Last();
+            if (selectedNumbers.Count > 0)
+            {
+                SelectedNumber = selectedNumbers.Last();
+                SelectedNumbers.Clear();
+                SelectedNumbers.Add(SelectedNumber);
+            }
+            else
+            {
+                SelectedNumbers.Clear();
+                SelectedNumber = null;
+            }
         }
 
         private void OnAssignHandler()
