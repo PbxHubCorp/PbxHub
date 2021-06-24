@@ -1,0 +1,125 @@
+﻿@page "/{ClientId:int}/callflows/{Id:int}"
+@page "/{ClientId:int}/callflows/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject ICallFlowService CallFlowService
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudText Align="Align.Center" Color="Color.Info">Call Flow Edit</MudText>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <MudGrid>
+            <MudItem xs="8">
+                <MudGrid>
+                    <MudItem xs="4">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Step</MudButton>
+                    </MudItem>
+                    <MudItem xs="8">
+                        <MudText Align="Align.Center" Color="Color.Info">Sales</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <SaleList Sales="@Sales" />
+                    </MudItem>
+                </MudGrid>
+            </MudItem>
+            <MudItem xs="4">
+                <MudGrid>
+                    <MudItem xs="6">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Extension</MudButton>
+                    </MudItem>
+                    <MudItem xs="6">
+                        <MudText Align="Align.Center" Color="Color.Info">Extensions</MudText>
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <ExtensionList Extensions="@Extensions" />
+                    </MudItem>
+                </MudGrid>
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+    private List<Sale> Sales { get; set; }
+    private List<Extension> Extensions { get; set; }
+
+    protected override void OnInitialized()
+    {
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await InitCallFlowModel();
+    }
+
+    private async Task InitCallFlowModel()
+    {
+        IsProcessing = true;
+        try
+        {
+
+
+            if (IsEditPage)
+            {
+                Sales = (await CallFlowService.GetSales(Id)).ToList();
+                Extensions = (await CallFlowService.GetExtensions(Id)).ToList();
+            }
+            else
+            {
+
+            }
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/callflows");
+    }
+}

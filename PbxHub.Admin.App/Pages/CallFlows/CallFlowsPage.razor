@@ -1,0 +1,79 @@
+﻿@page "/client/{ClientId:int}/callflows"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject ICallFlowService CallFlowService
+@inject ISnackbar Snackbar
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Call Flow</MudButton>
+    </MudItem>
+    <MudItem xs="12" sm="6">
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <CallFlowList ClientId="@ClientId" CallFlows="@CallFlows" SearchText="@SearchText" OnDeleteCallFlow="DeleteCallFlow" />
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private List<CallFlow> CallFlows { get; set; }
+    private string SearchText { get; set; }
+    private bool IsProcessing { get; set; }
+
+    protected override void OnInitialized()
+    {
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+        @*try
+        {
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("The error has occurred in the server.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The error has occurred in the server.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            CallFlows = null;
+            Error.ProcessError(ex);
+        }*@
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/new");
+    }
+
+    private async Task DeleteCallFlow(int poolId)
+    {
+    }
+}

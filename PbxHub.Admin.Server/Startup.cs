@@ -79,6 +79,11 @@ namespace PbxHub.Admin.Server
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
+
+            services.AddHttpClient<ICallFlowService, CallFlowService>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["apiUrl"]);
+            });
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

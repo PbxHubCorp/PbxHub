@@ -12,4 +12,8 @@
     <ProjectReference Include="..\PbxHub.Admin.App\PbxHub.Admin.App.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\mockups\" />
+  </ItemGroup>
+
 </Project>
