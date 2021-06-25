@@ -17,6 +17,9 @@ namespace PbxHub.Admin.Components.CallFlows
         [Parameter]
         public EventCallback<int> OnDeleteSale { get; set; }
 
+        [Inject]
+        public IDialogService DialogService { get; set; }
+
         private MudMessageBox MBox { get; set; }
         private Sale SelectedSale { get; set; }
 
@@ -27,6 +30,49 @@ namespace PbxHub.Admin.Components.CallFlows
             if (result != null)
             {
                 await OnDeleteSale.InvokeAsync(id);
+            }
+        }
+
+        private async Task ShowNewStepDlg()
+        {
+            var dialog = DialogService.Show<NewStepDlg>(null);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+            }
+        }
+
+        private async Task ShowEditStepDlg(Sale sale)
+        {
+            if (sale.application.ToLower() == "queue")
+            {
+                var parameters = new DialogParameters { ["Title"] = $"Step {sale.step} {sale.extension}", ["Sale"] = sale };
+                var dialog = DialogService.Show<EditStepQueueDlg>(null, parameters);
+                var result = await dialog.Result;
+                if (!result.Cancelled)
+                {
+
+                }
+            }
+            if (sale.application.ToLower() == "time check")
+            {
+                var parameters = new DialogParameters { ["Title"] = $"Step {sale.step} {sale.extension}" , ["Sale"] = sale };
+                var dialog = DialogService.Show<EditStepTimecheckDlg>(null, parameters);
+                var result = await dialog.Result;
+                if (!result.Cancelled)
+                {
+
+                }
+            }
+            if (sale.application.ToLower() == "voicemail")
+            {
+                var parameters = new DialogParameters { ["Title"] = $"Step {sale.step} {sale.extension}", ["Sale"] = sale };
+                var dialog = DialogService.Show<EditStepVoicemailDlg>(null, parameters);
+                var result = await dialog.Result;
+                if (!result.Cancelled)
+                {
+
+                }
             }
         }
     }

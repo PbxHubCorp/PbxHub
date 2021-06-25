@@ -11,12 +11,6 @@
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
-    <MudItem xs="12">
-        <MudText Align="Align.Center" Color="Color.Info">Call Flow Edit</MudText>
-    </MudItem>
-    <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-    </MudItem>
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
@@ -24,32 +18,11 @@
         }
         <MudGrid>
             <MudItem xs="8">
-                <MudGrid>
-                    <MudItem xs="4">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Step</MudButton>
-                    </MudItem>
-                    <MudItem xs="8">
-                        <MudText Align="Align.Center" Color="Color.Info">Sales</MudText>
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-                    </MudItem>
-                    <MudItem xs="12">
-                        <SaleList Sales="@Sales" />
-                    </MudItem>
-                </MudGrid>
+                <SaleList Sales="@Sales" />
             </MudItem>
             <MudItem xs="4">
                 <MudGrid>
-                    <MudItem xs="6">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Extension</MudButton>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudText Align="Align.Center" Color="Color.Info">Extensions</MudText>
-                    </MudItem>
-                    <MudItem xs="12">
-                        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-                    </MudItem>
+                    
                     <MudItem xs="12">
                         <ExtensionList Extensions="@Extensions" />
                     </MudItem>
