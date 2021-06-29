@@ -13,7 +13,7 @@ namespace PbxHub.Admin.Components.CallFlows
         public string Title { get; set; }
 
         [Parameter]
-        public Sale Sale { get; set; }
+        public Step Step { get; set; }
 
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
@@ -26,9 +26,9 @@ namespace PbxHub.Admin.Components.CallFlows
 
         protected override void OnParametersSet()
         {
-            if (Sale == null)
+            if (Step == null)
             {
-                Sale = new Sale();
+                Step = new Step();
             }
             InitDayChecked();
             base.OnParametersSet();

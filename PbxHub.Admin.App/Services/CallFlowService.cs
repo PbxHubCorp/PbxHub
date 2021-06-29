@@ -9,8 +9,10 @@ namespace PbxHub.Admin.App.Services
     public interface ICallFlowService
     {
         Task<IEnumerable<CallFlow>> GetCallFlows(int clientId);
-        Task<IEnumerable<Sale>> GetSales(int callFlowId);
+        Task<CallFlow> GetCallFlow(int callFlowId);
         Task<IEnumerable<Extension>> GetExtensions(int callFlowId);
+        Task<IEnumerable<PbxTimeZone>> GetTimeZones();
+        Task<CallFlow> GetTemplate(int clientId);
     }
     public class CallFlowService : ICallFlowService
     {
@@ -27,16 +29,24 @@ namespace PbxHub.Admin.App.Services
             return Newtonsoft.Json.JsonConvert.DeserializeObject<CallFlow[]>(json);
         }
 
-        public async Task<IEnumerable<Sale>> GetSales(int callFlowId)
+        public async Task<CallFlow> GetCallFlow(int callFlowId)
         {
-            string json = System.IO.File.ReadAllText("wwwroot/mockups/sales.json");
-            return Newtonsoft.Json.JsonConvert.DeserializeObject<Sale[]>(json);
+            return await HttpClient.GetJsonAsync<CallFlow>($"/api/CallFlow/GetCallFlow/{callFlowId}");
         }
 
         public async Task<IEnumerable<Extension>> GetExtensions(int callFlowId)
         {
-            string json = System.IO.File.ReadAllText("wwwroot/mockups/extensions.json");
-            return Newtonsoft.Json.JsonConvert.DeserializeObject<Extension[]>(json);
+            return await HttpClient.GetJsonAsync<Extension[]>($"/api/CallFlow/GetExtensions/{callFlowId}");
+        }
+
+        public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
+        {
+            return await HttpClient.GetJsonAsync<PbxTimeZone[]>($"/api/CallFlow/GetTimeZones");
+        }
+
+        public async Task<CallFlow> GetTemplate(int clientId)
+        {
+            return await HttpClient.GetJsonAsync<CallFlow>($"/api/CallFlow/GetTemplate/{clientId}");
         }
     }
 }

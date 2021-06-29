@@ -16,19 +16,7 @@
         {
             <DataLoading />
         }
-        <MudGrid>
-            <MudItem xs="8">
-                <SaleList Sales="@Sales" />
-            </MudItem>
-            <MudItem xs="4">
-                <MudGrid>
-                    
-                    <MudItem xs="12">
-                        <ExtensionList Extensions="@Extensions" />
-                    </MudItem>
-                </MudGrid>
-            </MudItem>
-        </MudGrid>
+        <CallFlowEdit CallFlowModel="@CallFlowModel" Extensions="@Extensions" Steps="@Steps" />
     </MudItem>
 </MudGrid>
 
@@ -48,7 +36,8 @@
 
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
-    private List<Sale> Sales { get; set; }
+    private CallFlow CallFlowModel { get; set; }
+    private List<Step> Steps { get; set; }
     private List<Extension> Extensions { get; set; }
 
     protected override void OnInitialized()
@@ -65,16 +54,17 @@
         IsProcessing = true;
         try
         {
-
-
             if (IsEditPage)
             {
-                Sales = (await CallFlowService.GetSales(Id)).ToList();
+                CallFlowModel = await CallFlowService.GetCallFlow(Id);
                 Extensions = (await CallFlowService.GetExtensions(Id)).ToList();
+                Steps = CallFlowModel.steps;
             }
             else
             {
-
+                CallFlowModel = await CallFlowService.GetTemplate(ClientId);
+                Extensions = CallFlowModel.extensions;
+                Steps = CallFlowModel.steps;
             }
         }
         catch (Exception ex)

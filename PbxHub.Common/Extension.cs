@@ -8,7 +8,6 @@ namespace PbxHub.Common
 {
     public class Extension
     {
-        public int id { get; set; }
         public string name { get; set; }
     }
 }

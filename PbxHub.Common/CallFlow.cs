@@ -10,8 +10,17 @@ namespace PbxHub.Common
     {
         public int id { get; set; }
         public string name { get; set; }
-        public int extensions { get; set; }
-        public string description { get; set; }
-        public bool inbound { get; set; }
+        public List<Step> steps { get; set; }
+        public List<Extension> extensions { get; set; }
+        public int clientId { get; set; }
+        public PbxTimeZone timeZone { get; set; }
+
+        public int extensionsCount
+        {
+            get
+            {
+                return extensions.Count;
+            }
+        }
     }
 }

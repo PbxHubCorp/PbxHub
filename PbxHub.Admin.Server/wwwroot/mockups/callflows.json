@@ -2,28 +2,28 @@
   {
     "id": 1,
     "name": "Sales",
-    "extensions": 2,
+    "extensions": [],
     "description": "Sales Queues",
     "inbound": true
   },
   {
     "id": 2,
     "name": "Customer Service",
-    "extensions": 2,
+    "extensions": [],
     "description": "DATA",
     "inbound": true
   },
   {
     "id": 3,
     "name": "Accounting",
-    "extensions": 2,
+    "extensions": [],
     "description": "Accounting Day",
     "inbound": true
   },
   {
     "id": 4,
     "name": "Opertor",
-    "extensions": 2,
+    "extensions": [],
     "description": "Main Line",
     "inbound": true
   }
