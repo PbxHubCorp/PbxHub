@@ -1,0 +1,26 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace PbxHub.Common
+{
+    public class CallFlow
+    {
+        public int id { get; set; }
+        public string name { get; set; }
+        public List<Step> steps { get; set; }
+        public List<Extension> extensions { get; set; }
+        public int clientId { get; set; }
+        public PbxTimeZone timeZone { get; set; }
+
+        public int extensionsCount
+        {
+            get
+            {
+                return extensions.Count;
+            }
+        }
+    }
+}

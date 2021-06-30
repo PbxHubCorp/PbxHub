@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "step": 1,
+    "application": "Time Check",
+    "extension": "start",
+    "destination": "workhours",
+    "description": "m-t hours"
+  },
+  {
+    "id": 2,
+    "step": 2,
+    "application": "Time Check",
+    "extension": "start",
+    "destination": "workhours",
+    "description": "Friday hours"
+  },
+  {
+    "id": 3,
+    "step": 3,
+    "application": "Voicemail",
+    "extension": "start",
+    "destination": "John Doe",
+    "description": "VP Sales"
+  },
+  {
+    "id": 4,
+    "step": 1,
+    "application": "Queue",
+    "extension": "workhours",
+    "destination": "Sales Tier 1",
+    "description": null
+  },
+  {
+    "id": 5,
+    "step": 2,
+    "application": "Queue",
+    "extension": "workhours",
+    "destination": "Sales Tier 2",
+    "description": null
+  },
+  {
+    "id": 6,
+    "step": 3,
+    "application": "Queue",
+    "extension": "workhours",
+    "destination": "Sales Backup",
+    "description": null
+  },
+  {
+    "id": 7,
+    "step": 4,
+    "application": "Voicemail",
+    "extension": "workhours",
+    "destination": "John Doe",
+    "description": "VP Sales"
+  }
+]

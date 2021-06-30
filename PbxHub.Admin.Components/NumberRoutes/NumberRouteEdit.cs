@@ -40,13 +40,17 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private async Task ShowNumberListDlg()
         {
-            var parameters = new DialogParameters { ["QueueEligibleNumbers"] = EligibleNumbers };
+            PhoneNumber selPhoneNumber = EligibleNumbers.Find(x => x.phoneNumber1 == NumberRouteModel.phoneNumber);
+            var parameters = new DialogParameters { ["QueueEligibleNumbers"] = EligibleNumbers, ["SelectedNumber"] = selPhoneNumber };
             var dialog = DialogService.Show<PhoneNumberListDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled && NumberRouteModel != null)
             {
                 PhoneNumber number = (PhoneNumber)result.Data;
-                NumberRouteModel.phoneNumber = number.phoneNumber1;
+                if (number != null)
+                {
+                    NumberRouteModel.phoneNumber = number.phoneNumber1;
+                }
             }
         }
 

@@ -1,7 +1,11 @@
 ﻿@page "/"
+
 @namespace PbxHub.Admin.Server.Pages
+
 @using PbxHub.Admin.App
+
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
 @{
     Layout = null;
 }
@@ -13,24 +17,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PbxHub.Admin.Server</title>
     <base href="~/" />
-    <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
 
-    <link rel="stylesheet" href="https://static2.sharepointonline.com/files/fabric/office-ui-fabric-core/11.0.0/css/fabric.min.css" />
-    <link rel="stylesheet" href="css/fabric-icons-inline.css" /> <!--These are icons for nav not automatically included in the above css.-->
-    <link rel="stylesheet" href="PbxHub.Admin.Server.styles.css" />
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link href="_content/MudBlazor/MudBlazor.min.css" rel="stylesheet" />
-    <link href="css/site.css" rel="stylesheet" />
-    <link href="css/fontawesome.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons" />
+    <link rel="stylesheet" href="css/fontawesome.css" />
+    <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="_content/MudBlazor/MudBlazor.min.css" />
+    <link rel="stylesheet" href="css/site.css" />
 
     <script src="https://cdn.quilljs.com/1.3.6/quill.js"></script>
-    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
-    <script src="_content/BlazorInputFile/inputfile.js"></script>
     <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-
+    <script src="_content/MudBlazor/MudBlazor.min.js"></script>
 </head>
+
 <body>
     <app>
         <environment include="Staging,Production">
@@ -63,8 +63,19 @@
             }, 1000);
         });
         function OpenWebPhone() {
-            window.open('/webphone/index.html', 'Test', 'resizable=0, width=320, height=430, scrollbars=no, toolbar=no, location=no');
-            return false;
+            const dualScreenLeft = window.screenLeft !== undefined ? window.screenLeft : window.screenX;
+            const dualScreenTop = window.screenTop !== undefined ? window.screenTop : window.screenY;
+
+            const width = window.innerWidth ? window.innerWidth : document.documentElement.clientWidth ? document.documentElement.clientWidth : screen.width;
+            const height = window.innerHeight ? window.innerHeight : document.documentElement.clientHeight ? document.documentElement.clientHeight : screen.height;
+
+            const left = (width - 320) / 2 + dualScreenLeft;
+            const top = (height - 430) / 2 + dualScreenTop;
+
+            const phoneWindow = window.open('/webphone/index.html', 'Test',
+                `resizable=0, width=320, height=430, scrollbars=no, toolbar=no, location=no, top=${top}, left=${left}`);
+
+            if (window.focus) phoneWindow.focus();
         }
     </script>
 </body>

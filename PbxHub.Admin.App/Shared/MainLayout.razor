@@ -9,10 +9,10 @@
 @inject IDialogService DialogService
 
 <MudThemeProvider Theme="@CurrentTheme" />
-<MudDialogProvider FullWidth="false" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
+<MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
 <MudSnackbarProvider />
 
-@if (isLoaded)
+@if (IsLoaded)
 {
     <CascadingValue Value="this">
         <MudLayout>
@@ -55,7 +55,7 @@
     public List<Notification> Notifications { get; set; } = new List<Notification>();
     public List<Client> Clients { get; set; } = new List<Client>();
 
-    private bool isLoaded;
+    private bool IsLoaded;
     private bool _navMenuOpen = true;
     private bool _notificationsOpen = false;
     private LoginUser LoginUserData { get; set; }
@@ -152,7 +152,7 @@
         {
             Error.ProcessError(ex);
         }
-        isLoaded = true;
+        IsLoaded = true;
         await base.OnInitializedAsync();
     }
 

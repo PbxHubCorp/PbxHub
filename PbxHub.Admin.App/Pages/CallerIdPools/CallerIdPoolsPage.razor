@@ -6,10 +6,6 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
-@if (IsProcessing)
-{
-    <DataLoading />
-}
 <MudGrid>
     <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Caller Id Pool</MudButton>
@@ -22,6 +18,10 @@
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
     <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
         <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" OnDeleteCallerIdPool="DeleteCallerIdPool" />
     </MudItem>
 </MudGrid>
