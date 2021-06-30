@@ -13,6 +13,7 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<Extension>> GetExtensions(int callFlowId);
         Task<IEnumerable<PbxTimeZone>> GetTimeZones();
         Task<CallFlow> GetTemplate(int clientId);
+        Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow);
     }
     public class CallFlowService : ICallFlowService
     {
@@ -25,8 +26,7 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<CallFlow>> GetCallFlows(int clientId)
         {
-            string json = System.IO.File.ReadAllText("wwwroot/mockups/callflows.json");
-            return Newtonsoft.Json.JsonConvert.DeserializeObject<CallFlow[]>(json);
+            return await HttpClient.GetJsonAsync<CallFlow[]>($"/api/CallFlow/GetCallFlows/{clientId}");
         }
 
         public async Task<CallFlow> GetCallFlow(int callFlowId)
@@ -47,6 +47,11 @@ namespace PbxHub.Admin.App.Services
         public async Task<CallFlow> GetTemplate(int clientId)
         {
             return await HttpClient.GetJsonAsync<CallFlow>($"/api/CallFlow/GetTemplate/{clientId}");
+        }
+
+        public async Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow)
+        {
+            return await HttpClient.PostJsonAsync<CallFlow>($"/api/CallFlow/{clientId}", callFlow);
         }
     }
 }
