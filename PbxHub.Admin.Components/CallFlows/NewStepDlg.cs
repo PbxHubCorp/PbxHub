@@ -8,6 +8,18 @@ namespace PbxHub.Admin.Components.CallFlows
 {
     public partial class NewStepDlg
     {
+        [Parameter]
+        public Step StepModel { get; set; }
+
+        [Parameter]
+        public List<Extension> Extensions { get; set; }
+
+        [Parameter]
+        public List<DestinationType> DestinationTypes { get; set; }
+
+        [Parameter]
+        public List<User> VoicemailUsers { get; set; }
+
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
                 

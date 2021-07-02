@@ -48,8 +48,7 @@
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
-        CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
-        @*try
+        try
         {
             CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
         }
@@ -64,7 +63,7 @@
             });
             CallFlows = null;
             Error.ProcessError(ex);
-        }*@
+        }
         IsProcessing = false;
     }
 
@@ -73,7 +72,33 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/new");
     }
 
-    private async Task DeleteCallFlow(int poolId)
+    private async Task DeleteCallFlow(int callFlowId)
     {
+        IsProcessing = true;
+        try
+        {
+            await CallFlowService.DeleteCallFlow(callFlowId);
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+            Snackbar.Add("The call flow was deleted successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The call flow was deleted successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to delete the call flow.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to delete the call flow.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 }
