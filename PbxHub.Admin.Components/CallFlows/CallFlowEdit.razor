@@ -6,7 +6,10 @@
                 <MudCardContent>
                     <MudGrid>
                         <MudItem xs="12">
-                            <MudText Align="Align.Center" Color="Color.Info">@CallFlowModel.name</MudText>
+                            <MudText Align="Align.Center" Color="Color.Info">
+                                @CallFlowModel.name
+                                <MudIconButton OnClick="@(() => ShowEditNameDlg())" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                            </MudText>                            
                         </MudItem>
                         <MudItem xs="12">
                             <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
@@ -30,7 +33,7 @@
                                         <MudTd DataLabel="Destination">@context.destinationName</MudTd>
                                         <MudTd DataLabel="Description">@context.description</MudTd>
                                         <MudTd>
-                                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowEditStepDlg(context))" />
+                                            <MudIconButton OnClick="@(() => ShowEditStepDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
                                             <MudIconButton OnClick="@(() => DeleteStep(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                                         </MudTd>
                                     </RowTemplate>
@@ -79,15 +82,22 @@
                             {
                                 <MudTable Items="@Extensions" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
                                     <HeaderContent>
-                                        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<Extension, object>(x => x.name))">Name</MudTableSortLabel></MudTh>
+                                        <MudTh>Name</MudTh>
                                         <MudTh />
                                     </HeaderContent>
                                     <RowTemplate>
                                         <MudTd DataLabel="Name">@context.name</MudTd>
-                                        <MudTd>
-                                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
-                                            <MudIconButton OnClick="@(() => DeleteExtension(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
-                                        </MudTd>
+                                        @if (context.name.ToLower() == "start")
+                                        {
+                                            <MudTd />
+                                        }
+                                        else
+                                        {
+                                            <MudTd>
+                                                <MudIconButton OnClick="@(() => ShowEditExtensionDlg(context, true))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                                                <MudIconButton OnClick="@(() => DeleteExtension(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                                            </MudTd>
+                                        }                                        
                                     </RowTemplate>
                                     <PagerContent>
                                         <MudTablePager />
@@ -98,6 +108,8 @@
                                     <MessageContent>
                                         <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
                                         @($"Are you sure you want to remove this extension \"{SelectedExtesion.name}\"?")
+                                        <br />
+                                        If you delete this extension, the steps that belong to that will be also deleted.
                                     </MessageContent>
                                     <YesButton>
                                         <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
@@ -115,15 +127,16 @@
                     </MudGrid>
                 </MudCardContent>
                 <MudCardActions>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Extension</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowEditExtensionDlg(new Extension(), false))">
+                        New Extension
+                    </MudButton>
                 </MudCardActions>
             </MudCard>
         </MudItem>
-        @if (CallFlowModel.id == 0)
-        {
-            <MudItem>
-                <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save">Submit Changes</MudButton>
-            </MudItem>
-        }
+        <MudItem>
+            <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                Submit Changes
+            </MudButton>
+        </MudItem>
     </MudGrid>
 }

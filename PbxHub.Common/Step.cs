@@ -8,6 +8,7 @@ namespace PbxHub.Common
 {
     public class Step
     {
+        public int id { get; set; }
         public Extension stepExtension { get; set; }
         public int stepNumber { get; set; }
         public CallFlowApplication application { get; set; }
@@ -54,6 +55,30 @@ namespace PbxHub.Common
                     destination = new Destination();
                 }
                 destination.name = value;
+            }
+        }
+
+        public string destinationTypeName
+        {
+            get
+            {
+                if (destination != null && destination.type != null)
+                {
+                    return destination.type.name;
+                }
+                return "";
+            }
+            set
+            {
+                if (destination == null)
+                {
+                    destination = new Destination();
+                }
+                if (destination.type == null)
+                {
+                    destination.type = new DestinationType();
+                }
+                destination.type.name = value;
             }
         }
     }

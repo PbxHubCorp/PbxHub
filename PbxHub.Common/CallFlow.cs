@@ -22,5 +22,25 @@ namespace PbxHub.Common
                 return extensions.Count;
             }
         }
+
+        public string timeZoneName
+        {
+            get
+            {
+                if (timeZone == null)
+                {
+                    return "";
+                }
+                return timeZone.standardName;
+            }
+            set
+            {
+                if (timeZone == null)
+                {
+                    timeZone = new PbxTimeZone();
+                }
+                timeZone.standardName = value;
+            }
+        }
     }
 }
