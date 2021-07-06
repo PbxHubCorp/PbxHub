@@ -34,6 +34,9 @@ namespace PbxHub.Admin.Components.CallFlows
         public EventCallback<int> OnDeleteStep { get; set; }
 
         [Parameter]
+        public EventCallback<Step> OnCreateStep { get; set; }
+
+        [Parameter]
         public EventCallback<Extension> OnCreateExtension { get; set; }
 
         [Parameter]
@@ -99,6 +102,8 @@ namespace PbxHub.Admin.Components.CallFlows
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
+                Step step = (Step)result.Data;
+                await OnCreateStep.InvokeAsync(step);
             }
         }
 

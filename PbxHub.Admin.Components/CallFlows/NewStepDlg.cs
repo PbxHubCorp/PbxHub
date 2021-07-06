@@ -29,12 +29,32 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private void OnSubmitHandler()
         {
+            form.Validate();
+            if (ValidSuccess == false)
+            {
+                return;
+            }
 
+            if (StepModel.applicationName == CallFlowApplication.NoOp.ToString())
+            {
+                StepModel.destination = null;                
+            }
+
+            MudDialog.Close(DialogResult.Ok<Step>(StepModel));
         }
 
         private void OnCancelHandler()
         {
             MudDialog.Cancel();
+        }
+
+        private string ValidateStepNumber(int stepNumber)
+        {
+            if (stepNumber < 1)
+            {
+                return "The step number cannot be zero.";
+            }
+            return null;
         }
     }
 }

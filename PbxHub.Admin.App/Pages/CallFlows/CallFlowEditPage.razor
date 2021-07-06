@@ -18,7 +18,7 @@
             <DataLoading />
         }
         <CallFlowEdit CallFlowModel="@CallFlowModel" Extensions="@Extensions" Steps="@Steps" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" VoicemailUsers="@VoicemailUsers"
-                      OnSaveCallFlow="SaveCallFlow" OnDeleteStep="DeleteStep"
+                      OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnDeleteStep="DeleteStep"
                       OnCreateExtension="CreateExtension" OnSaveExtensions="SaveExtensions" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
@@ -213,6 +213,36 @@
             await Layout.AddNotification(new Notification
             {
                 Message = "Failed to delete the extension.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Error
+            });
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task CreateStep(Step step)
+    {
+        IsProcessing = true;
+        try
+        {
+            await CallFlowService.AddStep(Id, step);
+            Snackbar.Add("The step was created successfully.", Severity.Success);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "The step was created successfully.",
+                NotifyTime = DateTime.Now,
+                Type = NotificationType.Success
+            });
+            await InitCallFlowModel();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add("Failed to create new step.", Severity.Error);
+            await Layout.AddNotification(new Notification
+            {
+                Message = "Failed to create new step.",
                 NotifyTime = DateTime.Now,
                 Type = NotificationType.Error
             });
