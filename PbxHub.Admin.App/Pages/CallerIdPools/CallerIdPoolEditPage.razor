@@ -4,7 +4,6 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject INumberRouteService NumberRouteService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -65,13 +64,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -95,24 +88,12 @@
             {
                 await NumberRouteService.AddCallerIdPool(ClientId, callerIdPool);
             }
-            Snackbar.Add("The number route was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The number route was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the number route.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the number route.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

@@ -5,7 +5,6 @@
 
 @inject IAttendantService AttendantService
 @inject IClientService ClientService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -71,24 +70,12 @@
             {
                 await AttendantService.CreateAutoAttendant(ClientId, attendant);
             }
-            Snackbar.Add("The auto attendant was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The auto attendant was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The auto attendant was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the auto attendant.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the auto attendant.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the auto attendant.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -121,13 +108,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

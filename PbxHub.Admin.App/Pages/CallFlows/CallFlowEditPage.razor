@@ -5,7 +5,6 @@
 
 @inject ICallFlowService CallFlowService
 @inject IClientService ClientService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -78,13 +77,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -108,24 +101,12 @@
             {
                 await CallFlowService.CreateCallFlow(ClientId, callFlow);
             }
-            Snackbar.Add("The call flow was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The call flow was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The call flow was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the call flow.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the call flow.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -137,25 +118,13 @@
         try
         {
             await CallFlowService.AddExtension(Id, extension);
-            Snackbar.Add("The extension was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The extension was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The extension was saved successfully.", NotificationType.Success);
             await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the extension.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the extension.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the extension.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -167,25 +136,13 @@
         try
         {
             await CallFlowService.ChangeExtension(Id, extensions);
-            Snackbar.Add("The extensions was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The extensions was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The extensions was saved successfully.", NotificationType.Success);
             await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the extensions.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the extensions.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the extensions.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -197,25 +154,13 @@
         try
         {
             await CallFlowService.DeleteExtension(Id, extensionName);
-            Snackbar.Add("The extension was deleted successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The extension was deleted successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The extension was deleted successfully.", NotificationType.Success);
             await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the extension.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to delete the extension.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to delete the extension.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -227,25 +172,13 @@
         try
         {
             await CallFlowService.AddStep(Id, step);
-            Snackbar.Add("The step was created successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The step was created successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The step was created successfully.", NotificationType.Success);
             await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to create new step.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to create new step.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to create new step.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -257,25 +190,13 @@
         try
         {
             await CallFlowService.DeleteStep(Id, stepId);
-            Snackbar.Add("The step was deleted successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The step was deleted successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The step was deleted successfully.", NotificationType.Success);
             await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the step.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to delete the step.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to delete the step.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

@@ -5,7 +5,6 @@
 
 @inject IQueueService QueueService
 @inject IQueueMemberService QueueMemberService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid Justify="Justify.Center">
@@ -82,13 +81,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -107,24 +100,12 @@
             {
                 await QueueService.CreateQueue(ClientId, queue);
             }
-            Snackbar.Add("The queue was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The queue was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The queue was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the queue.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to delete the queue.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -137,23 +118,11 @@
         {
             await QueueService.DeleteMember(memberId);
             await UpdatePage("members");
-            Snackbar.Add("The queue member was deleted successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The queue member was deleted successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the queue member.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to delete the queue member.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to delete the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -166,23 +135,11 @@
         {
             await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
             await UpdatePage("members");
-            Snackbar.Add("The queue members was added successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The queue members was added successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The queue members was added successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to add the queue members.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to add the queue members.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to add the queue members.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -194,23 +151,11 @@
         try
         {
             await QueueMemberService.Update(member.queueMemberId, member);
-            Snackbar.Add("The queue member was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The queue member was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The queue member was saved successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the queue member.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the queue member.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -223,23 +168,11 @@
         {
             await QueueService.DeleteSupervisor(supervisorId);
             await UpdatePage("supervisors");
-            Snackbar.Add("The queue supervisor was deleted successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The queue supervisor was deleted successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the queue supervisor.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to delete the queue supervisor.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to delete the queue supervisor.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -252,23 +185,11 @@
         {
             await QueueService.AddEligibleSupervisors(Id, supervisors.ToArray<User>());
             await UpdatePage("supervisors");
-            Snackbar.Add("The queue supervisors was added successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The queue supervisors was added successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The queue supervisors was added successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to add the queue supervisors.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to add the queue supervisors.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to add the queue supervisors.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -292,13 +213,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
     }
