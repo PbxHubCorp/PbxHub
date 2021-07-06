@@ -33,11 +33,36 @@ namespace PbxHub.Admin.Components.CallFlows
             if (ValidSuccess == false)
             {
                 return;
-            }
+            }            
 
             if (StepModel.applicationName == CallFlowApplication.NoOp.ToString())
             {
+                StepModel.application = CallFlowApplication.NoOp;
                 StepModel.destination = null;                
+            }
+
+            if (StepModel.applicationName == CallFlowApplication.Destination.ToString())
+            {
+                StepModel.application = CallFlowApplication.Destination;
+                if (StepModel.destination == null)
+                {
+                    StepModel.destination = new Destination();
+                }
+
+                StepModel.destination.type = DestinationTypes.Find(type => type.name == StepModel.destinationTypeName);
+                
+                if (StepModel.destinationTypeName.ToLower() == "user" || StepModel.destinationTypeName.ToLower() == "voicemail")
+                {
+                    User user = VoicemailUsers.Find(x => x.fullName == StepModel.destinationName);
+                    StepModel.destination.id = user.userId;
+                    StepModel.destination.name = user.fullName;
+                }
+            }
+
+            if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString())
+            {
+                StepModel.application = CallFlowApplication.TimeCheck;
+                StepModel.destination = null;
             }
 
             MudDialog.Close(DialogResult.Ok<Step>(StepModel));
