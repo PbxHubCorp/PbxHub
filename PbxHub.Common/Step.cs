@@ -38,6 +38,26 @@ namespace PbxHub.Common
             }
         }
 
+        public string timeCheckExtensionName
+        {
+            get
+            {
+                if (timeCheckExtension != null)
+                {
+                    return timeCheckExtension.name;
+                }
+                return null;
+            }
+            set
+            {
+                if (timeCheckExtension == null)
+                {
+                    timeCheckExtension = new Extension();
+                }
+                timeCheckExtension.name = value;
+            }
+        }
+
         public string destinationName
         {
             get

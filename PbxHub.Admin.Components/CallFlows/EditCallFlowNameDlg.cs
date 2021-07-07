@@ -6,7 +6,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
-    public partial class EditNameDlg
+    public partial class EditCallFlowNameDlg
     {
         [Parameter]
         public CallFlow CallFlowModel { get; set; }

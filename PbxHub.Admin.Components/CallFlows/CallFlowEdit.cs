@@ -31,11 +31,14 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<User> VoicemailUsers { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteStep { get; set; }
-
-        [Parameter]
         public EventCallback<Step> OnCreateStep { get; set; }
 
+        [Parameter]
+        public EventCallback<Step> OnEditStep { get; set; }
+
+        [Parameter]
+        public EventCallback<int> OnDeleteStep { get; set; }
+        
         [Parameter]
         public EventCallback<Extension> OnCreateExtension { get; set; }
 
@@ -97,8 +100,15 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task ShowNewStepDlg()
         {
-            var parameters = new DialogParameters { ["Extensions"] = CallFlowModel.extensions, ["StepModel"] = new Step(), ["DestinationTypes"] = DestinationTypes, ["VoicemailUsers"] = VoicemailUsers };
-            var dialog = DialogService.Show<NewStepDlg>(null, parameters);
+            Step stepModel = new Step
+            {
+                application = CallFlowApplication.NoOp,
+                applicationName = CallFlowApplication.NoOp.ToString(),
+                stepNumber = 1,
+                stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
+            };
+            var parameters = new DialogParameters { ["Extensions"] = CallFlowModel.extensions, ["StepModel"] = stepModel, ["DestinationTypes"] = DestinationTypes, ["VoicemailUsers"] = VoicemailUsers };
+            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
@@ -109,35 +119,14 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task ShowEditStepDlg(Step step)
         {
-            if (step.applicationName.ToLower() == "queue")
+            var parameters = new DialogParameters { ["Extensions"] = CallFlowModel.extensions, ["StepModel"] = step, ["DestinationTypes"] = DestinationTypes, ["VoicemailUsers"] = VoicemailUsers };
+            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
             {
-                var parameters = new DialogParameters { ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}", ["Step"] = step };
-                var dialog = DialogService.Show<EditStepQueueDlg>(null, parameters);
-                var result = await dialog.Result;
-                if (!result.Cancelled)
-                {
-
-                }
-            }
-            if (step.applicationName.ToLower() == "time check")
-            {
-                var parameters = new DialogParameters { ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}", ["Step"] = step };
-                var dialog = DialogService.Show<EditStepTimecheckDlg>(null, parameters);
-                var result = await dialog.Result;
-                if (!result.Cancelled)
-                {
-
-                }
-            }
-            if (step.applicationName.ToLower() == "voicemail")
-            {
-                var parameters = new DialogParameters { ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}", ["Step"] = step };
-                var dialog = DialogService.Show<EditStepVoicemailDlg>(null, parameters);
-                var result = await dialog.Result;
-                if (!result.Cancelled)
-                {
-
-                }
+                step = (Step)result.Data;
+                await OnEditStep.InvokeAsync(step);
+                StateHasChanged();
             }
         }
 
@@ -168,7 +157,7 @@ namespace PbxHub.Admin.Components.CallFlows
         private async Task ShowEditNameDlg()
         {
             var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel, ["PbxTimeZones"] = PbxTimeZones };
-            var dialog = DialogService.Show<EditNameDlg>(null, parameters);
+            var dialog = DialogService.Show<EditCallFlowNameDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
