@@ -7,7 +7,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
-    public partial class EditStepDlg
+    public partial class NewStepDlg
     {
         [Parameter]
         public Step StepModel { get; set; }
@@ -80,7 +80,7 @@ namespace PbxHub.Admin.Components.CallFlows
             {
                 StepModel.application = CallFlowApplication.TimeCheck;
                 StepModel.destination = null;
-                
+
                 if (StepModel.timeCheckHours == null)
                 {
                     StepModel.timeCheckHours = new OpenHours();

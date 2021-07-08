@@ -17,7 +17,7 @@
             <DataLoading />
         }
         <CallFlowEdit CallFlowModel="@CallFlowModel" Extensions="@Extensions" Steps="@Steps" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" VoicemailUsers="@VoicemailUsers"
-                      OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnDeleteStep="DeleteStep"
+                      OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
                       OnCreateExtension="CreateExtension" OnSaveExtensions="SaveExtensions" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
@@ -95,11 +95,11 @@
         {
             if (IsEditPage)
             {
-
+                CallFlowModel = await CallFlowService.EditCallFlow(callFlow);
             }
             else
             {
-                await CallFlowService.CreateCallFlow(ClientId, callFlow);
+                CallFlowModel = await CallFlowService.CreateCallFlow(ClientId, callFlow);
             }
             await Layout.AddNotification("The call flow was saved successfully.", NotificationType.Success);
             StateHasChanged();
@@ -117,9 +117,8 @@
         IsProcessing = true;
         try
         {
-            await CallFlowService.AddExtension(Id, extension);
+            CallFlowModel = await CallFlowService.AddExtension(Id, extension);
             await Layout.AddNotification("The extension was saved successfully.", NotificationType.Success);
-            await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
@@ -135,9 +134,8 @@
         IsProcessing = true;
         try
         {
-            await CallFlowService.ChangeExtension(Id, extensions);
+            CallFlowModel = await CallFlowService.ChangeExtension(Id, extensions);
             await Layout.AddNotification("The extensions was saved successfully.", NotificationType.Success);
-            await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
@@ -171,14 +169,30 @@
         IsProcessing = true;
         try
         {
-            await CallFlowService.AddStep(Id, step);
+            CallFlowModel = await CallFlowService.AddStep(Id, step);
             await Layout.AddNotification("The step was created successfully.", NotificationType.Success);
-            await InitCallFlowModel();
             StateHasChanged();
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("Failed to create new step.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditStep(Step step)
+    {
+        IsProcessing = true;
+        try
+        {
+            CallFlowModel = await CallFlowService.EditStep(Id, step);
+            await Layout.AddNotification("The step was saved successfolly.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

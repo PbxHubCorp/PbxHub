@@ -108,7 +108,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
             };
             var parameters = new DialogParameters { ["Extensions"] = CallFlowModel.extensions, ["StepModel"] = stepModel, ["DestinationTypes"] = DestinationTypes, ["VoicemailUsers"] = VoicemailUsers };
-            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
+            var dialog = DialogService.Show<NewStepDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
@@ -119,14 +119,43 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task ShowEditStepDlg(Step step)
         {
-            var parameters = new DialogParameters { ["Extensions"] = CallFlowModel.extensions, ["StepModel"] = step, ["DestinationTypes"] = DestinationTypes, ["VoicemailUsers"] = VoicemailUsers };
-            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
+            if (step.application == CallFlowApplication.NoOp)
             {
-                step = (Step)result.Data;
-                await OnEditStep.InvokeAsync(step);
-                StateHasChanged();
+                var parameters = new DialogParameters { ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}", ["Extensions"] = CallFlowModel.extensions, ["StepModel"] = step, ["DestinationTypes"] = DestinationTypes, ["VoicemailUsers"] = VoicemailUsers };
+                var dialog = DialogService.Show<EditStepNoOpDlg>(null, parameters);
+                var result = await dialog.Result;
+                if (!result.Cancelled)
+                {
+                    step = (Step)result.Data;
+                    await OnEditStep.InvokeAsync(step);
+                    StateHasChanged();
+                }
+            }
+
+            if (step.application == CallFlowApplication.TimeCheck)
+            {
+                var parameters = new DialogParameters { ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}", ["Extensions"] = CallFlowModel.extensions, ["StepModel"] = step };
+                var dialog = DialogService.Show<EditStepTimecheckDlg>(null, parameters);
+                var result = await dialog.Result;
+                if (!result.Cancelled)
+                {
+                    step = (Step)result.Data;
+                    await OnEditStep.InvokeAsync(step);
+                    StateHasChanged();
+                }
+            }
+
+            if (step.application == CallFlowApplication.Destination)
+            {
+                var parameters = new DialogParameters { ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}", ["StepModel"] = step, ["DestinationTypes"] = DestinationTypes, ["VoicemailUsers"] = VoicemailUsers };
+                var dialog = DialogService.Show<EditStepDestinationDlg>(null, parameters);
+                var result = await dialog.Result;
+                if (!result.Cancelled)
+                {
+                    step = (Step)result.Data;
+                    await OnEditStep.InvokeAsync(step);
+                    StateHasChanged();
+                }
             }
         }
 
