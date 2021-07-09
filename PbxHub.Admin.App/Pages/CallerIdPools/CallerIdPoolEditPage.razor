@@ -82,11 +82,11 @@
         {
             if (IsEditPage)
             {
-                await NumberRouteService.EditCallerIdPool(callerIdPool);
+                CallerIdPool = await NumberRouteService.EditCallerIdPool(callerIdPool);
             }
             else
             {
-                await NumberRouteService.AddCallerIdPool(ClientId, callerIdPool);
+                CallerIdPool = await NumberRouteService.AddCallerIdPool(ClientId, callerIdPool);
             }
             await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
             StateHasChanged();

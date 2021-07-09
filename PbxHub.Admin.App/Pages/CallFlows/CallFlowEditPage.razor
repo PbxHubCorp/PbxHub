@@ -16,7 +16,8 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" Extensions="@Extensions" Steps="@Steps" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" VoicemailUsers="@VoicemailUsers"
+        <CallFlowEdit CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" 
+                      VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues"
                       OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
                       OnCreateExtension="CreateExtension" OnSaveExtensions="SaveExtensions" OnDeleteExtension="DeleteExtension" />
     </MudItem>
@@ -39,11 +40,12 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
-    private List<Step> Steps { get; set; }
-    private List<Extension> Extensions { get; set; }
     private List<PbxTimeZone> PbxTimeZones { get; set; }
     private List<DestinationType> DestinationTypes { get; set; }
     private List<User> VoicemailUsers { get; set; }
+    private List<AutoAttendant> AutoAttendants { get; set; }
+    private List<CallFlow> CallFlows { get; set; }
+    private List<Queue> Queues { get; set; }
 
     protected override void OnInitialized()
     {
@@ -62,17 +64,16 @@
             DestinationTypes = (await CallFlowService.GetDestinationTypes(ClientId)).ToList();
             PbxTimeZones = (await CallFlowService.GetTimeZones()).ToList();
             VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).ToList();
+            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
+            Queues = (await ClientService.GetQueues(ClientId)).ToList();
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
             if (IsEditPage)
             {
                 CallFlowModel = await CallFlowService.GetCallFlow(Id);
-                Extensions = (await CallFlowService.GetExtensions(Id)).ToList();
-                Steps = CallFlowModel.steps;
             }
             else
             {
                 CallFlowModel = await CallFlowService.GetTemplate(ClientId);
-                Extensions = CallFlowModel.extensions;
-                Steps = CallFlowModel.steps;
             }
         }
         catch (Exception ex)

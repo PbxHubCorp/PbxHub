@@ -93,11 +93,11 @@
         {
             if (IsEditPage)
             {
-                await NumberRouteService.Update(Id, numberRoute);
+                NumberRoute = await NumberRouteService.Update(Id, numberRoute);
             }
             else
             {
-                await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
+                NumberRoute = await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
             }
             await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
             StateHasChanged();

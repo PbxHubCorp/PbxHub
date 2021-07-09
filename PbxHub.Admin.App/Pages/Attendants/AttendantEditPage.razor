@@ -64,11 +64,11 @@
         {
             if (IsEditPage)
             {
-                await AttendantService.EditAutoAttendant(attendant);
+                AutoAttendant = await AttendantService.EditAutoAttendant(attendant);
             }
             else
             {
-                await AttendantService.CreateAutoAttendant(ClientId, attendant);
+                AutoAttendant = await AttendantService.CreateAutoAttendant(ClientId, attendant);
             }
             await Layout.AddNotification("The auto attendant was saved successfully.", NotificationType.Success);
             StateHasChanged();

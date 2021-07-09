@@ -9,7 +9,7 @@
                             <MudText Align="Align.Center" Color="Color.Info">
                                 @CallFlowModel.name
                                 <MudIconButton OnClick="@(() => ShowEditNameDlg())" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
-                            </MudText>                            
+                            </MudText>
                         </MudItem>
                         <MudItem xs="12">
                             <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
@@ -34,7 +34,7 @@
                                         <MudTd DataLabel="Destination Type">
                                             @if (context.application == CallFlowApplication.TimeCheck)
                                             {
-                                                @("Extension")                               
+                                                @("Extension")
                                             }
                                             else
                                             {
@@ -117,7 +117,7 @@
                                                 <MudIconButton OnClick="@(() => ShowEditExtensionDlg(context, true))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
                                                 <MudIconButton OnClick="@(() => DeleteExtension(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                                             </MudTd>
-                                        }                                        
+                                        }
                                     </RowTemplate>
                                     <PagerContent>
                                         <MudTablePager />

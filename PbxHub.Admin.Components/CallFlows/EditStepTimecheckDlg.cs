@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -24,18 +23,23 @@ namespace PbxHub.Admin.Components.CallFlows
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
         private Dictionary<int, bool> DayChecked { get; set; }
+        private string TimeCheckExtensionName { get; set; }
+        private DayOfWeek StartDay { get; set; }
+        private DayOfWeek EndDay { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
 
         protected override void OnParametersSet()
         {
+            TimeCheckExtensionName = StepModel.timeCheckExtensionName;
             if (StepModel.timeCheckHours == null)
             {
                 StepModel.timeCheckHours = new OpenHours();
             }
-
             startTimeSpan = GetTimeSpan(StepModel.timeCheckHours.startTime);
             endTimeSpan = GetTimeSpan(StepModel.timeCheckHours.endTime);
+            StartDay = StepModel.timeCheckHours.startDay;
+            EndDay = StepModel.timeCheckHours.endDay;
             InitDayChecked();
             base.OnParametersSet();
         }
@@ -47,18 +51,21 @@ namespace PbxHub.Admin.Components.CallFlows
             {
                 return;
             }
-
+            
             StepModel.application = CallFlowApplication.TimeCheck;
             StepModel.destination = null;
-
+            
+            StepModel.timeCheckExtension = Extensions.Find(x => x.name == TimeCheckExtensionName);
+            
             if (StepModel.timeCheckHours == null)
             {
                 StepModel.timeCheckHours = new OpenHours();
             }
-
+            StepModel.timeCheckHours.startDay = StartDay;
+            StepModel.timeCheckHours.endDay = EndDay;
             StepModel.timeCheckHours.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
-            StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
-
+            StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);            
+            
             MudDialog.Close(DialogResult.Ok<Step>(StepModel));
         }
 
@@ -91,12 +98,9 @@ namespace PbxHub.Admin.Components.CallFlows
                 return;
             }
 
-            if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString() && StepModel.timeCheckHours != null)
+            for (int i = StartDay.GetHashCode(); i <= EndDay.GetHashCode(); i++)
             {
-                for (int i = StepModel.timeCheckHours.startDay.GetHashCode(); i <= StepModel.timeCheckHours.endDay.GetHashCode(); i++)
-                {
-                    DayChecked[i] = true;
-                }
+                DayChecked[i] = true;
             }
         }
 
@@ -115,58 +119,54 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private void OnCheckChanged(DayOfWeek day)
         {
-            if (StepModel.timeCheckHours == null)
-            {
-                StepModel.timeCheckHours = new OpenHours();
-            }
-            if (day <= StepModel.timeCheckHours.startDay)
+            if (day <= StartDay)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.startDay = day + 1;
+                    StartDay = day + 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.startDay = day;
+                    StartDay = day;
                 }
                 InitDayChecked();
                 return;
             }
 
-            if (day >= StepModel.timeCheckHours.endDay)
+            if (day >= EndDay)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.endDay = day - 1;
+                    EndDay = day - 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.endDay = day;
+                    EndDay = day;
                 }
                 InitDayChecked();
                 return;
             }
 
-            if (day - StepModel.timeCheckHours.startDay <= StepModel.timeCheckHours.endDay - day)
+            if (day - StartDay <= EndDay - day)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.startDay = day + 1;
+                    StartDay = day + 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.startDay = day;
+                    StartDay = day;
                 }
             }
             else
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.endDay = day - 1;
+                    EndDay = day - 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.endDay = day;
+                    EndDay = day;
                 }
             }
             InitDayChecked();

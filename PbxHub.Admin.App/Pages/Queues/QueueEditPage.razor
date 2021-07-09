@@ -98,7 +98,7 @@
             }
             else
             {
-                await QueueService.CreateQueue(ClientId, queue);
+                Queue = await QueueService.CreateQueue(ClientId, queue);
             }
             await Layout.AddNotification("The queue was saved successfully.", NotificationType.Success);
             StateHasChanged();

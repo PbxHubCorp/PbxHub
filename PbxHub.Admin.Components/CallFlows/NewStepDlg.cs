@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -19,7 +18,16 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
-        public List<User> VoicemailUsers { get; set; }
+        public List<User> VoicemailUsers { get; set; } = new List<User>();
+
+        [Parameter]
+        public List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
+
+        [Parameter]
+        public List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
+
+        [Parameter]
+        public List<Queue> Queues { get; set; } = new List<Queue>();
 
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
@@ -38,7 +46,6 @@ namespace PbxHub.Admin.Components.CallFlows
             {
                 StepModel.timeCheckHours = new OpenHours();
             }
-
             startTimeSpan = GetTimeSpan(StepModel.timeCheckHours.startTime);
             endTimeSpan = GetTimeSpan(StepModel.timeCheckHours.endTime);
             InitDayChecked();
@@ -73,6 +80,24 @@ namespace PbxHub.Admin.Components.CallFlows
                     User user = VoicemailUsers.Find(x => x.fullName == StepModel.destinationName);
                     StepModel.destination.id = user.userId;
                     StepModel.destination.name = user.fullName;
+                }
+                if (StepModel.destinationTypeName.ToLower() == "autoattendant")
+                {
+                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == StepModel.destinationName);
+                    StepModel.destination.id = autoAttendant.id;
+                    StepModel.destination.name = autoAttendant.planName;
+                }
+                if (StepModel.destinationTypeName.ToLower() == "callflow")
+                {
+                    CallFlow callFlow = CallFlows.Find(x => x.name == StepModel.destinationName);
+                    StepModel.destination.id = callFlow.id;
+                    StepModel.destination.name = callFlow.name;
+                }
+                if (StepModel.destinationTypeName.ToLower() == "queue")
+                {
+                    Queue queue = Queues.Find(x => x.queueName == StepModel.destinationName);
+                    StepModel.destination.id = queue.queueId;
+                    StepModel.destination.name = queue.queueName;
                 }
             }
 
