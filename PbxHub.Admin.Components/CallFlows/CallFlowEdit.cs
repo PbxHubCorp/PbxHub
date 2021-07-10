@@ -145,7 +145,10 @@ namespace PbxHub.Admin.Components.CallFlows
                     ["Extensions"] = CallFlowModel.extensions,
                     ["StepModel"] = step,
                     ["DestinationTypes"] = DestinationTypes,
-                    ["VoicemailUsers"] = VoicemailUsers
+                    ["VoicemailUsers"] = VoicemailUsers,
+                    ["AutoAttendants"] = AutoAttendants,
+                    ["CallFlows"] = CallFlows,
+                    ["Queues"] = Queues
                 };
                 var dialog = DialogService.Show<EditStepNoOpDlg>(null, parameters);
                 var result = await dialog.Result;

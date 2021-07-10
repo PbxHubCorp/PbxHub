@@ -28,7 +28,7 @@ namespace PbxHub.Admin.Components.CallFlows
         private DayOfWeek EndDay { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
-
+        
         protected override void OnParametersSet()
         {
             TimeCheckExtensionName = StepModel.timeCheckExtensionName;
@@ -64,7 +64,7 @@ namespace PbxHub.Admin.Components.CallFlows
             StepModel.timeCheckHours.startDay = StartDay;
             StepModel.timeCheckHours.endDay = EndDay;
             StepModel.timeCheckHours.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
-            StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);            
+            StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
             
             MudDialog.Close(DialogResult.Ok<Step>(StepModel));
         }
