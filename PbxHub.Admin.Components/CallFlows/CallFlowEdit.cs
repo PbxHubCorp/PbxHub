@@ -218,7 +218,7 @@ namespace PbxHub.Admin.Components.CallFlows
         private async Task ShowEditNameDlg()
         {
             var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel, ["PbxTimeZones"] = PbxTimeZones };
-            var dialog = DialogService.Show<EditCallFlowNameDlg>(null, parameters);
+            var dialog = DialogService.Show<EditCallFlowDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {

@@ -39,7 +39,7 @@ namespace PbxHub.Admin.Components.CallFlows
         private bool ValidSuccess { get; set; }
 
         private string ApplicationName { get; set; }
-        private string ExtensionName { get; set; }
+        private string StepExtensionName { get; set; }
         private int StepNumber { get; set; }
         private Dictionary<int, bool> DayChecked { get; set; }
         private string TimeCheckExtensionName { get; set; }
@@ -53,7 +53,7 @@ namespace PbxHub.Admin.Components.CallFlows
         protected override void OnParametersSet()
         {
             ApplicationName = StepModel.applicationName;
-            ExtensionName = StepModel.stepExtensionName;
+            StepExtensionName = StepModel.stepExtensionName;
             StepNumber = StepModel.stepNumber;
             TimeCheckExtensionName = StepModel.timeCheckExtensionName;
             if (StepModel.timeCheckHours == null)
@@ -156,7 +156,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private string ValidateTimeCheckExtension(string timeCheckExtensioinName)
         {
-            if (StepModel.stepExtensionName == timeCheckExtensioinName)
+            if (StepExtensionName == timeCheckExtensioinName)
             {
                 return "The time check extension can't be same with step extension";
             }
@@ -180,7 +180,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 return;
             }
 
-            if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString() && StepModel.timeCheckHours != null)
+            if (ApplicationName == CallFlowApplication.TimeCheck.ToString())
             {
                 for (int i = StartDay.GetHashCode(); i <= EndDay.GetHashCode(); i++)
                 {
@@ -204,10 +204,6 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private void OnCheckChanged(DayOfWeek day)
         {
-            if (StepModel.timeCheckHours == null)
-            {
-                StepModel.timeCheckHours = new OpenHours();
-            }
             if (day <= StartDay)
             {
                 if (DayChecked[day.GetHashCode()] == true)

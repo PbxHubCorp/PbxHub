@@ -5,7 +5,7 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
-    public partial class EditCallFlowNameDlg
+    public partial class EditCallFlowDlg
     {
         [Parameter]
         public CallFlow CallFlowModel { get; set; }
@@ -18,13 +18,23 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+        private string CallFlowName { get; set; }
+        private string TimeZoneName { get; set; }
+
+        protected override void OnParametersSet()
+        {
+            CallFlowName = CallFlowModel.name;
+            TimeZoneName = CallFlowModel.timeZoneName;
+            base.OnParametersSet();
+        }
 
         private void OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == CallFlowModel.timeZoneName);
+                CallFlowModel.name = CallFlowName;
+                PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == TimeZoneName);
                 CallFlowModel.timeZone = timeZone;
                 MudDialog.Close(DialogResult.Ok<CallFlow>(CallFlowModel));
             }

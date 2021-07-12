@@ -19,7 +19,7 @@
                     </MudSelect>
                 </MudItem>
                 <MudItem xs="12">
-                    @if (DestinationTypeName.ToLower() == "voicemail")
+                    @if (DestinationTypeName.ToLower() == "user" || DestinationTypeName.ToLower() == "voicemail")
                     {
                         <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
                             @foreach (var vuser in VoicemailUsers)
