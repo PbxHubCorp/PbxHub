@@ -15,7 +15,7 @@
             <MudTd DataLabel="Extensions">@context.extensionsCount</MudTd>
             <MudTd DataLabel="Steps">@context.stepsCount</MudTd>
             <MudTd DataLabel="Time Zone">@context.timeZoneName</MudTd>
-            <MudTd>
+            <MudTd Class="action">
                 <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>

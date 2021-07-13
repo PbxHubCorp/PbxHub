@@ -1,7 +1,7 @@
 ﻿@if (CallFlowModel != null)
 { 
     <MudGrid Justify="Justify.Center">
-        <MudItem xs="8">
+        <MudItem xs="12" sm="12" md="8">
             <MudCard>
                 <MudCardContent>
                     <MudGrid>
@@ -52,7 +52,7 @@
                                             }
                                         </MudTd>
                                         <MudTd DataLabel="Description">@context.description</MudTd>
-                                        <MudTd>
+                                        <MudTd Class="action">
                                             <MudIconButton OnClick="@(() => ShowEditStepDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
                                             <MudIconButton OnClick="@(() => DeleteStep(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                                         </MudTd>
@@ -87,7 +87,7 @@
                 </MudCardActions>
             </MudCard>
         </MudItem>
-        <MudItem xs="4">
+        <MudItem xs="12" sm="12" md="4">
             <MudCard>
                 <MudCardContent>
                     <MudGrid>
@@ -109,11 +109,11 @@
                                         <MudTd DataLabel="Name">@context.name</MudTd>
                                         @if (context.name.ToLower() == "start")
                                         {
-                                            <MudTd />
+                                            <MudTd Class="action" />
                                         }
                                         else
                                         {
-                                            <MudTd>
+                                            <MudTd Class="action">
                                                 <MudIconButton OnClick="@(() => ShowEditExtensionDlg(context, true))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
                                                 <MudIconButton OnClick="@(() => DeleteExtension(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                                             </MudTd>

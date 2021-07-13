@@ -17,7 +17,7 @@
             <MudTd DataLabel="TTS Open Type">@context.ttsOpenGreetingType</MudTd>
             <MudTd DataLabel="TTS Closed Type">@context.ttsClosedGreetingType</MudTd>
             <MudTd DataLabel="Time Based">@(context.timeBased? "Yes" : "No")</MudTd>
-            <MudTd>
+            <MudTd Class="action">
                 <MudLink Href="@($"{ClientId}/attendants/{context.id}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>

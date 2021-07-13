@@ -224,3 +224,9 @@ app {
         height: 100vh;
     }
 }
+
+@media (max-width: 600px) {
+    td.mud-table-cell.action:before {
+        content: normal;
+    }
+}
