@@ -15,70 +15,70 @@
                             <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
                         </MudItem>
                         <MudItem xs="12">
-                            @if (Steps != null)
-                            {
-                                <MudTable Items="@Steps" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-                                    <HeaderContent>
-                                        <MudTh>Step</MudTh>
-                                        <MudTh>Application</MudTh>
-                                        <MudTh>Extension</MudTh>
-                                        <MudTh>Destination Type</MudTh>
-                                        <MudTh>Destination</MudTh>
-                                        <MudTh>Description</MudTh>
-                                        <MudTh />
-                                    </HeaderContent>
-                                    <RowTemplate>
-                                        <MudTd DataLabel="Step">@context.stepNumber</MudTd>
-                                        <MudTd DataLabel="Application">@context.applicationName</MudTd>
-                                        <MudTd DataLabel="Extension">@context.stepExtensionName</MudTd>
-                                        <MudTd DataLabel="Destination Type">
-                                            @if (context.application == CallFlowApplication.TimeCheck)
-                                            {
-                                                @("Extension")
-                                            }
-                                            else
-                                            {
-                                                @context.destinationTypeName
-                                            }
-                                        </MudTd>
-                                        <MudTd DataLabel="Destination">
-                                            @if (context.application == CallFlowApplication.TimeCheck)
-                                            {
-                                                @context.timeCheckExtensionName
-                                            }
-                                            else
-                                            {
-                                                @context.destinationName
-                                            }
-                                        </MudTd>
-                                        <MudTd DataLabel="Description">@context.description</MudTd>
-                                        <MudTd Class="action">
-                                            <MudIconButton OnClick="@(() => ShowEditStepDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
-                                            <MudIconButton OnClick="@(() => DeleteStep(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
-                                        </MudTd>
-                                    </RowTemplate>
-                                    <PagerContent>
-                                        <MudTablePager />
-                                    </PagerContent>
-                                </MudTable>
+                        @if (Steps != null)
+                        {
+                            <MudTable Items="@Steps" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+                                <HeaderContent>
+                                    <MudTh>Step</MudTh>
+                                    <MudTh>Application</MudTh>
+                                    <MudTh>Extension</MudTh>
+                                    <MudTh>Destination Type</MudTh>
+                                    <MudTh>Destination</MudTh>
+                                    <MudTh>Description</MudTh>
+                                    <MudTh />
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd DataLabel="Step">@context.stepNumber</MudTd>
+                                    <MudTd DataLabel="Application">@context.applicationName</MudTd>
+                                    <MudTd DataLabel="Extension">@context.stepExtensionName</MudTd>
+                                    <MudTd DataLabel="Destination Type">
+                                    @if (context.application == CallFlowApplication.TimeCheck)
+                                    {
+                                        @("Extension")
+                                    }
+                                    else
+                                    {
+                                        @context.destinationTypeName
+                                    }
+                                    </MudTd>
+                                    <MudTd DataLabel="Destination">
+                                    @if (context.application == CallFlowApplication.TimeCheck)
+                                    {
+                                        @context.timeCheckExtensionName
+                                    }
+                                    else
+                                    {
+                                        @context.destinationName
+                                    }
+                                    </MudTd>
+                                    <MudTd DataLabel="Description">@context.description</MudTd>
+                                    <MudTd>
+                                        <MudIconButton OnClick="@(() => ShowEditStepDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                                        <MudIconButton OnClick="@(() => DeleteStep(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                                    </MudTd>
+                                </RowTemplate>
+                                <PagerContent>
+                                    <MudTablePager />
+                                </PagerContent>
+                            </MudTable>
 
-                                <MudMessageBox @ref="MBox1" Title="Delete Confirmation">
-                                    <MessageContent>
-                                        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-                                        @($"Are you sure you want to remove this step \"{SelectedStep.applicationName}\"?")
-                                    </MessageContent>
-                                    <YesButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-                                    </YesButton>
-                                    <CancelButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-                                    </CancelButton>
-                                </MudMessageBox>
-                            }
-                            else
-                            {
-                                <MudText Typo="Typo.overline" Color="Color.Info">No Data of Call Flows</MudText>
-                            }
+                            <MudMessageBox @ref="MBox1" Title="Delete Confirmation">
+                                <MessageContent>
+                                    <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+                                    @($"Are you sure you want to remove this step \"{SelectedStep.applicationName}\"?")
+                                </MessageContent>
+                                <YesButton>
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+                                </YesButton>
+                                <CancelButton>
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+                                </CancelButton>
+                            </MudMessageBox>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.overline" Color="Color.Info">No Data of Call Flows</MudText>
+                        }
                         </MudItem>
                     </MudGrid>
                 </MudCardContent>
@@ -98,51 +98,51 @@
                             <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
                         </MudItem>
                         <MudItem xs="12">
-                            @if (Extensions != null)
-                            {
-                                <MudTable Items="@Extensions" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-                                    <HeaderContent>
-                                        <MudTh>Name</MudTh>
-                                        <MudTh />
-                                    </HeaderContent>
-                                    <RowTemplate>
-                                        <MudTd DataLabel="Name">@context.name</MudTd>
-                                        @if (context.name.ToLower() == "start")
-                                        {
-                                            <MudTd Class="action" />
-                                        }
-                                        else
-                                        {
-                                            <MudTd Class="action">
-                                                <MudIconButton OnClick="@(() => ShowEditExtensionDlg(context, true))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
-                                                <MudIconButton OnClick="@(() => DeleteExtension(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
-                                            </MudTd>
-                                        }
-                                    </RowTemplate>
-                                    <PagerContent>
-                                        <MudTablePager />
-                                    </PagerContent>
-                                </MudTable>
+                        @if (Extensions != null)
+                        {
+                            <MudTable Items="@Extensions" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+                                <HeaderContent>
+                                    <MudTh>Name</MudTh>
+                                    <MudTh />
+                                </HeaderContent>
+                                <RowTemplate>
+                                    <MudTd DataLabel="Name">@context.name</MudTd>
+                                    @if (context.name.ToLower() == "start")
+                                    {
+                                        <MudTd />
+                                    }
+                                    else
+                                    {
+                                        <MudTd>
+                                            <MudIconButton OnClick="@(() => ShowEditExtensionDlg(context, true))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                                            <MudIconButton OnClick="@(() => DeleteExtension(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                                        </MudTd>
+                                    }
+                                </RowTemplate>
+                                <PagerContent>
+                                    <MudTablePager />
+                                </PagerContent>
+                            </MudTable>
 
-                                <MudMessageBox @ref="MBox2" Title="Delete Confirmation">
-                                    <MessageContent>
-                                        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-                                        @($"Are you sure you want to remove this extension \"{SelectedExtesion.name}\"?")
-                                        <br />
-                                        If you delete this extension, the steps that belong to that will be also deleted.
-                                    </MessageContent>
-                                    <YesButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-                                    </YesButton>
-                                    <CancelButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-                                    </CancelButton>
-                                </MudMessageBox>
-                            }
-                            else
-                            {
-                                <MudText Typo="Typo.overline" Color="Color.Info">No Data of Call Flows</MudText>
-                            }
+                            <MudMessageBox @ref="MBox2" Title="Delete Confirmation">
+                                <MessageContent>
+                                    <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+                                    @($"Are you sure you want to remove this extension \"{SelectedExtesion.name}\"?")
+                                    <br />
+                                    If you delete this extension, the steps that belong to that will be also deleted.
+                                </MessageContent>
+                                <YesButton>
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+                                </YesButton>
+                                <CancelButton>
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+                                </CancelButton>
+                            </MudMessageBox>
+                        }
+                        else
+                        {
+                            <MudText Typo="Typo.overline" Color="Color.Info">No Data of Call Flows</MudText>
+                        }
                         </MudItem>
                     </MudGrid>
                 </MudCardContent>

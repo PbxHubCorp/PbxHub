@@ -39,21 +39,15 @@ else
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">                        
-                        <MudField Label="Destination Type" Variant="Variant.Outlined" InnerPadding="false" Margin="Margin.Dense">
-                            <MudRadioGroup @bind-SelectedOption="@NumberRouteModel.destinationTypeName">
-                            @foreach (var type in DestinationTypes)
+                        <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="NumberRouteModel.destinationTypeName">
+                        @foreach (var type in DestinationTypes)
+                        {
+                            @if (type.name != "User" || NumberRouteModel.userFirstName == "None")
                             {
-                                @if (type.name == "User" && NumberRouteModel.userFirstName != "None")
-                                {
-                                    <MudRadio Option="@type.name" Color="Color.Info" Disabled="true">@type.name</MudRadio>
-                                }
-                                else
-                                {
-                                    <MudRadio Option="@type.name" Color="Color.Info">@type.name</MudRadio>
-                                }
+                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
                             }
-                            </MudRadioGroup>
-                        </MudField>
+                        }
+                        </MudSelect>
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
