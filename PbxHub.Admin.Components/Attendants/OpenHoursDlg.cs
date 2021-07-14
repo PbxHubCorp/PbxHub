@@ -23,6 +23,8 @@ namespace PbxHub.Admin.Components.Attendants
         private Dictionary<int, bool> DayChecked { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
+        private DayOfWeek StartDay { get; set; }
+        private DayOfWeek EndDay { get; set; }
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
@@ -34,6 +36,8 @@ namespace PbxHub.Admin.Components.Attendants
             }
             startTimeSpan = GetTimeSpan(OpenHoursModel.startTime);
             endTimeSpan = GetTimeSpan(OpenHoursModel.endTime);
+            StartDay = OpenHoursModel.startDay;
+            EndDay = OpenHoursModel.endDay;
             InitDayChecked();
         }
 
@@ -54,7 +58,7 @@ namespace PbxHub.Admin.Components.Attendants
                 return;
             }
 
-            for (int i = OpenHoursModel.startDay.GetHashCode(); i <= OpenHoursModel.endDay.GetHashCode(); i++)
+            for (int i = StartDay.GetHashCode(); i <= EndDay.GetHashCode(); i++)
             {
                 DayChecked[i] = true;
             }
@@ -65,6 +69,8 @@ namespace PbxHub.Admin.Components.Attendants
             form.Validate();
             if (ValidSuccess)
             {
+                OpenHoursModel.startDay = StartDay;
+                OpenHoursModel.endDay = EndDay;
                 OpenHoursModel.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
                 OpenHoursModel.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
                 MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
@@ -98,54 +104,54 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void OnCheckChanged(DayOfWeek day)
         {
-            if (day <= OpenHoursModel.startDay)
+            if (day <= StartDay)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    OpenHoursModel.startDay = day + 1;
+                    StartDay = day + 1;
                 }
                 else
                 {
-                    OpenHoursModel.startDay = day;
+                    StartDay = day;
                 }
                 InitDayChecked();
                 return;
             }
 
-            if (day >= OpenHoursModel.endDay)
+            if (day >= EndDay)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    OpenHoursModel.endDay = day - 1;
+                    EndDay = day - 1;
                 }
                 else
                 {
-                    OpenHoursModel.endDay = day;
+                    EndDay = day;
                 }
                 InitDayChecked();
                 return;
             }
 
-            if (day - OpenHoursModel.startDay <= OpenHoursModel.endDay - day )
+            if (day - StartDay <= EndDay - day )
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    OpenHoursModel.startDay = day + 1;
+                    StartDay = day + 1;
                 }
                 else
                 {
-                    OpenHoursModel.startDay = day;
+                    StartDay = day;
                 }
             }
             else
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    OpenHoursModel.endDay = day - 1;
+                    EndDay = day - 1;
                 }
                 else
                 {
-                    OpenHoursModel.endDay = day;
+                    EndDay = day;
                 }
             }
             InitDayChecked();
