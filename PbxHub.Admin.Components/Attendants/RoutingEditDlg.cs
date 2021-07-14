@@ -22,7 +22,19 @@ namespace PbxHub.Admin.Components.Attendants
 
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
-                
+
+        private string DestinationTypeName { get; set; }
+        private string DestinationName { get; set; }
+        private string TransferMessage { get; set; }
+
+        protected override void OnParametersSet()
+        {
+            DestinationTypeName = RoutingModel.destinationType;
+            DestinationName = RoutingModel.destinationName;
+            TransferMessage = RoutingModel.transferMessage;
+            base.OnParametersSet();
+        }
+
         private void OnCancelHandler()
         {
             MudDialog.Cancel();
