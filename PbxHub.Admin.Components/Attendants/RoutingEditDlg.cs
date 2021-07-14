@@ -20,6 +20,9 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<AutoAttendant> AutoAttendants { get; set; }
 
+        [Parameter]
+        public List<CallFlow> CallFlows { get; set; }
+
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
                 
@@ -35,10 +38,15 @@ namespace PbxHub.Admin.Components.Attendants
                 User user = Users.Find(x => x.fullName == RoutingModel.destinationName);
                 RoutingModel.destinationId = user.userId;
             }
-            else if (RoutingModel.destinationType.ToLower() == "autoattendant")
+            if (RoutingModel.destinationType.ToLower() == "autoattendant")
             {
                 AutoAttendant attendant = AutoAttendants.Find(x => x.planName == RoutingModel.destinationName);
                 RoutingModel.destinationId = attendant.id;
+            }
+            if (RoutingModel.destinationType.ToLower() == "callflow")
+            {
+                CallFlow callflow = CallFlows.Find(x => x.name == RoutingModel.destinationName);
+                RoutingModel.destinationId = callflow.id;
             }
             MudDialog.Close(DialogResult.Ok<DigitRoute>(RoutingModel));
         }

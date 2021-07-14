@@ -5,6 +5,7 @@
 
 @inject IAttendantService AttendantService
 @inject IClientService ClientService
+@inject ICallFlowService CallFlowService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -16,8 +17,8 @@
         {
             <DataLoading />
         }
-        <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants"
-                       OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
+        <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" 
+                       CallFlows="@CallFlows" OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
     </MudItem>
 </MudGrid>
 
@@ -40,6 +41,7 @@
     private List<PbxTimeZone> PbxTimeZones { get; set; }
     private List<User> Users { get; set; }
     private List<AutoAttendant> AutoAttendants { get; set; }
+    private List<CallFlow> CallFlows { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
@@ -96,7 +98,7 @@
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
-
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
             if (IsEditPage)
             {
                 AutoAttendant = await AttendantService.GetAutoAttendant(Id);

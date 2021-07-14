@@ -6,6 +6,7 @@
 @inject INumberRouteService NumberRouteService
 @inject IClientService ClientService
 @inject IAttendantService AttendantService
+@inject ICallFlowService CallFlowService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -17,8 +18,8 @@
         {
             <DataLoading />
         }
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
-                         EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows"
+                         CallerIdPools="@CallerIdPools" EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
     </MudItem>
 </MudGrid>
 
@@ -38,11 +39,12 @@
 
     private bool IsEditPage { get => Id > 0; }
     private NumberRoute NumberRoute { get; set; }
-    private List<DestinationType> DestinationTypes { get; set; }
-    private List<User> Users { get; set; }
-    private List<AutoAttendant> AutoAttendants { get; set; }
-    private List<CallerIdPool> CallerIdPools { get; set; }
-    private List<PhoneNumber> EligibleNumbers { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private List<User> Users { get; set; } = new List<User>();
+    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
+    private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
+    private List<PhoneNumber> EligibleNumbers { get; set; } = new List<PhoneNumber>();
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
@@ -62,6 +64,7 @@
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
             CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
             EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
