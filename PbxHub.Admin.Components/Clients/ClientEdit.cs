@@ -24,6 +24,13 @@ namespace PbxHub.Admin.Components.Clients
         private bool ValidSuccess { get; set; }
         private DateTime ClientEntryDate { get; set; }
 
+        private bool ReadOnly {
+            get
+            {
+                return Permission == PermissionLevel.CustomerAdmin;
+            } 
+        }
+
         protected override void OnParametersSet()
         {
             if (ClientModel != null)

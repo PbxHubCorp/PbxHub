@@ -27,7 +27,9 @@ namespace PbxHub.Admin.Components.Account
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
-        private MudTextField<string> NewPwdField { get; set; }
+        private MudTextField<string> CurPwdField;
+        private MudTextField<string> NewPwdField;
+
 
         private void OnShowPassword()
         {
@@ -61,6 +63,15 @@ namespace PbxHub.Admin.Components.Account
                 }
                 IsProcessing = false;
             }
+        }
+
+        private string ValidateNewPassword(string newPassword)
+        {
+            if (CurPwdField.Value == newPassword)
+            {
+                return "New password cannot be same with current password!";
+            }
+            return null;
         }
 
         private string ValidateConfirmPassword(string confirmPassword)
