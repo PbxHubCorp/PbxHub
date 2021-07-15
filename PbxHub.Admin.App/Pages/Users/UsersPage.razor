@@ -37,7 +37,7 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    private List<User> Users { get; set; }
+    private List<User> Users { get; set; } = new List<User>();
     private string SearchText = "";
     private bool IsProcessing { get; set; }
 

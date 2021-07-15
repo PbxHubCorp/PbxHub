@@ -36,8 +36,8 @@
 
     private User User { get; set; }
     private bool IsEditPage { get => Id > 0; }
-    private List<LicenseType> LicenseTypes { get; set; }
-    private List<AuthLevel> AuthLevels { get; set; }
+    private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
+    private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()

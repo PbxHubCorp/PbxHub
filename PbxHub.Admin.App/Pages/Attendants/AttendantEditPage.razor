@@ -37,11 +37,11 @@
     public int ClientId { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
-    private List<DestinationType> DestinationTypes { get; set; }
-    private List<PbxTimeZone> PbxTimeZones { get; set; }
-    private List<User> Users { get; set; }
-    private List<AutoAttendant> AutoAttendants { get; set; }
-    private List<CallFlow> CallFlows { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
+    private List<User> Users { get; set; } = new List<User>();
+    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
