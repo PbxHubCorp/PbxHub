@@ -18,28 +18,28 @@
                 </MudSelect>
             </MudItem>
             <MudItem xs="12">
-                @if (RoutingModel.destinationType.ToLower() == "unnasigned")
+                @if (DestinationTypeName.ToLower() == "unnasigned")
                 {
                     <MudTextField @bind-Value="@RoutingModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined" />
                 }
                 else
                 { 
                     <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
-                        @if (RoutingModel.destinationType.ToLower() == "user")
+                        @if (DestinationTypeName.ToLower() == "user")
                         {
                             @foreach (var user in Users)
                             {
                                 <MudSelectItem Value="@user.fullName">@user.fullName</MudSelectItem>
                             }
                         }
-                        @if (RoutingModel.destinationType.ToLower() == "autoattendant")
+                        @if (DestinationTypeName.ToLower() == "autoattendant")
                         {
                             @foreach (var attendant in AutoAttendants)
                             {
                                 <MudSelectItem Value="@attendant.planName">@attendant.planName</MudSelectItem>
                             }
                         }
-                        @if (RoutingModel.destinationType.ToLower() == "callflow")
+                        @if (DestinationTypeName.ToLower() == "callflow")
                         {
                             @foreach (var callflow in CallFlows)
                             {

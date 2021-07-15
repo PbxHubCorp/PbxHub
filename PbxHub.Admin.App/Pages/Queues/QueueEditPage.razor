@@ -38,11 +38,11 @@
     public int ClientId { get; set; }
 
     private Queue Queue { get; set; }
-    private List<QueueType> QueueTypes { get; set; }
-    private List<QueueMember> QueueMembers { get; set; }
-    private List<User> QueueEligibleMembers { get; set; }
-    private List<QueueSupervisor> QueueSupervisors { get; set; }
-    private List<User> QueueEligibleSupervisors { get; set; }
+    private List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
+    private List<QueueMember> QueueMembers { get; set; } = new List<QueueMember>();
+    private List<User> QueueEligibleMembers { get; set; } = new List<User>();
+    private List<QueueSupervisor> QueueSupervisors { get; set; } = new List<QueueSupervisor>();
+    private List<User> QueueEligibleSupervisors { get; set; } = new List<User>();
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 

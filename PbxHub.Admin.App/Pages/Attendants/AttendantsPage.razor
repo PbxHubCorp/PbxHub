@@ -37,7 +37,7 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    private List<AutoAttendant> AutoAttendants { get; set; }
+    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
     private string SearchText = "";
     private bool IsProcessing { get; set; }
 
