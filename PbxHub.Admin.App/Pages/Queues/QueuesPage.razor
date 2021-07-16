@@ -4,7 +4,6 @@
 
 @inject IClientService ClientService
 @inject IQueueService QueueService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -38,7 +37,7 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    private List<Queue> Queues { get; set; }
+    private List<Queue> Queues { get; set; } = new List<Queue>();
     private string SearchText = "";
     private bool IsProcessing { get; set; }
 
@@ -55,14 +54,8 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
             Queues = null;
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -80,24 +73,12 @@
         {
             await QueueService.Delete(queueId);
             Queues = (await ClientService.GetQueues(ClientId)).ToList();
-            Snackbar.Add("The queue was deleted successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The queue was deleted successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The queue was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the queue.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to delete the queue.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

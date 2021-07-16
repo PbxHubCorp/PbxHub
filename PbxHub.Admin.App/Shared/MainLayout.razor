@@ -7,6 +7,7 @@
 @inject IAccountService AccountService
 @inject IClientService ClientService
 @inject IDialogService DialogService
+@inject ISnackbar Snackbar
 
 <MudThemeProvider Theme="@CurrentTheme" />
 <MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
@@ -199,10 +200,35 @@
         await AccountService.Logout();
     }
 
-    public async Task AddNotification(Notification notification)
+    public async Task AddNotification(string message, NotificationType notificationType)
     {
+        MudBlazor.Severity severity;
+
+        if (notificationType == NotificationType.Success)
+        {
+            severity = Severity.Success;
+        }
+        else if (notificationType == NotificationType.Error)
+        {
+            severity = Severity.Error;
+        }
+        else
+        {
+            severity = Severity.Warning;
+        }
+
+        Snackbar.Add(message, severity);
+
+        Notification notification = new Notification
+        {
+            Message = message,
+            NotifyTime = DateTime.Now,
+            Type = notificationType
+        };
+
         Notifications.Add(notification);
         await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        StateHasChanged();
     }
 
     public async Task DeleteNotification(Notification notification)

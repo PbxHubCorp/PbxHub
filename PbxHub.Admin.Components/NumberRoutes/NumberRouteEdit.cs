@@ -21,6 +21,9 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<AutoAttendant> AutoAttendants { get; set; }
 
         [Parameter]
+        public List<CallFlow> CallFlows { get; set; }
+
+        [Parameter]
         public List<CallerIdPool> CallerIdPools { get; set; }
 
         [Parameter]
@@ -58,12 +61,12 @@ namespace PbxHub.Admin.Components.NumberRoutes
         {
             DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationTypeName);
             NumberRouteModel.destination.type = type;
-            if (type.name == "Unnasigned")
+            if (type.name.ToLower() == "unnasigned")
             {
                 NumberRouteModel.destination.id = 0;
                 NumberRouteModel.destination.name = null;
             }
-            if (type.name == "User")
+            if (type.name.ToLower() == "user")
             {
                 if (NumberRouteModel.userFirstName == "None")
                 {
@@ -78,11 +81,17 @@ namespace PbxHub.Admin.Components.NumberRoutes
                     NumberRouteModel.destination.type = null;
                 }
             }
-            if (type.name == "AutoAttendant")
+            if (type.name.ToLower() == "autoattendant")
             {
                 AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == NumberRouteModel.destinationName);
                 NumberRouteModel.destination.id = autoAttendant.id;
                 NumberRouteModel.destination.name = autoAttendant.planName;
+            }
+            if (type.name.ToLower() == "callflow")
+            {
+                CallFlow callFlow = CallFlows.Find(x => x.name == NumberRouteModel.destinationName);
+                NumberRouteModel.destination.id = callFlow.id;
+                NumberRouteModel.destination.name = callFlow.name;
             }
         }
 

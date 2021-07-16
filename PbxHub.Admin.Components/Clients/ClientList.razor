@@ -19,7 +19,7 @@
             <MudTd DataLabel="Dedicated PBX">@context.dedicatedPbx</MudTd>
             <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
             <MudTd DataLabel="Call Recording">@(context.callRecording? "Yes" : "No")</MudTd>
-            <MudTd>
+            <MudTd Class="action">
                 <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
 namespace PbxHub.Common
 {
@@ -20,6 +16,34 @@ namespace PbxHub.Common
             get
             {
                 return extensions.Count;
+            }
+        }
+
+        public int stepsCount
+        {
+            get
+            {
+                return steps.Count;
+            }
+        }
+
+        public string timeZoneName
+        {
+            get
+            {
+                if (timeZone == null)
+                {
+                    return "";
+                }
+                return timeZone.standardName;
+            }
+            set
+            {
+                if (timeZone == null)
+                {
+                    timeZone = new PbxTimeZone();
+                }
+                timeZone.standardName = value;
             }
         }
     }

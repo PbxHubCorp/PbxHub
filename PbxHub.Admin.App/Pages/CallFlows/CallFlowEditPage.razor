@@ -4,7 +4,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject ICallFlowService CallFlowService
-@inject ISnackbar Snackbar
+@inject IClientService ClientService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -16,7 +16,10 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" Extensions="@Extensions" Steps="@Steps" />
+        <CallFlowEdit CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes"
+                      VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues"
+                      OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
+                      OnCreateExtension="CreateExtension" OnSaveExtensions="SaveExtensions" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
 
@@ -37,8 +40,12 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
-    private List<Step> Steps { get; set; }
-    private List<Extension> Extensions { get; set; }
+    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private List<User> VoicemailUsers { get; set; } = new List<User>();
+    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
+    private List<Queue> Queues { get; set; } = new List<Queue>();
 
     protected override void OnInitialized()
     {
@@ -54,28 +61,24 @@
         IsProcessing = true;
         try
         {
+            DestinationTypes = (await CallFlowService.GetDestinationTypes(ClientId)).ToList();
+            PbxTimeZones = (await CallFlowService.GetTimeZones()).ToList();
+            VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).ToList();
+            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
+            Queues = (await ClientService.GetQueues(ClientId)).ToList();
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
             if (IsEditPage)
             {
                 CallFlowModel = await CallFlowService.GetCallFlow(Id);
-                Extensions = (await CallFlowService.GetExtensions(Id)).ToList();
-                Steps = CallFlowModel.steps;
             }
             else
             {
                 CallFlowModel = await CallFlowService.GetTemplate(ClientId);
-                Extensions = CallFlowModel.extensions;
-                Steps = CallFlowModel.steps;
             }
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -84,5 +87,133 @@
     private void GotoList()
     {
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/callflows");
+    }
+
+    private async Task SaveCallFlow(CallFlow callFlow)
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                CallFlowModel = await CallFlowService.EditCallFlow(callFlow);
+            }
+            else
+            {
+                CallFlowModel = await CallFlowService.CreateCallFlow(ClientId, callFlow);
+            }
+            await Layout.AddNotification("The call flow was saved successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task CreateExtension(Extension extension)
+    {
+        IsProcessing = true;
+        try
+        {
+            CallFlowModel = await CallFlowService.AddExtension(Id, extension);
+            await Layout.AddNotification("The extension was saved successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the extension.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task SaveExtensions(List<Extension> extensions)
+    {
+        IsProcessing = true;
+        try
+        {
+            CallFlowModel = await CallFlowService.ChangeExtension(Id, extensions);
+            await Layout.AddNotification("The extensions was saved successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the extensions.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DeleteExtension(string extensionName)
+    {
+        IsProcessing = true;
+        try
+        {
+            await CallFlowService.DeleteExtension(Id, extensionName);
+            await Layout.AddNotification("The extension was deleted successfully.", NotificationType.Success);
+            await InitCallFlowModel();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the extension.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task CreateStep(Step step)
+    {
+        IsProcessing = true;
+        try
+        {
+            CallFlowModel = await CallFlowService.AddStep(Id, step);
+            await Layout.AddNotification("The step was created successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to create new step.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditStep(Step step)
+    {
+        IsProcessing = true;
+        try
+        {
+            CallFlowModel = await CallFlowService.EditStep(Id, step);
+            await Layout.AddNotification("The step was saved successfolly.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DeleteStep(int stepId)
+    {
+        IsProcessing = true;
+        try
+        {
+            await CallFlowService.DeleteStep(Id, stepId);
+            await Layout.AddNotification("The step was deleted successfully.", NotificationType.Success);
+            await InitCallFlowModel();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the step.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 }

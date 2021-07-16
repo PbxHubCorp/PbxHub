@@ -4,8 +4,8 @@
         <HeaderContent>
             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallFlow, object>(x => x.name))">Name</MudTableSortLabel></MudTh>
             <MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.extensionsCount))">Extensions</MudTableSortLabel></MudTh>
-            @*<MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.description))">Description</MudTableSortLabel></MudTh>*@
-            @*<MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.inbound))">Inbound</MudTableSortLabel></MudTh>*@
+            <MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.stepsCount))">Steps</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.timeZoneName))">Time Zone</MudTableSortLabel></MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>
@@ -13,9 +13,9 @@
                 <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.name</MudLink>
             </MudTd>
             <MudTd DataLabel="Extensions">@context.extensionsCount</MudTd>
-            @*<MudTd DataLabel="Description">@context.description</MudTd>*@
-            @*<MudTd DataLabel="Inbound">@context.inbound</MudTd>*@
-            <MudTd>
+            <MudTd DataLabel="Steps">@context.stepsCount</MudTd>
+            <MudTd DataLabel="Time Zone">@context.timeZoneName</MudTd>
+            <MudTd Class="action">
                 <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>

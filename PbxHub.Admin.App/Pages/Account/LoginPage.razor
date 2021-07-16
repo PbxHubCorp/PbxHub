@@ -3,6 +3,7 @@
 @page "/account/login"
 
 @inject IAccountService AccountService
+@inject ILocalStorageService LocalStorageService
 @inject NavigationManager Nav
 
 <LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" OnLogined="Login" />
@@ -17,11 +18,13 @@
         LoginUser user = await AccountService.Login(model);
         if (user.passwordChangeRequired)
         {
+            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
+            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
             Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{user.passwordChangeRequired}");
         }
         else
         {
             Nav.NavigateTo($"{Nav.BaseUri}");
-        }        
+        }
     }
 }

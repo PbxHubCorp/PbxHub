@@ -22,7 +22,7 @@
             <MudTd DataLabel="Destination">@context.destinationName</MudTd>
             <MudTd DataLabel="Description">@context.description</MudTd>
             <MudTd DataLabel="Caller ID Pool">@context.callerIdPoolName</MudTd>
-            <MudTd>
+            <MudTd Class="action">
                 <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>

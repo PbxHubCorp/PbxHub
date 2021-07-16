@@ -6,7 +6,7 @@
 @inject INumberRouteService NumberRouteService
 @inject IClientService ClientService
 @inject IAttendantService AttendantService
-@inject ISnackbar Snackbar
+@inject ICallFlowService CallFlowService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,8 +18,8 @@
         {
             <DataLoading />
         }
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallerIdPools="@CallerIdPools"
-                         EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows"
+                         CallerIdPools="@CallerIdPools" EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
     </MudItem>
 </MudGrid>
 
@@ -39,11 +39,12 @@
 
     private bool IsEditPage { get => Id > 0; }
     private NumberRoute NumberRoute { get; set; }
-    private List<DestinationType> DestinationTypes { get; set; }
-    private List<User> Users { get; set; }
-    private List<AutoAttendant> AutoAttendants { get; set; }
-    private List<CallerIdPool> CallerIdPools { get; set; }
-    private List<PhoneNumber> EligibleNumbers { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private List<User> Users { get; set; } = new List<User>();
+    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
+    private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
+    private List<PhoneNumber> EligibleNumbers { get; set; } = new List<PhoneNumber>();
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
@@ -63,6 +64,7 @@
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
             CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
             EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
@@ -76,13 +78,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -100,30 +96,18 @@
         {
             if (IsEditPage)
             {
-                await NumberRouteService.Update(Id, numberRoute);
+                NumberRoute = await NumberRouteService.Update(Id, numberRoute);
             }
             else
             {
-                await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
+                NumberRoute = await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
             }
-            Snackbar.Add("The number route was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The number route was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the number route.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the number route.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

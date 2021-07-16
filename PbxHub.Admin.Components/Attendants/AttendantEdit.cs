@@ -28,6 +28,9 @@ namespace PbxHub.Admin.Components.Attendants
         public List<AutoAttendant> AutoAttendants { get; set; }
 
         [Parameter]
+        public List<CallFlow> CallFlows { get; set; }
+
+        [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
         [Parameter]
@@ -138,7 +141,13 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task ShowRoutingDlg(DigitRoute routing)
         {
-            var parameters = new DialogParameters { ["RoutingModel"] = routing, ["DestinationTypes"] = DestinationTypes, ["Users"] = Users, ["AutoAttendants"] = AutoAttendants };
+            var parameters = new DialogParameters {
+                ["RoutingModel"] = routing,
+                ["DestinationTypes"] = DestinationTypes,
+                ["Users"] = Users,
+                ["AutoAttendants"] = AutoAttendants,
+                ["CallFlows"] = CallFlows
+            };
             var dialog = DialogService.Show<RoutingEditDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)

@@ -157,6 +157,14 @@ app {
     min-width: 350px;
 }
 
+.mud-nav-link.active:not(.mud-nav-link-disabled) {
+    color: var(--mud-palette-info);
+}
+
+.mud-nav-link .mud-nav-link-expand-icon.mud-transform {
+    fill: var(--mud-palette-info);
+}
+
 @media (min-width: 576px) {
 }
 
@@ -214,5 +222,11 @@ app {
 @media only screen and (max-height:600px) {
     #colorlib-notfound {
         height: 100vh;
+    }
+}
+
+@media (max-width: 600px) {
+    td.mud-table-cell.action:before {
+        content: normal;
     }
 }

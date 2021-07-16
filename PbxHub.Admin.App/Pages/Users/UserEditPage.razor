@@ -5,7 +5,6 @@
 
 @inject IUserService UserService
 @inject IAccountService AccountService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -37,8 +36,8 @@
 
     private User User { get; set; }
     private bool IsEditPage { get => Id > 0; }
-    private List<LicenseType> LicenseTypes { get; set; }
-    private List<AuthLevel> AuthLevels { get; set; }
+    private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
+    private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
@@ -67,13 +66,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -97,24 +90,12 @@
             {
                 await UserService.CreateUser(ClientId, user);
             }
-            Snackbar.Add("The user was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The user was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The user was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the user.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the user.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -137,13 +118,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -155,23 +130,11 @@
         try
         {
             await AccountService.SetUserPassword(Id, loginInfo);
-            Snackbar.Add("The user password was set successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The user password was set successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to set the password of the user.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to set the password of the user.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to set the password of the user.", NotificationType.Success);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

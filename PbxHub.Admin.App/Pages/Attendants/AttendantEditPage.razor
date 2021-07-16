@@ -5,7 +5,7 @@
 
 @inject IAttendantService AttendantService
 @inject IClientService ClientService
-@inject ISnackbar Snackbar
+@inject ICallFlowService CallFlowService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -17,8 +17,8 @@
         {
             <DataLoading />
         }
-        <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants"
-                       OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
+        <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" 
+                       CallFlows="@CallFlows" OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
     </MudItem>
 </MudGrid>
 
@@ -37,10 +37,11 @@
     public int ClientId { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
-    private List<DestinationType> DestinationTypes { get; set; }
-    private List<PbxTimeZone> PbxTimeZones { get; set; }
-    private List<User> Users { get; set; }
-    private List<AutoAttendant> AutoAttendants { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
+    private List<User> Users { get; set; } = new List<User>();
+    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
@@ -65,30 +66,18 @@
         {
             if (IsEditPage)
             {
-                await AttendantService.EditAutoAttendant(attendant);
+                AutoAttendant = await AttendantService.EditAutoAttendant(attendant);
             }
             else
             {
-                await AttendantService.CreateAutoAttendant(ClientId, attendant);
+                AutoAttendant = await AttendantService.CreateAutoAttendant(ClientId, attendant);
             }
-            Snackbar.Add("The auto attendant was saved successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The auto attendant was saved successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The auto attendant was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to save the auto attendant.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to save the auto attendant.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to save the auto attendant.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -109,7 +98,7 @@
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
-
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
             if (IsEditPage)
             {
                 AutoAttendant = await AttendantService.GetAutoAttendant(Id);
@@ -121,13 +110,7 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

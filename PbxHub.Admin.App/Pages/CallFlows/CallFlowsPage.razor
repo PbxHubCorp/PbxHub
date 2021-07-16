@@ -3,7 +3,6 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject ICallFlowService CallFlowService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -37,7 +36,7 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    private List<CallFlow> CallFlows { get; set; }
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private string SearchText { get; set; }
     private bool IsProcessing { get; set; }
 
@@ -48,23 +47,16 @@
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
-        CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
-        @*try
+        try
         {
             CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
             CallFlows = null;
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
-        }*@
+        }
         IsProcessing = false;
     }
 
@@ -73,7 +65,21 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/new");
     }
 
-    private async Task DeleteCallFlow(int poolId)
+    private async Task DeleteCallFlow(int callFlowId)
     {
+        IsProcessing = true;
+        try
+        {
+            await CallFlowService.DeleteCallFlow(callFlowId);
+            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+            await Layout.AddNotification("The call flow was deleted successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the call flow.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 }

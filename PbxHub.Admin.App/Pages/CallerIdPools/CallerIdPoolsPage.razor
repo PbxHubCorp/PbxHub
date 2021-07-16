@@ -3,7 +3,6 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject INumberRouteService NumberRouteService
-@inject ISnackbar Snackbar
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -37,7 +36,7 @@
     [Parameter]
     public int ClientId { get; set; }
 
-    private List<CallerIdPool> CallerIdPools { get; set; }
+    private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
     private string SearchText { get; set; }
     private bool IsProcessing { get; set; }
 
@@ -54,14 +53,8 @@
         }
         catch (Exception ex)
         {
-            Snackbar.Add("The error has occurred in the server.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The error has occurred in the server.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
             CallerIdPools = null;
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -79,24 +72,12 @@
         {
             await NumberRouteService.DeleteCallerIdPool(poolId);
             CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
-            Snackbar.Add("The number route was deleted successfully.", Severity.Success);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "The number route was deleted successfully.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Success
-            });
+            await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
-            Snackbar.Add("Failed to delete the number route.", Severity.Error);
-            await Layout.AddNotification(new Notification
-            {
-                Message = "Failed to delete the number route.",
-                NotifyTime = DateTime.Now,
-                Type = NotificationType.Error
-            });
+            await Layout.AddNotification("Failed to delete the number route.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

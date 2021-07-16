@@ -21,7 +21,7 @@
             <MudTd DataLabel="QueueType">@context.queueTypeName</MudTd>
             <MudTd DataLabel="Allow Follow Me">@(context.allowFollowMe? "Yes" : "No" )</MudTd>
             <MudTd DataLabel="Allow Call Waiting">@(context.allowCallWaiting? "Yes" : "No")</MudTd>
-            <MudTd>
+            <MudTd Class="action">
                 <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>

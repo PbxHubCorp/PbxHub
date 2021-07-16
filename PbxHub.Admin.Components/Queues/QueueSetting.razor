@@ -17,7 +17,7 @@
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudNumericField @bind-Value="@QueueModel.maxQueueWait" Label="Max Queue Wait" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         Adornment="Adornment.End" AdornmentText="Second" />
+                                         Min="0" Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
@@ -33,19 +33,19 @@
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudNumericField @bind-Value="@QueueModel.overrideRingTime" Label="Override Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         Adornment="Adornment.End" AdornmentText="Second" />
+                                         Min="0" Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudNumericField @bind-Value="@QueueModel.noAnswerAdvanceTimer" Label="No Answer Time" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         Adornment="Adornment.End" AdornmentText="Second" />
+                                         Min="0" Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudNumericField @bind-Value="@QueueModel.wrapLength" Label="Wrap Timer" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         Adornment="Adornment.End" AdornmentText="Second" />
+                                         Min="0" Adornment="Adornment.End" AdornmentText="Second" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

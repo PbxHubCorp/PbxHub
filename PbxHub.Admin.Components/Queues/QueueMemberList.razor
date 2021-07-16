@@ -13,7 +13,7 @@
                     <MudTd DataLabel="Name">@context.fullName</MudTd>
                     <MudTd DataLabel="Extension">@context.extension</MudTd>
                     <MudTd DataLabel="Priority">@context.priority</MudTd>
-                    <MudTd>
+                    <MudTd Class="action">
                         <MudIconButton OnClick="@(() => ShowQueueMemberEditDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
                         <MudIconButton OnClick="@(() => DeleteQueueMember(context.queueMemberId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
                     </MudTd>

@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace PbxHub.Common
+﻿namespace PbxHub.Common
 {
     public class Step
     {
+        public int id { get; set; }
         public Extension stepExtension { get; set; }
         public int stepNumber { get; set; }
         public CallFlowApplication application { get; set; }
@@ -37,6 +32,26 @@ namespace PbxHub.Common
             }
         }
 
+        public string timeCheckExtensionName
+        {
+            get
+            {
+                if (timeCheckExtension != null)
+                {
+                    return timeCheckExtension.name;
+                }
+                return null;
+            }
+            set
+            {
+                if (timeCheckExtension == null)
+                {
+                    timeCheckExtension = new Extension();
+                }
+                timeCheckExtension.name = value;
+            }
+        }
+
         public string destinationName
         {
             get
@@ -54,6 +69,30 @@ namespace PbxHub.Common
                     destination = new Destination();
                 }
                 destination.name = value;
+            }
+        }
+
+        public string destinationTypeName
+        {
+            get
+            {
+                if (destination != null && destination.type != null)
+                {
+                    return destination.type.name;
+                }
+                return "";
+            }
+            set
+            {
+                if (destination == null)
+                {
+                    destination = new Destination();
+                }
+                if (destination.type == null)
+                {
+                    destination.type = new DestinationType();
+                }
+                destination.type.name = value;
             }
         }
     }

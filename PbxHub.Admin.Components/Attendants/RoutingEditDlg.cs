@@ -20,9 +20,24 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public List<AutoAttendant> AutoAttendants { get; set; }
 
+        [Parameter]
+        public List<CallFlow> CallFlows { get; set; }
+
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
-                
+
+        private string DestinationTypeName { get; set; }
+        private string DestinationName { get; set; }
+        private string TransferMessage { get; set; }
+
+        protected override void OnParametersSet()
+        {
+            DestinationTypeName = RoutingModel.destinationType;
+            DestinationName = RoutingModel.destinationName;
+            TransferMessage = RoutingModel.transferMessage;
+            base.OnParametersSet();
+        }
+
         private void OnCancelHandler()
         {
             MudDialog.Cancel();
@@ -30,16 +45,23 @@ namespace PbxHub.Admin.Components.Attendants
 
         private void OnSubmitHandler()
         {
-            if (RoutingModel.destinationType.ToLower() == "user")
+            if (DestinationTypeName.ToLower() == "user")
             {
-                User user = Users.Find(x => x.fullName == RoutingModel.destinationName);
+                User user = Users.Find(x => x.fullName == DestinationName);
                 RoutingModel.destinationId = user.userId;
             }
-            else if (RoutingModel.destinationType.ToLower() == "autoattendant")
+            if (DestinationTypeName.ToLower() == "autoattendant")
             {
-                AutoAttendant attendant = AutoAttendants.Find(x => x.planName == RoutingModel.destinationName);
+                AutoAttendant attendant = AutoAttendants.Find(x => x.planName == DestinationName);
                 RoutingModel.destinationId = attendant.id;
             }
+            if (DestinationTypeName.ToLower() == "callflow")
+            {
+                CallFlow callflow = CallFlows.Find(x => x.name == DestinationName);
+                RoutingModel.destinationId = callflow.id;
+            }
+            RoutingModel.destinationType = DestinationTypeName;
+            RoutingModel.destinationName = DestinationName;
             MudDialog.Close(DialogResult.Ok<DigitRoute>(RoutingModel));
         }
     }
