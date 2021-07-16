@@ -6,6 +6,7 @@ using PbxHub.Common;
 using Microsoft.AspNetCore.Components.Authorization;
 using PbxHub.Admin.App.Services.Middlewares;
 using PbxHub.Admin.App.Helpers;
+using System;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -53,8 +54,15 @@ namespace PbxHub.Admin.App.Services
         {
             User = await HttpClient.PostJsonAsync<LoginUser>("/api/Login", model);
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
-            WebPhoneInfo WebPhoneInfo = await UserService.GetWebPhoneInfo(User.userId);
-            await LocalStorageService.SetItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY, WebPhoneInfo);
+            try
+            {
+                WebPhoneInfo WebPhoneInfo = await UserService.GetWebPhoneInfo(User.userId);
+                await LocalStorageService.SetItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY, WebPhoneInfo);
+            }
+            catch (Exception ex)
+            {
+                await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
+            }
             (AuthenticationStateProvider as CustomAuthenticationProvider).Notify();
             return User;
         }
