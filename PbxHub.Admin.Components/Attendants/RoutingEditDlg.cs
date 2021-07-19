@@ -62,6 +62,7 @@ namespace PbxHub.Admin.Components.Attendants
             }
             RoutingModel.destinationType = DestinationTypeName;
             RoutingModel.destinationName = DestinationName;
+            RoutingModel.transferMessage = TransferMessage;
             MudDialog.Close(DialogResult.Ok<DigitRoute>(RoutingModel));
         }
     }
