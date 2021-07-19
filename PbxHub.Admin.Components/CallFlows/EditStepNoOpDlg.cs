@@ -49,6 +49,7 @@ namespace PbxHub.Admin.Components.CallFlows
         private TimeSpan? endTimeSpan { get; set; }        
         private string DestinationTypeName { get; set; }
         private string DestinationName { get; set; }
+        private string Description { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -56,6 +57,7 @@ namespace PbxHub.Admin.Components.CallFlows
             StepExtensionName = StepModel.stepExtensionName;
             StepNumber = StepModel.stepNumber;
             TimeCheckExtensionName = StepModel.timeCheckExtensionName;
+            
             if (StepModel.timeCheckHours == null)
             {
                 StepModel.timeCheckHours = new OpenHours();
@@ -68,6 +70,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
             DestinationTypeName = StepModel.destinationTypeName;
             DestinationName = StepModel.destinationName;
+            Description = StepModel.description;
         }
 
         private void OnSubmitHandler()
@@ -77,6 +80,8 @@ namespace PbxHub.Admin.Components.CallFlows
             {
                 return;
             }
+
+            StepModel.description = Description;
 
             if (ApplicationName == CallFlowApplication.NoOp.ToString())
             {

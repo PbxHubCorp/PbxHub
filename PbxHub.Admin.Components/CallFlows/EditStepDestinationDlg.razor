@@ -19,42 +19,40 @@
                     </MudSelect>
                 </MudItem>
                 <MudItem xs="12">
-                    @if (DestinationTypeName.ToLower() == "user" || DestinationTypeName.ToLower() == "voicemail")
-                    {
-                        <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
+                    <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
+                        @if (DestinationTypeName.ToLower() == "user" || DestinationTypeName.ToLower() == "voicemail")
+                        {
+
                             @foreach (var vuser in VoicemailUsers)
                             {
                                 <MudSelectItem Value="@vuser.fullName">@vuser.fullName</MudSelectItem>
                             }
-                        </MudSelect>
-                    }
-                    @if (DestinationTypeName.ToLower() == "autoattendant")
-                    {
-                        <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
+                        }
+                        @if (DestinationTypeName.ToLower() == "autoattendant")
+                        {
                             @foreach (var autoAttendant in AutoAttendants)
                             {
                                 <MudSelectItem Value="@autoAttendant.planName">@autoAttendant.planName</MudSelectItem>
                             }
-                        </MudSelect>
-                    }
-                    @if (DestinationTypeName.ToLower() == "callflow")
-                    {
-                        <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
+                        }
+                        @if (DestinationTypeName.ToLower() == "callflow")
+                        {
                             @foreach (var callFlow in CallFlows)
                             {
                                 <MudSelectItem Value="@callFlow.name">@callFlow.name</MudSelectItem>
                             }
-                        </MudSelect>
-                    }
-                    @if (DestinationTypeName.ToLower() == "queue")
-                    {
-                        <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
+                        }
+                        @if (DestinationTypeName.ToLower() == "queue")
+                        {
                             @foreach (var queue in Queues)
                             {
                                 <MudSelectItem Value="@queue.queueName">@queue.queueName</MudSelectItem>
                             }
-                        </MudSelect>
-                    }
+                        }
+                    </MudSelect>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="@Description" Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" />
                 </MudItem>
             </MudGrid>
         </MudForm>
