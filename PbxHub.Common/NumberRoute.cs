@@ -59,7 +59,7 @@ namespace PbxHub.Common
                 }
                 else
                 {
-                    return null;
+                    return "";
                 }
             }
             set
