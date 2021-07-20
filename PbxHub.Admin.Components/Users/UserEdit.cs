@@ -20,6 +20,12 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
+        public List<PhoneNumber> CallerIds { get; set; }
+
+        [Parameter]
+        public List<CallerIdPool> CallerIdPools { get; set; }
+
+        [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]

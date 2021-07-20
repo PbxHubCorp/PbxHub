@@ -24,6 +24,8 @@ namespace PbxHub.Common
         public bool recordCalls { get; set; }
         public string portalEmail { get; set; }
         public bool portalLocked { get; set; }
+        public long callerId { get; set; }
+        public CallerIdPool callerIdPool { get; set; }
 
         public User()
         {
@@ -79,6 +81,25 @@ namespace PbxHub.Common
                     return firstValue + " (" + followMes.Count.ToString() + ")";
                 }
             }
-        }        
+        }
+        public string CallerIdPoolName
+        {
+            get
+            {
+                if (callerIdPool != null)
+                {
+                    return callerIdPool.poolName;
+                }
+                return "";
+            }
+            set
+            {
+                if (callerIdPool == null)
+                {
+                    callerIdPool = new CallerIdPool();
+                }
+                callerIdPool.poolName = value;
+            }
+        }
     }
 }
