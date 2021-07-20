@@ -101,25 +101,25 @@ namespace PbxHub.Admin.Components.CallFlows
 
                 if (DestinationTypeName.ToLower() == "user" || DestinationTypeName.ToLower() == "voicemail")
                 {
-                    User user = VoicemailUsers.Find(x => x.fullName == StepModel.destinationName);
+                    User user = VoicemailUsers.Find(x => x.fullName == DestinationName);
                     StepModel.destination.id = user.userId;
                     StepModel.destination.name = user.fullName;
                 }
                 if (DestinationTypeName.ToLower() == "autoattendant")
                 {
-                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == StepModel.destinationName);
+                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == DestinationName);
                     StepModel.destination.id = autoAttendant.id;
                     StepModel.destination.name = autoAttendant.planName;
                 }
                 if (DestinationTypeName.ToLower() == "callflow")
                 {
-                    CallFlow callFlow = CallFlows.Find(x => x.name == StepModel.destinationName);
+                    CallFlow callFlow = CallFlows.Find(x => x.name == DestinationName);
                     StepModel.destination.id = callFlow.id;
                     StepModel.destination.name = callFlow.name;
                 }
                 if (DestinationTypeName.ToLower() == "queue")
                 {
-                    Queue queue = Queues.Find(x => x.queueName == StepModel.destinationName);
+                    Queue queue = Queues.Find(x => x.queueName == DestinationName);
                     StepModel.destination.id = queue.queueId;
                     StepModel.destination.name = queue.queueName;
                 }
