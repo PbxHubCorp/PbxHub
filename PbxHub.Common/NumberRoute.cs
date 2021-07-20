@@ -59,7 +59,7 @@ namespace PbxHub.Common
                 }
                 else
                 {
-                    return null;
+                    return "";
                 }
             }
             set
@@ -86,7 +86,7 @@ namespace PbxHub.Common
                 }
                 else
                 {
-                    return null;
+                    return "";
                 }
             }
             set
@@ -108,7 +108,7 @@ namespace PbxHub.Common
                 }
                 else
                 {
-                    return null;
+                    return "";
                 }
             }
             set

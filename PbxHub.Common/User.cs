@@ -41,7 +41,7 @@ namespace PbxHub.Common
                 {
                     return licenseType.name;
                 }
-                return null;
+                return "";
             }
             set
             {

@@ -165,6 +165,10 @@ app {
     fill: var(--mud-palette-info);
 }
 
+.mud-table-container {
+    max-height: 420px;
+}
+
 @media (min-width: 576px) {
 }
 

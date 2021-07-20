@@ -34,7 +34,7 @@ namespace PbxHub.Common
                 {
                     return timeZone.standardName;
                 }
-                return null;
+                return "";
             }
             set
             {
