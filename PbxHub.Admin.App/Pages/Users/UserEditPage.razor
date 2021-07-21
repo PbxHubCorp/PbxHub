@@ -5,6 +5,7 @@
 
 @inject IUserService UserService
 @inject IAccountService AccountService
+@inject INumberRouteService NumberRouteService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -16,7 +17,8 @@
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" CallerIds="@CallerIds" CallerIdPools="@CallerIdPools"
+                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
     </MudItem>
 </MudGrid>
 
@@ -38,6 +40,8 @@
     private bool IsEditPage { get => Id > 0; }
     private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
+    private List<PhoneNumber> CallerIds { get; set; } = new List<PhoneNumber>();
+    private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
@@ -51,6 +55,8 @@
         {
             LicenseTypes = (await UserService.GetLicenseType()).ToList();
             AuthLevels = (await AccountService.AuthLevels()).ToList();
+            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            CallerIds = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
             {
                 User = await UserService.GetById(Id);

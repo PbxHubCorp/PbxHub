@@ -20,6 +20,12 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
+        public List<PhoneNumber> CallerIds { get; set; }
+
+        [Parameter]
+        public List<CallerIdPool> CallerIdPools { get; set; }
+
+        [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]
@@ -54,6 +60,34 @@ namespace PbxHub.Admin.Components.Users
             if (!result.Cancelled && UserModel != null)
             {
                 UserModel.sipPassword = result.Data.ToString();
+            }
+        }
+
+        private async Task ShowNumberListDlg()
+        {
+            PhoneNumber selPhoneNumber = CallerIds.Find(x => x.phoneNumber1 == UserModel.callerId);
+            var parameters = new DialogParameters { ["PhoneNumbers"] = CallerIds, ["SelectedNumber"] = selPhoneNumber };
+            var dialog = DialogService.Show<PhoneNumberListDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                PhoneNumber number = (PhoneNumber)result.Data;
+                if (number != null)
+                {
+                    UserModel.callerId = number.phoneNumber1;
+                }
+            }
+        }
+
+        private async Task ShowCallerIdPoolListDlg()
+        {
+            CallerIdPool selCallerIdPool = UserModel.callerIdPool;
+            var parameters = new DialogParameters { ["CallerIdPools"] = CallerIdPools, ["SelectedCallerIdPool"] = selCallerIdPool };
+            var dialog = DialogService.Show<CallerIdPoolListDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled && UserModel != null)
+            {
+                UserModel.callerIdPool = (CallerIdPool)result.Data;
             }
         }
 
