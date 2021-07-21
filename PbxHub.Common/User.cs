@@ -52,7 +52,7 @@ namespace PbxHub.Common
         }
 
         public string fullName => firstName + " " + lastName;
-        public string DidListStr
+        public string didListStr
         {
             get
             {
@@ -67,7 +67,7 @@ namespace PbxHub.Common
                 }
             }
         }
-        public string FollowMesStr
+        public string followMesStr
         {
             get
             {
@@ -82,7 +82,7 @@ namespace PbxHub.Common
                 }
             }
         }
-        public string CallerIdPoolName
+        public string callerIdPoolName
         {
             get
             {

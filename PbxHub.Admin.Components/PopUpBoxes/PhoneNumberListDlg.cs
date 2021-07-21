@@ -4,12 +4,12 @@ using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
 
-namespace PbxHub.Admin.Components.NumberRoutes
+namespace PbxHub.Admin.Components.PopUpBoxes
 {
     public partial class PhoneNumberListDlg
     {
         [Parameter]
-        public List<PhoneNumber> QueueEligibleNumbers { get; set; }
+        public List<PhoneNumber> PhoneNumbers { get; set; }
 
         [Parameter]
         public PhoneNumber SelectedNumber { get; set; }
@@ -24,15 +24,19 @@ namespace PbxHub.Admin.Components.NumberRoutes
         protected override void OnParametersSet()
         {
             SelectedNumbers = new HashSet<PhoneNumber>();
-            SelectedNumbers.Add(SelectedNumber);
+
+            if (SelectedNumber != null)
+            {
+                SelectedNumbers.Add(SelectedNumber);
+            }
 
             if (SearchText != null && SearchText.Length > 0)
             {
-                FilteredNumbers = QueueEligibleNumbers.Where(number => number.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
+                FilteredNumbers = PhoneNumbers.Where(number => number.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
             }
             else
             {
-                FilteredNumbers = QueueEligibleNumbers;
+                FilteredNumbers = PhoneNumbers;
             }
             base.OnParametersSet();
         }
@@ -41,11 +45,11 @@ namespace PbxHub.Admin.Components.NumberRoutes
         {
             if (SearchText != null && SearchText.Length > 0)
             {
-                FilteredNumbers = QueueEligibleNumbers.Where(number => number.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
+                FilteredNumbers = PhoneNumbers.Where(number => number.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
             }
             else
             {
-                FilteredNumbers = QueueEligibleNumbers;
+                FilteredNumbers = PhoneNumbers;
             }
         }
 
