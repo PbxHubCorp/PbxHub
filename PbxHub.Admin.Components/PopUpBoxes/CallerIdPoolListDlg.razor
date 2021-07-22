@@ -14,7 +14,7 @@
             <MudItem xs="12">
                 @if (FilteredCallerIdPools != null)
                 {
-                    <MudTable Items="@FilteredCallerIdPools" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
+                    <MudTable Class="dlg-table" Items="@FilteredCallerIdPools" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
                               MultiSelection="true" SelectedItemsChanged="@((HashSet<CallerIdPool> selectedCallerIdPools) => OnSelectedItemsChanged(selectedCallerIdPools))">
                         <HeaderContent>
                             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallerIdPool, object>(x => x.poolTypeName))">Pool Type</MudTableSortLabel></MudTh>
@@ -35,6 +35,9 @@
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
             Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnClearHandler())">
+            Clear
         </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
             Cancel

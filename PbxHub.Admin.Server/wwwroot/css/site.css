@@ -165,7 +165,7 @@ app {
     fill: var(--mud-palette-info);
 }
 
-.mud-table-container {
+.dlg-table .mud-table-container {
     max-height: 420px;
 }
 

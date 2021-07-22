@@ -14,7 +14,7 @@
             <MudItem xs="12">
                 @if (FilteredNumbers != null)
                 {
-                    <MudTable Items="@FilteredNumbers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
+                    <MudTable Class="dlg-table" Items="@FilteredNumbers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
                               MultiSelection="true" SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))">
                         <HeaderContent>
                             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<PhoneNumber, object>(x => x.phoneNumber1))">PhoneNumber</MudTableSortLabel></MudTh>

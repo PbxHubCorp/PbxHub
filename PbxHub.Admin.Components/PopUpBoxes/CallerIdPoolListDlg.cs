@@ -23,13 +23,6 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         protected override void OnParametersSet()
         {
-            SelectedCallerIdPools = new HashSet<CallerIdPool>();
-
-            if (SelectedCallerIdPool != null)
-            {
-                SelectedCallerIdPools.Add(SelectedCallerIdPool);
-            }
-
             if (SearchText != null && SearchText.Length > 0)
             {
                 FilteredCallerIdPools = CallerIdPools.Where(callerIdPool => callerIdPool.poolName.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
@@ -38,6 +31,18 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             {
                 FilteredCallerIdPools = CallerIdPools;
             }
+
+            if (SelectedCallerIdPools == null)
+            {
+                SelectedCallerIdPools = new HashSet<CallerIdPool>();
+            }
+
+            if (SelectedCallerIdPool != null)
+            {
+                SelectedCallerIdPools.Clear();
+                SelectedCallerIdPools.Add(SelectedCallerIdPool);
+            }
+
             base.OnParametersSet();
         }
 
@@ -71,6 +76,15 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         private void OnAssignHandler()
         {
             MudDialog.Close(DialogResult.Ok<CallerIdPool>(SelectedCallerIdPool));
+        }
+
+        private void OnClearHandler()
+        {
+            if (SelectedCallerIdPools != null && SelectedCallerIdPools.Count > 0)
+            {
+                SelectedCallerIdPools.Clear();
+            }            
+            MudDialog.Close(DialogResult.Ok<CallerIdPool>(null));
         }
 
         private void OnCancelHandler()

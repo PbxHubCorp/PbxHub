@@ -23,13 +23,6 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         protected override void OnParametersSet()
         {
-            SelectedNumbers = new HashSet<PhoneNumber>();
-
-            if (SelectedNumber != null)
-            {
-                SelectedNumbers.Add(SelectedNumber);
-            }
-
             if (SearchText != null && SearchText.Length > 0)
             {
                 FilteredNumbers = PhoneNumbers.Where(number => number.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
@@ -37,6 +30,17 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             else
             {
                 FilteredNumbers = PhoneNumbers;
+            }
+
+            if (SelectedNumbers == null)
+            {
+                SelectedNumbers = new HashSet<PhoneNumber>();
+            }
+
+            if (SelectedNumber != null)
+            {
+                SelectedNumbers.Clear();
+                SelectedNumbers.Add(SelectedNumber);
             }
             base.OnParametersSet();
         }
