@@ -7,9 +7,11 @@
 @inject NavigationManager Nav
 
 <MudGrid>
-    <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
-    </MudItem>
+    <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
+        <MudItem xs="12" sm="6">
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
+        </MudItem>
+    </AuthorizeView>
     <MudItem xs="12" sm="6">
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
@@ -22,7 +24,12 @@
         {
             <DataLoading />
         }
-        <ClientList Clients="@Layout.Clients" SearchText="@SearchText" OnDeleteClient="ShowConfirmPwdDlg" />
+        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
+            <ClientList Clients="@Layout.Clients" SearchText="@SearchText" IsDeletePermission="true" OnDeleteClient="ShowConfirmPwdDlg" />
+        </AuthorizeView>
+        <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString() + ", " + PermissionLevel.CustomerService.ToString())">
+            <ClientList Clients="@Layout.Clients" SearchText="@SearchText" IsDeletePermission="false" />
+        </AuthorizeView>
     </MudItem>
 </MudGrid>
 

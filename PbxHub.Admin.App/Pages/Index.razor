@@ -19,12 +19,16 @@
 
         if (user.IsInRole(PermissionLevel.Administrator.ToString()))
         {
-            Nav.NavigateTo($"{Nav.BaseUri}dashboard/");
+            Nav.NavigateTo($"{Nav.BaseUri}dashboard");
         }
         else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()) ||
             user.IsInRole(PermissionLevel.CustomerService.ToString()))
         {
-            Nav.NavigateTo($"{Nav.BaseUri}clients/");
+            Nav.NavigateTo($"{Nav.BaseUri}clients");
+        }
+        else if (user.IsInRole(PermissionLevel.User.ToString()))
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}profile");
         }
     }
 }
