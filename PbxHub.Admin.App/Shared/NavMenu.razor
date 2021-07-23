@@ -28,8 +28,11 @@
                 }
             </MudNavGroup>
         </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
-            <MudNavLink Href="/maintenance" Icon="@Icons.Material.Outlined.Settings">Maintenance</MudNavLink>
+        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString() + ", " + PermissionLevel.CustomerService.ToString())" >
+            <MudNavGroup Title="Maintenance" Icon="@Icons.Material.Outlined.Settings">
+                <MudNavLink Href="/maintenance/phonenumbers" Icon="@Icons.Material.Outlined.Contacts">Phone Numbers</MudNavLink>
+                <MudNavLink Href="/maintenance/servers" Icon="@Icons.Material.Outlined.Cloud">Servers</MudNavLink>
+            </MudNavGroup>
         </AuthorizeView>
     </MudNavMenu>
 </CascadingValue>

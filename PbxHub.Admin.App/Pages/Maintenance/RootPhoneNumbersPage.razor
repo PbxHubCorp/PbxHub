@@ -1,0 +1,78 @@
+﻿@page "/maintenance/phonenumbers"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService")]
+
+@inject IMaintenanceService MaintenanceService
+@inject IClientService ClientService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Phone Number</MudButton>
+    </MudItem>
+    <MudItem xs="12" sm="6">
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" SearchText="@SearchText" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" />
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    private List<RootPhoneNumber> RootPhoneNumbers { get; set; } = new List<RootPhoneNumber>();
+    private string SearchText { get; set; }
+    private bool IsProcessing { get; set; }
+
+    protected override void OnInitialized()
+    {
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        try
+        {
+            RootPhoneNumbers = (await MaintenanceService.GetRootPhoneNumbers()).ToList();
+        }
+        catch (Exception ex)
+        {
+            RootPhoneNumbers = null;
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DeleteRootPhoneNumber(int id)
+    {
+        IsProcessing = true;
+        try
+        {
+            await MaintenanceService.DeleteClientRootPhoneNumber(id);
+            RootPhoneNumbers = (await MaintenanceService.GetRootPhoneNumbers()).ToList();
+            await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the root phone number.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}
