@@ -55,11 +55,11 @@
 
     public List<Notification> Notifications { get; set; } = new List<Notification>();
     public List<Client> Clients { get; set; } = new List<Client>();
+    public LoginUser LoginUserData { get; set; }
 
     private bool IsLoaded;
     private bool _navMenuOpen = true;
     private bool _notificationsOpen = false;
-    private LoginUser LoginUserData { get; set; }
     private string ThemeIcon { get; set; }
 
     MudTheme CurrentTheme = new MudTheme();

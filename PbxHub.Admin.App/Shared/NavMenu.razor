@@ -5,6 +5,9 @@
 
 <CascadingValue Value="this">
     <MudNavMenu Style="margin-top:30px;">
+        <AuthorizeView Roles="@(PermissionLevel.User.ToString())">
+            <MudNavLink Href="/profile" Icon="@Icons.Material.Outlined.PeopleAlt">Profile</MudNavLink>
+        </AuthorizeView>
         <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
             <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
         </AuthorizeView>
