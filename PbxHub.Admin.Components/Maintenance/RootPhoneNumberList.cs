@@ -18,6 +18,9 @@ namespace PbxHub.Admin.Components.Maintenance
         [Parameter]
         public EventCallback<int> OnDeleteRootPhoneNumber { get; set; }
 
+        [Parameter]
+        public EventCallback<PhoneNumber> OnAddRootPhoneNumber { get; set; }
+
         private List<RootPhoneNumber> FilteredNumbers { get; set; }
         private MudMessageBox MBox { get; set; }
         private RootPhoneNumber SelectedNumber { get; set; }

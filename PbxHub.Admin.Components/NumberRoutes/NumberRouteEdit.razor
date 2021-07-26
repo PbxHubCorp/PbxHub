@@ -16,14 +16,14 @@ else
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@NumberRouteModel.phoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined"
+                        <MudTextField @bind-Value="@NumberRouteModel.phoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+0 (000) 000-0000"
                                       Required="true" RequiredError="Phone number is required!" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
                                       AdornmentColor="Color.Info" OnAdornmentClick="ShowNumberListDlg" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@NumberRouteModel.callerId" Label="Caller ID" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField @bind-Value="@NumberRouteModel.callerId" Label="Caller ID" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+0 (000) 000-0000" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

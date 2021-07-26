@@ -62,7 +62,7 @@ namespace PbxHub.Common
                 }
                 else
                 {
-                    string firstNumber = didList[0].phoneNumber.ToString();
+                    string firstNumber = didList[0].phoneNumber.ToString("+0 (000) 000-0000");
                     return firstNumber + " (" + didList.Count.ToString() + ")";
                 }
             }
