@@ -12,17 +12,17 @@
     <DialogContent>
         <MudGrid>
             <MudItem xs="12">
-                @if (FilteredNumbers != null)
+                @if (FilteredCallerIdPools != null)
                 {
-                    <MudTable Items="@FilteredNumbers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
-                              MultiSelection="true" SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))">
+                    <MudTable Class="dlg-table" Items="@FilteredCallerIdPools" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
+                              MultiSelection="true" SelectedItemsChanged="@((HashSet<CallerIdPool> selectedCallerIdPools) => OnSelectedItemsChanged(selectedCallerIdPools))">
                         <HeaderContent>
-                            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<PhoneNumber, object>(x => x.phoneNumber1))">PhoneNumber</MudTableSortLabel></MudTh>
-                            <MudTh><MudTableSortLabel SortBy="@(new Func<PhoneNumber, object>(x => x.entryDate))">Entry Date</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallerIdPool, object>(x => x.poolTypeName))">Pool Type</MudTableSortLabel></MudTh>
+                            <MudTh><MudTableSortLabel SortBy="@(new Func<CallerIdPool, object>(x => x.poolName))">Pool Name</MudTableSortLabel></MudTh>
                         </HeaderContent>
                         <RowTemplate>
-                            <MudTd DataLabel="PhoneNumber">@context.phoneNumber1</MudTd>
-                            <MudTd DataLabel="EntryDate">@context.entryDate</MudTd>
+                            <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>
+                            <MudTd DataLabel="Pool Name">@context.poolName</MudTd>
                         </RowTemplate>
                         <PagerContent>
                             <MudTablePager />
@@ -35,6 +35,9 @@
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
             Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnClearHandler())">
+            Clear
         </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
             Cancel

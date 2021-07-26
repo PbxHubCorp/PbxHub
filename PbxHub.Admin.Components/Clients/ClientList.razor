@@ -23,7 +23,10 @@
                 <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudIconButton OnClick="@(() => DeleteClient(context.clientId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                @if (IsDeletePermission == true)
+                {
+                    <MudIconButton OnClick="@(() => DeleteClient(context.clientId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                }
             </MudTd>
         </RowTemplate>
         <PagerContent>

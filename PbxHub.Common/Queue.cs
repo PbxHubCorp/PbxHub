@@ -28,7 +28,7 @@ namespace PbxHub.Common
                 {
                     return queueType.queueTypeName;
                 }
-                return null;
+                return "";
             }
             set
             {

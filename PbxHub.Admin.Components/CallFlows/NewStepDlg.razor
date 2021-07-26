@@ -119,6 +119,11 @@
                     </MudItem>
                 }
             </MudGrid>
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="@StepModel.description" Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                </MudItem>
+            </MudGrid>
         </MudForm>
     </DialogContent>
     <DialogActions>

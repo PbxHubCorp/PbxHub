@@ -20,7 +20,7 @@
             <MudItem xs="12">
                 @if (DestinationTypeName.ToLower() == "unnasigned")
                 {
-                    <MudTextField @bind-Value="@RoutingModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    <MudTextField @bind-Value="@DestinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined" />
                 }
                 else
                 { 

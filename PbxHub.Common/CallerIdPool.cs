@@ -15,7 +15,7 @@
                 {
                     return poolType.name;
                 }
-                return null;
+                return "";
             }
             set
             {

@@ -58,6 +58,11 @@
                     <MudCheckBox Checked="@(DayChecked[DayOfWeek.Saturday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Saturday))" Label="Sat" Color="Color.Info" />
                 </MudItem>
             </MudGrid>
+            <MudGrid>
+                <MudItem xs="12">
+                    <MudTextField @bind-Value="@Description" Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                </MudItem>
+            </MudGrid>
         </MudForm>
     </DialogContent>
     <DialogActions>

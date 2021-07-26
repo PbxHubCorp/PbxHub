@@ -20,7 +20,7 @@
                 {
                     return stepExtension.name;
                 }
-                return null;
+                return "";
             }
             set
             {
@@ -40,7 +40,7 @@
                 {
                     return timeCheckExtension.name;
                 }
-                return null;
+                return "";
             }
             set
             {
@@ -60,7 +60,7 @@
                 {
                     return destination.name;
                 }
-                return null;
+                return "";
             }
             set
             {

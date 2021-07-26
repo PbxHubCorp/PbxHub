@@ -1,0 +1,91 @@
+﻿@page "/profile"
+
+@attribute [Authorize(Roles = "User")]
+
+@inject IUserService UserService
+@inject IAccountService AccountService
+@inject ILocalStorageService StorageService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <UserProfile UserModel="@User" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    private int UserId { get; set; }
+    private User User { get; set; }
+    private bool IsProcessing { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Layout.LoginUserData != null)
+        {
+            UserId = Layout.LoginUserData.userId;
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        try
+        {
+            User = await UserService.GetById(UserId);
+            if (User.licenseType == null)
+            {
+                User.licenseType = new LicenseType();
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task SaveUser(User user)
+    {
+        IsProcessing = true;
+        try
+        {
+            await UserService.Update(UserId, user);
+            await Layout.AddNotification("The user was saved successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardUser()
+    {
+        IsProcessing = true;
+        try
+        {
+            User = await UserService.GetById(UserId);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

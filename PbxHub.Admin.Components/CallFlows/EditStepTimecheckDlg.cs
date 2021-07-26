@@ -28,9 +28,11 @@ namespace PbxHub.Admin.Components.CallFlows
         private DayOfWeek EndDay { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
+        private string Description { get; set; }
         
         protected override void OnParametersSet()
         {
+            Description = StepModel.description;
             TimeCheckExtensionName = StepModel.timeCheckExtensionName;
             if (StepModel.timeCheckHours == null)
             {
@@ -54,6 +56,7 @@ namespace PbxHub.Admin.Components.CallFlows
             
             StepModel.application = CallFlowApplication.TimeCheck;
             StepModel.destination = null;
+            StepModel.description = Description;
             
             StepModel.timeCheckExtension = Extensions.Find(x => x.name == TimeCheckExtensionName);
             

@@ -66,11 +66,6 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/new");
     }
 
-    private void GotoNewPoolURL()
-    {
-        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/new");
-    }
-
     private async Task DeleteNumberRoute(int numberRouteId)
     {
         IsProcessing = true;

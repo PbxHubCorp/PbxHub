@@ -13,7 +13,7 @@
             <MudItem xs="12">
                 @if (FilteredUsers != null)
                 {
-                    <MudTable Items="@FilteredUsers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
+                    <MudTable Class="dlg-table" Items="@FilteredUsers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" MultiSelection="true"
                               @bind-SelectedItems="@SelectedUsers" Style="width:100%;" >
                         <HeaderContent>
                             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<User, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
