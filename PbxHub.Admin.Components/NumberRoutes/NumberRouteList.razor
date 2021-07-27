@@ -13,7 +13,7 @@
         <RowTemplate>
             <MudTd DataLabel="Phone Number">
                 <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
-                    @context.phoneNumber.ToString("+0 (000) 000-0000")
+                    @context.phoneNumber.ToString("+# (###) ###-####")
                 </MudLink>
             </MudTd>
             <MudTd DataLabel="Caller ID">@context.callerId</MudTd>

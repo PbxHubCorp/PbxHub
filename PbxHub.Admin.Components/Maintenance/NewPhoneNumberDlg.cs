@@ -9,7 +9,7 @@ namespace PbxHub.Admin.Components.Maintenance
     public partial class NewPhoneNumberDlg
     {
         [Parameter]
-        public long PhoneNumber { get; set; }
+        public long PhoneNumber { get; set; } = 11111111111;
 
         [Parameter]
         public List<Client> Clients { get; set; }
@@ -40,6 +40,15 @@ namespace PbxHub.Admin.Components.Maintenance
         private void OnCancelHandler()
         {
             MudDialog.Cancel();
+        }
+
+        private string ValidatePhoneNumber(long phoneNumber)
+        {
+            if (phoneNumber.ToString().Length < 11 || phoneNumber.ToString().Substring(0, 1) != "1")
+            {
+                return "The phone number is invalid value!";
+            }
+            return null;
         }
     }
 }

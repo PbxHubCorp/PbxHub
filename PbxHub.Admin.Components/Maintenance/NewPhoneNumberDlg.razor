@@ -11,7 +11,8 @@
         <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
             <MudGrid>
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="@PhoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+0 (000) 000-0000" />
+                    <MudTextField @bind-Value="@PhoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+# (###) ###-####"
+                                  Validation="@(new Func<long, string>(ValidatePhoneNumber))"/>
                 </MudItem>
             </MudGrid>
             <MudGrid>

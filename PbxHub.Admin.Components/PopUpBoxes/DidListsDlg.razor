@@ -19,7 +19,7 @@
                             <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<Did, object>(x => x.phoneNumber))">Phone Number</MudTableSortLabel></MudTh>
                         </HeaderContent>
                         <RowTemplate>
-                            <MudTd DataLabel="Phone Number">@context.phoneNumber.ToString("+0 (000) 000-0000")</MudTd>
+                            <MudTd DataLabel="Phone Number">@context.phoneNumber.ToString("+# (###) ###-####")</MudTd>
                         </RowTemplate>
                         <PagerContent>
                             <MudTablePager />
