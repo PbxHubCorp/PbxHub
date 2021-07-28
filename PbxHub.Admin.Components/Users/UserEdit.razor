@@ -46,7 +46,8 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField Value="@UserModel.didListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" 
+                                      OnAdornmentClick="@(() => ShowDidListDlg())" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="@UserModel.extension" Label="Extension" Margin="Margin.Dense" Variant="Variant.Outlined"
@@ -79,19 +80,21 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="@UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      InputType="@MudBlazor.InputType.Password" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
-                                      AdornmentColor="Color.Info" OnAdornmentClick="ShowChangeSipPwdDlg" ReadOnly="true" Required="true"
-                                      RequiredError="SIP password is required!" />
+                                      InputType="@MudBlazor.InputType.Password" ReadOnly="true" Required="true" RequiredError="SIP password is required!"
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                      OnAdornmentClick="@(() => ShowChangeSipPwdDlg())" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="@UserModel.callerId" Label="Caller ID" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+0 (000) 000-0000"
-                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowNumberListDlg" />
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                      OnAdornmentClick="@(() => ShowNumberListDlg())" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField @bind-Value="@UserModel.callerIdPoolName" Label="Caller ID Pool" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowCallerIdPoolListDlg" />
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                      OnAdornmentClick="@(() => ShowCallerIdPoolListDlg())" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

@@ -112,12 +112,12 @@ else
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())" Disabled="@ReadOnly">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" Disabled="@ReadOnly" OnClick="@(() => OnSaveHandler())">
                         Submit Changes
                     </MudButton>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())" Disabled="@ReadOnly">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" Disabled="@ReadOnly" OnClick="@(() => OnDiscardHandler())">
                         Discard Changes
                     </MudButton>
                 </MudItem>

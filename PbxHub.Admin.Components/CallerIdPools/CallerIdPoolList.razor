@@ -16,7 +16,7 @@
                 <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudIconButton OnClick="@(() => DeleteCallerIdPool(context.poolId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteCallerIdPool(context.poolId))" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

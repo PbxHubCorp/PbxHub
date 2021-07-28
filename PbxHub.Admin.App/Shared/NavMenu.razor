@@ -12,13 +12,13 @@
             <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
         </AuthorizeView>
         <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString() + ", " + PermissionLevel.CustomerService.ToString() + ", " + PermissionLevel.CustomerAdmin.ToString())">
-            <MudNavGroup Title="Clients" Icon="@Icons.Material.Outlined.Business" @onclick=@(() => GotoClients()) @bind-Expanded="IsClientExpands[0]">
+            <MudNavGroup Title="Clients" Icon="@Icons.Material.Outlined.Business" @bind-Expanded="IsClientExpands[0]" @onclick=@(() => GotoClients())>
                 @if (Clients != null && Clients.Count > 0)
                 {
                     @foreach (var client in Clients)
                     {
-                        <MudNavGroup Title="@client.clientName" @onclick=@(() => GotoClient(client.clientId)) @bind-Expanded="@IsClientExpands[client.clientId]"
-                                     Icon="@Icons.Material.Outlined.BusinessCenter">
+                        <MudNavGroup Title="@client.clientName" @bind-Expanded="@IsClientExpands[client.clientId]" Icon="@Icons.Material.Outlined.BusinessCenter"
+                                     @onclick=@(() => GotoClient(client.clientId))>
                             <MudNavLink Href="@("/client/" + client.clientId + "/users")" Icon="@Icons.Material.Outlined.Group">Users</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/attendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>

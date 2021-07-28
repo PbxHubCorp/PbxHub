@@ -13,96 +13,101 @@ else
 {
     <MudCard Style="width:100%;">
         <MudCardContent>
-            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.firstName" Label="First Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.lastName" Label="Last Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.voiceMailEmail" Label="Voicemail Email" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.portalEmail" Label="Portal Email" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField Value="@UserModel.followMesStr" Label="Follow Me#" Margin="Margin.Dense" Variant="Variant.Outlined" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudNumericField @bind-Value="@UserModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         Min="0" Adornment="Adornment.End" AdornmentText="Second" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField Value="@UserModel.didListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End" ReadOnly="true"
-                                      AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.extension" Label="Extension" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="UserModel.licenseTypeName" Label="License Type" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.sipUserName" Label="SIP User Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField Value="@("User")" Label="Permission Level" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.callerId" Label="Caller ID" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.callerIdPoolName" Label="Caller ID Pool" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="8" md="6">
-                        <MudGrid Justify="Justify.Center">
-                            <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="VoiceMail" Color="Color.Info" ReadOnly="true" />
-                            </MudItem>
-                            <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@UserModel.portalLocked" Label="Portal Locked" Color="Color.Info" ReadOnly="true" />
-                            </MudItem>
-                            <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@UserModel.enabled" Label="Enabled" Color="Color.Info" ReadOnly="true" />
-                            </MudItem>
-                        </MudGrid>
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="8" md="6">
-                        <MudGrid Justify="Justify.Center">
-                            <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@UserModel.followMe" Label="FollowMe" Color="Color.Info" ReadOnly="true" />
-                            </MudItem>
-                            <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@UserModel.dndAllowed" Label="DND Allowed" Color="Color.Info" ReadOnly="true" />
-                            </MudItem>
-                            <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@UserModel.recordCalls" Label="Record Calls" Color="Color.Info" ReadOnly="true" />
-                            </MudItem>
-                        </MudGrid>
-                    </MudItem>
-                </MudGrid>
-            </MudForm>
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12" sm="12" md="6">
+                    <MudGrid Justify="Justify.Center">
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Name: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.fullName</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Voicemail Email: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.voiceMailEmail</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Portal Email:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.portalEmail</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Follow Me#:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
+                                @UserModel.followMesStr
+                                <MudIconButton Class="ml-1 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">DID: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
+                                @UserModel.didListStr
+                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.ViewList" Color="Color.Info" OnClick="@(() => ShowDidListDlg())" />
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Ring Time: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
+                                @UserModel.ringTime (Second)
+                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowRingTimeEditDlg())" />
+                            </MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Extension:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.extension</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">SIP User Name:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.sipUserName</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">SIP Password:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.sipPassword</MudText>
+                        </MudItem>
+                    </MudGrid>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="6">
+                    <MudGrid Justify="Justify.Center">
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">License Type:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.licenseTypeName</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Permission Level:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">User</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Caller ID:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.callerId</MudText>
+                        </MudItem>
+                        <MudItem xs="12" sm="12" md="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Caller ID Pool:</MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.callerIdPoolName</MudText>
+                        </MudItem>
+                        <MudItem xs="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Voice Mail: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@(UserModel.voiceMail ? "Yes" : "No")</MudText>
+                        </MudItem>
+                        <MudItem xs="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Portal Locked: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@(UserModel.portalLocked ? "Yes" : "No")</MudText>
+                        </MudItem>
+                        <MudItem xs="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Enabled: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@(UserModel.enabled ? "Yes" : "No")</MudText>
+                        </MudItem>
+                        <MudItem xs="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">FollowMe: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@(UserModel.followMe ? "Yes" : "No")</MudText>
+                        </MudItem>
+                        <MudItem xs="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">DND Allowed: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@(UserModel.dndAllowed ? "Yes" : "No")</MudText>
+                        </MudItem>
+                        <MudItem xs="12" Class="ma-1">
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Record Calls: </MudText>
+                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@(UserModel.recordCalls ? "Yes" : "No")</MudText>
+                        </MudItem>
+                    </MudGrid>
+                </MudItem>
+            </MudGrid>
         </MudCardContent>
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">

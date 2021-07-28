@@ -22,7 +22,7 @@
                 </MudItem>
                 <MudItem xs="12">
                     <MudTextField @bind-Value="@LoginModel.password" Label="Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@PasswordInput"
-                                  Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" AdornmentColor="Color.Info" OnAdornmentClick="OnShowPassword"
+                                  Adornment="Adornment.End" AdornmentIcon="@PasswordInputIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnShowPassword())"
                                   For="@(() => LoginModel.password)" />
                 </MudItem>
             </MudGrid>

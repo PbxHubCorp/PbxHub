@@ -26,27 +26,27 @@
             </MudGrid>
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="3">
-                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Sunday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Sunday))" Label="Sun" Color="Color.Info" />
+                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Sunday.GetHashCode()])" Label="Sun" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Sunday))" />
                 </MudItem>
                 <MudItem xs="3">
-                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Monday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Monday))" Label="Mon" Color="Color.Info" />
+                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Monday.GetHashCode()])" Label="Mon" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Monday))" />
                 </MudItem>
                 <MudItem xs="3">
-                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Tuesday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Tuesday))" Label="Tue" Color="Color.Info" />
+                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Tuesday.GetHashCode()])" Label="Tue" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Tuesday))" />
                 </MudItem>
                 <MudItem xs="3">
-                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Wednesday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Wednesday))" Label="Wed" Color="Color.Info" />
+                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Wednesday.GetHashCode()])" Label="Wed" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Wednesday))" />
                 </MudItem>
             </MudGrid>
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="3">
-                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Thursday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Thursday))" Label="Thu" Color="Color.Info" />
+                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Thursday.GetHashCode()])" Label="Thu" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Thursday))" />
                 </MudItem>
                 <MudItem xs="3">
-                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Friday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Friday))" Label="Fri" Color="Color.Info" />
+                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Friday.GetHashCode()])" Label="Fri" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Friday))" />
                 </MudItem>
                 <MudItem xs="3">
-                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Saturday.GetHashCode()])" @onclick="@(() => OnCheckChanged(DayOfWeek.Saturday))" Label="Sat" Color="Color.Info" />
+                    <MudCheckBox Checked="@(DayChecked[DayOfWeek.Saturday.GetHashCode()])" Label="Sat" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Saturday))" />
                 </MudItem>
             </MudGrid>
         </MudForm>

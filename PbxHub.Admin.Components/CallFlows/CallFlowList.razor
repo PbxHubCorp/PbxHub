@@ -19,7 +19,7 @@
                 <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudIconButton OnClick="@(() => DeleteCallFlow(context.id))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteCallFlow(context.id))" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

@@ -44,12 +44,6 @@ namespace PbxHub.Admin.Components.Users
         {
             var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
             var dialog = DialogService.Show<DidListsDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                HashSet<Did> data = (HashSet<Did>)result.Data;
-                UserModel.didList = data.ToList();
-            }
         }
 
         private async Task ShowChangeSipPwdDlg()
