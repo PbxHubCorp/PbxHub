@@ -66,7 +66,7 @@
             VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             Queues = (await ClientService.GetQueues(ClientId)).ToList();
-            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
             if (IsEditPage)
             {
                 CallFlowModel = await CallFlowService.GetCallFlow(Id);

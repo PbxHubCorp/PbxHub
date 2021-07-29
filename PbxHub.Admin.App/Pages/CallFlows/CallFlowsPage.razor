@@ -3,6 +3,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject ICallFlowService CallFlowService
+@inject IClientService ClientService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -49,7 +50,7 @@
         IsProcessing = true;
         try
         {
-            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
         }
         catch (Exception ex)
         {
@@ -71,7 +72,7 @@
         try
         {
             await CallFlowService.DeleteCallFlow(callFlowId);
-            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
             await Layout.AddNotification("The call flow was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }

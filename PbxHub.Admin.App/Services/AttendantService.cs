@@ -11,9 +11,9 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<PbxTimeZone>> GetTimeZones();        
         Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
         Task<AutoAttendant> GetTemplate(int clientId);
-        Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant);
-        Task<AutoAttendant> EditAutoAttendant(AutoAttendant autoAttendant);
-        Task Delete(int autoAttendantId, int clientId);
+        Task<AutoAttendant> CreateAutoAttendant(AutoAttendant autoAttendant);
+        Task<AutoAttendant> EditAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant);
+        Task Delete(int autoAttendantId);
     }
 
     public class AttendantService : IAttendantService
@@ -27,32 +27,32 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
         {
-            return await HttpClient.GetJsonAsync<PbxTimeZone[]>($"/api/AutoAttendant/GetTimezones");
+            return await HttpClient.GetJsonAsync<PbxTimeZone[]>($"/api/AutoAttendants/GetTimezones");
         }
 
         public async Task<AutoAttendant> GetAutoAttendant(int autoAttendantId)
         {
-            return await HttpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendant/GetAutoAttendant/{autoAttendantId}");
+            return await HttpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendants/{autoAttendantId}");
         }
 
         public async Task<AutoAttendant> GetTemplate(int clientId)
         {
-            return await HttpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendant/GetTemplate/{clientId}");
+            return await HttpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendants/GetTemplate/{clientId}");
         }
 
-        public async Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant)
+        public async Task<AutoAttendant> CreateAutoAttendant(AutoAttendant autoAttendant)
         {
-            return await HttpClient.PostJsonAsync<AutoAttendant>($"/api/AutoAttendant/CreateAutoAttendant/{clientId}", autoAttendant);
+            return await HttpClient.PostJsonAsync<AutoAttendant>($"/api/AutoAttendants", autoAttendant);
         }
 
-        public async Task<AutoAttendant> EditAutoAttendant(AutoAttendant autoAttendant)
+        public async Task<AutoAttendant> EditAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant)
         {
-            return await HttpClient.PutJsonAsync<AutoAttendant>($"/api/AutoAttendant/EditAutoAttendant", autoAttendant);
+            return await HttpClient.PutJsonAsync<AutoAttendant>($"/api/AutoAttendants/{autoAttendantId}", autoAttendant);
         }
 
-        public async Task Delete(int autoAttendantId, int clientId)
+        public async Task Delete(int autoAttendantId)
         {
-            await HttpClient.DeleteAsync($"/api/AutoAttendant/{autoAttendantId}/{clientId}");
+            await HttpClient.DeleteAsync($"/api/AutoAttendants/{autoAttendantId}");
         }
     }
 }

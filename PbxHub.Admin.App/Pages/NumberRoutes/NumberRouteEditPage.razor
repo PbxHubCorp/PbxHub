@@ -64,7 +64,7 @@
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
-            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
             CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
             EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)

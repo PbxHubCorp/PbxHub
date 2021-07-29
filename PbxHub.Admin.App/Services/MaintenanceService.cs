@@ -24,17 +24,17 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<RootPhoneNumber>> GetRootPhoneNumbers()
         {
-            return await HttpClient.GetJsonAsync<RootPhoneNumber[]>($"/api/RootPhoneNumber/GetRootPhoneNumbers");
+            return await HttpClient.GetJsonAsync<RootPhoneNumber[]>($"/api/RootPhoneNumbers");
         }
 
         public async Task<RootPhoneNumber> AddClientRootPhoneNumber(PhoneNumber phoneNumber)
         {
-            return await HttpClient.PostJsonAsync<RootPhoneNumber>($"/api/RootPhoneNumber/AddClientRootPhoneNumber", phoneNumber);
+            return await HttpClient.PostJsonAsync<RootPhoneNumber>($"/api/RootPhoneNumbers", phoneNumber);
         }
 
         public async Task DeleteClientRootPhoneNumber(int id)
         {
-            await HttpClient.DeleteAsync($"/api/RootPhoneNumber/DeleteClientRootPhoneNumber/{id}");
+            await HttpClient.DeleteAsync($"/api/RootPhoneNumbers/{id}");
         }
     }
 }

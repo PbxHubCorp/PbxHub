@@ -24,22 +24,22 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<QueueMember> GetById(int memberId)
         {
-            return await HttpClient.GetJsonAsync<QueueMember>($"/api/QueueMember/{memberId}");
+            return await HttpClient.GetJsonAsync<QueueMember>($"/api/QueueMembers/{memberId}");
         }
 
         public async Task Update(int memberId, QueueMember queueMember)
         {
-            await HttpClient.PutJsonAsync($"/api/QueueMember/{memberId}", queueMember);
+            await HttpClient.PutJsonAsync($"/api/QueueMembers/{memberId}", queueMember);
         }
 
         public async Task Delete(int memberId)
         {
-            await HttpClient.DeleteAsync($"/api/QueueMember/{memberId}");
+            await HttpClient.DeleteAsync($"/api/QueueMembers/{memberId}");
         }
 
         public async Task<QueueMember> CreateMember(QueueMember queueMember)
         {
-            return await HttpClient.PostJsonAsync<QueueMember>($"/api/QueueMember", queueMember);
+            return await HttpClient.PostJsonAsync<QueueMember>($"/api/QueueMembers", queueMember);
         }
     }
 }
