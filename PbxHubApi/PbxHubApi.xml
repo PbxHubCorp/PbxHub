@@ -28,7 +28,7 @@
             <param name="id"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.AutoAttendantController.PostAutoAttendant(System.Int32,PbxHubApi.Common.AutoAttendantModels.AutoAttendant)">
+        <member name="M:PbxHubApi.Controllers.AutoAttendantController.PostAutoAttendant(PbxHubApi.Common.AutoAttendantModels.AutoAttendant)">
             <summary>
             Creates a new AutoAttendant. It is recommended that you use the template and then edit it later. 
             </summary>
@@ -36,14 +36,14 @@
             <param name="aa"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.AutoAttendantController.PutAutoAttendant(PbxHubApi.Common.AutoAttendantModels.AutoAttendant)">
+        <member name="M:PbxHubApi.Controllers.AutoAttendantController.PutAutoAttendant(System.Int32,PbxHubApi.Common.AutoAttendantModels.AutoAttendant)">
             <summary>
             Allows you to adjust the settings for the passed in AutoAttendant
             </summary>
             <param name="aa"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.AutoAttendantController.DeleteAutoAttendant(System.Int32,System.Int32)">
+        <member name="M:PbxHubApi.Controllers.AutoAttendantController.DeleteAutoAttendant(System.Int32)">
             <summary>
             Removes an AutoAttendant and all of its traces from the system.
             </summary>
@@ -284,26 +284,6 @@
             </summary>
             <param name="clientid"></param>
             <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.HomeController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
-            <summary>
-            Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
-            </summary>
-        </member>
-        <member name="P:PbxHubApi.Controllers.HomeController.NumberRouteModel.NumberRoute">
-            <summary>
-             Gets or sets Customers.
-            </summary>
-        </member>
-        <member name="P:PbxHubApi.Controllers.HomeController.NumberRouteModel.CurrentPageIndex">
-            <summary>
-             Gets or sets CurrentPageIndex.
-            </summary>
-        </member>
-        <member name="P:PbxHubApi.Controllers.HomeController.NumberRouteModel.PageCount">
-            <summary>
-             Gets or sets PageCount.
-            </summary>
         </member>
         <member name="M:PbxHubApi.Controllers.LoginController.Login(PbxHubApi.Common.UserModels.LoginInfo)">
             <summary>

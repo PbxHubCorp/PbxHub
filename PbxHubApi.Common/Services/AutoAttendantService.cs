@@ -23,11 +23,11 @@ namespace PbxHubApi.Common.Services
         bool AutoAttendantExistsByClientId(int clientid);
         bool AutoAttendantExistsById(int id);
         Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa);
-        Task<bool> DeleteAutoAttendant(int id, int clientid);
+        Task<bool> DeleteAutoAttendant(int id);
         bool DialPlanMemberDigitRouteMerge(DigitRoute dr, ref DialPlanMember dpm);
         Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentdigit, string transfermessage, int clientid);
         Task<List<DialPlanMember>> DigitRoutePlanMemberBuilder(DigitRoute dr, int dialplanid);
-        Task<AutoAttendant> EditAutoAttendant(AutoAttendant naa);
+        Task<AutoAttendant> EditAutoAttendant(int id, AutoAttendant naa);
         Task<AutoAttendant> GetAAById(int dialplanid);
         Task<List<AutoAttendant>> GetAllByClientId(int clientid);
         Task<List<PbxTimeZone>> GetAllTimeZones();
@@ -196,9 +196,9 @@ namespace PbxHubApi.Common.Services
             return AA;
         }
 
-        public async Task<bool> DeleteAutoAttendant(int id, int clientid)
+        public async Task<bool> DeleteAutoAttendant(int id)
         {
-            var dialplantoremove = _context.DialPlans.Where(x => x.ClientId == clientid && x.DialPlanId == id && x.Type == (int)DialplanType.AutoAttendant).FirstOrDefault();
+            var dialplantoremove = _context.DialPlans.Where(x=>x.DialPlanId == id && x.Type == (int)DialplanType.AutoAttendant).FirstOrDefault();
             if (dialplantoremove == default)
             {
                 return false;
@@ -490,16 +490,16 @@ namespace PbxHubApi.Common.Services
             return await GetAAById(id);
         }
 
-        public async Task<AutoAttendant> EditAutoAttendant(AutoAttendant naa)
+        public async Task<AutoAttendant> EditAutoAttendant(int id, AutoAttendant naa)
         {
-            var dptoedit = await _context.DialPlans.FindAsync(naa.id);
+            var dptoedit = await _context.DialPlans.FindAsync(id);
             dptoedit.PlanName = dptoedit.PlanName == naa.PlanName ? dptoedit.PlanName : naa.PlanName;
             dptoedit.TimeZoneId = dptoedit.TimeZoneId == naa.TimeZone.PbxTimeZoneId ? dptoedit.TimeZoneId : naa.TimeZone.PbxTimeZoneId;
             _context.Entry(dptoedit).State = EntityState.Modified;
             await _context.SaveChangesAsync();
 
             //THIS CODE IS A DUPLICATE OF WHATS IN CREATE
-            var dpmstoedit = await _context.DialPlanMembers.Where(x => x.DialPlanId == naa.id && (x.DialPlanExtension == default || x.DialPlanExtension == "open")).ToListAsync();
+            var dpmstoedit = await _context.DialPlanMembers.Where(x => x.DialPlanId == id && (x.DialPlanExtension == default || x.DialPlanExtension == "open")).ToListAsync();
             foreach (var x in dpmstoedit)
             {
                 if (x.DialPlanExtension == default)
@@ -710,7 +710,7 @@ namespace PbxHubApi.Common.Services
                 }
             }
 
-            return await GetAAById(naa.id);
+            return await GetAAById(id);
         }
 
         //private async Task<DialPlan> ExtractDialPlanInfo(AutoAttendant aa)

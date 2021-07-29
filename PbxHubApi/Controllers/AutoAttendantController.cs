@@ -55,7 +55,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [HttpGet("GetAutoAttendant/{id}")]
+        [HttpGet("{id}")]
         public async Task<ActionResult<AutoAttendant>> GetAutoAttendant(int id)
         {
             if (!_aas.AutoAttendantExistsById(id))
@@ -71,8 +71,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientid"></param>
         /// <param name="aa"></param>
         /// <returns></returns>
-        [HttpPost("CreateAutoAttendant/{clientid}")]
-        public async Task<ActionResult<AutoAttendant>> PostAutoAttendant(int clientid, AutoAttendant aa)
+        [HttpPost]
+        public async Task<ActionResult<AutoAttendant>> PostAutoAttendant(AutoAttendant aa)
         {
             //AUTH: Add Client Check Here
 
@@ -90,16 +90,20 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="aa"></param>
         /// <returns></returns>
-        [HttpPut("EditAutoAttendant")]
-        public async Task<ActionResult<AutoAttendant>> PutAutoAttendant(AutoAttendant aa)
+        [HttpPut("{id}")]
+        public async Task<ActionResult<AutoAttendant>> PutAutoAttendant(int id, AutoAttendant aa)
         {
-
+            if (id != aa.id)
+            {
+                return BadRequest();
+            }
+                
             if (aa.Routing.Count > 0 && aa.Routing.Count != 12)
             {
                 return BadRequest("Digit Route Error");
             }
 
-            return await _aas.EditAutoAttendant(aa);
+            return await _aas.EditAutoAttendant(id, aa);
         }
 
         /// <summary>
@@ -108,15 +112,15 @@ namespace PbxHubApi.Controllers
         /// <param name="id"></param>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpDelete("{id}/{clientid}")]
-        public async Task<IActionResult> DeleteAutoAttendant(int id, int clientid)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteAutoAttendant(int id)
         {
             if (!_aas.AutoAttendantExistsById(id))
             {
                 return NotFound();
             }
 
-            return await _aas.DeleteAutoAttendant(id, clientid) ? NoContent() : NotFound();
+            return await _aas.DeleteAutoAttendant(id) ? NoContent() : NotFound();
         }
 
         /// <summary>
