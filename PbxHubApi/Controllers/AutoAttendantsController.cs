@@ -14,7 +14,7 @@ namespace PbxHubApi.Controllers
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
-    public class AutoAttendantController : ControllerBase
+    public class AutoAttendantsController : ControllerBase
     {
         private readonly CdynePBXContext _context;
         private readonly AutoAttendantService _aas;
@@ -26,7 +26,7 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Enables the user to create change and delete automated attendants for their system
         /// </summary>
-        public AutoAttendantController(CdynePBXContext context/*, IAutoAttendantService aas, IClientService cs*/)
+        public AutoAttendantsController(CdynePBXContext context/*, IAutoAttendantService aas, IClientService cs*/)
         {
             _context = context;
             _aas = new AutoAttendantService(_context);

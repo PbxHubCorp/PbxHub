@@ -17,7 +17,7 @@ namespace PbxHubApi.Controllers
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
-    public class CallFlowController : ControllerBase
+    public class CallFlowsController : ControllerBase
     {
         private readonly CdynePBXContext _context;
         private readonly ClientService _cs;
@@ -26,7 +26,7 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
         /// </summary>
-        public CallFlowController(CdynePBXContext context)
+        public CallFlowsController(CdynePBXContext context)
         {
             _context = context;
             _cfs = new CallFlowService(_context);
@@ -38,7 +38,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetCallFlows/{clientid}")]
+        /*[HttpGet("GetCallFlows/{clientid}")]
         public async Task<ActionResult<IEnumerable<CallFlow>>> GetCallFlowsByClientId(int clientid)
         {
             if (!_cs.ClientExists(clientid))
@@ -47,7 +47,7 @@ namespace PbxHubApi.Controllers
             }
 
             return await _cfs.GetCallFlowsByClientId(clientid);
-        }
+        }*/
 
         /// <summary>
         /// Only allows you to adjust the name and Time Zone of the Call Flow.
@@ -55,15 +55,15 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="cf"></param>
         /// <returns></returns>
-        [HttpPut("EditCallFlow")]
-        public async Task<ActionResult<CallFlow>> ChangeNameAndTimeZone(CallFlow cf)
+        [HttpPut("{id}")]
+        public async Task<ActionResult<CallFlow>> ChangeNameAndTimeZone(int id, CallFlow cf)
         {
-            if (!_cfs.CallFlowExists(cf.id))
+            if (!_cfs.CallFlowExists(id))
             {
                 return NotFound("CallFlow Not Found");
             }
 
-            return await _cfs.ChangeNameAndTimeZone(cf);
+            return await _cfs.ChangeNameAndTimeZone(id, cf);
         }
 
         /// <summary>
@@ -71,7 +71,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="callflowid"></param>
         /// <returns></returns>
-        [HttpGet("GetCallFlow/{callflowid}")]
+        [HttpGet("{callflowid}")]
         public async Task<ActionResult<CallFlow>> GetCallFlow(int callflowid)
         {
             if (!_cfs.CallFlowExists(callflowid))
@@ -130,7 +130,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="callflowid"></param>
         /// <returns></returns>
-        [HttpDelete("DeleteCallFlow/{callflowid}")]
+        [HttpDelete("{callflowid}")]
         public async Task<ActionResult> DeleteCallFlow(int callflowid)
         {
             if (!_cfs.CallFlowExists(callflowid))

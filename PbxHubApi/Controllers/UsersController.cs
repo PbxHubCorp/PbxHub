@@ -15,7 +15,7 @@ namespace PbxHubApi.Controllers
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
-    public class UserController : ControllerBase
+    public class UsersController : ControllerBase
     {
         private readonly CdynePBXContext _context;
         private readonly UserService _us;
@@ -24,7 +24,7 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to adjust user settings as well as add/remove users
         /// </summary>
-        public UserController(CdynePBXContext context)
+        public UsersController(CdynePBXContext context)
         {
             _context = context;
             _us = new UserService(_context);
@@ -153,7 +153,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="userid"></param>
         /// <returns></returns>
-        [HttpGet("GetWebPhoneInfo/{userid}")]
+        [HttpGet("WebPhoneInfo/{userid}")]
         public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfo(int userid)
         {
             if (!_us.PhoneUserExists(userid))
@@ -167,7 +167,7 @@ namespace PbxHubApi.Controllers
         /// Gets all eligable license types for a user
         /// </summary>
         /// <returns></returns>
-        [HttpGet("GetLicenseType")]
+        [HttpGet("LicenseTypes")]
         public async Task<ActionResult<IEnumerable<LicenseType>>> GetLicenseType()
         {
             return await _us.GetLicenseType();

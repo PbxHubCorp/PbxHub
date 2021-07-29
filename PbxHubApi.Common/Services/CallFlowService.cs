@@ -235,15 +235,15 @@ namespace PbxHubApi.Common.Services
             return ret;
         }
 
-        public async Task<CallFlow> ChangeNameAndTimeZone(CallFlow cf)
+        public async Task<CallFlow> ChangeNameAndTimeZone(int id, CallFlow cf)
         {
-            var dptoedit = await _context.DialPlans.FindAsync(cf.id);
+            var dptoedit = await _context.DialPlans.FindAsync(id);
             dptoedit.PlanName = dptoedit.PlanName == cf.Name ? dptoedit.PlanName : cf.Name;
             dptoedit.TimeZoneId = dptoedit.TimeZoneId == cf.TimeZone.PbxTimeZoneId ? dptoedit.TimeZoneId : cf.TimeZone.PbxTimeZoneId;
             _context.Entry(dptoedit).State = EntityState.Modified;
             await _context.SaveChangesAsync();
 
-            return await GetCallFlowById(cf.id);
+            return await GetCallFlowById(id);
         }
 
         public async Task<CallFlow> CreateCallFlow(CallFlow ncf)

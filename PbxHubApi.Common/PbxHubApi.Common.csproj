@@ -5,13 +5,15 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Controllers\**" />
     <Compile Remove="Sound\**" />
+    <EmbeddedResource Remove="Controllers\**" />
     <EmbeddedResource Remove="Sound\**" />
+    <None Remove="Controllers\**" />
     <None Remove="Sound\**" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
     <Folder Include="Databases\Microsoft\PbxSound\Data\" />
     <Folder Include="Databases\Microsoft\PbxSound\Models\" />
     <Folder Include="Databases\Microsoft\Pbx\Data\" />

@@ -16,7 +16,7 @@ namespace PbxHubApi.Controllers
     /// </summary>
     [Route("api/[controller]")] //May also be used eventually for ordering numbers and assiging e911 address's as well. 
     [ApiController]
-    public class RootPhoneNumberController : ControllerBase
+    public class RootPhoneNumbersController : ControllerBase
     {
         private readonly CdynePBXContext _context;
         private readonly RootPhoneNumberService _rns;
@@ -25,7 +25,7 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public RootPhoneNumberController(CdynePBXContext context)
+        public RootPhoneNumbersController(CdynePBXContext context)
         {
             _context = context;
             _rns = new RootPhoneNumberService(_context);
@@ -36,7 +36,7 @@ namespace PbxHubApi.Controllers
         /// Should only be available to the Administrator and customer service rolls. Gets a list of all of the Phone Numbers in the system.
         /// </summary>
         /// <returns></returns>
-        [HttpGet("GetRootPhoneNumbers")] //AUTH make sure auth user has permission
+        [HttpGet] //AUTH make sure auth user has permission
         public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetRootPhoneNumbers() => await _rns.GetRootPhoneNumbers();
 
         /// <summary>
@@ -44,7 +44,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="phonenumber"></param>
         /// <returns></returns>
-        [HttpPost("AddClientRootPhoneNumber")]
+        [HttpPost]
         public async Task<ActionResult<RootPhoneNumber>> PostRootPhoneNumber(PhoneNumber phonenumber)
         {
             if (!_cs.ClientExists(phonenumber.ClientId))
@@ -65,7 +65,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        [HttpDelete("DeleteRootPhoneNumber/{id}")]
+        [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteRootPhoneNumber(int id)
         {
             

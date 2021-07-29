@@ -7,6 +7,7 @@ using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.Services;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.CallFlowModels;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -20,24 +21,26 @@ namespace PbxHubApi.Controllers
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
-    public class ClientController : ControllerBase
+    public class ClientsController : ControllerBase
     {
         private readonly CdynePBXContext _context;
         private readonly ClientService _cs;
         private readonly UserService _us;
         private readonly NumberRoutingService _nrs;
         private readonly AutoAttendantService _aas;
+        private readonly CallFlowService _cfs;
 
         /// <summary>
         /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
         /// </summary>
-        public ClientController(CdynePBXContext context)
+        public ClientsController(CdynePBXContext context)
         {
             _context = context;
             _cs = new ClientService(_context);
             _us = new UserService(_context);
             _nrs = new NumberRoutingService(_context);
             _aas = new AutoAttendantService(_context);
+            _cfs = new CallFlowService(_context);
         }
 
         /// <summary>
@@ -45,7 +48,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetNumberRoutes/{clientid}")]
+        [HttpGet("NumberRoutes/{clientid}")]
         public async Task<ActionResult<IEnumerable<NumberRoute>>> GetNumberRoutes(int clientid)
         {
             if (!_cs.ClientExists(clientid))
@@ -61,7 +64,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetAutoAttendants/{clientid}")]
+        [HttpGet("AutoAttendants/{clientid}")]
         public async Task<ActionResult<List<AutoAttendant>>> GetAutoAttendants(int clientid)
         {
             if (!_cs.ClientExists(clientid)) //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
@@ -82,7 +85,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetVoicemailUsers/{clientid}")]
+        [HttpGet("VoicemailUsers/{clientid}")]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetVoicemailUsers(int clientid)
         {
             if (!_cs.ClientExists(clientid))
@@ -98,7 +101,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetUsers/{clientid}")]
+        [HttpGet("Users/{clientid}")]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetPhoneUsers(int clientid)
         {
             if (!_cs.ClientExists(clientid))
@@ -110,13 +113,29 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
+        ///  Gets all CallFlows for the specified client.
+        /// </summary>
+        /// <param name="clientid"></param>
+        /// <returns></returns>
+        [HttpGet("CallFlows/{clientid}")]
+        public async Task<ActionResult<IEnumerable<CallFlow>>> GetCallFlows(int clientid)
+        {
+            if (!_cs.ClientExists(clientid))
+            {
+                return NotFound("Client Not Found");
+            }
+
+            return await _cfs.GetCallFlowsByClientId(clientid);
+        }
+
+        /// <summary>
         /// Adds a user for the specifed client
         /// </summary>
         /// <param name="clientid"></param>
         /// <param name="phoneUserdto"></param>
         /// <returns></returns>
         // Duplicate of the method in user controller
-        [HttpPost("AddUser/{clientid}")]
+        [HttpPost("Users/{clientid}")]
         public async Task<ActionResult<UserDto>> AddUser(int clientid, UserDto phoneUserdto)
         {
             if (!_cs.ClientExists(clientid)) //AUTH Check that the authinticated user has permission to manage this client
@@ -138,7 +157,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetQueues/{clientid}")]
+        [HttpGet("Queues/{clientid}")]
         public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(int clientid)
         {
             var ret = new List<QueueDto>();
@@ -168,7 +187,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetClients/{clientid}")]
+        [HttpGet("Clients/{clientid}")]
         public async Task<ActionResult<IEnumerable<ClientDto>>> GetClientsById(int clientid)
         {
             //(based on client parentid column)
@@ -318,10 +337,26 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="clientid"></param>
         /// <returns></returns>
-        [HttpGet("GetDestinationTypes/{clientid}")]
+        [HttpGet("DestinationTypes/{clientid}")]
         public async Task<ActionResult<List<DestinationType>>> DestinationTypes(int clientid)
         {
             return await _cs.GetDetinationTypes();
         }
+
+        /// <summary>
+        /// Gets all CallerId Pools for the specified client
+        /// </summary>
+        /// <param name="clientid"></param>
+        /// <returns></returns>
+        [HttpGet("CallerIdPools/{clientid}")]
+        public async Task<ActionResult<IEnumerable<CallerIdPool>>> GetCallerIdPools(int clientid)
+        {
+            if (!_cs.ClientExists(clientid)) //AUTH Check that the authinticated user has permission to manage this client
+            {
+                return NotFound("Client Not Found");
+            }
+
+            return await _nrs.GetAllCallerIdPools(clientid);
+        }            
     }
 }

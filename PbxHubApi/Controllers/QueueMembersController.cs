@@ -11,14 +11,14 @@ namespace PbxHubApi.Controllers
     /// </summary>
     [Route("api/[controller]")]
     [ApiController]
-    public class QueueMemberController : ControllerBase
+    public class QueueMembersController : ControllerBase
     {
         private readonly CdynePBXContext _context;
 
         /// <summary>
         /// Queue member has its own controller because there a few configurable options for each memeber per queue
         /// </summary>
-        public QueueMemberController(CdynePBXContext context)
+        public QueueMembersController(CdynePBXContext context)
         {
             _context = context;
         }
