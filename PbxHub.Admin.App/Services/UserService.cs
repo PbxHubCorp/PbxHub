@@ -8,12 +8,12 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IUserService
     {
-        Task<User> GetById(int userId);
+        Task<User> Create(int clientId, User user);
+        Task<User> Get(int userId);
         Task Update(int userId, User user);
         Task Delete(int userId);
-        Task<User> CreateUser(int clientId, User user);
-        Task<IEnumerable<LicenseType>> GetLicenseType();
         Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
+        Task<IEnumerable<LicenseType>> GetLicenseTypes();
     }
 
     public class UserService : IUserService
@@ -25,7 +25,12 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<User> GetById(int userId)
+        public async Task<User> Create(int clientId, User user)
+        {
+            return await HttpClient.PostJsonAsync<User>($"/api/Users/{clientId}", user);
+        }
+
+        public async Task<User> Get(int userId)
         {
             return await HttpClient.GetJsonAsync<User>($"/api/Users/{userId}");
         }
@@ -40,19 +45,14 @@ namespace PbxHub.Admin.App.Services
             await HttpClient.DeleteAsync($"/api/Users/{userId}");
         }
 
-        public async Task<User> CreateUser(int clientId, User user)
-        {
-            return await HttpClient.PostJsonAsync<User>($"/api/Users/{clientId}", user);
-        }
-
-        public async Task<IEnumerable<LicenseType>> GetLicenseType()
-        {
-            return await HttpClient.GetJsonAsync<LicenseType[]>($"/api/Users/LicenseTypes");
-        }
-
         public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
         {
             return await HttpClient.GetJsonAsync<WebPhoneInfo>($"/api/Users/WebPhoneInfo/{userId}");
+        }
+
+        public async Task<IEnumerable<LicenseType>> GetLicenseTypes()
+        {
+            return await HttpClient.GetJsonAsync<LicenseType[]>($"/api/Users/LicenseTypes");
         }
     }
 }

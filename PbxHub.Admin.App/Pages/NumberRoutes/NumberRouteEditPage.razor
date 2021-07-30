@@ -65,11 +65,11 @@
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
-            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
             EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
             {
-                NumberRoute = await NumberRouteService.GetNumberRoute(Id);
+                NumberRoute = await NumberRouteService.Get(Id);
             }
             else
             {
@@ -100,7 +100,7 @@
             }
             else
             {
-                NumberRoute = await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
+                NumberRoute = await NumberRouteService.Create(ClientId, numberRoute);
             }
             await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
             StateHasChanged();

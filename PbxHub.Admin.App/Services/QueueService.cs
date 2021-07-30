@@ -8,19 +8,19 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IQueueService
     {
-        Task<IEnumerable<QueueMember>> GetMembers(int queueId);
-        Task<IEnumerable<User>> GetEligibleMembers(int queueId);
-        Task<IEnumerable<QueueMember>> AddEligibleMembers(int queueId, User[] users);
-        Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId);
-        Task<IEnumerable<User>> GetEligibleSupervisors(int queueId);
-        Task<IEnumerable<QueueSupervisor>> AddEligibleSupervisors(int queueId, User[] users);
-        Task DeleteSupervisor(int supervisorId);
-        Task<Queue> GetById(int queueId);
-        Task Delete(int queueId);
+        Task<Queue> Create(int clientId, Queue queue);
+        Task<Queue> Get(int queueId);
         Task Update(int queueId, Queue queue);
-        Task<Queue> CreateQueue(int clientId, Queue queue);
-        Task DeleteMember(int memberId);
+        Task Delete(int queueId);
         Task<IEnumerable<QueueType>> GetQueueTypes();
+        Task<IEnumerable<QueueMember>> GetMembers(int queueId);
+        Task<IEnumerable<QueueMember>> AddMembers(int queueId, User[] users);
+        Task<IEnumerable<User>> GetEligibleMembers(int queueId);
+        Task DeleteMember(int memberId);
+        Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId);
+        Task<IEnumerable<QueueSupervisor>> AddSupervisors(int queueId, User[] users);
+        Task<IEnumerable<User>> GetEligibleSupervisors(int queueId);
+        Task DeleteSupervisor(int supervisorId);
     }
 
     public class QueueService : IQueueService
@@ -32,49 +32,14 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<IEnumerable<QueueMember>> GetMembers(int queueId)
+        public async Task<Queue> Create(int clientId, Queue queue)
         {
-            return await HttpClient.GetJsonAsync<QueueMember[]>($"/api/Queues/Members/{queueId}");
+            return await HttpClient.PostJsonAsync<Queue>($"/api/Queues/{clientId}", queue);
         }
 
-        public async Task<IEnumerable<User>> GetEligibleMembers(int queueId)
-        {
-            return await HttpClient.GetJsonAsync<User[]>($"/api/Queues/EligibleMembers/{queueId}");
-        }
-
-        public async Task<IEnumerable<QueueMember>> AddEligibleMembers(int queueId, User[] users)
-        {
-            return await HttpClient.PostJsonAsync<QueueMember[]>($"/api/Queues/Members/{queueId}", users);
-        }
-
-        public async Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId)
-        {
-            return await HttpClient.GetJsonAsync<QueueSupervisor[]>($"/api/Queues/Supervisors/{queueId}");
-        }
-
-        public async Task<IEnumerable<User>> GetEligibleSupervisors(int queueId)
-        {
-            return await HttpClient.GetJsonAsync<User[]>($"/api/Queues/EligibleSupervisors/{queueId}");
-        }
-
-        public async Task<IEnumerable<QueueSupervisor>> AddEligibleSupervisors(int queueId, User[] users)
-        {
-            return await HttpClient.PostJsonAsync<QueueSupervisor[]>($"/api/Queues/Supervisors/{queueId}", users);
-        }
-
-        public async Task DeleteSupervisor(int supervisorId)
-        {
-            await HttpClient.DeleteAsync($"/api/Queues/Supervisors/{supervisorId}");
-        }
-
-        public async Task<Queue> GetById(int queueId)
+        public async Task<Queue> Get(int queueId)
         {
             return await HttpClient.GetJsonAsync<Queue>($"/api/Queues/{queueId}");
-        }
-
-        public async Task Delete(int queueId)
-        {
-            await HttpClient.DeleteAsync($"/api/Queues/{queueId}");
         }
 
         public async Task Update(int queueId, Queue queue)
@@ -82,9 +47,29 @@ namespace PbxHub.Admin.App.Services
             await HttpClient.PutJsonAsync($"/api/Queues/{queueId}", queue);
         }
 
-        public async Task<Queue> CreateQueue(int clientId, Queue queue)
+        public async Task Delete(int queueId)
         {
-            return await HttpClient.PostJsonAsync<Queue>($"/api/Queues/{clientId}", queue);
+            await HttpClient.DeleteAsync($"/api/Queues/{queueId}");
+        }
+
+        public async Task<IEnumerable<QueueType>> GetQueueTypes()
+        {
+            return await HttpClient.GetJsonAsync<QueueType[]>($"/api/Queues/QueueTypes");
+        }
+
+        public async Task<IEnumerable<QueueMember>> GetMembers(int queueId)
+        {
+            return await HttpClient.GetJsonAsync<QueueMember[]>($"/api/Queues/Members/{queueId}");
+        }
+
+        public async Task<IEnumerable<QueueMember>> AddMembers(int queueId, User[] users)
+        {
+            return await HttpClient.PostJsonAsync<QueueMember[]>($"/api/Queues/Members/{queueId}", users);
+        }
+
+        public async Task<IEnumerable<User>> GetEligibleMembers(int queueId)
+        {
+            return await HttpClient.GetJsonAsync<User[]>($"/api/Queues/EligibleMembers/{queueId}");
         }
 
         public async Task DeleteMember(int memberId)
@@ -92,9 +77,24 @@ namespace PbxHub.Admin.App.Services
             await HttpClient.DeleteAsync($"/api/Queues/Members/{memberId}");
         }
 
-        public async Task<IEnumerable<QueueType>> GetQueueTypes()
+        public async Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId)
         {
-            return await HttpClient.GetJsonAsync<QueueType[]>($"/api/Queues/QueueTypes");
+            return await HttpClient.GetJsonAsync<QueueSupervisor[]>($"/api/Queues/Supervisors/{queueId}");
+        }
+
+        public async Task<IEnumerable<QueueSupervisor>> AddSupervisors(int queueId, User[] users)
+        {
+            return await HttpClient.PostJsonAsync<QueueSupervisor[]>($"/api/Queues/Supervisors/{queueId}", users);
+        }
+
+        public async Task<IEnumerable<User>> GetEligibleSupervisors(int queueId)
+        {
+            return await HttpClient.GetJsonAsync<User[]>($"/api/Queues/EligibleSupervisors/{queueId}");
+        }
+
+        public async Task DeleteSupervisor(int supervisorId)
+        {
+            await HttpClient.DeleteAsync($"/api/Queues/Supervisors/{supervisorId}");
         }
     }
 }

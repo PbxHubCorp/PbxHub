@@ -71,7 +71,7 @@
         IsProcessing = true;
         try
         {
-            await CallFlowService.DeleteCallFlow(callFlowId);
+            await CallFlowService.Delete(callFlowId);
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
             await Layout.AddNotification("The call flow was deleted successfully.", NotificationType.Success);
             StateHasChanged();

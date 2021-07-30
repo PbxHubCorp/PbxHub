@@ -48,7 +48,7 @@
         IsProcessing = true;
         try
         {
-            RootPhoneNumbers = (await MaintenanceService.GetRootPhoneNumbers()).ToList();
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
         }
         catch (Exception ex)
         {
@@ -64,8 +64,8 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.DeleteClientRootPhoneNumber(id);
-            RootPhoneNumbers = (await MaintenanceService.GetRootPhoneNumbers()).ToList();
+            await MaintenanceService.Delete(id);
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }
@@ -93,8 +93,8 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.AddClientRootPhoneNumber(phoneNumber);
-            RootPhoneNumbers = (await MaintenanceService.GetRootPhoneNumbers()).ToList();
+            await MaintenanceService.Create(phoneNumber);
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
             StateHasChanged();
         }

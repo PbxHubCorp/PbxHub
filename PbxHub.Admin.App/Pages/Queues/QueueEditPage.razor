@@ -68,7 +68,7 @@
             QueueTypes = (await QueueService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
-                Queue = await QueueService.GetById(Id);
+                Queue = await QueueService.Get(Id);
                 QueueMembers = (await QueueService.GetMembers(Id)).ToList();
                 QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
                 QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
@@ -98,7 +98,7 @@
             }
             else
             {
-                Queue = await QueueService.CreateQueue(ClientId, queue);
+                Queue = await QueueService.Create(ClientId, queue);
             }
             await Layout.AddNotification("The queue was saved successfully.", NotificationType.Success);
             StateHasChanged();
@@ -133,7 +133,7 @@
         IsProcessing = true;
         try
         {
-            await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
+            await QueueService.AddMembers(Id, members.ToArray<User>());
             await UpdatePage("members");
             await Layout.AddNotification("The queue members was added successfully.", NotificationType.Success);
         }
@@ -183,7 +183,7 @@
         IsProcessing = true;
         try
         {
-            await QueueService.AddEligibleSupervisors(Id, supervisors.ToArray<User>());
+            await QueueService.AddSupervisors(Id, supervisors.ToArray<User>());
             await UpdatePage("supervisors");
             await Layout.AddNotification("The queue supervisors was added successfully.", NotificationType.Success);
         }

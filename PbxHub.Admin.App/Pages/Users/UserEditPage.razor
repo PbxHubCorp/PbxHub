@@ -6,6 +6,7 @@
 @inject IUserService UserService
 @inject IAccountService AccountService
 @inject INumberRouteService NumberRouteService
+@inject IClientService ClientService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -53,13 +54,13 @@
         IsProcessing = true;
         try
         {
-            LicenseTypes = (await UserService.GetLicenseType()).ToList();
+            LicenseTypes = (await UserService.GetLicenseTypes()).ToList();
             AuthLevels = (await AccountService.AuthLevels()).ToList();
-            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
             CallerIds = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
             {
-                User = await UserService.GetById(Id);
+                User = await UserService.Get(Id);
             }
             else
             {
@@ -94,7 +95,7 @@
             }
             else
             {
-                await UserService.CreateUser(ClientId, user);
+                await UserService.Create(ClientId, user);
             }
             await Layout.AddNotification("The user was saved successfully.", NotificationType.Success);
             StateHasChanged();
@@ -114,7 +115,7 @@
         {
             if (IsEditPage)
             {
-                User = await UserService.GetById(Id);
+                User = await UserService.Get(Id);
             }
             else
             {

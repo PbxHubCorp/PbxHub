@@ -53,7 +53,7 @@
         {
             if (IsEditPage)
             {
-                Client = await ClientService.GetById(Id);
+                Client = await ClientService.Get(Id);
             }
             else
             {
@@ -84,7 +84,7 @@
             }
             else
             {
-                Client = await ClientService.CreateClient(client);
+                Client = await ClientService.Create(client);
                 await Layout.ReloadClients();
             }
             await Layout.AddNotification("The client was saved successfully.", NotificationType.Success);
@@ -105,7 +105,7 @@
         {
             if (IsEditPage)
             {
-                Client = await ClientService.GetById(Id);
+                Client = await ClientService.Get(Id);
             }
             else
             {

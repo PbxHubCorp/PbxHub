@@ -69,7 +69,7 @@
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.GetCallFlow(Id);
+                CallFlowModel = await CallFlowService.Get(Id);
             }
             else
             {
@@ -96,11 +96,11 @@
         {
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.EditCallFlow(callFlow);
+                CallFlowModel = await CallFlowService.Update(Id, callFlow);
             }
             else
             {
-                CallFlowModel = await CallFlowService.CreateCallFlow(ClientId, callFlow);
+                CallFlowModel = await CallFlowService.Create(ClientId, callFlow);
             }
             await Layout.AddNotification("The call flow was saved successfully.", NotificationType.Success);
             StateHasChanged();
@@ -118,7 +118,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.AddExtension(Id, extension);
+            CallFlowModel = await CallFlowService.CreateExtension(Id, extension);
             await Layout.AddNotification("The extension was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
@@ -135,7 +135,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.ChangeExtension(Id, extensions);
+            CallFlowModel = await CallFlowService.UpdateExtensions(Id, extensions);
             await Layout.AddNotification("The extensions was saved successfully.", NotificationType.Success);
             StateHasChanged();
         }
@@ -170,7 +170,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.AddStep(Id, step);
+            CallFlowModel = await CallFlowService.CreateStep(Id, step);
             await Layout.AddNotification("The step was created successfully.", NotificationType.Success);
             StateHasChanged();
         }
@@ -187,7 +187,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.EditStep(Id, step);
+            CallFlowModel = await CallFlowService.UpdateStep(Id, step);
             await Layout.AddNotification("The step was saved successfolly.", NotificationType.Success);
             StateHasChanged();
         }

@@ -66,11 +66,11 @@
         {
             if (IsEditPage)
             {
-                AutoAttendant = await AttendantService.EditAutoAttendant(Id, attendant);
+                AutoAttendant = await AttendantService.Update(Id, attendant);
             }
             else
             {
-                AutoAttendant = await AttendantService.CreateAutoAttendant(attendant);
+                AutoAttendant = await AttendantService.Create(ClientId, attendant);
             }
             await Layout.AddNotification("The auto attendant was saved successfully.", NotificationType.Success);
             StateHasChanged();
@@ -101,7 +101,7 @@
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
             if (IsEditPage)
             {
-                AutoAttendant = await AttendantService.GetAutoAttendant(Id);
+                AutoAttendant = await AttendantService.Get(Id);
             }
             else
             {

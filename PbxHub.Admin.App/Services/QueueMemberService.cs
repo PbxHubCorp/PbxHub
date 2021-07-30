@@ -7,10 +7,10 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IQueueMemberService
     {
-        Task<QueueMember> GetById(int memberId);
+        Task<QueueMember> Create(QueueMember queueMember);
+        Task<QueueMember> Get(int memberId);
         Task Update(int memberId, QueueMember queueMember);
         Task Delete(int memberId);
-        Task<QueueMember> CreateMember(QueueMember queueMember);
     }
 
     public class QueueMemberService : IQueueMemberService
@@ -22,7 +22,12 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<QueueMember> GetById(int memberId)
+        public async Task<QueueMember> Create(QueueMember queueMember)
+        {
+            return await HttpClient.PostJsonAsync<QueueMember>($"/api/QueueMembers", queueMember);
+        }
+
+        public async Task<QueueMember> Get(int memberId)
         {
             return await HttpClient.GetJsonAsync<QueueMember>($"/api/QueueMembers/{memberId}");
         }
@@ -35,11 +40,6 @@ namespace PbxHub.Admin.App.Services
         public async Task Delete(int memberId)
         {
             await HttpClient.DeleteAsync($"/api/QueueMembers/{memberId}");
-        }
-
-        public async Task<QueueMember> CreateMember(QueueMember queueMember)
-        {
-            return await HttpClient.PostJsonAsync<QueueMember>($"/api/QueueMembers", queueMember);
         }
     }
 }

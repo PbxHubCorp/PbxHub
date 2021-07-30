@@ -8,9 +8,9 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IMaintenanceService
     {
-        Task<IEnumerable<RootPhoneNumber>> GetRootPhoneNumbers();
-        Task<RootPhoneNumber> AddClientRootPhoneNumber(PhoneNumber phoneNumber);
-        Task DeleteClientRootPhoneNumber(int id);
+        Task<IEnumerable<RootPhoneNumber>> GetList();
+        Task<RootPhoneNumber> Create(PhoneNumber phoneNumber);
+        Task Delete(int id);
     }
 
     public class MaintenanceService : IMaintenanceService
@@ -22,17 +22,17 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<IEnumerable<RootPhoneNumber>> GetRootPhoneNumbers()
+        public async Task<IEnumerable<RootPhoneNumber>> GetList()
         {
             return await HttpClient.GetJsonAsync<RootPhoneNumber[]>($"/api/RootPhoneNumbers");
         }
 
-        public async Task<RootPhoneNumber> AddClientRootPhoneNumber(PhoneNumber phoneNumber)
+        public async Task<RootPhoneNumber> Create(PhoneNumber phoneNumber)
         {
             return await HttpClient.PostJsonAsync<RootPhoneNumber>($"/api/RootPhoneNumbers", phoneNumber);
         }
 
-        public async Task DeleteClientRootPhoneNumber(int id)
+        public async Task Delete(int id)
         {
             await HttpClient.DeleteAsync($"/api/RootPhoneNumbers/{id}");
         }

@@ -8,18 +8,17 @@ namespace PbxHub.Admin.App.Services
 {
     public interface ICallFlowService
     {
-        Task<CallFlow> EditCallFlow(CallFlow callFlow);
-        Task<CallFlow> GetCallFlow(int callFlowId);
-        Task<CallFlow> GetTemplate(int clientId);
-        Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow);
-        Task DeleteCallFlow(int callFlowId);
-        Task<IEnumerable<Extension>> GetExtensions(int callFlowId);
-        Task<CallFlow> AddExtension(int callFlowId, Extension extension);
-        Task<CallFlow> ChangeExtension(int callFlowId, List<Extension> extensions);
+        Task<CallFlow> Create(int clientId, CallFlow callFlow);
+        Task<CallFlow> Get(int callFlowId);
+        Task<CallFlow> Update(int callFlowId, CallFlow callFlow);
+        Task Delete(int callFlowId);
+        Task<CallFlow> CreateExtension(int callFlowId, Extension extension);
+        Task<CallFlow> UpdateExtensions(int callFlowId, List<Extension> extensions);
         Task DeleteExtension(int callFlowId, string extensionName);
-        Task<CallFlow> AddStep(int callFlowId, Step step);
-        Task<CallFlow> EditStep(int callFlowId, Step step);
+        Task<CallFlow> CreateStep(int callFlowId, Step step);
+        Task<CallFlow> UpdateStep(int callFlowId, Step step);
         Task DeleteStep(int callFlowId, int stepId);
+        Task<CallFlow> GetTemplate(int clientId);
         Task<IEnumerable<PbxTimeZone>> GetTimeZones();
         Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
     }
@@ -33,74 +32,69 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<CallFlow> EditCallFlow(CallFlow callFlow)
-        {
-            return await HttpClient.PutJsonAsync<CallFlow>($"/api/CallFlow/EditCallFlow", callFlow);
-        }
-
-        public async Task<CallFlow> GetCallFlow(int callFlowId)
-        {
-            return await HttpClient.GetJsonAsync<CallFlow>($"/api/CallFlows/{callFlowId}");
-        }
-        
-        public async Task<CallFlow> GetTemplate(int clientId)
-        {
-            return await HttpClient.GetJsonAsync<CallFlow>($"/api/CallFlows/GetTemplate/{clientId}");
-        }
-
-        public async Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow)
+        public async Task<CallFlow> Create(int clientId, CallFlow callFlow)
         {
             return await HttpClient.PostJsonAsync<CallFlow>($"/api/CallFlows/{clientId}", callFlow);
         }
 
-        public async Task DeleteCallFlow(int callFlowId)
+        public async Task<CallFlow> Get(int callFlowId)
+        {
+            return await HttpClient.GetJsonAsync<CallFlow>($"/api/CallFlows/{callFlowId}");
+        }
+
+        public async Task<CallFlow> Update(int callFlowId, CallFlow callFlow)
+        {
+            return await HttpClient.PutJsonAsync<CallFlow>($"/api/CallFlow/{callFlowId}", callFlow);
+        }
+
+        public async Task Delete(int callFlowId)
         {
             await HttpClient.DeleteAsync($"/api/CallFlows/{callFlowId}");
         }
 
-        public async Task<IEnumerable<Extension>> GetExtensions(int callFlowId)
+        public async Task<CallFlow> CreateExtension(int callFlowId, Extension extension)
         {
-            return await HttpClient.GetJsonAsync<Extension[]>($"/api/CallFlows/GetExtensions/{callFlowId}");
+            return await HttpClient.PostJsonAsync<CallFlow>($"/api/CallFlows/Extensions/{callFlowId}", extension);
         }
 
-        public async Task<CallFlow> AddExtension(int callFlowId, Extension extension)
+        public async Task<CallFlow> UpdateExtensions(int callFlowId, List<Extension> extensions)
         {
-            return await HttpClient.PostJsonAsync<CallFlow>($"/api/CallFlows/AddExtension/{callFlowId}", extension);
-        }
-
-        public async Task<CallFlow> ChangeExtension(int callFlowId, List<Extension> extensions)
-        {
-            return await HttpClient.PutJsonAsync<CallFlow>($"/api/CallFlows/ChangeExtension/{callFlowId}", extensions);
+            return await HttpClient.PutJsonAsync<CallFlow>($"/api/CallFlows/Extensions/{callFlowId}", extensions);
         }
 
         public async Task DeleteExtension(int callFlowId, string extensionName)
         {
-            await HttpClient.DeleteAsync($"/api/CallFlows/DeleteExtension/{callFlowId}/{extensionName}");
+            await HttpClient.DeleteAsync($"/api/CallFlows/Extensions/{callFlowId}/{extensionName}");
         }
 
-        public async Task<CallFlow> AddStep(int callFlowId, Step step)
+        public async Task<CallFlow> CreateStep(int callFlowId, Step step)
         {
-            return await HttpClient.PostJsonAsync<CallFlow>($"/api/CallFlows/AddStep/{callFlowId}", step);
+            return await HttpClient.PostJsonAsync<CallFlow>($"/api/CallFlows/Steps/{callFlowId}", step);
         }
 
-        public async Task<CallFlow> EditStep(int callFlowId, Step step)
+        public async Task<CallFlow> UpdateStep(int callFlowId, Step step)
         {
-            return await HttpClient.PutJsonAsync<CallFlow>($"/api/CallFlows/EditStep/{callFlowId}", step);
+            return await HttpClient.PutJsonAsync<CallFlow>($"/api/CallFlows/Steps/{callFlowId}", step);
         }
 
         public async Task DeleteStep(int callFlowId, int stepId)
         {
-            await HttpClient.DeleteAsync($"/api/CallFlows/DeleteStep/{callFlowId}/{stepId}");
+            await HttpClient.DeleteAsync($"/api/CallFlows/Steps/{callFlowId}/{stepId}");
+        }
+
+        public async Task<CallFlow> GetTemplate(int clientId)
+        {
+            return await HttpClient.GetJsonAsync<CallFlow>($"/api/CallFlows/Template/{clientId}");
         }
 
         public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
         {
-            return await HttpClient.GetJsonAsync<PbxTimeZone[]>($"/api/CallFlows/GetTimeZones");
+            return await HttpClient.GetJsonAsync<PbxTimeZone[]>($"/api/CallFlows/TimeZones");
         }
 
         public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
         {
-            return await HttpClient.GetJsonAsync<DestinationType[]>($"/api/CallFlows/GetDestinationTypes/{clientId}");
+            return await HttpClient.GetJsonAsync<DestinationType[]>($"/api/CallFlows/DestinationTypes/{clientId}");
         }
     }
 }
