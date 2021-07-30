@@ -1,13 +1,10 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.Services;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -37,7 +34,10 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet] //AUTH make sure auth user has permission
-        public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetRootPhoneNumbers() => await _rns.GetRootPhoneNumbers();
+        public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetList()
+        {
+            return await _rns.GetRootPhoneNumbers();
+        }
 
         /// <summary>
         /// Should only be available to the Administrator and customer service rolls. Adds a number to the system so that it can be assigned at the clent level. 
@@ -45,7 +45,7 @@ namespace PbxHubApi.Controllers
         /// <param name="phonenumber"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<RootPhoneNumber>> PostRootPhoneNumber(PhoneNumber phonenumber)
+        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumber phonenumber)
         {
             if (!_cs.ClientExists(phonenumber.ClientId))
             {
@@ -63,18 +63,18 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Should only be available to the Administrator and customer service rolls. Removes a Phone Number and any routes assotiated with it.
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="rootPhoneNumberId"></param>
         /// <returns></returns>
-        [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteRootPhoneNumber(int id)
+        [HttpDelete("{rootPhoneNumberId}")]
+        public async Task<ActionResult> Delete(int rootPhoneNumberId)
         {
             
-            if (!await _rns.RootNumberIdExists(id))
+            if (!await _rns.RootNumberIdExists(rootPhoneNumberId))
             {
                 return NotFound("PhoneNumber is not in the system");
             }
 
-            return await _rns.DeleteRootPhoneNumber(id) ? NoContent() : BadRequest();
+            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) ? NoContent() : BadRequest();
         }
     }
 }

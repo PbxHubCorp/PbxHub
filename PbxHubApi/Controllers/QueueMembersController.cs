@@ -1,8 +1,8 @@
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
 using PbxHubApi.Common.Dto;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -23,23 +23,30 @@ namespace PbxHubApi.Controllers
             _context = context;
         }
 
-        // GET: api/QueueMember
-        //[HttpGet]
-        //public async Task<ActionResult<IEnumerable<PbxqueueMember>>> GetPbxqueueMembers()
-        //{
-        //    return await _context.PbxqueueMembers.ToListAsync();
-        //}
+        /// <summary>
+        /// Adds a new queue memeber to a queue
+        /// </summary>
+        /// <param name="queueMemberdto"></param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<ActionResult<QueueMemberDto>> Create(QueueMemberDto queueMemberdto)
+        {
+            var pbxqueueMember = QueueMemberDto.FromDto(queueMemberdto);
+
+            _context.PbxqueueMembers.Add(pbxqueueMember);
+            await _context.SaveChangesAsync();
+            return CreatedAtAction(Url.Action("GetPbxqueueMember", "QueueMemberController"), new { id = pbxqueueMember.PbxqueueMemberId }, QueueMemberDto.ToDto(pbxqueueMember));
+        }
 
         /// <summary>
         /// Returns a specific queue members information
         /// </summary>
-        /// <param name="memberid"></param>
+        /// <param name="memberId"></param>
         /// <returns></returns>
-        [HttpGet("{memberid}")]
-        public async Task<ActionResult<QueueMemberDto>> GetMember(int memberid)
+        [HttpGet("{memberId}")]
+        public async Task<ActionResult<QueueMemberDto>> Get(int memberId)
         {
-
-            var pbxqueuemember = await _context.PbxqueueMembers.FindAsync(memberid);
+            var pbxqueuemember = await _context.PbxqueueMembers.FindAsync(memberId);
 
             if (pbxqueuemember == null)
             {
@@ -52,18 +59,18 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Edits a specific queue members information
         /// </summary>
-        /// <param name="memberid"></param>
+        /// <param name="memberId"></param>
         /// <param name="pbxqueueMemberdto"></param>
         /// <returns></returns>
-        [HttpPut("{memberid}")]
-        public async Task<IActionResult> PutPbxqueueMember(int memberid, QueueMemberDto pbxqueueMemberdto)
+        [HttpPut("{memberId}")]
+        public async Task<IActionResult> Update(int memberId, QueueMemberDto pbxqueueMemberdto)
         {
-            if (memberid != pbxqueueMemberdto.QueueMemberId)
+            if (memberId != pbxqueueMemberdto.QueueMemberId)
             {
                 return BadRequest();
             }
 
-            var actualmemeber = await _context.PbxqueueMembers.FindAsync(memberid);
+            var actualmemeber = await _context.PbxqueueMembers.FindAsync(memberId);
             QueueMemberDto.Update(pbxqueueMemberdto, ref actualmemeber);
             _context.Entry(actualmemeber).State = EntityState.Modified;
 
@@ -73,46 +80,20 @@ namespace PbxHubApi.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                //if (!PbxqueueMemberExists(memberid))
-                //{
-                //    return NotFound();
-                //}
-                //else
-                //{
-                //    throw;
-                //}
             }
 
             return NoContent();
         }
 
         /// <summary>
-        /// Adds a new queue memeber to a queue
-        /// </summary>
-        /// <param name="queueMemberdto"></param>
-        /// <returns></returns>
-        [HttpPost]
-        public async Task<ActionResult<QueueMemberDto>> PostPbxqueueMember(QueueMemberDto queueMemberdto)
-        {
-            var pbxqueueMember = QueueMemberDto.FromDto(queueMemberdto);
-
-
-            _context.PbxqueueMembers.Add(pbxqueueMember);
-            await _context.SaveChangesAsync();
-
-            return CreatedAtAction(Url.Action("GetPbxqueueMember", "QueueMemberController"), new { id = pbxqueueMember.PbxqueueMemberId }, QueueMemberDto.ToDto(pbxqueueMember));
-        }
-
-
-        /// <summary>
         /// Removes a member from a queue
         /// </summary>
-        /// <param name="memberid"></param>
+        /// <param name="memberId"></param>
         /// <returns></returns>
-        [HttpDelete("{memberid}")]
-        public async Task<IActionResult> DeletePbxqueueMember(int memberid)
+        [HttpDelete("{memberId}")]
+        public async Task<IActionResult> Delete(int memberId)
         {
-            var pbxqueueMember = await _context.PbxqueueMembers.FindAsync(memberid);
+            var pbxqueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
             if (pbxqueueMember == null)
             {
                 return NotFound();
@@ -123,7 +104,5 @@ namespace PbxHubApi.Controllers
 
             return NoContent();
         }
-
-
     }
 }

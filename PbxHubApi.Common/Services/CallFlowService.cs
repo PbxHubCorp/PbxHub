@@ -561,7 +561,6 @@ namespace PbxHubApi.Common.Services
             {
                 var ret = new List<DestinationType>
                 {
-                   // new DestinationType(DestinationTypes.Unnasigned),
                     new DestinationType(DestinationTypes.User),
                     new DestinationType(DestinationTypes.AutoAttendant),
                     new DestinationType(DestinationTypes.CallFlow),

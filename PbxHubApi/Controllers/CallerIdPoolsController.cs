@@ -1,14 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Threading.Tasks;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.Services;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
+    /// <summary>
+    /// Enables the user to create change and delete CallerIdPool for their system
+    /// </summary>
     [Route("api/[controller]")]
     [ApiController]
     public class CallerIdPoolsController : ControllerBase
@@ -28,34 +29,23 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Gets the specified CallerId pool info
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        [HttpGet("{id}")]
-        public async Task<ActionResult<CallerIdPool>> GetCallerIdPool(int id)
-        {
-            return await _nrs.GetCallerIdPool(id);
-        }
-
-        /// <summary>
         /// Creates a new CallerID Pool to be used by outbound routes or users
         /// </summary>
-        /// <param name="clientid"></param>
+        /// <param name="clientId"></param>
         /// <param name="pool"></param>
         /// <returns></returns>
-        [HttpPost("{clientid}")]
-        public async Task<ActionResult<CallerIdPool>> PostCallerIdPool(int clientid, CallerIdPool pool)
+        [HttpPost("{clientId}")]
+        public async Task<ActionResult<CallerIdPool>> Create(int clientId, CallerIdPool pool)
         {
-            if (!_cs.ClientExists(clientid))
+            if (!_cs.ClientExists(clientId))
             {
                 return NotFound("Invalid Client ID");
             }
-            if (pool.ClientId != clientid)
+            if (pool.ClientId != clientId)
             {
                 if (pool.ClientId == 0)
                 {
-                    pool.ClientId = clientid;
+                    pool.ClientId = clientId;
                 }
                 else
                 {
@@ -74,14 +64,26 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
+        /// Gets the specified CallerId pool info
+        /// </summary>
+        /// <param name="poolId"></param>
+        /// <returns></returns>
+        [HttpGet("{poolId}")]
+        public async Task<ActionResult<CallerIdPool>> Get(int poolId)
+        {
+            return await _nrs.GetCallerIdPool(poolId);
+        }
+
+        /// <summary>
         /// Allows you to change the name or type of a CallerID Pool
         /// </summary>
+        /// <param name="poolId"></param>
         /// <param name="pool"></param>
         /// <returns></returns>
-        [HttpPut("{id}")]
-        public async Task<ActionResult<CallerIdPool>> PutCallerIdPool(int id, CallerIdPool pool)
+        [HttpPut("{poolId}")]
+        public async Task<ActionResult<CallerIdPool>> Update(int poolId, CallerIdPool pool)
         {
-            if (!await _nrs.NumberPoolNameExists(id))
+            if (!await _nrs.NumberPoolNameExists(poolId))
             {
                 return NotFound("Pool Does not Exist");
             }
@@ -92,17 +94,17 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Deletes a Callerid Pool and all traces of it in the system
         /// </summary>
-        /// <param name="poolid"></param>
+        /// <param name="poolId"></param>
         /// <returns></returns>
-        [HttpDelete("{poolid}")]
-        public async Task<ActionResult> DeleteCallerIdPool(int poolid)
+        [HttpDelete("{poolId}")]
+        public async Task<ActionResult> Delete(int poolId)
         {
-            if (!await _nrs.NumberPoolNameExists(poolid))
+            if (!await _nrs.NumberPoolNameExists(poolId))
             {
                 return NotFound("Pool Does not Exist");
             }
 
-            if (await _nrs.DeleteCallerIdPool(poolid))
+            if (await _nrs.DeleteCallerIdPool(poolId))
             {
                 return NoContent();
             }
@@ -110,6 +112,16 @@ namespace PbxHubApi.Controllers
             {
                 return BadRequest("Unable to Delete");
             }
+        }
+
+        /// <summary>
+        /// Gets CallerId Pool Types
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("CallerIdPoolTypes")]
+        public async Task<ActionResult<IEnumerable<PoolType>>> GetCallerIdPoolTypes()
+        {
+            return await _nrs.GetCallerIdPoolTypes();
         }
     }
 }

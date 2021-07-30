@@ -1,12 +1,10 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
 using PbxHubApi.Common.Dto;
 using PbxHubApi.Common.Services;
 using PbxHubApi.Common.UserModels;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -32,41 +30,58 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
+        /// Creates a new user
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="phoneUserdto"></param>
+        /// <returns></returns>
+        [HttpPost("{clientId}")]
+        public async Task<ActionResult<UserDto>> Create(int clientId, UserDto phoneUserdto)
+        {
+            if (!_cs.ClientExists(clientId)) //AUTH Check that the authinticated user has permission to manage this client
+            {
+                return NotFound("ClientID Does Not Exist");
+            }
+
+            return await _us.PostPhoneUser(clientId, phoneUserdto);
+        }
+
+        /// <summary>
         /// Returns a single users information
         /// </summary>
-        /// <param name="userid"></param>
+        /// <param name="userId"></param>
         /// <returns></returns>
-        [HttpGet("{userid}")]
-        public async Task<ActionResult<UserDto>> GetPhoneUser(int userid)
+        [HttpGet("{userId}")]
+        public async Task<ActionResult<UserDto>> Get(int userId)
         {
-            if (!_us.PhoneUserExists(userid))
+            if (!_us.PhoneUserExists(userId))
             {
                 return NotFound("UserId Does Not Exist");
             }
 
-            return await _us.GetPhoneUser(userid);
+            return await _us.GetPhoneUser(userId);
         }
 
         /// <summary>
         /// Edits a single users information
         /// </summary>
-        /// <param name="userid"></param>
+        /// <param name="userId"></param>
         /// <param name="phoneUserdto"></param>
         /// <returns></returns>
-        [HttpPut("{userid}")]
-        public async Task<IActionResult> PutPhoneUser(int userid, UserDto phoneUserdto)
+        [HttpPut("{userId}")]
+        public async Task<IActionResult> Update(int userId, UserDto phoneUserdto)
         {
-            if (userid != phoneUserdto.UserId)
+            if (userId != phoneUserdto.UserId)
             {
                 return BadRequest("userid must match");
             }
 
-            if (!_us.PhoneUserExists(userid))
+            if (!_us.PhoneUserExists(userId))
             {
                 return NotFound("UserId Does Not Exist");
             }
 
-            var (error, message) = await _us.PutPhoneUser(userid, phoneUserdto);
+            var (error, message) = await _us.PutPhoneUser(userId, phoneUserdto);
 
             if (error)
             {
@@ -79,30 +94,36 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Creates a new user
+        /// Archives a user in the system
         /// </summary>
-        /// <param name="clientid"></param>
-        /// <param name="phoneUserdto"></param>
+        /// <param name="userId"></param>
         /// <returns></returns>
-        [HttpPost("{clientid}")]
-        public async Task<ActionResult<UserDto>> PostPhoneUser(int clientid, UserDto phoneUserdto)
+        [HttpDelete("{userId}")]
+        public async Task<IActionResult> Delete(int userId)
         {
-            if (!_cs.ClientExists(clientid)) //AUTH Check that the authinticated user has permission to manage this client
+            if (!_us.PhoneUserExists(userId))
             {
-                return NotFound("ClientID Does Not Exist");
+                return NotFound("User Not Found");
             }
 
-            return await _us.PostPhoneUser(clientid, phoneUserdto);
+            if (await _us.ArchivePhoneUser(userId))
+            {
+                return NoContent();
+            }
+            else
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
         /// ADMIN USE ONLY FOR NEW DB's
         /// </summary>
-        /// <param name="clientid"></param>
+        /// <param name="clientId"></param>
         /// <param name="password"></param>
         /// <returns></returns>
-        [HttpPost("{clientid}/{password}")]
-        public async Task<ActionResult<bool>> createwebservicelogins(int clientid, string password)
+        [HttpPost("{clientId}/{password}")]
+        public async Task<ActionResult<bool>> createWebServiceLogins(int clientId, string password)
         {
 
             if (string.IsNullOrEmpty(password))
@@ -117,50 +138,29 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            if (!_cs.ClientExists(clientid)) //AUTH Check that the authinticated user has permission to manage this client
+            if (!_cs.ClientExists(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
                 return NotFound("ClientID Does Not Exist");
             }
 
-            return await _us.createwebservicelogins(clientid);
+            return await _us.createwebservicelogins(clientId);
         }
 
-        /// <summary>
-        /// Archives a user in the system
-        /// </summary>
-        /// <param name="userid"></param>
-        /// <returns></returns>
-        [HttpDelete("{userid}")]
-        public async Task<IActionResult> ArchivePhoneUser(int userid)
-        {
-            if (!_us.PhoneUserExists(userid))
-            {
-                return NotFound("User Not Found");
-            }
 
-            if (await _us.ArchivePhoneUser(userid))
-            {
-                return NoContent();
-            }
-            else
-            {
-                return BadRequest();
-            }
-        }
 
         /// <summary>
         /// Gets a users information needed for registereing their webrtc softphone
         /// </summary>
-        /// <param name="userid"></param>
+        /// <param name="userId"></param>
         /// <returns></returns>
-        [HttpGet("WebPhoneInfo/{userid}")]
-        public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfo(int userid)
+        [HttpGet("WebPhoneInfo/{userId}")]
+        public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfo(int userId)
         {
-            if (!_us.PhoneUserExists(userid))
+            if (!_us.PhoneUserExists(userId))
             {
                 return NotFound("UserId Does Not Exist");
             }
-            return await _us.GetWebPhoneInfo(userid);
+            return await _us.GetWebPhoneInfo(userId);
         }
 
         /// <summary>

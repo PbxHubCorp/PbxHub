@@ -1,11 +1,12 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
 using PbxHubApi.Common.Dto;
 using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Common.Services;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -31,18 +32,69 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Returns the specified queues info
+        /// Creates a new queue
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="clientId"></param>
+        /// <param name="pbxqueuedto"></param>
         /// <returns></returns>
-        [HttpGet("{id}")]
-        public async Task<ActionResult<QueueDto>> GetPbxqueue(int id)
+        [HttpPost("{clientId}")]
+        public async Task<ActionResult<QueueDto>> Create(int clientId, QueueDto pbxqueuedto)
         {
-            if (!_qs.PbxqueueExists(id))
+            //AUTH User should have permission for this client
+            if (!_cs.ClientExists(clientId))
             {
                 return NotFound();
             }
-            return await _qs.GetQueueDto(id);
+
+            return await _qs.PostPbxqueue(clientId, pbxqueuedto);
+        }
+
+        /// <summary>
+        /// Returns the specified queues info
+        /// </summary>
+        /// <param name="queueId"></param>
+        /// <returns></returns>
+        [HttpGet("{queueId}")]
+        public async Task<ActionResult<QueueDto>> Get(int queueId)
+        {
+            if (!_qs.PbxqueueExists(queueId))
+            {
+                return NotFound();
+            }
+            return await _qs.GetQueueDto(queueId);
+        }
+
+        /// <summary>
+        /// Edits a Queues information
+        /// </summary>
+        /// <param name="queueId"></param>
+        /// <param name="pbxqueuedto"></param>
+        /// <returns></returns>
+        [HttpPut("{queueId}")]
+        public async Task<IActionResult> Update(int queueId, QueueDto pbxqueuedto)
+        {
+            if (!_qs.PbxqueueExists(queueId))
+            {
+                return NotFound();
+            }
+
+            return await _qs.EditPbxqueue(queueId, pbxqueuedto) ? NoContent() : BadRequest();
+        }
+
+        /// <summary>
+        /// Removes a queue from the system
+        /// </summary>
+        /// <param name="queueId"></param>
+        /// <returns></returns>
+        [HttpDelete("{queueId}")]
+        public async Task<IActionResult> Delete(int queueId)
+        {
+            if (!_qs.PbxqueueExists(queueId))
+            {
+                return NotFound();
+            }
+
+            return await _qs.DeletePbxqueue(queueId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -56,181 +108,132 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Edits a Queues information
-        /// </summary>
-        /// <param name="queueid"></param>
-        /// <param name="pbxqueuedto"></param>
-        /// <returns></returns>
-        [HttpPut("{queueid}")]
-        public async Task<IActionResult> PutPbxqueue(int queueid, QueueDto pbxqueuedto)
-        {
-            if (!_qs.PbxqueueExists(queueid))
-            {
-                return NotFound();
-            }
-
-            return await _qs.EditPbxqueue(queueid, pbxqueuedto) ? NoContent() : BadRequest();
-        }
-
-        /// <summary>
-        /// Creates a new queue
-        /// </summary>
-        /// <param name="clientid"></param>
-        /// <param name="pbxqueuedto"></param>
-        /// <returns></returns>
-        [HttpPost("{clientid}")]
-        public async Task<ActionResult<QueueDto>> PostPbxqueue(int clientid, QueueDto pbxqueuedto)
-        {
-            if (!_cs.ClientExists(clientid)) //AUTH User should have permission for this client
-            {
-                return NotFound();
-            }
-
-            return await _qs.PostPbxqueue(clientid, pbxqueuedto);
-        }
-
-        /// <summary>
-        /// Removes a queue from the system
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeletePbxqueue(int id)
-        {
-            if (!_qs.PbxqueueExists(id))
-            {
-                return NotFound();
-            }
-
-            return await _qs.DeletePbxqueue(id) ? NoContent() : BadRequest();
-        }
-
-        /// <summary>
         /// Returns a list of members for the specified queue.
         /// </summary>
-        /// <param name="queueid"></param>
+        /// <param name="queueId"></param>
         /// <returns></returns>
-        [HttpGet("Members/{queueid}")]
-        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> GetMembers(int queueid)
+        [HttpGet("Members/{queueId}")]
+        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> GetMembers(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueid))
+            if (!_qs.PbxqueueExists(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.GetMembers(queueid);
+            return await _qs.GetMembers(queueId);
         }
 
         /// <summary>
         /// Returns a list of users that are eligible to be added to the requested queue as members.
         /// </summary>
-        /// <param name="queueid"></param>
-        [HttpGet("EligibleMembers/{queueid}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(int queueid)
+        /// <param name="queueId"></param>
+        [HttpGet("EligibleMembers/{queueId}")]
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueid))
+            if (!_qs.PbxqueueExists(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.GetEligibleMembers(queueid);
+            return await _qs.GetEligibleMembers(queueId);
         }
 
         /// <summary>
         /// Can be used to add one or many members to the queue.
         /// </summary>
-        /// <param name="queueid"></param>
+        /// <param name="queueId"></param>
+        /// <param name="Users"></param>
         /// <returns>All members from the specified queue</returns>
-        [HttpPost("Members/{queueid}")]
-        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> AddMembers(int queueid, List<UserDto> Users)
+        [HttpPost("Members/{queueId}")]
+        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> AddMembers(int queueId, List<UserDto> Users)
         {
-            if (!_qs.PbxqueueExists(queueid))
+            if (!_qs.PbxqueueExists(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.AddMembers(queueid, Users);
+            return await _qs.AddMembers(queueId, Users);
         }
 
         /// <summary>
         /// Removes a member from a queue
         /// </summary>
-        /// <param name="memberid"></param>
+        /// <param name="memberId"></param>
         /// <returns></returns>
-        [HttpDelete("Members/{memberid}")]
-        public async Task<IActionResult> DeleteMember(int memberid)
+        [HttpDelete("Members/{memberId}")]
+        public async Task<IActionResult> DeleteMember(int memberId)
         {
-            if (!_qs.PbxqueueMemberExists(memberid))
+            if (!_qs.PbxqueueMemberExists(memberId))
             {
                 return NotFound();
             }
 
-            return await _qs.DeleteMember(memberid) ? NoContent() : BadRequest();
+            return await _qs.DeleteMember(memberId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
         /// Returns a list of supoervisors for the specified queue
         /// </summary>
-        /// <param name="queueid"></param>
+        /// <param name="queueId"></param>
         /// <returns></returns>
-        [HttpGet("Supervisors/{queueid}")]
-        public async Task<ActionResult<IEnumerable<QueueSupervisor>>> GetSupervisors(int queueid)
+        [HttpGet("Supervisors/{queueId}")]
+        public async Task<ActionResult<IEnumerable<QueueSupervisor>>> GetSupervisors(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueid))
+            if (!_qs.PbxqueueExists(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.GetSupervisors(queueid);
+            return await _qs.GetSupervisors(queueId);
         }
 
         /// <summary>
         /// Returns a list of users that are eligible to be added to the requested queue as Supervisors.
         /// </summary>
-        /// <param name="queueid"></param>
-        [HttpGet("EligibleSupervisors/{queueid}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(int queueid)
+        /// <param name="queueId"></param>
+        [HttpGet("EligibleSupervisors/{queueId}")]
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueid))
+            if (!_qs.PbxqueueExists(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.GetEligibleSupervisors(queueid);
+            return await _qs.GetEligibleSupervisors(queueId);
         }
 
         /// <summary>
         /// Can be used to add one or many supervisors to the queue.
         /// </summary>
-        /// <param name="queueid"></param>
+        /// <param name="queueId"></param>
         /// <param name="Users"></param>
         /// <returns>All members from the specified queue</returns>
-        [HttpPost("Supervisors/{queueid}")]
-        public async Task<ActionResult<IEnumerable<QueueSupervisor>>> AddSupervisors(int queueid, List<UserDto> Users)
+        [HttpPost("Supervisors/{queueId}")]
+        public async Task<ActionResult<IEnumerable<QueueSupervisor>>> AddSupervisors(int queueId, List<UserDto> Users)
         {
-            if (!_qs.PbxqueueExists(queueid))
+            if (!_qs.PbxqueueExists(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.AddSupervisors(queueid, Users);
+            return await _qs.AddSupervisors(queueId, Users);
         }
 
         /// <summary>
         /// Removed the specified supervisor from a queue
         /// </summary>
-        /// <param name="supervisorid"></param>
+        /// <param name="supervisorId"></param>
         /// <returns></returns>
-        [HttpDelete("Supervisors/{supervisorid}")]
-        public async Task<IActionResult> DeleteSupervisor(int supervisorid)
+        [HttpDelete("Supervisors/{supervisorId}")]
+        public async Task<IActionResult> DeleteSupervisor(int supervisorId)
         {
-            if (!_qs.PbxqueueSupervisorExists(supervisorid)) //AUTH: Need to add a verification for all Deletes. Even though its by primary key, to avoid bugs on the interfaceing causing damage. 
+            //AUTH: Need to add a verification for all Deletes. Even though its by primary key, to avoid bugs on the interfaceing causing damage. 
+            if (!_qs.PbxqueueSupervisorExists(supervisorId))
             {
                 return NotFound();
             }
 
-            return await _qs.DeleteSupervisor(supervisorid) ? NoContent() : BadRequest();
+            return await _qs.DeleteSupervisor(supervisorId) ? NoContent() : BadRequest();
         }
-
     }
 }

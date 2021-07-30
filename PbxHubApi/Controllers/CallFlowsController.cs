@@ -1,14 +1,13 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
 using PbxHubApi.Common.Services;
 using PbxHubApi.Common.SharedModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -34,111 +33,76 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Gets all Call Flows for the specified client.
+        /// Creates a new Call Flow for the client specified. It is recommendad to create the new Call Flow using the template returned from api/CallFlows/Template/{clientId}, and then edit the details as needed.
         /// </summary>
-        /// <param name="clientid"></param>
-        /// <returns></returns>
-        /*[HttpGet("GetCallFlows/{clientid}")]
-        public async Task<ActionResult<IEnumerable<CallFlow>>> GetCallFlowsByClientId(int clientid)
-        {
-            if (!_cs.ClientExists(clientid))
-            {
-                return NotFound("Client Not Found");
-            }
-
-            return await _cfs.GetCallFlowsByClientId(clientid);
-        }*/
-
-        /// <summary>
-        /// Only allows you to adjust the name and Time Zone of the Call Flow.
-        /// See methods that pertain to steps and extensions for changing other values.
-        /// </summary>
-        /// <param name="cf"></param>
-        /// <returns></returns>
-        [HttpPut("{id}")]
-        public async Task<ActionResult<CallFlow>> ChangeNameAndTimeZone(int id, CallFlow cf)
-        {
-            if (!_cfs.CallFlowExists(id))
-            {
-                return NotFound("CallFlow Not Found");
-            }
-
-            return await _cfs.ChangeNameAndTimeZone(id, cf);
-        }
-
-        /// <summary>
-        /// Returns a single Call Flow based on the specified id.
-        /// </summary>
-        /// <param name="callflowid"></param>
-        /// <returns></returns>
-        [HttpGet("{callflowid}")]
-        public async Task<ActionResult<CallFlow>> GetCallFlow(int callflowid)
-        {
-            if (!_cfs.CallFlowExists(callflowid))
-            {
-                return NotFound("CallFlow Not Found");
-            }
-
-            return await _cfs.GetCallFlowById(callflowid);
-        }
-
-
-        /// <summary>
-        /// Returns a Template for createing a new Call Flow
-        /// New Call Flows SHOULD be submitted as this template and then edited later.
-        /// </summary>
-        /// <param name="clientid"></param>
-        /// <returns></returns>
-        [HttpGet("GetTemplate/{clientid}")]
-        public async Task<ActionResult<CallFlow>> GetCallFlowTemplate(int clientid)
-        {
-            if (!_cs.ClientExists(clientid))
-            {
-                return NotFound("Client Not Found");
-            }
-
-            return await _cfs.GetCallFlowTemplate(clientid);
-        }
-
-        /// <summary>
-        /// Creates a new Call Flow for the client specified.
-        /// It is recommendad to create the new Call Flow using 
-        /// the template returned from api/CallFlow/GetTemplate/{clientid}, and then edit the details as needed.
-        /// </summary>
-        /// <param name="clientid"></param>
+        /// <param name="clientId"></param>
         /// <param name="CF"></param>
         /// <returns></returns>
-        [HttpPost("{clientid}")]
-        public async Task<ActionResult<CallFlow>> PostCallFlow(int clientid, CallFlow CF)
+        [HttpPost("{clientId}")]
+        public async Task<ActionResult<CallFlow>> Create(int clientId, CallFlow CF)
         {
             //auth check if the authinticated user has permission to manage this client
-            if (!_cs.ClientExists(clientid))
+            if (!_cs.ClientExists(clientId))
             {
                 return NotFound("Client Not Found");
             }
 
-            if (CF.ClientId != clientid)
+            if (CF.ClientId != clientId)
             {
-                CF.ClientId = clientid;
+                CF.ClientId = clientId;
             }
 
             return await _cfs.CreateCallFlow(CF);
         }
 
         /// <summary>
-        /// Deletes the entire Call Flow and everything related to it
+        /// Returns a single Call Flow based on the specified id.
         /// </summary>
-        /// <param name="callflowid"></param>
+        /// <param name="callFlowId"></param>
         /// <returns></returns>
-        [HttpDelete("{callflowid}")]
-        public async Task<ActionResult> DeleteCallFlow(int callflowid)
+        [HttpGet("{callFlowId}")]
+        public async Task<ActionResult<CallFlow>> Get(int callFlowId)
         {
-            if (!_cfs.CallFlowExists(callflowid))
+            if (!_cfs.CallFlowExists(callFlowId))
             {
                 return NotFound("CallFlow Not Found");
             }
 
-            if (await _cfs.DeleteCallFlow(callflowid))
+            return await _cfs.GetCallFlowById(callFlowId);
+        }
+
+        /// <summary>
+        /// Only allows you to adjust the name and Time Zone of the Call Flow.
+        /// See methods that pertain to steps and extensions for changing other values.
+        /// </summary>
+        /// <param name="callFlowId"
+        /// <param name="cf"></param>
+        /// <returns></returns>
+        [HttpPut("{callFlowId}")]
+        public async Task<ActionResult<CallFlow>> Update(int callFlowId, CallFlow cf)
+        {
+            if (!_cfs.CallFlowExists(callFlowId))
+            {
+                return NotFound("CallFlow Not Found");
+            }
+
+            return await _cfs.ChangeNameAndTimeZone(callFlowId, cf);
+        }
+
+        /// <summary>
+        /// Deletes the entire Call Flow and everything related to it
+        /// </summary>
+        /// <param name="callFlowId"></param>
+        /// <returns></returns>
+        [HttpDelete("{callFlowId}")]
+        public async Task<ActionResult> Delete(int callFlowId)
+        {
+            if (!_cfs.CallFlowExists(callFlowId))
+            {
+                return NotFound("CallFlow Not Found");
+            }
+
+            if (await _cfs.DeleteCallFlow(callFlowId))
             {
                 return NoContent();
             }
@@ -149,59 +113,42 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Returns all extensions used in the call flow.
-        /// </summary>
-        /// <param name="callflowid"></param>
-        /// <returns></returns>
-        [HttpGet("GetExtensions/{callflowid}")]
-        public async Task<ActionResult<IEnumerable<Extension>>> GetExtensions(int callflowid)
-        {
-            if (!_cfs.CallFlowExists(callflowid))
-            {
-                return NotFound("CallFlow Not Found");
-            }
-
-            return await _cfs.GetExtensions(callflowid);
-        }
-
-        /// <summary>
         /// Adds a new extension to the call flow. Can NOT Add duplicates. Can NOT contain white space.
         /// </summary>
-        /// <param name="callflowid"></param>
+        /// <param name="callFlowId"></param>
         /// <param name="ext"></param>
         /// <returns></returns>
-        [HttpPost("AddExtension/{callflowid}")]
-        public async Task<ActionResult<CallFlow>> PostExtension(int callflowid, Extension ext)
+        [HttpPost("Extensions/{callFlowId}")]
+        public async Task<ActionResult<CallFlow>> CreateExtension(int callFlowId, Extension ext)
         {
-
             if (ext.Name.Contains(" "))
             {
                 return BadRequest("Extension Can NOT Contain Whitespace Characters");
             }
 
-            if (_cfs.ExtensionExists(callflowid, ext.Name))
+            if (_cfs.ExtensionExists(callFlowId, ext.Name))
             {
                 return BadRequest("Extension Already Exists");
             }
 
-            return await _cfs.AddExtension(callflowid, ext);
+            return await _cfs.AddExtension(callFlowId, ext);
         }
 
         /// <summary>
         /// Changes the name of an extension. If you change the "start" extension then it will generate a new one with the default NoOp step.
         /// </summary>
-        /// <param name="callflowid"></param>
+        /// <param name="callFlowId"></param>
         /// <param name="extlist"></param>
         /// <returns></returns>
-        [HttpPut("ChangeExtension/{callflowid}")]
-        public async Task<ActionResult<CallFlow>> PutExtension(int callflowid, List<Extension> extlist)
+        [HttpPut("Extensions/{callFlowId}")]
+        public async Task<ActionResult<CallFlow>> UpdateExtensions(int callFlowId, List<Extension> extlist)
         {
             if (extlist.Count != 2)
             {
                 return NotFound("Only Two extensions can be submited they should be submitted in order old then new");
             }
 
-            if (!_cfs.ExtensionExists(callflowid, extlist[0].Name))
+            if (!_cfs.ExtensionExists(callFlowId, extlist[0].Name))
             {
                 return BadRequest("Current Extension must be submitted as the first item");
             }
@@ -214,46 +161,46 @@ namespace PbxHubApi.Controllers
                 }
             }
             
-            return await _cfs.ChangeExtensionName(callflowid, extlist);
+            return await _cfs.ChangeExtensionName(callFlowId, extlist);
         }
 
         /// <summary>
         /// Deletes an extension and all of its steps. If you delete the "start" extension then it will generate a new one with the default NoOp step.
         /// </summary>
-        /// <param name="callflowid"></param>
+        /// <param name="callFlowId"></param>
         /// <param name="extensionname"></param>
         /// <returns></returns>
-        [HttpDelete("DeleteExtension/{callflowid}/{extensionname}")]
-        public async Task<ActionResult<CallFlow>> DeleteExtension(int callflowid, string extensionname)
+        [HttpDelete("Extensions/{callFlowId}/{extensionname}")]
+        public async Task<ActionResult<CallFlow>> DeleteExtension(int callFlowId, string extensionname)
         {
-            if (!_cfs.CallFlowExists(callflowid))
+            if (!_cfs.CallFlowExists(callFlowId))
             {
                 return NotFound("CallFlow Not Found");
             }
 
-            if (!_cfs.ExtensionExists(callflowid, extensionname))
+            if (!_cfs.ExtensionExists(callFlowId, extensionname))
             {
                 return NotFound("Extension Not Found");
             }
 
-            return await _cfs.DeleteExtension(callflowid, extensionname);
+            return await _cfs.DeleteExtension(callFlowId, extensionname);
         }
 
         /// <summary>
         /// Adds a new step to the CallFlow. StepExtension must be specified.
         /// </summary>
-        /// <param name="callflowid"></param>
+        /// <param name="callFlowId"></param>
         /// <param name="s"></param>
         /// <returns></returns>
-        [HttpPost("AddStep/{callflowid}")]
-        public async Task<ActionResult<CallFlow>> AddStep(int callflowid, Step s)
+        [HttpPost("Steps/{callFlowId}")]
+        public async Task<ActionResult<CallFlow>> CreateStep(int callFlowId, Step s)
         {
             if (s.StepExtension == null)
             {
                 return BadRequest("StepExtension MUST Be Specified");
             }
 
-            if (!_cfs.CallFlowExists(callflowid))
+            if (!_cfs.CallFlowExists(callFlowId))
             {
                 return NotFound("CallFlow Not Found");
             }
@@ -263,18 +210,18 @@ namespace PbxHubApi.Controllers
                 return NotFound("Step already exists try edit");
             }
 
-            return await _cfs.AddNewStep(callflowid, s);
+            return await _cfs.AddNewStep(callFlowId, s);
         }
 
 
         /// <summary>
         /// Allows the user to change the step destination or app. StepExtension must be specified.
         /// </summary>
-        /// <param name="callflowid"></param>
+        /// <param name="callFlowId"></param>
         /// <param name="s"></param>
         /// <returns></returns>
-        [HttpPut("EditStep/{callflowid}")]
-        public async Task<ActionResult<CallFlow>> EditStep(int callflowid, Step s)
+        [HttpPut("Steps/{callFlowId}")]
+        public async Task<ActionResult<CallFlow>> UpdateStep(int callFlowId, Step s)
         {
 
             if (!await _cfs.StepExists(s.Id))
@@ -287,42 +234,59 @@ namespace PbxHubApi.Controllers
                 return BadRequest("StepExtension MUST Be Specified");
             }
 
-            if (!_cfs.CallFlowExists(callflowid))
+            if (!_cfs.CallFlowExists(callFlowId))
             {
                 return NotFound("CallFlow Not Found");
             }
                         
-            return await _cfs.EditStep(callflowid, s);
+            return await _cfs.EditStep(callFlowId, s);
         }
 
         /// <summary>
         /// Deletes a specified step from the Call Flow, and re-numbers the steps as needed.
         /// </summary>
-        /// <param name="callflowid"></param>
-        /// <param name="stepid"></param>
+        /// <param name="callFlowId"></param>
+        /// <param name="stepId"></param>
         /// <returns></returns>
-        [HttpDelete("DeleteStep/{callflowid}/{stepid}")]
-        public async Task<ActionResult<CallFlow>> DeleteStep(int callflowid, int stepid)
+        [HttpDelete("Steps/{callflowid}/{stepid}")]
+        public async Task<ActionResult<CallFlow>> DeleteStep(int callFlowId, int stepId)
         {
-            if (!_cfs.CallFlowExists(callflowid))
+            if (!_cfs.CallFlowExists(callFlowId))
             {
                 return NotFound("CallFlow Not Found");
             }
 
-            if (!await _cfs.StepExists(stepid))
+            if (!await _cfs.StepExists(stepId))
             {
                 return NotFound("Step Not Found");
             }
 
-            return await _cfs.DeleteStep(callflowid, stepid);
+            return await _cfs.DeleteStep(callFlowId, stepId);
+        }
+
+        /// <summary>
+        /// Returns a Template for createing a new Call Flow
+        /// New Call Flows SHOULD be submitted as this template and then edited later.
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <returns></returns>
+        [HttpGet("Template/{clientId}")]
+        public async Task<ActionResult<CallFlow>> GetTemplate(int clientId)
+        {
+            if (!_cs.ClientExists(clientId))
+            {
+                return NotFound("Client Not Found");
+            }
+
+            return await _cfs.GetCallFlowTemplate(clientId);
         }
 
         /// <summary>
         /// Gets all elligable timezones.
         /// </summary>
         /// <returns></returns>
-        [HttpGet("GetTimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> GetTimeZones()
+        [HttpGet("TimeZones")]
+        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> TimeZones()
         {
             return await _cfs.GetAllTimeZones();
         }
@@ -330,13 +294,12 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Gets the eligable destination types for Call Flows
         /// </summary>
-        /// <param name="clientid"></param>
+        /// <param name="clientId"></param>
         /// <returns></returns>
-        [HttpGet("GetDestinationTypes/{clientid}")]
-        public async Task<ActionResult<List<DestinationType>>> DestinationTypes(int clientid)
+        [HttpGet("DestinationTypes/{clientId}")]
+        public async Task<ActionResult<List<DestinationType>>> DestinationTypes(int clientId)
         {
             return await _cfs.GetDetinationTypes();
         }
-
     }
 }

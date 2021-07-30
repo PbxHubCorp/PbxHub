@@ -1,11 +1,10 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
 using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.Services;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -31,21 +30,13 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Gets a single number route by id
-        /// </summary>
-        /// <param name="id"></param>
-        /// <returns></returns>
-        [HttpGet("{id}")]
-        public async Task<ActionResult<NumberRoute>> GetNumberRoute(int id) => await _nrs.NumberPoolExists(id) ? await _nrs.GetNumberRoute(id) : NotFound("Number Pool Not Found");
-        
-        /// <summary>
         /// Adds a number route to the system
         /// </summary>
-        /// <param name="clientid"></param>
+        /// <param name="clientId"></param>
         /// <param name="nr"></param>
         /// <returns></returns>
-        [HttpPost("{clientid}")]
-        public async Task<ActionResult<NumberRoute>> PostNumberRoute(int clientid, NumberRoute nr)
+        [HttpPost("{clientId}")]
+        public async Task<ActionResult<NumberRoute>> Create(int clientId, NumberRoute nr)
         {
 
             if (nr.NumberRouteId > 0)
@@ -53,7 +44,7 @@ namespace PbxHubApi.Controllers
                 BadRequest("can't post with an ID");
             }
 
-            if (!_cs.ClientExists(clientid))
+            if (!_cs.ClientExists(clientId))
             {
                 return NotFound();
             }
@@ -82,40 +73,35 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            return await _nrs.AddNumberPool(clientid, nr);
+            return await _nrs.AddNumberPool(clientId, nr);
         }
 
         /// <summary>
-        /// Deletes a number route from the system
+        /// Gets a single number route by id
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="numberRouteId"></param>
         /// <returns></returns>
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
+        [HttpGet("{numberRouteId}")]
+        public async Task<ActionResult<NumberRoute>> Get(int numberRouteId)
         {
-            if (!await _nrs.NumberPoolExists(id))
+            if (!await _nrs.NumberPoolExists(numberRouteId))
             {
-                return NotFound("Number Route Does Not Exist");
+                return NotFound("Number Pool is Not Found");
             }
 
-            if (id <= 6)
-            {
-                return NotFound("You can't delete the first 6 id's because they are examples for now");
-            }
-
-            return await _nrs.DeleteNumberPool(id) ? NoContent() : BadRequest("Could Not Delete");
+            return await _nrs.GetNumberRoute(numberRouteId);
         }
 
         /// <summary>
         /// Changes a number route that already exits
         /// </summary>
-        /// <param name="numberrouteid"></param>
+        /// <param name="numberRouteId"></param>
         /// <param name="nr"></param>
         /// <returns></returns>
-        [HttpPut("{id}")]
-        public async Task<ActionResult<NumberRoute>> Edit(int id, NumberRoute nr)
+        [HttpPut("{numberRouteId}")]
+        public async Task<ActionResult<NumberRoute>> Edit(int numberRouteId, NumberRoute nr)
         {
-            if (!await _nrs.NumberPoolExists(id))
+            if (!await _nrs.NumberPoolExists(numberRouteId))
             {
                 return NotFound("Number Route Does Not Exist");
             }
@@ -149,20 +135,45 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
+        /// Deletes a number route from the system
+        /// </summary>
+        /// <param name="numberRouteId"></param>
+        /// <returns></returns>
+        [HttpDelete("{numberRouteId}")]
+        public async Task<IActionResult> Delete(int numberRouteId)
+        {
+            if (!await _nrs.NumberPoolExists(numberRouteId))
+            {
+                return NotFound("Number Route Does Not Exist");
+            }
+
+            if (numberRouteId <= 6)
+            {
+                return NotFound("You can't delete the first 6 id's because they are examples for now");
+            }
+
+            return await _nrs.DeleteNumberPool(numberRouteId) ? NoContent() : BadRequest("Could Not Delete");
+        }
+
+        /// <summary>
         /// Returns a list of Phone Numbers that the client is allowed to route in Phone Number Routing
         /// </summary>
-        /// <param name="clientid"></param>
+        /// <param name="clientId"></param>
         /// <returns></returns>
-        [HttpGet("EligiblePhoneNumbers/{clientid}")]
-        public async Task<ActionResult<IEnumerable<PhoneNumber>>> GetClientPhoneNumbers(int clientid) => _cs.ClientExists(clientid) ? await _nrs.GetClientPhoneNumbers(clientid) : NotFound("Invalid Client ID");
-        
-        /// <summary>
-        /// Gets CallerId Pool Types
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("CallerIdPoolTypes")]
-        public async Task<ActionResult<IEnumerable<PoolType>>> GetCallerIdPoolTypes() => await _nrs.GetCallerIdPoolTypes();
+        [HttpGet("EligiblePhoneNumbers/{clientId}")]
+        public async Task<ActionResult<IEnumerable<PhoneNumber>>> GetClientPhoneNumbers(int clientId)
+        {
+            if (!_cs.ClientExists(clientId))
+            {
+                return NotFound("Invalid Client ID");
+            }
 
-        private string GetRemoteIpAddress() => HttpContext.Connection.RemoteIpAddress.ToString();
+            return await _nrs.GetClientPhoneNumbers(clientId);
+        }
+
+        private string GetRemoteIpAddress()
+        {
+            return HttpContext.Connection.RemoteIpAddress.ToString();
+        }
     }
 }

@@ -25,12 +25,15 @@ namespace PbxHubApi
         public void ConfigureServices(IServiceCollection services)
         {
             //contractor specific database connections
-            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
-            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+            services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
+            services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
 
             //dev/dev connections
-            services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
-            services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
+            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+
+            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBX;User ID=bohan;Password=dev1121"));
+            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBXSound;User ID=bohan;Password=dev1121"));
 
             services.AddControllers();
             services.AddSwaggerGen(c =>
