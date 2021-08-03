@@ -649,11 +649,5 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="T:PbxHubApi.Wrappers.Response`1">
-            <summary>
-            This handles the Response Body structure
-            </summary>
-            <typeparam name="T"></typeparam>
-        </member>
     </members>
 </doc>
