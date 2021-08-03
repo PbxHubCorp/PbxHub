@@ -81,14 +81,15 @@
             if (IsEditPage)
             {
                 await ClientService.Update(Id, client);
+                StateHasChanged();
             }
             else
             {
                 Client = await ClientService.Create(client);
                 await Layout.ReloadClients();
+                Nav.NavigateTo($"{Nav.BaseUri}/{Client.clientId}");
             }
             await Layout.AddNotification("The client was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

@@ -95,13 +95,14 @@
             if (IsEditPage)
             {
                 await QueueService.Update(Id, queue);
+                StateHasChanged();
             }
             else
             {
                 Queue = await QueueService.Create(ClientId, queue);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/queues/{Queue.queueId}");
             }
             await Layout.AddNotification("The queue was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

@@ -92,13 +92,14 @@
             if (IsEditPage)
             {
                 await UserService.Update(Id, user);
+                StateHasChanged();
             }
             else
             {
-                await UserService.Create(ClientId, user);
+                User = await UserService.Create(ClientId, user);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/users/{User.userId}");
             }
             await Layout.AddNotification("The user was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

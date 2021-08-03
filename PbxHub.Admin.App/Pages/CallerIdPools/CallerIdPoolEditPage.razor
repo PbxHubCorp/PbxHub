@@ -83,13 +83,14 @@
             if (IsEditPage)
             {
                 CallerIdPool = await CallerIdPoolsService.Update(Id, callerIdPool);
+                StateHasChanged();
             }
             else
             {
                 CallerIdPool = await CallerIdPoolsService.Create(ClientId, callerIdPool);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
             await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

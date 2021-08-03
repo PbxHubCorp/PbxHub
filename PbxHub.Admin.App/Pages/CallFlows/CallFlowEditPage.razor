@@ -97,13 +97,14 @@
             if (IsEditPage)
             {
                 CallFlowModel = await CallFlowService.Update(Id, callFlow);
+                StateHasChanged();
             }
             else
             {
                 CallFlowModel = await CallFlowService.Create(ClientId, callFlow);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/callflows/{CallFlowModel.id}");
             }
             await Layout.AddNotification("The call flow was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {
