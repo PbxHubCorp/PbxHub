@@ -4,13 +4,13 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.AutoAttendantModels;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-using PbxHubApi.Common.Dto;
+using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Common.Services;
+using PbxHubApi.Services;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.CallFlowModels;
+using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
 {
@@ -119,7 +119,7 @@ namespace PbxHubApi.Controllers
         /// <param name="clientDto"></param>
         /// <returns></returns>
         [HttpPut("{clientId}")]
-        public async Task<IActionResult> Update(int clientId, ClientDto clientDto)
+        public async Task<ActionResult<ClientDto>> Update(int clientId, ClientDto clientDto)
         {
             if (clientId != clientDto.ClientId)
             {
@@ -159,7 +159,8 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            return NoContent();
+            var savedClient = await _context.Clients.FindAsync(clientId);
+            return ClientDto.ClientDtoMap(savedClient);
         }
 
         /// <summary>

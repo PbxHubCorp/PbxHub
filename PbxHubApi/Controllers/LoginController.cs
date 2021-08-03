@@ -4,11 +4,11 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
-using PbxHubApi.Common.Dto;
-using PbxHubApi.Common.Services;
+using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Services;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Models.Contexts;
+using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -91,6 +91,7 @@ namespace PbxHubApi.Controllers
         /// This Method is for refreshing the authtoken if it has not expired yet.
         /// <param name="loginUser"></param>
         /// <returns></returns>
+        /// </summary>
         [Route("api/RefreshToken")]
         [HttpPut]
         public async Task<ActionResult<LoginUserDto>> RefreshAuthToken(LoginUserDto loginUser)

@@ -1,10 +1,10 @@
+using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-using PbxHubApi.Common.Dto;
-using PbxHubApi.Common.Services;
+using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Services;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
 {
@@ -69,7 +69,7 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneUserdto"></param>
         /// <returns></returns>
         [HttpPut("{userId}")]
-        public async Task<IActionResult> Update(int userId, UserDto phoneUserdto)
+        public async Task<ActionResult<UserDto>> Update(int userId, UserDto phoneUserdto)
         {
             if (userId != phoneUserdto.UserId)
             {
@@ -89,7 +89,7 @@ namespace PbxHubApi.Controllers
             }
             else
             {
-                return NoContent();
+                return await _us.GetPhoneUser(userId);
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
+﻿using PbxHubApi.Models.PbxModels;
 using PbxHubApi.Common.SharedModels;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;

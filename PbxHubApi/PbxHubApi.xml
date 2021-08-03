@@ -9,7 +9,7 @@
             Enables the user to create change and delete automated attendants for their system
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.AutoAttendantsController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.AutoAttendantsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Enables the user to create change and delete automated attendants for their system
             </summary>
@@ -62,7 +62,7 @@
             Enables the user to create change and delete CallerIdPool for their system
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallerIdPoolsController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.CallerIdPoolsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
@@ -108,7 +108,7 @@
             Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallFlowsController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.CallFlowsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
             </summary>
@@ -128,7 +128,15 @@
             <param name="callFlowId"></param>
             <returns></returns>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:PbxHubApi.Controllers.CallFlowsController.Update(System.Int32,PbxHubApi.Common.CallFlowModels.CallFlow)" -->
+        <member name="M:PbxHubApi.Controllers.CallFlowsController.Update(System.Int32,PbxHubApi.Common.CallFlowModels.CallFlow)">
+            <summary>
+            Only allows you to adjust the name and Time Zone of the Call Flow.
+            See methods that pertain to steps and extensions for changing other values.
+            </summary>
+            <param name="callFlowId"></param>
+            <param name="cf"></param>
+            <returns></returns>
+        </member>
         <member name="M:PbxHubApi.Controllers.CallFlowsController.Delete(System.Int32)">
             <summary>
             Deletes the entire Call Flow and everything related to it
@@ -210,7 +218,7 @@
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
@@ -228,7 +236,7 @@
             <param name="clientId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.Create(PbxHubApi.Common.Dto.ClientDto)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.Create(PbxHubApi.Common.DtoModels.ClientDto)">
             <summary>
             Creates a new client
             </summary>
@@ -242,7 +250,7 @@
             <param name="clientId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.Update(System.Int32,PbxHubApi.Common.Dto.ClientDto)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.Update(System.Int32,PbxHubApi.Common.DtoModels.ClientDto)">
             <summary>
             Edits a clients details
             </summary>
@@ -326,8 +334,14 @@
             <param name="loginUser"></param>
             <returns></returns>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:PbxHubApi.Controllers.LoginController.RefreshAuthToken(PbxHubApi.Common.Dto.LoginUserDto)" -->
-        <member name="M:PbxHubApi.Controllers.LoginController.ChangeTheme(PbxHubApi.Common.Dto.LoginUserDto)">
+        <member name="M:PbxHubApi.Controllers.LoginController.RefreshAuthToken(PbxHubApi.Common.DtoModels.LoginUserDto)">
+            <summary>
+            This Method is for refreshing the authtoken if it has not expired yet.
+            <param name="loginUser"></param>
+            <returns></returns>
+            </summary>
+        </member>
+        <member name="M:PbxHubApi.Controllers.LoginController.ChangeTheme(PbxHubApi.Common.DtoModels.LoginUserDto)">
             <summary>
             This will save the users light or dark mode preferances.
             </summary>
@@ -361,7 +375,7 @@
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.NumberRoutesController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.NumberRoutesController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
@@ -408,12 +422,12 @@
             Queue member has its own controller because there a few configurable options for each memeber per queue
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueueMembersController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.QueueMembersController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Queue member has its own controller because there a few configurable options for each memeber per queue
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueueMembersController.Create(PbxHubApi.Common.Dto.QueueMemberDto)">
+        <member name="M:PbxHubApi.Controllers.QueueMembersController.Create(PbxHubApi.Common.DtoModels.QueueMemberDto)">
             <summary>
             Adds a new queue memeber to a queue
             </summary>
@@ -427,7 +441,7 @@
             <param name="memberId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueueMembersController.Update(System.Int32,PbxHubApi.Common.Dto.QueueMemberDto)">
+        <member name="M:PbxHubApi.Controllers.QueueMembersController.Update(System.Int32,PbxHubApi.Common.DtoModels.QueueMemberDto)">
             <summary>
             Edits a specific queue members information
             </summary>
@@ -447,12 +461,12 @@
             Allows the user to adjust Queue settings as well as add/remove users and supervisors
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Allows the user to adjust Queue settings as well as add/remove users and supervisors
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.Create(System.Int32,PbxHubApi.Common.Dto.QueueDto)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.Create(System.Int32,PbxHubApi.Common.DtoModels.QueueDto)">
             <summary>
             Creates a new queue
             </summary>
@@ -467,7 +481,7 @@
             <param name="queueId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.Update(System.Int32,PbxHubApi.Common.Dto.QueueDto)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.Update(System.Int32,PbxHubApi.Common.DtoModels.QueueDto)">
             <summary>
             Edits a Queues information
             </summary>
@@ -501,7 +515,7 @@
             </summary>
             <param name="queueId"></param>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.AddMembers(System.Int32,System.Collections.Generic.List{PbxHubApi.Common.Dto.UserDto})">
+        <member name="M:PbxHubApi.Controllers.QueuesController.AddMembers(System.Int32,System.Collections.Generic.List{PbxHubApi.Common.DtoModels.UserDto})">
             <summary>
             Can be used to add one or many members to the queue.
             </summary>
@@ -529,7 +543,7 @@
             </summary>
             <param name="queueId"></param>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.AddSupervisors(System.Int32,System.Collections.Generic.List{PbxHubApi.Common.Dto.UserDto})">
+        <member name="M:PbxHubApi.Controllers.QueuesController.AddSupervisors(System.Int32,System.Collections.Generic.List{PbxHubApi.Common.DtoModels.UserDto})">
             <summary>
             Can be used to add one or many supervisors to the queue.
             </summary>
@@ -549,7 +563,7 @@
             Used by admins to add and remove numbers from the system.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
@@ -560,7 +574,7 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.Create(PbxHubApi.Common.Databases.Microsoft.Pbx.Models.PhoneNumber)">
+        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.Create(PbxHubApi.Models.PbxModels.PhoneNumber)">
             <summary>
             Should only be available to the Administrator and customer service rolls. Adds a number to the system so that it can be assigned at the clent level. 
             </summary>
@@ -579,12 +593,12 @@
             Allows the user to adjust user settings as well as add/remove users
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.UsersController.#ctor(PbxHubApi.Common.Databases.Microsoft.Pbx.Data.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.UsersController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
             <summary>
             Allows the user to adjust user settings as well as add/remove users
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.UsersController.Create(System.Int32,PbxHubApi.Common.Dto.UserDto)">
+        <member name="M:PbxHubApi.Controllers.UsersController.Create(System.Int32,PbxHubApi.Common.DtoModels.UserDto)">
             <summary>
             Creates a new user
             </summary>
@@ -599,7 +613,7 @@
             <param name="userId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.UsersController.Update(System.Int32,PbxHubApi.Common.Dto.UserDto)">
+        <member name="M:PbxHubApi.Controllers.UsersController.Update(System.Int32,PbxHubApi.Common.DtoModels.UserDto)">
             <summary>
             Edits a single users information
             </summary>
@@ -634,6 +648,12 @@
             Gets all eligable license types for a user
             </summary>
             <returns></returns>
+        </member>
+        <member name="T:PbxHubApi.Wrappers.Response`1">
+            <summary>
+            This handles the Response Body structure
+            </summary>
+            <typeparam name="T"></typeparam>
         </member>
     </members>
 </doc>

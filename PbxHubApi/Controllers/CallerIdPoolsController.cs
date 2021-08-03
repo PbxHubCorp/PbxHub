@@ -1,9 +1,9 @@
 ﻿using System.Threading.Tasks;
 using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Common.Services;
+using PbxHubApi.Services;
+using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
 {

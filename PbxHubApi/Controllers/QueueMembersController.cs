@@ -1,8 +1,8 @@
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-using PbxHubApi.Common.Dto;
+using System.Threading.Tasks;
+using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
 {
@@ -63,7 +63,7 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxqueueMemberdto"></param>
         /// <returns></returns>
         [HttpPut("{memberId}")]
-        public async Task<IActionResult> Update(int memberId, QueueMemberDto pbxqueueMemberdto)
+        public async Task<ActionResult<QueueMemberDto>> Update(int memberId, QueueMemberDto pbxqueueMemberdto)
         {
             if (memberId != pbxqueueMemberdto.QueueMemberId)
             {
@@ -81,8 +81,8 @@ namespace PbxHubApi.Controllers
             catch (DbUpdateConcurrencyException)
             {
             }
-
-            return NoContent();
+            var pbxqueuemember = await _context.PbxqueueMembers.FindAsync(memberId);
+            return QueueMemberDto.ToDto(pbxqueuemember);
         }
 
         /// <summary>

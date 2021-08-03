@@ -1,12 +1,11 @@
+using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
-using PbxHubApi.Common.Dto;
+using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.QueueModels;
-using PbxHubApi.Common.Services;
+using PbxHubApi.Services;
+using PbxHubApi.Models.Contexts;
+using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -71,14 +70,21 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxqueuedto"></param>
         /// <returns></returns>
         [HttpPut("{queueId}")]
-        public async Task<IActionResult> Update(int queueId, QueueDto pbxqueuedto)
+        public async Task<ActionResult<QueueDto>> Update(int queueId, QueueDto pbxqueuedto)
         {
             if (!_qs.PbxqueueExists(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.EditPbxqueue(queueId, pbxqueuedto) ? NoContent() : BadRequest();
+            bool result = await _qs.EditPbxqueue(queueId, pbxqueuedto);
+
+            if (!result)
+            {
+                return BadRequest();
+            }
+
+            return await _qs.GetQueueDto(queueId);
         }
 
         /// <summary>

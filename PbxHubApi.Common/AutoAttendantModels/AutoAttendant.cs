@@ -1,8 +1,8 @@
-﻿using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
-using PbxHubApi.Common.Dto;
-using PbxHubApi.Common.SharedModels;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.SharedModels;
 
 namespace PbxHubApi.Common.AutoAttendantModels
 {
