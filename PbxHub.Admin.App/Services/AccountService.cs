@@ -56,8 +56,12 @@ namespace PbxHub.Admin.App.Services
             await LocalStorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, User);
             try
             {
-                WebPhoneInfo WebPhoneInfo = await UserService.GetWebPhoneInfo(User.userId);
-                await LocalStorageService.SetItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY, WebPhoneInfo);
+                var response = await UserService.GetWebPhoneInfo(User.userId);
+                if (response.Succeeded)
+                {
+                    WebPhoneInfo WebPhoneInfo = response.Data;
+                    await LocalStorageService.SetItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY, WebPhoneInfo);
+                }
             }
             catch (Exception ex)
             {

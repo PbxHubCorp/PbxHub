@@ -127,11 +127,11 @@
             if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
                 user.IsInRole(PermissionLevel.CustomerService.ToString()))
             {
-                Clients = (await ClientService.GetList()).ToList();
+                Clients = (await ClientService.GetList()).Data.ToList();
             }
             else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
             {
-                Clients = (await ClientService.GetClients(LoginUserData.clientId)).ToList();
+                Clients = (await ClientService.GetClients(LoginUserData.clientId)).Data.ToList();
             }
             if (LoginUserData != null && LoginUserData.darkMode == false)
             {
@@ -245,7 +245,7 @@
 
     public async Task ReloadClients()
     {
-        Clients = (await ClientService.GetList()).ToList();
+        Clients = (await ClientService.GetList()).Data.ToList();
         StateHasChanged();
     }
 }

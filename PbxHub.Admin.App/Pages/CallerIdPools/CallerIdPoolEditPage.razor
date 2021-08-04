@@ -50,12 +50,22 @@
     private async Task InitCallerIdPoolModel()
     {
         IsProcessing = true;
+        Response<CallerIdPool> response;
         try
         {
-            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).ToList();
+            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).Data.ToList();
             if (IsEditPage)
             {
-                CallerIdPool = await CallerIdPoolsService.Get(Id);
+                response = await CallerIdPoolsService.Get(Id);
+
+                if (response.Succeeded)
+                {
+                    CallerIdPool = response.Data;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
             }
             else
             {
@@ -78,19 +88,37 @@
     private async Task SaveCallerIdPool(CallerIdPool callerIdPool)
     {
         IsProcessing = true;
+        Response<CallerIdPool> response;
         try
         {
             if (IsEditPage)
             {
-                CallerIdPool = await CallerIdPoolsService.Update(Id, callerIdPool);
-                StateHasChanged();
+                response = await CallerIdPoolsService.Update(Id, callerIdPool);
             }
             else
             {
-                CallerIdPool = await CallerIdPoolsService.Create(ClientId, callerIdPool);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/calleridpools/{CallerIdPool.poolId}");
+                response = await CallerIdPoolsService.Create(ClientId, callerIdPool);
             }
-            await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+
+                CallerIdPool = response.Data;
+
+                if (IsEditPage)
+                {
+                    StateHasChanged();
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/calleridpools/{CallerIdPool.poolId}");
+                }
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {

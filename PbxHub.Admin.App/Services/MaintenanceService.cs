@@ -2,14 +2,15 @@
 using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Wrapped;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IMaintenanceService
     {
-        Task<IEnumerable<RootPhoneNumber>> GetList();
-        Task<RootPhoneNumber> Create(PhoneNumber phoneNumber);
+        Task<Response<IEnumerable<RootPhoneNumber>>> GetList();
+        Task<Response<RootPhoneNumber>> Create(PhoneNumber phoneNumber);
         Task Delete(int id);
     }
 
@@ -22,14 +23,14 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<IEnumerable<RootPhoneNumber>> GetList()
+        public async Task<Response<IEnumerable<RootPhoneNumber>>> GetList()
         {
-            return await HttpClient.GetJsonAsync<RootPhoneNumber[]>($"/api/RootPhoneNumbers");
+            return await HttpClient.GetJsonAsync<Response<IEnumerable<RootPhoneNumber>>>($"/api/RootPhoneNumbers");
         }
 
-        public async Task<RootPhoneNumber> Create(PhoneNumber phoneNumber)
+        public async Task<Response<RootPhoneNumber>> Create(PhoneNumber phoneNumber)
         {
-            return await HttpClient.PostJsonAsync<RootPhoneNumber>($"/api/RootPhoneNumbers", phoneNumber);
+            return await HttpClient.PostJsonAsync<Response<RootPhoneNumber>>($"/api/RootPhoneNumbers", phoneNumber);
         }
 
         public async Task Delete(int id)

@@ -59,21 +59,32 @@
     private async Task InitCallFlowModel()
     {
         IsProcessing = true;
+        Response<CallFlow> response;
         try
         {
-            DestinationTypes = (await CallFlowService.GetDestinationTypes(ClientId)).ToList();
-            PbxTimeZones = (await CallFlowService.GetTimeZones()).ToList();
-            VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).ToList();
+            DestinationTypes = (await CallFlowService.GetDestinationTypes(ClientId)).Data.ToList();
+            PbxTimeZones = (await CallFlowService.GetTimeZones()).Data.ToList();
+            VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).Data.ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             Queues = (await ClientService.GetQueues(ClientId)).ToList();
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
+
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.Get(Id);
+                response = await CallFlowService.Get(Id);
             }
             else
             {
-                CallFlowModel = await CallFlowService.GetTemplate(ClientId);
+                response = await CallFlowService.GetTemplate(ClientId);
+            }
+
+            if (response.Succeeded)
+            {
+                CallFlowModel = response.Data;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
         }
         catch (Exception ex)
@@ -92,19 +103,37 @@
     private async Task SaveCallFlow(CallFlow callFlow)
     {
         IsProcessing = true;
+        Response<CallFlow> response;
         try
         {
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.Update(Id, callFlow);
-                StateHasChanged();
+                response = await CallFlowService.Update(Id, callFlow);
             }
             else
             {
-                CallFlowModel = await CallFlowService.Create(ClientId, callFlow);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/callflows/{CallFlowModel.id}");
+                response = await CallFlowService.Create(ClientId, callFlow);
             }
-            await Layout.AddNotification("The call flow was saved successfully.", NotificationType.Success);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+
+                CallFlowModel = response.Data;
+
+                if (IsEditPage)
+                {
+                    StateHasChanged();
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/callflows/{CallFlowModel.id}");
+                }
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -119,9 +148,18 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.CreateExtension(Id, extension);
-            await Layout.AddNotification("The extension was saved successfully.", NotificationType.Success);
-            StateHasChanged();
+            Response<CallFlow> response = await CallFlowService.CreateExtension(Id, extension);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+                CallFlowModel = response.Data;
+                StateHasChanged();
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -136,9 +174,18 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.UpdateExtensions(Id, extensions);
-            await Layout.AddNotification("The extensions was saved successfully.", NotificationType.Success);
-            StateHasChanged();
+            Response<CallFlow> response = await CallFlowService.UpdateExtensions(Id, extensions);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+                CallFlowModel = response.Data;
+                StateHasChanged();
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -171,9 +218,18 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.CreateStep(Id, step);
-            await Layout.AddNotification("The step was created successfully.", NotificationType.Success);
-            StateHasChanged();
+            Response<CallFlow> response = await CallFlowService.CreateStep(Id, step);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+                CallFlowModel = response.Data;
+                StateHasChanged();
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -188,9 +244,18 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.UpdateStep(Id, step);
-            await Layout.AddNotification("The step was saved successfolly.", NotificationType.Success);
-            StateHasChanged();
+            Response<CallFlow> response = await CallFlowService.UpdateStep(Id, step);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+                CallFlowModel = response.Data;
+                StateHasChanged();
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {

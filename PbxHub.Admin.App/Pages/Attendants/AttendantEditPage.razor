@@ -76,6 +76,7 @@
             if (response.Succeeded)
             {
                 await Layout.AddNotification(response.Message, NotificationType.Success);
+
                 AutoAttendant = response.Data;
                 if (IsEditPage)
                 {
@@ -112,7 +113,7 @@
         try
         {
             PbxTimeZones = (await AttendantService.GetTimeZones()).Data.ToList();
-            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
+            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).Data.ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();

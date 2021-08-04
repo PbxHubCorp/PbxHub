@@ -1,15 +1,16 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Wrapped;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IQueueMemberService
     {
-        Task<QueueMember> Create(QueueMember queueMember);
-        Task<QueueMember> Get(int memberId);
-        Task Update(int memberId, QueueMember queueMember);
+        Task<Response<QueueMember>> Create(QueueMember queueMember);
+        Task<Response<QueueMember>> Get(int memberId);
+        Task<Response<QueueMember>> Update(int memberId, QueueMember queueMember);
         Task Delete(int memberId);
     }
 
@@ -22,19 +23,19 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<QueueMember> Create(QueueMember queueMember)
+        public async Task<Response<QueueMember>> Create(QueueMember queueMember)
         {
-            return await HttpClient.PostJsonAsync<QueueMember>($"/api/QueueMembers", queueMember);
+            return await HttpClient.PostJsonAsync<Response<QueueMember>>($"/api/QueueMembers", queueMember);
         }
 
-        public async Task<QueueMember> Get(int memberId)
+        public async Task<Response<QueueMember>> Get(int memberId)
         {
-            return await HttpClient.GetJsonAsync<QueueMember>($"/api/QueueMembers/{memberId}");
+            return await HttpClient.GetJsonAsync<Response<QueueMember>>($"/api/QueueMembers/{memberId}");
         }
 
-        public async Task Update(int memberId, QueueMember queueMember)
+        public async Task<Response<QueueMember>> Update(int memberId, QueueMember queueMember)
         {
-            await HttpClient.PutJsonAsync($"/api/QueueMembers/{memberId}", queueMember);
+            return await HttpClient.PutJsonAsync<Response<QueueMember>>($"/api/QueueMembers/{memberId}", queueMember);
         }
 
         public async Task Delete(int memberId)

@@ -42,10 +42,21 @@
         IsProcessing = true;
         try
         {
-            User = await UserService.Get(UserId);
-            if (User.licenseType == null)
+            var response = await UserService.Get(UserId);
+            if (response.Succeeded)
             {
-                User.licenseType = new LicenseType();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+
+                User = response.Data;
+
+                if (User.licenseType == null)
+                {
+                    User.licenseType = new LicenseType();
+                }
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
         }
         catch (Exception ex)
@@ -61,9 +72,18 @@
         IsProcessing = true;
         try
         {
-            await UserService.Update(UserId, user);
-            await Layout.AddNotification("The user was saved successfully.", NotificationType.Success);
-            StateHasChanged();
+            var response = await UserService.Update(UserId, user);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+                User = response.Data;
+                StateHasChanged();
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -78,8 +98,17 @@
         IsProcessing = true;
         try
         {
-            User = await UserService.Get(UserId);
-            StateHasChanged();
+            var response = await UserService.Get(UserId);
+
+            if (response.Succeeded)
+            {
+                User = response.Data;
+                StateHasChanged();
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
