@@ -35,7 +35,6 @@ namespace PbxHubApi.Services
             return (false, "");
         }
 
-       
         //public async Task<ClientDto> PostClient(ClientDto clientdto)
         //{
         //    var client = ClientDto.ClientMapDto(clientdto);

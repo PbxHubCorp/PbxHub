@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Services;
+using PbxHubApi.Wrapped;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Models.Contexts;
 
@@ -40,10 +41,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
-                return NotFound("ClientID Does Not Exist");
+                return NotFound(new Response<UserDto>("ClientID Does Not Exist"));
             }
 
-            return await _us.PostPhoneUser(clientId, phoneUserdto);
+            var user = await _us.PostPhoneUser(clientId, phoneUserdto);
+            return Ok(new Response<UserDto>(user, "Create New User Successful"));
         }
 
         /// <summary>
@@ -56,10 +58,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_us.PhoneUserExists(userId))
             {
-                return NotFound("UserId Does Not Exist");
+                return NotFound(new Response<UserDto>("UserId Does Not Exist"));
             }
 
-            return await _us.GetPhoneUser(userId);
+            var user = await _us.GetPhoneUser(userId);
+            return Ok(new Response<UserDto>(user, "Get User Successful"));
         }
 
         /// <summary>
@@ -73,23 +76,24 @@ namespace PbxHubApi.Controllers
         {
             if (userId != phoneUserdto.UserId)
             {
-                return BadRequest("userid must match");
+                return BadRequest(new Response<UserDto>("Userid must match"));
             }
 
             if (!_us.PhoneUserExists(userId))
             {
-                return NotFound("UserId Does Not Exist");
+                return NotFound(new Response<UserDto>("User is Not Found"));
             }
 
             var (error, message) = await _us.PutPhoneUser(userId, phoneUserdto);
 
             if (error)
             {
-                return BadRequest(message);
+                return BadRequest(new Response<UserDto>(message));
             }
             else
             {
-                return await _us.GetPhoneUser(userId);
+                var user = await _us.GetPhoneUser(userId);
+                return Ok(new Response<UserDto>(user, "Update the User Successful"));
             }
         }
 
@@ -103,7 +107,7 @@ namespace PbxHubApi.Controllers
         {
             if (!_us.PhoneUserExists(userId))
             {
-                return NotFound("User Not Found");
+                return NotFound(new Response<UserDto>("User Not Found"));
             }
 
             if (await _us.ArchivePhoneUser(userId))
@@ -112,7 +116,7 @@ namespace PbxHubApi.Controllers
             }
             else
             {
-                return BadRequest();
+                return BadRequest(new Response<UserDto>("Delete the User Failed"));
             }
         }
 
@@ -128,22 +132,24 @@ namespace PbxHubApi.Controllers
 
             if (string.IsNullOrEmpty(password))
             {
-                return NotFound("needs password");
+                return NotFound(new Response<bool>("Needs Password"));
             }
             else
             {
                 if (password != "newusers")
                 {
-                    return NotFound("bad password this issue has been reported");
+                    return NotFound(new Response<bool>("Bad password this issue has been reported"));
                 }
             }
 
             if (!_cs.ClientExists(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
-                return NotFound("ClientID Does Not Exist");
+                return NotFound(new Response<bool>("ClientID Does Not Exist"));
             }
 
-            return await _us.createwebservicelogins(clientId);
+            bool result = await _us.createwebservicelogins(clientId);
+
+            return Ok(new Response<bool>(result, "Change Password Successful"));
         }
 
 
@@ -158,9 +164,10 @@ namespace PbxHubApi.Controllers
         {
             if (!_us.PhoneUserExists(userId))
             {
-                return NotFound("UserId Does Not Exist");
+                return NotFound(new Response<WebPhoneInfo>("UserId Does Not Exist"));
             }
-            return await _us.GetWebPhoneInfo(userId);
+            var webPhoneInfo = await _us.GetWebPhoneInfo(userId);
+            return Ok(new Response<WebPhoneInfo>(webPhoneInfo, "Get WebPhoneInfo Successful"));
         }
 
         /// <summary>
@@ -170,7 +177,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("LicenseTypes")]
         public async Task<ActionResult<IEnumerable<LicenseType>>> GetLicenseType()
         {
-            return await _us.GetLicenseType();
+            var licenseTypes = await _us.GetLicenseType();
+            return Ok(new Response<IEnumerable<LicenseType>>(licenseTypes, "Get LicenseTypes Successful"));
         }
     }
 }

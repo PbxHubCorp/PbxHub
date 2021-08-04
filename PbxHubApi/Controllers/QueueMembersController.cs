@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using PbxHubApi.Wrapped;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Models.Contexts;
 
@@ -35,7 +36,9 @@ namespace PbxHubApi.Controllers
 
             _context.PbxqueueMembers.Add(pbxqueueMember);
             await _context.SaveChangesAsync();
-            return CreatedAtAction(Url.Action("GetPbxqueueMember", "QueueMemberController"), new { id = pbxqueueMember.PbxqueueMemberId }, QueueMemberDto.ToDto(pbxqueueMember));
+
+            var newMember = await _context.PbxqueueMembers.FindAsync(pbxqueueMember.PbxqueueMemberId);
+            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(newMember), "Create New QueueMember Successful"));
         }
 
         /// <summary>
@@ -50,10 +53,10 @@ namespace PbxHubApi.Controllers
 
             if (pbxqueuemember == null)
             {
-                return NotFound();
+                return NotFound(new Response<QueueMemberDto>("QueueMember is Not Found"));
             }
 
-            return QueueMemberDto.ToDto(pbxqueuemember);
+            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember), "Get QueueMember Successful"));
         }
 
         /// <summary>
@@ -67,7 +70,7 @@ namespace PbxHubApi.Controllers
         {
             if (memberId != pbxqueueMemberdto.QueueMemberId)
             {
-                return BadRequest();
+                return BadRequest(new Response<QueueMemberDto>("QueueMember Id doesn't Match"));
             }
 
             var actualmemeber = await _context.PbxqueueMembers.FindAsync(memberId);
@@ -82,7 +85,7 @@ namespace PbxHubApi.Controllers
             {
             }
             var pbxqueuemember = await _context.PbxqueueMembers.FindAsync(memberId);
-            return QueueMemberDto.ToDto(pbxqueuemember);
+            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember), "Update QueueMember Successful"));
         }
 
         /// <summary>
@@ -96,7 +99,7 @@ namespace PbxHubApi.Controllers
             var pbxqueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
             if (pbxqueueMember == null)
             {
-                return NotFound();
+                return NotFound(new Response<QueueMemberDto>("QueueMember is Not Found"));
             }
 
             _context.PbxqueueMembers.Remove(pbxqueueMember);

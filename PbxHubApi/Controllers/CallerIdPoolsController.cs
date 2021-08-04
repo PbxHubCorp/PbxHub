@@ -113,7 +113,7 @@ namespace PbxHubApi.Controllers
 
             if (await _nrs.DeleteCallerIdPool(poolId))
             {
-                return Ok(new Response<CallerIdPool>(null, "Delete the CallerIdPool successful."));
+                return NoContent();
             }
             else
             {

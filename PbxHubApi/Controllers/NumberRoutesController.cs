@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Services;
+using PbxHubApi.Wrapped;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
@@ -41,12 +42,12 @@ namespace PbxHubApi.Controllers
 
             if (nr.NumberRouteId > 0)
             {
-                BadRequest("can't post with an ID");
+                BadRequest(new Response<NumberRoute>("Can't post with an ID"));
             }
 
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound();
+                return NotFound(new Response<NumberRoute>("Client is Not Found"));
             }
 
             if (nr.UserFirst != null)
@@ -73,7 +74,8 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            return await _nrs.AddNumberPool(clientId, nr);
+            var numberRoute = await _nrs.AddNumberPool(clientId, nr);
+            return Ok(new Response<NumberRoute>(numberRoute, "Create NumberRoute Successful"));
         }
 
         /// <summary>
@@ -86,10 +88,11 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberPoolExists(numberRouteId))
             {
-                return NotFound("Number Pool is Not Found");
+                return NotFound(new Response<NumberRoute>("Number Pool is Not Found"));
             }
 
-            return await _nrs.GetNumberRoute(numberRouteId);
+            var nr = await _nrs.GetNumberRoute(numberRouteId);
+            return Ok(new Response<NumberRoute>(nr, "Get NumberRoute successful"));
         }
 
         /// <summary>
@@ -103,7 +106,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberPoolExists(numberRouteId))
             {
-                return NotFound("Number Route Does Not Exist");
+                return NotFound(new Response<NumberRoute>("Number Route Does Not Exist"));
             }
             if (nr.UserFirst != null)
             {
@@ -131,7 +134,7 @@ namespace PbxHubApi.Controllers
 
             var (message, saved, ret) = await _nrs.EditNumberPool((int)nr.ClientId, nr);
 
-            return saved ? ret : BadRequest(message);
+            return saved ? Ok(new Response<NumberRoute>(ret, "Update the NumberRoute Successful")) : BadRequest(new Response<NumberRoute>(message));
         }
 
         /// <summary>
@@ -144,15 +147,15 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberPoolExists(numberRouteId))
             {
-                return NotFound("Number Route Does Not Exist");
+                return NotFound(new Response<NumberRoute>("Number Route Does Not Exist"));
             }
 
             if (numberRouteId <= 6)
             {
-                return NotFound("You can't delete the first 6 id's because they are examples for now");
+                return NotFound(new Response<NumberRoute>("You can't delete the first 6 id's because they are examples for now"));
             }
 
-            return await _nrs.DeleteNumberPool(numberRouteId) ? NoContent() : BadRequest("Could Not Delete");
+            return await _nrs.DeleteNumberPool(numberRouteId) ? NoContent() : BadRequest(new Response<NumberRoute>("Could Not Delete"));
         }
 
         /// <summary>
@@ -165,10 +168,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound("Invalid Client ID");
+                return NotFound(new Response<IEnumerable<PhoneNumber>>("Invalid Client ID"));
             }
 
-            return await _nrs.GetClientPhoneNumbers(clientId);
+            var phoneNumbers = await _nrs.GetClientPhoneNumbers(clientId);
+            return Ok(new Response<IEnumerable<PhoneNumber>>(phoneNumbers, "Get Eligible Phone Numbers Successful"));
         }
 
         private string GetRemoteIpAddress()

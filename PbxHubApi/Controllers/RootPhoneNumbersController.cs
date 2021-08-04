@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Services;
+using PbxHubApi.Wrapped;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
@@ -36,7 +37,8 @@ namespace PbxHubApi.Controllers
         [HttpGet] //AUTH make sure auth user has permission
         public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetList()
         {
-            return await _rns.GetRootPhoneNumbers();
+            var phoneNumbers = await _rns.GetRootPhoneNumbers();
+            return Ok(new Response<IEnumerable<RootPhoneNumber>>(phoneNumbers, "Get RootPhoneNumbers Successful"));
         }
 
         /// <summary>
@@ -49,15 +51,17 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(phonenumber.ClientId))
             {
-                return NotFound("Invalid Client ID");
+                return NotFound(new Response<RootPhoneNumber>("Invalid Client ID"));
             }
 
             if (await _rns.RootNumberExists(phonenumber))
             {
-                return BadRequest("PhoneNumber is already in the system");
+                return BadRequest(new Response<RootPhoneNumber>("PhoneNumber is already in the system"));
             }
 
-            return await _rns.AddRootPhoneNumber(phonenumber);
+            var phoneNumber = await _rns.AddRootPhoneNumber(phonenumber);
+
+            return Ok(new Response<RootPhoneNumber>(phoneNumber, "Create New PhoneNumber Successful"));
         }
 
         /// <summary>
@@ -71,10 +75,10 @@ namespace PbxHubApi.Controllers
             
             if (!await _rns.RootNumberIdExists(rootPhoneNumberId))
             {
-                return NotFound("PhoneNumber is not in the system");
+                return NotFound(new Response<RootPhoneNumber>("PhoneNumber is not in the system"));
             }
 
-            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) ? NoContent() : BadRequest();
+            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) ? NoContent() : BadRequest(new Response<RootPhoneNumber>("Delete the PhoneNumber Failed"));
         }
     }
 }

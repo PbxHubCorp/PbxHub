@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Services;
+using PbxHubApi.Wrapped;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
@@ -42,10 +43,11 @@ namespace PbxHubApi.Controllers
             //AUTH User should have permission for this client
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound();
+                return NotFound(new Response<QueueDto>("Client is not Found"));
             }
 
-            return await _qs.PostPbxqueue(clientId, pbxqueuedto);
+            var queue = await _qs.PostPbxqueue(clientId, pbxqueuedto);
+            return Ok(new Response<QueueDto>(queue, "Create New Queue Successful"));
         }
 
         /// <summary>
@@ -58,9 +60,12 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<QueueDto>("Queue is Not Found"));
             }
-            return await _qs.GetQueueDto(queueId);
+
+            var queue = await _qs.GetQueueDto(queueId);
+
+            return Ok(new Response<QueueDto>(queue, "Get Queue Successful"));
         }
 
         /// <summary>
@@ -74,17 +79,19 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<QueueDto>("Queue is Not Found"));
             }
 
             bool result = await _qs.EditPbxqueue(queueId, pbxqueuedto);
 
             if (!result)
             {
-                return BadRequest();
+                return BadRequest(new Response<QueueDto>("Update Queue Failed"));
             }
 
-            return await _qs.GetQueueDto(queueId);
+            var queue = await _qs.GetQueueDto(queueId);
+
+            return Ok(new Response<QueueDto>(queue, "Update Queue Successful"));
         }
 
         /// <summary>
@@ -97,10 +104,10 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<QueueDto>("Queue is Not Found"));
             }
 
-            return await _qs.DeletePbxqueue(queueId) ? NoContent() : BadRequest();
+            return await _qs.DeletePbxqueue(queueId) ? NoContent() : BadRequest(new Response<QueueDto>("Delete Queue Failed"));
         }
 
         /// <summary>
@@ -110,7 +117,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("QueueTypes")]
         public async Task<ActionResult<IEnumerable<QueueType>>> GetQueueTypes()
         {
-            return await _qs.GetQueueTypes();
+            var queueTypes = await _qs.GetQueueTypes();
+            return Ok(new Response<IEnumerable<QueueType>>(queueTypes, "Get QueueTypes Successful"));
         }
 
         /// <summary>
@@ -123,10 +131,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<IEnumerable<QueueMemberDto>>("Queue is Not Found"));
             }
 
-            return await _qs.GetMembers(queueId);
+            var members = await _qs.GetMembers(queueId);
+            return Ok(new Response<IEnumerable<QueueMemberDto>>(members, "Get QueueMembers Successful"));
         }
 
         /// <summary>
@@ -138,10 +147,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<IEnumerable<UserDto>>("Queue is Not Found"));
             }
 
-            return await _qs.GetEligibleMembers(queueId);
+            var users = await _qs.GetEligibleMembers(queueId);
+            return Ok(new Response<IEnumerable<UserDto>>(users, "Get EligibleMembers Successful"));
         }
 
         /// <summary>
@@ -155,10 +165,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<IEnumerable<QueueMemberDto>>("Queue is Not Found"));
             }
 
-            return await _qs.AddMembers(queueId, Users);
+            var members = await _qs.AddMembers(queueId, Users);
+            return Ok(new Response<IEnumerable<QueueMemberDto>>(members, "Add QueueMembers Successful"));
         }
 
         /// <summary>
@@ -171,10 +182,10 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueMemberExists(memberId))
             {
-                return NotFound();
+                return NotFound(new Response<QueueDto>("QueueMember is Not Found"));
             }
 
-            return await _qs.DeleteMember(memberId) ? NoContent() : BadRequest();
+            return await _qs.DeleteMember(memberId) ? NoContent() : BadRequest(new Response<QueueDto>("Delete Queue Member Failed"));
         }
 
         /// <summary>
@@ -187,10 +198,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<IEnumerable<QueueSupervisor>>("Queue is Not Found"));
             }
 
-            return await _qs.GetSupervisors(queueId);
+            var supervisors = await _qs.GetSupervisors(queueId);
+            return Ok(new Response<IEnumerable<QueueSupervisor>>("Get Superviosrs Successful"));
         }
 
         /// <summary>
@@ -202,10 +214,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<IEnumerable<UserDto>>("Queue is Not Found"));
             }
 
-            return await _qs.GetEligibleSupervisors(queueId);
+            var users = await _qs.GetEligibleSupervisors(queueId);
+            return Ok(new Response<IEnumerable<UserDto>>(users, "Get Eligible Supervisors Successful"));
         }
 
         /// <summary>
@@ -219,10 +232,11 @@ namespace PbxHubApi.Controllers
         {
             if (!_qs.PbxqueueExists(queueId))
             {
-                return NotFound();
+                return NotFound(new Response<IEnumerable<QueueSupervisor>>("Queue is Not Found"));
             }
 
-            return await _qs.AddSupervisors(queueId, Users);
+            var supervisors = await _qs.AddSupervisors(queueId, Users);
+            return Ok(new Response<IEnumerable<QueueSupervisor>>(supervisors, "Add Supervisors Successful"));
         }
 
         /// <summary>
@@ -236,10 +250,10 @@ namespace PbxHubApi.Controllers
             //AUTH: Need to add a verification for all Deletes. Even though its by primary key, to avoid bugs on the interfaceing causing damage. 
             if (!_qs.PbxqueueSupervisorExists(supervisorId))
             {
-                return NotFound();
+                return NotFound(new Response<QueueSupervisor>("Queue Supervisor is Not Found"));
             }
 
-            return await _qs.DeleteSupervisor(supervisorId) ? NoContent() : BadRequest();
+            return await _qs.DeleteSupervisor(supervisorId) ? NoContent() : BadRequest(new Response<QueueSupervisor>("Delete Queue Supervisor Failed"));
         }
     }
 }

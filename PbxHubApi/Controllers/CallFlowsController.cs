@@ -110,7 +110,7 @@ namespace PbxHubApi.Controllers
 
             if (await _cfs.DeleteCallFlow(callFlowId))
             {
-                return Ok(new Response<CallFlow>(null, "Delete the CallFlow successful."));
+                return NoContent();
             }
             else
             {
