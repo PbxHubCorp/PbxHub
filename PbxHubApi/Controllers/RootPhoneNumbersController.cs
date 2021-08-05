@@ -38,7 +38,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetList()
         {
             var phoneNumbers = await _rns.GetRootPhoneNumbers();
-            return Ok(new Response<IEnumerable<RootPhoneNumber>>(phoneNumbers, "Get RootPhoneNumbers Successful"));
+            return Ok(new Response<IEnumerable<RootPhoneNumber>>(phoneNumbers));
         }
 
         /// <summary>
@@ -51,17 +51,17 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(phonenumber.ClientId))
             {
-                return NotFound(new Response<RootPhoneNumber>("Invalid Client ID"));
+                return NotFound();
             }
 
             if (await _rns.RootNumberExists(phonenumber))
             {
-                return BadRequest(new Response<RootPhoneNumber>("PhoneNumber is already in the system"));
+                return BadRequest();
             }
 
             var phoneNumber = await _rns.AddRootPhoneNumber(phonenumber);
 
-            return Ok(new Response<RootPhoneNumber>(phoneNumber, "Create New PhoneNumber Successful"));
+            return Ok(new Response<RootPhoneNumber>(phoneNumber, "New PhoneNumber was Created Successfully."));
         }
 
         /// <summary>
@@ -75,10 +75,10 @@ namespace PbxHubApi.Controllers
             
             if (!await _rns.RootNumberIdExists(rootPhoneNumberId))
             {
-                return NotFound(new Response<RootPhoneNumber>("PhoneNumber is not in the system"));
+                return NotFound();
             }
 
-            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) ? NoContent() : BadRequest(new Response<RootPhoneNumber>("Delete the PhoneNumber Failed"));
+            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) ? NoContent() : BadRequest();
         }
     }
 }

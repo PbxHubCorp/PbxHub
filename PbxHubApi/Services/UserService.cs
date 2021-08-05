@@ -153,7 +153,6 @@ namespace PbxHubApi.Services
 
         public async Task<(bool error, string msg)> PutPhoneUser(int userid, UserDto phoneUserdto)
         {
-
             var utoupdate = await _context.PhoneUsers.FindAsync(userid);
             bool updateluser = false;
             var lusertoupdate = await _context.LoginUsers.Where(x => x.UserId == userid).FirstOrDefaultAsync();
@@ -221,7 +220,7 @@ namespace PbxHubApi.Services
             }
             catch (DbUpdateConcurrencyException)
             {
-                return (true, "update error");
+                return (true, "Update Error");
                 throw;
             }
 

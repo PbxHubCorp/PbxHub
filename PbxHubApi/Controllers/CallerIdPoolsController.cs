@@ -1,9 +1,9 @@
-﻿using System.Threading.Tasks;
+﻿using Microsoft.AspNetCore.Mvc;
+using System.Threading.Tasks;
 using System.Collections.Generic;
-using Microsoft.AspNetCore.Mvc;
-using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
+using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
@@ -40,7 +40,7 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<CallerIdPool>("Invalid Client ID"));
+                return NotFound();
             }
             if (pool.ClientId != clientId)
             {
@@ -50,21 +50,21 @@ namespace PbxHubApi.Controllers
                 }
                 else
                 {
-                    return BadRequest(new Response<CallerIdPool>("Bad Client info"));
+                    return BadRequest();
                 }
             }
             if (pool.PoolType == null)
             {
-                return BadRequest(new Response<CallerIdPool>("Must Specify a Pool Type"));
+                return BadRequest();
             }
             if (string.IsNullOrEmpty(pool.PoolName))
             {
-                return BadRequest(new Response<CallerIdPool>("Must Specify a Pool Name"));
+                return BadRequest();
             }
 
             var callerIdPool = await _nrs.PostCallerIdPool(pool);
 
-            return Ok(new Response<CallerIdPool>(callerIdPool, "Created the CallerIdPool successful."));
+            return Ok(new Response<CallerIdPool>(callerIdPool, "New CallerIdPool was Created Successfully."));
         }
 
         /// <summary>
@@ -75,8 +75,14 @@ namespace PbxHubApi.Controllers
         [HttpGet("{poolId}")]
         public async Task<ActionResult<CallerIdPool>> Get(int poolId)
         {
+            if (!await _nrs.NumberPoolNameExists(poolId))
+            {
+                return NotFound();
+            }
+
             var callerIdPool = await _nrs.GetCallerIdPool(poolId);
-            return Ok(new Response<CallerIdPool>(callerIdPool, "Get the CallerIdPool successful."));
+
+            return Ok(new Response<CallerIdPool>(callerIdPool));
         }
 
         /// <summary>
@@ -90,12 +96,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberPoolNameExists(poolId))
             {
-                return NotFound(new Response<CallerIdPool>("Pool Does not Exist"));
+                return NotFound();
             }
 
             var callerIdPool = await _nrs.PutCallerIdPool(pool);
 
-            return Ok(new Response<CallerIdPool>(callerIdPool, "Updated the CallerIdPool successful."));
+            return Ok(new Response<CallerIdPool>(callerIdPool, "CallerIdPool was Updated Successfully."));
         }
 
         /// <summary>
@@ -108,17 +114,10 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberPoolNameExists(poolId))
             {
-                return NotFound(new Response<CallerIdPool>("Pool Does not Exist"));
+                return NotFound();
             }
 
-            if (await _nrs.DeleteCallerIdPool(poolId))
-            {
-                return NoContent();
-            }
-            else
-            {
-                return BadRequest(new Response<CallerIdPool>("Unable to Delete"));
-            }
+            return await _nrs.DeleteCallerIdPool(poolId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -129,7 +128,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<PoolType>>> GetCallerIdPoolTypes()
         {
             IEnumerable<PoolType> poolTypes = await _nrs.GetCallerIdPoolTypes();
-            return Ok(new Response<IEnumerable<PoolType>>(poolTypes, "Get PoolTypes successful."));
+            return Ok(new Response<IEnumerable<PoolType>>(poolTypes));
         }
     }
 }

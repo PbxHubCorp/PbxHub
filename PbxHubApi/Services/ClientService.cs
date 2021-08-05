@@ -1,21 +1,15 @@
-﻿using PbxHubApi.Models.Contexts;
-using PbxHubApi.Models.PbxModels;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using PbxHubApi.Models.Contexts;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 
 namespace PbxHubApi.Services
 {
-
-    public interface IClientService
-    {
-        bool ClientExists(int id);
-    }
-
-    public class ClientService : IClientService
+    public class ClientService
     {
         private readonly CdynePBXContext _context;
 
@@ -29,42 +23,121 @@ namespace PbxHubApi.Services
             var _qs = new QueueService(_context);
             var _us = new QueueService(_context);
             var _nrs = new NumberRoutingService(_context);
-
-
-
             return (false, "");
         }
 
-        //public async Task<ClientDto> PostClient(ClientDto clientdto)
-        //{
-        //    var client = ClientDto.ClientMapDto(clientdto);
-        //    _context.Clients.Add(client);
-        //    await _context.SaveChangesAsync();
+        public async Task<List<ClientDto>> GetClients(int clientId = 0)
+        {
+            if (clientId == 0)
+            {
+                return await _context.Clients
+                    .Where(x => x.ClientId != 1 && !x.Archive)
+                    .Select(x => ClientDto.ClientDtoMap(x))
+                    .ToListAsync();
+            }
+            else
+            {
+                var c = _context.Clients.Where(x => x.ClientId == clientId && !x.Archive).FirstOrDefault();
 
-        //    if (client.ClientId != 0)
-        //    {
-        //        var _aas = new AutoAttendantService(_context);
-        //        var aa = await _aas.CreateAutoAttendant(await _aas.GetTemplate(client.ClientId));
-        //        await _context.SaveChangesAsync();
-        //    }
+                if (c.ParentClient == 1) // if any client has a parent client 
+                {
+                    return await _context.Clients
+                        .Where(x => x.ClientId == clientId || x.ParentClient == clientId && (bool)x.KeyEnabled && !x.Archive)
+                        .Select(x => ClientDto.ClientDtoMap(x))
+                        .ToListAsync();
+                }
+                else
+                {
+                    var parent = c.ParentClient;
+                    return await _context.Clients
+                        .Where(x => x.ClientId == c.ParentClient || x.ParentClient == c.ParentClient && (bool)x.KeyEnabled && !x.Archive)
+                        .Select(x => ClientDto.ClientDtoMap(x))
+                        .ToListAsync();
+                }
+            }
 
-        //    //var _us = new UserService(_context);
+            return new List<ClientDto>();
+        }
 
-        //    //var user = new UserDto();
-        //    //user.Email = client.AdministratorEmail;
-        //    //user.AuthLevel = 3; // Customer Admin
-        //    //user.CallerIdname = client.ClientName;
-        //    //user.FirstName = "New";
-        //    //user.LastName = "User";
-        //    //user.LicenseType = 0; // None
-        //    //user.Enabled = false;
-        //    //user.ClientId = client.ClientId;
-        //    //_us.PostPhoneUser(clientid, );
+        public async Task<ClientDto> PostClient(ClientDto clientDto)
+        {
+            var client = ClientDto.ClientMapDto(clientDto);
 
+            _context.Clients.Add(client);
+            await _context.SaveChangesAsync();
 
+            return await GetById(client.ClientId);
+        }
 
-        //    return CreatedAtAction(Url.Action("GetClient", "ClientController"), new { id = client.ClientId }, ClientDto.ClientDtoMap(client));
-        //}
+        public async Task<ClientDto> GetById(int clientId)
+        {
+            var client = await _context.Clients.FindAsync(clientId);
+            return ClientDto.ClientDtoMap(client);
+        }
+
+        public async Task<ClientDto> PutClient(int clientId, ClientDto clientDto)
+        {
+            var client = ClientDto.ClientMapDto(clientDto);
+            var clienttoupdate = _context.Clients.FindAsync(clientId).Result;
+
+            // by referance because the entity obj is tracked
+            if (ClientDto.Merge(client, ref clienttoupdate))
+            {
+                _context.Entry(clienttoupdate).State = EntityState.Modified;
+            }
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!ClientExists(clientId))
+                {
+                    throw;
+                }
+                else
+                {
+                    throw;
+                }
+            }
+
+            return await GetById(clientId);
+        }
+
+        public async Task<bool> DeleteClient(int clientId)
+        {
+            if (clientId == 1)
+            {
+                return false;
+            }
+
+            if (clientId <= 3)
+            {
+                return false;
+            }
+
+            if (ClientChildrenExist(clientId))
+            {
+                return false;
+            }
+
+            var client = await _context.Clients.Where(x => !x.Archive).FirstOrDefaultAsync();
+
+            if (client == null)
+            {
+                return false;
+            }
+
+            if (client.ParentClient == 1)
+            {
+                client.Archive = true;
+                _context.Entry(client).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+            }
+
+            return true;
+        }
 
         public async Task<List<DestinationType>> GetDetinationTypes()
         {
@@ -94,10 +167,5 @@ namespace PbxHubApi.Services
         {         
             return _context.Clients.Any(e => e.ParentClient == id && !e.Archive);
         }
-
     }
 }
-
-
-
-

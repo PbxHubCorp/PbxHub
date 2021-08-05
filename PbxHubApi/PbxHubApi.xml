@@ -628,7 +628,7 @@
             <param name="userId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.UsersController.createWebServiceLogins(System.Int32,System.String)">
+        <member name="M:PbxHubApi.Controllers.UsersController.CreateWebServiceLogins(System.Int32,System.String)">
             <summary>
             ADMIN USE ONLY FOR NEW DB's
             </summary>

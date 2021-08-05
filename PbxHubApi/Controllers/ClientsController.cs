@@ -1,13 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using PbxHubApi.Services;
+using PbxHubApi.Wrapped;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Services;
-using PbxHubApi.Wrapped;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.CallFlowModels;
@@ -29,6 +29,7 @@ namespace PbxHubApi.Controllers
         private readonly NumberRoutingService _nrs;
         private readonly AutoAttendantService _aas;
         private readonly CallFlowService _cfs;
+        private readonly QueueService _qs;
 
         /// <summary>
         /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
@@ -41,6 +42,7 @@ namespace PbxHubApi.Controllers
             _nrs = new NumberRoutingService(_context);
             _aas = new AutoAttendantService(_context);
             _cfs = new CallFlowService(_context);
+            _qs = new QueueService(_context);
         }
 
         /// <summary>
@@ -48,11 +50,10 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ClientDto>>> GetList()
+        public async Task<ActionResult<List<ClientDto>>> GetList()
         {
-            //AUTH: ADMINS AND CUSTOMER SERVICE ONLY
-            var clients = await _context.Clients.Where(x => x.ClientId != 1 && !x.Archive).Select(x => ClientDto.ClientDtoMap(x)).ToListAsync();
-            return Ok(new Response<IEnumerable<ClientDto>>(clients, "Get the Clients List successful"));
+            var clients = await _cs.GetClients();
+            return Ok(new Response<List<ClientDto>>(clients));
         }
 
         /// <summary>
@@ -66,22 +67,12 @@ namespace PbxHubApi.Controllers
             //(based on client parentid column)
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<IEnumerable<ClientDto>>("Client Not Found"));
+                return NotFound();
             }
 
-            var c = _context.Clients.Where(x => x.ClientId == clientId && !x.Archive).FirstOrDefault();
-            
-            if (c.ParentClient == 1) // if any client has a parent client 
-            {
-                var clients = await _context.Clients.Where(x => x.ClientId == clientId || x.ParentClient == clientId && (bool)x.KeyEnabled && !x.Archive).Select(x => ClientDto.ClientDtoMap(x)).ToListAsync();
-                return Ok(new Response<IEnumerable<ClientDto>>(clients, "Get the Clients List successful"));
-            }
-            else
-            {
-                var parent = c.ParentClient;
-                var clients = await _context.Clients.Where(x => x.ClientId == c.ParentClient || x.ParentClient == c.ParentClient && (bool)x.KeyEnabled && !x.Archive).Select(x => ClientDto.ClientDtoMap(x)).ToListAsync();
-                return Ok(new Response<IEnumerable<ClientDto>>(clients, "Get the Clients List successful"));
-            }
+            var clients = await _cs.GetClients(clientId);
+
+            return Ok(new Response<List<ClientDto>>(clients));
         }
 
         /// <summary>
@@ -92,11 +83,14 @@ namespace PbxHubApi.Controllers
         [HttpPost]
         public async Task<ActionResult<ClientDto>> Create(ClientDto clientDto)
         {
-            var client = ClientDto.ClientMapDto(clientDto);
-            _context.Clients.Add(client);
-            await _context.SaveChangesAsync();
-            var createdclient = await _context.Clients.FindAsync(client.ClientId);
-            return Ok(new Response<ClientDto>(ClientDto.ClientDtoMap(createdclient), "Create the client successful"));
+            var client = await _cs.PostClient(clientDto);
+
+            if (client == null)
+            {
+                return BadRequest();
+            }
+
+            return Ok(new Response<ClientDto>(client, "New Client was Created Successfully."));
         }
 
         /// <summary>
@@ -107,14 +101,14 @@ namespace PbxHubApi.Controllers
         [HttpGet("{clientId}")]
         public async Task<ActionResult<ClientDto>> Get(int clientId)
         {
-            var client = await _context.Clients.FindAsync(clientId);
+            var client = await _cs.GetById(clientId);
 
             if (client == null)
             {
-                return NotFound(new Response<ClientDto>("Client Not Found"));
+                return NotFound();
             }
 
-            return Ok(new Response<ClientDto>(ClientDto.ClientDtoMap(client), "Get the Client successful"));
+            return Ok(new Response<ClientDto>(client));
         }
 
         /// <summary>
@@ -128,44 +122,17 @@ namespace PbxHubApi.Controllers
         {
             if (clientId != clientDto.ClientId)
             {
-                return BadRequest(new Response<ClientDto>("The Bad Request"));
+                return BadRequest();
             }
 
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<ClientDto>("Client Not Found"));
+                return NotFound();
             }
 
-            var client = ClientDto.ClientMapDto(clientDto);
-            var clienttoupdate = _context.Clients.FindAsync(clientId).Result;
-            // by referance because the entity obj is tracked
-            if (ClientDto.Merge(client, ref clienttoupdate))
-            {
-                _context.Entry(clienttoupdate).State = EntityState.Modified;
-            }
-            else
-            {
-                return BadRequest(new Response<ClientDto>("The Bad Request"));
-            }
+            var client = await _cs.PutClient(clientId, clientDto);
 
-            try
-            {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!_cs.ClientExists(clientId))
-                {
-                    return NotFound(new Response<ClientDto>("Client Not Found"));
-                }
-                else
-                {
-                    throw;
-                }
-            }
-
-            var savedClient = await _context.Clients.FindAsync(clientId);
-            return Ok(new Response<ClientDto>(ClientDto.ClientDtoMap(savedClient), "Update the Client successful"));
+            return Ok(new Response<ClientDto>(client, "Client was Updated Successfully."));
         }
 
         /// <summary>
@@ -178,35 +145,12 @@ namespace PbxHubApi.Controllers
         public async Task<IActionResult> Delete(int clientId, LoginInfo login)
         {
             //FIXTHIS 1 : Need to Finish the archiving for all tables _cs.Archive()
-            if (clientId == 1)
+            if (!_cs.ClientExists(clientId))
             {
-                return BadRequest(new Response<ClientDto>("ClientId cant be 1"));
+                return NotFound();
             }
 
-            if (clientId <= 3)
-            {
-                return NotFound(new Response<ClientDto>("Demo Accounts"));
-            }
-
-            if (_cs.ClientChildrenExist(clientId))
-            {
-                return BadRequest(new Response<ClientDto>("Client Has Active Children Accounts"));
-            }
-
-            var client = await _context.Clients.Where(x => !x.Archive).FirstOrDefaultAsync();
-            if (client == null)
-            {
-                return NotFound(new Response<ClientDto>("Client Not Found"));
-            }
-
-            if (client.ParentClient == 1)
-            {
-                client.Archive = true;
-                _context.Entry(client).State = EntityState.Modified;
-                await _context.SaveChangesAsync();
-            }
-
-            return NoContent();
+            return await _cs.DeleteClient(clientId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -219,12 +163,7 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientId)) //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             {
-                return NotFound("Client Not Found");
-            }
-
-            if (!_aas.AutoAttendantExistsByClientId(clientId))
-            {
-                return new List<AutoAttendant>();
+                return NotFound();
             }
 
             return await _aas.GetAllByClientId(clientId);
@@ -240,7 +179,7 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientid)) //AUTH Check that the authinticated user has permission to manage this client
             {
-                return NotFound("Client Not Found");
+                return NotFound();
             }
 
             return await _nrs.GetAllCallerIdPools(clientid);
@@ -256,7 +195,7 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound("Client Not Found");
+                return NotFound();
             }
 
             return await _cfs.GetCallFlowsByClientId(clientId);
@@ -286,15 +225,12 @@ namespace PbxHubApi.Controllers
         [HttpGet("Queues/{clientId}")]
         public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(int clientId)
         {
-            var ret = new List<QueueDto>();
-            var queues = await _context.Pbxqueues.Where(x => x.ClientId == clientId).ToListAsync();
-            foreach (var q in queues)
+            if (!_cs.ClientExists(clientId))
             {
-                var toadd = QueueDto.ToDto(q);
-                toadd.QueueType = await _context.QueueTypes.FindAsync(q.QueueTypeId);
-                ret.Add(toadd);
+                return NotFound();
             }
-            return ret;
+
+            return await _qs.GetQueues(clientId);
         }
 
         /// <summary>
@@ -323,11 +259,12 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<IEnumerable<UserDto>>("Client Not Found"));
+                return NotFound();
             }
 
             var users = await _us.GetVoicemailUsers(clientId);
-            return Ok(new Response<IEnumerable<UserDto>>(users, "Get Users Successful"));
+
+            return Ok(new Response<IEnumerable<UserDto>>(users));
         }
 
         /// <summary>

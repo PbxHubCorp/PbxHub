@@ -9,17 +9,7 @@ using System.Threading.Tasks;
 
 namespace PbxHubApi.Services
 {
-    public interface IRootPhoneNumberService
-    {
-        Task<RootPhoneNumber> AddRootPhoneNumber(PhoneNumber phonenumber);
-        Task<bool> DeleteRootPhoneNumber(int id);
-        Task<RootPhoneNumber> GetRootPhoneNumber(int id);
-        Task<List<RootPhoneNumber>> GetRootPhoneNumbers();
-        Task<bool> RootNumberExists(PhoneNumber phonenumber);
-        Task<bool> RootNumberIdExists(int id);
-    }
-
-    public class RootPhoneNumberService : IRootPhoneNumberService
+    public class RootPhoneNumberService
     {
         private readonly CdynePBXContext _context;
 

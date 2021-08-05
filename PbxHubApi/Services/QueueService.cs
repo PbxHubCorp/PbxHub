@@ -10,32 +10,25 @@ using System.Threading.Tasks;
 
 namespace PbxHubApi.Services
 {
-    public interface IQueueService
-    {
-        Task<List<QueueMemberDto>> AddMembers(int queueid, List<UserDto> Users);
-        Task<List<QueueSupervisor>> AddSupervisors(int queueid, List<UserDto> Users);
-        Task<bool> DeleteMember(int memberid);
-        Task<bool> DeletePbxqueue(int id);
-        Task<bool> DeleteSupervisor(int supervisorid);
-        Task<bool> EditPbxqueue(int queueid, QueueDto pbxqueuedto);
-        Task<List<UserDto>> GetEligibleMembers(int queueid);
-        Task<List<UserDto>> GetEligibleSupervisors(int queueid);
-        Task<List<QueueMemberDto>> GetMembers(int queueid);
-        Task<Pbxqueue> GetPbxQueue(int id);
-        Task<QueueDto> GetQueueDto(int id);
-        Task<List<QueueSupervisor>> GetSupervisors(int queueid);
-        bool PbxqueueExists(int id);
-        bool PbxqueueMemberExists(int memberid);
-        bool PbxqueueSupervisorExists(int supervisorid);
-        Task<QueueDto> PostPbxqueue(int clientid, QueueDto pbxqueuedto);
-    }
-
-    public class QueueService : IQueueService
+    public class QueueService
     {
         private readonly CdynePBXContext _context;
         public QueueService(CdynePBXContext context)
         {
             _context = context;
+        }
+
+        public async Task<List<QueueDto>> GetQueues(int clientId)
+        {
+            var ret = new List<QueueDto>();
+            var queues = await _context.Pbxqueues.Where(x => x.ClientId == clientId).ToListAsync();
+            foreach (var q in queues)
+            {
+                var toadd = QueueDto.ToDto(q);
+                toadd.QueueType = await _context.QueueTypes.FindAsync(q.QueueTypeId);
+                ret.Add(toadd);
+            }
+            return ret;
         }
 
         #region Queue

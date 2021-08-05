@@ -1,9 +1,9 @@
+using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
+using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
@@ -42,17 +42,17 @@ namespace PbxHubApi.Controllers
             //AUTH: Add Client Check Here
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<AutoAttendant>("Invalid Client ID"));
+                return NotFound();
             }
 
             if (aa.Routing.Count != 12)
             {
-                return BadRequest(new Response<AutoAttendant>("Digit Route Error"));
+                return BadRequest();
             }
 
             var autoAttendant = await _aas.CreateAutoAttendant(aa);
 
-            return Ok(new Response<AutoAttendant>(autoAttendant, "Created successful."));
+            return Ok(new Response<AutoAttendant>(autoAttendant, "New AutoAttendant was Created Successfully."));
         }
 
         /// <summary>
@@ -65,12 +65,12 @@ namespace PbxHubApi.Controllers
         {
             if (!_aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(new Response<AutoAttendant>("AutoAttendant is not found."));
+                return NotFound();
             }
             
             var autoAttendant = await _aas.GetAAById(autoAttendantId);
 
-            return Ok(new Response<AutoAttendant>(autoAttendant, "Get successful."));
+            return Ok(new Response<AutoAttendant>(autoAttendant));
         }
 
         /// <summary>
@@ -84,17 +84,17 @@ namespace PbxHubApi.Controllers
         {
             if (autoAttendantId != aa.id)
             {
-                return BadRequest(new Response<AutoAttendant>("The Bad Request."));
+                return BadRequest();
             }
 
             if (aa.Routing.Count > 0 && aa.Routing.Count != 12)
             {
-                return BadRequest(new Response<AutoAttendant>("Digit Route Error"));
+                return BadRequest();
             }
 
             var autoAttendant = await _aas.EditAutoAttendant(autoAttendantId, aa);
 
-            return Ok(new Response<AutoAttendant>(autoAttendant, "Updated successful."));
+            return Ok(new Response<AutoAttendant>(autoAttendant, "AutoAttendant was Updated Successfully."));
         }
 
         /// <summary>
@@ -107,12 +107,10 @@ namespace PbxHubApi.Controllers
         {
             if (!_aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(new Response<AutoAttendant>("AutoAttendant is not found."));
+                return NotFound();
             }
 
-            bool result = await _aas.DeleteAutoAttendant(autoAttendantId);
-
-            return result ? NoContent() : NotFound(new Response<AutoAttendant>("AutoAttendant is not exist."));
+            return await _aas.DeleteAutoAttendant(autoAttendantId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -126,12 +124,12 @@ namespace PbxHubApi.Controllers
             //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<AutoAttendant>("ClientId Not Found"));
+                return NotFound();
             }
 
             var autoAttendant = await _aas.GetTemplate(clientId);
 
-            return Ok(new Response<AutoAttendant>(autoAttendant, "Get template successful."));
+            return Ok(new Response<AutoAttendant>(autoAttendant));
         }
 
         /// <summary>
@@ -142,7 +140,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<PbxTimeZone>>> TimeZones()
         {
             IEnumerable<PbxTimeZone> timeZones = await _aas.GetAllTimeZones();
-            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones, "Get timezones successful."));
+            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
         }
     }
 }

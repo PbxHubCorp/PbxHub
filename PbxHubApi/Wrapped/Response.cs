@@ -8,7 +8,6 @@ namespace PbxHubApi.Wrapped
 {
     public class Response<T>
     {
-        private Client client;
         private string v;
 
         public T Data { get; set; }
@@ -16,25 +15,16 @@ namespace PbxHubApi.Wrapped
         public string Error { get; set; }
         public string Message { get; set; }
 
-        public Response(string error)
+        public Response()
         {
-            Succeeded = false;
-            Error = error;
-            Message = string.Empty;
         }
 
-        public Response(T data, string message)
+        public Response(T data, string message = null)
         {
             Succeeded = true;
             Message = message;
             Error = string.Empty;
             Data = data;
-        }
-
-        public Response(Client client, string v)
-        {
-            this.client = client;
-            this.v = v;
         }
     }
 }

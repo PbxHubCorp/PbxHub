@@ -1,8 +1,8 @@
 ﻿using System;
 
-namespace PbxHubApi.Services
+namespace PbxHubApi.Common.Common
 {
-    public class Authinfo
+    public class AuthInfo
     {
         public string AuthToken { get; set; }
         public DateTime AuthExpire { get; set; }

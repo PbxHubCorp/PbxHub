@@ -17,24 +17,7 @@ using PbxHubApi.Common.SharedModels;
 /// </summary>
 namespace PbxHubApi.Services
 {
-    public interface IAutoAttendantService
-    {
-        bool AutoAttendantExistsByClientId(int clientid);
-        bool AutoAttendantExistsById(int id);
-        Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa);
-        Task<bool> DeleteAutoAttendant(int id);
-        bool DialPlanMemberDigitRouteMerge(DigitRoute dr, ref DialPlanMember dpm);
-        Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentdigit, string transfermessage, int clientid);
-        Task<List<DialPlanMember>> DigitRoutePlanMemberBuilder(DigitRoute dr, int dialplanid);
-        Task<AutoAttendant> EditAutoAttendant(int id, AutoAttendant naa);
-        Task<AutoAttendant> GetAAById(int dialplanid);
-        Task<List<AutoAttendant>> GetAllByClientId(int clientid);
-        Task<List<PbxTimeZone>> GetAllTimeZones();
-        Task<AutoAttendant> GetTemplate(int ClientID);
-        bool TemplateExists(int clientid);
-    }
-
-    public class AutoAttendantService : IAutoAttendantService
+    public class AutoAttendantService
     {
         private enum DefaultLineNumbers
         {
@@ -79,7 +62,6 @@ namespace PbxHubApi.Services
                     ret.Add(aa);
                 }
             }
-
             return ret;
         }
 
@@ -250,7 +232,6 @@ namespace PbxHubApi.Services
         //    }
         //}
 
-
         public async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentdigit, string transfermessage, int clientid)
         {
 
@@ -274,7 +255,8 @@ namespace PbxHubApi.Services
                 }
             }
             if (x.ExtensionLineNum == (int)DigitLineNumbers.Destination)
-            {//MAYBEDO: May want to introduce a switch here
+            {
+                //MAYBEDO: May want to introduce a switch here
                 if (x.DialPlanExtension == currentdigit)
                 {
                     if (!string.IsNullOrEmpty(transfermessage))
@@ -318,7 +300,6 @@ namespace PbxHubApi.Services
                         {
                             if (int.TryParse(sln, out int ln))
                             {
-
                                 if (ln == 2)
                                 {
                                     dr.DestinationType = "unnasigned";
@@ -613,8 +594,6 @@ namespace PbxHubApi.Services
                     }
                     else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && naa.OpenGreetingSoundFileName != default)
                     {
-
-
                         // var scontext = new CdynePBXSoundContext();
                         //var soundfile = await _context.sound
                         //FIXTHIS: Change to Sound File
@@ -635,52 +614,36 @@ namespace PbxHubApi.Services
                 //var dr = new DigitRoute();
                 //switch (x.DialPlanExtension)
                 //{
-
                 //    case "#":
                 //        dr = naa.Routing.Where(x => x.Digit == "#").FirstOrDefault();
                 //        if (dr.)
                 //        //if ( == )
                 //        break;
                 //    case "*":
-
                 //        break;
                 //    case "0":
-
                 //        break;
                 //    case "1":
-
                 //        break;
                 //    case "2":
-
                 //        break;
                 //    case "3":
-
                 //        break;
                 //    case "4":
-
                 //        break;
                 //    case "5":
-
                 //        break;
                 //    case "6":
-
                 //        break;
                 //    case "7":
-
                 //        break;
                 //    case "8":
-
                 //        break;
                 //    case "9":
-
                 //        break;
-
                 //    default:
                 //        break;
                 //}
-
-
-
             }
             //await _context.SaveChangesAsync();
 
@@ -727,7 +690,6 @@ namespace PbxHubApi.Services
 
         public bool DialPlanMemberDigitRouteMerge(DigitRoute dr, ref DialPlanMember dpm)
         {
-
             return false;
         }
 
@@ -837,7 +799,6 @@ namespace PbxHubApi.Services
                         break;
                 }
             });
-
 
             return dpml;
         }

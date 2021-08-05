@@ -1,17 +1,14 @@
 ﻿using System;
-using System.Linq;
 using System.Security.Cryptography;
-using System.Text;
+using PbxHubApi.Common.Common;
 
 namespace PbxHubApi.Services
 {
     public static class AuthService
     {
-
         private const int SaltSize = 32;
         private const int HashSize = 32;
         private const int IterationCount = 10000;
-
 
         public static byte[] GeneratePasswordHash(string password, out byte[] salt)
         {
@@ -76,33 +73,32 @@ namespace PbxHubApi.Services
             }
         }
 
-        public static Authinfo Login(string email)
+        public static AuthInfo Login(string email)
         {
-            return new Authinfo
+            return new AuthInfo
             {
                 AuthToken = "token-" + email,
                 AuthExpire = DateTime.Now.AddDays(1)
             };
         }
 
-        public static Authinfo RefreshToken(string email, string oldtoken)
+        public static AuthInfo RefreshToken(string email, string oldtoken)
         {
             if (oldtoken != "token-" + email)
             {
-                return new Authinfo
+                return new AuthInfo
                 {
                     ErrorMsg = "Invalid Token"
                 };
             }
             else
             {
-                return new Authinfo
+                return new AuthInfo
                 {
                     AuthToken = "token" + email,
                     AuthExpire = DateTime.Now.AddDays(1)
                 };
             }
         }
-
     }
 }

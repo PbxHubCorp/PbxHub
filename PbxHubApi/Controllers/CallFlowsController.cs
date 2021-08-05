@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
+using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
@@ -45,7 +45,7 @@ namespace PbxHubApi.Controllers
             //auth check if the authinticated user has permission to manage this client
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<CallFlow>("Client Not Found"));
+                return NotFound();
             }
 
             if (CF.ClientId != clientId)
@@ -55,7 +55,7 @@ namespace PbxHubApi.Controllers
 
             var callFlow = await _cfs.CreateCallFlow(CF);
 
-            return Ok(new Response<CallFlow>(callFlow, "Create the CallFlow successful."));
+            return Ok(new Response<CallFlow>(callFlow, "New CallFlow was Created Successfully."));
         }
 
         /// <summary>
@@ -68,11 +68,12 @@ namespace PbxHubApi.Controllers
         {
             if (!_cfs.CallFlowExists(callFlowId))
             {
-                return NotFound(new Response<CallFlow>("CallFlow Not Found"));
+                return NotFound();
             }
 
             var callFlow = await _cfs.GetCallFlowById(callFlowId);
-            return Ok(new Response<CallFlow>(callFlow, "Get the CallFlow successful."));
+
+            return Ok(new Response<CallFlow>(callFlow));
         }
 
         /// <summary>
@@ -87,12 +88,12 @@ namespace PbxHubApi.Controllers
         {
             if (!_cfs.CallFlowExists(callFlowId))
             {
-                return NotFound(new Response<CallFlow>("CallFlow Not Found"));
+                return NotFound();
             }
 
             var callFlow = await _cfs.ChangeNameAndTimeZone(callFlowId, cf);
 
-            return Ok(new Response<CallFlow>(callFlow, "Update the CallFlow successful."));
+            return Ok(new Response<CallFlow>(callFlow, "CallFlow was Updated Successfully."));
         }
 
         /// <summary>
@@ -105,17 +106,10 @@ namespace PbxHubApi.Controllers
         {
             if (!_cfs.CallFlowExists(callFlowId))
             {
-                return NotFound(new Response<CallFlow>("CallFlow Not Found."));
+                return NotFound();
             }
 
-            if (await _cfs.DeleteCallFlow(callFlowId))
-            {
-                return NoContent();
-            }
-            else
-            {
-                return BadRequest(new Response<CallFlow>("Unable to Delete."));
-            }
+            return await _cfs.DeleteCallFlow(callFlowId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -129,17 +123,17 @@ namespace PbxHubApi.Controllers
         {
             if (ext.Name.Contains(" "))
             {
-                return BadRequest(new Response<CallFlow>("Extension Can NOT Contain Whitespace Characters"));
+                return BadRequest();
             }
 
             if (_cfs.ExtensionExists(callFlowId, ext.Name))
             {
-                return BadRequest(new Response<CallFlow>("Extension Already Exists"));
+                return BadRequest();
             }
 
             var callFlow = await _cfs.AddExtension(callFlowId, ext);
 
-            return Ok(new Response<CallFlow>(callFlow, "Create the Extensions successful."));
+            return Ok(new Response<CallFlow>(callFlow, "New Extension was Created Successfully."));
         }
 
         /// <summary>
@@ -153,25 +147,25 @@ namespace PbxHubApi.Controllers
         {
             if (extlist.Count != 2)
             {
-                return NotFound(new Response<CallFlow>("Only Two extensions can be submited they should be submitted in order old then new"));
+                return NotFound();
             }
 
             if (!_cfs.ExtensionExists(callFlowId, extlist[0].Name))
             {
-                return BadRequest(new Response<CallFlow>("Current Extension must be submitted as the first item"));
+                return BadRequest();
             }
 
             foreach (var ext in extlist)
             {
                 if (ext.Name.Any(Char.IsWhiteSpace))
                 {
-                    return BadRequest(new Response<CallFlow>("Extension Can NOT Contain Whitespace Characters"));
+                    return BadRequest();
                 }
             }
             
             var callFlow = await _cfs.ChangeExtensionName(callFlowId, extlist);
 
-            return Ok(new Response<CallFlow>(callFlow, "Update the Extension successful."));
+            return Ok(new Response<CallFlow>(callFlow, "Extension was Updated Successfully."));
         }
 
         /// <summary>
@@ -185,17 +179,17 @@ namespace PbxHubApi.Controllers
         {
             if (!_cfs.CallFlowExists(callFlowId))
             {
-                return NotFound(new Response<CallFlow>("CallFlow Not Found"));
+                return NotFound();
             }
 
             if (!_cfs.ExtensionExists(callFlowId, extensionname))
             {
-                return NotFound(new Response<CallFlow>("Extension Not Found"));
+                return NotFound();
             }
 
             var callFlow = await _cfs.DeleteExtension(callFlowId, extensionname);
 
-            return Ok(new Response<CallFlow>(callFlow, "Delete the Extension successful."));
+            return Ok(new Response<CallFlow>(callFlow, "Extension was Deleted Successfully."));
         }
 
         /// <summary>
@@ -209,22 +203,22 @@ namespace PbxHubApi.Controllers
         {
             if (s.StepExtension == null)
             {
-                return BadRequest(new Response<CallFlow>("StepExtension MUST Be Specified"));
+                return BadRequest();
             }
 
             if (!_cfs.CallFlowExists(callFlowId))
             {
-                return NotFound(new Response<CallFlow>("CallFlow Not Found"));
+                return NotFound();
             }
 
             if (await _cfs.StepExists(s.Id))
             {
-                return NotFound(new Response<CallFlow>("Step already exists try edit"));
+                return NotFound();
             }
 
             var callFlow = await _cfs.AddNewStep(callFlowId, s);
 
-            return Ok(new Response<CallFlow>(callFlow, "Create the Step successful."));
+            return Ok(new Response<CallFlow>(callFlow, "New Step was Created Successfully."));
         }
 
 
@@ -239,22 +233,22 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cfs.StepExists(s.Id))
             {
-                return NotFound(new Response<CallFlow>("Step Not Found"));
+                return NotFound();
             }
 
             if (s.StepExtension == null)
             {
-                return BadRequest(new Response<CallFlow>("StepExtension MUST Be Specified"));
+                return BadRequest();
             }
 
             if (!_cfs.CallFlowExists(callFlowId))
             {
-                return NotFound(new Response<CallFlow>("CallFlow Not Found"));
+                return NotFound();
             }
                         
             var callFlow = await _cfs.EditStep(callFlowId, s);
 
-            return Ok(new Response<CallFlow>(callFlow, "Update the Step successful."));
+            return Ok(new Response<CallFlow>(callFlow, "Step was Updated Successfully."));
         }
 
         /// <summary>
@@ -268,17 +262,17 @@ namespace PbxHubApi.Controllers
         {
             if (!_cfs.CallFlowExists(callFlowId))
             {
-                return NotFound(new Response<CallFlow>("CallFlow Not Found"));
+                return NotFound();
             }
 
             if (!await _cfs.StepExists(stepId))
             {
-                return NotFound(new Response<CallFlow>("Step Not Found"));
+                return NotFound();
             }
 
             var callFlow = await _cfs.DeleteStep(callFlowId, stepId);
 
-            return Ok(new Response<CallFlow>(callFlow, "Delete the Step successful"));
+            return Ok(new Response<CallFlow>(callFlow, "Step was Deleted Successfully."));
         }
 
         /// <summary>
@@ -292,12 +286,12 @@ namespace PbxHubApi.Controllers
         {
             if (!_cs.ClientExists(clientId))
             {
-                return NotFound(new Response<CallFlow>("Client Not Found"));
+                return NotFound();
             }
 
             var callFlow = await _cfs.GetCallFlowTemplate(clientId);
 
-            return Ok(new Response<CallFlow>(callFlow, "Get the Template successful"));
+            return Ok(new Response<CallFlow>(callFlow));
         }
 
         /// <summary>
@@ -308,7 +302,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<PbxTimeZone>>> TimeZones()
         {
             IEnumerable<PbxTimeZone> timeZones = await _cfs.GetAllTimeZones();
-            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones, "Get the PbxTimeZones successful"));
+            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
         }
 
         /// <summary>
@@ -320,7 +314,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<List<DestinationType>>> DestinationTypes(int clientId)
         {
             List<DestinationType> destinationTypes = await _cfs.GetDetinationTypes();
-            return Ok(new Response<List<DestinationType>>(destinationTypes, "Get the DestinationTypes successful"));
+            return Ok(new Response<List<DestinationType>>(destinationTypes));
         }
     }
 }

@@ -38,7 +38,8 @@ namespace PbxHubApi.Controllers
             await _context.SaveChangesAsync();
 
             var newMember = await _context.PbxqueueMembers.FindAsync(pbxqueueMember.PbxqueueMemberId);
-            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(newMember), "Create New QueueMember Successful"));
+
+            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(newMember), "New QueueMember was Created Successfully."));
         }
 
         /// <summary>
@@ -53,10 +54,10 @@ namespace PbxHubApi.Controllers
 
             if (pbxqueuemember == null)
             {
-                return NotFound(new Response<QueueMemberDto>("QueueMember is Not Found"));
+                return NotFound();
             }
 
-            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember), "Get QueueMember Successful"));
+            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember)));
         }
 
         /// <summary>
@@ -70,7 +71,7 @@ namespace PbxHubApi.Controllers
         {
             if (memberId != pbxqueueMemberdto.QueueMemberId)
             {
-                return BadRequest(new Response<QueueMemberDto>("QueueMember Id doesn't Match"));
+                return BadRequest();
             }
 
             var actualmemeber = await _context.PbxqueueMembers.FindAsync(memberId);
@@ -84,8 +85,10 @@ namespace PbxHubApi.Controllers
             catch (DbUpdateConcurrencyException)
             {
             }
+
             var pbxqueuemember = await _context.PbxqueueMembers.FindAsync(memberId);
-            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember), "Update QueueMember Successful"));
+
+            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember), "QueueMember was Updated Successfully."));
         }
 
         /// <summary>
@@ -99,10 +102,11 @@ namespace PbxHubApi.Controllers
             var pbxqueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
             if (pbxqueueMember == null)
             {
-                return NotFound(new Response<QueueMemberDto>("QueueMember is Not Found"));
+                return NotFound();
             }
 
             _context.PbxqueueMembers.Remove(pbxqueueMember);
+
             await _context.SaveChangesAsync();
 
             return NoContent();

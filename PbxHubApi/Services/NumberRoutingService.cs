@@ -11,25 +11,7 @@ using PbxHubApi.Common.SharedModels;
 
 namespace PbxHubApi.Services
 {
-    public interface INumberRoutingService
-    {
-        Task<NumberRoute> AddNumberPool(int clientid, NumberRoute nr);
-        Task<bool> DeleteCallerIdPool(int poolid);
-        Task<bool> DeleteNumberPool(int id);
-        Task<(string Error, bool saved, NumberRoute nr)> EditNumberPool(int clientid, NumberRoute nr);
-        Task<List<CallerIdPool>> GetAllCallerIdPools(int clientid);
-        Task<CallerIdPool> GetCallerIdPool(int id);
-        Task<List<PhoneNumber>> GetClientPhoneNumbers(int clientid);
-        Task<NumberRoute> GetNumberRoute(int Routeid);
-        Task<List<NumberRoute>> GetNumberRoutes(int clientid);
-        Task<bool> NumberPoolExists(int id);
-        Task<bool> NumberPoolNameExists(int id);
-        Task<CallerIdPool> PostCallerIdPool(CallerIdPool pool);
-        Task<CallerIdPool> PutCallerIdPool(CallerIdPool pool);
-        Task<NumberRoute> ToNumberRoute(NumberPool np);
-    }
-
-    public class NumberRoutingService : INumberRoutingService
+    public class NumberRoutingService
     {
         private readonly CdynePBXContext _context;
 
@@ -39,7 +21,6 @@ namespace PbxHubApi.Services
         }
 
         #region NumberRoute
-
         public async Task<NumberRoute> AddNumberPool(int clientid, NumberRoute nr) //TODO : Make this Match EDIT better
         {
             var toadd = new NumberPool();
@@ -418,7 +399,6 @@ namespace PbxHubApi.Services
         #endregion
 
         #region CallerIdPools
-
         public async Task<CallerIdPool> GetCallerIdPool(int id)
         {
             var cp = new CallerIdPool();
@@ -616,6 +596,5 @@ namespace PbxHubApi.Services
             return await _context.NumberPoolNames.AnyAsync(x => x.NumberPoolNameId == id && x.DialPlanId != default);
         }
         #endregion
-
     }
 }

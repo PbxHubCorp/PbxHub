@@ -12,7 +12,6 @@ namespace PbxHubApi.Services
 {
     static class UtilityService
     {
-
         public static Dictionary<string, string> ParseSpecialArgs(string Args)
         {
 
