@@ -65,25 +65,15 @@
         IsProcessing = true;
         try
         {
-            QueueTypes = (await QueueService.GetQueueTypes()).Data.ToList();
+            QueueTypes = (await QueueService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
-                QueueMembers = (await QueueService.GetMembers(Id)).Data.ToList();
-                QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).Data.ToList();
-                QueueSupervisors = (await QueueService.GetSupervisors(Id)).Data.ToList();
-                QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).Data.ToList();
+                QueueMembers = (await QueueService.GetMembers(Id)).ToList();
+                QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
+                QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
+                QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
 
-                var response = await QueueService.Get(Id);
-
-                if (response.Succeeded)
-                {
-                    await Layout.AddNotification(response.Message, NotificationType.Success);
-                    Queue = response.Data;
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                Queue = await QueueService.Get(Id);
             }
             else
             {
@@ -101,33 +91,17 @@
     private async Task SaveQueue(Queue queue)
     {
         IsProcessing = true;
-        Response<Queue> response;
         try
         {
             if (IsEditPage)
             {
-                response = await QueueService.Update(Id, queue);
+                Queue = await QueueService.Update(Id, queue);
                 StateHasChanged();
             }
             else
             {
-                response = await QueueService.Create(ClientId, queue);
-            }
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-
-                Queue = response.Data;
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/queues/{Queue.queueId}");
-                }
+                Queue = await QueueService.Create(ClientId, queue);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/queues/{Queue.queueId}");
             }
         }
         catch (Exception ex)
@@ -160,17 +134,8 @@
         IsProcessing = true;
         try
         {
-            var response = await QueueService.AddMembers(Id, members.ToArray<User>());
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-                await UpdatePage("members");
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            await QueueService.AddMembers(Id, members.ToArray<User>());
+            await UpdatePage("members");
         }
         catch (Exception ex)
         {
@@ -185,16 +150,7 @@
         IsProcessing = true;
         try
         {
-            var response = await QueueMemberService.Update(member.queueMemberId, member);
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            await QueueMemberService.Update(member.queueMemberId, member);
         }
         catch (Exception ex)
         {
@@ -226,17 +182,8 @@
         IsProcessing = true;
         try
         {
-            var response = await QueueService.AddSupervisors(Id, supervisors.ToArray<User>());
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-                await UpdatePage("supervisors");
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            await QueueService.AddSupervisors(Id, supervisors.ToArray<User>());
+            await UpdatePage("supervisors");
         }
         catch (Exception ex)
         {
@@ -252,13 +199,13 @@
         {
             if (type == "members")
             {
-                QueueMembers = (await QueueService.GetMembers(Id)).Data.ToList();
-                QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).Data.ToList();
+                QueueMembers = (await QueueService.GetMembers(Id)).ToList();
+                QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
             }
             if (type == "supervisors")
             {
-                QueueSupervisors = (await QueueService.GetSupervisors(Id)).Data.ToList();
-                QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).Data.ToList();
+                QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
+                QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
             }
             StateHasChanged();
         }

@@ -50,22 +50,12 @@
     private async Task InitCallerIdPoolModel()
     {
         IsProcessing = true;
-        Response<CallerIdPool> response;
         try
         {
-            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).Data.ToList();
+            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).ToList();
             if (IsEditPage)
             {
-                response = await CallerIdPoolsService.Get(Id);
-
-                if (response.Succeeded)
-                {
-                    CallerIdPool = response.Data;
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                CallerIdPool = await CallerIdPoolsService.Get(Id);
             }
             else
             {
@@ -88,36 +78,17 @@
     private async Task SaveCallerIdPool(CallerIdPool callerIdPool)
     {
         IsProcessing = true;
-        Response<CallerIdPool> response;
         try
         {
             if (IsEditPage)
             {
-                response = await CallerIdPoolsService.Update(Id, callerIdPool);
+                CallerIdPool = await CallerIdPoolsService.Update(Id, callerIdPool);
+                StateHasChanged();
             }
             else
             {
-                response = await CallerIdPoolsService.Create(ClientId, callerIdPool);
-            }
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-
-                CallerIdPool = response.Data;
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/calleridpools/{CallerIdPool.poolId}");
-                }
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
+                CallerIdPool = await CallerIdPoolsService.Create(ClientId, callerIdPool);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
         }
         catch (Exception ex)

@@ -62,34 +62,17 @@
     private async Task SaveAutoAttendant(AutoAttendant attendant)
     {
         IsProcessing = true;
-        Response<AutoAttendant> response;
         try
         {
             if (IsEditPage)
             {
-                response = await AttendantService.Update(Id, attendant);
+                AutoAttendant = await AttendantService.Update(Id, attendant);
+                StateHasChanged();
             }
             else
             {
-                response = await AttendantService.Create(ClientId, attendant);
-            }
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-
-                AutoAttendant = response.Data;
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/attendants/{AutoAttendant.id}");
-                }
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
+                AutoAttendant = await AttendantService.Create(ClientId, attendant);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/attendants/{AutoAttendant.id}");
             }
         }
         catch (Exception ex)
@@ -109,31 +92,21 @@
     private async Task InitAttendantModel()
     {
         IsProcessing = true;
-        Response<AutoAttendant> response;
         try
         {
-            PbxTimeZones = (await AttendantService.GetTimeZones()).Data.ToList();
-            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).Data.ToList();
+            PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
+            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
 
             if (IsEditPage)
             {
-                response = await AttendantService.Get(Id);
+                AutoAttendant = await AttendantService.Get(Id);
             }
             else
             {
-                response = await AttendantService.GetTemplate(ClientId);
-            }
-
-            if (response.Succeeded)
-            {
-                AutoAttendant = response.Data;
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
+                AutoAttendant = await AttendantService.GetTemplate(ClientId);
             }
         }
         catch (Exception ex)

@@ -3,18 +3,19 @@ using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
+using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IUserService
     {
-        Task<Response<User>> Create(int clientId, User user);
-        Task<Response<User>> Get(int userId);
-        Task<Response<User>> Update(int userId, User user);
+        Task<User> Create(int clientId, User user);
+        Task<User> Get(int userId);
+        Task<User> Update(int userId, User user);
         Task Delete(int userId);
-        Task<Response<WebPhoneInfo>> GetWebPhoneInfo(int userId);
-        Task<Response<IEnumerable<LicenseType>>> GetLicenseTypes();
+        Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
+        Task<IEnumerable<LicenseType>> GetLicenseTypes();
     }
 
     public class UserService : IUserService
@@ -26,19 +27,39 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<Response<User>> Create(int clientId, User user)
+        public async Task<User> Create(int clientId, User user)
         {
-            return await HttpClient.PostJsonAsync<Response<User>>($"/api/Users/{clientId}", user);
+            var response = await HttpClient.PostJsonAsync<Response<User>>($"/api/Users/{clientId}", user);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<User>> Get(int userId)
+        public async Task<User> Get(int userId)
         {
-            return await HttpClient.GetJsonAsync<Response<User>>($"/api/Users/{userId}");
+            var response = await HttpClient.GetJsonAsync<Response<User>>($"/api/Users/{userId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<User>> Update(int userId, User user)
+        public async Task<User> Update(int userId, User user)
         {
-            return await HttpClient.PutJsonAsync<Response<User>>($"/api/Users/{userId}", user);
+            var response = await HttpClient.PutJsonAsync<Response<User>>($"/api/Users/{userId}", user);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data ;
         }
 
         public async Task Delete(int userId)
@@ -46,14 +67,28 @@ namespace PbxHub.Admin.App.Services
             await HttpClient.DeleteAsync($"/api/Users/{userId}");
         }
 
-        public async Task<Response<WebPhoneInfo>> GetWebPhoneInfo(int userId)
+        public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
         {
-            return await HttpClient.GetJsonAsync<Response<WebPhoneInfo>>($"/api/Users/WebPhoneInfo/{userId}");
+            var response = await HttpClient.GetJsonAsync<Response<WebPhoneInfo>>($"/api/Users/WebPhoneInfo/{userId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<IEnumerable<LicenseType>>> GetLicenseTypes()
+        public async Task<IEnumerable<LicenseType>> GetLicenseTypes()
         {
-            return await HttpClient.GetJsonAsync<Response<IEnumerable<LicenseType>>>($"/api/Users/LicenseTypes");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<LicenseType>>>($"/api/Users/LicenseTypes");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
     }
 }

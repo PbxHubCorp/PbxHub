@@ -3,17 +3,18 @@ using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
+using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface ICallerIdPoolsService
     {
-        Task<Response<CallerIdPool>> Create(int clientId, CallerIdPool callerIdPool);
-        Task<Response<CallerIdPool>> Get(int poolId);        
-        Task<Response<CallerIdPool>> Update(int poolId, CallerIdPool callerIdPool);
+        Task<CallerIdPool> Create(int clientId, CallerIdPool callerIdPool);
+        Task<CallerIdPool> Get(int poolId);        
+        Task<CallerIdPool> Update(int poolId, CallerIdPool callerIdPool);
         Task Delete(int poolId);
-        Task<Response<IEnumerable<PoolType>>> GetCallerIdPoolTypes();
+        Task<IEnumerable<PoolType>> GetCallerIdPoolTypes();
     }
     public class CallerIdPoolsService : ICallerIdPoolsService
     {
@@ -24,14 +25,28 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<Response<CallerIdPool>> Create(int clientId, CallerIdPool callerIdPool)
+        public async Task<CallerIdPool> Create(int clientId, CallerIdPool callerIdPool)
         {
-            return await HttpClient.PostJsonAsync<Response<CallerIdPool>>($"/api/CallerIdPools/{clientId}", callerIdPool);
+            var response = await HttpClient.PostJsonAsync<Response<CallerIdPool>>($"/api/CallerIdPools/{clientId}", callerIdPool);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<CallerIdPool>> Get(int poolId)
+        public async Task<CallerIdPool> Get(int poolId)
         {
-            return await HttpClient.GetJsonAsync<Response<CallerIdPool>>($"/api/CallerIdPools/{poolId}");
+            var response = await HttpClient.GetJsonAsync<Response<CallerIdPool>>($"/api/CallerIdPools/{poolId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
         public async Task Delete(int poolId)
@@ -39,14 +54,28 @@ namespace PbxHub.Admin.App.Services
             await HttpClient.DeleteAsync($"/api/CallerIdPools/{poolId}");
         }
 
-        public async Task<Response<CallerIdPool>> Update(int poolId, CallerIdPool callerIdPool)
+        public async Task<CallerIdPool> Update(int poolId, CallerIdPool callerIdPool)
         {
-            return await HttpClient.PutJsonAsync<Response<CallerIdPool>>($"/api/CallerIdPools/{poolId}", callerIdPool);
+            var response = await HttpClient.PutJsonAsync<Response<CallerIdPool>>($"/api/CallerIdPools/{poolId}", callerIdPool);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<IEnumerable<PoolType>>> GetCallerIdPoolTypes()
+        public async Task<IEnumerable<PoolType>> GetCallerIdPoolTypes()
         {
-            return await HttpClient.GetJsonAsync<Response<IEnumerable<PoolType>>>($"/api/CallerIdPools/CallerIdPoolTypes");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<PoolType>>>($"/api/CallerIdPools/CallerIdPoolTypes");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
     }
 }

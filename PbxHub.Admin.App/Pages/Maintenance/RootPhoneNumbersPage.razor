@@ -46,20 +46,9 @@
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
-        Response<IEnumerable<RootPhoneNumber>> response;
         try
         {
-            response = (await MaintenanceService.GetList());
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-                RootPhoneNumbers = response.Data.ToList();
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
         }
         catch (Exception ex)
         {
@@ -76,11 +65,7 @@
         try
         {
             await MaintenanceService.Delete(id);
-            var response = (await MaintenanceService.GetList());
-            if (response.Succeeded)
-            {
-                RootPhoneNumbers = response.Data.ToList();
-            }
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }
@@ -108,17 +93,8 @@
         IsProcessing = true;
         try
         {
-            var response = await MaintenanceService.Create(phoneNumber);
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
-
-            RootPhoneNumbers = (await MaintenanceService.GetList()).Data.ToList();
+            await MaintenanceService.Create(phoneNumber);
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
 
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
             StateHasChanged();

@@ -49,21 +49,11 @@
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
-        Response<Client> response;
         try
         {
             if (IsEditPage)
             {
-                response = await ClientService.Get(Id);
-
-                if (response.Succeeded)
-                {
-                    Client = response.Data;
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                Client = await ClientService.Get(Id);
             }
             else
             {
@@ -86,37 +76,18 @@
     private async Task SaveClient(Client client)
     {
         IsProcessing = true;
-        Response<Client> response;
         try
         {
             if (IsEditPage)
             {
-                response = await ClientService.Update(Id, client);
+                Client = await ClientService.Update(Id, client);
+                StateHasChanged();
             }
             else
             {
-                response = await ClientService.Create(client);
-            }
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-
-                Client = response.Data;
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    await Layout.ReloadClients();
-                    Nav.NavigateTo($"{Nav.BaseUri}/{Client.clientId}");
-                }
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
+                Client = await ClientService.Create(client);
+                await Layout.ReloadClients();
+                Nav.NavigateTo($"{Nav.BaseUri}/{Client.clientId}");
             }
         }
         catch (Exception ex)
@@ -130,21 +101,11 @@
     private async Task DiscardClient()
     {
         IsProcessing = true;
-        Response<Client> response;
         try
         {
             if (IsEditPage)
             {
-                response = await ClientService.Get(Id);
-
-                if (response.Succeeded)
-                {
-                    Client = response.Data;
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                Client = await ClientService.Get(Id);
             }
             else
             {

@@ -3,17 +3,18 @@ using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
+using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IClientService
     {
-        Task<Response<IEnumerable<Client>>> GetList();
-        Task<Response<IEnumerable<Client>>> GetClients(int clientId);
-        Task<Response<Client>> Create(Client client);
-        Task<Response<Client>> Get(int clientId);
-        Task<Response<Client>> Update(int clientId, Client client);
+        Task<IEnumerable<Client>> GetList();
+        Task<IEnumerable<Client>> GetClients(int clientId);
+        Task<Client> Create(Client client);
+        Task<Client> Get(int clientId);
+        Task<Client> Update(int clientId, Client client);
         Task Delete(int clientId);
         Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId);
         Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId);
@@ -21,8 +22,8 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId);
         Task<IEnumerable<Queue>> GetQueues(int clientId);
         Task<IEnumerable<User>> GetUsers(int clientId);
-        Task<Response<IEnumerable<User>>> GetVoicemailUsers(int clientId);
-        Task<Response<IEnumerable<DestinationType>>> GetDestinationTypes(int clientId);
+        Task<IEnumerable<User>> GetVoicemailUsers(int clientId);
+        Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
     }
 
     public class ClientService : IClientService
@@ -34,30 +35,64 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<Response<IEnumerable<Client>>> GetList()
+        public async Task<IEnumerable<Client>> GetList()
         {
-            return await HttpClient.GetJsonAsync<Response<IEnumerable<Client>>>("/api/Clients");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<Client>>>("/api/Clients");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<IEnumerable<Client>>> GetClients(int clientId)
+        public async Task<IEnumerable<Client>> GetClients(int clientId)
         {
-            return await HttpClient.GetJsonAsync<Response<IEnumerable<Client>>>($"/api/Clients/Clients/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<Client>>>($"/api/Clients/Clients/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<Client>> Create(Client client)
+        public async Task<Client> Create(Client client)
         {
-            return await HttpClient.PostJsonAsync<Response<Client>>($"/api/Clients", client);
+            var response = await HttpClient.PostJsonAsync<Response<Client>>($"/api/Clients", client);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<Client>> Get(int clientId)
+        public async Task<Client> Get(int clientId)
         {
-            return await HttpClient.GetJsonAsync<Response<Client>>($"/api/Clients/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<Client>>($"/api/Clients/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<Response<Client>> Update(int clientId, Client client)
+        public async Task<Client> Update(int clientId, Client client)
         {
-            return await HttpClient.PutJsonAsync<Response<Client>>($"/api/Clients/{clientId}", client);
-        }
+            var response = await HttpClient.PutJsonAsync<Response<Client>>($"/api/Clients/{clientId}", client);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        } 
 
         public async Task Delete(int clientId)
         {
@@ -94,14 +129,24 @@ namespace PbxHub.Admin.App.Services
             return await HttpClient.GetJsonAsync<User[]>($"/api/Clients/Users/{clientId}");
         }
 
-        public async Task<Response<IEnumerable<User>>> GetVoicemailUsers(int clientId)
+        public async Task<IEnumerable<User>> GetVoicemailUsers(int clientId)
         {
-            return await HttpClient.GetJsonAsync<Response<IEnumerable<User>>>($"/api/Clients/VoicemailUsers/{clientId}");
-        }
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<User>>>($"/api/Clients/VoicemailUsers/{clientId}");
 
-        public async Task<Response<IEnumerable<DestinationType>>> GetDestinationTypes(int clientId)
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;        }
+
+        public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
         {
-            return await HttpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>($"/api/Clients/DestinationTypes/{clientId}");
-        }
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>($"/api/Clients/DestinationTypes/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;        }
     }
 }

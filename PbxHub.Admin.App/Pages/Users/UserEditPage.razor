@@ -54,22 +54,13 @@
         IsProcessing = true;
         try
         {
-            LicenseTypes = (await UserService.GetLicenseTypes()).Data.ToList();
+            LicenseTypes = (await UserService.GetLicenseTypes()).ToList();
             AuthLevels = (await AccountService.AuthLevels()).ToList();
             CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
-            CallerIds = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).Data.ToList();
+            CallerIds = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
             {
-                var response = await UserService.Get(Id);
-
-                if (response.Succeeded)
-                {
-                    User = response.Data;
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                User = await UserService.Get(Id);
             }
             else
             {
@@ -97,36 +88,17 @@
     private async Task SaveUser(User user)
     {
         IsProcessing = true;
-        Response<User> response;
         try
         {
             if (IsEditPage)
             {
-                response = await UserService.Update(Id, user);
+                User = await UserService.Update(Id, user);
+                StateHasChanged();
             }
             else
             {
-                response = await UserService.Create(ClientId, user);
-            }
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-
-                User = response.Data;
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/users/{User.userId}");
-                }
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
+                User = await UserService.Create(ClientId, user);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/users/{User.userId}");
             }
         }
         catch (Exception ex)
@@ -144,15 +116,7 @@
         {
             if (IsEditPage)
             {
-                var response = await UserService.Get(Id);
-                if (response.Succeeded)
-                {
-                    User = response.Data;
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                User = await UserService.Get(Id);
             }
             else
             {

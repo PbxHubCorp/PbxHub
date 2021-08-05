@@ -61,25 +61,16 @@
         IsProcessing = true;
         try
         {
-            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).Data.ToList();
+            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
             CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
-            EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).Data.ToList();
+            EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
 
             if (IsEditPage)
             {
-                var response = await NumberRouteService.Get(Id);
-                if (response.Succeeded)
-                {
-                    await Layout.AddNotification(response.Message, NotificationType.Success);
-                    NumberRoute = response.Data;
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                NumberRoute = await NumberRouteService.Get(Id);
             }
             else
             {
@@ -102,30 +93,17 @@
     private async Task SaveNumberRoute(NumberRoute numberRoute)
     {
         IsProcessing = true;
-        Response<NumberRoute> response;
         try
         {
             if (IsEditPage)
             {
-                response = await NumberRouteService.Update(Id, numberRoute);
+                NumberRoute = await NumberRouteService.Update(Id, numberRoute);
+                StateHasChanged();
             }
             else
             {
-                response = await NumberRouteService.Create(ClientId, numberRoute);
-            }
-
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
-                }
+                NumberRoute = await NumberRouteService.Create(ClientId, numberRoute);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
             }
         }
         catch (Exception ex)
