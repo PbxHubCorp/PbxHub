@@ -9,7 +9,20 @@ using PbxHubApi.Common.SharedModels;
 
 namespace PbxHubApi.Services
 {
-    public class ClientService
+    public interface IClientService
+    {
+        Task<(bool error, string message)> Archive(ClientDto clientdto);
+        Task<List<ClientDto>> GetClients(int clientId = 0);
+        Task<ClientDto> PostClient(ClientDto clientDto);
+        Task<ClientDto> GetById(int clientId);
+        Task<ClientDto> PutClient(int clientId, ClientDto clientDto);
+        Task<bool> DeleteClient(int clientId);
+        Task<List<DestinationType>> GetDetinationTypes();
+        bool ClientExists(int id);
+        bool ClientChildrenExist(int id);
+    }
+
+    public class ClientService : IClientService
     {
         private readonly CdynePBXContext _context;
 
@@ -122,7 +135,9 @@ namespace PbxHubApi.Services
                 return false;
             }
 
-            var client = await _context.Clients.Where(x => !x.Archive).FirstOrDefaultAsync();
+            var client = await _context.Clients
+                .Where(x => !x.Archive)
+                .FirstOrDefaultAsync();
 
             if (client == null)
             {
@@ -165,7 +180,8 @@ namespace PbxHubApi.Services
 
         public bool ClientChildrenExist(int id)
         {         
-            return _context.Clients.Any(e => e.ParentClient == id && !e.Archive);
+            return _context.Clients
+                .Any(e => e.ParentClient == id && !e.Archive);
         }
     }
 }

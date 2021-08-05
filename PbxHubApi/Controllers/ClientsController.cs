@@ -1,6 +1,4 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Services;
@@ -11,7 +9,6 @@ using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.CallFlowModels;
-using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
 {
@@ -23,26 +20,24 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class ClientsController : ControllerBase
     {
-        private readonly CdynePBXContext _context;
-        private readonly ClientService _cs;
-        private readonly UserService _us;
-        private readonly NumberRoutingService _nrs;
-        private readonly AutoAttendantService _aas;
-        private readonly CallFlowService _cfs;
-        private readonly QueueService _qs;
+        private readonly IClientService _cs;
+        private readonly IAutoAttendantService _aas;
+        private readonly ICallFlowService _cfs;
+        private readonly INumberRoutingService _nrs;
+        private readonly IQueueService _qs;
+        private readonly IUserService _us;
 
         /// <summary>
         /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
         /// </summary>
-        public ClientsController(CdynePBXContext context)
+        public ClientsController(IClientService cs, IAutoAttendantService aas, ICallFlowService cfs, INumberRoutingService nrs, IQueueService qs, IUserService us)
         {
-            _context = context;
-            _cs = new ClientService(_context);
-            _us = new UserService(_context);
-            _nrs = new NumberRoutingService(_context);
-            _aas = new AutoAttendantService(_context);
-            _cfs = new CallFlowService(_context);
-            _qs = new QueueService(_context);
+            _cs = cs;
+            _aas = aas;
+            _cfs = cfs;
+            _nrs = nrs;
+            _qs = qs;
+            _us = us;
         }
 
         /// <summary>

@@ -9,7 +9,7 @@
             Enables the user to create change and delete automated attendants for their system
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.AutoAttendantsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.AutoAttendantsController.#ctor(PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.IClientService)">
             <summary>
             Enables the user to create change and delete automated attendants for their system
             </summary>
@@ -62,7 +62,7 @@
             Enables the user to create change and delete CallerIdPool for their system
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallerIdPoolsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.CallerIdPoolsController.#ctor(PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IClientService)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
@@ -108,7 +108,7 @@
             Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallFlowsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.CallFlowsController.#ctor(PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.IClientService)">
             <summary>
             Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
             </summary>
@@ -218,7 +218,7 @@
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Services.IClientService,PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IQueueService,PbxHubApi.Services.IUserService)">
             <summary>
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
@@ -375,7 +375,7 @@
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.NumberRoutesController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.NumberRoutesController.#ctor(PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IClientService)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
@@ -461,7 +461,7 @@
             Allows the user to adjust Queue settings as well as add/remove users and supervisors
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.#ctor(PbxHubApi.Services.IQueueService,PbxHubApi.Services.IClientService)">
             <summary>
             Allows the user to adjust Queue settings as well as add/remove users and supervisors
             </summary>
@@ -563,7 +563,7 @@
             Used by admins to add and remove numbers from the system.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.#ctor(PbxHubApi.Services.IRootPhoneNumberService,PbxHubApi.Services.IClientService)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
@@ -593,7 +593,7 @@
             Allows the user to adjust user settings as well as add/remove users
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.UsersController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.UsersController.#ctor(PbxHubApi.Services.IUserService,PbxHubApi.Services.IClientService)">
             <summary>
             Allows the user to adjust user settings as well as add/remove users
             </summary>

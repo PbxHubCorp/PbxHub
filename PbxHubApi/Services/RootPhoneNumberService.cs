@@ -9,7 +9,17 @@ using System.Threading.Tasks;
 
 namespace PbxHubApi.Services
 {
-    public class RootPhoneNumberService
+    public interface IRootPhoneNumberService
+    {
+        Task<bool> RootNumberExists(PhoneNumber phoneNumber);
+        Task<bool> RootNumberIdExists(int id);
+        Task<RootPhoneNumber> AddRootPhoneNumber(PhoneNumber phonenumber);
+        Task<RootPhoneNumber> GetRootPhoneNumber(int id);
+        Task<bool> DeleteRootPhoneNumber(int id);
+        Task<List<RootPhoneNumber>> GetRootPhoneNumbers();
+    }
+
+    public class RootPhoneNumberService : IRootPhoneNumberService
     {
         private readonly CdynePBXContext _context;
 
@@ -20,18 +30,19 @@ namespace PbxHubApi.Services
 
         public async Task<bool> RootNumberExists(PhoneNumber phonenumber)
         {
-            return await _context.PhoneNumbers.AnyAsync(x => x.PhoneNumber1 == phonenumber.PhoneNumber1);
+            return await _context.PhoneNumbers
+                .AnyAsync(x => x.PhoneNumber1 == phonenumber.PhoneNumber1);
         }
 
         public async Task<bool> RootNumberIdExists(int id)
         {
-            return await _context.PhoneNumbers.AnyAsync(x => x.Id == id);
+            return await _context.PhoneNumbers
+                .AnyAsync(x => x.Id == id);
         }
 
         public async Task<RootPhoneNumber> AddRootPhoneNumber(PhoneNumber phonenumber)
         {
             //we already check for conflicts in the controller so just add it.
-
             phonenumber.Id = default;
             phonenumber.EntryDate = default;
 
@@ -44,13 +55,22 @@ namespace PbxHubApi.Services
         public async Task<RootPhoneNumber> GetRootPhoneNumber(int id)
         {
             //we already verified it exists in the controller so get it.
-            var number = await _context.PhoneNumbers.Where(x => x.Id == id).FirstOrDefaultAsync();
-            var hasroute = await _context.NumberPools.Where(x => x.PhoneNumber == number.PhoneNumber1).FirstOrDefaultAsync();
+            var number = await _context.PhoneNumbers
+                .Where(x => x.Id == id)
+                .FirstOrDefaultAsync();
+
+            var hasroute = await _context.NumberPools
+                .Where(x => x.PhoneNumber == number.PhoneNumber1)
+                .FirstOrDefaultAsync();
+
             return new RootPhoneNumber()
             {
                 PhoneNumber = number,
                 HasRoute = hasroute != default,
-                ClientName = _context.Clients.Where(x => x.ClientId == number.ClientId).Select(x => x.ClientName).FirstOrDefault()
+                ClientName = _context.Clients
+                    .Where(x => x.ClientId == number.ClientId)
+                    .Select(x => x.ClientName)
+                    .FirstOrDefault()
             };
         }
 
@@ -59,8 +79,14 @@ namespace PbxHubApi.Services
             //we already verified it exists in the controller so just remove it.
             try
             {
-                var number = await _context.PhoneNumbers.Where(x => x.Id == id).FirstOrDefaultAsync();
-                var routes = await _context.NumberPools.Where(x => x.PhoneNumber == number.PhoneNumber1).ToListAsync(); //maybedo add a column to this table for rootphonenumber id and then change put and post in the numberroute service to manage it as needed
+                var number = await _context.PhoneNumbers
+                    .Where(x => x.Id == id)
+                    .FirstOrDefaultAsync();
+
+                var routes = await _context.NumberPools
+                    .Where(x => x.PhoneNumber == number.PhoneNumber1)
+                    .ToListAsync(); //maybedo add a column to this table for rootphonenumber id and then change put and post in the numberroute service to manage it as needed
+
                 if (routes.Count > 0)
                 {
                     _context.NumberPools.RemoveRange(routes);
@@ -81,7 +107,10 @@ namespace PbxHubApi.Services
         {
             //we already verified it exists in the controller so get it.
             var ret = new List<RootPhoneNumber>();
-            var numbers = await _context.PhoneNumbers.AsNoTracking().ToListAsync();
+
+            var numbers = await _context.PhoneNumbers
+                .AsNoTracking()
+                .ToListAsync();
 
             if (numbers.Count > 0)
             {
@@ -90,8 +119,13 @@ namespace PbxHubApi.Services
                     ret.Add(new RootPhoneNumber()
                     {
                         PhoneNumber = number,
-                        HasRoute = await _context.NumberPools.Where(x => x.PhoneNumber == number.PhoneNumber1).FirstOrDefaultAsync() != default,
-                        ClientName = _context.Clients.Where(x => x.ClientId == number.ClientId).Select(x => x.ClientName).FirstOrDefault()
+                        HasRoute = await _context.NumberPools
+                            .Where(x => x.PhoneNumber == number.PhoneNumber1)
+                            .FirstOrDefaultAsync() != default,
+                        ClientName = _context.Clients
+                            .Where(x => x.ClientId == number.ClientId)
+                            .Select(x => x.ClientName)
+                            .FirstOrDefault()
                     });
                 }
             }

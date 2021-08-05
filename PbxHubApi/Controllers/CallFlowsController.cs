@@ -7,7 +7,6 @@ using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -19,18 +18,16 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class CallFlowsController : ControllerBase
     {
-        private readonly CdynePBXContext _context;
-        private readonly ClientService _cs;
-        private readonly CallFlowService _cfs;
+        private readonly ICallFlowService _cfs;
+        private readonly IClientService _cs;
 
         /// <summary>
         /// Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
         /// </summary>
-        public CallFlowsController(CdynePBXContext context)
+        public CallFlowsController(ICallFlowService cfs, IClientService cs)
         {
-            _context = context;
-            _cfs = new CallFlowService(_context);
-            _cs = new ClientService(_context);
+            _cfs = cfs;
+            _cs = cs;
         }
 
         /// <summary>

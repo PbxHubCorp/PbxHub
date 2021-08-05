@@ -5,7 +5,6 @@ using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
 {
@@ -16,18 +15,16 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly CdynePBXContext _context;
-        private readonly UserService _us;
-        private readonly ClientService _cs;
+        private readonly IUserService _us;
+        private readonly IClientService _cs;
 
         /// <summary>
         /// Allows the user to adjust user settings as well as add/remove users
         /// </summary>
-        public UsersController(CdynePBXContext context)
+        public UsersController(IUserService us, IClientService cs)
         {
-            _context = context;
-            _us = new UserService(_context);
-            _cs = new ClientService(_context);
+            _us = us;
+            _cs = cs;
         }
 
         /// <summary>
@@ -142,7 +139,7 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
-            bool result = await _us.createwebservicelogins(clientId);
+            bool result = await _us.CreateWebServiceLogins(clientId);
 
             return Ok(new Response<bool>(result, "Password was Changed Successfully"));
         }

@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -16,18 +15,16 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class NumberRoutesController : ControllerBase
     {
-        private readonly CdynePBXContext _context;
-        private readonly NumberRoutingService _nrs;
-        private readonly ClientService _cs;
+        private readonly INumberRoutingService _nrs;
+        private readonly IClientService _cs;
 
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public NumberRoutesController(CdynePBXContext context)
+        public NumberRoutesController(INumberRoutingService nrs, IClientService cs)
         {
-            _context = context;
-            _nrs = new NumberRoutingService(_context);
-            _cs = new ClientService(_context);
+            _nrs = nrs;
+            _cs = cs;
         }
 
         /// <summary>

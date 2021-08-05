@@ -11,7 +11,22 @@ using PbxHubApi.Common.NumberRouteModels;
 
 namespace PbxHubApi.Services
 {
-    public class UserService
+    public interface IUserService
+    {
+        Task<UserDto> GetPhoneUser(int userid);
+        Task<List<UserDto>> GetPhoneUsers(int clientid);
+        Task<List<UserDto>> GetVoicemailUsers(int clientid);
+        Task<UserDto> PostPhoneUser(int clientid, UserDto phoneUserdto);
+        Task<(bool error, string msg)> PutPhoneUser(int userid, UserDto phoneUserdto);
+        Task<bool> ArchivePhoneUser(int userid);
+        LicenseType Get(int id);
+        Task<WebPhoneInfo> GetWebPhoneInfo(int userid);
+        Task<List<LicenseType>> GetLicenseType();
+        bool PhoneUserExists(int id);
+        Task<bool> CreateWebServiceLogins(int clientid);
+    }
+
+    public class UserService : IUserService
     {
         private readonly CdynePBXContext _context;
         public UserService(CdynePBXContext context)
@@ -23,16 +38,28 @@ namespace PbxHubApi.Services
         {
             var phoneUser = await _context.PhoneUsers.FindAsync(userid);
             var ret = UserDto.ToDto(phoneUser);
-            var pi = await _context.LoginUsers.AsNoTracking().Where(x => x.UserId == userid).Select(x => new { x.Email, x.Locked }).FirstOrDefaultAsync();
+            var pi = await _context.LoginUsers
+                .AsNoTracking()
+                .Where(x => x.UserId == userid)
+                .Select(x => new { x.Email, x.Locked })
+                .FirstOrDefaultAsync();
 
             ret.CallerId = long.TryParse(phoneUser.CallerId, out long pn) ? pn : default; //todo make sure its a clean number may not be needed because they will only be able to select from the phone numbers list we give them
 
             if (phoneUser.DefaultDialPlan != Guid.Parse("8dfebfb1-322c-46aa-a952-687551c99cdc"))
             {
-                var dp = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanKey == phoneUser.DefaultDialPlan).FirstOrDefaultAsync();
+                var dp = await _context.DialPlans
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanKey == phoneUser.DefaultDialPlan)
+                    .FirstOrDefaultAsync();
+
                 if (dp != null)
                 {
-                    var calleridpool = await _context.NumberPoolNames.AsNoTracking().Where(x => x.DialPlanId == dp.DialPlanId).FirstOrDefaultAsync();
+                    var calleridpool = await _context.NumberPoolNames
+                        .AsNoTracking()
+                        .Where(x => x.DialPlanId == dp.DialPlanId)
+                        .FirstOrDefaultAsync();
+
                     if (calleridpool != null)
                     {
                         ret.CallerIdPool = new CallerIdPool();
@@ -44,8 +71,18 @@ namespace PbxHubApi.Services
             }
             ret.PortalEmail = pi.Email;
             ret.PortalLocked = pi.Locked;
-            ret.DidList = await _context.NumberPools.AsNoTracking().Where(x => x.UserId == phoneUser.UserId).Select(x => DidDto.DidToDto(x)).ToListAsync();
-            ret.FollowMes = await _context.FollowMes.AsNoTracking().Where(x => x.UserId == phoneUser.UserId).Select(x => FollowMeDto.ToDto(x)).ToListAsync();
+
+            ret.DidList = await _context.NumberPools
+                .AsNoTracking()
+                .Where(x => x.UserId == phoneUser.UserId)
+                .Select(x => DidDto.DidToDto(x))
+                .ToListAsync();
+
+            ret.FollowMes = await _context.FollowMes
+                .AsNoTracking()
+                .Where(x => x.UserId == phoneUser.UserId)
+                .Select(x => FollowMeDto.ToDto(x))
+                .ToListAsync();
 
             return ret;
         }
@@ -53,7 +90,13 @@ namespace PbxHubApi.Services
         public async Task<List<UserDto>> GetPhoneUsers(int clientid)
         {
             var ret = new List<UserDto>();
-            var phoneUsers = await _context.PhoneUsers.AsNoTracking().Where(x => x.ClientId == clientid && !x.Archive).Select(x => x.UserId).ToListAsync();
+
+            var phoneUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid && !x.Archive)
+                .Select(x => x.UserId)
+                .ToListAsync();
+
             foreach (var id in phoneUsers)
             {
                 var retuser = await GetPhoneUser(id);
@@ -65,7 +108,13 @@ namespace PbxHubApi.Services
         public async Task<List<UserDto>> GetVoicemailUsers(int clientid)
         {
             var ret = new List<UserDto>();
-            var phoneUsers = await _context.PhoneUsers.AsNoTracking().Where(x => x.ClientId == clientid && !x.Archive && x.VoicemailEnabled).Select(x => x.UserId).ToListAsync();
+
+            var phoneUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid && !x.Archive && x.VoicemailEnabled)
+                .Select(x => x.UserId)
+                .ToListAsync();
+
             foreach (var id in phoneUsers)
             {
                 var retuser = await GetPhoneUser(id);
@@ -84,7 +133,10 @@ namespace PbxHubApi.Services
             bool startlocked = false;
             if (!string.IsNullOrEmpty(phoneUserdto.PortalEmail))
             {
-                var lu = await _context.LoginUsers.Where(x => x.Email == phoneUserdto.PortalEmail && !x.Archive).FirstOrDefaultAsync();
+                var lu = await _context.LoginUsers
+                    .Where(x => x.Email == phoneUserdto.PortalEmail && !x.Archive)
+                    .FirstOrDefaultAsync();
+
                 if (lu != null)
                 {
                     phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
@@ -105,7 +157,13 @@ namespace PbxHubApi.Services
 
             if (phoneUserdto.Extension == 0)
             {
-                var list = await _context.PhoneUsers.AsNoTracking().Where(x => x.ClientId == clientid && !x.Archive).Select(x => x.Extension).OrderByDescending(x => x).ToListAsync();
+                var list = await _context.PhoneUsers
+                    .AsNoTracking()
+                    .Where(x => x.ClientId == clientid && !x.Archive)
+                    .Select(x => x.Extension)
+                    .OrderByDescending(x => x)
+                    .ToListAsync();
+
                 if (list != null)
                 {
                     int min = list.Min(), max = list.Max();
@@ -155,7 +213,9 @@ namespace PbxHubApi.Services
         {
             var utoupdate = await _context.PhoneUsers.FindAsync(userid);
             bool updateluser = false;
-            var lusertoupdate = await _context.LoginUsers.Where(x => x.UserId == userid).FirstOrDefaultAsync();
+            var lusertoupdate = await _context.LoginUsers
+                .Where(x => x.UserId == userid)
+                .FirstOrDefaultAsync();
             // by referance because the entity obj is tracked
             if (UserDto.Merge(phoneUserdto, ref utoupdate))
             {
@@ -188,7 +248,6 @@ namespace PbxHubApi.Services
                     _context.Entry(lusertoupdate).State = EntityState.Modified;
                 }
 
-
                 if (phoneUserdto.CallerIdPool != null)
                 {
                     var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserdto.CallerIdPool.PoolId);
@@ -199,7 +258,6 @@ namespace PbxHubApi.Services
                         {
                             utoupdate.DefaultDialPlan = dp.DialPlanKey;
                         }
-
                     }
                 }
                 else
@@ -231,35 +289,50 @@ namespace PbxHubApi.Services
         {
             try
             {
-                var followmes = await _context.FollowMes.Where(x => x.UserId == userid).ToListAsync();
+                var followmes = await _context.FollowMes
+                    .Where(x => x.UserId == userid)
+                    .ToListAsync();
+
                 if (followmes?.Count > 0)
                 {
                     _context.FollowMes.RemoveRange(followmes);
                     await _context.SaveChangesAsync();
                 }
 
-                var numberPools = await _context.NumberPools.Where(x => x.UserId == userid).ToListAsync();
+                var numberPools = await _context.NumberPools
+                    .Where(x => x.UserId == userid)
+                    .ToListAsync();
+
                 if (numberPools?.Count > 0)
                 {
                     _context.NumberPools.RemoveRange(numberPools);
                     await _context.SaveChangesAsync();
                 }
 
-                var queuemembers = await _context.PbxqueueMembers.Where(x => x.UserId == userid).ToListAsync();
+                var queuemembers = await _context.PbxqueueMembers
+                    .Where(x => x.UserId == userid)
+                    .ToListAsync();
+
                 if (queuemembers?.Count > 0)
                 {
                     _context.PbxqueueMembers.RemoveRange(queuemembers);
                     await _context.SaveChangesAsync();
                 }
 
-                var uservariables = await _context.UserVariables.Where(x => x.UserId == userid).ToListAsync();
+                var uservariables = await _context.UserVariables
+                    .Where(x => x.UserId == userid)
+                    .ToListAsync();
+
                 if (uservariables?.Count > 0)
                 {
                     _context.UserVariables.RemoveRange(uservariables);
                     await _context.SaveChangesAsync();
                 }
 
-                var supervisors = await _context.PbxqueueSupervisors.Where(x => x.UserId == userid).ToListAsync();
+                var supervisors = await _context.PbxqueueSupervisors
+                    .Where(x => x.UserId == userid)
+                    .ToListAsync();
+
                 if (supervisors?.Count > 0)
                 {
                     _context.PbxqueueSupervisors.RemoveRange(supervisors);
@@ -267,7 +340,11 @@ namespace PbxHubApi.Services
                 }
 
                 var phoneUser = await _context.PhoneUsers.FindAsync(userid);
-                var luser = await _context.LoginUsers.Where(x => x.UserId == userid).FirstOrDefaultAsync();
+
+                var luser = await _context.LoginUsers
+                    .Where(x => x.UserId == userid)
+                    .FirstOrDefaultAsync();
+
                 luser.Archive = true;
                 phoneUser.Archive = true;
                 phoneUser.Enabled = false;
@@ -275,7 +352,6 @@ namespace PbxHubApi.Services
                 _context.Entry(phoneUser).State = EntityState.Modified;
                 _context.Entry(luser).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
-
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -285,11 +361,15 @@ namespace PbxHubApi.Services
             return true;
         }
 
-        public static LicenseType Get(int id)
+        public LicenseType Get(int id)
         {
             var ret = new LicenseType();
             var db = new CdynePBXContext();
-            var lt = db.UserLicenseTypes.AsNoTracking().Where(x => x.LicenseTypeId == id).Select(x => LicenseType.ToLicenseType(x)).FirstOrDefault();
+            var lt = db.UserLicenseTypes
+                .AsNoTracking()
+                .Where(x => x.LicenseTypeId == id)
+                .Select(x => LicenseType.ToLicenseType(x))
+                .FirstOrDefault();
 
             if (lt == null)
             {
@@ -326,7 +406,10 @@ namespace PbxHubApi.Services
 
         public async Task<List<LicenseType>> GetLicenseType()
         {
-            return await _context.UserLicenseTypes.AsNoTracking().Select(x => LicenseType.ToLicenseType(x)).ToListAsync();
+            return await _context.UserLicenseTypes
+                .AsNoTracking()
+                .Select(x => LicenseType.ToLicenseType(x))
+                .ToListAsync();
         }
 
         //public bool LoginUserExists(string email)
@@ -336,28 +419,18 @@ namespace PbxHubApi.Services
 
         public bool PhoneUserExists(int id)
         {
-            return _context.PhoneUsers.Any(e => e.UserId == id && !e.Archive);
+            return _context.PhoneUsers
+                .Any(e => e.UserId == id && !e.Archive);
         }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-        public async Task<bool> createwebservicelogins(int clientid)
+        public async Task<bool> CreateWebServiceLogins(int clientid)
         {
             try
             {
-                
-                var userlist = await _context.PhoneUsers.Where(x => x.ClientId == clientid && !x.Archive).ToListAsync();
+                var userlist = await _context.PhoneUsers
+                    .Where(x => x.ClientId == clientid && !x.Archive)
+                    .ToListAsync();
+
                 if (userlist?.Count > 0)
                 {
                     foreach (var user in userlist)
@@ -367,7 +440,10 @@ namespace PbxHubApi.Services
                         bool startlocked = false;
                         if (!string.IsNullOrEmpty(phoneUserdto.PortalEmail))
                         {
-                            var lu = await _context.LoginUsers.Where(x => x.Email == phoneUserdto.PortalEmail && !x.Archive).FirstOrDefaultAsync();
+                            var lu = await _context.LoginUsers
+                                .Where(x => x.Email == phoneUserdto.PortalEmail && !x.Archive)
+                                .FirstOrDefaultAsync();
+
                             if (lu != null)
                             {
                                 phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
@@ -379,9 +455,6 @@ namespace PbxHubApi.Services
                         {
                             phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
                         }
-
-
-
 
                         if (!AuthService.IsValidEmail(phoneUserdto.PortalEmail))
                         {
@@ -410,28 +483,13 @@ namespace PbxHubApi.Services
                 {
                     return false;
                 }
-
-                
-
             }
             catch (Exception)
             {
-
                 return false;
             }
 
-
             return false;
-
-
-
         }
-
-
-
-
-
-
-
     }
 }

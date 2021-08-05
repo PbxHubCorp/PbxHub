@@ -11,7 +11,26 @@ using PbxHubApi.Common.SharedModels;
 
 namespace PbxHubApi.Services
 {
-    public class NumberRoutingService
+    public interface INumberRoutingService
+    {
+        Task<NumberRoute> AddNumberPool(int clientid, NumberRoute nr);
+        Task<(string Error, bool saved, NumberRoute nr)> EditNumberPool(int clientid, NumberRoute nr);
+        Task<List<NumberRoute>> GetNumberRoutes(int clientid);
+        Task<NumberRoute> GetNumberRoute(int Routeid);
+        Task<bool> DeleteNumberPool(int id);
+        Task<NumberRoute> ToNumberRoute(NumberPool np);
+        Task<List<PhoneNumber>> GetClientPhoneNumbers(int clientid);
+        Task<bool> NumberPoolExists(int id);
+        Task<CallerIdPool> GetCallerIdPool(int id);
+        Task<List<CallerIdPool>> GetAllCallerIdPools(int clientid);
+        Task<CallerIdPool> PostCallerIdPool(CallerIdPool pool);
+        Task<CallerIdPool> PutCallerIdPool(CallerIdPool pool);
+        Task<bool> DeleteCallerIdPool(int poolid);
+        Task<List<PoolType>> GetCallerIdPoolTypes();
+        Task<bool> NumberPoolNameExists(int id);
+    }
+
+    public class NumberRoutingService : INumberRoutingService
     {
         private readonly CdynePBXContext _context;
 
@@ -42,21 +61,30 @@ namespace PbxHubApi.Services
                         // nothing to assign just add what we have
                         break;
                     case DestinationTypes.AutoAttendant:
-                        var dp = await _context.DialPlans.Where(x => x.DialPlanId == nr.Destination.id).FirstOrDefaultAsync();
+                        var dp = await _context.DialPlans
+                            .Where(x => x.DialPlanId == nr.Destination.id)
+                            .FirstOrDefaultAsync();
+
                         if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
                         {
                             toadd.DialPlanId = nr.Destination.id;
                         }
                         break;
                     case DestinationTypes.CallFlow:
-                        var cf = await _context.DialPlans.Where(x => x.DialPlanId == nr.Destination.id).FirstOrDefaultAsync();
+                        var cf = await _context.DialPlans
+                            .Where(x => x.DialPlanId == nr.Destination.id)
+                            .FirstOrDefaultAsync();
+
                         if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
                         {
                             toadd.DialPlanId = nr.Destination.id;
                         }
                         break;
                     case DestinationTypes.User:
-                        var user = await _context.PhoneUsers.Where(x => x.UserId == nr.Destination.id).FirstOrDefaultAsync();
+                        var user = await _context.PhoneUsers
+                            .Where(x => x.UserId == nr.Destination.id)
+                            .FirstOrDefaultAsync();
+
                         if (user != null)
                         {
                             toadd.UserId = nr.Destination.id;
@@ -71,8 +99,13 @@ namespace PbxHubApi.Services
             }
             else if (nr.UserFirst != null && nr.UserFirst.id != 0)
             {
-                var user = await _context.PhoneUsers.FindAsync(nr.UserFirst.id); // check if user is real 
-                var dialplan = await _context.DialPlans.Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id).FirstOrDefaultAsync(); // check if dial plan is real
+                var user = await _context.PhoneUsers
+                    .FindAsync(nr.UserFirst.id); // check if user is real 
+
+                var dialplan = await _context.DialPlans
+                    .Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id)
+                    .FirstOrDefaultAsync(); // check if dial plan is real
+
                 toadd.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
                 toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
                 toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
@@ -117,7 +150,10 @@ namespace PbxHubApi.Services
 
             if (nr.CallerIdPool != null)
             {
-                var calleridpool = await _context.NumberPoolNames.Where(x => x.ClientId == clientid && x.NumberPoolNameId == nr.CallerIdPool.PoolId).FirstOrDefaultAsync();
+                var calleridpool = await _context.NumberPoolNames
+                    .Where(x => x.ClientId == clientid && x.NumberPoolNameId == nr.CallerIdPool.PoolId)
+                    .FirstOrDefaultAsync();
+
                 if (calleridpool != null)
                 {
                     toedit.NumberPoolNameId = nr.CallerIdPool.PoolId;
@@ -152,7 +188,10 @@ namespace PbxHubApi.Services
                             toedit.UserId = default;
                             break;
                         case DestinationTypes.AutoAttendant:
-                            var dp = await _context.DialPlans.Where(x => x.DialPlanId == nr.Destination.id).FirstOrDefaultAsync();
+                            var dp = await _context.DialPlans
+                                .Where(x => x.DialPlanId == nr.Destination.id)
+                                .FirstOrDefaultAsync();
+
                             if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
                             {
                                 toedit.DialPlanId = nr.Destination.id;
@@ -163,7 +202,10 @@ namespace PbxHubApi.Services
                             }
                             break;
                         case DestinationTypes.CallFlow:
-                            var cf = await _context.DialPlans.Where(x => x.DialPlanId == nr.Destination.id).FirstOrDefaultAsync();
+                            var cf = await _context.DialPlans
+                                .Where(x => x.DialPlanId == nr.Destination.id)
+                                .FirstOrDefaultAsync();
+
                             if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
                             {
                                 toedit.DialPlanId = nr.Destination.id;
@@ -178,7 +220,10 @@ namespace PbxHubApi.Services
                             {
                                 toedit.DialPlanId = default;
                             }
-                            var user = await _context.PhoneUsers.Where(x => x.UserId == nr.Destination.id).FirstOrDefaultAsync();
+                            var user = await _context.PhoneUsers
+                                .Where(x => x.UserId == nr.Destination.id)
+                                .FirstOrDefaultAsync();
+
                             if (user != null)
                             {
                                 toedit.UserId = nr.Destination.id;
@@ -210,7 +255,10 @@ namespace PbxHubApi.Services
                     }
                 }
 
-                var dialplan = await _context.DialPlans.Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id).FirstOrDefaultAsync();
+                var dialplan = await _context.DialPlans
+                    .Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id)
+                    .FirstOrDefaultAsync();
+
                 if (dialplan != null && dialplan.ClientId == clientid)
                 {
                     toedit.DialPlanId = nr.Destination.id;
@@ -220,7 +268,10 @@ namespace PbxHubApi.Services
                     return ("User First DialPlan Does Not Exist", false, nr);
                 }
 
-                var uservartoadd = await _context.UserVariables.Where(x => x.UserId == nr.UserFirst.id && x.VariableName == "userfirstdestination").FirstOrDefaultAsync();
+                var uservartoadd = await _context.UserVariables
+                    .Where(x => x.UserId == nr.UserFirst.id && x.VariableName == "userfirstdestination")
+                    .FirstOrDefaultAsync();
+
                 if (uservartoadd == null)
                 {
                     uservartoadd = new UserVariable();
@@ -232,7 +283,11 @@ namespace PbxHubApi.Services
                 {
                     uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
                 }
-                var userfirstdialplan = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanKey == Guid.Parse("D859D98D-7CD3-4516-ABF7-EFD02433442D")).FirstOrDefaultAsync();
+                var userfirstdialplan = await _context.DialPlans
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanKey == Guid.Parse("D859D98D-7CD3-4516-ABF7-EFD02433442D"))
+                    .FirstOrDefaultAsync();
+
                 if (userfirstdialplan == null)
                 {
                     return ("System DialPlan Error", false, nr);
@@ -255,7 +310,11 @@ namespace PbxHubApi.Services
         public async Task<List<NumberRoute>> GetNumberRoutes(int clientid)
         {
             var ret = new List<NumberRoute>();
-            var nps = await _context.NumberPools.AsNoTracking().Where(x => x.ClientId == clientid).ToListAsync();
+            var nps = await _context.NumberPools
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid)
+                .ToListAsync();
+
             foreach (var x in nps)
             {
                 ret.Add(await ToNumberRoute(x));
@@ -265,7 +324,11 @@ namespace PbxHubApi.Services
 
         public async Task<NumberRoute> GetNumberRoute(int Routeid)
         {
-            var np = await _context.NumberPools.AsNoTracking().Where(x => x.NumberPoolId == Routeid).FirstOrDefaultAsync();
+            var np = await _context.NumberPools
+                .AsNoTracking()
+                .Where(x => x.NumberPoolId == Routeid)
+                .FirstOrDefaultAsync();
+
             return await ToNumberRoute(np);
         }
 
@@ -299,7 +362,10 @@ namespace PbxHubApi.Services
 
                 if (np.DialPlanId != default && np.UserId != default)
                 {
-                    var user = _context.PhoneUsers.Where(x => x.UserId == np.UserId).FirstOrDefault();
+                    var user = _context.PhoneUsers
+                        .Where(x => x.UserId == np.UserId)
+                        .FirstOrDefault();
+
                     if (user != default)
                     {
                         x.UserFirst.id = user.UserId;
@@ -338,11 +404,18 @@ namespace PbxHubApi.Services
 
         public async Task<List<PhoneNumber>> GetClientPhoneNumbers(int clientid)
         {
-            var ret = await _context.PhoneNumbers.AsNoTracking().Where(x => x.ClientId == clientid).ToListAsync();
+            var ret = await _context.PhoneNumbers
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid)
+                .ToListAsync();
 
             if (ret.Count < 1)
             {
-                ret = await _context.PhoneNumbers.AsNoTracking().Where(x => x.ClientId == 1).ToListAsync();
+                ret = await _context.PhoneNumbers
+                    .AsNoTracking()
+                    .Where(x => x.ClientId == 1)
+                    .ToListAsync();
+
                 foreach (var x in ret)
                 {
                     x.ClientId = clientid;
@@ -351,7 +424,6 @@ namespace PbxHubApi.Services
 
             return ret;
         }
-
 
         private async Task<Destination> GetUserOnlyDestination(int? userId)
         {
@@ -369,10 +441,19 @@ namespace PbxHubApi.Services
         private async Task<Destination> GetUserFirstDestination(int userId)
         {
             var d = new Destination();
-            var uservar = await _context.UserVariables.AsNoTracking().Where(x => x.UserId == userId && x.VariableName == "userfirstdestination").Select(x => x.VariableValue).FirstOrDefaultAsync();
+            var uservar = await _context.UserVariables
+                .AsNoTracking()
+                .Where(x => x.UserId == userId && x.VariableName == "userfirstdestination")
+                .Select(x => x.VariableValue)
+                .FirstOrDefaultAsync();
+
             if (Guid.TryParse(uservar, out Guid result))
             {
-                var dp = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanKey == result).FirstOrDefaultAsync();
+                var dp = await _context.DialPlans
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanKey == result)
+                    .FirstOrDefaultAsync();
+
                 d.id = dp.DialPlanId;
                 d.Name = dp.PlanName;
                 d.Type = new DestinationType((DestinationTypes)dp.Type);
@@ -383,7 +464,11 @@ namespace PbxHubApi.Services
         private async Task<Destination> GetDestination(int id)
         {
             var d = new Destination();
-            var dp = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == id).FirstOrDefaultAsync();
+            var dp = await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == id)
+                .FirstOrDefaultAsync();
+
             d.id = dp.DialPlanId;
             d.Name = dp.PlanName;
             d.Type = new DestinationType((DestinationTypes)dp.Type);
@@ -393,7 +478,8 @@ namespace PbxHubApi.Services
 
         public async Task<bool> NumberPoolExists(int id)
         {
-            return await _context.NumberPools.AnyAsync(x => x.NumberPoolId == id);
+            return await _context.NumberPools
+                .AnyAsync(x => x.NumberPoolId == id);
         }
 
         #endregion
@@ -402,11 +488,20 @@ namespace PbxHubApi.Services
         public async Task<CallerIdPool> GetCallerIdPool(int id)
         {
             var cp = new CallerIdPool();
-            var np = await _context.NumberPoolNames.AsNoTracking().Where(x => x.NumberPoolNameId == id).FirstOrDefaultAsync();
+            var np = await _context.NumberPoolNames
+                .AsNoTracking()
+                .Where(x => x.NumberPoolNameId == id)
+                .FirstOrDefaultAsync();
+
             cp.PoolId = np.NumberPoolNameId;
             cp.PoolName = np.NumberPoolName1;
             cp.ClientId = np.ClientId;
-            var pt = await _context.NumberPoolTypes.AsNoTracking().Where(x => x.NumberPoolTypeId == np.DefaultNumberPoolTypeId).FirstOrDefaultAsync();
+
+            var pt = await _context.NumberPoolTypes
+                .AsNoTracking()
+                .Where(x => x.NumberPoolTypeId == np.DefaultNumberPoolTypeId)
+                .FirstOrDefaultAsync();
+
             cp.PoolType.Id = pt.NumberPoolTypeId;
             cp.PoolType.Name = pt.NumberPoolTypeName;
             return cp;
@@ -415,15 +510,25 @@ namespace PbxHubApi.Services
         public async Task<List<CallerIdPool>> GetAllCallerIdPools(int clientid)
         {
             var ret = new List<CallerIdPool>();
-            var npl = await _context.NumberPoolNames.AsNoTracking().Where(x => x.ClientId == clientid && x.DialPlanId != default).ToListAsync();
-            var nptl = await _context.NumberPoolTypes.AsNoTracking().ToListAsync();
+            var npl = await _context.NumberPoolNames
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid && x.DialPlanId != default)
+                .ToListAsync();
+
+            var nptl = await _context.NumberPoolTypes
+                .AsNoTracking()
+                .ToListAsync();
 
             foreach (var np in npl)
             {
                 var cp = new CallerIdPool();
                 cp.PoolId = np.NumberPoolNameId;
                 cp.PoolName = np.NumberPoolName1;
-                var pt = nptl.Where(x => x.NumberPoolTypeId == np.DefaultNumberPoolTypeId).FirstOrDefault();
+
+                var pt = nptl
+                    .Where(x => x.NumberPoolTypeId == np.DefaultNumberPoolTypeId)
+                    .FirstOrDefault();
+
                 cp.ClientId = np.ClientId;
                 cp.PoolType.Id = pt.NumberPoolTypeId;
                 cp.PoolType.Name = pt.NumberPoolTypeName;
@@ -526,7 +631,9 @@ namespace PbxHubApi.Services
             var toremove = await _context.NumberPoolNames.FindAsync(poolid);
 
             //clean up NumberPools that used it
-            var nrlist = await _context.NumberPools.Where(x => x.NumberPoolNameId == poolid).ToListAsync();
+            var nrlist = await _context.NumberPools
+                .Where(x => x.NumberPoolNameId == poolid)
+                .ToListAsync();
 
             foreach (var x in nrlist)
             {
@@ -536,7 +643,9 @@ namespace PbxHubApi.Services
             await _context.SaveChangesAsync();
 
             //clean up OutboundDialPlans that used it
-            var odplist = await _context.OutboundDialPlans.Where(x => x.CallerIdnumberPoolId == poolid).ToListAsync();
+            var odplist = await _context.OutboundDialPlans
+                .Where(x => x.CallerIdnumberPoolId == poolid)
+                .ToListAsync();
 
             foreach (var x in odplist)
             {
@@ -546,11 +655,21 @@ namespace PbxHubApi.Services
             }
             await _context.SaveChangesAsync();
 
-            var dp = await _context.DialPlans.Where(x => x.DialPlanId == toremove.DialPlanId).FirstOrDefaultAsync();
+            var dp = await _context.DialPlans
+                .Where(x => x.DialPlanId == toremove.DialPlanId)
+                .FirstOrDefaultAsync();
+
             var dpkey = dp.DialPlanKey;
 
-            var defaultdialplan = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == 11).FirstOrDefaultAsync();
-            var users = await _context.PhoneUsers.Where(x => x.DefaultDialPlan == dpkey).ToListAsync();
+            var defaultdialplan = await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == 11)
+                .FirstOrDefaultAsync();
+
+            var users = await _context.PhoneUsers
+                .Where(x => x.DefaultDialPlan == dpkey)
+                .ToListAsync();
+
             foreach (var u in users)
             {
                 u.DefaultDialPlan = defaultdialplan.DialPlanKey;
@@ -566,7 +685,10 @@ namespace PbxHubApi.Services
             }
 
             //Remove its DialPlanMembers
-            var dpmlist = await _context.DialPlanMembers.Where(x => x.DialPlanId == toremove.DialPlanId).ToArrayAsync();
+            var dpmlist = await _context.DialPlanMembers
+                .Where(x => x.DialPlanId == toremove.DialPlanId)
+                .ToArrayAsync();
+
             if (dpmlist.Length > 0)
             {
                 _context.DialPlanMembers.RemoveRange(dpmlist);
@@ -593,7 +715,8 @@ namespace PbxHubApi.Services
 
         public async Task<bool> NumberPoolNameExists(int id)
         {
-            return await _context.NumberPoolNames.AnyAsync(x => x.NumberPoolNameId == id && x.DialPlanId != default);
+            return await _context.NumberPoolNames
+                .AnyAsync(x => x.NumberPoolNameId == id && x.DialPlanId != default);
         }
         #endregion
     }

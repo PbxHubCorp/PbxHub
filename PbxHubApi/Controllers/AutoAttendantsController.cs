@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
 using PbxHubApi.Common.AutoAttendantModels;
-using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -16,18 +15,16 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class AutoAttendantsController : ControllerBase
     {
-        private readonly CdynePBXContext _context;
-        private readonly AutoAttendantService _aas;
-        private readonly ClientService _cs;
+        private readonly IAutoAttendantService _aas;
+        private readonly IClientService _cs;
 
         /// <summary>
         /// Enables the user to create change and delete automated attendants for their system
         /// </summary>
-        public AutoAttendantsController(CdynePBXContext context)
+        public AutoAttendantsController(IAutoAttendantService aas, IClientService cs)
         {
-            _context = context;
-            _aas = new AutoAttendantService(_context);
-            _cs = new ClientService(_context);
+            _aas = aas;
+            _cs = cs;
         }
 
         /// <summary>

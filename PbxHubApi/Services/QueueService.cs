@@ -10,7 +10,29 @@ using System.Threading.Tasks;
 
 namespace PbxHubApi.Services
 {
-    public class QueueService
+    public interface IQueueService
+    {
+        Task<List<QueueDto>> GetQueues(int clientId);
+        Task<QueueDto> GetQueueDto(int id);
+        Task<Pbxqueue> GetPbxQueue(int id);
+        Task<List<QueueType>> GetQueueTypes();
+        Task<bool> EditPbxqueue(int queueid, QueueDto pbxqueuedto);
+        Task<QueueDto> PostPbxqueue(int clientid, QueueDto pbxqueuedto);
+        Task<bool> DeletePbxqueue(int id);
+        bool PbxqueueExists(int id);
+        Task<List<QueueMemberDto>> GetMembers(int queueid);
+        Task<List<UserDto>> GetEligibleMembers(int queueid);
+        Task<List<QueueMemberDto>> AddMembers(int queueid, List<UserDto> Users);
+        Task<bool> DeleteMember(int memberid);
+        bool PbxqueueMemberExists(int memberid);
+        Task<List<QueueSupervisor>> GetSupervisors(int queueid);
+        Task<List<UserDto>> GetEligibleSupervisors(int queueid);
+        Task<List<QueueSupervisor>> AddSupervisors(int queueid, List<UserDto> Users);
+        Task<bool> DeleteSupervisor(int supervisorid);
+        bool PbxqueueSupervisorExists(int supervisorid);
+    }
+
+    public class QueueService : IQueueService
     {
         private readonly CdynePBXContext _context;
         public QueueService(CdynePBXContext context)
@@ -21,7 +43,9 @@ namespace PbxHubApi.Services
         public async Task<List<QueueDto>> GetQueues(int clientId)
         {
             var ret = new List<QueueDto>();
-            var queues = await _context.Pbxqueues.Where(x => x.ClientId == clientId).ToListAsync();
+            var queues = await _context.Pbxqueues
+                .Where(x => x.ClientId == clientId)
+                .ToListAsync();
             foreach (var q in queues)
             {
                 var toadd = QueueDto.ToDto(q);
@@ -32,6 +56,7 @@ namespace PbxHubApi.Services
         }
 
         #region Queue
+
         public async Task<QueueDto> GetQueueDto(int id)
         {
             var queue = await _context.Pbxqueues.FindAsync(id);
@@ -47,7 +72,9 @@ namespace PbxHubApi.Services
 
         public async Task<List<QueueType>> GetQueueTypes()
         {
-            return await _context.QueueTypes.AsNoTracking().ToListAsync();
+            return await _context.QueueTypes
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public async Task<bool> EditPbxqueue(int queueid, QueueDto pbxqueuedto)
@@ -82,12 +109,18 @@ namespace PbxHubApi.Services
         {
             try
             {
-                var memberlist = await _context.PbxqueueMembers.Where(x => x.QueueId == id).ToListAsync();
+                var memberlist = await _context.PbxqueueMembers
+                    .Where(x => x.QueueId == id)
+                    .ToListAsync();
+
                 if (memberlist.Count > 0)
                 {
                     _context.PbxqueueMembers.RemoveRange(memberlist);
                 }
-                var supervisorlist = await _context.PbxqueueSupervisors.Where(x => x.QueueId == id).ToListAsync();
+                var supervisorlist = await _context.PbxqueueSupervisors
+                    .Where(x => x.QueueId == id)
+                    .ToListAsync();
+
                 if (supervisorlist.Count > 0)
                 {
                     _context.PbxqueueSupervisors.RemoveRange(supervisorlist);
@@ -109,7 +142,11 @@ namespace PbxHubApi.Services
 
         private async Task<int> GetQueueClientID(int queueid)
         {
-            return await _context.Pbxqueues.AsNoTracking().Where(x => x.QueueId == queueid).Select(x => x.ClientId).FirstOrDefaultAsync();
+            return await _context.Pbxqueues
+                .AsNoTracking()
+                .Where(x => x.QueueId == queueid)
+                .Select(x => x.ClientId)
+                .FirstOrDefaultAsync();
         }
 
         private void Merge(QueueDto p, ref Pbxqueue q)
@@ -131,12 +168,19 @@ namespace PbxHubApi.Services
 
         #region QueueMember
 
-
         public async Task<List<QueueMemberDto>> GetMembers(int queueid)
         {
             var clientid = await GetQueueClientID(queueid);
-            var userlist = await _context.PhoneUsers.AsNoTracking().Where(x => x.ClientId == clientid).ToListAsync();
-            var memberlist = await _context.PbxqueueMembers.AsNoTracking().Where(x => x.QueueId == queueid).ToListAsync();
+
+            var userlist = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid)
+                .ToListAsync();
+
+            var memberlist = await _context.PbxqueueMembers
+                .AsNoTracking()
+                .Where(x => x.QueueId == queueid)
+                .ToListAsync();
 
             var ret = (from a in memberlist
                        join b in userlist on a.UserId equals b.UserId
@@ -148,8 +192,17 @@ namespace PbxHubApi.Services
         public async Task<List<UserDto>> GetEligibleMembers(int queueid)
         {
             var clientid = await GetQueueClientID(queueid);
-            var memberlist = await _context.PbxqueueMembers.AsNoTracking().Where(x => x.QueueId == queueid).Select(x => x.UserId).ToListAsync();
-            var userlist = await _context.PhoneUsers.AsNoTracking().Where(x => !memberlist.Contains(x.UserId) && x.ClientId == clientid).Select(x => UserDto.ToDto(x)).ToListAsync();
+
+            var memberlist = await _context.PbxqueueMembers
+                .AsNoTracking()
+                .Where(x => x.QueueId == queueid)
+                .Select(x => x.UserId).ToListAsync();
+
+            var userlist = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => !memberlist.Contains(x.UserId) && x.ClientId == clientid)
+                .Select(x => UserDto.ToDto(x))
+                .ToListAsync();
 
             return userlist;
         }
@@ -179,8 +232,16 @@ namespace PbxHubApi.Services
             }
 
             var clientid = await GetQueueClientID(queueid);
-            var userlist = _context.PhoneUsers.Where(x => x.ClientId == clientid).Select(x => x).ToListAsync().Result;
-            var memberlist = _context.PbxqueueMembers.Where(x => x.QueueId == queueid).Select(x => x).ToListAsync().Result;
+
+            var userlist = _context.PhoneUsers
+                .Where(x => x.ClientId == clientid)
+                .Select(x => x)
+                .ToListAsync().Result;
+
+            var memberlist = _context.PbxqueueMembers
+                .Where(x => x.QueueId == queueid)
+                .Select(x => x)
+                .ToListAsync().Result;
 
             var ret = (from a in memberlist
                        join b in userlist on a.UserId equals b.UserId
@@ -205,7 +266,8 @@ namespace PbxHubApi.Services
 
         public bool PbxqueueMemberExists(int memberid)
         {
-            return _context.PbxqueueMembers.Any(e => e.PbxqueueMemberId == memberid);
+            return _context.PbxqueueMembers
+                .Any(e => e.PbxqueueMemberId == memberid);
         }
         #endregion
 
@@ -215,8 +277,16 @@ namespace PbxHubApi.Services
         {
 
             var clientid = await GetQueueClientID(queueid);
-            var userlist = await _context.PhoneUsers.AsNoTracking().Where(x => x.ClientId == clientid).ToListAsync();
-            var memberlist = await _context.PbxqueueSupervisors.AsNoTracking().Where(x => x.QueueId == queueid).ToListAsync();
+
+            var userlist = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid)
+                .ToListAsync();
+
+            var memberlist = await _context.PbxqueueSupervisors
+                .AsNoTracking()
+                .Where(x => x.QueueId == queueid)
+                .ToListAsync();
 
             var ret = (from a in memberlist
                        join b in userlist on a.UserId equals b.UserId
@@ -228,8 +298,17 @@ namespace PbxHubApi.Services
         public async Task<List<UserDto>> GetEligibleSupervisors(int queueid)
         {
             var clientid = await GetQueueClientID(queueid);
-            var memberlist = await _context.PbxqueueSupervisors.AsNoTracking().Where(x => x.QueueId == queueid).Select(x => x.UserId).ToListAsync();
-            var userlist = await _context.PhoneUsers.Where(x => !memberlist.Contains(x.UserId) && x.ClientId == clientid).Select(x => UserDto.ToDto(x)).ToListAsync();
+
+            var memberlist = await _context.PbxqueueSupervisors
+                .AsNoTracking()
+                .Where(x => x.QueueId == queueid)
+                .Select(x => x.UserId)
+                .ToListAsync();
+
+            var userlist = await _context.PhoneUsers
+                .Where(x => !memberlist.Contains(x.UserId) && x.ClientId == clientid)
+                .Select(x => UserDto.ToDto(x))
+                .ToListAsync();
 
             return userlist;
         }
@@ -258,8 +337,18 @@ namespace PbxHubApi.Services
                 throw; //ADDLOG
             }
             var clientid = await GetQueueClientID(queueid);
-            var userlist = await _context.PhoneUsers.AsNoTracking().Where(x => x.ClientId == clientid).Select(x => x).ToListAsync();
-            var memberlist = await _context.PbxqueueSupervisors.AsNoTracking().Where(x => x.QueueId == queueid).Select(x => x).ToListAsync();
+
+            var userlist = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid)
+                .Select(x => x)
+                .ToListAsync();
+
+            var memberlist = await _context.PbxqueueSupervisors
+                .AsNoTracking()
+                .Where(x => x.QueueId == queueid)
+                .Select(x => x)
+                .ToListAsync();
 
             var ret = (from a in memberlist
                        join b in userlist on a.UserId equals b.UserId
@@ -285,7 +374,8 @@ namespace PbxHubApi.Services
 
         public bool PbxqueueSupervisorExists(int supervisorid)
         {
-            return _context.PbxqueueSupervisors.Any(e => e.PbxqueueSupervisorId == supervisorid);
+            return _context.PbxqueueSupervisors
+                .Any(e => e.PbxqueueSupervisorId == supervisorid);
         }
         #endregion
     }

@@ -5,7 +5,6 @@ using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Services;
 using PbxHubApi.Wrapped;
-using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -17,18 +16,16 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class QueuesController : ControllerBase
     {
-        private readonly CdynePBXContext _context;
-        private readonly QueueService _qs;
-        private readonly ClientService _cs;
+        private readonly IQueueService _qs;
+        private readonly IClientService _cs;
 
         /// <summary>
         /// Allows the user to adjust Queue settings as well as add/remove users and supervisors
         /// </summary>
-        public QueuesController(CdynePBXContext context)
+        public QueuesController(IQueueService qs, IClientService cs)
         {
-            _context = context;
-            _qs = new QueueService(_context);
-            _cs = new ClientService(_context);
+            _qs = qs;
+            _cs = cs;
         }
 
         /// <summary>

@@ -14,7 +14,6 @@ namespace PbxHubApi.Services
     {
         public static Dictionary<string, string> ParseSpecialArgs(string Args)
         {
-
             Dictionary<string, string> SpecialArgs = new Dictionary<string, string>();
 
             if (Args == null)
@@ -127,7 +126,6 @@ namespace PbxHubApi.Services
             return (error, specialargs);
         }
 
-
         public static OpenHours ParseDateTimeArgs(string args)
         {
             var OpenHours = new OpenHours();
@@ -236,8 +234,6 @@ namespace PbxHubApi.Services
                 }
 
             }
-
-
             return OpenHours;
         }
 
@@ -296,6 +292,5 @@ namespace PbxHubApi.Services
             baIP[2] = tB;
             return new IPAddress(baIP);
         }
-
     }
 }

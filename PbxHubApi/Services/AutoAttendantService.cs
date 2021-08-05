@@ -17,7 +17,25 @@ using PbxHubApi.Common.SharedModels;
 /// </summary>
 namespace PbxHubApi.Services
 {
-    public class AutoAttendantService
+    public interface IAutoAttendantService
+    {
+        Task<List<AutoAttendant>> GetAllByClientId(int clientid);
+        Task<AutoAttendant> GetTemplate(int ClientID);
+        Task<AutoAttendant> GetAAById(int dialplanid);
+        Task<bool> DeleteAutoAttendant(int id);
+        Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentdigit, string transfermessage, int clientid);
+        Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa);
+        Task<AutoAttendant> EditAutoAttendant(int id, AutoAttendant naa);
+        bool DialPlanMemberDigitRouteMerge(DigitRoute dr, ref DialPlanMember dpm);
+        Task<List<DialPlanMember>> DigitRoutePlanMemberBuilder(DigitRoute dr, int dialplanid);
+        DialPlanMember DigitRouteToDialPlanMember(DigitRoute d);
+        Task<List<PbxTimeZone>> GetAllTimeZones();
+        bool AutoAttendantExistsById(int id);
+        bool AutoAttendantExistsByClientId(int clientid);
+        bool TemplateExists(int clientid);
+    }
+
+    public class AutoAttendantService : IAutoAttendantService
     {
         private enum DefaultLineNumbers
         {
@@ -45,6 +63,7 @@ namespace PbxHubApi.Services
         }
 
         private readonly CdynePBXContext _context;
+
         public AutoAttendantService(CdynePBXContext context)
         {
             _context = context;
@@ -53,7 +72,12 @@ namespace PbxHubApi.Services
         public async Task<List<AutoAttendant>> GetAllByClientId(int clientid)
         {
             var ret = new List<AutoAttendant>();
-            var dialplanidlist = await _context.DialPlans.AsNoTracking().Where(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant).Select(x => x.DialPlanId).ToListAsync();
+            var dialplanidlist = await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant)
+                .Select(x => x.DialPlanId)
+                .ToListAsync();
+
             if (dialplanidlist.Count > 0)
             {
                 foreach (var x in dialplanidlist)
@@ -67,7 +91,12 @@ namespace PbxHubApi.Services
 
         public async Task<AutoAttendant> GetTemplate(int ClientID)
         {
-            var templateDialPlanId = _context.DialPlanTemplates.AsNoTracking().Where(x => x.DialPlanTemplateId == 1).Select(x => x.DialPlanId).FirstOrDefault();
+            var templateDialPlanId = _context.DialPlanTemplates
+                .AsNoTracking()
+                .Where(x => x.DialPlanTemplateId == 1)
+                .Select(x => x.DialPlanId)
+                .FirstOrDefault();
+
             var AA = await GetAAById(templateDialPlanId);
             AA.id = default;
             AA.PlanName = "New AutoAttendant";
@@ -80,13 +109,30 @@ namespace PbxHubApi.Services
         {
             var AA = new AutoAttendant();
             AA.id = dialplanid;
-            var dp = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == dialplanid).FirstOrDefaultAsync();
-            AA.DidList = _context.NumberPools.Where(x => x.DialPlanId == dialplanid).Select(x => DidDto.DidToDto(x)).ToListAsync().Result;
+            var dp = await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == dialplanid)
+                .FirstOrDefaultAsync();
+
+            AA.DidList = _context.NumberPools
+                .Where(x => x.DialPlanId == dialplanid)
+                .Select(x => DidDto.DidToDto(x))
+                .ToListAsync().Result;
+
             AA.PlanName = dp.PlanName;
             AA.Type = (int)DialplanType.AutoAttendant;
             AA.ClientId = dp.ClientId;
-            var memberlist = await _context.DialPlanMembers.AsNoTracking().Where(x => x.DialPlanId == dialplanid).ToListAsync();
-            AA.TimeZone = await _context.PbxTimeZones.AsNoTracking().Where(x => x.PbxTimeZoneId == dp.TimeZoneId).FirstOrDefaultAsync();
+
+            var memberlist = await _context.DialPlanMembers
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == dialplanid)
+                .ToListAsync();
+
+            AA.TimeZone = await _context.PbxTimeZones
+                .AsNoTracking()
+                .Where(x => x.PbxTimeZoneId == dp.TimeZoneId)
+                .FirstOrDefaultAsync();
+
             AA.Routing = new List<DigitRoute>();
             var currentdigit = "";
             var transfermessage = "";
@@ -139,7 +185,6 @@ namespace PbxHubApi.Services
                             transfermessage = null;
                             continue;
                         }
-
                         AA.Routing.Add(dr);
                     }
                 }
@@ -173,13 +218,15 @@ namespace PbxHubApi.Services
                     AA.OpenHours3 = UtilityService.ParseDateTimeArgs(x.SpecialArgs);
                 }
             }
-
             return AA;
         }
 
         public async Task<bool> DeleteAutoAttendant(int id)
         {
-            var dialplantoremove = _context.DialPlans.Where(x=>x.DialPlanId == id && x.Type == (int)DialplanType.AutoAttendant).FirstOrDefault();
+            var dialplantoremove = _context.DialPlans
+                .Where(x=>x.DialPlanId == id && x.Type == (int)DialplanType.AutoAttendant)
+                .FirstOrDefault();
+
             if (dialplantoremove == default)
             {
                 return false;
@@ -188,7 +235,9 @@ namespace PbxHubApi.Services
             //Lets get rid of its traces as well //FIXTHIS Need to add a check to make sure its not in a CallFlow shouldnt allow it to be deleted if so. Instead lets return the Call Flow info so they can go check it or whatever
             if (_context.NumberPools.Any(x => x.DialPlanId == id))
             {
-                var npl = await _context.NumberPools.Where(x => x.DialPlanId == id).ToListAsync();
+                var npl = await _context.NumberPools
+                    .Where(x => x.DialPlanId == id)
+                    .ToListAsync();
 
                 foreach (var x in npl)
                 {
@@ -197,7 +246,10 @@ namespace PbxHubApi.Services
                 await _context.SaveChangesAsync();
             }
 
-            var memberlist = await _context.DialPlanMembers.Where(x => x.DialPlanId == id).ToListAsync();
+            var memberlist = await _context.DialPlanMembers
+                .Where(x => x.DialPlanId == id)
+                .ToListAsync();
+
             if (memberlist.Count > 0)
             {
                 _context.DialPlanMembers.RemoveRange(memberlist);
@@ -234,7 +286,6 @@ namespace PbxHubApi.Services
 
         public async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentdigit, string transfermessage, int clientid)
         {
-
             var dr = DigitRoute.GetDigitTemplate(x);
             if (x.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage)
             {
@@ -269,7 +320,10 @@ namespace PbxHubApi.Services
                 {
                     if (int.TryParse(extension, out int result))
                     {
-                        var user = await _context.PhoneUsers.Where(x => x.Extension == result && x.ClientId == clientid).FirstOrDefaultAsync();
+                        var user = await _context.PhoneUsers
+                            .Where(x => x.Extension == result && x.ClientId == clientid)
+                            .FirstOrDefaultAsync();
+
                         if (user != null)
                         {
                             dr.DestinationType = "User";
@@ -282,7 +336,10 @@ namespace PbxHubApi.Services
                 {
                     if (Guid.TryParse(dialplankey, out Guid dpk))
                     {
-                        var dp = _context.DialPlans.Where(x => x.DialPlanKey == dpk).FirstOrDefault();
+                        var dp = _context.DialPlans
+                            .Where(x => x.DialPlanKey == dpk)
+                            .FirstOrDefault();
+
                         if (dp != null)
                         {
                             var type = (DestinationTypes)dp.Type;
@@ -326,9 +383,18 @@ namespace PbxHubApi.Services
             await _context.SaveChangesAsync();
 
             var id = dp.DialPlanId;
-            var templateDialPlanId = _context.DialPlanTemplates.AsNoTracking().Where(x => x.DialPlanTemplateId == 1 && x.DialPlanTypeId == (int)DialplanType.AutoAttendant).Select(x => x.DialPlanId).FirstOrDefault();
+            var templateDialPlanId = _context.DialPlanTemplates
+                .AsNoTracking()
+                .Where(x => x.DialPlanTemplateId == 1 && x.DialPlanTypeId == (int)DialplanType.AutoAttendant)
+                .Select(x => x.DialPlanId)
+                .FirstOrDefault();
+
             //THIS CODE IS A DUPLICATE OF WHATS IN EDIT
-            var memberlist = await _context.DialPlanMembers.AsNoTracking().Where(x => x.DialPlanId == templateDialPlanId && (x.DialPlanExtension == default || x.DialPlanExtension == "open")).ToListAsync();
+            var memberlist = await _context.DialPlanMembers
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == templateDialPlanId && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
+                .ToListAsync();
+
             foreach (var x in memberlist)
             {
                 if (x.DialPlanExtension == default)
@@ -479,7 +545,10 @@ namespace PbxHubApi.Services
             await _context.SaveChangesAsync();
 
             //THIS CODE IS A DUPLICATE OF WHATS IN CREATE
-            var dpmstoedit = await _context.DialPlanMembers.Where(x => x.DialPlanId == id && (x.DialPlanExtension == default || x.DialPlanExtension == "open")).ToListAsync();
+            var dpmstoedit = await _context.DialPlanMembers
+                .Where(x => x.DialPlanId == id && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
+                .ToListAsync();
+
             foreach (var x in dpmstoedit)
             {
                 if (x.DialPlanExtension == default)
@@ -660,7 +729,10 @@ namespace PbxHubApi.Services
                     }
                     else
                     {
-                        var Old = await _context.DialPlanMembers.Where(x => x.DialPlanId == naa.id && x.DialPlanExtension == dr.Digit).ToListAsync();
+                        var Old = await _context.DialPlanMembers
+                            .Where(x => x.DialPlanId == naa.id && x.DialPlanExtension == dr.Digit)
+                            .ToListAsync();
+
                         _context.RemoveRange(Old);
                         await _context.SaveChangesAsync();
 
@@ -720,7 +792,11 @@ namespace PbxHubApi.Services
                             dpm1.SpecialArgs = default;
                         }
                         dpml.Add(dpm1);
-                        var user = _context.PhoneUsers.AsNoTracking().Where(x => x.UserId == dr.DestinationId).FirstOrDefault();
+                        var user = _context.PhoneUsers
+                            .AsNoTracking()
+                            .Where(x => x.UserId == dr.DestinationId)
+                            .FirstOrDefault();
+
                         dpm2.DialPlanId = dialplanid;
                         dpm2.DialPlanExtension = dr.Digit;
                         dpm2.ExtensionLineNum = 2;
@@ -746,7 +822,10 @@ namespace PbxHubApi.Services
                             dpm1.SpecialArgs = default;
                         }
                         dpml.Add(dpm1);
-                        var aadialplan = _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == dr.DestinationId).FirstOrDefault();
+                        var aadialplan = _context.DialPlans
+                            .AsNoTracking()
+                            .Where(x => x.DialPlanId == dr.DestinationId)
+                            .FirstOrDefault();
                         dpm2.DialPlanId = dialplanid;
                         dpm2.DialPlanExtension = dr.Digit;
                         dpm2.ExtensionLineNum = 2;
@@ -772,7 +851,11 @@ namespace PbxHubApi.Services
                             dpm1.SpecialArgs = default;
                         }
                         dpml.Add(dpm1);
-                        var cfdialplan = _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == dr.DestinationId).FirstOrDefault();
+                        var cfdialplan = _context.DialPlans
+                            .AsNoTracking()
+                            .Where(x => x.DialPlanId == dr.DestinationId)
+                            .FirstOrDefault();
+
                         dpm2.DialPlanId = dialplanid;
                         dpm2.DialPlanExtension = dr.Digit;
                         dpm2.ExtensionLineNum = 2;
@@ -799,40 +882,44 @@ namespace PbxHubApi.Services
                         break;
                 }
             });
-
             return dpml;
         }
 
-
-
-        public static DialPlanMember DigitRouteToDialPlanMember(DigitRoute d) =>
-        new DialPlanMember
+        public DialPlanMember DigitRouteToDialPlanMember(DigitRoute d)
         {
-            DialPlanExtension = d.Digit,
-            ExtensionLineNum = d.ExtensionLineNum,
-            ApplicationId = (int)d.ApplicationId,
-            SpecialArgs = d.DestinationType == "User" ? "User" : d.DestinationType == "AutoAttendant" ? "AutoAttendant" : d.DestinationType == "CallFlow" ? "CallFlow" : "n/a",
-            Note = d.DestinationId.ToString()
-        };
+            return new DialPlanMember
+            {
+                DialPlanExtension = d.Digit,
+                ExtensionLineNum = d.ExtensionLineNum,
+                ApplicationId = (int)d.ApplicationId,
+                SpecialArgs = d.DestinationType == "User" ? "User" : d.DestinationType == "AutoAttendant" ? "AutoAttendant" : d.DestinationType == "CallFlow" ? "CallFlow" : "n/a",
+                Note = d.DestinationId.ToString()
+            };
+        }
 
         public async Task<List<PbxTimeZone>> GetAllTimeZones()
         {
-            return await _context.PbxTimeZones.AsNoTracking().ToListAsync();
+            return await _context.PbxTimeZones
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public bool AutoAttendantExistsById(int id)
         {
-            return _context.DialPlans.Any(x => x.DialPlanId == id && x.Type == (int)DialplanType.AutoAttendant);
+            return _context.DialPlans
+                .Any(x => x.DialPlanId == id && x.Type == (int)DialplanType.AutoAttendant);
         }
 
         public bool AutoAttendantExistsByClientId(int clientid)
         {
-            return _context.DialPlans.Any(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant);
+            return _context.DialPlans
+                .Any(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant);
         }
 
         public bool TemplateExists(int clientid)
         {
-            return _context.DialPlans.Any(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant);
+            return _context.DialPlans
+                .Any(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant);
         }
     }
 }

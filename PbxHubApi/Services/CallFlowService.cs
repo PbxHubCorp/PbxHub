@@ -11,7 +11,29 @@ using PbxHubApi.Common.SharedModels;
 
 namespace PbxHubApi.Services
 {
-    public class CallFlowService
+    public interface ICallFlowService
+    {
+        Task<List<Extension>> GetExtensions(int id);
+        bool ExtensionExists(int cfid, string extensionname);
+        Task<CallFlow> AddExtension(int cfid, Extension ext);
+        Task<CallFlow> DeleteExtension(int cfid, string extensionname);
+        Task<CallFlow> ChangeExtensionName(int cfid, List<Extension> extlist);
+        Task<List<PbxTimeZone>> GetAllTimeZones();
+        bool CallFlowExists(int cfid);
+        Task<CallFlow> GetCallFlowById(int id);
+        Task<bool> DeleteCallFlow(int callflowid);
+        Task<CallFlow> GetCallFlowTemplate(int clientid);
+        Task<List<CallFlow>> GetCallFlowsByClientId(int clientid);
+        Task<CallFlow> ChangeNameAndTimeZone(int id, CallFlow cf);
+        Task<CallFlow> CreateCallFlow(CallFlow ncf);
+        Task<bool> StepExists(int stepid);
+        Task<CallFlow> AddNewStep(int cfid, Step s);
+        Task<CallFlow> EditStep(int cfid, Step s);
+        Task<CallFlow> DeleteStep(int cfid, int stepid);
+        Task<List<DestinationType>> GetDetinationTypes();
+    }
+
+    public class CallFlowService : ICallFlowService
     {
         private readonly CdynePBXContext _context;
         public CallFlowService(CdynePBXContext context)
@@ -23,8 +45,14 @@ namespace PbxHubApi.Services
         {
             List<Extension> ret = new List<Extension>();
 
-            var Extensions = await _context.DialPlanMembers.AsNoTracking().Where(x => x.DialPlanId == id && x.DialPlanExtension != default).Select(x => x.DialPlanExtension.Trim()).ToListAsync();
+            var Extensions = await _context.DialPlanMembers
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == id && x.DialPlanExtension != default)
+                .Select(x => x.DialPlanExtension.Trim())
+                .ToListAsync();
+
             var distinctlist = Extensions.Distinct();
+
             foreach (var x in distinctlist)
             {
                 ret.Add(new Extension() { Name = x });
@@ -35,7 +63,8 @@ namespace PbxHubApi.Services
 
         public bool ExtensionExists(int cfid, string extensionname)
         {
-            return _context.DialPlanMembers.Any(x => x.DialPlanId == cfid && x.DialPlanExtension == extensionname);
+            return _context.DialPlanMembers
+                .Any(x => x.DialPlanId == cfid && x.DialPlanExtension == extensionname);
         }
 
         public async Task<CallFlow> AddExtension(int cfid, Extension ext)
@@ -59,7 +88,10 @@ namespace PbxHubApi.Services
         public async Task<CallFlow> DeleteExtension(int cfid, string extensionname)
         {
             //already checked if its a duplicate in the controller so just remove them
-            var memberlist = await _context.DialPlanMembers.Where(x => x.DialPlanId == cfid && x.DialPlanExtension == extensionname).ToListAsync();
+            var memberlist = await _context.DialPlanMembers
+                .Where(x => x.DialPlanId == cfid && x.DialPlanExtension == extensionname)
+                .ToListAsync();
+
             _context.DialPlanMembers.RemoveRange(memberlist);
             await _context.SaveChangesAsync();
 
@@ -77,13 +109,16 @@ namespace PbxHubApi.Services
             var oldext = extlist[0];
             var newext = extlist[1];
 
+            var memberlist = await _context.DialPlanMembers
+                .Where(x => x.DialPlanId == cfid && x.DialPlanExtension == oldext.Name)
+                .ToListAsync();
 
-            var memberlist = await _context.DialPlanMembers.Where(x => x.DialPlanId == cfid && x.DialPlanExtension == oldext.Name).ToListAsync();
             foreach (var x in memberlist)
             {
                 x.DialPlanExtension = newext.Name.Trim().ToLower();
                 _context.Entry(x).State = EntityState.Modified;
             }
+
             await _context.SaveChangesAsync();
 
             if (oldext.Name == "start")
@@ -96,19 +131,26 @@ namespace PbxHubApi.Services
 
         public async Task<List<PbxTimeZone>> GetAllTimeZones()
         {
-            return await _context.PbxTimeZones.AsNoTracking().ToListAsync();
+            return await _context.PbxTimeZones
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         public bool CallFlowExists(int cfid)
         {
-            return _context.DialPlans.Any(x => x.DialPlanId == cfid);
+            return _context.DialPlans
+                .Any(x => x.DialPlanId == cfid);
         }
 
         public async Task<CallFlow> GetCallFlowById(int id)
         {
             var ret = new CallFlow();
 
-            var dp = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == id).FirstOrDefaultAsync();
+            var dp = await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == id)
+                .FirstOrDefaultAsync();
+
             if (dp == null)
             {
                 //ADDLOG DialPlan error
@@ -116,8 +158,16 @@ namespace PbxHubApi.Services
             }
 
             ret.ClientId = (int)dp.ClientId;
-            ret.TimeZone = await _context.PbxTimeZones.AsNoTracking().Where(x => x.PbxTimeZoneId == dp.TimeZoneId).FirstOrDefaultAsync();
-            var dpm = await _context.DialPlanMembers.AsNoTracking().Where(x => x.DialPlanId == dp.DialPlanId).ToListAsync();
+
+            ret.TimeZone = await _context.PbxTimeZones
+                .AsNoTracking().Where(x => x.PbxTimeZoneId == dp.TimeZoneId)
+                .FirstOrDefaultAsync();
+
+            var dpm = await _context.DialPlanMembers
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == dp.DialPlanId)
+                .ToListAsync();
+
             if (dpm == null)
             {
                 //ADDLOG DialPlanMember error
@@ -134,7 +184,7 @@ namespace PbxHubApi.Services
                 {
                     continue;
                 }
-                ret.Steps.Add(await DialPLanMemberToStep(x, (int)dp.ClientId));
+                ret.Steps.Add(await DialPlanMemberToStep(x, (int)dp.ClientId));
             }
 
             return ret;
@@ -143,7 +193,10 @@ namespace PbxHubApi.Services
         public async Task<bool> DeleteCallFlow(int callflowid)
         {
 
-            var list = await _context.NumberPools.Where(x => x.DialPlanId == callflowid).ToListAsync();
+            var list = await _context.NumberPools
+                .Where(x => x.DialPlanId == callflowid)
+                .ToListAsync();
+
             if (list.Count > 0)
             {
                 foreach (var x in list)
@@ -153,15 +206,18 @@ namespace PbxHubApi.Services
                 }
             }
 
-
             var dptoremove = await _context.DialPlans.FindAsync(callflowid);
+
             if (dptoremove == null)
             {
                 return false;
             }
 
 
-            var dpmstoremove = await _context.DialPlanMembers.Where(x => x.DialPlanId == callflowid).ToListAsync();
+            var dpmstoremove = await _context.DialPlanMembers
+                .Where(x => x.DialPlanId == callflowid)
+                .ToListAsync();
+
             if (dptoremove == null)
             {
                 _context.DialPlans.Remove(dptoremove);
@@ -198,19 +254,21 @@ namespace PbxHubApi.Services
                 }
                 catch (Exception)
                 {
-
                     return false;
                 }
 
                 return true;
-
             }
-
         }
 
         public async Task<CallFlow> GetCallFlowTemplate(int clientid)
         {
-            var templateDialPlanId = _context.DialPlanTemplates.AsNoTracking().Where(x => x.DialPlanTemplateId == 2).Select(x => x.DialPlanId).FirstOrDefault();
+            var templateDialPlanId = _context.DialPlanTemplates
+                .AsNoTracking()
+                .Where(x => x.DialPlanTemplateId == 2)
+                .Select(x => x.DialPlanId)
+                .FirstOrDefault();
+
             var ret = await GetCallFlowById(templateDialPlanId);
             ret.id = default;
             ret.Name = "New Call Flow";
@@ -220,9 +278,13 @@ namespace PbxHubApi.Services
 
         public async Task<List<CallFlow>> GetCallFlowsByClientId(int clientid)
         {
-
             var ret = new List<CallFlow>();
-            var dialplanidlist = await _context.DialPlans.AsNoTracking().Where(x => x.ClientId == clientid && x.Type == (int)DialplanType.CallFlow).Select(x => x.DialPlanId).ToListAsync();
+            var dialplanidlist = await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientid && x.Type == (int)DialplanType.CallFlow)
+                .Select(x => x.DialPlanId)
+                .ToListAsync();
+
             if (dialplanidlist.Count > 0)
             {
                 foreach (var x in dialplanidlist)
@@ -231,7 +293,6 @@ namespace PbxHubApi.Services
                     ret.Add(aa);
                 }
             }
-
             return ret;
         }
 
@@ -242,7 +303,6 @@ namespace PbxHubApi.Services
             dptoedit.TimeZoneId = dptoedit.TimeZoneId == cf.TimeZone.PbxTimeZoneId ? dptoedit.TimeZoneId : cf.TimeZone.PbxTimeZoneId;
             _context.Entry(dptoedit).State = EntityState.Modified;
             await _context.SaveChangesAsync();
-
             return await GetCallFlowById(id);
         }
 
@@ -260,8 +320,17 @@ namespace PbxHubApi.Services
             await _context.SaveChangesAsync();
 
             //need to create the defaults that the client doesn't see first
-            var templateDialPlanId = _context.DialPlanTemplates.AsNoTracking().Where(x => x.DialPlanTemplateId == 2 && x.DialPlanTypeId == (int)DialplanType.CallFlow).Select(x => x.DialPlanId).FirstOrDefault();
-            var memberlist = await _context.DialPlanMembers.AsNoTracking().Where(x => x.DialPlanId == templateDialPlanId && x.DialPlanExtension == default).ToListAsync();
+            var templateDialPlanId = _context.DialPlanTemplates
+                .AsNoTracking()
+                .Where(x => x.DialPlanTemplateId == 2 && x.DialPlanTypeId == (int)DialplanType.CallFlow)
+                .Select(x => x.DialPlanId)
+                .FirstOrDefault();
+
+            var memberlist = await _context.DialPlanMembers
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == templateDialPlanId && x.DialPlanExtension == default)
+                .ToListAsync();
+
             foreach (var x in memberlist)
             {
                 if (x.DialPlanExtension != default)
@@ -287,19 +356,28 @@ namespace PbxHubApi.Services
 
         public async Task<bool> StepExists(int stepid)
         {
-            return await _context.DialPlanMembers.AnyAsync(x => x.PlanMemberId == stepid);
+            return await _context.DialPlanMembers
+                .AnyAsync(x => x.PlanMemberId == stepid);
         }
 
         public async Task<CallFlow> AddNewStep(int cfid, Step s)
         {
             //check extension and step number to see if others need to be adjusted
-            var match = _context.DialPlanMembers.Any(x => x.DialPlanId == cfid && x.DialPlanExtension == s.StepExtension.Name && x.ExtensionLineNum == s.StepNumber);
+            var match = _context.DialPlanMembers
+                .Any(x => x.DialPlanId == cfid && x.DialPlanExtension == s.StepExtension.Name && x.ExtensionLineNum == s.StepNumber);
+
             if (match)
             {
-                var memberlist = await _context.DialPlanMembers.Where(x => x.DialPlanId == cfid && x.DialPlanExtension == s.StepExtension.Name).ToListAsync();
+                var memberlist = await _context.DialPlanMembers
+                    .Where(x => x.DialPlanId == cfid && x.DialPlanExtension == s.StepExtension.Name)
+                    .ToListAsync();
+
                 foreach (var item in memberlist)
                 {
-                    if (item.ExtensionLineNum < s.StepNumber) continue;
+                    if (item.ExtensionLineNum < s.StepNumber)
+                    {
+                        continue;
+                    }
 
                     item.ExtensionLineNum++;
                     _context.Entry(item).State = EntityState.Modified;
@@ -307,19 +385,18 @@ namespace PbxHubApi.Services
                 await _context.SaveChangesAsync();
             }
 
-
             var dpm = await DialPlanMemberFromStep(cfid, s);
             _context.DialPlanMembers.Add(dpm);
             await _context.SaveChangesAsync();
             return await GetCallFlowById(cfid);
-
             // var memberlist = await _context.DialPlanMembers.AsNoTracking().Where(x => x.DialPlanId == cfid && x.DialPlanExtension == s.StepExtension.Name).ToListAsync();
-
         }
 
         public async Task<CallFlow> EditStep(int cfid, Step s)
         {
-            var dpmtoedit = await _context.DialPlanMembers.Where(x => x.PlanMemberId == s.Id).FirstOrDefaultAsync();
+            var dpmtoedit = await _context.DialPlanMembers
+                .Where(x => x.PlanMemberId == s.Id)
+                .FirstOrDefaultAsync();
 
             var newdpm = await DialPlanMemberFromStep(cfid, s);
 
@@ -332,10 +409,12 @@ namespace PbxHubApi.Services
             return await GetCallFlowById(cfid);
         }
 
-
         public async Task<CallFlow> DeleteStep(int cfid, int stepid)
         {
-            var dptoremove = await _context.DialPlanMembers.Where(x => x.PlanMemberId == stepid).FirstOrDefaultAsync();
+            var dptoremove = await _context.DialPlanMembers
+                .Where(x => x.PlanMemberId == stepid)
+                .FirstOrDefaultAsync();
+
             if (dptoremove == null)
             {
                 return await GetCallFlowById(cfid);
@@ -346,7 +425,13 @@ namespace PbxHubApi.Services
                 return await GetCallFlowById(cfid); // can not delete the only step in the start extension 
             }
 
-            var list = await _context.DialPlanMembers.AsNoTracking().Where(x => x.DialPlanId == cfid && x.DialPlanExtension == dptoremove.DialPlanExtension).Select(x => x.ExtensionLineNum).OrderByDescending(x => x).ToListAsync();
+            var list = await _context.DialPlanMembers
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == cfid && x.DialPlanExtension == dptoremove.DialPlanExtension)
+                .Select(x => x.ExtensionLineNum)
+                .OrderByDescending(x => x)
+                .ToListAsync();
+
             if (list != null)
             {
                 short max = list.Max();
@@ -360,15 +445,20 @@ namespace PbxHubApi.Services
                     _context.DialPlanMembers.Remove(dptoremove);
                     await _context.SaveChangesAsync();
 
-                    var memberlist = await _context.DialPlanMembers.Where(x => x.DialPlanId == cfid && x.DialPlanExtension == dptoremove.DialPlanExtension).ToListAsync();
+                    var memberlist = await _context.DialPlanMembers
+                        .Where(x => x.DialPlanId == cfid && x.DialPlanExtension == dptoremove.DialPlanExtension)
+                        .ToListAsync();
+
                     foreach (var item in memberlist)
                     {
-                        if (item.ExtensionLineNum < dptoremove.ExtensionLineNum) continue;
+                        if (item.ExtensionLineNum < dptoremove.ExtensionLineNum)
+                        {
+                            continue;
+                        }
 
                         item.ExtensionLineNum--;
                         _context.Entry(item).State = EntityState.Modified;
                     }
-
                     await _context.SaveChangesAsync();
                 }
             }
@@ -376,7 +466,6 @@ namespace PbxHubApi.Services
             {
                 throw new NotImplementedException(); //ADDLOG dialplan does not exist ? shouldn't ever happen unless someone is meddling in the database or breaks something in the API
             }
-
             return await GetCallFlowById(cfid);
         }
 
@@ -406,8 +495,16 @@ namespace PbxHubApi.Services
                     {
                         throw new NotImplementedException(); //addlog no loops
                     }
-                    var dialPlan = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == cfid).FirstOrDefaultAsync();
-                    var timeZone = await _context.PbxTimeZones.AsNoTracking().Where(x => x.PbxTimeZoneId == dialPlan.TimeZoneId).FirstOrDefaultAsync();
+                    var dialPlan = await _context.DialPlans
+                        .AsNoTracking()
+                        .Where(x => x.DialPlanId == cfid)
+                        .FirstOrDefaultAsync();
+
+                    var timeZone = await _context.PbxTimeZones
+                        .AsNoTracking()
+                        .Where(x => x.PbxTimeZoneId == dialPlan.TimeZoneId)
+                        .FirstOrDefaultAsync();
+
                     dpm.ApplicationId = (int)Applications.TimeCheck;
                     dpm.Note = string.IsNullOrEmpty(s.Description) ? "TimeCheck " : s.Description;
                     (error, specialargs) = await UtilityService.SpecialArgsBuilder(Applications.TimeCheck.ToString(), s.TimeCheckHours, timeZone, s.TimeCheckExtension.Name);
@@ -420,7 +517,11 @@ namespace PbxHubApi.Services
                 case CallFlowApplication.Destination:
                     if (s.Destination.Type.id == (int)DestinationTypes.Queue)
                     {
-                        var queue = await _context.Pbxqueues.AsNoTracking().Where(x => x.QueueId == s.Destination.id).FirstOrDefaultAsync();
+                        var queue = await _context.Pbxqueues
+                            .AsNoTracking()
+                            .Where(x => x.QueueId == s.Destination.id)
+                            .FirstOrDefaultAsync();
+
                         (error, specialargs) = await UtilityService.SpecialArgsBuilder(Applications.Queue_QueueWait.ToString(), queue);
                         if (!error)
                         {
@@ -431,43 +532,56 @@ namespace PbxHubApi.Services
                     }
                     if (s.Destination.Type.id == (int)DestinationTypes.AutoAttendant)
                     {
-                        var dialplan = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == s.Destination.id).FirstOrDefaultAsync();
+                        var dialplan = await _context.DialPlans
+                            .AsNoTracking()
+                            .Where(x => x.DialPlanId == s.Destination.id)
+                            .FirstOrDefaultAsync();
+
                         dpm.SpecialArgs = $"dialplan={dialplan.DialPlanKey}";
                         dpm.ApplicationId = (int)Applications.Goto;
                         dpm.Note = string.IsNullOrEmpty(s.Description) ? "AutoAttendant" : s.Description;
                     }
                     if (s.Destination.Type.id == (int)DestinationTypes.CallFlow)
                     {
-                        var dialplan = await _context.DialPlans.AsNoTracking().Where(x => x.DialPlanId == s.Destination.id).FirstOrDefaultAsync();
+                        var dialplan = await _context.DialPlans
+                            .AsNoTracking()
+                            .Where(x => x.DialPlanId == s.Destination.id)
+                            .FirstOrDefaultAsync();
+
                         dpm.SpecialArgs = $"dialplan={dialplan.DialPlanKey}";
                         dpm.ApplicationId = (int)Applications.Goto;
                         dpm.Note = string.IsNullOrEmpty(s.Description) ? "CallFlow" : s.Description;
                     }
                     if (s.Destination.Type.id == (int)DestinationTypes.User)
                     {
-                        var user = await _context.PhoneUsers.AsNoTracking().Where(x => x.UserId == s.Destination.id).FirstOrDefaultAsync();
+                        var user = await _context.PhoneUsers
+                            .AsNoTracking()
+                            .Where(x => x.UserId == s.Destination.id)
+                            .FirstOrDefaultAsync();
+
                         dpm.ApplicationId = (int)Applications.Dial;
                         dpm.SpecialArgs = $"todial={user.Extension};allowvoicemail=false;ringtime=9";
                         dpm.Note = string.IsNullOrEmpty(s.Description) ? "User" : s.Description;
                     }
                     if (s.Destination.Type.id == (int)DestinationTypes.Voicemail)
                     {
-                        var user = await _context.PhoneUsers.AsNoTracking().Where(x => x.UserId == s.Destination.id && x.VoicemailEnabled).FirstOrDefaultAsync();
+                        var user = await _context.PhoneUsers
+                            .AsNoTracking()
+                            .Where(x => x.UserId == s.Destination.id && x.VoicemailEnabled)
+                            .FirstOrDefaultAsync();
+
                         dpm.ApplicationId = (int)Applications.Dial;
                         dpm.SpecialArgs = $"todial={user.Extension};allowvoicemail=true;ringtime=1";
                         dpm.Note = string.IsNullOrEmpty(s.Description) ? "Voicemail" : s.Description;
                     }
-
                     break;
                 default:
                     break;
             }
-
             return dpm;
         }
 
-
-        private async Task<Step> DialPLanMemberToStep(DialPlanMember dpm, int clientid)
+        private async Task<Step> DialPlanMemberToStep(DialPlanMember dpm, int clientid)
         {
             var toadd = new Step();
             toadd.Id = dpm.PlanMemberId;
@@ -494,7 +608,10 @@ namespace PbxHubApi.Services
                             {
                                 if (int.TryParse(extension, out int result))
                                 {
-                                    var user = await _context.PhoneUsers.Where(x => x.Extension == result && x.ClientId == clientid).FirstOrDefaultAsync();
+                                    var user = await _context.PhoneUsers
+                                        .Where(x => x.Extension == result && x.ClientId == clientid)
+                                        .FirstOrDefaultAsync();
+
                                     if (user != null)
                                     {
                                         var _destinationtype = vmallowed ? DestinationTypes.Voicemail : DestinationTypes.User;
@@ -514,7 +631,10 @@ namespace PbxHubApi.Services
                     {
                         if (Guid.TryParse(dialplankey, out Guid dpk))
                         {
-                            var dp = _context.DialPlans.Where(x => x.DialPlanKey == dpk).FirstOrDefault();
+                            var dp = _context.DialPlans
+                                .Where(x => x.DialPlanKey == dpk)
+                                .FirstOrDefault();
+
                             if (dp != null)
                             {
                                 toadd.Destination = new Destination(dp.DialPlanId, dp.PlanName, (DestinationTypes)dp.Type);
@@ -530,7 +650,10 @@ namespace PbxHubApi.Services
                     {
                         if (Guid.TryParse(queuekey, out Guid qk))
                         {
-                            var pbxqueue = _context.Pbxqueues.Where(x => x.QueueKey == qk).FirstOrDefault();
+                            var pbxqueue = _context.Pbxqueues
+                                .Where(x => x.QueueKey == qk)
+                                .FirstOrDefault();
+
                             if (pbxqueue != null)
                             {
                                 toadd.Destination = new Destination(pbxqueue.QueueId, pbxqueue.QueueName, DestinationTypes.Queue);
@@ -570,6 +693,5 @@ namespace PbxHubApi.Services
                 return ret;
             });
         }
-
     }
 }
