@@ -9,6 +9,7 @@ using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.CallFlowModels;
+using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -139,13 +140,14 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{clientId}")]
         public async Task<IActionResult> Delete(int clientId, LoginInfo login)
         {
-            //FIXTHIS 1 : Need to Finish the archiving for all tables _cs.Archive()
             if (!_cs.ClientExists(clientId))
             {
                 return NotFound();
             }
 
-            return await _cs.DeleteClient(clientId) ? NoContent() : BadRequest();
+            var (error, message) = await _cs.Archive(clientId, login);
+
+            return Ok(new Response<bool>(error, message));
         }
 
         /// <summary>

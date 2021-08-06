@@ -1,6 +1,11 @@
 ﻿using System;
+using System.Linq;
 using System.Security.Cryptography;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.Common;
+using PbxHubApi.Common.UserModels;
+using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Services
 {
@@ -35,6 +40,29 @@ namespace PbxHubApi.Services
                 byte[] hashData = rfc2898DeriveBytes.GetBytes(HashSize);
                 return Convert.ToBase64String(hashData) == hash;
             }
+        }
+
+        public static bool CheckPermissions(LoginInfo logininfo, int permissionlevel, CdynePBXContext _context, out string message)
+        {
+            var luser = _context.LoginUsers.Where(x => x.Email == logininfo.email).FirstOrDefault();
+
+            if (!VerifyPassword(logininfo.password, luser.Hash, luser.Salt))
+            {
+                message = "Invalid Password";
+                return false;
+            }
+
+            if (luser.AuthLevel <= permissionlevel)
+            {
+                message = "User Has Permission";
+                return true;
+            }
+            else
+            {
+                message = "User Does Not Have Permission";
+                return false;
+            }
+
         }
 
         //public static byte[] Hash(string value, byte[] salt)

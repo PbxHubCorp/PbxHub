@@ -6,12 +6,16 @@ using System.Threading.Tasks;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
+using System.Collections.Concurrent;
+using PbxHubApi.Models.PbxModels;
+using System;
+using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Services
 {
     public interface IClientService
     {
-        Task<(bool error, string message)> Archive(ClientDto clientdto);
+        Task<(bool error, string message)> Archive(int cid, LoginInfo loginInfo);
         Task<List<ClientDto>> GetClients(int clientId = 0);
         Task<ClientDto> PostClient(ClientDto clientDto);
         Task<ClientDto> GetById(int clientId);
@@ -31,12 +35,90 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<(bool error, string message)> Archive(ClientDto clientdto)
+        public async Task<(bool error, string message)> Archive(int cid, LoginInfo loginInfo)
         {
-            var _qs = new QueueService(_context);
-            var _us = new QueueService(_context);
-            var _nrs = new NumberRoutingService(_context);
-            return (false, "");
+
+            try
+            {
+
+                string message = "";
+                
+                if (!AuthService.CheckPermissions(loginInfo, 1, _context, out message))
+                {
+                    return (false, message);
+                }
+
+                var client = await _context.Clients
+                    .Where(x => x.ClientId == cid)
+                    .FirstOrDefaultAsync();
+                client.Archive = true; //doing this first should prevent any other changes from being made to the client.
+                client.KeyEnabled = false;
+                _context.Entry(client).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                var _us = new UserService(_context);
+
+                var userlist = await _context.PhoneUsers
+                    .Where(x => x.ClientId == cid)
+                    .ToListAsync();
+                foreach (var user in userlist)
+                {
+                    await _us.ArchivePhoneUser(user.UserId);
+                }
+
+                var qlist = await _context.Pbxqueues
+                    .Where(x => x.ClientId == cid)
+                    .ToListAsync();
+                _context.Pbxqueues.RemoveRange(qlist);
+                await _context.SaveChangesAsync();
+
+                var numberpoolnames = await _context.NumberPoolNames
+                    .Where(x => x.ClientId == cid)
+                    .ToListAsync();
+                _context.NumberPoolNames.RemoveRange(numberpoolnames);
+                await _context.SaveChangesAsync();
+
+                var numberpools = await _context.NumberPools
+                    .Where(x => x.ClientId == cid)
+                    .ToListAsync();
+                _context.NumberPools.RemoveRange(numberpools);
+                await _context.SaveChangesAsync();
+
+                var dialplans = await _context.DialPlans
+                    .Where(x => x.ClientId == cid)
+                    .ToListAsync();
+
+                foreach (var dp in dialplans)
+                {
+                    var dpms = await _context.DialPlanMembers
+                        .Where(x => x.DialPlanId == dp.DialPlanId)
+                        .ToListAsync();
+                    _context.DialPlanMembers.RemoveRange(dpms);
+                    await _context.SaveChangesAsync();
+                    dpms = null;
+                }
+
+                _context.DialPlans.RemoveRange(dialplans);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                
+                return (false, "database error");
+            }
+
+            return (true,"Client was Archived Succssfully.");
+        }
+
+        public void RemoveSoundFiles(int cid)
+        {
+            _ = Task.Run(async () => 
+            {
+                CdynePBXSoundContext sc = new CdynePBXSoundContext();
+                var soundfiles = await sc.SoundFiles.Where(x => x.ClientId == cid).ToListAsync();
+                sc.SoundFiles.RemoveRange(soundfiles);
+                await sc.SaveChangesAsync();
+            });
         }
 
         public async Task<List<ClientDto>> GetClients(int clientId = 0)
@@ -175,13 +257,12 @@ namespace PbxHubApi.Services
             {
                 return false;
             }
-            return _context.Clients.Any(e => e.ClientId == id);
+            return _context.Clients.Any(e => e.ClientId == id && !e.Archive);
         }
 
         public bool ClientChildrenExist(int id)
-        {         
-            return _context.Clients
-                .Any(e => e.ParentClient == id && !e.Archive);
+        {
+            return _context.Clients.Any(e => e.ParentClient == id && !e.Archive);
         }
     }
 }
