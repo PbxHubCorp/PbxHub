@@ -3,7 +3,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject INumberRouteService NumberRouteService
+@inject ICallerIdPoolsService CallerIdPoolsService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -52,10 +52,10 @@
         IsProcessing = true;
         try
         {
-            PoolTypes = (await NumberRouteService.GetCallerIdPoolTypes()).ToList();
+            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).ToList();
             if (IsEditPage)
             {
-                CallerIdPool = await NumberRouteService.GetCallerIdPool(Id);
+                CallerIdPool = await CallerIdPoolsService.Get(Id);
             }
             else
             {
@@ -82,14 +82,14 @@
         {
             if (IsEditPage)
             {
-                CallerIdPool = await NumberRouteService.EditCallerIdPool(callerIdPool);
+                CallerIdPool = await CallerIdPoolsService.Update(Id, callerIdPool);
+                StateHasChanged();
             }
             else
             {
-                CallerIdPool = await NumberRouteService.AddCallerIdPool(ClientId, callerIdPool);
+                CallerIdPool = await CallerIdPoolsService.Create(ClientId, callerIdPool);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
-            await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

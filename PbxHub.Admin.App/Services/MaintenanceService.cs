@@ -1,16 +1,18 @@
-﻿using System.Collections.Generic;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Wrapped;
+using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IMaintenanceService
     {
-        Task<IEnumerable<RootPhoneNumber>> GetRootPhoneNumbers();
-        Task<RootPhoneNumber> AddClientRootPhoneNumber(PhoneNumber phoneNumber);
-        Task DeleteClientRootPhoneNumber(int id);
+        Task<IEnumerable<RootPhoneNumber>> GetList();
+        Task<RootPhoneNumber> Create(PhoneNumber phoneNumber);
+        Task Delete(int id);
     }
 
     public class MaintenanceService : IMaintenanceService
@@ -22,19 +24,33 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<IEnumerable<RootPhoneNumber>> GetRootPhoneNumbers()
+        public async Task<IEnumerable<RootPhoneNumber>> GetList()
         {
-            return await HttpClient.GetJsonAsync<RootPhoneNumber[]>($"/api/RootPhoneNumber/GetRootPhoneNumbers");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<RootPhoneNumber>>>($"/api/RootPhoneNumbers");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<RootPhoneNumber> AddClientRootPhoneNumber(PhoneNumber phoneNumber)
+        public async Task<RootPhoneNumber> Create(PhoneNumber phoneNumber)
         {
-            return await HttpClient.PostJsonAsync<RootPhoneNumber>($"/api/RootPhoneNumber/AddClientRootPhoneNumber", phoneNumber);
+            var response = await HttpClient.PostJsonAsync<Response<RootPhoneNumber>>($"/api/RootPhoneNumbers", phoneNumber);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task DeleteClientRootPhoneNumber(int id)
+        public async Task Delete(int id)
         {
-            await HttpClient.DeleteAsync($"/api/RootPhoneNumber/DeleteClientRootPhoneNumber/{id}");
+            await HttpClient.DeleteAsync($"/api/RootPhoneNumbers/{id}");
         }
     }
 }

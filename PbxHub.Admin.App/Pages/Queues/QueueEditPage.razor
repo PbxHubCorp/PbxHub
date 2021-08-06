@@ -68,11 +68,12 @@
             QueueTypes = (await QueueService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
-                Queue = await QueueService.GetById(Id);
                 QueueMembers = (await QueueService.GetMembers(Id)).ToList();
                 QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
                 QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
                 QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
+
+                Queue = await QueueService.Get(Id);
             }
             else
             {
@@ -94,14 +95,14 @@
         {
             if (IsEditPage)
             {
-                await QueueService.Update(Id, queue);
+                Queue = await QueueService.Update(Id, queue);
+                StateHasChanged();
             }
             else
             {
-                Queue = await QueueService.CreateQueue(ClientId, queue);
+                Queue = await QueueService.Create(ClientId, queue);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/queues/{Queue.queueId}");
             }
-            await Layout.AddNotification("The queue was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -133,9 +134,8 @@
         IsProcessing = true;
         try
         {
-            await QueueService.AddEligibleMembers(Id, members.ToArray<User>());
+            await QueueService.AddMembers(Id, members.ToArray<User>());
             await UpdatePage("members");
-            await Layout.AddNotification("The queue members was added successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -151,7 +151,6 @@
         try
         {
             await QueueMemberService.Update(member.queueMemberId, member);
-            await Layout.AddNotification("The queue member was saved successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -183,9 +182,8 @@
         IsProcessing = true;
         try
         {
-            await QueueService.AddEligibleSupervisors(Id, supervisors.ToArray<User>());
+            await QueueService.AddSupervisors(Id, supervisors.ToArray<User>());
             await UpdatePage("supervisors");
-            await Layout.AddNotification("The queue supervisors was added successfully.", NotificationType.Success);
         }
         catch (Exception ex)
         {

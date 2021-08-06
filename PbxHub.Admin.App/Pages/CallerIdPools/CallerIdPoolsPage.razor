@@ -2,7 +2,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject INumberRouteService NumberRouteService
+@inject ICallerIdPoolsService CallerIdPoolsService
+@inject IClientService ClientService 
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -49,7 +50,7 @@
         IsProcessing = true;
         try
         {
-            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
         }
         catch (Exception ex)
         {
@@ -70,8 +71,8 @@
         IsProcessing = true;
         try
         {
-            await NumberRouteService.DeleteCallerIdPool(poolId);
-            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            await CallerIdPoolsService.Delete(poolId);
+            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
             await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }

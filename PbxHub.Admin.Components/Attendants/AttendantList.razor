@@ -21,7 +21,7 @@
                 <MudLink Href="@($"{ClientId}/attendants/{context.id}")" Underline="Underline.None" Color="Color.Info">
                     <MudIcon Icon="@Icons.Material.Outlined.Edit" />
                 </MudLink>
-                <MudIconButton OnClick="@(() => OnDeleteHandler(context))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
             </MudTd>
         </RowTemplate>
         <PagerContent>

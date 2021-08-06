@@ -85,6 +85,11 @@ namespace PbxHub.Admin.Server
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
 
+            services.AddHttpClient<ICallerIdPoolsService, CallerIdPoolsService>(client =>
+            {
+                client.BaseAddress = new Uri(Configuration["apiUrl"]);
+            });
+
             services.AddHttpClient<IMaintenanceService, MaintenanceService>(client =>
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);

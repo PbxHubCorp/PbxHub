@@ -1,16 +1,18 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Wrapped;
+using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IQueueMemberService
     {
-        Task<QueueMember> GetById(int memberId);
-        Task Update(int memberId, QueueMember queueMember);
+        Task<QueueMember> Create(QueueMember queueMember);
+        Task<QueueMember> Get(int memberId);
+        Task<QueueMember> Update(int memberId, QueueMember queueMember);
         Task Delete(int memberId);
-        Task<QueueMember> CreateMember(QueueMember queueMember);
     }
 
     public class QueueMemberService : IQueueMemberService
@@ -22,24 +24,45 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<QueueMember> GetById(int memberId)
+        public async Task<QueueMember> Create(QueueMember queueMember)
         {
-            return await HttpClient.GetJsonAsync<QueueMember>($"/api/QueueMember/{memberId}");
+            var response = await HttpClient.PostJsonAsync<Response<QueueMember>>($"/api/QueueMembers", queueMember);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task Update(int memberId, QueueMember queueMember)
+        public async Task<QueueMember> Get(int memberId)
         {
-            await HttpClient.PutJsonAsync($"/api/QueueMember/{memberId}", queueMember);
+            var response = await HttpClient.GetJsonAsync<Response<QueueMember>>($"/api/QueueMembers/{memberId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<QueueMember> Update(int memberId, QueueMember queueMember)
+        {
+            var response = await HttpClient.PutJsonAsync<Response<QueueMember>>($"/api/QueueMembers/{memberId}", queueMember);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
         public async Task Delete(int memberId)
         {
-            await HttpClient.DeleteAsync($"/api/QueueMember/{memberId}");
-        }
-
-        public async Task<QueueMember> CreateMember(QueueMember queueMember)
-        {
-            return await HttpClient.PostJsonAsync<QueueMember>($"/api/QueueMember", queueMember);
+            await HttpClient.DeleteAsync($"/api/QueueMembers/{memberId}");
         }
     }
 }

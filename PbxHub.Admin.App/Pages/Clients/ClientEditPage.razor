@@ -53,7 +53,7 @@
         {
             if (IsEditPage)
             {
-                Client = await ClientService.GetById(Id);
+                Client = await ClientService.Get(Id);
             }
             else
             {
@@ -80,15 +80,15 @@
         {
             if (IsEditPage)
             {
-                await ClientService.Update(Id, client);
+                Client = await ClientService.Update(Id, client);
+                StateHasChanged();
             }
             else
             {
-                Client = await ClientService.CreateClient(client);
+                Client = await ClientService.Create(client);
                 await Layout.ReloadClients();
+                Nav.NavigateTo($"{Nav.BaseUri}/{Client.clientId}");
             }
-            await Layout.AddNotification("The client was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -105,7 +105,7 @@
         {
             if (IsEditPage)
             {
-                Client = await ClientService.GetById(Id);
+                Client = await ClientService.Get(Id);
             }
             else
             {

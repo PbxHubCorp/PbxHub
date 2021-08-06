@@ -12,7 +12,7 @@
                     <MudTd DataLabel="Name">@context.fullName</MudTd>
                     <MudTd DataLabel="Extension">@context.extension</MudTd>
                     <MudTd>
-                        <MudIconButton OnClick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" />
                     </MudTd>
                 </RowTemplate>
                 <PagerContent>

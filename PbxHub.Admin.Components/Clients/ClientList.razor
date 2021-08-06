@@ -25,7 +25,7 @@
                 </MudLink>
                 @if (IsDeletePermission == true)
                 {
-                    <MudIconButton OnClick="@(() => DeleteClient(context.clientId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteClient(context.clientId))" />
                 }
             </MudTd>
         </RowTemplate>

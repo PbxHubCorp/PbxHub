@@ -4,11 +4,12 @@
 
 @inject IMaintenanceService MaintenanceService
 @inject IClientService ClientService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Phone Number</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowNewPhoneNumberDlg())">New Phone Number</MudButton>
     </MudItem>
     <MudItem xs="12" sm="6">
         <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
@@ -47,7 +48,7 @@
         IsProcessing = true;
         try
         {
-            RootPhoneNumbers = (await MaintenanceService.GetRootPhoneNumbers()).ToList();
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
         }
         catch (Exception ex)
         {
@@ -63,14 +64,44 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.DeleteClientRootPhoneNumber(id);
-            RootPhoneNumbers = (await MaintenanceService.GetRootPhoneNumbers()).ToList();
+            await MaintenanceService.Delete(id);
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the root phone number.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task ShowNewPhoneNumberDlg()
+    {
+        var parameters = new DialogParameters { ["Clients"] = Layout.Clients };
+        var dialog = DialogService.Show<NewPhoneNumberDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            await AddPhoneNumber((PhoneNumber)result.Data);
+        }
+    }
+
+    private async Task AddPhoneNumber(PhoneNumber phoneNumber)
+    {
+        IsProcessing = true;
+        try
+        {
+            await MaintenanceService.Create(phoneNumber);
+            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
+
+            await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to create the new phone number.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

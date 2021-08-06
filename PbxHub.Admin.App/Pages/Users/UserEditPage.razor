@@ -6,6 +6,7 @@
 @inject IUserService UserService
 @inject IAccountService AccountService
 @inject INumberRouteService NumberRouteService
+@inject IClientService ClientService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -53,18 +54,19 @@
         IsProcessing = true;
         try
         {
-            LicenseTypes = (await UserService.GetLicenseType()).ToList();
+            LicenseTypes = (await UserService.GetLicenseTypes()).ToList();
             AuthLevels = (await AccountService.AuthLevels()).ToList();
-            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
             CallerIds = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
             {
-                User = await UserService.GetById(Id);
+                User = await UserService.Get(Id);
             }
             else
             {
                 User = new User();
             }
+
             if (User.licenseType == null)
             {
                 User.licenseType = new LicenseType();
@@ -90,14 +92,14 @@
         {
             if (IsEditPage)
             {
-                await UserService.Update(Id, user);
+                User = await UserService.Update(Id, user);
+                StateHasChanged();
             }
             else
             {
-                await UserService.CreateUser(ClientId, user);
+                User = await UserService.Create(ClientId, user);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/users/{User.userId}");
             }
-            await Layout.AddNotification("The user was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -114,7 +116,7 @@
         {
             if (IsEditPage)
             {
-                User = await UserService.GetById(Id);
+                User = await UserService.Get(Id);
             }
             else
             {

@@ -42,7 +42,8 @@
         IsProcessing = true;
         try
         {
-            User = await UserService.GetById(UserId);
+            User = await UserService.Get(UserId);
+
             if (User.licenseType == null)
             {
                 User.licenseType = new LicenseType();
@@ -61,8 +62,7 @@
         IsProcessing = true;
         try
         {
-            await UserService.Update(UserId, user);
-            await Layout.AddNotification("The user was saved successfully.", NotificationType.Success);
+            User = await UserService.Update(UserId, user);
             StateHasChanged();
         }
         catch (Exception ex)
@@ -78,7 +78,7 @@
         IsProcessing = true;
         try
         {
-            User = await UserService.GetById(UserId);
+            User = await UserService.Get(UserId);
             StateHasChanged();
         }
         catch (Exception ex)

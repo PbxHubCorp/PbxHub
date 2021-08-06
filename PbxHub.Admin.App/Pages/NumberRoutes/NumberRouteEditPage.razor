@@ -64,12 +64,13 @@
             DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
-            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
-            CallerIdPools = (await NumberRouteService.GetCallerIdPools(ClientId)).ToList();
+            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
+            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
             EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
+
             if (IsEditPage)
             {
-                NumberRoute = await NumberRouteService.GetNumberRoute(Id);
+                NumberRoute = await NumberRouteService.Get(Id);
             }
             else
             {
@@ -97,13 +98,13 @@
             if (IsEditPage)
             {
                 NumberRoute = await NumberRouteService.Update(Id, numberRoute);
+                StateHasChanged();
             }
             else
             {
-                NumberRoute = await NumberRouteService.CreateNumberRoute(ClientId, numberRoute);
+                NumberRoute = await NumberRouteService.Create(ClientId, numberRoute);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
             }
-            await Layout.AddNotification("The number route was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

@@ -66,10 +66,11 @@
             VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             Queues = (await ClientService.GetQueues(ClientId)).ToList();
-            CallFlows = (await CallFlowService.GetCallFlows(ClientId)).ToList();
+            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
+
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.GetCallFlow(Id);
+                CallFlowModel = await CallFlowService.Get(Id);
             }
             else
             {
@@ -96,14 +97,14 @@
         {
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.EditCallFlow(callFlow);
+                CallFlowModel = await CallFlowService.Update(Id, callFlow);
+                StateHasChanged();
             }
             else
             {
-                CallFlowModel = await CallFlowService.CreateCallFlow(ClientId, callFlow);
+                CallFlowModel = await CallFlowService.Create(ClientId, callFlow);
+                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/callflows/{CallFlowModel.id}");
             }
-            await Layout.AddNotification("The call flow was saved successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -118,8 +119,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.AddExtension(Id, extension);
-            await Layout.AddNotification("The extension was saved successfully.", NotificationType.Success);
+            CallFlowModel = await CallFlowService.CreateExtension(Id, extension);
             StateHasChanged();
         }
         catch (Exception ex)
@@ -135,8 +135,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.ChangeExtension(Id, extensions);
-            await Layout.AddNotification("The extensions was saved successfully.", NotificationType.Success);
+            CallFlowModel = await CallFlowService.UpdateExtensions(Id, extensions);
             StateHasChanged();
         }
         catch (Exception ex)
@@ -170,8 +169,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.AddStep(Id, step);
-            await Layout.AddNotification("The step was created successfully.", NotificationType.Success);
+            CallFlowModel = await CallFlowService.CreateStep(Id, step);
             StateHasChanged();
         }
         catch (Exception ex)
@@ -187,8 +185,7 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.EditStep(Id, step);
-            await Layout.AddNotification("The step was saved successfolly.", NotificationType.Success);
+            CallFlowModel = await CallFlowService.UpdateStep(Id, step);
             StateHasChanged();
         }
         catch (Exception ex)

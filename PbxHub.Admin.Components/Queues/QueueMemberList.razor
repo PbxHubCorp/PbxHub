@@ -14,8 +14,8 @@
                     <MudTd DataLabel="Extension">@context.extension</MudTd>
                     <MudTd DataLabel="Priority">@context.priority</MudTd>
                     <MudTd Class="action">
-                        <MudIconButton OnClick="@(() => ShowQueueMemberEditDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
-                        <MudIconButton OnClick="@(() => DeleteQueueMember(context.queueMemberId))" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowQueueMemberEditDlg(context))" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteQueueMember(context.queueMemberId))" />
                     </MudTd>
                 </RowTemplate>
                 <PagerContent>

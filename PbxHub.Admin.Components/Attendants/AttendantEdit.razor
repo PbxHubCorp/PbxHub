@@ -54,7 +54,7 @@
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="8">
                                 <MudTextField Value="@AttendantModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
-                                              AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="ShowDidListDlg" />
+                                              AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => ShowDidListDlg())" />
                             </MudItem>
                         </MudGrid>
                         @if (AttendantModel.ttsForGreeting)
@@ -111,7 +111,7 @@
                             <MudTd DataLabel="Email">@context.destinationType</MudTd>
                             <MudTd DataLabel="DID">@context.destinationName</MudTd>
                             <MudTd>
-                                <MudIconButton OnClick="@(() => ShowRoutingDlg(context))" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowRoutingDlg(context))" />
                             </MudTd>
                         </RowTemplate>
                         <PagerContent>

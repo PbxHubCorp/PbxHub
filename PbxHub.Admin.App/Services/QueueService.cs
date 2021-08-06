@@ -1,26 +1,28 @@
-﻿using System.Collections.Generic;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Wrapped;
+using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IQueueService
     {
-        Task<IEnumerable<QueueMember>> GetMembers(int queueId);
-        Task<IEnumerable<User>> GetEligibleMembers(int queueId);
-        Task<IEnumerable<QueueMember>> AddEligibleMembers(int queueId, User[] users);
-        Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId);
-        Task<IEnumerable<User>> GetEligibleSupervisors(int queueId);
-        Task<IEnumerable<QueueSupervisor>> AddEligibleSupervisors(int queueId, User[] users);
-        Task DeleteSupervisor(int supervisorId);
-        Task<Queue> GetById(int queueId);
+        Task<Queue> Create(int clientId, Queue queue);
+        Task<Queue> Get(int queueId);
+        Task<Queue> Update(int queueId, Queue queue);
         Task Delete(int queueId);
-        Task Update(int queueId, Queue queue);
-        Task<Queue> CreateQueue(int clientId, Queue queue);
-        Task DeleteMember(int memberId);
         Task<IEnumerable<QueueType>> GetQueueTypes();
+        Task<IEnumerable<QueueMember>> GetMembers(int queueId);
+        Task<IEnumerable<QueueMember>> AddMembers(int queueId, User[] users);
+        Task<IEnumerable<User>> GetEligibleMembers(int queueId);
+        Task DeleteMember(int memberId);
+        Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId);
+        Task<IEnumerable<QueueSupervisor>> AddSupervisors(int queueId, User[] users);
+        Task<IEnumerable<User>> GetEligibleSupervisors(int queueId);
+        Task DeleteSupervisor(int supervisorId);
     }
 
     public class QueueService : IQueueService
@@ -32,69 +34,135 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<IEnumerable<QueueMember>> GetMembers(int queueId)
+        public async Task<Queue> Create(int clientId, Queue queue)
         {
-            return await HttpClient.GetJsonAsync<QueueMember[]>($"/api/Queue/GetMembers/{queueId}");
+            var response = await HttpClient.PostJsonAsync<Response<Queue>>($"/api/Queues/{clientId}", queue);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<IEnumerable<User>> GetEligibleMembers(int queueId)
+        public async Task<Queue> Get(int queueId)
         {
-            return await HttpClient.GetJsonAsync<User[]>($"/api/Queue/GetEligibleMembers/{queueId}");
+            var response = await HttpClient.GetJsonAsync<Response<Queue>>($"/api/Queues/{queueId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<IEnumerable<QueueMember>> AddEligibleMembers(int queueId, User[] users)
+        public async Task<Queue> Update(int queueId, Queue queue)
         {
-            return await HttpClient.PostJsonAsync<QueueMember[]>($"/api/Queue/AddEligibleMembers/{queueId}", users);
-        }
+            var response = await HttpClient.PutJsonAsync<Response<Queue>>($"/api/Queues/{queueId}", queue);
 
-        public async Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId)
-        {
-            return await HttpClient.GetJsonAsync<QueueSupervisor[]>($"/api/Queue/GetSupervisors/{queueId}");
-        }
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
 
-        public async Task<IEnumerable<User>> GetEligibleSupervisors(int queueId)
-        {
-            return await HttpClient.GetJsonAsync<User[]>($"/api/Queue/GetEligibleSupervisors/{queueId}");
-        }
-
-        public async Task<IEnumerable<QueueSupervisor>> AddEligibleSupervisors(int queueId, User[] users)
-        {
-            return await HttpClient.PostJsonAsync<QueueSupervisor[]>($"/api/Queue/AddEligibleSupervisors/{queueId}", users);
-        }
-
-        public async Task DeleteSupervisor(int supervisorId)
-        {
-            await HttpClient.DeleteAsync($"/api/Queue/DeleteSupervisor/{supervisorId}");
-        }
-
-        public async Task<Queue> GetById(int queueId)
-        {
-            return await HttpClient.GetJsonAsync<Queue>($"/api/Queue/{queueId}");
+            return response.Data;
         }
 
         public async Task Delete(int queueId)
         {
-            await HttpClient.DeleteAsync($"/api/Queue/{queueId}");
-        }
-
-        public async Task Update(int queueId, Queue queue)
-        {
-            await HttpClient.PutJsonAsync($"/api/Queue/{queueId}", queue);
-        }
-
-        public async Task<Queue> CreateQueue(int clientId, Queue queue)
-        {
-            return await HttpClient.PostJsonAsync<Queue>($"/api/Queue/AddNewQueue/{clientId}", queue);
-        }
-
-        public async Task DeleteMember(int memberId)
-        {
-            await HttpClient.DeleteAsync($"/api/Queue/DeleteMember/{memberId}");
+            await HttpClient.DeleteAsync($"/api/Queues/{queueId}");
         }
 
         public async Task<IEnumerable<QueueType>> GetQueueTypes()
         {
-            return await HttpClient.GetJsonAsync<QueueType[]>($"/api/Queue/GetQueueTypes");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<QueueType>>>($"/api/Queues/QueueTypes");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<IEnumerable<QueueMember>> GetMembers(int queueId)
+        {
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<QueueMember>>>($"/api/Queues/Members/{queueId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        }
+
+        public async Task<IEnumerable<QueueMember>> AddMembers(int queueId, User[] users)
+        {
+            var response = await HttpClient.PostJsonAsync<Response<IEnumerable<QueueMember>>>($"/api/Queues/Members/{queueId}", users);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        }
+
+        public async Task<IEnumerable<User>> GetEligibleMembers(int queueId)
+        {
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<User>>>($"/api/Queues/EligibleMembers/{queueId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeleteMember(int memberId)
+        {
+            await HttpClient.DeleteAsync($"/api/Queues/Members/{memberId}");
+        }
+
+        public async Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId)
+        {
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<QueueSupervisor>>>($"/api/Queues/Supervisors/{queueId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<IEnumerable<QueueSupervisor>> AddSupervisors(int queueId, User[] users)
+        {
+            var response = await HttpClient.PostJsonAsync<Response<IEnumerable<QueueSupervisor>>>($"/api/Queues/Supervisors/{queueId}", users);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        }
+
+        public async Task<IEnumerable<User>> GetEligibleSupervisors(int queueId)
+        {
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<User>>>($"/api/Queues/EligibleSupervisors/{queueId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        }
+
+        public async Task DeleteSupervisor(int supervisorId)
+        {
+            await HttpClient.DeleteAsync($"/api/Queues/Supervisors/{supervisorId}");
         }
     }
 }

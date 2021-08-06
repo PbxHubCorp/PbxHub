@@ -1,19 +1,21 @@
-﻿using System.Collections.Generic;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Exceptions;
+using PbxHub.Admin.App.Wrapped;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IAttendantService
     {
-        Task<IEnumerable<PbxTimeZone>> GetTimeZones();        
-        Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
+        Task<AutoAttendant> Create(int clientId, AutoAttendant autoAttendant);
+        Task<AutoAttendant> Get(int autoAttendantId);
+        Task<AutoAttendant> Update(int autoAttendantId, AutoAttendant autoAttendant);
+        Task Delete(int autoAttendantId);
         Task<AutoAttendant> GetTemplate(int clientId);
-        Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant);
-        Task<AutoAttendant> EditAutoAttendant(AutoAttendant autoAttendant);
-        Task Delete(int autoAttendantId, int clientId);
+        Task<IEnumerable<PbxTimeZone>> GetTimeZones();
     }
 
     public class AttendantService : IAttendantService
@@ -25,34 +27,69 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
+        public async Task<AutoAttendant> Create(int clientId, AutoAttendant autoAttendant)
         {
-            return await HttpClient.GetJsonAsync<PbxTimeZone[]>($"/api/AutoAttendant/GetTimezones");
+            var response = await HttpClient.PostJsonAsync<Response<AutoAttendant>>($"/api/AutoAttendants/{clientId}", autoAttendant);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<AutoAttendant> GetAutoAttendant(int autoAttendantId)
+        public async Task<AutoAttendant> Get(int autoAttendantId)
         {
-            return await HttpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendant/GetAutoAttendant/{autoAttendantId}");
+            var response = await HttpClient.GetJsonAsync<Response<AutoAttendant>>($"/api/AutoAttendants/{autoAttendantId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<AutoAttendant> Update(int autoAttendantId, AutoAttendant autoAttendant)
+        {
+            var response = await HttpClient.PutJsonAsync<Response<AutoAttendant>>($"/api/AutoAttendants/{autoAttendantId}", autoAttendant);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task Delete(int autoAttendantId)
+        {
+            await HttpClient.DeleteAsync($"/api/AutoAttendants/{autoAttendantId}");
         }
 
         public async Task<AutoAttendant> GetTemplate(int clientId)
         {
-            return await HttpClient.GetJsonAsync<AutoAttendant>($"/api/AutoAttendant/GetTemplate/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<AutoAttendant>>($"/api/AutoAttendants/Template/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
-        public async Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant)
+        public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
         {
-            return await HttpClient.PostJsonAsync<AutoAttendant>($"/api/AutoAttendant/CreateAutoAttendant/{clientId}", autoAttendant);
-        }
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<PbxTimeZone>>>($"/api/AutoAttendants/Timezones");
 
-        public async Task<AutoAttendant> EditAutoAttendant(AutoAttendant autoAttendant)
-        {
-            return await HttpClient.PutJsonAsync<AutoAttendant>($"/api/AutoAttendant/EditAutoAttendant", autoAttendant);
-        }
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
 
-        public async Task Delete(int autoAttendantId, int clientId)
-        {
-            await HttpClient.DeleteAsync($"/api/AutoAttendant/{autoAttendantId}/{clientId}");
+            return response.Data;
         }
     }
 }
