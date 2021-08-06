@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Services;
-using PbxHubApi.Wrapped;
+using PbxHubApi.Wrappers;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.NumberRouteModels;
@@ -27,11 +27,14 @@ namespace PbxHubApi.Controllers
         private readonly INumberRoutingService _nrs;
         private readonly IQueueService _qs;
         private readonly IUserService _us;
+        private readonly IUriService _uris;
 
         /// <summary>
         /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
         /// </summary>
-        public ClientsController(IClientService cs, IAutoAttendantService aas, ICallFlowService cfs, INumberRoutingService nrs, IQueueService qs, IUserService us)
+        public ClientsController(IClientService cs, IAutoAttendantService aas, 
+            ICallFlowService cfs, INumberRoutingService nrs, 
+            IQueueService qs, IUserService us, IUriService uris)
         {
             _cs = cs;
             _aas = aas;
@@ -39,6 +42,7 @@ namespace PbxHubApi.Controllers
             _nrs = nrs;
             _qs = qs;
             _us = us;
+            _uris = uris;
         }
 
         /// <summary>

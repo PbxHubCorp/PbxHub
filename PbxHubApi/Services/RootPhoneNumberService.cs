@@ -1,11 +1,11 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Models.Contexts;
-using PbxHubApi.Models.PbxModels;
-using PbxHubApi.Common.NumberRouteModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Models.Contexts;
+using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Services
 {
@@ -16,7 +16,8 @@ namespace PbxHubApi.Services
         Task<RootPhoneNumber> AddRootPhoneNumber(PhoneNumber phonenumber);
         Task<RootPhoneNumber> GetRootPhoneNumber(int id);
         Task<bool> DeleteRootPhoneNumber(int id);
-        Task<List<RootPhoneNumber>> GetRootPhoneNumbers();
+        Task<List<RootPhoneNumber>> GetRootPhoneNumbers(int pageNumber, int pageSize);
+        Task<int> GetTotalRecords();
     }
 
     public class RootPhoneNumberService : IRootPhoneNumberService
@@ -103,13 +104,15 @@ namespace PbxHubApi.Services
             return true;
         }
 
-        public async Task<List<RootPhoneNumber>> GetRootPhoneNumbers()
+        public async Task<List<RootPhoneNumber>> GetRootPhoneNumbers(int pageNumber, int pageSize)
         {
             //we already verified it exists in the controller so get it.
             var ret = new List<RootPhoneNumber>();
 
             var numbers = await _context.PhoneNumbers
                 .AsNoTracking()
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
             if (numbers.Count > 0)
@@ -131,6 +134,13 @@ namespace PbxHubApi.Services
             }
 
             return ret;
+        }
+
+        public async Task<int> GetTotalRecords()
+        {
+            return await _context.PhoneNumbers
+                .AsNoTracking()
+                .CountAsync();
         }
     }
 }

@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Services;
-using PbxHubApi.Wrapped;
+using PbxHubApi.Wrappers;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers

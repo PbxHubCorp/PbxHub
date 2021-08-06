@@ -1,10 +1,4 @@
-﻿using PbxHubApi.Models.PbxModels;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-
-namespace PbxHubApi.Wrapped
+﻿namespace PbxHubApi.Wrappers
 {
     public class Response<T>
     {

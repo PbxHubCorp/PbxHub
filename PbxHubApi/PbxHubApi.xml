@@ -218,7 +218,7 @@
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Services.IClientService,PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IQueueService,PbxHubApi.Services.IUserService)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Services.IClientService,PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IQueueService,PbxHubApi.Services.IUserService,PbxHubApi.Services.IUriService)">
             <summary>
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
@@ -422,7 +422,7 @@
             Queue member has its own controller because there a few configurable options for each memeber per queue
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueueMembersController.#ctor(PbxHubApi.Models.Contexts.CdynePBXContext)">
+        <member name="M:PbxHubApi.Controllers.QueueMembersController.#ctor(PbxHubApi.Services.IQueueMemberService)">
             <summary>
             Queue member has its own controller because there a few configurable options for each memeber per queue
             </summary>
@@ -563,12 +563,12 @@
             Used by admins to add and remove numbers from the system.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.#ctor(PbxHubApi.Services.IRootPhoneNumberService,PbxHubApi.Services.IClientService)">
+        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.#ctor(PbxHubApi.Services.IRootPhoneNumberService,PbxHubApi.Services.IClientService,PbxHubApi.Services.IUriService)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.GetList">
+        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.GetList(PbxHubApi.Filter.PaginationFilter)">
             <summary>
             Should only be available to the Administrator and customer service rolls. Gets a list of all of the Phone Numbers in the system.
             </summary>

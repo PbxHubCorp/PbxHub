@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
-using PbxHubApi.Wrapped;
+using PbxHubApi.Services;
+using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
-using PbxHubApi.Models.Contexts;
 
 namespace PbxHubApi.Controllers
 {
@@ -14,14 +13,14 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class QueueMembersController : ControllerBase
     {
-        private readonly CdynePBXContext _context;
+        private readonly IQueueMemberService _qms;
 
         /// <summary>
         /// Queue member has its own controller because there a few configurable options for each memeber per queue
         /// </summary>
-        public QueueMembersController(CdynePBXContext context)
+        public QueueMembersController(IQueueMemberService qms)
         {
-            _context = context;
+            _qms = qms;
         }
 
         /// <summary>
@@ -32,14 +31,14 @@ namespace PbxHubApi.Controllers
         [HttpPost]
         public async Task<ActionResult<QueueMemberDto>> Create(QueueMemberDto queueMemberdto)
         {
-            var pbxqueueMember = QueueMemberDto.FromDto(queueMemberdto);
+            var queueMember = await _qms.CreateQueueMember(queueMemberdto);
 
-            _context.PbxqueueMembers.Add(pbxqueueMember);
-            await _context.SaveChangesAsync();
+            if (queueMember != null)
+            {
+                return BadRequest();
+            }
 
-            var newMember = await _context.PbxqueueMembers.FindAsync(pbxqueueMember.PbxqueueMemberId);
-
-            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(newMember), "New QueueMember was Created Successfully."));
+            return Ok(new Response<QueueMemberDto>(queueMember, "New QueueMember was Created Successfully."));
         }
 
         /// <summary>
@@ -50,14 +49,19 @@ namespace PbxHubApi.Controllers
         [HttpGet("{memberId}")]
         public async Task<ActionResult<QueueMemberDto>> Get(int memberId)
         {
-            var pbxqueuemember = await _context.PbxqueueMembers.FindAsync(memberId);
-
-            if (pbxqueuemember == null)
+            if (!await _qms.IsExistQueueMember(memberId))
             {
                 return NotFound();
             }
 
-            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember)));
+            var pbxQueueMember = await _qms.GetById(memberId);
+            
+            if (pbxQueueMember == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(new Response<QueueMemberDto>(pbxQueueMember));
         }
 
         /// <summary>
@@ -74,21 +78,14 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            var actualmemeber = await _context.PbxqueueMembers.FindAsync(memberId);
-            QueueMemberDto.Update(pbxqueueMemberdto, ref actualmemeber);
-            _context.Entry(actualmemeber).State = EntityState.Modified;
-
-            try
+            if (!await _qms.IsExistQueueMember(memberId))
             {
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
+                return NotFound();
             }
 
-            var pbxqueuemember = await _context.PbxqueueMembers.FindAsync(memberId);
+            var pbxQueueMember = await _qms.UpdateQueueMember(memberId, pbxqueueMemberdto);
 
-            return Ok(new Response<QueueMemberDto>(QueueMemberDto.ToDto(pbxqueuemember), "QueueMember was Updated Successfully."));
+            return Ok(new Response<QueueMemberDto>(pbxQueueMember, "QueueMember was Updated Successfully."));
         }
 
         /// <summary>
@@ -99,17 +96,12 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{memberId}")]
         public async Task<IActionResult> Delete(int memberId)
         {
-            var pbxqueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
-            if (pbxqueueMember == null)
+            if (!await _qms.IsExistQueueMember(memberId))
             {
                 return NotFound();
             }
 
-            _context.PbxqueueMembers.Remove(pbxqueueMember);
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
+            return await _qms.DeleteQueueMember(memberId) ? NoContent() : BadRequest();
         }
     }
 }
