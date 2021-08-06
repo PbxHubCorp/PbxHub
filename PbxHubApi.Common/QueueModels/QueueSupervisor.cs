@@ -1,4 +1,4 @@
-﻿using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
+﻿using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Common.QueueModels
 {

@@ -1,5 +1,5 @@
-﻿using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
-using PbxHubApi.Common.Enums;
+﻿using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Common.Constants;
 using System.ComponentModel.DataAnnotations;
 
 namespace PbxHubApi.Common.AutoAttendantModels

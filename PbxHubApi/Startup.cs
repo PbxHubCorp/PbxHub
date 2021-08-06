@@ -5,10 +5,11 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-//using PbxHubApi.Common.Databases.Microsoft.Pbx.PbxHubService;
-using PbxHubApi.Common.Databases.Microsoft.PbxSound.Data;
+using Microsoft.AspNetCore.Http;
 using System.IO;
+using PbxHubApi.Services;
+using PbxHubApi.Models.Contexts;
+
 
 namespace PbxHubApi
 {
@@ -25,14 +26,28 @@ namespace PbxHubApi
         public void ConfigureServices(IServiceCollection services)
         {
             //contractor specific database connections
-            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
-            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+            services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
+            services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
 
             //dev/dev connections
-            services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
-            services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
+            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+
+            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBX;User ID=bohan;Password=dev1121"));
+            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBXSound;User ID=bohan;Password=dev1121"));
+
+            services.AddHttpContextAccessor();
+
+            services.AddSingleton<IUriService>(o =>
+            {
+                var accessor = o.GetRequiredService<IHttpContextAccessor>();
+                var request = accessor.HttpContext.Request;
+                var uri = string.Concat(request.Scheme, "://", request.Host.ToUriComponent());
+                return new UriService(uri);
+            });
 
             services.AddControllers();
+            
             services.AddSwaggerGen(c =>
             {
                 //c.EnableAnnotations();
@@ -40,6 +55,22 @@ namespace PbxHubApi
                 var filePath = Path.Combine(System.AppContext.BaseDirectory, "PbxHubApi.xml");
                 c.IncludeXmlComments(filePath);
             });
+
+            services.AddScoped<IClientService, ClientService>();
+
+            services.AddScoped<IAutoAttendantService, AutoAttendantService>();
+
+            services.AddScoped<ICallFlowService, CallFlowService>();
+
+            services.AddScoped<INumberRoutingService, NumberRoutingService>();
+
+            services.AddScoped<IQueueMemberService, QueueMemberService>();
+
+            services.AddScoped<IQueueService, QueueService>();
+
+            services.AddScoped<IRootPhoneNumberService, RootPhoneNumberService>();
+
+            services.AddScoped<IUserService, UserService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

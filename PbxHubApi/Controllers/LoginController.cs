@@ -1,18 +1,20 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Data;
-using PbxHubApi.Common.Databases.Microsoft.Pbx.Models;
-using PbxHubApi.Common.Dto;
-using PbxHubApi.Common.Services;
-using PbxHubApi.Common.UserModels;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Services;
+using PbxHubApi.Common.UserModels;
+using PbxHubApi.Models.Contexts;
+using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
-    //[Route("api/[controller]")]
+    /// <summary>
+    /// Login Controller
+    /// </summary>
     [ApiController]
     public class LoginController : ControllerBase
     {
@@ -28,15 +30,15 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Initial User Login. The object this returns contains a token that will eventually need to be used for all api requests made while logged in. 
         /// </summary>
-        /// <param name="loginuser"></param>
+        /// <param name="loginUser"></param>
         /// <returns></returns>
         [Route("api/Login")]
         [HttpPost]
-        public async Task<ActionResult<LoginUserDto>> Login(LoginInfo loginuser)
+        public async Task<ActionResult<LoginUserDto>> Login(LoginInfo loginUser)
         {
             try
             {
-                var luser = await _context.LoginUsers.Where(x => x.Email == loginuser.email).FirstOrDefaultAsync();
+                var luser = await _context.LoginUsers.Where(x => x.Email == loginUser.email).FirstOrDefaultAsync();
 
                 if (luser == default)
                 {
@@ -46,7 +48,7 @@ namespace PbxHubApi.Controllers
                 if (!luser.Locked)
                 {
                     luser.LastLogin = DateTime.UtcNow;
-                    if (!AuthService.VerifyPassword(loginuser.password, luser.Hash, luser.Salt))
+                    if (!AuthService.VerifyPassword(loginUser.password, luser.Hash, luser.Salt))
                     {
                         luser.BadAttempts = luser.BadAttempts == null ? luser.BadAttempts = 1 : luser.BadAttempts++;
                         if (luser.BadAttempts >= 5)
@@ -60,7 +62,7 @@ namespace PbxHubApi.Controllers
 
                     var user = await _context.PhoneUsers.Where(x => x.UserId == luser.UserId).FirstOrDefaultAsync();
 
-                    var authinfo = AuthService.Login(loginuser.email);
+                    var authinfo = AuthService.Login(loginUser.email);
 
                     _context.Entry(luser).State = EntityState.Modified;
                     if (!string.IsNullOrEmpty(authinfo.ErrorMsg))
@@ -80,25 +82,23 @@ namespace PbxHubApi.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-
                 return NotFound(); //TODO: Lets change this error
-
                 throw;
-
             }
         }
 
         /// <summary>
         /// This Method is for refreshing the authtoken if it has not expired yet.
-        /// <param name="loginuser"></param>
+        /// <param name="loginUser"></param>
         /// <returns></returns>
+        /// </summary>
         [Route("api/RefreshToken")]
         [HttpPut]
-        public async Task<ActionResult<LoginUserDto>> RefreshAuthToken(LoginUserDto loginuser)
+        public async Task<ActionResult<LoginUserDto>> RefreshAuthToken(LoginUserDto loginUser)
         {
             try
             {
-                var luser = await _context.LoginUsers.Where(x => x.Email == loginuser.Email).FirstOrDefaultAsync();
+                var luser = await _context.LoginUsers.Where(x => x.Email == loginUser.Email).FirstOrDefaultAsync();
 
                 if (luser == default)
                 {
@@ -110,15 +110,15 @@ namespace PbxHubApi.Controllers
                 {
                     return Unauthorized($"Invalid Email");
                 }
-                if (user.AuthToken != loginuser.AuthToken)
+                if (user.AuthToken != loginUser.AuthToken)
                 {
                     return Unauthorized($"Invalid Token");
                 }
-                if (loginuser.AuthExpire < DateTime.Now)
+                if (loginUser.AuthExpire < DateTime.Now)
                 {
                     return Unauthorized($"Token Has already Expired Please login Again");
                 }
-                var authinfo = AuthService.RefreshToken(loginuser.Email, loginuser.AuthToken);
+                var authinfo = AuthService.RefreshToken(loginUser.Email, loginUser.AuthToken);
                 if (!string.IsNullOrEmpty(authinfo.ErrorMsg))
                 {
                     return Unauthorized(authinfo.ErrorMsg);
@@ -131,39 +131,36 @@ namespace PbxHubApi.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-
                 return NotFound(); //TODO: Lets change this error
-
                 throw;
-
             }
         }
 
         /// <summary>
         /// This will save the users light or dark mode preferances.
         /// </summary>
-        /// <param name="loginuser"></param>
+        /// <param name="loginUser"></param>
         /// <returns></returns>
         [Route("api/ChangeTheme")]
         [HttpPut]
-        public async Task<ActionResult<LoginUserDto>> ChangeTheme(LoginUserDto loginuser)
+        public async Task<ActionResult<LoginUserDto>> ChangeTheme(LoginUserDto loginUser)
         {
             try
             {
-                var luser = await _context.LoginUsers.Where(x => x.UserId == loginuser.UserId).FirstOrDefaultAsync();
+                var luser = await _context.LoginUsers.Where(x => x.UserId == loginUser.UserId).FirstOrDefaultAsync();
                 if (luser == default)
                 {
                     return Unauthorized($"Invalid User");
                 }
 
                 var user = _context.PhoneUsers.AsNoTracking().Where(x => x.UserId == luser.UserId).FirstOrDefault();
-                if (loginuser.DarkMode == luser.Darkmode)
+                if (loginUser.DarkMode == luser.Darkmode)
                 {
                     return LoginUserDto.PhoneUserToDto(user, luser);
                 }
                 else
                 {
-                    luser.Darkmode = loginuser.DarkMode;
+                    luser.Darkmode = loginUser.DarkMode;
                     _context.Entry(luser).State = EntityState.Modified;
                     await _context.SaveChangesAsync();
                     return LoginUserDto.PhoneUserToDto(user, luser);
@@ -171,11 +168,8 @@ namespace PbxHubApi.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-
                 return NotFound(); //TODO: Lets change this error
-
                 throw;
-
             }
         }
 
@@ -225,11 +219,8 @@ namespace PbxHubApi.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-
                 return NotFound(); //TODO: Lets change this error
-
                 throw;
-
             }
         }
 
@@ -237,12 +228,12 @@ namespace PbxHubApi.Controllers
         /// Allows An Administrator to set a users password
         /// only loginInfo.Email and loginInfo.NewPassword should be specified.
         /// </summary>
-        /// <param name="userid"></param>
+        /// <param name="userId"></param>
         /// <param name="loginInfo"></param>
         /// <returns></returns>
-        [Route("api/SetUserPassword/{userid}")]
+        [Route("api/SetUserPassword/{userId}")]
         [HttpPut]
-        public async Task<ActionResult> SetUserPassword(int userid, LoginInfo loginInfo)
+        public async Task<ActionResult> SetUserPassword(int userId, LoginInfo loginInfo)
         {
             try
             {
@@ -265,7 +256,7 @@ namespace PbxHubApi.Controllers
                     return Unauthorized("Invalid Email Format");
                 }
 
-                if (await _ls.SetUserPassword(userid, loginInfo))
+                if (await _ls.SetUserPassword(userId, loginInfo))
                 {
                     return NoContent();
                 }

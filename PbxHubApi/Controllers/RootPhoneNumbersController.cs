@@ -1,0 +1,89 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using PbxHubApi.Services;
+using PbxHubApi.Wrappers;
+using PbxHubApi.Filter;
+using PbxHubApi.Helpers;
+using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Models.PbxModels;
+
+namespace PbxHubApi.Controllers
+{
+    /// <summary>
+    /// Used by admins to add and remove numbers from the system.
+    /// </summary>
+    [Route("api/[controller]")] //May also be used eventually for ordering numbers and assiging e911 address's as well. 
+    [ApiController]
+    public class RootPhoneNumbersController : ControllerBase
+    {
+        private readonly IRootPhoneNumberService _rns;
+        private readonly IClientService _cs;
+        private readonly IUriService _uris;
+
+        /// <summary>
+        /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
+        /// </summary>
+        public RootPhoneNumbersController(IRootPhoneNumberService rns, IClientService cs, IUriService uris)
+        {   
+            _rns = rns;
+            _cs = cs;
+            _uris = uris;
+        }
+
+        /// <summary>
+        /// Should only be available to the Administrator and customer service rolls. Gets a list of all of the Phone Numbers in the system.
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet] //AUTH make sure auth user has permission
+        public async Task<ActionResult<PagedResponse<IEnumerable<RootPhoneNumber>>>> GetList([FromQuery] PaginationFilter filter)
+        {
+            var route = Request.Path.Value;
+            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
+            var pagedData = await _rns.GetRootPhoneNumbers(filter.PageNumber, filter.PageSize);
+            var totalRecords = await _rns.GetTotalRecords();
+            var pagedResponse = PaginationHelper.CreatePagedReponse<RootPhoneNumber>(pagedData, validFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
+        /// Should only be available to the Administrator and customer service rolls. Adds a number to the system so that it can be assigned at the clent level. 
+        /// </summary>
+        /// <param name="phonenumber"></param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumber phonenumber)
+        {
+            if (!_cs.ClientExists(phonenumber.ClientId))
+            {
+                return NotFound();
+            }
+
+            if (await _rns.RootNumberExists(phonenumber))
+            {
+                return BadRequest();
+            }
+
+            var phoneNumber = await _rns.AddRootPhoneNumber(phonenumber);
+
+            return Ok(new Response<RootPhoneNumber>(phoneNumber, "New PhoneNumber was Created Successfully."));
+        }
+
+        /// <summary>
+        /// Should only be available to the Administrator and customer service rolls. Removes a Phone Number and any routes assotiated with it.
+        /// </summary>
+        /// <param name="rootPhoneNumberId"></param>
+        /// <returns></returns>
+        [HttpDelete("{rootPhoneNumberId}")]
+        public async Task<ActionResult> Delete(int rootPhoneNumberId)
+        {
+            
+            if (!await _rns.RootNumberIdExists(rootPhoneNumberId))
+            {
+                return NotFound();
+            }
+
+            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) ? NoContent() : BadRequest();
+        }
+    }
+}
