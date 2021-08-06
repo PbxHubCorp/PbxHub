@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Services;
-using PbxHubApi.Wrapped;
+using PbxHubApi.Wrappers;
+using PbxHubApi.Filter;
+using PbxHubApi.Helpers;
+using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -17,14 +19,16 @@ namespace PbxHubApi.Controllers
     {
         private readonly IRootPhoneNumberService _rns;
         private readonly IClientService _cs;
+        private readonly IUriService _uris;
 
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public RootPhoneNumbersController(IRootPhoneNumberService rns, IClientService cs)
+        public RootPhoneNumbersController(IRootPhoneNumberService rns, IClientService cs, IUriService uris)
         {   
             _rns = rns;
             _cs = cs;
+            _uris = uris;
         }
 
         /// <summary>
@@ -32,10 +36,14 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet] //AUTH make sure auth user has permission
-        public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetList()
+        public async Task<ActionResult<PagedResponse<IEnumerable<RootPhoneNumber>>>> GetList([FromQuery] PaginationFilter filter)
         {
-            var phoneNumbers = await _rns.GetRootPhoneNumbers();
-            return Ok(new Response<IEnumerable<RootPhoneNumber>>(phoneNumbers));
+            var route = Request.Path.Value;
+            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
+            var pagedData = await _rns.GetRootPhoneNumbers(filter.PageNumber, filter.PageSize);
+            var totalRecords = await _rns.GetTotalRecords();
+            var pagedResponse = PaginationHelper.CreatePagedReponse<RootPhoneNumber>(pagedData, validFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>

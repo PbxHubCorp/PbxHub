@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Services;
-using PbxHubApi.Wrapped;
+using PbxHubApi.Wrappers;
 using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Controllers
