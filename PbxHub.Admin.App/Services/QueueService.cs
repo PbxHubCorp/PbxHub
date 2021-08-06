@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
@@ -95,7 +95,8 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;        }
+            return response.Data;
+        }
 
         public async Task<IEnumerable<QueueMember>> AddMembers(int queueId, User[] users)
         {
@@ -105,7 +106,8 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;        }
+            return response.Data;
+        }
 
         public async Task<IEnumerable<User>> GetEligibleMembers(int queueId)
         {
@@ -144,7 +146,8 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;        }
+            return response.Data;
+        }
 
         public async Task<IEnumerable<User>> GetEligibleSupervisors(int queueId)
         {
@@ -154,7 +157,8 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;        }
+            return response.Data;
+        }
 
         public async Task DeleteSupervisor(int supervisorId)
         {
