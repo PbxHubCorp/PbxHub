@@ -34,6 +34,7 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Should only be available to the Administrator and customer service rolls. Gets a list of all of the Phone Numbers in the system.
         /// </summary>
+        /// <param name="filter"></param>
         /// <returns></returns>
         [HttpGet] //AUTH make sure auth user has permission
         public async Task<ActionResult<PagedResponse<IEnumerable<RootPhoneNumber>>>> GetList([FromQuery] PaginationFilter filter)

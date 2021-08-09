@@ -19,7 +19,7 @@ namespace PbxHubApi.Services
 {
     public interface IAutoAttendantService
     {
-        Task<List<AutoAttendant>> GetAllByClientId(int clientid);
+        Task<List<AutoAttendant>> GetAllByClientId(int clientid, int pageNumber, int pageSize);
         Task<AutoAttendant> GetTemplate(int ClientID);
         Task<AutoAttendant> GetAAById(int dialplanid);
         Task<bool> DeleteAutoAttendant(int id);
@@ -33,6 +33,7 @@ namespace PbxHubApi.Services
         bool AutoAttendantExistsById(int id);
         bool AutoAttendantExistsByClientId(int clientid);
         bool TemplateExists(int clientid);
+        Task<int> GetAutoAttendantsCount(int clientId);
     }
 
     public class AutoAttendantService : IAutoAttendantService
@@ -69,7 +70,7 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<AutoAttendant>> GetAllByClientId(int clientid)
+        public async Task<List<AutoAttendant>> GetAllByClientId(int clientid, int pageNumber, int pageSize)
         {
             var ret = new List<AutoAttendant>();
             var dialplanidlist = await _context.DialPlans
@@ -77,6 +78,14 @@ namespace PbxHubApi.Services
                 .Where(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant)
                 .Select(x => x.DialPlanId)
                 .ToListAsync();
+
+            if (pageSize > 0)
+            {
+                dialplanidlist = dialplanidlist
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
 
             if (dialplanidlist.Count > 0)
             {
@@ -920,6 +929,15 @@ namespace PbxHubApi.Services
         {
             return _context.DialPlans
                 .Any(x => x.ClientId == clientid && x.Type == (int)DialplanType.AutoAttendant);
+        }
+
+        public async Task<int> GetAutoAttendantsCount(int clientId)
+        {
+            return await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.AutoAttendant)
+                .Select(x => x.DialPlanId)
+                .CountAsync();
         }
     }
 }

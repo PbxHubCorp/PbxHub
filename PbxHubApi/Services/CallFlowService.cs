@@ -23,7 +23,8 @@ namespace PbxHubApi.Services
         Task<CallFlow> GetCallFlowById(int id);
         Task<bool> DeleteCallFlow(int callflowid);
         Task<CallFlow> GetCallFlowTemplate(int clientid);
-        Task<List<CallFlow>> GetCallFlowsByClientId(int clientid);
+        Task<List<CallFlow>> GetCallFlowsByClientId(int clientId, int pageNumber, int pageSize);
+        Task<int> GetCallFlowsCount(int clientId);
         Task<CallFlow> ChangeNameAndTimeZone(int id, CallFlow cf);
         Task<CallFlow> CreateCallFlow(CallFlow ncf);
         Task<bool> StepExists(int stepid);
@@ -276,14 +277,22 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<List<CallFlow>> GetCallFlowsByClientId(int clientid)
+        public async Task<List<CallFlow>> GetCallFlowsByClientId(int clientId, int pageNumber, int pageSize)
         {
             var ret = new List<CallFlow>();
             var dialplanidlist = await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientid && x.Type == (int)DialplanType.CallFlow)
+                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow)
                 .Select(x => x.DialPlanId)
                 .ToListAsync();
+
+            if (pageSize > 0)
+            {
+                dialplanidlist = dialplanidlist
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
 
             if (dialplanidlist.Count > 0)
             {
@@ -294,6 +303,15 @@ namespace PbxHubApi.Services
                 }
             }
             return ret;
+        }
+
+        public async Task<int> GetCallFlowsCount(int clientId)
+        {
+            return await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow)
+                .Select(x => x.DialPlanId)
+                .CountAsync();
         }
 
         public async Task<CallFlow> ChangeNameAndTimeZone(int id, CallFlow cf)

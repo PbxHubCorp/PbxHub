@@ -88,10 +88,10 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// This Method is for refreshing the authtoken if it has not expired yet.
+        /// This Method is for refreshing the authtoken if it has not expired yet.        
+        /// </summary>
         /// <param name="loginUser"></param>
         /// <returns></returns>
-        /// </summary>
         [Route("api/RefreshToken")]
         [HttpPut]
         public async Task<ActionResult<LoginUserDto>> RefreshAuthToken(LoginUserDto loginUser)

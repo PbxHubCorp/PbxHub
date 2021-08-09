@@ -110,10 +110,16 @@ namespace PbxHubApi.Services
             var ret = new List<RootPhoneNumber>();
 
             var numbers = await _context.PhoneNumbers
-                .AsNoTracking()
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .AsNoTracking()                
                 .ToListAsync();
+
+            if (pageSize > 0)
+            {
+                numbers = numbers
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)                    
+                    .ToList();
+            }
 
             if (numbers.Count > 0)
             {

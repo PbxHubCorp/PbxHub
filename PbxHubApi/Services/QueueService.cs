@@ -12,7 +12,8 @@ namespace PbxHubApi.Services
 {
     public interface IQueueService
     {
-        Task<List<QueueDto>> GetQueues(int clientId);
+        Task<List<QueueDto>> GetQueuesByClientId(int clientId, int pageNumber, int pageSize);
+        Task<int> GetQueuesCount(int clientId);
         Task<QueueDto> GetQueueDto(int id);
         Task<Pbxqueue> GetPbxQueue(int id);
         Task<List<QueueType>> GetQueueTypes();
@@ -40,12 +41,21 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<QueueDto>> GetQueues(int clientId)
+        public async Task<List<QueueDto>> GetQueuesByClientId(int clientId, int pageNumber, int pageSize)
         {
             var ret = new List<QueueDto>();
             var queues = await _context.Pbxqueues
                 .Where(x => x.ClientId == clientId)
                 .ToListAsync();
+
+            if (pageSize > 0)
+            {
+                queues = queues
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
             foreach (var q in queues)
             {
                 var toadd = QueueDto.ToDto(q);
@@ -53,6 +63,13 @@ namespace PbxHubApi.Services
                 ret.Add(toadd);
             }
             return ret;
+        }
+
+        public async Task<int> GetQueuesCount(int clientId)
+        {
+            return await _context.Pbxqueues
+                .Where(x => x.ClientId == clientId)
+                .CountAsync();
         }
 
         #region Queue

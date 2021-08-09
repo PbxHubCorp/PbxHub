@@ -13,12 +13,12 @@ namespace PbxHubApi.Filter
         public PaginationFilter()
         {
             PageNumber = 1;
-            PageSize = 10;
+            PageSize = 0;
         }
 
         public PaginationFilter(int pageNumber, int pageSize)
         {
-            PageNumber = pageNumber < 1 ? 1 : pageNumber;
+            PageNumber = pageNumber < 0 ? 0 : pageNumber;
             PageSize = pageSize > 100 ? 100 : pageSize;
         }
     }

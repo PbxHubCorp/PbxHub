@@ -15,14 +15,16 @@ namespace PbxHubApi.Services
     {
         Task<NumberRoute> AddNumberPool(int clientid, NumberRoute nr);
         Task<(string Error, bool saved, NumberRoute nr)> EditNumberPool(int clientid, NumberRoute nr);
-        Task<List<NumberRoute>> GetNumberRoutes(int clientid);
+        Task<List<NumberRoute>> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize);
+        Task<int> GetNumberRoutesCount(int clientId);
         Task<NumberRoute> GetNumberRoute(int Routeid);
         Task<bool> DeleteNumberPool(int id);
         Task<NumberRoute> ToNumberRoute(NumberPool np);
         Task<List<PhoneNumber>> GetClientPhoneNumbers(int clientid);
         Task<bool> NumberPoolExists(int id);
         Task<CallerIdPool> GetCallerIdPool(int id);
-        Task<List<CallerIdPool>> GetAllCallerIdPools(int clientid);
+        Task<List<CallerIdPool>> GetCallerIdPoolsByClientId(int clientId, int pageNumber, int pageSize);
+        Task<int> GetCallerIdPoolsCount(int clientId);
         Task<CallerIdPool> PostCallerIdPool(CallerIdPool pool);
         Task<CallerIdPool> PutCallerIdPool(CallerIdPool pool);
         Task<bool> DeleteCallerIdPool(int poolid);
@@ -307,19 +309,35 @@ namespace PbxHubApi.Services
             return ("none", true, await GetNumberRoute(toedit.NumberPoolId));
         }
 
-        public async Task<List<NumberRoute>> GetNumberRoutes(int clientid)
+        public async Task<List<NumberRoute>> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize)
         {
             var ret = new List<NumberRoute>();
             var nps = await _context.NumberPools
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientid)
+                .Where(x => x.ClientId == clientId)
                 .ToListAsync();
+
+            if (pageSize > 0)
+            {
+                nps = nps
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageNumber)
+                    .ToList();
+            }
 
             foreach (var x in nps)
             {
                 ret.Add(await ToNumberRoute(x));
             }
             return ret;
+        }
+
+        public async Task<int> GetNumberRoutesCount(int clientId)
+        {
+            return await _context.NumberPools
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientId)
+                .CountAsync();
         }
 
         public async Task<NumberRoute> GetNumberRoute(int Routeid)
@@ -507,13 +525,21 @@ namespace PbxHubApi.Services
             return cp;
         }
 
-        public async Task<List<CallerIdPool>> GetAllCallerIdPools(int clientid)
+        public async Task<List<CallerIdPool>> GetCallerIdPoolsByClientId(int clientid, int pageNumber, int pageSize)
         {
             var ret = new List<CallerIdPool>();
             var npl = await _context.NumberPoolNames
                 .AsNoTracking()
                 .Where(x => x.ClientId == clientid && x.DialPlanId != default)
                 .ToListAsync();
+
+            if (pageSize > 0)
+            {
+                npl = npl
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
 
             var nptl = await _context.NumberPoolTypes
                 .AsNoTracking()
@@ -536,6 +562,14 @@ namespace PbxHubApi.Services
                 cp = null;
             }
             return ret;
+        }
+
+        public async Task<int> GetCallerIdPoolsCount(int clientId)
+        {
+            return await _context.NumberPoolNames
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientId && x.DialPlanId != default)
+                .CountAsync();
         }
 
         public async Task<CallerIdPool> PostCallerIdPool(CallerIdPool pool)

@@ -305,10 +305,9 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Gets the eligable destination types for Call Flows
         /// </summary>
-        /// <param name="clientId"></param>
         /// <returns></returns>
-        [HttpGet("DestinationTypes/{clientId}")]
-        public async Task<ActionResult<List<DestinationType>>> DestinationTypes(int clientId)
+        [HttpGet("DestinationTypes")]
+        public async Task<ActionResult<List<DestinationType>>> DestinationTypes()
         {
             List<DestinationType> destinationTypes = await _cfs.GetDetinationTypes();
             return Ok(new Response<List<DestinationType>>(destinationTypes));

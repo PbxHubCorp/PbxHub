@@ -206,11 +206,10 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallFlowsController.DestinationTypes(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.CallFlowsController.DestinationTypes">
             <summary>
             Gets the eligable destination types for Call Flows
             </summary>
-            <param name="clientId"></param>
             <returns></returns>
         </member>
         <member name="T:PbxHubApi.Controllers.ClientsController">
@@ -223,17 +222,19 @@
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetList">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetList(PbxHubApi.Filter.PaginationFilter)">
             <summary>
             Gets all clients for admin user and customer service this will return a complete list and should not be allowed for users without permission
             </summary>
+            <param name="filter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetClients(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetClients(System.Int32,PbxHubApi.Filter.PaginationFilter)">
             <summary>
             Returns all of the Clients that are part of the same account
             </summary>
             <param name="clientId"></param>
+            <param name="filter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.ClientsController.Create(PbxHubApi.Common.DtoModels.ClientDto)">
@@ -266,46 +267,51 @@
             <param name="login"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetAutoAttendants(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetAutoAttendants(System.Int32,PbxHubApi.Filter.PaginationFilter)">
             <summary>
             Gets all AutoAttendants for the specified client.
             </summary>
             <param name="clientId"></param>
+            <param name="filter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallerIdPools(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallerIdPools(System.Int32,PbxHubApi.Filter.PaginationFilter)">
             <summary>
             Gets all CallerId Pools for the specified client
             </summary>
-            <param name="clientid"></param>
+            <param name="clientId"></param>
+            <param name="filter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallFlows(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallFlows(System.Int32,PbxHubApi.Filter.PaginationFilter)">
             <summary>
              Gets all CallFlows for the specified client.
             </summary>
             <param name="clientId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetNumberRoutes(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetNumberRoutes(System.Int32,PbxHubApi.Filter.PaginationFilter)">
             <summary>
             Gets all number routes for the specified client.
             </summary>
             <param name="clientId"></param>
+            <param name="filter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetQueues(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetQueues(System.Int32,PbxHubApi.Filter.PaginationFilter)">
             <summary>
             Gets all Queues for the specified client
             </summary>
             <param name="clientId"></param>
+            <param name="filter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetPhoneUsers(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetPhoneUsers(System.Int32,PbxHubApi.Filter.PaginationFilter)">
             <summary>
              Gets all users for the specified client.
             </summary>
             <param name="clientId"></param>
+            <param name="filter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.ClientsController.GetVoicemailUsers(System.Int32)">
@@ -315,11 +321,10 @@
             <param name="clientId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.DestinationTypes(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.DestinationTypes">
             <summary>
             This is the destination types that were made for auto attendant and should be refactored as such eventually
             </summary>
-            <param name="clientid"></param>
             <returns></returns>
         </member>
         <member name="T:PbxHubApi.Controllers.LoginController">
@@ -336,10 +341,10 @@
         </member>
         <member name="M:PbxHubApi.Controllers.LoginController.RefreshAuthToken(PbxHubApi.Common.DtoModels.LoginUserDto)">
             <summary>
-            This Method is for refreshing the authtoken if it has not expired yet.
+            This Method is for refreshing the authtoken if it has not expired yet.        
+            </summary>
             <param name="loginUser"></param>
             <returns></returns>
-            </summary>
         </member>
         <member name="M:PbxHubApi.Controllers.LoginController.ChangeTheme(PbxHubApi.Common.DtoModels.LoginUserDto)">
             <summary>
@@ -572,6 +577,7 @@
             <summary>
             Should only be available to the Administrator and customer service rolls. Gets a list of all of the Phone Numbers in the system.
             </summary>
+            <param name="filter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.Create(PbxHubApi.Models.PbxModels.PhoneNumber)">
