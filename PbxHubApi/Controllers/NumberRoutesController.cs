@@ -36,12 +36,7 @@ namespace PbxHubApi.Controllers
         [HttpPost("{clientId}")]
         public async Task<ActionResult<NumberRoute>> Create(int clientId, NumberRoute nr)
         {
-            if (nr.NumberRouteId > 0)
-            {
-                BadRequest();
-            }
-
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
@@ -70,8 +65,9 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            var numberRoute = await _nrs.AddNumberPool(clientId, nr);
-            return Ok(new Response<NumberRoute>(numberRoute));
+            var numberRoute = await _nrs.CreateNumberRoute(clientId, nr);
+
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
         }
 
         /// <summary>
@@ -82,13 +78,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("{numberRouteId}")]
         public async Task<ActionResult<NumberRoute>> Get(int numberRouteId)
         {
-            if (!await _nrs.NumberPoolExists(numberRouteId))
-            {
-                return NotFound();
-            }
-
-            var nr = await _nrs.GetNumberRoute(numberRouteId);
-            return Ok(new Response<NumberRoute>(nr));
+            var nr = await _nrs.GetNumberRouteById(numberRouteId);
+            return nr != null ? Ok(new Response<NumberRoute>(nr)) : NotFound();
         }
 
         /// <summary>
@@ -98,12 +89,13 @@ namespace PbxHubApi.Controllers
         /// <param name="nr"></param>
         /// <returns></returns>
         [HttpPut("{numberRouteId}")]
-        public async Task<ActionResult<NumberRoute>> Edit(int numberRouteId, NumberRoute nr)
+        public async Task<ActionResult<NumberRoute>> Update(int numberRouteId, NumberRoute nr)
         {
-            if (!await _nrs.NumberPoolExists(numberRouteId))
+            if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
                 return NotFound();
             }
+
             if (nr.UserFirst != null)
             {
                 if (nr.UserFirst.id == 0)
@@ -128,9 +120,9 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            var (message, saved, ret) = await _nrs.EditNumberPool((int)nr.ClientId, nr);
+            var numberRoute = await _nrs.UpdateNumberRoute((int)nr.ClientId, nr);
 
-            return saved ? Ok(new Response<NumberRoute>(ret)) : BadRequest();
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
         }
 
         /// <summary>
@@ -141,7 +133,7 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{numberRouteId}")]
         public async Task<IActionResult> Delete(int numberRouteId)
         {
-            if (!await _nrs.NumberPoolExists(numberRouteId))
+            if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
                 return NotFound();
             }
@@ -151,7 +143,7 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            return await _nrs.DeleteNumberPool(numberRouteId) ? NoContent() : BadRequest();
+            return await _nrs.DeleteNumberRoute(numberRouteId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -162,7 +154,7 @@ namespace PbxHubApi.Controllers
         [HttpGet("EligiblePhoneNumbers/{clientId}")]
         public async Task<ActionResult<IEnumerable<PhoneNumber>>> GetClientPhoneNumbers(int clientId)
         {
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }

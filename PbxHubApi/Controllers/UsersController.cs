@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
+using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Controllers
@@ -31,19 +31,19 @@ namespace PbxHubApi.Controllers
         /// Creates a new user
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="phoneUserdto"></param>
+        /// <param name="phoneUserDto"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<UserDto>> Create(int clientId, UserDto phoneUserdto)
+        public async Task<ActionResult<UserDto>> Create(int clientId, UserDto phoneUserDto)
         {
-            if (!_cs.ClientExists(clientId)) //AUTH Check that the authinticated user has permission to manage this client
+            if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
                 return NotFound();
             }
 
-            var user = await _us.PostPhoneUser(clientId, phoneUserdto);
+            var user = await _us.CreatePhoneUser(clientId, phoneUserDto);
 
-            return Ok(new Response<UserDto>(user, "New User was Created Successfully."));
+            return user != null ? Ok(new Response<UserDto>(user, "New User was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -54,46 +54,32 @@ namespace PbxHubApi.Controllers
         [HttpGet("{userId}")]
         public async Task<ActionResult<UserDto>> Get(int userId)
         {
-            if (!_us.PhoneUserExists(userId))
-            {
-                return NotFound();
-            }
-
-            var user = await _us.GetPhoneUser(userId);
-
-            return Ok(new Response<UserDto>(user));
+            var user = await _us.GetPhoneUserById(userId);
+            return user != null ? Ok(new Response<UserDto>(user)) : NotFound();
         }
 
         /// <summary>
         /// Edits a single users information
         /// </summary>
         /// <param name="userId"></param>
-        /// <param name="phoneUserdto"></param>
+        /// <param name="phoneUserDto"></param>
         /// <returns></returns>
         [HttpPut("{userId}")]
-        public async Task<ActionResult<UserDto>> Update(int userId, UserDto phoneUserdto)
+        public async Task<ActionResult<UserDto>> Update(int userId, UserDto phoneUserDto)
         {
-            if (userId != phoneUserdto.UserId)
+            if (userId != phoneUserDto.UserId)
             {
                 return BadRequest();
             }
 
-            if (!_us.PhoneUserExists(userId))
+            if (!await _us.PhoneUserExistsById(userId))
             {
                 return NotFound();
             }
 
-            var (error, message) = await _us.PutPhoneUser(userId, phoneUserdto);
+            var user = await _us.UpdatePhoneUser(userId, phoneUserDto);
 
-            if (error)
-            {
-                return BadRequest();
-            }
-            else
-            {
-                var user = await _us.GetPhoneUser(userId);
-                return Ok(new Response<UserDto>(user, "User was Updated Successfully."));
-            }
+            return user != null ? Ok(new Response<UserDto>(user, "User was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -104,7 +90,7 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{userId}")]
         public async Task<IActionResult> Delete(int userId)
         {
-            if (!_us.PhoneUserExists(userId))
+            if (!await _us.PhoneUserExistsById(userId))
             {
                 return NotFound();
             }
@@ -134,14 +120,14 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            if (!_cs.ClientExists(clientId)) //AUTH Check that the authinticated user has permission to manage this client
+            if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
                 return NotFound();
             }
 
             bool result = await _us.CreateWebServiceLogins(clientId);
 
-            return Ok(new Response<bool>(result, "Password was Changed Successfully"));
+            return result == true ? Ok(new Response<bool>(result, "Password was Changed Successfully")) : BadRequest();
         }
 
         /// <summary>
@@ -152,14 +138,14 @@ namespace PbxHubApi.Controllers
         [HttpGet("WebPhoneInfo/{userId}")]
         public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfo(int userId)
         {
-            if (!_us.PhoneUserExists(userId))
+            if (!await _us.PhoneUserExistsById(userId))
             {
                 return NotFound();
             }
 
             var webPhoneInfo = await _us.GetWebPhoneInfo(userId);
 
-            return Ok(new Response<WebPhoneInfo>(webPhoneInfo));
+            return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
         }
 
         /// <summary>
@@ -167,9 +153,9 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("LicenseTypes")]
-        public async Task<ActionResult<IEnumerable<LicenseType>>> GetLicenseType()
+        public async Task<ActionResult<IEnumerable<LicenseType>>> GetLicenseTypes()
         {
-            var licenseTypes = await _us.GetLicenseType();
+            var licenseTypes = await _us.GetLicenseTypes();
             return Ok(new Response<IEnumerable<LicenseType>>(licenseTypes));
         }
     }

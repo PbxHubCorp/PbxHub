@@ -1,16 +1,13 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Net;
 using System.Text;
-using System.Threading.Tasks;
-using PbxHubApi.Models.PbxModels;
-using PbxHubApi.Common.AutoAttendantModels;
+using System.Collections.Generic;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Models.Contexts;
+using PbxHubApi.Models.PbxModels;
 
-namespace PbxHubApi.Services
+namespace PbxHubApi.Helpers
 {
-    static class UtilityService
+    static class UtilityHelper
     {
         public static Dictionary<string, string> ParseSpecialArgs(string Args)
         {
@@ -21,7 +18,6 @@ namespace PbxHubApi.Services
                 return SpecialArgs;
             }
 
-            // we will need the \ escape char.
             Args = Args.Replace("\\r", "~cr~");
             Args = Args.Replace("\\n", "~lf~");
             Args = Args.Replace("\\;", "~!~");
@@ -40,7 +36,7 @@ namespace PbxHubApi.Services
             return SpecialArgs;
         }
 
-        public static async Task<(bool error, string specialargs)> SpecialArgsBuilder(string destinationtype, object obj1, object obj2 = null, string ext = null)
+        public static (bool error, string specialargs) SpecialArgsBuilder(string destinationtype, object obj1, object obj2 = null, string ext = null)
         {
             string specialargs = "";
             var error = true;
@@ -51,7 +47,6 @@ namespace PbxHubApi.Services
                     error = false;
                     break;
                 case "timecheck":
-                    //extension=open;TimeZoneId=16;TimeToStart=8am;TimeToEnd=5pm;WeekdayStart=Monday;WeekdayEnd=Friday;
                     try
                     {
                         var sb = new StringBuilder($"extension={ext};");
@@ -74,7 +69,6 @@ namespace PbxHubApi.Services
                     }
                     break;
                 case "sound_playtts":
-                    //voice=Amy;text=This attendant was created using the template. This is the Open Message. You Can choose from options Zero through Nine, additionally you can choose Star or Pound as well
                     try
                     {
                         var text = (string)obj1;
@@ -87,10 +81,9 @@ namespace PbxHubApi.Services
                     }
                     break;
                 case "sound_playsound":
-                    
+
                     break;
                 case "numberpool":
-                    //numberpoolnameid=4;todial={todial}
                     try
                     {
                         var sb = new StringBuilder();
@@ -106,7 +99,6 @@ namespace PbxHubApi.Services
                     }
                     break;
                 case "queue_queuewait":
-                    //queueid=5FF540F3-7040-4BA4-9B79-6893270C15FC
                     try
                     {
                         var queue = (Pbxqueue)obj1;
@@ -132,18 +124,6 @@ namespace PbxHubApi.Services
             var SpecialArgs = ParseSpecialArgs(args);
             if (SpecialArgs.Count > 0)
             {
-                //int TimeZoneID = 16;
-
-                //if (SpecialArgs.ContainsKey("timezoneid"))
-                //{
-                //    if (!int.TryParse(SpecialArgs["timezoneid"], out TimeZoneID))
-                //        TimeZoneID = 16;
-                //}
-
-                // TimeZoneInfo tzi = TimeZoneInfo.FindSystemTimeZoneById(_context.PbxTimeZones.AsNoTracking().Where(x => x.PbxTimeZoneId == TimeZoneID).FirstOrDefault().ToString());
-
-                // DateTime LocalDateTime = DateTime.UtcNow.Add(tzi.GetUtcOffset(DateTime.UtcNow));
-
                 DateTime CompareDate;
 
                 foreach (var item in SpecialArgs)
@@ -237,6 +217,30 @@ namespace PbxHubApi.Services
             return OpenHours;
         }
 
+        public static int IPtoInt(System.Net.IPAddress IPAddr)
+        {
+            byte[] baIP = IPAddr.GetAddressBytes();
+            byte tB = baIP[0];
+            baIP[0] = baIP[3];
+            baIP[3] = tB;
+            tB = baIP[1];
+            baIP[1] = baIP[2];
+            baIP[2] = tB;
+            return BitConverter.ToInt32(baIP, 0);
+        }
+
+        public static IPAddress InttoIP(int? IPint)
+        {
+            byte[] baIP = BitConverter.GetBytes((int)IPint);
+            byte tB = baIP[0];
+            baIP[0] = baIP[3];
+            baIP[3] = tB;
+            tB = baIP[1];
+            baIP[1] = baIP[2];
+            baIP[2] = tB;
+            return new IPAddress(baIP);
+        }
+
         private static DayOfWeek FindDOW(string DayToFind, DayOfWeek dayOfWeek)
         {
             DayOfWeek dow = dayOfWeek;
@@ -267,30 +271,6 @@ namespace PbxHubApi.Services
                     break;
             }
             return dow;
-        }
-
-        public static int IPtoInt(System.Net.IPAddress IPAddr)
-        {
-            byte[] baIP = IPAddr.GetAddressBytes();
-            byte tB = baIP[0];
-            baIP[0] = baIP[3];
-            baIP[3] = tB;
-            tB = baIP[1];
-            baIP[1] = baIP[2];
-            baIP[2] = tB;
-            return BitConverter.ToInt32(baIP, 0);
-        }
-
-        public static IPAddress InttoIP(int? IPint)
-        {
-            byte[] baIP = BitConverter.GetBytes((int)IPint);
-            byte tB = baIP[0];
-            baIP[0] = baIP[3];
-            baIP[3] = tB;
-            tB = baIP[1];
-            baIP[1] = baIP[2];
-            baIP[2] = tB;
-            return new IPAddress(baIP);
         }
     }
 }

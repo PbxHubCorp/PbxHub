@@ -1,22 +1,17 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Models.Contexts;
-using PbxHubApi.Models.PbxModels;
-
 
 namespace PbxHubApi.Services
 {
     public interface IQueueMemberService
     {
         Task<QueueMemberDto> CreateQueueMember(QueueMemberDto queueMemberDto);
-        Task<QueueMemberDto> GetById(int memberId);
+        Task<QueueMemberDto> GetQueueMemberById(int memberId);
         Task<QueueMemberDto> UpdateQueueMember(int memberId, QueueMemberDto queueMemberDto);
         Task<bool> DeleteQueueMember(int memberId);
-        Task<bool> IsExistQueueMember(int memberId);
+        Task<bool> QueueMemberExistsById(int memberId);
     }
 
     public class QueueMemberService : IQueueMemberService
@@ -35,10 +30,10 @@ namespace PbxHubApi.Services
             _context.PbxqueueMembers.Add(pbxqueueMember);
             await _context.SaveChangesAsync();
 
-            return await GetById(pbxqueueMember.PbxqueueMemberId);
+            return await GetQueueMemberById(pbxqueueMember.PbxqueueMemberId);
         }
 
-        public async Task<QueueMemberDto> GetById(int memberId)
+        public async Task<QueueMemberDto> GetQueueMemberById(int memberId)
         {
             var pbxQueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
             return QueueMemberDto.ToDto(pbxQueueMember);
@@ -56,9 +51,10 @@ namespace PbxHubApi.Services
             }
             catch (DbUpdateConcurrencyException)
             {
+                return null;
             }
 
-            return await GetById(memberId);
+            return await GetQueueMemberById(memberId);
         }
 
         public async Task<bool> DeleteQueueMember(int memberId)
@@ -76,7 +72,7 @@ namespace PbxHubApi.Services
             return true;
         }
 
-        public async Task<bool> IsExistQueueMember(int memberId)
+        public async Task<bool> QueueMemberExistsById(int memberId)
         {
             return await _context.PbxqueueMembers
                 .AnyAsync(x => x.PbxqueueMemberId == memberId);

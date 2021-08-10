@@ -62,7 +62,7 @@
             Enables the user to create change and delete CallerIdPool for their system
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallerIdPoolsController.#ctor(PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IClientService)">
+        <member name="M:PbxHubApi.Controllers.CallerIdPoolsController.#ctor(PbxHubApi.Services.ICallerIdPoolService,PbxHubApi.Services.IClientService)">
             <summary>
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
@@ -157,7 +157,7 @@
             Changes the name of an extension. If you change the "start" extension then it will generate a new one with the default NoOp step.
             </summary>
             <param name="callFlowId"></param>
-            <param name="extlist"></param>
+            <param name="extList"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.CallFlowsController.DeleteExtension(System.Int32,System.String)">
@@ -165,7 +165,7 @@
             Deletes an extension and all of its steps. If you delete the "start" extension then it will generate a new one with the default NoOp step.
             </summary>
             <param name="callFlowId"></param>
-            <param name="extensionname"></param>
+            <param name="extensionName"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.CallFlowsController.CreateStep(System.Int32,PbxHubApi.Common.CallFlowModels.Step)">
@@ -217,7 +217,7 @@
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Services.IClientService,PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IQueueService,PbxHubApi.Services.IUserService,PbxHubApi.Services.IUriService)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Services.IClientService,PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.ICallerIdPoolService,PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IQueueService,PbxHubApi.Services.IUserService,PbxHubApi.Services.IUriService)">
             <summary>
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
@@ -288,6 +288,7 @@
              Gets all CallFlows for the specified client.
             </summary>
             <param name="clientId"></param>
+            <param name="filter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.ClientsController.GetNumberRoutes(System.Int32,PbxHubApi.Filter.PaginationFilter)">
@@ -400,7 +401,7 @@
             <param name="numberRouteId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.NumberRoutesController.Edit(System.Int32,PbxHubApi.Common.NumberRouteModels.NumberRoute)">
+        <member name="M:PbxHubApi.Controllers.NumberRoutesController.Update(System.Int32,PbxHubApi.Common.NumberRouteModels.NumberRoute)">
             <summary>
             Changes a number route that already exits
             </summary>
@@ -476,7 +477,7 @@
             Creates a new queue
             </summary>
             <param name="clientId"></param>
-            <param name="pbxqueuedto"></param>
+            <param name="queueDto"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.QueuesController.Get(System.Int32)">
@@ -491,7 +492,7 @@
             Edits a Queues information
             </summary>
             <param name="queueId"></param>
-            <param name="pbxqueuedto"></param>
+            <param name="queueDto"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.QueuesController.Delete(System.Int32)">
@@ -584,7 +585,7 @@
             <summary>
             Should only be available to the Administrator and customer service rolls. Adds a number to the system so that it can be assigned at the clent level. 
             </summary>
-            <param name="phonenumber"></param>
+            <param name="phoneNumber"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.Delete(System.Int32)">
@@ -609,7 +610,7 @@
             Creates a new user
             </summary>
             <param name="clientId"></param>
-            <param name="phoneUserdto"></param>
+            <param name="phoneUserDto"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.UsersController.Get(System.Int32)">
@@ -624,7 +625,7 @@
             Edits a single users information
             </summary>
             <param name="userId"></param>
-            <param name="phoneUserdto"></param>
+            <param name="phoneUserDto"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.UsersController.Delete(System.Int32)">
@@ -649,7 +650,7 @@
             <param name="userId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.UsersController.GetLicenseType">
+        <member name="M:PbxHubApi.Controllers.UsersController.GetLicenseTypes">
             <summary>
             Gets all eligable license types for a user
             </summary>

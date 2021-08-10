@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using PbxHubApi.Common.DtoModels;
-using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
+using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -32,20 +32,20 @@ namespace PbxHubApi.Controllers
         /// Creates a new queue
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="pbxqueuedto"></param>
+        /// <param name="queueDto"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<QueueDto>> Create(int clientId, QueueDto pbxqueuedto)
+        public async Task<ActionResult<QueueDto>> Create(int clientId, QueueDto queueDto)
         {
             //AUTH User should have permission for this client
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
 
-            var queue = await _qs.PostPbxqueue(clientId, pbxqueuedto);
+            var queue = await _qs.CreateQueue(clientId, queueDto);
 
-            return Ok(new Response<QueueDto>(queue, "New Queue was Created Successfully."));
+            return  queue != null ? Ok(new Response<QueueDto>(queue, "New Queue was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -56,40 +56,27 @@ namespace PbxHubApi.Controllers
         [HttpGet("{queueId}")]
         public async Task<ActionResult<QueueDto>> Get(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueId))
-            {
-                return NotFound();
-            }
-
-            var queue = await _qs.GetQueueDto(queueId);
-
-            return Ok(new Response<QueueDto>(queue));
+            var queue = await _qs.GetQueueById(queueId);
+            return queue != null ? Ok(new Response<QueueDto>(queue)) : NotFound() ;
         }
 
         /// <summary>
         /// Edits a Queues information
         /// </summary>
         /// <param name="queueId"></param>
-        /// <param name="pbxqueuedto"></param>
+        /// <param name="queueDto"></param>
         /// <returns></returns>
         [HttpPut("{queueId}")]
-        public async Task<ActionResult<QueueDto>> Update(int queueId, QueueDto pbxqueuedto)
+        public async Task<ActionResult<QueueDto>> Update(int queueId, QueueDto queueDto)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
 
-            bool result = await _qs.EditPbxqueue(queueId, pbxqueuedto);
+            var queue = await _qs.UpdateQueue(queueId, queueDto);
 
-            if (!result)
-            {
-                return BadRequest();
-            }
-
-            var queue = await _qs.GetQueueDto(queueId);
-
-            return Ok(new Response<QueueDto>(queue, "Queue was Updated Successfully."));
+            return queue != null ? Ok(new Response<QueueDto>(queue, "Queue was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -100,12 +87,12 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{queueId}")]
         public async Task<IActionResult> Delete(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
 
-            return await _qs.DeletePbxqueue(queueId) ? NoContent() : BadRequest();
+            return await _qs.DeleteQueue(queueId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -127,7 +114,7 @@ namespace PbxHubApi.Controllers
         [HttpGet("Members/{queueId}")]
         public async Task<ActionResult<IEnumerable<QueueMemberDto>>> GetMembers(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
@@ -144,7 +131,7 @@ namespace PbxHubApi.Controllers
         [HttpGet("EligibleMembers/{queueId}")]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
@@ -163,7 +150,7 @@ namespace PbxHubApi.Controllers
         [HttpPost("Members/{queueId}")]
         public async Task<ActionResult<IEnumerable<QueueMemberDto>>> AddMembers(int queueId, List<UserDto> Users)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
@@ -181,7 +168,7 @@ namespace PbxHubApi.Controllers
         [HttpDelete("Members/{memberId}")]
         public async Task<IActionResult> DeleteMember(int memberId)
         {
-            if (!_qs.PbxqueueMemberExists(memberId))
+            if (!await _qs.QueueMemberExistsById(memberId))
             {
                 return NotFound();
             }
@@ -197,7 +184,7 @@ namespace PbxHubApi.Controllers
         [HttpGet("Supervisors/{queueId}")]
         public async Task<ActionResult<IEnumerable<QueueSupervisor>>> GetSupervisors(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
@@ -214,7 +201,7 @@ namespace PbxHubApi.Controllers
         [HttpGet("EligibleSupervisors/{queueId}")]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(int queueId)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
@@ -233,7 +220,7 @@ namespace PbxHubApi.Controllers
         [HttpPost("Supervisors/{queueId}")]
         public async Task<ActionResult<IEnumerable<QueueSupervisor>>> AddSupervisors(int queueId, List<UserDto> Users)
         {
-            if (!_qs.PbxqueueExists(queueId))
+            if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
@@ -252,7 +239,7 @@ namespace PbxHubApi.Controllers
         public async Task<IActionResult> DeleteSupervisor(int supervisorId)
         {
             //AUTH: Need to add a verification for all Deletes. Even though its by primary key, to avoid bugs on the interfaceing causing damage. 
-            if (!_qs.PbxqueueSupervisorExists(supervisorId))
+            if (!await _qs.QueueSupervisorExistsById(supervisorId))
             {
                 return NotFound();
             }

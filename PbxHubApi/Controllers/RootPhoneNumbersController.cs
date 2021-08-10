@@ -42,7 +42,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
             var pagedData = await _rns.GetRootPhoneNumbers(filter.PageNumber, filter.PageSize);
-            var totalRecords = await _rns.GetTotalRecords();
+            var totalRecords = await _rns.GetRootPhoneNumbersCount();
             var pagedResponse = PaginationHelper.CreatePagedReponse<RootPhoneNumber>(pagedData, validFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -50,24 +50,24 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Should only be available to the Administrator and customer service rolls. Adds a number to the system so that it can be assigned at the clent level. 
         /// </summary>
-        /// <param name="phonenumber"></param>
+        /// <param name="phoneNumber"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumber phonenumber)
+        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumber phoneNumber)
         {
-            if (!_cs.ClientExists(phonenumber.ClientId))
+            if (!await _cs.ClientExistsById(phoneNumber.ClientId))
             {
                 return NotFound();
             }
 
-            if (await _rns.RootNumberExists(phonenumber))
+            if (await _rns.RootPhoneNumberExists(phoneNumber))
             {
                 return BadRequest();
             }
 
-            var phoneNumber = await _rns.AddRootPhoneNumber(phonenumber);
+            var rootPhoneNumber = await _rns.CreateRootPhoneNumber(phoneNumber);
 
-            return Ok(new Response<RootPhoneNumber>(phoneNumber, "New PhoneNumber was Created Successfully."));
+            return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "New RootPhoneNumber was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -79,7 +79,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult> Delete(int rootPhoneNumberId)
         {
             
-            if (!await _rns.RootNumberIdExists(rootPhoneNumberId))
+            if (!await _rns.RootPhoneNumberExistsById(rootPhoneNumberId))
             {
                 return NotFound();
             }

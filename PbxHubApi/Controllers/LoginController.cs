@@ -1,11 +1,11 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.DtoModels;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using PbxHubApi.Services;
+using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
@@ -69,6 +69,7 @@ namespace PbxHubApi.Controllers
                     {
                         return Unauthorized(authinfo.ErrorMsg);
                     }
+
                     user.AuthToken = authinfo.AuthToken;
                     user.AuthExpire = authinfo.AuthExpire;
                     _context.Entry(user).State = EntityState.Modified;
@@ -106,6 +107,7 @@ namespace PbxHubApi.Controllers
                 }
 
                 var user = _context.PhoneUsers.Where(x => x.UserId == luser.UserId).FirstOrDefault();
+
                 if (user == default)
                 {
                     return Unauthorized($"Invalid Email");
@@ -118,11 +120,14 @@ namespace PbxHubApi.Controllers
                 {
                     return Unauthorized($"Token Has already Expired Please login Again");
                 }
+
                 var authinfo = AuthService.RefreshToken(loginUser.Email, loginUser.AuthToken);
+
                 if (!string.IsNullOrEmpty(authinfo.ErrorMsg))
                 {
                     return Unauthorized(authinfo.ErrorMsg);
                 }
+
                 user.AuthToken = authinfo.AuthToken;
                 user.AuthExpire = authinfo.AuthExpire;
                 _context.Entry(user).State = EntityState.Modified;
