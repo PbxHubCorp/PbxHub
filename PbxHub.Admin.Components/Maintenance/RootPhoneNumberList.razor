@@ -1,9 +1,10 @@
 ﻿@if (FilteredNumbers != null)
 {
-    <MudTable Items="@FilteredNumbers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+              ServerData="@(new Func<TableState, Task<TableData<RootPhoneNumber>>>(Reload))">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<RootPhoneNumber, object>(x => x.clientName))">Client</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<RootPhoneNumber, object>(x => x.phoneNumber))">Phone Number</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="client_name" T="RootPhoneNumber">Client</MudTableSortLabel></MudTh>
+            <MudTh>Phone Number</MudTh>
             <MudTh>Has Route?</MudTh>
         </HeaderContent>
         <RowTemplate>
@@ -37,8 +38,8 @@
             <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
         </CancelButton>
     </MudMessageBox>
-}
-else
-{
+    }
+    else
+    {
     <MudText Typo="Typo.overline" Color="Color.Info">No Data of PhoneNumber Routes</MudText>
-}
+    }

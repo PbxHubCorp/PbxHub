@@ -22,7 +22,8 @@
         {
             <DataLoading />
         }
-        <UserList ClientId="@ClientId" Users="Users" SearchText="@SearchText" OnDeleteUser="DeleteUser" />
+        <UserList ClientId="@ClientId" Users="Users" SearchText="@SearchText" TotalItems="@TotalItems"
+                  OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2))" OnDeleteUser="DeleteUser" />
     </MudItem>
 </MudGrid>
 
@@ -38,23 +39,25 @@
     public int ClientId { get; set; }
 
     private List<User> Users { get; set; } = new List<User>();
-    private string SearchText = "";
+    private string SearchText { get; set; }
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
     }
 
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            Users = (await ClientService.GetUsers(ClientId)).ToList();
+            var (users, totalItems) = await ClientService.GetUsers(ClientId, pageNumber, pageSize);
+            Users = users.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            Users = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
@@ -72,9 +75,7 @@
         try
         {
             await UserService.Delete(userId);
-            Users = (await ClientService.GetUsers(ClientId)).ToList();
             await Layout.AddNotification("The user was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

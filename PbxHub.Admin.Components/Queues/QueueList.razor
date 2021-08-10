@@ -1,13 +1,14 @@
 ﻿@if (FilteredQueues != null)
 {
-    <MudTable Items="@FilteredQueues" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+              ServerData="@(new Func<TableState, Task<TableData<Queue>>>(Reload))">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<Queue, object>(x => x.queueName))">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.appendCallerIdnameWith))">CallerID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.DidListStr))">DID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.queueTypeName))">QueueType</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.allowFollowMe))">Allow Follow Me</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.allowCallWaiting))">Allow Call Waiting</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="queue_name" T="Queue">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="caller_id" T="Queue">CallerID</MudTableSortLabel></MudTh>
+            <MudTh>DID</MudTh>
+            <MudTh><MudTableSortLabel SortLabel="queue_type_name" T="Queue">QueueType</MudTableSortLabel></MudTh>
+            <MudTh>Allow Follow Me</MudTh>
+            <MudTh>Allow Call Waiting</MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>

@@ -1,9 +1,10 @@
 ﻿@if (FilteredPools != null)
 {
-    <MudTable Items="@FilteredPools" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+              ServerData="@(new Func<TableState, Task<TableData<CallerIdPool>>>(Reload))">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallerIdPool, object>(x => x.poolTypeName))">Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<CallerIdPool, object>(x => x.poolName))">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="type_name" T="CallerIdPool">Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="pool_name" T="CallerIdPool">Name</MudTableSortLabel></MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="CallerId Pool">

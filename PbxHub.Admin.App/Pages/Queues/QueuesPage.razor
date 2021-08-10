@@ -22,7 +22,8 @@
         {
             <DataLoading />
         }
-        <QueueList ClientId="@ClientId" Queues="@Queues" SearchText="@SearchText" OnDeleteQueue="DeleteQueue" />
+        <QueueList ClientId="@ClientId" Queues="@Queues" SearchText="@SearchText" TotalItems="@TotalItems"
+                   OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2))" OnDeleteQueue="DeleteQueue" />
     </MudItem>
 </MudGrid>
 
@@ -38,23 +39,25 @@
     public int ClientId { get; set; }
 
     private List<Queue> Queues { get; set; } = new List<Queue>();
-    private string SearchText = "";
+    private string SearchText { get; set; }
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
     }
 
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            Queues = (await ClientService.GetQueues(ClientId)).ToList();
+            var (queues, totalItems) = await ClientService.GetQueues(ClientId, pageNumber, pageSize);
+            Queues = queues.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            Queues = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
@@ -72,9 +75,7 @@
         try
         {
             await QueueService.Delete(queueId);
-            Queues = (await ClientService.GetQueues(ClientId)).ToList();
             await Layout.AddNotification("The queue was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

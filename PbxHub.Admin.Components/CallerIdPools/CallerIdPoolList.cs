@@ -19,7 +19,13 @@ namespace PbxHub.Admin.Components.CallerIdPools
         public string SearchText { get; set; }
 
         [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteCallerIdPool { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int)> OnReloadTable { get; set; }
 
         private List<CallerIdPool> FilteredPools { get; set; }
         private MudMessageBox MBox { get; set; }
@@ -46,6 +52,23 @@ namespace PbxHub.Admin.Components.CallerIdPools
             {
                 await OnDeleteCallerIdPool.InvokeAsync(poolId);
             }
+        }
+
+        private async Task<TableData<CallerIdPool>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+
+            switch (state.SortLabel)
+            {
+                case "type_name":
+                    CallerIdPools = (CallerIdPools.OrderByDirection(state.SortDirection, o => o.poolTypeName)).ToList();
+                    break;
+                case "pool_name":
+                    CallerIdPools = (CallerIdPools.OrderByDirection(state.SortDirection, o => o.poolName)).ToList();
+                    break;
+            }
+
+            return new TableData<CallerIdPool> { TotalItems = TotalItems, Items = CallerIdPools };
         }
     }
 }

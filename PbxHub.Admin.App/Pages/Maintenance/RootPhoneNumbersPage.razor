@@ -23,7 +23,8 @@
         {
             <DataLoading />
         }
-        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" SearchText="@SearchText" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" />
+        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" SearchText="@SearchText" TotalItems="@TotalItems"
+                             OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2))" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" />
     </MudItem>
 </MudGrid>
 
@@ -37,22 +38,24 @@
 
     private List<RootPhoneNumber> RootPhoneNumbers { get; set; } = new List<RootPhoneNumber>();
     private string SearchText { get; set; }
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
     }
 
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
+            var (rootPhoneNumbers, totalItems) = await MaintenanceService.GetList(pageNumber, pageSize);
+            RootPhoneNumbers = rootPhoneNumbers.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            RootPhoneNumbers = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
@@ -65,9 +68,8 @@
         try
         {
             await MaintenanceService.Delete(id);
-            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
+
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -94,10 +96,8 @@
         try
         {
             await MaintenanceService.Create(phoneNumber);
-            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
 
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

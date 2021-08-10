@@ -19,7 +19,13 @@ namespace PbxHub.Admin.Components.Users
         public string SearchText { get; set; }
 
         [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int)> OnReloadTable { get; set; }
 
         private List<User> FilteredUsers { get; set; }
         private MudMessageBox MBox { get; set; }
@@ -45,6 +51,29 @@ namespace PbxHub.Admin.Components.Users
             {
                 await OnDeleteUser.InvokeAsync(userId);
             }
+        }
+
+        private async Task<TableData<User>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+
+            switch (state.SortLabel)
+            {
+                case "user_name":
+                    Users = (Users.OrderByDirection(state.SortDirection, o => o.fullName)).ToList();
+                    break;
+                case "license_name":
+                    Users = (Users.OrderByDirection(state.SortDirection, o => o.licenseTypeName)).ToList();
+                    break;
+                case "user_email":
+                    Users = (Users.OrderByDirection(state.SortDirection, o => o.voiceMailEmail)).ToList();
+                    break;
+                case "extension":
+                    Users = (Users.OrderByDirection(state.SortDirection, o => o.extension)).ToList();
+                    break;
+            }
+
+            return new TableData<User> { TotalItems = TotalItems, Items = Users };
         }
     }
 }

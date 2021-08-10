@@ -22,7 +22,8 @@
         {
             <DataLoading />
         }
-        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" SearchText="@SearchText" OnDeleteNumberRoute="DeleteNumberRoute" />
+        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" SearchText="@SearchText" TotalItems="@TotalItems"
+                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2))" OnDeleteNumberRoute="DeleteNumberRoute" />
     </MudItem>
 </MudGrid>
 
@@ -39,22 +40,24 @@
 
     private List<NumberRoute> NumberRoutes { get; set; } = new List<NumberRoute>();
     private string SearchText { get; set; }
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
     }
 
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            NumberRoutes = (await ClientService.GetNumberRoutes(ClientId)).ToList();
+            var (numberRoutes, totalItems) = await ClientService.GetNumberRoutes(ClientId, pageNumber, pageSize);
+            NumberRoutes = numberRoutes.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            NumberRoutes = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }

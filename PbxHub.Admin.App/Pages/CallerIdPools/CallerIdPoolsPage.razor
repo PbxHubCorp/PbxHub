@@ -22,7 +22,8 @@
         {
             <DataLoading />
         }
-        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" OnDeleteCallerIdPool="DeleteCallerIdPool" />
+        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" SearchText="@SearchText" TotalItems="@TotalItems"
+                          OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2))" OnDeleteCallerIdPool="DeleteCallerIdPool" />
     </MudItem>
 </MudGrid>
 
@@ -39,22 +40,24 @@
 
     private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
     private string SearchText { get; set; }
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
     }
 
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
+            var (callerIdPools, totalItems) = await ClientService.GetCallerIdPools(ClientId, pageNumber, pageSize);
+            CallerIdPools = callerIdPools.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            CallerIdPools = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
@@ -72,9 +75,7 @@
         try
         {
             await CallerIdPoolsService.Delete(poolId);
-            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
             await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

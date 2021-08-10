@@ -16,11 +16,17 @@ namespace PbxHub.Admin.App.Services
         Task<Client> Get(int clientId);
         Task<Client> Update(int clientId, Client client);
         Task Delete(int clientId);
+        Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize);
         Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId);
+        Task<(IEnumerable<CallerIdPool>, int)> GetCallerIdPools(int clientId, int pageNumber, int pageSize);
         Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId);
+        Task<(IEnumerable<CallFlow>, int)> GetCallFlows(int clientId, int pageNumber, int pageSize);
         Task<IEnumerable<CallFlow>> GetCallFlows(int clientId);
+        Task<(IEnumerable<NumberRoute>, int)> GetNumberRoutes(int clientId, int pageNumber, int pageSize);
         Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId);
+        Task<(IEnumerable<Queue>, int)> GetQueues(int clientId, int pageNumber, int pageSize);
         Task<IEnumerable<Queue>> GetQueues(int clientId);
+        Task<(IEnumerable<User>, int)> GetUsers(int clientId, int pageNumber, int pageSize);
         Task<IEnumerable<User>> GetUsers(int clientId);
         Task<IEnumerable<User>> GetVoicemailUsers(int clientId);
         Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
@@ -99,34 +105,147 @@ namespace PbxHub.Admin.App.Services
             await HttpClient.DeleteAsync($"/api/Clients/{clientId}");
         }
 
+        public async Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<AutoAttendant>>>($"/api/Clients/AutoAttendants/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+
+        }
+
         public async Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId)
         {
-            return await HttpClient.GetJsonAsync<AutoAttendant[]>($"/api/Clients/AutoAttendants/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<AutoAttendant>>>($"/api/Clients/AutoAttendants/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(IEnumerable<CallerIdPool>, int)> GetCallerIdPools(int clientId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<CallerIdPool>>>($"/api/Clients/CallerIdPools/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId)
         {
-            return await HttpClient.GetJsonAsync<CallerIdPool[]>($"/api/Clients/CallerIdPools/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<CallerIdPool>>>($"/api/Clients/CallerIdPools/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(IEnumerable<CallFlow>, int)> GetCallFlows(int clientId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<CallFlow>>>($"/api/Clients/CallFlows/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<CallFlow>> GetCallFlows(int clientId)
         {
-            return await HttpClient.GetJsonAsync<CallFlow[]>($"/api/Clients/CallFlows/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<CallFlow>>>($"/api/Clients/CallFlows/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(IEnumerable<NumberRoute>, int)> GetNumberRoutes(int clientId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<NumberRoute>>>($"/api/Clients/NumberRoutes/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId)
         {
-            return await HttpClient.GetJsonAsync<NumberRoute[]>($"/api/Clients/NumberRoutes/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<NumberRoute>>>($"/api/Clients/NumberRoutes/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(IEnumerable<Queue>, int)> GetQueues(int clientId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<Queue>>>($"/api/Clients/Queues/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<Queue>> GetQueues(int clientId)
         {
-            return await HttpClient.GetJsonAsync<Queue[]>($"/api/Clients/Queues/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<Queue>>>($"/api/Clients/Queues/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(IEnumerable<User>, int)> GetUsers(int clientId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>($"/api/Clients/Users/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<User>> GetUsers(int clientId)
         {
-            return await HttpClient.GetJsonAsync<User[]>($"/api/Clients/Users/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<User>>>($"/api/Clients/Users/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
         }
 
         public async Task<IEnumerable<User>> GetVoicemailUsers(int clientId)
@@ -137,7 +256,8 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;        }
+            return response.Data;
+        }
 
         public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
         {
@@ -147,6 +267,7 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;        }
+            return response.Data;
+        }
     }
 }

@@ -19,7 +19,13 @@ namespace PbxHub.Admin.Components.Attendants
         public string SearchText { get; set; }
 
         [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteAttendant { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int)> OnReloadTable { get; set; }
 
         private List<AutoAttendant> FilteredAttendants { get; set; }
         private MudMessageBox MBox { get; set; }
@@ -46,6 +52,20 @@ namespace PbxHub.Admin.Components.Attendants
             {
                 await OnDeleteAttendant.InvokeAsync(attendant.id);
             }
+        }
+
+        private async Task<TableData<AutoAttendant>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+
+            switch (state.SortLabel)
+            {
+                case "plan_name":
+                    Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.planName)).ToList();
+                    break;
+            }
+
+            return new TableData<AutoAttendant> { TotalItems = TotalItems, Items = Attendants };
         }
     }
 }

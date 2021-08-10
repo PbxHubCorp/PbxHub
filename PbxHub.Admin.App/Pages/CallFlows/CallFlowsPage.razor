@@ -22,7 +22,8 @@
         {
             <DataLoading />
         }
-        <CallFlowList ClientId="@ClientId" CallFlows="@CallFlows" SearchText="@SearchText" OnDeleteCallFlow="DeleteCallFlow" />
+        <CallFlowList ClientId="@ClientId" CallFlows="@CallFlows" SearchText="@SearchText" TotalItems="@TotalItems"
+                      OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2))" OnDeleteCallFlow="DeleteCallFlow" />
     </MudItem>
 </MudGrid>
 
@@ -39,22 +40,24 @@
 
     private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private string SearchText { get; set; }
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
     }
 
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
+            var (callFlows, totalItems) = await ClientService.GetCallFlows(ClientId, pageNumber, pageSize);
+            CallFlows = callFlows.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            CallFlows = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }

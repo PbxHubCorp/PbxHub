@@ -1,11 +1,12 @@
 ﻿@if (FilteredAttendants != null)
 {
-    <MudTable Items="@FilteredAttendants" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+              ServerData="@(new Func<TableState, Task<TableData<AutoAttendant>>>(Reload))">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<AutoAttendant, object>(x=>x.planName))">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<AutoAttendant, object>(x => x.ttsOpenGreetingType))">TTS Open Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<AutoAttendant, object>(x => x.ttsClosedGreetingType))">TTS Closed Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<AutoAttendant, object>(x => x.timeBased))">Time Based</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="plan_name" T="AutoAttendant">Name</MudTableSortLabel></MudTh>
+            <MudTh>TTS Open Type</MudTh>
+            <MudTh>TTS Closed Type</MudTh>
+            <MudTh>Time Based</MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>

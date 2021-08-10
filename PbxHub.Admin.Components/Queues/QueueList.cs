@@ -19,7 +19,13 @@ namespace PbxHub.Admin.Components.Queues
         public string SearchText { get; set; }
 
         [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteQueue { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int)> OnReloadTable { get; set; }
 
         private List<Queue> FilteredQueues { get; set; }
         private MudMessageBox MBox { get; set; }
@@ -46,6 +52,26 @@ namespace PbxHub.Admin.Components.Queues
             {
                 await OnDeleteQueue.InvokeAsync(queueId);
             }
+        }
+
+        private async Task<TableData<Queue>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+
+            switch (state.SortLabel)
+            {
+                case "queue_name":
+                    Queues = (Queues.OrderByDirection(state.SortDirection, o => o.queueName)).ToList();
+                    break;
+                case "caller_id":
+                    Queues = (Queues.OrderByDirection(state.SortDirection, o => o.appendCallerIdnameWith)).ToList();
+                    break;
+                case "queue_type_name":
+                    Queues = (Queues.OrderByDirection(state.SortDirection, o => o.queueTypeName)).ToList();
+                    break;
+            }
+
+            return new TableData<Queue> { TotalItems = TotalItems, Items = Queues };
         }
     }
 }

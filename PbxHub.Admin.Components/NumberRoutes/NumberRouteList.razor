@@ -1,14 +1,15 @@
 ﻿@if (FilteredNumberRoutes != null)
 {
-    <MudTable Items="@FilteredNumberRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+              ServerData="@(new Func<TableState, Task<TableData<NumberRoute>>>(Reload))">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<NumberRoute, object>(x => x.phoneNumber))">Phone Number</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.callerId))">Caller ID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.userFirstName))">User First</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.destinationTypeName))">Destination Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.destinationName))">Destination</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.description))">Description</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.callerIdPoolName))">Caller ID Pool</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="phone_number" T="NumberRoute">Phone Number</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="caller_id" T="NumberRoute">Caller ID</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="user_first_name" T="NumberRoute">User First</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="destination_type_name" T="NumberRoute">Destination Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="destination_name" T="NumberRoute">Destination</MudTableSortLabel></MudTh>
+            <MudTh>Description</MudTh>
+            <MudTh><MudTableSortLabel SortLabel="pool_name" T="NumberRoute">Caller ID Pool</MudTableSortLabel></MudTh>
         </HeaderContent>
         <RowTemplate>
             <MudTd DataLabel="Phone Number">

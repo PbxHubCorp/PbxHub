@@ -16,10 +16,16 @@ namespace PbxHub.Admin.Components.Maintenance
         public string SearchText { get; set; }
 
         [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnDeleteRootPhoneNumber { get; set; }
 
         [Parameter]
         public EventCallback<PhoneNumber> OnAddRootPhoneNumber { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int)> OnReloadTable { get; set; }
 
         private List<RootPhoneNumber> FilteredNumbers { get; set; }
         private MudMessageBox MBox { get; set; }
@@ -46,6 +52,20 @@ namespace PbxHub.Admin.Components.Maintenance
             {
                 await OnDeleteRootPhoneNumber.InvokeAsync(rootPhoneNumber.phoneNumber.id);
             }
+        }
+
+        private async Task<TableData<RootPhoneNumber>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize));
+
+            switch (state.SortLabel)
+            {
+                case "client_name":
+                    RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.clientName)).ToList();
+                    break;
+            }
+
+            return new TableData<RootPhoneNumber> { TotalItems = TotalItems, Items = RootPhoneNumbers };
         }
     }
 }

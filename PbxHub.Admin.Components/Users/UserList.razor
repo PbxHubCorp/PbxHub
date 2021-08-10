@@ -1,13 +1,14 @@
 ﻿@if (FilteredUsers != null)
 {
-    <MudTable Items="@FilteredUsers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+              ServerData="@(new Func<TableState, Task<TableData<User>>>(Reload))">
         <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<User, object>(x=>x.fullName))">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.licenseTypeName))">License Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.voiceMailEmail))">Email</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.didListStr))">DID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<User, object>(x => x.recordCalls))">Call Recording</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="user_name" T="User">Name</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="license_name" T="User">License Type</MudTableSortLabel></MudTh>
+            <MudTh><MudTableSortLabel SortLabel="user_email" T="User">Email</MudTableSortLabel></MudTh>
+            <MudTh>DID</MudTh>
+            <MudTh><MudTableSortLabel SortLabel="extension" T="User">Extension</MudTableSortLabel></MudTh>
+            <MudTh>Call Recording</MudTh>
             <MudTh />
         </HeaderContent>
         <RowTemplate>
