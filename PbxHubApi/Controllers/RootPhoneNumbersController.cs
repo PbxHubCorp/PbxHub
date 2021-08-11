@@ -34,16 +34,18 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Should only be available to the Administrator and customer service rolls. Gets a list of all of the Phone Numbers in the system.
         /// </summary>
-        /// <param name="filter"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet] //AUTH make sure auth user has permission
-        public async Task<ActionResult<PagedResponse<IEnumerable<RootPhoneNumber>>>> GetList([FromQuery] PaginationFilter filter)
+        public async Task<ActionResult<PagedResponse<IEnumerable<RootPhoneNumber>>>> GetList([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
-            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _rns.GetRootPhoneNumbers(filter.PageNumber, filter.PageSize);
-            var totalRecords = await _rns.GetRootPhoneNumbersCount();
-            var pagedResponse = PaginationHelper.CreatePagedReponse<RootPhoneNumber>(pagedData, validFilter, totalRecords, _uris, route);
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _rns.GetRootPhoneNumbers(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _rns.GetRootPhoneNumbersCount(validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<RootPhoneNumber>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 

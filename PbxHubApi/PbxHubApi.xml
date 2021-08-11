@@ -267,52 +267,58 @@
             <param name="login"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetAutoAttendants(System.Int32,PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetAutoAttendants(System.Int32,PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
             Gets all AutoAttendants for the specified client.
             </summary>
             <param name="clientId"></param>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallerIdPools(System.Int32,PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallerIdPools(System.Int32,PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
             Gets all CallerId Pools for the specified client
             </summary>
             <param name="clientId"></param>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallFlows(System.Int32,PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetCallFlows(System.Int32,PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
              Gets all CallFlows for the specified client.
             </summary>
             <param name="clientId"></param>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetNumberRoutes(System.Int32,PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetNumberRoutes(System.Int32,PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
             Gets all number routes for the specified client.
             </summary>
             <param name="clientId"></param>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetQueues(System.Int32,PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetQueues(System.Int32,PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
             Gets all Queues for the specified client
             </summary>
             <param name="clientId"></param>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetPhoneUsers(System.Int32,PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetPhoneUsers(System.Int32,PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
              Gets all users for the specified client.
             </summary>
             <param name="clientId"></param>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.ClientsController.GetVoicemailUsers(System.Int32)">
@@ -574,11 +580,12 @@
             Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.GetList(PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.GetList(PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
             Should only be available to the Administrator and customer service rolls. Gets a list of all of the Phone Numbers in the system.
             </summary>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.RootPhoneNumbersController.Create(PbxHubApi.Models.PbxModels.PhoneNumber)">

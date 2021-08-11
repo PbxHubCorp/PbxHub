@@ -12,8 +12,8 @@ namespace PbxHubApi.Services
 {
     public interface IQueueService
     {
-        Task<List<QueueDto>> GetQueuesByClientId(int clientId, int pageNumber, int pageSize);
-        Task<int> GetQueuesCount(int clientId);
+        Task<List<QueueDto>> GetQueuesByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<int> GetQueuesCount(int clientId, string searchText);
         Task<QueueDto> CreateQueue(int clientId, QueueDto queueDto);
         Task<QueueDto> GetQueueById(int queueId);
         Task<QueueDto> UpdateQueue(int queueId, QueueDto queueDto);
@@ -42,11 +42,11 @@ namespace PbxHubApi.Services
 
         #region Queue
 
-        public async Task<List<QueueDto>> GetQueuesByClientId(int clientId, int pageNumber, int pageSize)
+        public async Task<List<QueueDto>> GetQueuesByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<QueueDto>();
             var queues = await _context.Pbxqueues
-                .Where(x => x.ClientId == clientId)
+                .Where(x => x.ClientId == clientId && x.QueueName.ToLower().Contains(searchText.ToLower()))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -66,10 +66,10 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<int> GetQueuesCount(int clientId)
+        public async Task<int> GetQueuesCount(int clientId, string searchText)
         {
             return await _context.Pbxqueues
-                .Where(x => x.ClientId == clientId)
+                .Where(x => x.ClientId == clientId && x.QueueName.ToLower().Contains(searchText.ToLower()))
                 .CountAsync();
         }
 
@@ -370,13 +370,13 @@ namespace PbxHubApi.Services
 
         #endregion
 
-        protected async Task<Pbxqueue> GetPbxQueue(int queueId)
+        private async Task<Pbxqueue> GetPbxQueue(int queueId)
         {
             return await _context.Pbxqueues
                 .FindAsync(queueId);
         }
 
-        protected async Task<int> GetQueueClientID(int queueId)
+        private async Task<int> GetQueueClientID(int queueId)
         {
             return await _context.Pbxqueues
                 .AsNoTracking()
@@ -385,7 +385,7 @@ namespace PbxHubApi.Services
                 .FirstOrDefaultAsync();
         }
 
-        protected void Merge(QueueDto p, ref Pbxqueue q)
+        private void Merge(QueueDto p, ref Pbxqueue q)
         {
             q.QueueKey = p.QueueKey;
             q.QueueName = p.QueueName;

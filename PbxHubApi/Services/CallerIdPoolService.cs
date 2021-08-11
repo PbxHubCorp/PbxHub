@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -12,8 +13,8 @@ namespace PbxHubApi.Services
 {
     public interface ICallerIdPoolService
     {
-        Task<List<CallerIdPool>> GetCallerIdPoolsByClientId(int clientId, int pageNumber, int pageSize);
-        Task<int> GetCallerIdPoolsCount(int clientId);
+        Task<List<CallerIdPool>> GetCallerIdPoolsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<int> GetCallerIdPoolsCount(int clientId, string searchText);
         Task<CallerIdPool> CreateCallerIdPool(CallerIdPool pool);
         Task<CallerIdPool> GetCallerIdPoolById(int poolId);
         Task<CallerIdPool> UpdateCallerIdPool(int poolId, CallerIdPool pool);
@@ -31,12 +32,12 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<CallerIdPool>> GetCallerIdPoolsByClientId(int clientId, int pageNumber, int pageSize)
+        public async Task<List<CallerIdPool>> GetCallerIdPoolsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<CallerIdPool>();
             var npl = await _context.NumberPoolNames
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.DialPlanId != default)
+                .Where(x => x.ClientId == clientId && x.DialPlanId != default && x.NumberPoolName1.ToLower().Contains(searchText.ToLower()))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -70,11 +71,11 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<int> GetCallerIdPoolsCount(int clientId)
+        public async Task<int> GetCallerIdPoolsCount(int clientId, string searchText)
         {
             return await _context.NumberPoolNames
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.DialPlanId != default)
+                .Where(x => x.ClientId == clientId && x.DialPlanId != default && x.NumberPoolName1.ToLower().Contains(searchText.ToLower()))
                 .CountAsync();
         }
 

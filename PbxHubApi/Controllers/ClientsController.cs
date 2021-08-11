@@ -59,7 +59,7 @@ namespace PbxHubApi.Controllers
         {
             var route = Request.Path.Value;
             var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _cs.GetClients(filter.PageNumber, filter.PageSize);
+            var pagedData = await _cs.GetClients(validFilter.PageNumber, validFilter.PageSize);
             var totalRecords = await _cs.GetTotalClients();
             var pagedResponse = PaginationHelper.CreatePagedReponse<ClientDto>(pagedData, validFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
@@ -82,7 +82,7 @@ namespace PbxHubApi.Controllers
 
             var route = Request.Path.Value;
             var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _cs.GetClients(filter.PageNumber, filter.PageSize, clientId);
+            var pagedData = await _cs.GetClients(validFilter.PageNumber, validFilter.PageSize, clientId);
             var totalRecords = await _cs.GetTotalClients(clientId);
             var pagedResponse = PaginationHelper.CreatePagedReponse<ClientDto>(pagedData, validFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
@@ -159,10 +159,11 @@ namespace PbxHubApi.Controllers
         /// Gets all AutoAttendants for the specified client.
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="filter"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("AutoAttendants/{clientId}")]
-        public async Task<ActionResult<List<AutoAttendant>>> GetAutoAttendants(int clientId, [FromQuery] PaginationFilter filter)
+        public async Task<ActionResult<List<AutoAttendant>>> GetAutoAttendants(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             {
@@ -170,10 +171,11 @@ namespace PbxHubApi.Controllers
             }
 
             var route = Request.Path.Value;
-            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _aas.GetAllByClientId(clientId, filter.PageNumber, filter.PageSize);
-            var totalRecords = await _aas.GetAutoAttendantsCount(clientId);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<AutoAttendant>(pagedData, validFilter, totalRecords, _uris, route);
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _aas.GetAutoAttendantsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _aas.GetAutoAttendantsCount(clientId, searchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<AutoAttendant>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 
@@ -181,10 +183,11 @@ namespace PbxHubApi.Controllers
         /// Gets all CallerId Pools for the specified client
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="filter"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("CallerIdPools/{clientId}")]
-        public async Task<ActionResult<IEnumerable<CallerIdPool>>> GetCallerIdPools(int clientId, [FromQuery] PaginationFilter filter)
+        public async Task<ActionResult<IEnumerable<CallerIdPool>>> GetCallerIdPools(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
@@ -192,10 +195,11 @@ namespace PbxHubApi.Controllers
             }
 
             var route = Request.Path.Value;
-            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _cips.GetCallerIdPoolsByClientId(clientId, filter.PageNumber, filter.PageSize);
-            var totalRecords = await _cips.GetCallerIdPoolsCount(clientId);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<CallerIdPool>(pagedData, validFilter, totalRecords, _uris, route);
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _cips.GetCallerIdPoolsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _cips.GetCallerIdPoolsCount(clientId, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<CallerIdPool>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 
@@ -203,10 +207,11 @@ namespace PbxHubApi.Controllers
         ///  Gets all CallFlows for the specified client.
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="filter"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("CallFlows/{clientId}")]
-        public async Task<ActionResult> GetCallFlows(int clientId, [FromQuery] PaginationFilter filter)
+        public async Task<ActionResult> GetCallFlows(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -214,10 +219,11 @@ namespace PbxHubApi.Controllers
             }
 
             var route = Request.Path.Value;
-            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _cfs.GetCallFlowsByClientId(clientId, filter.PageNumber, filter.PageSize);
-            var totalRecords = await _cfs.GetCallFlowsCount(clientId);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<CallFlow>(pagedData, validFilter, totalRecords, _uris, route);
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _cfs.GetCallFlowsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _cfs.GetCallFlowsCount(clientId, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<CallFlow>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 
@@ -225,10 +231,11 @@ namespace PbxHubApi.Controllers
         /// Gets all number routes for the specified client.
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="filter"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("NumberRoutes/{clientId}")]
-        public async Task<ActionResult> GetNumberRoutes(int clientId, [FromQuery] PaginationFilter filter)
+        public async Task<ActionResult> GetNumberRoutes(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -236,10 +243,11 @@ namespace PbxHubApi.Controllers
             }
 
             var route = Request.Path.Value;
-            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _nrs.GetNumberRoutesByClientId(clientId, filter.PageNumber, filter.PageSize);
-            var totalRecords = await _nrs.GetNumberRoutesCount(clientId);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<NumberRoute>(pagedData, validFilter, totalRecords, _uris, route);
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _nrs.GetNumberRoutesByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _nrs.GetNumberRoutesCount(clientId, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<NumberRoute>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 
@@ -247,10 +255,11 @@ namespace PbxHubApi.Controllers
         /// Gets all Queues for the specified client
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="filter"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("Queues/{clientId}")]
-        public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(int clientId, [FromQuery] PaginationFilter filter)
+        public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -258,10 +267,11 @@ namespace PbxHubApi.Controllers
             }
 
             var route = Request.Path.Value;
-            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _qs.GetQueuesByClientId(clientId, filter.PageNumber, filter.PageSize);
-            var totalRecords = await _qs.GetQueuesCount(clientId);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<QueueDto>(pagedData, validFilter, totalRecords, _uris, route);
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _qs.GetQueuesByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _qs.GetQueuesCount(clientId, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<QueueDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 
@@ -269,10 +279,11 @@ namespace PbxHubApi.Controllers
         ///  Gets all users for the specified client.
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="filter"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("Users/{clientId}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetPhoneUsers(int clientId, [FromQuery] PaginationFilter filter)
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetPhoneUsers(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -280,10 +291,11 @@ namespace PbxHubApi.Controllers
             }
 
             var route = Request.Path.Value;
-            var validFilter = new PaginationFilter(filter.PageNumber, filter.PageSize);
-            var pagedData = await _us.GetPhoneUsersByClientId(clientId, filter.PageNumber, filter.PageSize);
-            var totalRecords = await _us.GetPhoneUsersCount(clientId);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<UserDto>(pagedData, validFilter, totalRecords, _uris, route);
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _us.GetPhoneUsersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _us.GetPhoneUsersCount(clientId, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<UserDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 

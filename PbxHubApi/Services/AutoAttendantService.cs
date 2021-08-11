@@ -15,8 +15,8 @@ namespace PbxHubApi.Services
 {
     public interface IAutoAttendantService
     {
-        Task<List<AutoAttendant>> GetAllByClientId(int clientId, int pageNumber, int pageSize);
-        Task<int> GetAutoAttendantsCount(int clientId);
+        Task<List<AutoAttendant>> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<int> GetAutoAttendantsCount(int clientId, string searchText);
         Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa);
         Task<AutoAttendant> GetAutoAttendantById(int dialplanId);        
         Task<AutoAttendant> UpdateAutoAttendant(int id, AutoAttendant naa);        
@@ -60,12 +60,12 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<AutoAttendant>> GetAllByClientId(int clientId, int pageNumber, int pageSize)
+        public async Task<List<AutoAttendant>> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<AutoAttendant>();
             var dialplanidlist = await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.AutoAttendant)
+                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.AutoAttendant && x.PlanName.ToLower().Contains(searchText.ToLower()))
                 .Select(x => x.DialPlanId)
                 .ToListAsync();
 
@@ -88,12 +88,11 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<int> GetAutoAttendantsCount(int clientId)
+        public async Task<int> GetAutoAttendantsCount(int clientId, string searchText)
         {
             return await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.AutoAttendant)
-                .Select(x => x.DialPlanId)
+                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.AutoAttendant && x.PlanName.ToLower().Contains(searchText.ToLower()))
                 .CountAsync();
         }
 
@@ -624,7 +623,7 @@ namespace PbxHubApi.Services
                 .ToListAsync();
         }
 
-        protected async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentDigit, string transferMessage, int clientId)
+        private async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentDigit, string transferMessage, int clientId)
         {
             var dr = DigitRoute.GetDigitTemplate(x);
             if (x.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage)
@@ -711,7 +710,7 @@ namespace PbxHubApi.Services
             return null;
         }
 
-        protected async Task<List<DialPlanMember>> DigitRoutePlanMemberBuilder(DigitRoute dr, int dialplanId)
+        private async Task<List<DialPlanMember>> DigitRoutePlanMemberBuilder(DigitRoute dr, int dialplanId)
         {
             var dpml = new List<DialPlanMember>();
             var dpm1 = new DialPlanMember();

@@ -14,8 +14,8 @@ namespace PbxHubApi.Services
 {
     public interface ICallFlowService
     {
-        Task<List<CallFlow>> GetCallFlowsByClientId(int clientId, int pageNumber, int pageSize);
-        Task<int> GetCallFlowsCount(int clientId);
+        Task<List<CallFlow>> GetCallFlowsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<int> GetCallFlowsCount(int clientId, string searchText);
         Task<CallFlow> CreateCallFlow(CallFlow ncf);
         Task<CallFlow> GetCallFlowById(int cfId);
         Task<CallFlow> UpdateCallFlow(int cfId, CallFlow cf);
@@ -42,12 +42,12 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<CallFlow>> GetCallFlowsByClientId(int clientId, int pageNumber, int pageSize)
+        public async Task<List<CallFlow>> GetCallFlowsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<CallFlow>();
             var dialplanidlist = await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow)
+                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow && x.PlanName.ToLower().Contains(searchText.ToLower()))
                 .Select(x => x.DialPlanId)
                 .ToListAsync();
 
@@ -70,11 +70,11 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<int> GetCallFlowsCount(int clientId)
+        public async Task<int> GetCallFlowsCount(int clientId, string searchText)
         {
             return await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow)
+                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow && x.PlanName.ToLower().Contains(searchText.ToLower()))
                 .Select(x => x.DialPlanId)
                 .CountAsync();
         }
@@ -482,7 +482,7 @@ namespace PbxHubApi.Services
                 .ToListAsync();
         }
 
-        protected async Task<List<Extension>> GetExtensions(int cfId)
+        private async Task<List<Extension>> GetExtensions(int cfId)
         {
             List<Extension> ret = new List<Extension>();
 
@@ -502,7 +502,7 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        protected async Task<DialPlanMember> DialPlanMemberFromStep(int cfId, Step s)
+        private async Task<DialPlanMember> DialPlanMemberFromStep(int cfId, Step s)
         {
             var dpm = new DialPlanMember();
             dpm.PlanMemberId = default;
@@ -616,7 +616,7 @@ namespace PbxHubApi.Services
             return dpm;
         }
 
-        protected async Task<Step> DialPlanMemberToStep(DialPlanMember dpm, int clientId)
+        private async Task<Step> DialPlanMemberToStep(DialPlanMember dpm, int clientId)
         {
             var toadd = new Step();
             toadd.Id = dpm.PlanMemberId;

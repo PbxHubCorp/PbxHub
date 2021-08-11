@@ -293,13 +293,13 @@ namespace PbxHubApi.Services
             });
         }
 
-        protected async Task<bool> ClientChildrenExist(int clientId)
+        private async Task<bool> ClientChildrenExist(int clientId)
         {
             return await _context.Clients
                 .AnyAsync(e => e.ParentClient == clientId && !e.Archive);
         }
 
-        protected void RemoveSoundFiles(int clientId)
+        private void RemoveSoundFiles(int clientId)
         {
             _ = Task.Run(async () =>
             {

@@ -14,8 +14,8 @@ namespace PbxHubApi.Services
 {
     public interface IUserService
     {
-        Task<List<UserDto>> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize);
-        Task<int> GetPhoneUsersCount(int clientId);
+        Task<List<UserDto>> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<int> GetPhoneUsersCount(int clientId, string searchText);
         Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserdto);
         Task<UserDto> GetPhoneUserById(int userId);
         Task<UserDto> UpdatePhoneUser(int userId, UserDto phoneUserDto);
@@ -35,13 +35,13 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<UserDto>> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize)
+        public async Task<List<UserDto>> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<UserDto>();
 
             var phoneUsers = await _context.PhoneUsers
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && !x.Archive)
+                .Where(x => x.ClientId == clientId && !x.Archive && (x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => x.UserId)
                 .ToListAsync();
 
@@ -61,11 +61,11 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<int> GetPhoneUsersCount(int clientId)
+        public async Task<int> GetPhoneUsersCount(int clientId, string searchText)
         {
             return await _context.PhoneUsers
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && !x.Archive)
+                .Where(x => x.ClientId == clientId && !x.Archive && (x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .CountAsync();
         }
 
@@ -192,6 +192,7 @@ namespace PbxHubApi.Services
             }
             ret.PortalEmail = pi.Email;
             ret.PortalLocked = pi.Locked;
+            ret.LicenseType = GetLicenseType(phoneUser.LicenseType);
 
             ret.DidList = await _context.NumberPools
                 .AsNoTracking()
@@ -478,6 +479,24 @@ namespace PbxHubApi.Services
             {
                 return false;
             }
+        }
+
+        private LicenseType GetLicenseType(int id)
+        {
+            var ret = new LicenseType();
+            var lt = _context.UserLicenseTypes.AsNoTracking().Where(x => x.LicenseTypeId == id).Select(x => LicenseType.ToLicenseType(x)).FirstOrDefault();
+
+            if (lt == null)
+            {
+                ret.id = 0;
+                ret.Name = "None";
+            }
+            else
+            {
+                ret = lt;
+            }
+
+            return ret;
         }
     }
 }

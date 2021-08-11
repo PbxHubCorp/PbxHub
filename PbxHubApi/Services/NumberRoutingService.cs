@@ -13,8 +13,8 @@ namespace PbxHubApi.Services
 {
     public interface INumberRoutingService
     {
-        Task<List<NumberRoute>> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize);
-        Task<int> GetNumberRoutesCount(int clientId);
+        Task<List<NumberRoute>> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<int> GetNumberRoutesCount(int clientId, string searchText);
         Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute nr);
         Task<NumberRoute> GetNumberRouteById(int routeId);
         Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute nr);
@@ -34,12 +34,12 @@ namespace PbxHubApi.Services
             _cips = cips;
         }
 
-        public async Task<List<NumberRoute>> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize)
+        public async Task<List<NumberRoute>> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<NumberRoute>();
             var nps = await _context.NumberPools
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId)
+                .Where(x => x.ClientId == clientId && x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower()))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -57,11 +57,11 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<int> GetNumberRoutesCount(int clientId)
+        public async Task<int> GetNumberRoutesCount(int clientId, string searchText)
         {
             return await _context.NumberPools
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId)
+                .Where(x => x.ClientId == clientId && x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower()))
                 .CountAsync();
         }
 
@@ -391,7 +391,7 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        protected async Task<NumberRoute> ToNumberRoute(NumberPool np)
+        private async Task<NumberRoute> ToNumberRoute(NumberPool np)
         {
             return await Task.Run(async () =>
             {
@@ -447,7 +447,7 @@ namespace PbxHubApi.Services
             });
         }
 
-        protected async Task<Destination> GetUserOnlyDestination(int? userId)
+        private async Task<Destination> GetUserOnlyDestination(int? userId)
         {
             var d = new Destination();
             var pu = await _context.PhoneUsers.FindAsync(userId);
@@ -460,7 +460,7 @@ namespace PbxHubApi.Services
             return d;
         }
 
-        protected async Task<Destination> GetUserFirstDestination(int userId)
+        private async Task<Destination> GetUserFirstDestination(int userId)
         {
             var d = new Destination();
             var uservar = await _context.UserVariables
@@ -483,7 +483,7 @@ namespace PbxHubApi.Services
             return d;
         }
 
-        protected async Task<Destination> GetDestination(int id)
+        private async Task<Destination> GetDestination(int id)
         {
             var d = new Destination();
             var dp = await _context.DialPlans

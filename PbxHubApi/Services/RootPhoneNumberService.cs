@@ -11,8 +11,8 @@ namespace PbxHubApi.Services
 {
     public interface IRootPhoneNumberService
     {
-        Task<List<RootPhoneNumber>> GetRootPhoneNumbers(int pageNumber, int pageSize);
-        Task<int> GetRootPhoneNumbersCount();
+        Task<List<RootPhoneNumber>> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
+        Task<int> GetRootPhoneNumbersCount(string searchText);
         Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber);
         Task<RootPhoneNumber> GetRootPhoneNumberById(int phoneNumberId);
         Task<bool> DeleteRootPhoneNumber(int phoneNumberId);
@@ -29,13 +29,14 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<RootPhoneNumber>> GetRootPhoneNumbers(int pageNumber, int pageSize)
+        public async Task<List<RootPhoneNumber>> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText)
         {
             //we already verified it exists in the controller so get it.
             var ret = new List<RootPhoneNumber>();
 
             var numbers = await _context.PhoneNumbers
                 .AsNoTracking()
+                .Where(x => x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -66,10 +67,11 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<int> GetRootPhoneNumbersCount()
+        public async Task<int> GetRootPhoneNumbersCount(string searchText)
         {
             return await _context.PhoneNumbers
                 .AsNoTracking()
+                .Where(x => x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
                 .CountAsync();
         }
 
