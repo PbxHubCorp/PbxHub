@@ -16,32 +16,18 @@ namespace PbxHub.Admin.Components.Users
         public List<User> Users { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
-
-        [Parameter]
         public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteUser { get; set; }
 
         [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private List<User> FilteredUsers { get; set; }
-        private MudMessageBox MBox { get; set; }
         private User SelectedUser { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredUsers = Users.Where(user => user.fullName.ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredUsers = Users;
-            }            
-        }
+        private MudMessageBox MBox;
+        private MudTable<User> table;
+        private string SearchText = null;
 
         private async Task OnDeleteHandler(int userId)
         {
@@ -53,9 +39,15 @@ namespace PbxHub.Admin.Components.Users
             }
         }
 
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
         private async Task<TableData<User>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

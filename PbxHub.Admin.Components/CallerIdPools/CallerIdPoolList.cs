@@ -16,33 +16,18 @@ namespace PbxHub.Admin.Components.CallerIdPools
         public List<CallerIdPool> CallerIdPools { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
-
-        [Parameter]
         public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteCallerIdPool { get; set; }
 
         [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private List<CallerIdPool> FilteredPools { get; set; }
-        private MudMessageBox MBox { get; set; }
         private CallerIdPool SelectedPool { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredPools = CallerIdPools.Where(pool => pool.poolType.name.ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredPools = CallerIdPools;
-            }
-            base.OnParametersSet();
-        }
+        private MudMessageBox MBox;
+        private MudTable<CallerIdPool> table;
+        private string SearchText = null;
 
         private async Task DeleteCallerIdPool(int poolId)
         {
@@ -54,9 +39,15 @@ namespace PbxHub.Admin.Components.CallerIdPools
             }
         }
 
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
         private async Task<TableData<CallerIdPool>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

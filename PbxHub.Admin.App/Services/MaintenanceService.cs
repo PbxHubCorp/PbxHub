@@ -10,7 +10,7 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IMaintenanceService
     {
-        Task<(IEnumerable<RootPhoneNumber>, int)> GetList(int pageNumber, int pageSize);
+        Task<(IEnumerable<RootPhoneNumber>, int)> GetList(int pageNumber, int pageSize, string searchText);
         Task<RootPhoneNumber> Create(PhoneNumber phoneNumber);
         Task Delete(int id);
     }
@@ -24,9 +24,9 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<(IEnumerable<RootPhoneNumber>, int)> GetList(int pageNumber, int pageSize)
+        public async Task<(IEnumerable<RootPhoneNumber>, int)> GetList(int pageNumber, int pageSize, string searchText)
         {
-            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<RootPhoneNumber>>>($"/api/RootPhoneNumbers?PageNumber={pageNumber}&PageSize={pageSize}");
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<RootPhoneNumber>>>($"/api/RootPhoneNumbers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
             if (!response.Succeeded)
             {

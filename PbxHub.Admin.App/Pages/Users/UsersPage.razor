@@ -10,10 +10,6 @@
     <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New User</MudButton>
     </MudItem>
-    <MudItem xs="12" sm="6">
-        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
-    </MudItem>
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
@@ -22,8 +18,8 @@
         {
             <DataLoading />
         }
-        <UserList ClientId="@ClientId" Users="Users" SearchText="@SearchText" TotalItems="@TotalItems"
-                  OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2))" OnDeleteUser="DeleteUser" />
+        <UserList ClientId="@ClientId" Users="Users" TotalItems="@TotalItems"
+                  OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteUser="DeleteUser" />
     </MudItem>
 </MudGrid>
 
@@ -39,7 +35,6 @@
     public int ClientId { get; set; }
 
     private List<User> Users { get; set; } = new List<User>();
-    private string SearchText { get; set; }
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
@@ -47,12 +42,12 @@
     {
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize)
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await ClientService.GetUsers(ClientId, pageNumber, pageSize);
+            var (users, totalItems) = await ClientService.GetUsers(ClientId, pageNumber, pageSize, searchText);
             Users = users.ToList();
             TotalItems = totalItems;
         }

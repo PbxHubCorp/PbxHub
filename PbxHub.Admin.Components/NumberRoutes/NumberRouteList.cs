@@ -16,33 +16,18 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<NumberRoute> NumberRoutes { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
-
-        [Parameter]
         public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteNumberRoute { get; set; }
 
         [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private List<NumberRoute> FilteredNumberRoutes { get; set; }
-        private MudMessageBox MBox { get; set; }
         private NumberRoute SelectedNumberRoute { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredNumberRoutes = NumberRoutes.Where(numberRoute => numberRoute.phoneNumber.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredNumberRoutes = NumberRoutes;
-            }
-            base.OnParametersSet();
-        }
+        private MudMessageBox MBox;
+        private MudTable<NumberRoute> table;
+        private string SearchText = null;
 
         private async Task DeleteNumberRoute(int numberRouteId)
         {
@@ -54,9 +39,15 @@ namespace PbxHub.Admin.Components.NumberRoutes
             }
         }
 
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
         private async Task<TableData<NumberRoute>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

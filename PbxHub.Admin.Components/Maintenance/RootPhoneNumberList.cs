@@ -13,9 +13,6 @@ namespace PbxHub.Admin.Components.Maintenance
         public List<RootPhoneNumber> RootPhoneNumbers { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
-
-        [Parameter]
         public int TotalItems { get; set; }
 
         [Parameter]
@@ -25,24 +22,12 @@ namespace PbxHub.Admin.Components.Maintenance
         public EventCallback<PhoneNumber> OnAddRootPhoneNumber { get; set; }
 
         [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private List<RootPhoneNumber> FilteredNumbers { get; set; }
-        private MudMessageBox MBox { get; set; }
         private RootPhoneNumber SelectedNumber { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredNumbers = RootPhoneNumbers.Where(number => number.phoneNumber.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredNumbers = RootPhoneNumbers;
-            }
-            base.OnParametersSet();
-        }
+        private MudMessageBox MBox;
+        private MudTable<RootPhoneNumber> table;
+        private string SearchText = null;
 
         private async Task DeleteNumberRoute(RootPhoneNumber rootPhoneNumber)
         {
@@ -54,9 +39,15 @@ namespace PbxHub.Admin.Components.Maintenance
             }
         }
 
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
         private async Task<TableData<RootPhoneNumber>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

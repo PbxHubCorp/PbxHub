@@ -16,33 +16,18 @@ namespace PbxHub.Admin.Components.Queues
         public List<Queue> Queues { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
-
-        [Parameter]
         public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteQueue { get; set; }
 
         [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private List<Queue> FilteredQueues { get; set; }
-        private MudMessageBox MBox { get; set; }
         private Queue SelectedQueue { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredQueues = Queues.Where(queue => queue.queueName.ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredQueues = Queues;
-            }
-            base.OnParametersSet();
-        }
+        private MudMessageBox MBox;
+        private MudTable<Queue> table;
+        private string SearchText = null;
 
         private async Task OnDeleteHandlerAsync(int queueId)
         {
@@ -54,9 +39,15 @@ namespace PbxHub.Admin.Components.Queues
             }
         }
 
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();   
+        }
+
         private async Task<TableData<Queue>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

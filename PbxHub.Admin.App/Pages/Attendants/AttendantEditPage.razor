@@ -95,7 +95,7 @@
         try
         {
             PbxTimeZones = (await AttendantService.GetTimeZones()).ToList();
-            DestinationTypes = (await ClientService.GetDestinationTypes(ClientId)).ToList();
+            DestinationTypes = (await ClientService.GetDestinationTypes()).ToList();
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();

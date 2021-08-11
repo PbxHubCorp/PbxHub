@@ -1,6 +1,7 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using System;
 using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -16,33 +17,18 @@ namespace PbxHub.Admin.Components.Attendants
         public List<AutoAttendant> Attendants { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
-
-        [Parameter]
         public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteAttendant { get; set; }
 
         [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private List<AutoAttendant> FilteredAttendants { get; set; }
-        private MudMessageBox MBox { get; set; }
         private AutoAttendant SelectedAttendant { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredAttendants = Attendants.Where(attendant => attendant.planName.ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredAttendants = Attendants;
-            }
-            base.OnParametersSet();
-        }
+        private MudMessageBox MBox;
+        private MudTable<AutoAttendant> table;
+        private string SearchText = null;
 
         private async Task OnDeleteHandler(AutoAttendant attendant)
         {
@@ -54,9 +40,15 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
         private async Task<TableData<AutoAttendant>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize));
+            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {
