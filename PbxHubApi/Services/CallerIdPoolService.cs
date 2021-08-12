@@ -37,7 +37,10 @@ namespace PbxHubApi.Services
             var ret = new List<CallerIdPool>();
             var npl = await _context.NumberPoolNames
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.DialPlanId != default && x.NumberPoolName1.ToLower().Contains(searchText.ToLower()))
+                .Where(
+                    x => x.ClientId == clientId &&
+                    x.DialPlanId != default &&
+                    (string.IsNullOrEmpty(searchText) || x.NumberPoolName1.ToLower().Contains(searchText.ToLower())))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -75,7 +78,10 @@ namespace PbxHubApi.Services
         {
             return await _context.NumberPoolNames
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.DialPlanId != default && x.NumberPoolName1.ToLower().Contains(searchText.ToLower()))
+                .Where(
+                    x => x.ClientId == clientId &&
+                    x.DialPlanId != default &&
+                    (string.IsNullOrEmpty(searchText) || x.NumberPoolName1.ToLower().Contains(searchText.ToLower())))
                 .CountAsync();
         }
 

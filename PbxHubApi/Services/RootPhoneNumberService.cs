@@ -36,7 +36,7 @@ namespace PbxHubApi.Services
 
             var numbers = await _context.PhoneNumbers
                 .AsNoTracking()
-                .Where(x => x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
+                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -71,7 +71,7 @@ namespace PbxHubApi.Services
         {
             return await _context.PhoneNumbers
                 .AsNoTracking()
-                .Where(x => x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
+                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
                 .CountAsync();
         }
 

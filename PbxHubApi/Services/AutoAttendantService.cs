@@ -65,7 +65,10 @@ namespace PbxHubApi.Services
             var ret = new List<AutoAttendant>();
             var dialplanidlist = await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.AutoAttendant && x.PlanName.ToLower().Contains(searchText.ToLower()))
+                .Where(
+                    x => x.ClientId == clientId &&
+                    x.Type == (int)DialplanType.AutoAttendant &&
+                    (string.IsNullOrEmpty(searchText) || x.PlanName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => x.DialPlanId)
                 .ToListAsync();
 
@@ -92,7 +95,10 @@ namespace PbxHubApi.Services
         {
             return await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.AutoAttendant && x.PlanName.ToLower().Contains(searchText.ToLower()))
+                .Where(
+                    x => x.ClientId == clientId &&
+                    x.Type == (int)DialplanType.AutoAttendant &&
+                    (string.IsNullOrEmpty(searchText) || x.PlanName.ToLower().Contains(searchText.ToLower())))
                 .CountAsync();
         }
 

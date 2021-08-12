@@ -127,11 +127,5 @@ namespace PbxHubApi.Common.DtoModels
         public bool? Sms { get; set; }
         [Required]
         public bool? KeyEnabled { get; set; }
-
-
     }
-
-
-
-
 }

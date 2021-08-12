@@ -222,19 +222,21 @@
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetList(PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetList(PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
             Gets all clients for admin user and customer service this will return a complete list and should not be allowed for users without permission
             </summary>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetClients(System.Int32,PbxHubApi.Filter.PaginationFilter)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetClients(System.Int32,PbxHubApi.Filter.PaginationFilter,PbxHubApi.Filter.SearchFilter)">
             <summary>
             Returns all of the Clients that are part of the same account
             </summary>
             <param name="clientId"></param>
-            <param name="filter"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.ClientsController.Create(PbxHubApi.Common.DtoModels.ClientDto)">

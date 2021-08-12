@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
-using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -182,7 +181,7 @@ namespace PbxHubApi.Controllers
         /// <param name="queueId"></param>
         /// <returns></returns>
         [HttpGet("Supervisors/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueSupervisor>>> GetSupervisors(int queueId)
+        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> GetSupervisors(int queueId)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -191,7 +190,7 @@ namespace PbxHubApi.Controllers
 
             var supervisors = await _qs.GetSupervisors(queueId);
 
-            return Ok(new Response<IEnumerable<QueueSupervisor>>(supervisors));
+            return Ok(new Response<IEnumerable<QueueSupervisorDto>>(supervisors));
         }
 
         /// <summary>
@@ -218,7 +217,7 @@ namespace PbxHubApi.Controllers
         /// <param name="Users"></param>
         /// <returns>All members from the specified queue</returns>
         [HttpPost("Supervisors/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueSupervisor>>> AddSupervisors(int queueId, List<UserDto> Users)
+        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> AddSupervisors(int queueId, List<UserDto> Users)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -227,7 +226,7 @@ namespace PbxHubApi.Controllers
 
             var supervisors = await _qs.AddSupervisors(queueId, Users);
 
-            return Ok(new Response<IEnumerable<QueueSupervisor>>(supervisors, "Supervisors were Added Successfully."));
+            return Ok(new Response<IEnumerable<QueueSupervisorDto>>(supervisors, "Supervisors were Added Successfully."));
         }
 
         /// <summary>

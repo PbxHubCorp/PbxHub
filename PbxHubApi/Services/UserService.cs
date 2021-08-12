@@ -41,7 +41,10 @@ namespace PbxHubApi.Services
 
             var phoneUsers = await _context.PhoneUsers
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && !x.Archive && (x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
+                .Where(
+                    x => x.ClientId == clientId && 
+                    !x.Archive && 
+                    (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => x.UserId)
                 .ToListAsync();
 
@@ -65,7 +68,10 @@ namespace PbxHubApi.Services
         {
             return await _context.PhoneUsers
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && !x.Archive && (x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
+                .Where(
+                    x => x.ClientId == clientId && 
+                    !x.Archive && 
+                    (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .CountAsync();
         }
 
@@ -122,7 +128,7 @@ namespace PbxHubApi.Services
                 }
             }
 
-            var phoneUser = UserDto.newuser(phoneUserDto);
+            var phoneUser = UserDto.NewUser(phoneUserDto);
             phoneUser.ClientId = clientId;
             phoneUser.CallerId = phoneUserDto.CallerId == 0 ? default : phoneUserDto.CallerId.ToString();
             if (phoneUserDto.CallerIdPool != null)

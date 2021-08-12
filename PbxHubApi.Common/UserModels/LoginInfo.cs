@@ -1,6 +1,4 @@
-﻿using System.Runtime.InteropServices;
-
-namespace PbxHubApi.Common.UserModels
+﻿namespace PbxHubApi.Common.UserModels
 {
     public class LoginInfo
     {

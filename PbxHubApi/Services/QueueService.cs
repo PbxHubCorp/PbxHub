@@ -4,7 +4,6 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.DtoModels;
-using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Models.Contexts;
 using PbxHubApi.Models.PbxModels;
 
@@ -25,9 +24,9 @@ namespace PbxHubApi.Services
         Task<List<QueueMemberDto>> AddMembers(int queueId, List<UserDto> Users);
         Task<bool> DeleteMember(int memberId);
         Task<bool> QueueMemberExistsById(int memberId);
-        Task<List<QueueSupervisor>> GetSupervisors(int queueId);
+        Task<List<QueueSupervisorDto>> GetSupervisors(int queueId);
         Task<List<UserDto>> GetEligibleSupervisors(int queueId);
-        Task<List<QueueSupervisor>> AddSupervisors(int queueId, List<UserDto> Users);
+        Task<List<QueueSupervisorDto>> AddSupervisors(int queueId, List<UserDto> Users);
         Task<bool> DeleteSupervisor(int supervisorId);
         Task<bool> QueueSupervisorExistsById(int supervisorId);
     }
@@ -46,7 +45,10 @@ namespace PbxHubApi.Services
         {
             var ret = new List<QueueDto>();
             var queues = await _context.Pbxqueues
-                .Where(x => x.ClientId == clientId && x.QueueName.ToLower().Contains(searchText.ToLower()))
+                .AsNoTracking()
+                .Where(
+                    x => x.ClientId == clientId &&
+                    (string.IsNullOrEmpty(searchText) || x.QueueName.ToLower().Contains(searchText.ToLower())))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -69,7 +71,10 @@ namespace PbxHubApi.Services
         public async Task<int> GetQueuesCount(int clientId, string searchText)
         {
             return await _context.Pbxqueues
-                .Where(x => x.ClientId == clientId && x.QueueName.ToLower().Contains(searchText.ToLower()))
+                .AsNoTracking()
+                .Where(
+                    x => x.ClientId == clientId &&
+                    (string.IsNullOrEmpty(searchText) || x.QueueName.ToLower().Contains(searchText.ToLower())))
                 .CountAsync();
         }
 
@@ -263,7 +268,7 @@ namespace PbxHubApi.Services
 
         #region QueueSupervisor
 
-        public async Task<List<QueueSupervisor>> GetSupervisors(int queueId)
+        public async Task<List<QueueSupervisorDto>> GetSupervisors(int queueId)
         {
 
             var clientid = await GetQueueClientID(queueId);
@@ -280,7 +285,7 @@ namespace PbxHubApi.Services
 
             var ret = (from a in memberlist
                        join b in userlist on a.UserId equals b.UserId
-                       select QueueSupervisor.Join(a, b)).ToList();
+                       select QueueSupervisorDto.Merge(a, b)).ToList();
 
             return ret;
         }
@@ -303,7 +308,7 @@ namespace PbxHubApi.Services
             return userlist;
         }
 
-        public async Task<List<QueueSupervisor>> AddSupervisors(int queueId, List<UserDto> Users)
+        public async Task<List<QueueSupervisorDto>> AddSupervisors(int queueId, List<UserDto> Users)
         {
             foreach (var x in Users)
             {
@@ -342,7 +347,7 @@ namespace PbxHubApi.Services
 
             var ret = (from a in memberList
                        join b in userList on a.UserId equals b.UserId
-                       select QueueSupervisor.Join(a, b)).ToList();
+                       select QueueSupervisorDto.Merge(a, b)).ToList();
 
             return ret;
         }

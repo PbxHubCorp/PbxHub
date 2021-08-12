@@ -29,5 +29,4 @@ namespace PbxHubApi.Common.AutoAttendantModels
         public string ClosedGreetingSoundFileName { get; set; }
         public PbxTimeZone TimeZone { get; set; }
     }
-
 }

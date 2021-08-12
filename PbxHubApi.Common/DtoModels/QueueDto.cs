@@ -1,6 +1,6 @@
-﻿using PbxHubApi.Models.PbxModels;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using PbxHubApi.Models.PbxModels;
 
 namespace PbxHubApi.Common.DtoModels
 {
@@ -21,21 +21,20 @@ namespace PbxHubApi.Common.DtoModels
         public int QueueId { get; set; }
 
         public static QueueDto ToDto(Pbxqueue p) =>
-          new QueueDto
-          {
-              QueueKey = p.QueueKey,
-              QueueName = p.QueueName,
-              AppendCallerIdnameWith = p.AppendCallerIdnameWith,
-              AllowFollowMe = p.AllowFollowMe,
-              MaxQueueWait = p.MaxQueueWait,
-              OverrideRingTime = p.OverrideRingTime,
-              AllowCallWaiting = p.AllowCallWaiting,
-              NoAnswerAdvanceTimer = p.NoAnswerAdvanceTimer,
-              WrapEnabled = p.WrapEnabled,
-              WrapLength = p.WrapLength,
-              QueueId = p.QueueId
-              
-          };
+            new QueueDto
+            {
+                QueueKey = p.QueueKey,
+                QueueName = p.QueueName,
+                AppendCallerIdnameWith = p.AppendCallerIdnameWith,
+                AllowFollowMe = p.AllowFollowMe,
+                MaxQueueWait = p.MaxQueueWait,
+                OverrideRingTime = p.OverrideRingTime,
+                AllowCallWaiting = p.AllowCallWaiting,
+                NoAnswerAdvanceTimer = p.NoAnswerAdvanceTimer,
+                WrapEnabled = p.WrapEnabled,
+                WrapLength = p.WrapLength,
+                QueueId = p.QueueId
+            };
 
         public static void Merge(QueueDto p, ref Pbxqueue q)
         {
@@ -68,6 +67,5 @@ namespace PbxHubApi.Common.DtoModels
                 QueueId = p.QueueId,
                 QueueTypeId = p.QueueType.QueueTypeId 
             };
-
     }
 }

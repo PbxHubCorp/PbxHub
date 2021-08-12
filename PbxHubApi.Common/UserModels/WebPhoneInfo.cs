@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace PbxHubApi.Common.UserModels
 {
@@ -16,6 +14,5 @@ namespace PbxHubApi.Common.UserModels
         public string LastName { get; set; }
         public int Extension { get; set; }
         public int UserId { get; set; }
-
     }
 }

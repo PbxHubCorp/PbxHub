@@ -39,7 +39,9 @@ namespace PbxHubApi.Services
             var ret = new List<NumberRoute>();
             var nps = await _context.NumberPools
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower()))
+                .Where(
+                    x => x.ClientId == clientId &&
+                    (string.IsNullOrEmpty(searchText) || x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower())))
                 .ToListAsync();
 
             if (pageSize > 0)
@@ -61,7 +63,9 @@ namespace PbxHubApi.Services
         {
             return await _context.NumberPools
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower()))
+                .Where(
+                    x => x.ClientId == clientId &&
+                    (string.IsNullOrEmpty(searchText) || x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower())))
                 .CountAsync();
         }
 

@@ -1,6 +1,6 @@
 ﻿using PbxHubApi.Models.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.UserModels
 {
     public class LicenseType
     {

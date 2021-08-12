@@ -47,7 +47,10 @@ namespace PbxHubApi.Services
             var ret = new List<CallFlow>();
             var dialplanidlist = await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow && x.PlanName.ToLower().Contains(searchText.ToLower()))
+                .Where(
+                    x => x.ClientId == clientId && 
+                    x.Type == (int)DialplanType.CallFlow && 
+                    (string.IsNullOrEmpty(searchText) || x.PlanName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => x.DialPlanId)
                 .ToListAsync();
 
@@ -74,8 +77,10 @@ namespace PbxHubApi.Services
         {
             return await _context.DialPlans
                 .AsNoTracking()
-                .Where(x => x.ClientId == clientId && x.Type == (int)DialplanType.CallFlow && x.PlanName.ToLower().Contains(searchText.ToLower()))
-                .Select(x => x.DialPlanId)
+                .Where(
+                    x => x.ClientId == clientId &&
+                    x.Type == (int)DialplanType.CallFlow &&
+                    (string.IsNullOrEmpty(searchText) || x.PlanName.ToLower().Contains(searchText.ToLower())))
                 .CountAsync();
         }
 
