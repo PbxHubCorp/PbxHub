@@ -1,7 +1,7 @@
 ﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-            ServerData="@(new Func<TableState, Task<TableData<AutoAttendant>>>(Reload))" @ref="table">
+          ServerData="@(new Func<TableState, Task<TableData<AutoAttendant>>>(Reload))" @ref="table">
     <ToolBarContent>
-        <MudText Typo="Typo.h6">Auto Attendant List</MudText>
+        <MudText Typo="Typo.h6">AutoAttendants</MudText>
         <MudSpacer />
         <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />

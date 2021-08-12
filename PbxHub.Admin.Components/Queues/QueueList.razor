@@ -1,5 +1,5 @@
 ﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-            ServerData="@(new Func<TableState, Task<TableData<Queue>>>(Reload))" @ref="table">
+          ServerData="@(new Func<TableState, Task<TableData<Queue>>>(Reload))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">Queue List</MudText>
         <MudSpacer />
@@ -30,7 +30,7 @@
             <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
                 <MudIcon Icon="@Icons.Material.Outlined.Edit" />
             </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandlerAsync(context.queueId))" />
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
         </MudTd>
     </RowTemplate>
     <PagerContent>

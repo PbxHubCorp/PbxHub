@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -29,7 +29,7 @@ namespace PbxHub.Admin.Components.Maintenance
         private MudTable<RootPhoneNumber> table;
         private string SearchText = null;
 
-        private async Task DeleteNumberRoute(RootPhoneNumber rootPhoneNumber)
+        private async Task OnDeleteHandler(RootPhoneNumber rootPhoneNumber)
         {
             SelectedNumber = rootPhoneNumber;
             bool? result = await MBox.Show();

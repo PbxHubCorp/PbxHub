@@ -10,7 +10,9 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IClientService
     {
+        Task<(IEnumerable<Client>, int)> GetList(int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Client>> GetList();
+        Task<(IEnumerable<Client>, int)> GetClients(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Client>> GetClients(int clientId);
         Task<Client> Create(Client client);
         Task<Client> Get(int clientId);
@@ -41,9 +43,21 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
+        public async Task<(IEnumerable<Client>, int)> GetList(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<Client>>>($"/api/Clients?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
         public async Task<IEnumerable<Client>> GetList()
         {
-            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<Client>>>("/api/Clients");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<Client>>>($"/api/Clients");
 
             if (!response.Succeeded)
             {
@@ -51,6 +65,18 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
+        }
+
+        public async Task<(IEnumerable<Client>, int)> GetClients(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<Client>>>($"/api/Clients/Clients/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<Client>> GetClients(int clientId)
@@ -107,7 +133,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            searchText = searchText == null ? "" : searchText;
             var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<AutoAttendant>>>($"/api/Clients/AutoAttendants/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
             if (!response.Succeeded)

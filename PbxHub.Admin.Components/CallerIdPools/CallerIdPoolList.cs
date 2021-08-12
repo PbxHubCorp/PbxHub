@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -29,13 +29,13 @@ namespace PbxHub.Admin.Components.CallerIdPools
         private MudTable<CallerIdPool> table;
         private string SearchText = null;
 
-        private async Task DeleteCallerIdPool(int poolId)
+        private async Task OnDeleteHandler(CallerIdPool pool)
         {
-            SelectedPool = CallerIdPools.Find(x => x.poolId == poolId);
+            SelectedPool = pool;
             bool? result = await MBox.Show();
             if (result != null)
             {
-                await OnDeleteCallerIdPool.InvokeAsync(poolId);
+                await OnDeleteCallerIdPool.InvokeAsync(pool.poolId);
             }
         }
 

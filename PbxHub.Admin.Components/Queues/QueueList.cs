@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using System.Linq;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -29,13 +29,13 @@ namespace PbxHub.Admin.Components.Queues
         private MudTable<Queue> table;
         private string SearchText = null;
 
-        private async Task OnDeleteHandlerAsync(int queueId)
+        private async Task OnDeleteHandler(Queue queue)
         {
-            SelectedQueue = Queues.Find(x => x.queueId == queueId);
+            SelectedQueue = queue;
             bool? result = await MBox.Show();
             if (result != null)
             {
-                await OnDeleteQueue.InvokeAsync(queueId);
+                await OnDeleteQueue.InvokeAsync(queue.queueId);
             }
         }
 

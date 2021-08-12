@@ -29,13 +29,13 @@ namespace PbxHub.Admin.Components.Users
         private MudTable<User> table;
         private string SearchText = null;
 
-        private async Task OnDeleteHandler(int userId)
+        private async Task OnDeleteHandler(User user)
         {
-            SelectedUser = Users.Find(x => x.userId == userId);
+            SelectedUser = user;
             bool? result = await MBox.Show();
             if (result != null)
             {
-                await OnDeleteUser.InvokeAsync(userId);
+                await OnDeleteUser.InvokeAsync(user.userId);
             }
         }
 

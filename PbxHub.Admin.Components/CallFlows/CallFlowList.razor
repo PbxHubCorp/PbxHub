@@ -1,7 +1,7 @@
 ﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-            ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
+          ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
     <ToolBarContent>
-        <MudText Typo="Typo.h6">CallFlow List</MudText>
+        <MudText Typo="Typo.h6">CallFlows</MudText>
         <MudSpacer />
         <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
@@ -24,7 +24,7 @@
             <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">
                 <MudIcon Icon="@Icons.Material.Outlined.Edit" />
             </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteCallFlow(context.id))" />
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
         </MudTd>
     </RowTemplate>
     <PagerContent>

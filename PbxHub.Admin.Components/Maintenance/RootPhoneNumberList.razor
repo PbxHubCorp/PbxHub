@@ -20,7 +20,7 @@
         <MudTd DataLabel="Phone Number">@context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")</MudTd>
         <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>
         <MudTd Class="action">
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteNumberRoute(context))" />
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
         </MudTd>
     </RowTemplate>
     <PagerContent>

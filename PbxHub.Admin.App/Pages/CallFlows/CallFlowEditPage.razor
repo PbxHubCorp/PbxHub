@@ -61,7 +61,7 @@
         IsProcessing = true;
         try
         {
-            DestinationTypes = (await CallFlowService.GetDestinationTypes(ClientId)).ToList();
+            DestinationTypes = (await CallFlowService.GetDestinationTypes()).ToList();
             PbxTimeZones = (await CallFlowService.GetTimeZones()).ToList();
             VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();

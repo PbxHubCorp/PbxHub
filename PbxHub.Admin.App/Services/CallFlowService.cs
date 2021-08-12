@@ -22,7 +22,7 @@ namespace PbxHub.Admin.App.Services
         Task DeleteStep(int callFlowId, int stepId);
         Task<CallFlow> GetTemplate(int clientId);
         Task<IEnumerable<PbxTimeZone>> GetTimeZones();
-        Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId);
+        Task<IEnumerable<DestinationType>> GetDestinationTypes();
     }
 
     public class CallFlowService : ICallFlowService
@@ -155,9 +155,9 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<IEnumerable<DestinationType>> GetDestinationTypes(int clientId)
+        public async Task<IEnumerable<DestinationType>> GetDestinationTypes()
         {
-            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>($"/api/CallFlows/DestinationTypes/{clientId}");
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>($"/api/CallFlows/DestinationTypes");
 
             if (!response.Succeeded)
             {
