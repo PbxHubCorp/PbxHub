@@ -1,4 +1,4 @@
-﻿using PbxHubApi.Models.PbxModels;
+﻿using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.DtoModels
 {

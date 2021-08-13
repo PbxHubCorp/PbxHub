@@ -1,0 +1,26 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+#nullable disable
+
+namespace PbxHubApi.Database.PbxModels
+{
+    [Table("UserVariable", Schema = "Phone")]
+    public partial class UserVariable
+    {
+        [Key]
+        [Column("UserVariableID")]
+        public int UserVariableId { get; set; }
+        [Column("UserID")]
+        public int? UserId { get; set; }
+        [Column(TypeName = "datetime")]
+        public DateTime EntryDate { get; set; }
+        [Required]
+        [StringLength(100)]
+        public string VariableName { get; set; }
+        [Required]
+        [StringLength(4000)]
+        public string VariableValue { get; set; }
+    }
+}

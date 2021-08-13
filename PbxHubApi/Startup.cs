@@ -8,7 +8,7 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Http;
 using System.IO;
 using PbxHubApi.Services;
-using PbxHubApi.Models.Contexts;
+using PbxHubApi.Database.Contexts;
 
 
 namespace PbxHubApi

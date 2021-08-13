@@ -1,13 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {

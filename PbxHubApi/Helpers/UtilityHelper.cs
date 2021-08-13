@@ -3,7 +3,7 @@ using System.Net;
 using System.Text;
 using System.Collections.Generic;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Helpers
 {
