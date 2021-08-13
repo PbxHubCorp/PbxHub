@@ -36,6 +36,7 @@ namespace PbxHub.Admin.Components.CallerIdPools
             if (result != null)
             {
                 await OnDeleteCallerIdPool.InvokeAsync(pool.poolId);
+                table.ReloadServerData();
             }
         }
 
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.CallerIdPools
 
         private async Task<TableData<CallerIdPool>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

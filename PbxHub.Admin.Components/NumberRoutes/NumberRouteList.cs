@@ -36,6 +36,7 @@ namespace PbxHub.Admin.Components.NumberRoutes
             if (result != null)
             {
                 await OnDeleteNumberRoute.InvokeAsync(numberRoute.numberRouteId);
+                table.ReloadServerData();
             }
         }
 
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private async Task<TableData<NumberRoute>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

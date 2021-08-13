@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using Microsoft.AspNetCore.Components;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
@@ -18,6 +19,7 @@ namespace PbxHub.Admin.App.Services
         Task<Client> Get(int clientId);
         Task<Client> Update(int clientId, Client client);
         Task Delete(int clientId);
+        Task<(bool, string)> GetPermission(string email, string password);
         Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId);
         Task<(IEnumerable<CallerIdPool>, int)> GetCallerIdPools(int clientId, int pageNumber, int pageSize, string searchText);
@@ -128,7 +130,21 @@ namespace PbxHub.Admin.App.Services
 
         public async Task Delete(int clientId)
         {
-            await HttpClient.DeleteAsync($"/api/Clients/{clientId}");
+            var message = await HttpClient.DeleteAsync($"/api/Clients/{clientId}");
+
+            Console.Write(message);
+        }
+
+        public async Task<(bool, string)> GetPermission(string email, string password)
+        {
+            var response = await HttpClient.GetJsonAsync<Response<bool>>($"/api/Clients/Permission?Email={email}&Password={password}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
         }
 
         public async Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize, string searchText)

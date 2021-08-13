@@ -30,6 +30,7 @@ namespace PbxHub.Admin.Components.Clients
         private async Task OnDeleteHandler(int clientId)
         {
             await OnDeleteClient.InvokeAsync(clientId);
+            table.ReloadServerData();
         }
 
         private void OnSearch(string text)
@@ -40,7 +41,7 @@ namespace PbxHub.Admin.Components.Clients
 
         private async Task<TableData<Client>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

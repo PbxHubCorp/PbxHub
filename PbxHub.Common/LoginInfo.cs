@@ -9,6 +9,6 @@ namespace PbxHub.Common
         public string email { get; set; }
         [Required(ErrorMessage = "The password is required!")]
         public string password { get; set; }
-        public string newPassword { get; set; }        
+        public string newPassword { get; set; }
     }
 }

@@ -70,9 +70,7 @@
         try
         {
             await NumberRouteService.Delete(numberRouteId);
-            NumberRoutes = (await ClientService.GetNumberRoutes(ClientId)).ToList();
             await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

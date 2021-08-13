@@ -36,6 +36,7 @@ namespace PbxHub.Admin.Components.Attendants
             if (result != null)
             {
                 await OnDeleteAttendant.InvokeAsync(attendant.id);
+                table.ReloadServerData();
             }
         }
 
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task<TableData<AutoAttendant>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

@@ -74,20 +74,26 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            await DeleteClient(result.Data.ToString());
+            LoginInfo loginInfo = (LoginInfo)result.Data;
+            var (ret, message) = await ClientService.GetPermission(loginInfo.email, loginInfo.password);
+            if (ret == true)
+            {
+                await DeleteClient();
+            }
+            else
+            {
+                await Layout.AddNotification(message, NotificationType.Error);
+            }
         }
     }
 
-    private async Task DeleteClient(string pwdValue)
+    private async Task DeleteClient()
     {
         IsProcessing = true;
         try
         {
-            if (pwdValue != null)
-            {
-                await ClientService.Delete(SelectedId);
-                await Layout.ReloadClients();
-            }
+            await ClientService.Delete(SelectedId);
+            await Layout.ReloadClients();
             await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }

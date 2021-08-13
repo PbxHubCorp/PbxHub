@@ -36,6 +36,7 @@ namespace PbxHub.Admin.Components.CallFlows
             if (result != null)
             {
                 await OnDeleteCallFlow.InvokeAsync(callFlow.id);
+                table.ReloadServerData();
             }
         }
 
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task<TableData<CallFlow>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

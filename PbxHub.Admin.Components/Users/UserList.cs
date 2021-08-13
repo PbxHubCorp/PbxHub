@@ -36,6 +36,7 @@ namespace PbxHub.Admin.Components.Users
             if (result != null)
             {
                 await OnDeleteUser.InvokeAsync(user.userId);
+                table.ReloadServerData();
             }
         }
 
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task<TableData<User>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

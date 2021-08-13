@@ -36,6 +36,7 @@ namespace PbxHub.Admin.Components.Queues
             if (result != null)
             {
                 await OnDeleteQueue.InvokeAsync(queue.queueId);
+                table.ReloadServerData();
             }
         }
 
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task<TableData<Queue>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
             switch (state.SortLabel)
             {

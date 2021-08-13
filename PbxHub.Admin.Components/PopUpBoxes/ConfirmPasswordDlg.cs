@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.PopUpBoxes
 {
@@ -8,17 +9,12 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
 
-        private string PasswordValue { get; set; }
-        private bool IsShowPassword { get; set; }
-        private InputType PasswordInput = InputType.Password;
-        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+        private LoginInfo LoginInfo { get; set; } = new LoginInfo();
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            PasswordValue = null;
-        }
+        private bool IsShowPassword { get; set; }
+        private InputType PasswordInput = InputType.Password;
+        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;        
 
         private void OnShowPassword()
         {
@@ -41,7 +37,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             form.Validate();
             if (ValidSuccess)
             {
-                MudDialog.Close(DialogResult.Ok<string>(PasswordValue));
+                MudDialog.Close(DialogResult.Ok<LoginInfo>(LoginInfo));
             }
         }
 
