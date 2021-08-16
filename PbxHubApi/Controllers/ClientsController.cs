@@ -159,7 +159,6 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Get Permission
         /// </summary>
-        /// <param name="filter"></param>
         [HttpGet("Permission")]
         public async Task<ActionResult<bool>> GetPermission([FromQuery] LoginInfoFilter filter)
         {
@@ -171,7 +170,7 @@ namespace PbxHubApi.Controllers
 
             var (ret, message) = await _cs.GetPermission(loginInfo);
 
-            return Ok(new Response<bool>(ret, message));
+            return Ok(new Response<bool>(ret, message));            
         }
 
         /// <summary>
