@@ -86,8 +86,8 @@
             else
             {
                 Client = await ClientService.Create(client);
+                Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
                 await Layout.ReloadClients();
-                Nav.NavigateTo($"{Nav.BaseUri}/{Client.clientId}");
             }
         }
         catch (Exception ex)
