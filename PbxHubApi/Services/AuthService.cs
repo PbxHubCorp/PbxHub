@@ -3,7 +3,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using PbxHubApi.Common.Common;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Models.Contexts;
+using PbxHubApi.Database.Contexts;
 
 namespace PbxHubApi.Services
 {

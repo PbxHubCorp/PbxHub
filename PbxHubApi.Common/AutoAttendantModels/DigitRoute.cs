@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using PbxHubApi.Models.PbxModels;
 using PbxHubApi.Common.Constants;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.AutoAttendantModels
 {

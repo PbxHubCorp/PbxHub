@@ -1,24 +1,26 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Models.Contexts;
+using PbxHubApi.Database.Contexts;
 
 namespace PbxHubApi.Services
 {
     public interface IClientService
     {
         Task<List<ClientDto>> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0);
-        Task<int> GetTotalClients(string searchText, int clientId = 0);
+        Task<int> GetClientsCount(string searchText, int clientId = 0);
         Task<ClientDto> CreateClient(ClientDto clientDto);
         Task<ClientDto> GetClientById(int clientId);
         Task<ClientDto> UpdateClient(int clientId, ClientDto clientDto);
         Task<bool> DeleteClient(int clientId);
-        Task<(bool error, string message)> Archive(int cid, LoginInfo loginInfo);
+        Task<bool> Archive(int cid);
+        Task<(bool, string)> GetPermission(LoginInfo loginInfo);
         Task<bool> ClientExistsById(int clientId);
         Task<List<DestinationType>> GetDetinationTypes();
     }
@@ -90,7 +92,7 @@ namespace PbxHubApi.Services
             }
         }
 
-        public async Task<int> GetTotalClients(string searchText, int clientId = 0)
+        public async Task<int> GetClientsCount(string searchText, int clientId = 0)
         {
             if (clientId == 0)
             {
@@ -216,17 +218,10 @@ namespace PbxHubApi.Services
             return true;
         }
 
-        public async Task<(bool error, string message)> Archive(int clientId, LoginInfo loginInfo)
+        public async Task<bool> Archive(int clientId)
         {
             try
             {
-                string message = "";
-                
-                if (!AuthService.CheckPermissions(loginInfo, 1, _context, out message))
-                {
-                    return (false, message);
-                }
-
                 var client = await _context.Clients
                     .Where(x => x.ClientId == clientId)
                     .FirstOrDefaultAsync();
@@ -287,10 +282,17 @@ namespace PbxHubApi.Services
             }
             catch (Exception)
             {
-                return (false, "Database Error");
+                return false;
             }
 
-            return (true,"Client was Archived Succssfully.");
+            return true;
+        }
+
+        public async Task<(bool, string)> GetPermission(LoginInfo loginInfo)
+        {
+            string message = string.Empty;
+            var ret = AuthService.CheckPermissions(loginInfo, (int)AuthLevel.Administrator, _context, out message);
+            return (ret, message);
         }
 
         public async Task<bool> ClientExistsById(int clientId)

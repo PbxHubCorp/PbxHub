@@ -23,7 +23,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PbxHubApi.Models\PbxHubApi.Models.csproj" />
+    <ProjectReference Include="..\PbxHubApi.Database\PbxHubApi.Database.csproj" />
   </ItemGroup>
 
 </Project>

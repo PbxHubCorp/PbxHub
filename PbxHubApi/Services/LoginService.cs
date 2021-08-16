@@ -1,10 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
+﻿using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Models.Contexts;
+using PbxHubApi.Database.Contexts;
 
 namespace PbxHubApi.Services
 {

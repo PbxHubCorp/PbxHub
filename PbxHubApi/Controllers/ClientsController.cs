@@ -1,16 +1,16 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Filter;
-using PbxHubApi.Helpers;
 using PbxHubApi.Common.AutoAttendantModels;
+using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Common.CallFlowModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -62,7 +62,7 @@ namespace PbxHubApi.Controllers
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
             var pagedData = await _cs.GetClients(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _cs.GetTotalClients(validSearchFilter.SearchText);
+            var totalRecords = await _cs.GetClientsCount(validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<ClientDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -87,7 +87,7 @@ namespace PbxHubApi.Controllers
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
             var pagedData = await _cs.GetClients(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText, clientId);
-            var totalRecords = await _cs.GetTotalClients(validSearchFilter.SearchText, clientId);
+            var totalRecords = await _cs.GetClientsCount(validSearchFilter.SearchText, clientId);
             var pagedResponse = PaginationHelper.CreatePagedReponse<ClientDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -144,19 +144,33 @@ namespace PbxHubApi.Controllers
         /// Archives a client
         /// </summary>
         /// <param name="clientId"></param>
-        /// <param name="login"></param>
         /// <returns></returns>
         [HttpDelete("{clientId}")]
-        public async Task<IActionResult> Delete(int clientId, LoginInfo login)
+        public async Task<IActionResult> Delete(int clientId)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
 
-            var (error, message) = await _cs.Archive(clientId, login);
+            return await _cs.Archive(clientId) ? NoContent() : BadRequest();
+        }
 
-            return Ok(new Response<bool>(error, message));
+        /// <summary>
+        /// Get Permission
+        /// </summary>
+        [HttpGet("Permission")]
+        public async Task<ActionResult<bool>> GetPermission([FromQuery] LoginInfoFilter filter)
+        {
+            LoginInfoFilter validFilter = new LoginInfoFilter(filter.Email, filter.Password);
+
+            LoginInfo loginInfo = new LoginInfo();
+            loginInfo.email = validFilter.Email;
+            loginInfo.password = validFilter.Password;
+
+            var (ret, message) = await _cs.GetPermission(loginInfo);
+
+            return Ok(new Response<bool>(ret, message));            
         }
 
         /// <summary>
