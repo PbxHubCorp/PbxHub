@@ -159,6 +159,7 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Get Permission
         /// </summary>
+        /// <param name="filter"></param>
         [HttpGet("Permission")]
         public async Task<ActionResult<bool>> GetPermission([FromQuery] LoginInfoFilter filter)
         {

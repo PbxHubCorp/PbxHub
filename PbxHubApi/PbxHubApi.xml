@@ -272,6 +272,7 @@
             <summary>
             Get Permission
             </summary>
+            <param name="filter"></param>
         </member>
         <member name="M:PbxHubApi.Controllers.ClientsController.GetAutoAttendants(System.Int32,PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
             <summary>
