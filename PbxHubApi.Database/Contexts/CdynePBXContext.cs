@@ -27,11 +27,8 @@ namespace PbxHubApi.Database.Contexts
         public virtual DbSet<DialPlan> DialPlans { get; set; }
         public virtual DbSet<DialPlanMember> DialPlanMembers { get; set; }
         public virtual DbSet<DialPlanTemplate> DialPlanTemplates { get; set; }
-        public virtual DbSet<Didlist> Didlists { get; set; }
         public virtual DbSet<DpType> DpTypes { get; set; }
         public virtual DbSet<FollowMe> FollowMes { get; set; }
-        public virtual DbSet<IncomingNew> IncomingNews { get; set; }
-        public virtual DbSet<IncomingOld> IncomingOlds { get; set; }
         public virtual DbSet<Log> Logs { get; set; }
         public virtual DbSet<LogLevel> LogLevels { get; set; }
         public virtual DbSet<LoginUser> LoginUsers { get; set; }
@@ -83,7 +80,13 @@ namespace PbxHubApi.Database.Contexts
             {
                 entity.Property(e => e.ClientId).HasDefaultValueSql("((1))");
 
+                entity.Property(e => e.Description).IsUnicode(false);
+
                 entity.Property(e => e.EntryDate).HasDefaultValueSql("(getutcdate())");
+
+                entity.Property(e => e.Inbound).HasDefaultValueSql("((1))");
+
+                entity.Property(e => e.Outbound).HasDefaultValueSql("((1))");
             });
 
             modelBuilder.Entity<Application>(entity =>
@@ -246,17 +249,6 @@ namespace PbxHubApi.Database.Contexts
                 entity.Property(e => e.TemplatePlanName).IsUnicode(false);
             });
 
-            modelBuilder.Entity<Didlist>(entity =>
-            {
-                entity.Property(e => e.BlackRedNotationsPreviousDidOrders).IsUnicode(false);
-
-                entity.Property(e => e._1).IsUnicode(false);
-
-                entity.Property(e => e._2).IsUnicode(false);
-
-                entity.Property(e => e._3).IsUnicode(false);
-            });
-
             modelBuilder.Entity<DpType>(entity =>
             {
                 entity.HasKey(e => e.TypeId)
@@ -268,20 +260,6 @@ namespace PbxHubApi.Database.Contexts
             modelBuilder.Entity<FollowMe>(entity =>
             {
                 entity.Property(e => e.DialString).IsUnicode(false);
-            });
-
-            modelBuilder.Entity<IncomingNew>(entity =>
-            {
-                entity.Property(e => e.IncomingPhone).IsUnicode(false);
-            });
-
-            modelBuilder.Entity<IncomingOld>(entity =>
-            {
-                entity.HasIndex(e => new { e.PhoneNumber, e.CallerId }, "idxPhoneNumberCallerID")
-                    .IsUnique()
-                    .IsClustered();
-
-                entity.Property(e => e.EntryDate).HasDefaultValueSql("(getutcdate())");
             });
 
             modelBuilder.Entity<Log>(entity =>
