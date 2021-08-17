@@ -133,6 +133,7 @@
             {
                 Clients = (await ClientService.GetClients(LoginUserData.clientId)).ToList();
             }
+
             if (LoginUserData != null && LoginUserData.darkMode == false)
             {
                 ThemeIcon = Icons.Material.Filled.Brightness4;
@@ -143,6 +144,7 @@
                 ThemeIcon = Icons.Material.Filled.Brightness5;
                 CurrentTheme = DarkTheme;
             }
+
             Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
             if (Notifications == null)
             {

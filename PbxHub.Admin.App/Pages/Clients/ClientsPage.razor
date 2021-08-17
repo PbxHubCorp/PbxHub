@@ -2,6 +2,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
+@inject ILocalStorageService StorageService
 @inject IClientService ClientService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -11,10 +12,10 @@
         <MudItem xs="12" sm="6">
             <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
         </MudItem>
-    </AuthorizeView>
-    <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
-    </MudItem>
+        <MudItem xs="12">
+            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        </MudItem>
+    </AuthorizeView>    
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
@@ -34,6 +35,9 @@
 @code
 {
     [CascadingParameter]
+    public Task<AuthenticationState> AuthenticationState { get; set; }
+
+    [CascadingParameter]
     public MainLayout Layout { get; set; }
 
     [CascadingParameter]
@@ -49,9 +53,23 @@
         IsProcessing = true;
         try
         {
-            var (clients, totalItems) = await ClientService.GetList(pageNumber, pageSize, searchText);
-            Clients = clients.ToList();
-            TotalItems = totalItems;
+            var AuthState = await AuthenticationState;
+            var user = AuthState.User;
+
+            if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
+                user.IsInRole(PermissionLevel.CustomerService.ToString()))
+            {
+                var (clients, totalItems) = (await ClientService.GetList(pageNumber, pageSize, searchText));
+                Clients = clients.ToList();
+                TotalItems = totalItems;
+            }
+            else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
+            {
+                var LoginUserData = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+                var (clients, totalItems) = (await ClientService.GetClients(LoginUserData.clientId, pageNumber, pageSize, searchText));
+                Clients = clients.ToList();
+                TotalItems = totalItems;
+            }
         }
         catch (Exception ex)
         {
@@ -74,6 +92,7 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
+            IsProcessing = true;
             LoginInfo loginInfo = (LoginInfo)result.Data;
             var (ret, message) = await ClientService.GetPermission(loginInfo.email, loginInfo.password);
             if (ret == true)
@@ -84,12 +103,12 @@
             {
                 await Layout.AddNotification(message, NotificationType.Error);
             }
+            IsProcessing = false;
         }
     }
 
     private async Task DeleteClient()
     {
-        IsProcessing = true;
         try
         {
             await ClientService.Delete(SelectedId);
@@ -102,6 +121,5 @@
             await Layout.AddNotification("Failed to delete the client.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 }
