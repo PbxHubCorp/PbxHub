@@ -57,6 +57,28 @@
             </summary>
             <returns></returns>
         </member>
+        <member name="M:PbxHubApi.Controllers.BlockNumbersController.#ctor(PbxHubApi.Services.IBlockNumberService,PbxHubApi.Services.IClientService)">
+            <summary>
+            Enables the user to create, change, and delete the Blocked Number for their system
+            </summary>
+            <param name="bns"></param>
+            <param name="cs"></param>
+        </member>
+        <member name="M:PbxHubApi.Controllers.BlockNumbersController.Create(System.Int32,PbxHubApi.Common.CallBlockingModels.BlockNumber)">
+            <summary>
+            Create the New Block Number
+            </summary>
+            <param name="clientId"></param>
+            <param name="bn"></param>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.BlockNumbersController.Get(System.Int32)">
+            <summary>
+            Returns the information for the specified BlockNumber
+            </summary>
+            <param name="blockNumberId"></param>
+            <returns></returns>
+        </member>
         <member name="T:PbxHubApi.Controllers.CallerIdPoolsController">
             <summary>
             Enables the user to create change and delete CallerIdPool for their system
@@ -217,7 +239,7 @@
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Services.IClientService,PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.ICallerIdPoolService,PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IQueueService,PbxHubApi.Services.IUserService,PbxHubApi.Services.IUriService)">
+        <member name="M:PbxHubApi.Controllers.ClientsController.#ctor(PbxHubApi.Services.IClientService,PbxHubApi.Services.IAutoAttendantService,PbxHubApi.Services.IBlockNumberService,PbxHubApi.Services.ICallerIdPoolService,PbxHubApi.Services.ICallFlowService,PbxHubApi.Services.INumberRoutingService,PbxHubApi.Services.IQueueService,PbxHubApi.Services.IUserService,PbxHubApi.Services.IUriService)">
             <summary>
             Client controller is used to control the client settings as well get complete lists of most objects for each client.
             </summary>
@@ -282,6 +304,14 @@
             <param name="pageFilter"></param>
             <param name="searchFilter"></param>
             <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetBlockNumbers(System.Int32,PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
+            <summary>
+            Get all Block phone numbers for the specified client
+            </summary>
+            <param name="clientId"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
         </member>
         <member name="M:PbxHubApi.Controllers.ClientsController.GetCallerIdPools(System.Int32,PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
             <summary>

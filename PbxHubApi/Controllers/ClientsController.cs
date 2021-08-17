@@ -6,6 +6,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.AutoAttendantModels;
+using PbxHubApi.Common.CallBlockingModels;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.NumberRouteModels;
@@ -24,6 +25,7 @@ namespace PbxHubApi.Controllers
     {
         private readonly IClientService _cs;
         private readonly IAutoAttendantService _aas;
+        private readonly IBlockNumberService _bns;
         private readonly ICallerIdPoolService _cips;
         private readonly ICallFlowService _cfs;
         private readonly INumberRoutingService _nrs;
@@ -35,12 +37,12 @@ namespace PbxHubApi.Controllers
         /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
         /// </summary>
         public ClientsController(IClientService cs, IAutoAttendantService aas, 
-            ICallerIdPoolService cips, ICallFlowService cfs,
-            INumberRoutingService nrs, IQueueService qs,
-            IUserService us, IUriService uris)
+            IBlockNumberService bns, ICallerIdPoolService cips, ICallFlowService cfs,
+            INumberRoutingService nrs, IQueueService qs, IUserService us, IUriService uris)
         {
             _cs = cs;
             _aas = aas;
+            _bns = bns;
             _cips = cips;
             _cfs = cfs;
             _nrs = nrs;
@@ -186,7 +188,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             {
-                return NotFound();
+                return BadRequest();
             }
 
             var route = Request.Path.Value;
@@ -195,6 +197,29 @@ namespace PbxHubApi.Controllers
             var pagedData = await _aas.GetAutoAttendantsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var totalRecords = await _aas.GetAutoAttendantsCount(clientId, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<AutoAttendant>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
+        /// Get all Block phone numbers for the specified client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
+        [HttpGet("BlockNumbers/{clientId}")]
+        public async Task<ActionResult<IEnumerable<BlockNumber>>> GetBlockNumbers(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return BadRequest();
+            }
+
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var pagedData = await _bns.GetBlockNumbersByCliendId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var totalRecords = await _bns.GetBlockNumbersCount(clientId, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<BlockNumber>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 
@@ -210,7 +235,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
-                return NotFound();
+                return BadRequest();
             }
 
             var route = Request.Path.Value;
@@ -234,7 +259,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return BadRequest();
             }
 
             var route = Request.Path.Value;
@@ -258,7 +283,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return BadRequest();
             }
 
             var route = Request.Path.Value;
@@ -282,7 +307,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return BadRequest();
             }
 
             var route = Request.Path.Value;
@@ -306,7 +331,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound("Client Not Found");
+                return BadRequest("Client Not Found");
             }
 
             var route = Request.Path.Value;
@@ -328,7 +353,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return BadRequest();
             }
 
             var users = await _us.GetVoicemailUsers(clientId);

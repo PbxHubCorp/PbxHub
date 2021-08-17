@@ -60,6 +60,8 @@ namespace PbxHubApi
 
             services.AddScoped<IAutoAttendantService, AutoAttendantService>();
 
+            services.AddScoped<IBlockNumberService, BlockNumberService>();
+
             services.AddScoped<ICallerIdPoolService, CallerIdPoolService>();
 
             services.AddScoped<ICallFlowService, CallFlowService>();
