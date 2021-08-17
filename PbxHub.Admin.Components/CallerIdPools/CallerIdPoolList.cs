@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -16,36 +16,51 @@ namespace PbxHub.Admin.Components.CallerIdPools
         public List<CallerIdPool> CallerIdPools { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
+        public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteCallerIdPool { get; set; }
 
-        private List<CallerIdPool> FilteredPools { get; set; }
-        private MudMessageBox MBox { get; set; }
+        [Parameter]
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
         private CallerIdPool SelectedPool { get; set; }
+        private MudMessageBox MBox;
+        private MudTable<CallerIdPool> table;
+        private string SearchText = null;
 
-        protected override void OnParametersSet()
+        private async Task OnDeleteHandler(CallerIdPool pool)
         {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredPools = CallerIdPools.Where(pool => pool.poolType.name.ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredPools = CallerIdPools;
-            }
-            base.OnParametersSet();
-        }
-
-        private async Task DeleteCallerIdPool(int poolId)
-        {
-            SelectedPool = CallerIdPools.Find(x => x.poolId == poolId);
+            SelectedPool = pool;
             bool? result = await MBox.Show();
             if (result != null)
             {
-                await OnDeleteCallerIdPool.InvokeAsync(poolId);
+                await OnDeleteCallerIdPool.InvokeAsync(pool.poolId);
+                table.ReloadServerData();
             }
+        }
+
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
+        private async Task<TableData<CallerIdPool>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "type_name":
+                    CallerIdPools = (CallerIdPools.OrderByDirection(state.SortDirection, o => o.poolTypeName)).ToList();
+                    break;
+                case "pool_name":
+                    CallerIdPools = (CallerIdPools.OrderByDirection(state.SortDirection, o => o.poolName)).ToList();
+                    break;
+            }
+
+            return new TableData<CallerIdPool> { TotalItems = TotalItems, Items = CallerIdPools };
         }
     }
 }

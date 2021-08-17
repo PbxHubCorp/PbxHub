@@ -11,10 +11,6 @@
     <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowNewPhoneNumberDlg())">New Phone Number</MudButton>
     </MudItem>
-    <MudItem xs="12" sm="6">
-        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
-    </MudItem>
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
@@ -23,7 +19,8 @@
         {
             <DataLoading />
         }
-        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" SearchText="@SearchText" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" />
+        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" TotalItems="@TotalItems"
+                             OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" />
     </MudItem>
 </MudGrid>
 
@@ -36,23 +33,24 @@
     public Error Error { get; set; }
 
     private List<RootPhoneNumber> RootPhoneNumbers { get; set; } = new List<RootPhoneNumber>();
-    private string SearchText { get; set; }
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
     {
     }
 
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
         try
         {
-            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
+            var (rootPhoneNumbers, totalItems) = await MaintenanceService.GetList(pageNumber, pageSize, searchText);
+            RootPhoneNumbers = rootPhoneNumbers.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            RootPhoneNumbers = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
@@ -65,9 +63,7 @@
         try
         {
             await MaintenanceService.Delete(id);
-            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -94,10 +90,8 @@
         try
         {
             await MaintenanceService.Create(phoneNumber);
-            RootPhoneNumbers = (await MaintenanceService.GetList()).ToList();
 
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

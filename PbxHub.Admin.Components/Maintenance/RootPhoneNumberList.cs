@@ -1,5 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
@@ -13,7 +13,7 @@ namespace PbxHub.Admin.Components.Maintenance
         public List<RootPhoneNumber> RootPhoneNumbers { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
+        public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteRootPhoneNumber { get; set; }
@@ -21,31 +21,43 @@ namespace PbxHub.Admin.Components.Maintenance
         [Parameter]
         public EventCallback<PhoneNumber> OnAddRootPhoneNumber { get; set; }
 
-        private List<RootPhoneNumber> FilteredNumbers { get; set; }
-        private MudMessageBox MBox { get; set; }
+        [Parameter]
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
         private RootPhoneNumber SelectedNumber { get; set; }
+        private MudMessageBox MBox;
+        private MudTable<RootPhoneNumber> table;
+        private string SearchText = null;
 
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredNumbers = RootPhoneNumbers.Where(number => number.phoneNumber.phoneNumber1.ToString().ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredNumbers = RootPhoneNumbers;
-            }
-            base.OnParametersSet();
-        }
-
-        private async Task DeleteNumberRoute(RootPhoneNumber rootPhoneNumber)
+        private async Task OnDeleteHandler(RootPhoneNumber rootPhoneNumber)
         {
             SelectedNumber = rootPhoneNumber;
             bool? result = await MBox.Show();
             if (result != null)
             {
                 await OnDeleteRootPhoneNumber.InvokeAsync(rootPhoneNumber.phoneNumber.id);
+                table.ReloadServerData();
             }
+        }
+
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
+        private async Task<TableData<RootPhoneNumber>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "client_name":
+                    RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.clientName)).ToList();
+                    break;
+            }
+
+            return new TableData<RootPhoneNumber> { TotalItems = TotalItems, Items = RootPhoneNumbers };
         }
     }
 }

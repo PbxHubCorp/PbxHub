@@ -1,46 +1,46 @@
-﻿@if (FilteredCallFlows != null)
-{
-    <MudTable Items="@FilteredCallFlows" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-        <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallFlow, object>(x => x.name))">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.extensionsCount))">Extensions</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.stepsCount))">Steps</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<CallFlow, object>(x => x.timeZoneName))">Time Zone</MudTableSortLabel></MudTh>
-            <MudTh />
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="Name">
-                <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.name</MudLink>
-            </MudTd>
-            <MudTd DataLabel="Extensions">@context.extensionsCount</MudTd>
-            <MudTd DataLabel="Steps">@context.stepsCount</MudTd>
-            <MudTd DataLabel="Time Zone">@context.timeZoneName</MudTd>
-            <MudTd Class="action">
-                <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">
-                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-                </MudLink>
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteCallFlow(context.id))" />
-            </MudTd>
-        </RowTemplate>
-        <PagerContent>
-            <MudTablePager />
-        </PagerContent>
-    </MudTable>
+﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">CallFlows</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="name" T="CallFlow">Name</MudTableSortLabel></MudTh>
+        <MudTh>Extensions</MudTh>
+        <MudTh>Steps</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="time_zone_name" T="CallFlow">Time Zone</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.name</MudLink>
+        </MudTd>
+        <MudTd DataLabel="Extensions">@context.extensionsCount</MudTd>
+        <MudTd DataLabel="Steps">@context.stepsCount</MudTd>
+        <MudTd DataLabel="Time Zone">@context.timeZoneName</MudTd>
+        <MudTd Class="action">
+            <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">
+                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+            </MudLink>
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
 
-    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
-        <MessageContent>
-            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-            @($"Are you sure you want to remove this Caller Id Pool \"{SelectedCallFlow.name}\"?")
-        </MessageContent>
-        <YesButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-        </YesButton>
-        <CancelButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-        </CancelButton>
-    </MudMessageBox>
-}
-else
-{
-    <MudText Typo="Typo.overline" Color="Color.Info">No Data of Call Flows</MudText>
-}
+<MudMessageBox @ref="MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+        @($"Are you sure you want to remove this Caller Id Pool \"{SelectedCallFlow.name}\"?")
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+    </YesButton>
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+    </CancelButton>
+</MudMessageBox>

@@ -1,44 +1,44 @@
-﻿@if (FilteredNumbers != null)
-{
-    <MudTable Items="@FilteredNumbers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-        <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<RootPhoneNumber, object>(x => x.clientName))">Client</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<RootPhoneNumber, object>(x => x.phoneNumber))">Phone Number</MudTableSortLabel></MudTh>
-            <MudTh>Has Route?</MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="Phone Number">
-                <MudLink Underline="Underline.None" Color="Color.Info">
-                    @context.clientName
-                </MudLink>
-            </MudTd>
-            <MudTd DataLabel="Phone Number">@context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")</MudTd>
-            <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>
-            <MudTd Class="action">
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteNumberRoute(context))" />
-            </MudTd>
-        </RowTemplate>
-        <PagerContent>
-            <MudTablePager />
-        </PagerContent>
-    </MudTable>
+﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<RootPhoneNumber>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Root PhoneNumber List</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="client_name" T="RootPhoneNumber">Client</MudTableSortLabel></MudTh>
+        <MudTh>Phone Number</MudTh>
+        <MudTh>Has Route?</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Phone Number">
+            <MudLink Underline="Underline.None" Color="Color.Info">
+                @context.clientName
+            </MudLink>
+        </MudTd>
+        <MudTd DataLabel="Phone Number">@context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")</MudTd>
+        <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>
+        <MudTd Class="action">
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
 
-    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
-        <MessageContent>
-            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-            @($"Are you sure you want to remove this Number \"{SelectedNumber.clientName} ({SelectedNumber.phoneNumber.phoneNumber1})\"?")
-            <br />
-            @($"Deleting this phone number from here will also delete any routes associated with this number that have been programmed for the client.")
-        </MessageContent>
-        <YesButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-        </YesButton>
-        <CancelButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-        </CancelButton>
-    </MudMessageBox>
-}
-else
-{
-    <MudText Typo="Typo.overline" Color="Color.Info">No Data of PhoneNumber Routes</MudText>
-}
+<MudMessageBox @ref="MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+        @($"Are you sure you want to remove this Number \"{SelectedNumber.clientName} ({SelectedNumber.phoneNumber.phoneNumber1})\"?")
+        <br />
+        @($"Deleting this phone number from here will also delete any routes associated with this number that have been programmed for the client.")
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+    </YesButton>
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+    </CancelButton>
+</MudMessageBox>

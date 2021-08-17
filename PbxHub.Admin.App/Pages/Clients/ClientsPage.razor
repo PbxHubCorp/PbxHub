@@ -12,10 +12,6 @@
             <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
         </MudItem>
     </AuthorizeView>
-    <MudItem xs="12" sm="6">
-        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
-    </MudItem>
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
@@ -25,10 +21,12 @@
             <DataLoading />
         }
         <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
-            <ClientList Clients="@Layout.Clients" SearchText="@SearchText" IsDeletePermission="true" OnDeleteClient="ShowConfirmPwdDlg" />
+            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="true"
+                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteClient="ShowConfirmPwdDlg" />
         </AuthorizeView>
         <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString() + ", " + PermissionLevel.CustomerService.ToString())">
-            <ClientList Clients="@Layout.Clients" SearchText="@SearchText" IsDeletePermission="false" />
+            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="false"
+                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
         </AuthorizeView>
     </MudItem>
 </MudGrid>
@@ -41,13 +39,28 @@
     [CascadingParameter]
     public Error Error { get; set; }
 
+    private List<Client> Clients { get; set; } = new List<Client>();
+    private int TotalItems { get; set; }
     private int SelectedId { get; set; }
-    private string SearchText = "";
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
+        IsProcessing = true;
+        try
+        {
+            var (clients, totalItems) = await ClientService.GetList(pageNumber, pageSize, searchText);
+            Clients = clients.ToList();
+            TotalItems = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
+
 
     private void GotoNewURL()
     {
@@ -61,20 +74,26 @@
         var result = await dialog.Result;
         if (!result.Cancelled)
         {
-            await DeleteClient(result.Data.ToString());
+            LoginInfo loginInfo = (LoginInfo)result.Data;
+            var (ret, message) = await ClientService.GetPermission(loginInfo.email, loginInfo.password);
+            if (ret == true)
+            {
+                await DeleteClient();
+            }
+            else
+            {
+                await Layout.AddNotification(message, NotificationType.Error);
+            }
         }
     }
 
-    private async Task DeleteClient(string pwdValue)
+    private async Task DeleteClient()
     {
         IsProcessing = true;
         try
         {
-            if (pwdValue != null)
-            {
-                await ClientService.Delete(SelectedId);
-                await Layout.ReloadClients();
-            }
+            await ClientService.Delete(SelectedId);
+            await Layout.ReloadClients();
             await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }

@@ -1,53 +1,53 @@
-﻿@if (FilteredNumberRoutes != null)
-{
-    <MudTable Items="@FilteredNumberRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-        <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<NumberRoute, object>(x => x.phoneNumber))">Phone Number</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.callerId))">Caller ID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.userFirstName))">User First</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.destinationTypeName))">Destination Type</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.destinationName))">Destination</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.description))">Description</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<NumberRoute, object>(x => x.callerIdPoolName))">Caller ID Pool</MudTableSortLabel></MudTh>
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="Phone Number">
-                <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
-                    @context.phoneNumber.ToString("+# (###) ###-####")
-                </MudLink>
-            </MudTd>
-            <MudTd DataLabel="Caller ID">@context.callerId</MudTd>
-            <MudTd DataLabel="User Destination">@context.userFirstName</MudTd>
-            <MudTd DataLabel="Destination Type">@context.destinationTypeName</MudTd>
-            <MudTd DataLabel="Destination">@context.destinationName</MudTd>
-            <MudTd DataLabel="Description">@context.description</MudTd>
-            <MudTd DataLabel="Caller ID Pool">@context.callerIdPoolName</MudTd>
-            <MudTd Class="action">
-                <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
-                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-                </MudLink>
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteNumberRoute(context.numberRouteId))" />
-            </MudTd>
-        </RowTemplate>
-        <PagerContent>
-            <MudTablePager />
-        </PagerContent>
-    </MudTable>
+﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<NumberRoute>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Phone NumberRoute List</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="phone_number" T="NumberRoute">Phone Number</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="caller_id" T="NumberRoute">Caller ID</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="user_first_name" T="NumberRoute">User First</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="destination_type_name" T="NumberRoute">Destination Type</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="destination_name" T="NumberRoute">Destination</MudTableSortLabel></MudTh>
+        <MudTh>Description</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="pool_name" T="NumberRoute">Caller ID Pool</MudTableSortLabel></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Phone Number">
+            <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
+                @context.phoneNumber.ToString("+# (###) ###-####")
+            </MudLink>
+        </MudTd>
+        <MudTd DataLabel="Caller ID">@context.callerId</MudTd>
+        <MudTd DataLabel="User Destination">@context.userFirstName</MudTd>
+        <MudTd DataLabel="Destination Type">@context.destinationTypeName</MudTd>
+        <MudTd DataLabel="Destination">@context.destinationName</MudTd>
+        <MudTd DataLabel="Description">@context.description</MudTd>
+        <MudTd DataLabel="Caller ID Pool">@context.callerIdPoolName</MudTd>
+        <MudTd Class="action">
+            <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
+                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+            </MudLink>
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
 
-    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
-        <MessageContent>
-            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-            @($"Are you sure you want to remove this Number Route \"{SelectedNumberRoute.phoneNumber}\"?")
-        </MessageContent>
-        <YesButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-        </YesButton>
-        <CancelButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-        </CancelButton>
-    </MudMessageBox>
-}
-else
-{
-    <MudText Typo="Typo.overline" Color="Color.Info">No Data of PhoneNumber Routes</MudText>
-}
+<MudMessageBox @ref="MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+        @($"Are you sure you want to remove this Number Route \"{SelectedNumberRoute.phoneNumber}\"?")
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+    </YesButton>
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+    </CancelButton>
+</MudMessageBox>

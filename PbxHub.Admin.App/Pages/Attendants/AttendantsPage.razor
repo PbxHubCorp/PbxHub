@@ -10,10 +10,6 @@
     <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Attendant</MudButton>
     </MudItem>
-    <MudItem xs="12" sm="6">
-        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
-    </MudItem>
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
     </MudItem>
@@ -22,7 +18,8 @@
         {
             <DataLoading />
         }
-        <AttendantList ClientId="@ClientId" Attendants="@AutoAttendants" SearchText="@SearchText" OnDeleteAttendant="DeleteAttendant" />
+        <AttendantList ClientId="@ClientId" Attendants="@AutoAttendants" TotalItems="@TotalItems"
+                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteAttendant="DeleteAttendant" />
     </MudItem>
 </MudGrid>
 
@@ -38,23 +35,20 @@
     public int ClientId { get; set; }
 
     private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
-    private string SearchText = "";
+    private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
-    {
-    }
-
-    protected override async Task OnParametersSetAsync()
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
         try
         {
-            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
+            var (autoAttendants, totalItems) = await ClientService.GetAutoAttendants(ClientId, pageNumber, pageSize, searchText);
+            AutoAttendants = autoAttendants.ToList();
+            TotalItems = totalItems;
         }
         catch (Exception ex)
         {
-            AutoAttendants = null;
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
@@ -72,9 +66,7 @@
         try
         {
             await AttendantService.Delete(attendantId);
-            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             await Layout.AddNotification("The auto attendant was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
         }
         catch (Exception ex)
         {

@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Components;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using Microsoft.AspNetCore.Components;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
@@ -10,7 +10,7 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IMaintenanceService
     {
-        Task<IEnumerable<RootPhoneNumber>> GetList();
+        Task<(IEnumerable<RootPhoneNumber>, int)> GetList(int pageNumber, int pageSize, string searchText);
         Task<RootPhoneNumber> Create(PhoneNumber phoneNumber);
         Task Delete(int id);
     }
@@ -24,16 +24,16 @@ namespace PbxHub.Admin.App.Services
             HttpClient = httpClient;
         }
 
-        public async Task<IEnumerable<RootPhoneNumber>> GetList()
+        public async Task<(IEnumerable<RootPhoneNumber>, int)> GetList(int pageNumber, int pageSize, string searchText)
         {
-            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<RootPhoneNumber>>>($"/api/RootPhoneNumbers");
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<RootPhoneNumber>>>($"/api/RootPhoneNumbers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
             if (!response.Succeeded)
             {
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<RootPhoneNumber> Create(PhoneNumber phoneNumber)

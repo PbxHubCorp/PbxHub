@@ -1,7 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using System.Linq;
 using Microsoft.AspNetCore.Components;
+using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Clients
@@ -12,32 +13,47 @@ namespace PbxHub.Admin.Components.Clients
         public List<Client> Clients { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
+        public bool IsDeletePermission { get; set; }
 
         [Parameter]
-        public bool IsDeletePermission { get; set; }
+        public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteClient { get; set; }
 
-        private List<Client> FilteredClients { get; set; }
+        [Parameter]
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        protected override void OnParametersSet()
-        {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredClients = Clients.Where(client => client.clientName.ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredClients = Clients;
-            }
-            base.OnParametersSet();
-        }
+        private MudTable<Client> table;
+        private string SearchText;
 
-        private async Task DeleteClient(int clientId)
+        private async Task OnDeleteHandler(int clientId)
         {
             await OnDeleteClient.InvokeAsync(clientId);
+            table.ReloadServerData();
+        }
+
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
+        private async Task<TableData<Client>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "client_name":
+                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.clientName)).ToList();
+                    break;
+                case "admin_email":
+                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.administratorEmail)).ToList();
+                    break;
+            }
+
+            return new TableData<Client> { TotalItems = TotalItems, Items = Clients };
         }
     }
 }

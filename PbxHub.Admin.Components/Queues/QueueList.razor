@@ -1,52 +1,52 @@
-﻿@if (FilteredQueues != null)
-{
-    <MudTable Items="@FilteredQueues" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-        <HeaderContent>
-            <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<Queue, object>(x => x.queueName))">Name</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.appendCallerIdnameWith))">CallerID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.DidListStr))">DID</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.queueTypeName))">QueueType</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.allowFollowMe))">Allow Follow Me</MudTableSortLabel></MudTh>
-            <MudTh><MudTableSortLabel SortBy="@(new Func<Queue, object>(x => x.allowCallWaiting))">Allow Call Waiting</MudTableSortLabel></MudTh>
-            <MudTh />
-        </HeaderContent>
-        <RowTemplate>
-            <MudTd DataLabel="Name">
-                <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
-                    @context.queueName
-                </MudLink>
-            </MudTd>
-            <MudTd DataLabel="CallerID">@context.appendCallerIdnameWith</MudTd>
-            <MudTd DataLabel="DID">@context.DidListStr</MudTd>
-            <MudTd DataLabel="QueueType">@context.queueTypeName</MudTd>
-            <MudTd DataLabel="Allow Follow Me">@(context.allowFollowMe? "Yes" : "No" )</MudTd>
-            <MudTd DataLabel="Allow Call Waiting">@(context.allowCallWaiting? "Yes" : "No")</MudTd>
-            <MudTd Class="action">
-                <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
-                    <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-                </MudLink>
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandlerAsync(context.queueId))" />
-            </MudTd>
-        </RowTemplate>
-        <PagerContent>
-            <MudTablePager />
-        </PagerContent>
-    </MudTable>
+﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<Queue>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Queue List</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="queue_name" T="Queue">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="caller_id" T="Queue">CallerID</MudTableSortLabel></MudTh>
+        <MudTh>DID</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="queue_type_name" T="Queue">QueueType</MudTableSortLabel></MudTh>
+        <MudTh>Allow Follow Me</MudTh>
+        <MudTh>Allow Call Waiting</MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
+                @context.queueName
+            </MudLink>
+        </MudTd>
+        <MudTd DataLabel="CallerID">@context.appendCallerIdnameWith</MudTd>
+        <MudTd DataLabel="DID">@context.DidListStr</MudTd>
+        <MudTd DataLabel="QueueType">@context.queueTypeName</MudTd>
+        <MudTd DataLabel="Allow Follow Me">@(context.allowFollowMe? "Yes" : "No" )</MudTd>
+        <MudTd DataLabel="Allow Call Waiting">@(context.allowCallWaiting? "Yes" : "No")</MudTd>
+        <MudTd Class="action">
+            <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
+                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+            </MudLink>
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
 
-    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
-        <MessageContent>
-            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-            @($"Are you sure you want to remove this Queue \"{SelectedQueue.queueName}\"?")
-        </MessageContent>
-        <YesButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-        </YesButton>
-        <CancelButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-        </CancelButton>
-    </MudMessageBox>
-}
-else
-{
-    <MudText Typo="Typo.overline" Color="Color.Info">No Data of Queues</MudText>
-}
+<MudMessageBox @ref="MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+        @($"Are you sure you want to remove this Queue \"{SelectedQueue.queueName}\"?")
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+    </YesButton>
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+    </CancelButton>
+</MudMessageBox>

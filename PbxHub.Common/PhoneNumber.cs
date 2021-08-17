@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace PbxHub.Common
+﻿namespace PbxHub.Common
 {
     public class PhoneNumber
     {

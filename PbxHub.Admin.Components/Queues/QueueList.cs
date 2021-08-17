@@ -1,6 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using System.Linq;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common;
@@ -16,36 +16,54 @@ namespace PbxHub.Admin.Components.Queues
         public List<Queue> Queues { get; set; }
 
         [Parameter]
-        public string SearchText { get; set; }
+        public int TotalItems { get; set; }
 
         [Parameter]
         public EventCallback<int> OnDeleteQueue { get; set; }
 
-        private List<Queue> FilteredQueues { get; set; }
-        private MudMessageBox MBox { get; set; }
+        [Parameter]
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
         private Queue SelectedQueue { get; set; }
+        private MudMessageBox MBox;
+        private MudTable<Queue> table;
+        private string SearchText = null;
 
-        protected override void OnParametersSet()
+        private async Task OnDeleteHandler(Queue queue)
         {
-            if (SearchText != null && SearchText.Length > 0)
-            {
-                FilteredQueues = Queues.Where(queue => queue.queueName.ToLower().Contains(SearchText.ToLower())).ToList();
-            }
-            else
-            {
-                FilteredQueues = Queues;
-            }
-            base.OnParametersSet();
-        }
-
-        private async Task OnDeleteHandlerAsync(int queueId)
-        {
-            SelectedQueue = Queues.Find(x => x.queueId == queueId);
+            SelectedQueue = queue;
             bool? result = await MBox.Show();
             if (result != null)
             {
-                await OnDeleteQueue.InvokeAsync(queueId);
+                await OnDeleteQueue.InvokeAsync(queue.queueId);
+                table.ReloadServerData();
             }
+        }
+
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();   
+        }
+
+        private async Task<TableData<Queue>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "queue_name":
+                    Queues = (Queues.OrderByDirection(state.SortDirection, o => o.queueName)).ToList();
+                    break;
+                case "caller_id":
+                    Queues = (Queues.OrderByDirection(state.SortDirection, o => o.appendCallerIdnameWith)).ToList();
+                    break;
+                case "queue_type_name":
+                    Queues = (Queues.OrderByDirection(state.SortDirection, o => o.queueTypeName)).ToList();
+                    break;
+            }
+
+            return new TableData<Queue> { TotalItems = TotalItems, Items = Queues };
         }
     }
 }
