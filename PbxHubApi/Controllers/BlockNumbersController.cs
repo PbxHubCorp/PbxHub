@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Http;
+﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Services;
@@ -59,6 +55,12 @@ namespace PbxHubApi.Controllers
             return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber)) : NotFound();
         }
 
+        /// <summary>
+        /// Allows you to adjust the settings for the passed in BlockNumber
+        /// </summary>
+        /// <param name="blockNumberId"></param>
+        /// <param name="bn"></param>
+        /// <returns></returns>
         [HttpPut("{blockNumberId}")]
         public async Task<ActionResult<BlockNumber>> Update(int blockNumberId, BlockNumber bn)
         {
@@ -77,6 +79,11 @@ namespace PbxHubApi.Controllers
             return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber, "BlockNumber was Updated Successfully.")) : BadRequest();
         }
 
+        /// <summary>
+        /// Removes an BlockNumber from the system.
+        /// </summary>
+        /// <param name="blockNumberId"></param>
+        /// <returns></returns>
         [HttpDelete("{blockNumberId}")]
         public async Task<IActionResult> Delete(int blockNumberId)
         {

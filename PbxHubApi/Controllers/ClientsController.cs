@@ -63,8 +63,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _cs.GetClients(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _cs.GetClientsCount(validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _cs.GetClients(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<ClientDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -88,8 +87,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _cs.GetClients(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText, clientId);
-            var totalRecords = await _cs.GetClientsCount(validSearchFilter.SearchText, clientId);
+            var (pagedData, totalRecords) = await _cs.GetClients(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText, clientId);
             var pagedResponse = PaginationHelper.CreatePagedReponse<ClientDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -162,6 +160,7 @@ namespace PbxHubApi.Controllers
         /// Get Permission
         /// </summary>
         /// <param name="filter"></param>
+        /// <returns></returns>
         [HttpGet("Permission")]
         public async Task<ActionResult<bool>> GetPermission([FromQuery] LoginInfoFilter filter)
         {
@@ -194,8 +193,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _aas.GetAutoAttendantsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _aas.GetAutoAttendantsCount(clientId, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _aas.GetAutoAttendantsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<AutoAttendant>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -206,6 +204,7 @@ namespace PbxHubApi.Controllers
         /// <param name="clientId"></param>
         /// <param name="pageFilter"></param>
         /// <param name="searchFilter"></param>
+        /// <returns></returns>
         [HttpGet("BlockNumbers/{clientId}")]
         public async Task<ActionResult<IEnumerable<BlockNumber>>> GetBlockNumbers(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
@@ -217,8 +216,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _bns.GetBlockNumbersByCliendId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _bns.GetBlockNumbersCount(clientId, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _bns.GetBlockNumbersByCliendId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<BlockNumber>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -241,8 +239,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _cips.GetCallerIdPoolsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _cips.GetCallerIdPoolsCount(clientId, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _cips.GetCallerIdPoolsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<CallerIdPool>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -265,8 +262,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _cfs.GetCallFlowsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _cfs.GetCallFlowsCount(clientId, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _cfs.GetCallFlowsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<CallFlow>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -289,8 +285,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _nrs.GetNumberRoutesByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _nrs.GetNumberRoutesCount(clientId, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _nrs.GetNumberRoutesByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<NumberRoute>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -313,8 +308,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _qs.GetQueuesByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _qs.GetQueuesCount(clientId, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _qs.GetQueuesByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<QueueDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -337,8 +331,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _us.GetPhoneUsersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _us.GetPhoneUsersCount(clientId, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _us.GetPhoneUsersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<UserDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }

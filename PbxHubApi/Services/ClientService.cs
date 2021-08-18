@@ -13,7 +13,7 @@ namespace PbxHubApi.Services
 {
     public interface IClientService
     {
-        Task<List<ClientDto>> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0);
+        Task<(List<ClientDto>, int)> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0);
         Task<int> GetClientsCount(string searchText, int clientId = 0);
         Task<ClientDto> CreateClient(ClientDto clientDto);
         Task<ClientDto> GetClientById(int clientId);
@@ -34,7 +34,7 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<ClientDto>> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0)
+        public async Task<(List<ClientDto>, int)> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0)
         {
             List<ClientDto> clients = new List<ClientDto>();
 
@@ -79,17 +79,17 @@ namespace PbxHubApi.Services
                 }
             }
 
+            int totalCount = clients.Count;
+
             if (pageSize > 0)
             {
-                return clients
+                clients = clients
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
                     .ToList();
             }
-            else
-            {
-                return clients;
-            }
+
+            return (clients, totalCount);
         }
 
         public async Task<int> GetClientsCount(string searchText, int clientId = 0)

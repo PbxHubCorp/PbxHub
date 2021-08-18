@@ -11,7 +11,7 @@ namespace PbxHubApi.Services
 {
     public interface IBlockNumberService
     {
-        Task<List<BlockNumber>> GetBlockNumbersByCliendId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<(List<BlockNumber>, int)> GetBlockNumbersByCliendId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<int> GetBlockNumbersCount(int clientId, string searchText);
         Task<BlockNumber> CreateBlockNumber(BlockNumber bn);
         Task<BlockNumber> GetBlockNumberById(int blockNumberId);
@@ -29,7 +29,7 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<BlockNumber>> GetBlockNumbersByCliendId(int clientId, int pageNumber, int pageSize, string searchText)
+        public async Task<(List<BlockNumber>, int)> GetBlockNumbersByCliendId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<BlockNumber>();
             var abuseIdList = await _context.Abuses
@@ -37,6 +37,8 @@ namespace PbxHubApi.Services
                 .Where(x => x.ClientId == clientId && (string.IsNullOrEmpty(searchText) || x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower())))
                 .Select(x => x.Id)
                 .ToListAsync();
+
+            int totalCount = abuseIdList.Count;
 
             if (pageSize > 0)
             {
@@ -55,7 +57,7 @@ namespace PbxHubApi.Services
                 }
             }
 
-            return ret;
+            return (ret, totalCount);
         }
 
         public async Task<int> GetBlockNumbersCount(int clientId, string searchText)

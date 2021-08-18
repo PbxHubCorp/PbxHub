@@ -15,7 +15,7 @@ namespace PbxHubApi.Services
 {
     public interface IAutoAttendantService
     {
-        Task<List<AutoAttendant>> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<(List<AutoAttendant>, int)> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<int> GetAutoAttendantsCount(int clientId, string searchText);
         Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa);
         Task<AutoAttendant> GetAutoAttendantById(int dialplanId);        
@@ -60,7 +60,7 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<AutoAttendant>> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
+        public async Task<(List<AutoAttendant>, int)> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<AutoAttendant>();
             var dialplanidlist = await _context.DialPlans
@@ -71,6 +71,8 @@ namespace PbxHubApi.Services
                     (string.IsNullOrEmpty(searchText) || x.PlanName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => x.DialPlanId)
                 .ToListAsync();
+
+            int totalCount = dialplanidlist.Count;
 
             if (pageSize > 0)
             {
@@ -88,7 +90,7 @@ namespace PbxHubApi.Services
                     ret.Add(aa);
                 }
             }
-            return ret;
+            return (ret, totalCount);
         }
 
         public async Task<int> GetAutoAttendantsCount(int clientId, string searchText)

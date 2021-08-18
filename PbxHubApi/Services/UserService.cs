@@ -14,7 +14,7 @@ namespace PbxHubApi.Services
 {
     public interface IUserService
     {
-        Task<List<UserDto>> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<int> GetPhoneUsersCount(int clientId, string searchText);
         Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserdto);
         Task<UserDto> GetPhoneUserById(int userId);
@@ -35,7 +35,7 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<List<UserDto>> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText)
+        public async Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<UserDto>();
 
@@ -47,6 +47,8 @@ namespace PbxHubApi.Services
                     (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => x.UserId)
                 .ToListAsync();
+
+            int totalCount = phoneUsers.Count;
 
             if (pageSize > 0)
             {
@@ -61,7 +63,7 @@ namespace PbxHubApi.Services
                 var retuser = await GetPhoneUserById(id);
                 ret.Add(retuser);
             }
-            return ret;
+            return (ret, totalCount);
         }
 
         public async Task<int> GetPhoneUsersCount(int clientId, string searchText)

@@ -127,6 +127,7 @@ namespace PbxHubApi.Controllers
         /// Returns a list of users that are eligible to be added to the requested queue as members.
         /// </summary>
         /// <param name="queueId"></param>
+        /// <returns></returns>
         [HttpGet("EligibleMembers/{queueId}")]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(int queueId)
         {
@@ -145,7 +146,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="queueId"></param>
         /// <param name="Users"></param>
-        /// <returns>All members from the specified queue</returns>
+        /// <returns></returns>
         [HttpPost("Members/{queueId}")]
         public async Task<ActionResult<IEnumerable<QueueMemberDto>>> AddMembers(int queueId, List<UserDto> Users)
         {
@@ -197,6 +198,7 @@ namespace PbxHubApi.Controllers
         /// Returns a list of users that are eligible to be added to the requested queue as Supervisors.
         /// </summary>
         /// <param name="queueId"></param>
+        /// <returns></returns>
         [HttpGet("EligibleSupervisors/{queueId}")]
         public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(int queueId)
         {
@@ -215,7 +217,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="queueId"></param>
         /// <param name="Users"></param>
-        /// <returns>All members from the specified queue</returns>
+        /// <returns></returns>
         [HttpPost("Supervisors/{queueId}")]
         public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> AddSupervisors(int queueId, List<UserDto> Users)
         {

@@ -43,8 +43,7 @@ namespace PbxHubApi.Controllers
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var pagedData = await _rns.GetRootPhoneNumbers(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var totalRecords = await _rns.GetRootPhoneNumbersCount(validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _rns.GetRootPhoneNumbers(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<RootPhoneNumber>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
