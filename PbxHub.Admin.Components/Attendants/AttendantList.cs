@@ -36,14 +36,14 @@ namespace PbxHub.Admin.Components.Attendants
             if (result != null)
             {
                 await OnDeleteAttendant.InvokeAsync(attendant.id);
-                table.ReloadServerData();
+                _ = table.ReloadServerData();
             }
         }
 
         private void OnSearch(string text)
         {
             SearchText = text;
-            table.ReloadServerData();
+            _ = table.ReloadServerData();
         }
 
         private async Task<TableData<AutoAttendant>> Reload(TableState state)

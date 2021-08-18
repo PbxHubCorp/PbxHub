@@ -36,14 +36,14 @@ namespace PbxHub.Admin.Components.CallFlows
             if (result != null)
             {
                 await OnDeleteCallFlow.InvokeAsync(callFlow.id);
-                table.ReloadServerData();
+                _ = table.ReloadServerData();
             }
         }
 
         private void OnSearch(string text)
         {
             SearchText = text;
-            table.ReloadServerData();
+            _ = table.ReloadServerData();
         }
 
         private async Task<TableData<CallFlow>> Reload(TableState state)

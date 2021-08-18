@@ -7,6 +7,7 @@
 @inject IClientService ClientService
 @inject IAttendantService AttendantService
 @inject ICallFlowService CallFlowService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,8 +19,10 @@
         {
             <DataLoading />
         }
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows"
-                         CallerIdPools="@CallerIdPools" EligibleNumbers="@EligibleNumbers" OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" Users="@Users"
+                         AutoAttendants="@AutoAttendants" CallFlows="@CallFlows"
+                         OnSelectNumber="SelectNumber" OnSelectCallerIdPool="SelectCallerIdPool"
+                         OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
     </MudItem>
 </MudGrid>
 
@@ -65,9 +68,6 @@
             Users = (await ClientService.GetUsers(ClientId)).ToList();
             AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
             CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
-            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
-            EligibleNumbers = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
-
             if (IsEditPage)
             {
                 NumberRoute = await NumberRouteService.Get(Id);
@@ -88,6 +88,34 @@
     private void GotoList()
     {
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/numberroutes");
+    }
+
+    private async Task SelectNumber()
+    {
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumber"] = NumberRoute.phoneNumber };
+        var dialog = DialogService.Show<SelectPhoneNumberDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled && NumberRoute != null)
+        {
+            PhoneNumber number = (PhoneNumber)result.Data;
+            if (number != null)
+            {
+                NumberRoute.phoneNumber = number.phoneNumber1;
+            }
+        }
+        StateHasChanged();
+    }
+
+    private async Task SelectCallerIdPool()
+    {
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallerIdPool"] = NumberRoute.callerIdPool };
+        var dialog = DialogService.Show<SelectCallerIdPoolDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled && NumberRoute != null)
+        {
+            NumberRoute.callerIdPool = (CallerIdPool)result.Data;
+        }
+        StateHasChanged();
     }
 
     private async Task SaveNumberRoute(NumberRoute numberRoute)

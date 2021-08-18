@@ -36,14 +36,14 @@ namespace PbxHub.Admin.Components.CallerIdPools
             if (result != null)
             {
                 await OnDeleteCallerIdPool.InvokeAsync(pool.poolId);
-                table.ReloadServerData();
+                _ = table.ReloadServerData();
             }
         }
 
         private void OnSearch(string text)
         {
             SearchText = text;
-            table.ReloadServerData();
+            _ = table.ReloadServerData();
         }
 
         private async Task<TableData<CallerIdPool>> Reload(TableState state)

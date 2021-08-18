@@ -36,7 +36,7 @@ namespace PbxHub.Admin.Components.Queues
             if (result != null)
             {
                 await OnDeleteQueue.InvokeAsync(queue.queueId);
-                table.ReloadServerData();
+                _ = table.ReloadServerData();
             }
         }
 

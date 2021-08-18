@@ -22,6 +22,8 @@ namespace PbxHub.Admin.App.Services
         Task<(bool, string)> GetPermission(string email, string password);
         Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId);
+        Task<(IEnumerable<BlockNumber>, int)> GetBlockNumbers(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<IEnumerable<BlockNumber>> GetBlockNumbers(int clientId);
         Task<(IEnumerable<CallerIdPool>, int)> GetCallerIdPools(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId);
         Task<(IEnumerable<CallFlow>, int)> GetCallFlows(int clientId, int pageNumber, int pageSize, string searchText);
@@ -162,6 +164,30 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId)
         {
             var response = await HttpClient.GetJsonAsync<Response<IEnumerable<AutoAttendant>>>($"/api/Clients/AutoAttendants/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(IEnumerable<BlockNumber>, int)> GetBlockNumbers(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<BlockNumber>>>($"/api/Clients/BlockNumbers/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<IEnumerable<BlockNumber>> GetBlockNumbers(int clientId)
+        {
+            var response = await HttpClient.GetJsonAsync<Response<IEnumerable<BlockNumber>>>($"/api/Clients/BlockNumbers/{clientId}");
 
             if (!response.Succeeded)
             {
