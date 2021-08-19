@@ -13,7 +13,7 @@ namespace PbxHubApi.Services
     {
         Task<(List<BlockNumber>, int)> GetBlockNumbersByCliendId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<int> GetBlockNumbersCount(int clientId, string searchText);
-        Task<BlockNumber> CreateBlockNumber(BlockNumber bn);
+        Task<BlockNumber> CreateBlockNumber(int clientId, BlockNumber bn);
         Task<BlockNumber> GetBlockNumberById(int blockNumberId);
         Task<BlockNumber> UpdateBlockNumber(int blockNumberId, BlockNumber nbn);
         Task<bool> DeleteBlockNumber(int blockNumberId);
@@ -70,11 +70,11 @@ namespace PbxHubApi.Services
                 .CountAsync();
         }
 
-        public async Task<BlockNumber> CreateBlockNumber(BlockNumber bn)
+        public async Task<BlockNumber> CreateBlockNumber(int clientId, BlockNumber bn)
         {
             Abuse ab = new Abuse();
 
-            ab.ClientId = bn.ClientId;
+            ab.ClientId = clientId;
             ab.Description = bn.Description;
             ab.EntryDate = bn.EntryDate;
             ab.Expiration = bn.Expiration;
@@ -99,8 +99,9 @@ namespace PbxHubApi.Services
 
             _context.Abuses.Add(ab);
             await _context.SaveChangesAsync();
+            var id = ab.Id;
 
-            return await GetBlockNumberById(ab.Id);
+            return await GetBlockNumberById(id);
         }
 
         public async Task<BlockNumber> GetBlockNumberById(int blockNumberId)

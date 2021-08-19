@@ -38,7 +38,7 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
-            var blockNumber = await _bns.CreateBlockNumber(bn);
+            var blockNumber = await _bns.CreateBlockNumber(clientId, bn);
 
             return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber, "New BlockNumber war Created Successfully.")) : BadRequest();
         }
