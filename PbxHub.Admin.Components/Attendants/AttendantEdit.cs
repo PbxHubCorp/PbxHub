@@ -34,7 +34,7 @@ namespace PbxHub.Admin.Components.Attendants
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
         [Parameter]
-        public EventCallback<AutoAttendant> OnDiscardAutoAttendant { get; set; }
+        public EventCallback OnDiscardAutoAttendant { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }

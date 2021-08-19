@@ -131,7 +131,7 @@
             else
             {
                 NumberRoute = await NumberRouteService.Create(ClientId, numberRoute);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
             }
         }
         catch (Exception ex)

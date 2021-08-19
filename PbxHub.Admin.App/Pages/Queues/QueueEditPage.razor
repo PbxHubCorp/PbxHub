@@ -101,7 +101,7 @@
             else
             {
                 Queue = await QueueService.Create(ClientId, queue);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/queues/{Queue.queueId}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{Queue.queueId}");
             }
         }
         catch (Exception ex)

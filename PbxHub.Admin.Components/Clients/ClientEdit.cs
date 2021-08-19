@@ -49,7 +49,7 @@ namespace PbxHub.Admin.Components.Clients
             base.OnParametersSet();
         }
 
-        private async Task OnSaveHandler()
+        private async Task OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)

@@ -21,7 +21,7 @@
         </MudTd>
         <MudTd DataLabel="Direction">@context.direction</MudTd>
         <MudTd DataLabel="Description">@context.description</MudTd>
-        <MudTd DataLabel="Expiration">@(context.expiration != null ? context.expiration : "Never")</MudTd>
+        <MudTd DataLabel="Expiration">@(context.expiration != null ? context.expirationDate.ToString("yyyy-MM-dd") : "Never")</MudTd>
         <MudTd Class="action">
             <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">
                 <MudIcon Icon="@Icons.Material.Outlined.Edit" />

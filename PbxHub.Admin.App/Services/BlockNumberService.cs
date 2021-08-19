@@ -54,7 +54,7 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<BlockNumber> Update(int blockNumberId, BlockNumber blockNumber)
         {
-            var response = await HttpClient.PostJsonAsync<Response<BlockNumber>>($"/api/BlockNumbers/{blockNumberId}", blockNumber);
+            var response = await HttpClient.PutJsonAsync<Response<BlockNumber>>($"/api/BlockNumbers/{blockNumberId}", blockNumber);
 
             if (!response.Succeeded)
             {

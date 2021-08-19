@@ -1,0 +1,61 @@
+﻿@if (BlockNumberModel != null && BlockNumberModel.id > 0)
+{
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@BlockNumberModel.phoneNumber</MudText>
+}
+else
+{
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Add BlockNumber</MudText>
+}
+
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+
+@if (BlockNumberModel != null)
+{
+    <MudCard Style="width:100%">
+        <MudCardContent>
+            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="8">
+                        <MudTextField @bind-Value="@BlockNumberModel.phoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+0 (000) 000-0000"
+                                        Required="true" RequiredError="Phone Number is required!" ReadOnly="@IsEdit" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="8">
+                        <MudSelect T="string" Label="Direction" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@BlockNumberModel.directionName">
+                            @foreach (var direction in Enum.GetValues(typeof(BlockDirection)))
+                            {
+                                <MudSelectItem Value="@direction.ToString()">@direction.ToString()</MudSelectItem>
+                            }
+                        </MudSelect>
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="8">
+                        <MudTextField Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@BlockNumberModel.description" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="8">
+                        <MudDatePicker PickerVariant="PickerVariant.Dialog" Label="Expiration Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined"
+                                       Margin="Margin.Dense" @bind-Date="@ExpirationDate" />
+                    </MudItem>
+                </MudGrid>
+            </MudForm>
+        </MudCardContent>
+        <MudCardActions>
+            <MudGrid Justify="Justify.Center" Spacing="6">
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                        Submit Changes
+                    </MudButton>
+                </MudItem>
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                        Discard Changes
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudCardActions>
+    </MudCard>
+}

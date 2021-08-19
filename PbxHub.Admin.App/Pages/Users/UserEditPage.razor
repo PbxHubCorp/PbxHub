@@ -140,7 +140,7 @@
             else
             {
                 User = await UserService.Create(ClientId, user);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/users/{User.userId}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
             }
         }
         catch (Exception ex)
