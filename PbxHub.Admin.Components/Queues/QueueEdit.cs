@@ -21,10 +21,16 @@ namespace PbxHub.Admin.Components.Queues
         public List<QueueMember> QueueMembers { get; set; }
 
         [Parameter]
+        public int TotalMembers { get; set; }
+
+        [Parameter]
         public List<User> QueueEligibleMembers { get; set; }
 
         [Parameter]
         public List<QueueSupervisor> QueueSupervisors { get; set; }
+
+        [Parameter]
+        public int TotalSupervisors { get; set; }
 
         [Parameter]
         public List<User> QueueEligibleSupervisors { get; set; }
@@ -36,6 +42,9 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<Queue> OnSaveQueue { get; set; }
 
         [Parameter]
+        public EventCallback<(int, int)> OnReloadQueueMembersTable { get; set; }
+
+        [Parameter]
         public EventCallback<int> OnQueueMemberDeleted { get; set; }
 
         [Parameter]
@@ -43,6 +52,9 @@ namespace PbxHub.Admin.Components.Queues
 
         [Parameter]
         public EventCallback<QueueMember> OnQueueMemberSaved { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int)> OnReloadQueueSupervisorsTable { get; set; }
 
         [Parameter]
         public EventCallback<int> OnQueueSupervisorDeleted { get; set; }
@@ -53,6 +65,11 @@ namespace PbxHub.Admin.Components.Queues
         private async Task SaveQueue(Queue queue)
         {
             await OnSaveQueue.InvokeAsync(queue);
+        }
+
+        private async Task ReloadQueueMembersTable(int pageNumber, int pageSize)
+        {
+            await OnReloadQueueMembersTable.InvokeAsync((pageNumber, pageSize));
         }
 
         private async Task QueueMemberDelete(int memberId)
@@ -68,6 +85,11 @@ namespace PbxHub.Admin.Components.Queues
         private async Task QueueMemberSave(QueueMember member)
         {
             await OnQueueMemberSaved.InvokeAsync(member);
+        }
+
+        private async Task ReloadQueueSupervisorsTable(int pageNumber, int pageSize)
+        {
+            await OnReloadQueueSupervisorsTable.InvokeAsync((pageNumber, pageSize));
         }
 
         private async Task QueueSupervisorDelete(int supervisorId)

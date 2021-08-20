@@ -20,18 +20,24 @@
         <MudItem xs="12" sm="12" md="4">
             <CascadingValue Value="@QueueMembers">
                 <CascadingValue Value="@QueueEligibleMembers">
-                    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Members</MudText>
-                    <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-                    <QueueMemberList OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
+                    <CascadingValue Value="@TotalMembers">
+                        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Members</MudText>
+                        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+                        <QueueMemberList OnReloadTable="@((args) => ReloadQueueMembersTable(args.Item1, args.Item2))"
+                                         OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave" />
+                    </CascadingValue>
                 </CascadingValue>
             </CascadingValue>            
         </MudItem>
         <MudItem xs="12" sm="12" md="4">
             <CascadingValue Value="@QueueSupervisors">
                 <CascadingValue Value="@QueueEligibleSupervisors">
-                    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
-                    <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-                    <QueueSupervisorList OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+                    <CascadingValue Value="@TotalSupervisors">
+                        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
+                        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+                        <QueueSupervisorList OnReloadTable="@((args) => ReloadQueueSupervisorsTable(args.Item1, args.Item2))"
+                                             OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+                    </CascadingValue>
                 </CascadingValue>
             </CascadingValue>            
         </MudItem>
