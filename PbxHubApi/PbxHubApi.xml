@@ -529,7 +529,7 @@
             Allows the user to adjust Queue settings as well as add/remove users and supervisors
             </summary>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.#ctor(PbxHubApi.Services.IQueueService,PbxHubApi.Services.IClientService)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.#ctor(PbxHubApi.Services.IQueueService,PbxHubApi.Services.IClientService,PbxHubApi.Services.IUriService)">
             <summary>
             Allows the user to adjust Queue settings as well as add/remove users and supervisors
             </summary>
@@ -570,18 +570,21 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.GetMembers(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.GetMembers(System.Int32,PbxHubApi.Filters.PaginationFilter)">
             <summary>
             Returns a list of members for the specified queue.
             </summary>
             <param name="queueId"></param>
+            <param name="pageFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.GetEligibleMembers(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.GetEligibleMembers(System.Int32,PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
             <summary>
             Returns a list of users that are eligible to be added to the requested queue as members.
             </summary>
             <param name="queueId"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.QueuesController.AddMembers(System.Int32,System.Collections.Generic.List{PbxHubApi.Common.DtoModels.UserDto})">
@@ -599,18 +602,21 @@
             <param name="memberId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.GetSupervisors(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.GetSupervisors(System.Int32,PbxHubApi.Filters.PaginationFilter)">
             <summary>
             Returns a list of supoervisors for the specified queue
             </summary>
             <param name="queueId"></param>
+            <param name="pageFilter"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.QueuesController.GetEligibleSupervisors(System.Int32)">
+        <member name="M:PbxHubApi.Controllers.QueuesController.GetEligibleSupervisors(System.Int32,PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
             <summary>
             Returns a list of users that are eligible to be added to the requested queue as Supervisors.
             </summary>
             <param name="queueId"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.QueuesController.AddSupervisors(System.Int32,System.Collections.Generic.List{PbxHubApi.Common.DtoModels.UserDto})">

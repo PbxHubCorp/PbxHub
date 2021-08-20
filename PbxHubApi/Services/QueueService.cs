@@ -19,13 +19,13 @@ namespace PbxHubApi.Services
         Task<bool> DeleteQueue(int queueId);
         Task<bool> QueueExistsById(int queueId);
         Task<List<QueueType>> GetQueueTypes();
-        Task<List<QueueMemberDto>> GetMembers(int queueId);
-        Task<List<UserDto>> GetEligibleMembers(int queueId);
+        Task<(List<QueueMemberDto>, int)> GetMembers(int queueId, int pageNumber, int pageSize);
+        Task<(List<UserDto>, int)> GetEligibleMembers(int queueId, int pageNumber, int pageSize, string searchText);
         Task<List<QueueMemberDto>> AddMembers(int queueId, List<UserDto> Users);
         Task<bool> DeleteMember(int memberId);
         Task<bool> QueueMemberExistsById(int memberId);
-        Task<List<QueueSupervisorDto>> GetSupervisors(int queueId);
-        Task<List<UserDto>> GetEligibleSupervisors(int queueId);
+        Task<(List<QueueSupervisorDto>, int)> GetSupervisors(int queueId, int pageNumber, int pageSize);
+        Task<(List<UserDto>, int)> GetEligibleSupervisors(int queueId, int pageNumber, int pageSize, string searchText );
         Task<List<QueueSupervisorDto>> AddSupervisors(int queueId, List<UserDto> Users);
         Task<bool> DeleteSupervisor(int supervisorId);
         Task<bool> QueueSupervisorExistsById(int supervisorId);
@@ -164,7 +164,7 @@ namespace PbxHubApi.Services
 
         #region QueueMember
 
-        public async Task<List<QueueMemberDto>> GetMembers(int queueId)
+        public async Task<(List<QueueMemberDto>, int)> GetMembers(int queueId, int pageNumber, int pageSize)
         {
             var clientid = await GetQueueClientID(queueId);
 
@@ -182,25 +182,49 @@ namespace PbxHubApi.Services
                        join b in userlist on a.UserId equals b.UserId
                        select QueueMemberDto.Join(a, b)).ToList();
 
-            return ret;
+            int totalCount = ret.Count;
+
+            if (pageSize > 0)
+            {
+                ret = ret
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (ret, totalCount);
         }
 
-        public async Task<List<UserDto>> GetEligibleMembers(int queueId)
+        public async Task<(List<UserDto>, int)> GetEligibleMembers(int queueId, int pageNumber, int pageSize, string searchText)
         {
             var clientid = await GetQueueClientID(queueId);
 
             var memberlist = await _context.PbxqueueMembers
                 .AsNoTracking()
                 .Where(x => x.QueueId == queueId)
-                .Select(x => x.UserId).ToListAsync();
+                .Select(x => x.UserId)
+                .ToListAsync();
 
             var userlist = await _context.PhoneUsers
                 .AsNoTracking()
-                .Where(x => !memberlist.Contains(x.UserId) && x.ClientId == clientid)
+                .Where(
+                    x => !memberlist.Contains(x.UserId) &&
+                    x.ClientId == clientid &&
+                    (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => UserDto.ToDto(x))
                 .ToListAsync();
 
-            return userlist;
+            int totalCount = userlist.Count;
+
+            if (pageSize > 0)
+            {
+                userlist = userlist
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (userlist, totalCount);
         }
 
         public async Task<List<QueueMemberDto>> AddMembers(int queueId, List<UserDto> Users)
@@ -270,7 +294,7 @@ namespace PbxHubApi.Services
 
         #region QueueSupervisor
 
-        public async Task<List<QueueSupervisorDto>> GetSupervisors(int queueId)
+        public async Task<(List<QueueSupervisorDto>, int)> GetSupervisors(int queueId, int pageNumber, int pageSize)
         {
 
             var clientid = await GetQueueClientID(queueId);
@@ -289,10 +313,20 @@ namespace PbxHubApi.Services
                        join b in userlist on a.UserId equals b.UserId
                        select QueueSupervisorDto.Merge(a, b)).ToList();
 
-            return ret;
+            int totalCount = ret.Count;
+
+            if (pageSize > 0)
+            {
+                ret = ret
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (ret, totalCount);
         }
 
-        public async Task<List<UserDto>> GetEligibleSupervisors(int queueId)
+        public async Task<(List<UserDto>, int)> GetEligibleSupervisors(int queueId, int pageNumber, int pageSize, string searchText)
         {
             var clientId = await GetQueueClientID(queueId);
 
@@ -303,11 +337,24 @@ namespace PbxHubApi.Services
                 .ToListAsync();
 
             var userlist = await _context.PhoneUsers
-                .Where(x => !memberList.Contains(x.UserId) && x.ClientId == clientId)
+                .Where(
+                    x => !memberList.Contains(x.UserId) &&
+                    x.ClientId == clientId &&
+                    (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => UserDto.ToDto(x))
                 .ToListAsync();
 
-            return userlist;
+            int totalCount = userlist.Count;
+
+            if (pageSize > 0)
+            {
+                userlist = userlist
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (userlist, totalCount);
         }
 
         public async Task<List<QueueSupervisorDto>> AddSupervisors(int queueId, List<UserDto> Users)

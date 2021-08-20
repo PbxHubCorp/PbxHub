@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
@@ -17,14 +19,16 @@ namespace PbxHubApi.Controllers
     {
         private readonly IQueueService _qs;
         private readonly IClientService _cs;
+        private readonly IUriService _uris;
 
         /// <summary>
         /// Allows the user to adjust Queue settings as well as add/remove users and supervisors
         /// </summary>
-        public QueuesController(IQueueService qs, IClientService cs)
+        public QueuesController(IQueueService qs, IClientService cs, IUriService uris)
         {
             _qs = qs;
             _cs = cs;
+            _uris = uris;
         }
 
         /// <summary>
@@ -109,36 +113,44 @@ namespace PbxHubApi.Controllers
         /// Returns a list of members for the specified queue.
         /// </summary>
         /// <param name="queueId"></param>
+        /// <param name="pageFilter"></param>
         /// <returns></returns>
         [HttpGet("Members/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> GetMembers(int queueId)
+        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> GetMembers(int queueId, [FromQuery] PaginationFilter pageFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
 
-            var members = await _qs.GetMembers(queueId);
-
-            return Ok(new Response<IEnumerable<QueueMemberDto>>(members));
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var (pagedData, totalRecords) = await _qs.GetMembers(queueId, validPageFilter.PageNumber, validPageFilter.PageSize);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<QueueMemberDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>
         /// Returns a list of users that are eligible to be added to the requested queue as members.
         /// </summary>
         /// <param name="queueId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("EligibleMembers/{queueId}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(int queueId)
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(int queueId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
 
-            var users = await _qs.GetEligibleMembers(queueId);
-
-            return Ok(new Response<IEnumerable<UserDto>>(users));
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _qs.GetEligibleMembers(queueId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<UserDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>
@@ -180,36 +192,44 @@ namespace PbxHubApi.Controllers
         /// Returns a list of supoervisors for the specified queue
         /// </summary>
         /// <param name="queueId"></param>
+        /// <param name="pageFilter"></param>
         /// <returns></returns>
         [HttpGet("Supervisors/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> GetSupervisors(int queueId)
+        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> GetSupervisors(int queueId, [FromQuery] PaginationFilter pageFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
 
-            var supervisors = await _qs.GetSupervisors(queueId);
-
-            return Ok(new Response<IEnumerable<QueueSupervisorDto>>(supervisors));
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var (pagedData, totalRecords) = await _qs.GetSupervisors(queueId, validPageFilter.PageNumber, validPageFilter.PageSize);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<QueueSupervisorDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>
         /// Returns a list of users that are eligible to be added to the requested queue as Supervisors.
         /// </summary>
         /// <param name="queueId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("EligibleSupervisors/{queueId}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(int queueId)
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(int queueId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
                 return NotFound();
             }
 
-            var users = await _qs.GetEligibleSupervisors(queueId);
-
-            return Ok(new Response<IEnumerable<UserDto>>(users));
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _qs.GetEligibleSupervisors(queueId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<UserDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>
