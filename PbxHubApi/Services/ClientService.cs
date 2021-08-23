@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using PbxHubApi.Helpers;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
@@ -291,7 +292,7 @@ namespace PbxHubApi.Services
         public async Task<(bool, string)> GetPermission(LoginInfo loginInfo)
         {
             string message = string.Empty;
-            var ret = AuthService.CheckPermissions(loginInfo, (int)AuthLevel.Administrator, _context, out message);
+            var ret = AuthHelper.CheckPermissions(loginInfo, (int)AuthLevel.Administrator, _context, out message);
             return (ret, message);
         }
 

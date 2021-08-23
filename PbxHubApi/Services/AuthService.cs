@@ -1,130 +1,83 @@
 ﻿using System;
 using System.Linq;
-using System.Security.Cryptography;
-using PbxHubApi.Common.Common;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Text;
+using System.IdentityModel.Tokens.Jwt;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Configuration;
+using PbxHubApi.Helpers;
+using PbxHubApi.Services;
+using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
 {
-    public static class AuthService
+    public interface IAuthService
     {
-        private const int SaltSize = 32;
-        private const int HashSize = 32;
-        private const int IterationCount = 10000;
+        Task<LoginUser> GetLoginUserByEmail(string email);
+        Task<PhoneUser> GetPhoneUserById(int id);
+        Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo);
+    }
 
-        public static byte[] GeneratePasswordHash(string password, out byte[] salt)
+    public class AuthService : IAuthService
+    {
+        private readonly CdynePBXContext _context;
+
+        public AuthService(CdynePBXContext context)
         {
-            using (Rfc2898DeriveBytes rfc2898DeriveBytes = new Rfc2898DeriveBytes(password, SaltSize))
-            {
-                rfc2898DeriveBytes.IterationCount = IterationCount;
-                byte[] hashData = rfc2898DeriveBytes.GetBytes(HashSize);
-                byte[] saltData = rfc2898DeriveBytes.Salt;
-                salt = saltData;
-                return hashData;
-                //salt = Convert.ToBase64String(saltData);
-                // return Convert.ToBase64String(hashData);
-            }
+            _context = context;
         }
 
-        public static bool VerifyPassword(string password, byte[] passHash, byte[] passsalt)
+        public async Task<LoginUser> GetLoginUserByEmail(string email)
         {
-            var salt = Convert.ToBase64String(passsalt);
-            var hash = Convert.ToBase64String(passHash);
-            using (Rfc2898DeriveBytes rfc2898DeriveBytes = new Rfc2898DeriveBytes(password, SaltSize))
-            {
-                rfc2898DeriveBytes.IterationCount = IterationCount;
-                rfc2898DeriveBytes.Salt = Convert.FromBase64String(salt);
-                byte[] hashData = rfc2898DeriveBytes.GetBytes(HashSize);
-                return Convert.ToBase64String(hashData) == hash;
-            }
+            return await _context.LoginUsers
+                .Where(x => x.Email == email)
+                .FirstOrDefaultAsync();
         }
 
-        public static bool CheckPermissions(LoginInfo logininfo, int permissionlevel, CdynePBXContext _context, out string message)
+        public async Task<PhoneUser> GetPhoneUserById(int id)
         {
-            var luser = _context.LoginUsers.Where(x => x.Email == logininfo.email).FirstOrDefault();
-
-            if (!VerifyPassword(logininfo.password, luser.Hash, luser.Salt))
-            {
-                message = "Invalid Password";
-                return false;
-            }
-
-            if (luser.AuthLevel <= permissionlevel.GetHashCode())
-            {
-                message = "User Has Permission";
-                return true;
-            }
-            else
-            {
-                message = "User Does Not Have Permission";
-                return false;
-            }
-
+            return await _context.PhoneUsers
+                .Where(x => x.UserId == id)
+                .FirstOrDefaultAsync();
         }
 
-        //public static byte[] Hash(string value, byte[] salt)
-        //{
-        //    return Hash(Encoding.UTF8.GetBytes(value), salt);
-        //}
-
-        //public static byte[] Hash(byte[] value, byte[] salt)
-        //{
-        //    byte[] saltedValue = value.Concat(salt).ToArray();
-        //    // Alternatively use CopyTo.
-        //    //var saltedValue = new byte[value.Length + salt.Length];
-        //    //value.CopyTo(saltedValue, 0);
-        //    //salt.CopyTo(saltedValue, value.Length);
-
-        //    return new SHA256Managed().ComputeHash(saltedValue);
-        //}
-
-        //public bool ConfirmPassword(string password, _passworsalt)
-        //{
-        //    byte[] passwordHash = Hash(password, _passwordSalt);
-
-        //    return _passwordHash.SequenceEqual(passwordHash);
-        //}
-
-        public static bool IsValidEmail(string email)
+        public async Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo)
         {
-            try
+            var loginUser = await _context.LoginUsers
+                .Where(x => x.Email == loginInfo.email)
+                .FirstOrDefaultAsync();
+
+            if (loginUser == null || loginUser == default)
             {
-                var addr = new System.Net.Mail.MailAddress(email);
-                return addr.Address == email;
+                return (false, "Invalid Email", null);
             }
-            catch
+
+            if (loginUser.Locked)
             {
-                return false;
+                return (false, "Invalid User", null);
             }
-        }
 
-        public static AuthInfo Login(string email)
-        {
-            return new AuthInfo
-            {
-                AuthToken = "token-" + email,
-                AuthExpire = DateTime.Now.AddDays(1)
-            };
-        }
+            loginUser.LastLogin = DateTime.UtcNow;
 
-        public static AuthInfo RefreshToken(string email, string oldtoken)
-        {
-            if (oldtoken != "token-" + email)
+            if (!AuthHelper.VerifyPassword(loginInfo.password, loginUser.Hash, loginUser.Salt))
             {
-                return new AuthInfo
+                loginUser.BadAttempts = loginUser.BadAttempts == null ? 1 : loginUser.BadAttempts++;
+                if (loginUser.BadAttempts >= 5)
                 {
-                    ErrorMsg = "Invalid Token"
-                };
+                    loginUser.Locked = true;
+                }
+                _context.Entry(loginUser).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return (false, "Invalid Password", null);
             }
-            else
-            {
-                return new AuthInfo
-                {
-                    AuthToken = "token" + email,
-                    AuthExpire = DateTime.Now.AddDays(1)
-                };
-            }
+
+            return (true, "Success", loginUser);
         }
     }
 }

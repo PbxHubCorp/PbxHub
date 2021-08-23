@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
@@ -13,9 +14,10 @@ using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 
+
 namespace PbxHubApi.Controllers
 {
-    //[Authorize]
+    [Authorize]
     /// <summary>
     /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
     /// </summary>

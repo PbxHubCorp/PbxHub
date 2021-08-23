@@ -103,7 +103,7 @@ namespace PbxHubApi.Services
                 phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
             }
 
-            if (!AuthService.IsValidEmail(phoneUserDto.PortalEmail))
+            if (!AuthHelper.IsValidEmail(phoneUserDto.PortalEmail))
             {
                 startlocked = true;
                 phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
@@ -152,7 +152,7 @@ namespace PbxHubApi.Services
             loginuser.ClientId = clientId;
             loginuser.Email = phoneUserDto.PortalEmail.ToLower();
             loginuser.Locked = startlocked;
-            var passhash = AuthService.GeneratePasswordHash("password", out byte[] passsalt);
+            var passhash = AuthHelper.GeneratePasswordHash("password", out byte[] passsalt);
             loginuser.Hash = passhash;
             loginuser.Salt = passsalt;
             loginuser.UserId = phoneUser.UserId;
@@ -455,7 +455,7 @@ namespace PbxHubApi.Services
                             phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
                         }
 
-                        if (!AuthService.IsValidEmail(phoneUserdto.PortalEmail))
+                        if (!AuthHelper.IsValidEmail(phoneUserdto.PortalEmail))
                         {
                             startlocked = true;
                             phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
@@ -468,7 +468,7 @@ namespace PbxHubApi.Services
                         loginuser.ClientId = clientId;
                         loginuser.Email = phoneUserdto.PortalEmail.ToLower();
                         loginuser.Locked = startlocked;
-                        var passhash = AuthService.GeneratePasswordHash("password", out byte[] passsalt);
+                        var passhash = AuthHelper.GeneratePasswordHash("password", out byte[] passsalt);
                         loginuser.Hash = passhash;
                         loginuser.Salt = passsalt;
                         loginuser.UserId = user.UserId;

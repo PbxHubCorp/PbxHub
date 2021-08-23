@@ -2,8 +2,13 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Text;
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Configuration;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
@@ -20,11 +25,13 @@ namespace PbxHubApi.Controllers
     {
         private readonly CdynePBXContext _context;
         private readonly LoginService _ls;
+        private readonly IConfiguration _config;
 
-        public LoginController(CdynePBXContext context)
+        public LoginController(CdynePBXContext context, IConfiguration config)
         {
             _context = context;
             _ls = new LoginService(context);
+            _config = config;
         }
 
         /// <summary>
@@ -48,7 +55,7 @@ namespace PbxHubApi.Controllers
                 if (!luser.Locked)
                 {
                     luser.LastLogin = DateTime.UtcNow;
-                    if (!AuthService.VerifyPassword(loginUser.password, luser.Hash, luser.Salt))
+                    if (!AuthHelper.VerifyPassword(loginUser.password, luser.Hash, luser.Salt))
                     {
                         luser.BadAttempts = luser.BadAttempts == null ? luser.BadAttempts = 1 : luser.BadAttempts++;
                         if (luser.BadAttempts >= 5)
@@ -62,7 +69,22 @@ namespace PbxHubApi.Controllers
 
                     var user = await _context.PhoneUsers.Where(x => x.UserId == luser.UserId).FirstOrDefaultAsync();
 
-                    var authinfo = AuthService.Login(loginUser.email);
+                    var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
+                    var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+                    var token = new JwtSecurityToken(
+                        issuer: _config["Jwt:ValidIssuer"],
+                        audience: _config["Jwt:ValidAudience"],
+                        expires: DateTime.Now.AddHours(12),
+                        signingCredentials: credentials);
+
+                    return Ok(new
+                    {
+                        token = new JwtSecurityTokenHandler().WriteToken(token),
+                        expiration = token.ValidTo
+                    });
+
+                    /*var authinfo = AuthHelper.Login(loginUser.email);
 
                     _context.Entry(luser).State = EntityState.Modified;
                     if (!string.IsNullOrEmpty(authinfo.ErrorMsg))
@@ -74,7 +96,7 @@ namespace PbxHubApi.Controllers
                     user.AuthExpire = authinfo.AuthExpire;
                     _context.Entry(user).State = EntityState.Modified;
                     await _context.SaveChangesAsync();
-                    return LoginUserDto.PhoneUserToDto(user, luser);
+                    return LoginUserDto.PhoneUserToDto(user, luser);*/
                 }
                 else
                 {
@@ -121,7 +143,7 @@ namespace PbxHubApi.Controllers
                     return Unauthorized($"Token Has already Expired Please login Again");
                 }
 
-                var authinfo = AuthService.RefreshToken(loginUser.Email, loginUser.AuthToken);
+                var authinfo = AuthHelper.RefreshToken(loginUser.Email, loginUser.AuthToken);
 
                 if (!string.IsNullOrEmpty(authinfo.ErrorMsg))
                 {
@@ -207,7 +229,7 @@ namespace PbxHubApi.Controllers
                 {
                     return Unauthorized($"Must Specify Email");
                 }
-                if (!AuthService.IsValidEmail(loginInfo.email))
+                if (!AuthHelper.IsValidEmail(loginInfo.email))
                 {
                     return Unauthorized($"Invalid Email Format");
                 }
@@ -256,7 +278,7 @@ namespace PbxHubApi.Controllers
                 {
                     return Unauthorized("Must Specify Email");
                 }
-                if (!AuthService.IsValidEmail(loginInfo.email))
+                if (!AuthHelper.IsValidEmail(loginInfo.email))
                 {
                     return Unauthorized("Invalid Email Format");
                 }

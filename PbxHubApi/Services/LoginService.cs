@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using PbxHubApi.Helpers;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
@@ -88,7 +89,7 @@ namespace PbxHubApi.Services
                 if (!luser.Locked)
                 {
                     luser.LastLogin = DateTime.UtcNow;
-                    if (!AuthService.VerifyPassword(loginuser.password, luser.Hash, luser.Salt))
+                    if (!AuthHelper.VerifyPassword(loginuser.password, luser.Hash, luser.Salt))
                     {
                         luser.BadAttempts = luser.BadAttempts == null ? luser.BadAttempts = 1 : luser.BadAttempts++;
                         if (luser.BadAttempts >= 5)
@@ -102,7 +103,7 @@ namespace PbxHubApi.Services
 
                     var user = await _context.PhoneUsers.Where(x => x.UserId == luser.UserId).FirstOrDefaultAsync();
 
-                    var authinfo = AuthService.Login(loginuser.email);
+                    var authinfo = AuthHelper.Login(loginuser.email);
 
                     _context.Entry(luser).State = EntityState.Modified;
                     if (!string.IsNullOrEmpty(authinfo.ErrorMsg))
@@ -135,9 +136,9 @@ namespace PbxHubApi.Services
             try
             {
                 var luser = await _context.LoginUsers.Where(x => x.Email == li.email).FirstOrDefaultAsync();
-                if (AuthService.VerifyPassword(li.password, luser.Hash, luser.Salt))
+                if (AuthHelper.VerifyPassword(li.password, luser.Hash, luser.Salt))
                 {
-                    var hash = AuthService.GeneratePasswordHash(li.NewPassword, out byte[] salt);
+                    var hash = AuthHelper.GeneratePasswordHash(li.NewPassword, out byte[] salt);
                     luser.Hash = hash;
                     luser.Salt = salt;
                     luser.Locked = false;
@@ -165,7 +166,7 @@ namespace PbxHubApi.Services
             try
             {
                 var luser = await _context.LoginUsers.Where(x => x.UserId == id).FirstOrDefaultAsync();
-                var hash = AuthService.GeneratePasswordHash(li.NewPassword, out byte[] salt);
+                var hash = AuthHelper.GeneratePasswordHash(li.NewPassword, out byte[] salt);
                 luser.Hash = hash;
                 luser.Salt = salt;
                 luser.ChangePasswordPrompt = true;
