@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -6,9 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Http;
-using System.IO;
 using PbxHubApi.Services;
-using PbxHubApi.Models.Contexts;
+using PbxHubApi.Database.Contexts;
 
 
 namespace PbxHubApi
@@ -59,6 +59,10 @@ namespace PbxHubApi
             services.AddScoped<IClientService, ClientService>();
 
             services.AddScoped<IAutoAttendantService, AutoAttendantService>();
+
+            services.AddScoped<IBlockNumberService, BlockNumberService>();
+
+            services.AddScoped<ICallerIdPoolService, CallerIdPoolService>();
 
             services.AddScoped<ICallFlowService, CallFlowService>();
 

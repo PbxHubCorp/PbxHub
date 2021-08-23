@@ -1,13 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
 using System;
-using System.Collections.Generic;
 using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -40,7 +40,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<CallFlow>> Create(int clientId, CallFlow CF)
         {
             //auth check if the authinticated user has permission to manage this client
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
@@ -52,7 +52,7 @@ namespace PbxHubApi.Controllers
 
             var callFlow = await _cfs.CreateCallFlow(CF);
 
-            return Ok(new Response<CallFlow>(callFlow, "New CallFlow was Created Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "New CallFlow was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -63,14 +63,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("{callFlowId}")]
         public async Task<ActionResult<CallFlow>> Get(int callFlowId)
         {
-            if (!_cfs.CallFlowExists(callFlowId))
-            {
-                return NotFound();
-            }
-
             var callFlow = await _cfs.GetCallFlowById(callFlowId);
-
-            return Ok(new Response<CallFlow>(callFlow));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow)) : NotFound();
         }
 
         /// <summary>
@@ -83,14 +77,14 @@ namespace PbxHubApi.Controllers
         [HttpPut("{callFlowId}")]
         public async Task<ActionResult<CallFlow>> Update(int callFlowId, CallFlow cf)
         {
-            if (!_cfs.CallFlowExists(callFlowId))
+            if (!await _cfs.CallFlowExistsById(callFlowId))
             {
                 return NotFound();
             }
 
-            var callFlow = await _cfs.ChangeNameAndTimeZone(callFlowId, cf);
+            var callFlow = await _cfs.UpdateCallFlow(callFlowId, cf);
 
-            return Ok(new Response<CallFlow>(callFlow, "CallFlow was Updated Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "CallFlow was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -101,7 +95,7 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{callFlowId}")]
         public async Task<ActionResult> Delete(int callFlowId)
         {
-            if (!_cfs.CallFlowExists(callFlowId))
+            if (!await _cfs.CallFlowExistsById(callFlowId))
             {
                 return NotFound();
             }
@@ -123,36 +117,36 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            if (_cfs.ExtensionExists(callFlowId, ext.Name))
+            if (await _cfs.ExtensionExistsByName(callFlowId, ext.Name))
             {
                 return BadRequest();
             }
 
             var callFlow = await _cfs.AddExtension(callFlowId, ext);
 
-            return Ok(new Response<CallFlow>(callFlow, "New Extension was Created Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "New Extension was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
         /// Changes the name of an extension. If you change the "start" extension then it will generate a new one with the default NoOp step.
         /// </summary>
         /// <param name="callFlowId"></param>
-        /// <param name="extlist"></param>
+        /// <param name="extList"></param>
         /// <returns></returns>
         [HttpPut("Extensions/{callFlowId}")]
-        public async Task<ActionResult<CallFlow>> UpdateExtensions(int callFlowId, List<Extension> extlist)
+        public async Task<ActionResult<CallFlow>> UpdateExtensions(int callFlowId, List<Extension> extList)
         {
-            if (extlist.Count != 2)
+            if (extList.Count != 2)
             {
                 return NotFound();
             }
 
-            if (!_cfs.ExtensionExists(callFlowId, extlist[0].Name))
+            if (!await _cfs.ExtensionExistsByName(callFlowId, extList[0].Name))
             {
                 return BadRequest();
             }
 
-            foreach (var ext in extlist)
+            foreach (var ext in extList)
             {
                 if (ext.Name.Any(Char.IsWhiteSpace))
                 {
@@ -160,33 +154,33 @@ namespace PbxHubApi.Controllers
                 }
             }
             
-            var callFlow = await _cfs.ChangeExtensionName(callFlowId, extlist);
+            var callFlow = await _cfs.UpdateExtension(callFlowId, extList);
 
-            return Ok(new Response<CallFlow>(callFlow, "Extension was Updated Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Extension was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
         /// Deletes an extension and all of its steps. If you delete the "start" extension then it will generate a new one with the default NoOp step.
         /// </summary>
         /// <param name="callFlowId"></param>
-        /// <param name="extensionname"></param>
+        /// <param name="extensionName"></param>
         /// <returns></returns>
-        [HttpDelete("Extensions/{callFlowId}/{extensionname}")]
-        public async Task<ActionResult<CallFlow>> DeleteExtension(int callFlowId, string extensionname)
+        [HttpDelete("Extensions/{callFlowId}/{extensionName}")]
+        public async Task<ActionResult<CallFlow>> DeleteExtension(int callFlowId, string extensionName)
         {
-            if (!_cfs.CallFlowExists(callFlowId))
+            if (!await _cfs.CallFlowExistsById(callFlowId))
             {
                 return NotFound();
             }
 
-            if (!_cfs.ExtensionExists(callFlowId, extensionname))
+            if (!await _cfs.ExtensionExistsByName(callFlowId, extensionName))
             {
                 return NotFound();
             }
 
-            var callFlow = await _cfs.DeleteExtension(callFlowId, extensionname);
+            var callFlow = await _cfs.DeleteExtension(callFlowId, extensionName);
 
-            return Ok(new Response<CallFlow>(callFlow, "Extension was Deleted Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Extension was Deleted Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -203,19 +197,14 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            if (!_cfs.CallFlowExists(callFlowId))
+            if (!await _cfs.CallFlowExistsById(callFlowId))
             {
                 return NotFound();
             }
 
-            if (await _cfs.StepExists(s.Id))
-            {
-                return NotFound();
-            }
+            var callFlow = await _cfs.AddStep(callFlowId, s);
 
-            var callFlow = await _cfs.AddNewStep(callFlowId, s);
-
-            return Ok(new Response<CallFlow>(callFlow, "New Step was Created Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "New Step was Created Successfully.")) : BadRequest();
         }
 
 
@@ -228,7 +217,7 @@ namespace PbxHubApi.Controllers
         [HttpPut("Steps/{callFlowId}")]
         public async Task<ActionResult<CallFlow>> UpdateStep(int callFlowId, Step s)
         {
-            if (!await _cfs.StepExists(s.Id))
+            if (!await _cfs.StepExistsById(s.Id))
             {
                 return NotFound();
             }
@@ -238,14 +227,14 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            if (!_cfs.CallFlowExists(callFlowId))
+            if (!await _cfs.CallFlowExistsById(callFlowId))
             {
                 return NotFound();
             }
                         
-            var callFlow = await _cfs.EditStep(callFlowId, s);
+            var callFlow = await _cfs.UpdateStep(callFlowId, s);
 
-            return Ok(new Response<CallFlow>(callFlow, "Step was Updated Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Step was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -257,19 +246,19 @@ namespace PbxHubApi.Controllers
         [HttpDelete("Steps/{callflowid}/{stepid}")]
         public async Task<ActionResult<CallFlow>> DeleteStep(int callFlowId, int stepId)
         {
-            if (!_cfs.CallFlowExists(callFlowId))
+            if (!await _cfs.CallFlowExistsById(callFlowId))
             {
                 return NotFound();
             }
 
-            if (!await _cfs.StepExists(stepId))
+            if (!await _cfs.StepExistsById(stepId))
             {
                 return NotFound();
             }
 
             var callFlow = await _cfs.DeleteStep(callFlowId, stepId);
 
-            return Ok(new Response<CallFlow>(callFlow, "Step was Deleted Successfully."));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Step was Deleted Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -281,14 +270,14 @@ namespace PbxHubApi.Controllers
         [HttpGet("Template/{clientId}")]
         public async Task<ActionResult<CallFlow>> GetTemplate(int clientId)
         {
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
 
             var callFlow = await _cfs.GetCallFlowTemplate(clientId);
 
-            return Ok(new Response<CallFlow>(callFlow));
+            return callFlow != null ? Ok(new Response<CallFlow>(callFlow)) : BadRequest();
         }
 
         /// <summary>
@@ -305,10 +294,9 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Gets the eligable destination types for Call Flows
         /// </summary>
-        /// <param name="clientId"></param>
         /// <returns></returns>
-        [HttpGet("DestinationTypes/{clientId}")]
-        public async Task<ActionResult<List<DestinationType>>> DestinationTypes(int clientId)
+        [HttpGet("DestinationTypes")]
+        public async Task<ActionResult<List<DestinationType>>> DestinationTypes()
         {
             List<DestinationType> destinationTypes = await _cfs.GetDetinationTypes();
             return Ok(new Response<List<DestinationType>>(destinationTypes));

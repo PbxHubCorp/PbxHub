@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.DtoModels
 {
@@ -10,7 +11,6 @@ namespace PbxHubApi.Common.DtoModels
         public string FirstName { get; set; }
         public string LastName { get; set; }
         public string VoiceMailEmail { get; set; }
-        //public string Email { get; set; }
         public int AuthLevel { get; set; }
         public int? Extension { get; set; }
         public List<DidDto> DidList { get; set; }
@@ -29,30 +29,25 @@ namespace PbxHubApi.Common.DtoModels
         public bool PortalLocked { get; set; }
         public long CallerId { get; set; }
         public CallerIdPool CallerIdPool { get; set; }
-        // public int? ClientId { get; set; }
 
         public static UserDto ToDto(PhoneUser p) =>
-           new UserDto
-           {
-               FirstName = p.FirstName,
-               LastName = p.LastName,
-               VoiceMailEmail = p.Email,
-               //Email = p.Email,
-               AuthLevel = p.AuthLevel,
-               Extension = p.Extension,
-               RingTime = p.RingTime,
-               SipUserName = p.UserKey,
-               SipPassword = p.SipPassword,
-               //LicenseType = UserService.Get(p.LicenseType),
-               VoiceMail = p.VoicemailEnabled,
-               FollowMe = p.FollowMeEnabled,
-               DndAllowed = p.DndAllowed,
-               Enabled = p.Enabled,
-               RecordCalls = p.MonitorCalls,
-               UserId = p.UserId,
-               // ClientId = p.ClientId
-           };
-
+            new UserDto
+            {
+                FirstName = p.FirstName,
+                LastName = p.LastName,
+                VoiceMailEmail = p.Email,
+                AuthLevel = p.AuthLevel,
+                Extension = p.Extension,
+                RingTime = p.RingTime,
+                SipUserName = p.UserKey,
+                SipPassword = p.SipPassword,
+                VoiceMail = p.VoicemailEnabled,
+                FollowMe = p.FollowMeEnabled,
+                DndAllowed = p.DndAllowed,
+                Enabled = p.Enabled,
+                RecordCalls = p.MonitorCalls,
+                UserId = p.UserId,
+            };
 
         public static bool Merge(UserDto p, ref PhoneUser u)
         {
@@ -64,7 +59,6 @@ namespace PbxHubApi.Common.DtoModels
             u.FirstName = p.FirstName;
             u.LastName = p.LastName;
             u.Email = p.VoiceMailEmail;
-            //u.Email = p.Email;
             u.AuthLevel = p.AuthLevel;
             u.Extension = (int)p.Extension;
             u.RingTime = p.RingTime;
@@ -77,7 +71,6 @@ namespace PbxHubApi.Common.DtoModels
             u.Enabled = p.LicenseType.id == 0 ? false : p.Enabled;
             u.MonitorCalls = p.RecordCalls;
             u.CallerId = p.CallerId.ToString() == u.CallerId ? u.CallerId : p.CallerId.ToString();
-            // u.ClientId = p.ClientId;
 
             return true;
         }
@@ -88,7 +81,6 @@ namespace PbxHubApi.Common.DtoModels
                 FirstName = p.FirstName,
                 LastName = p.LastName,
                 Email = p.VoiceMailEmail,
-                //Email = p.Email,
                 AuthLevel = p.AuthLevel,
                 Extension = (int)p.Extension,
                 RingTime = p.RingTime,
@@ -101,28 +93,25 @@ namespace PbxHubApi.Common.DtoModels
                 Enabled = p.Enabled,
                 MonitorCalls = p.RecordCalls,
                 UserId = (int)p.UserId,
-                //  ClientId = p.ClientId
             };
 
-        public static PhoneUser newuser(UserDto p) =>
-             new PhoneUser
-             {
-                 FirstName = p.FirstName,
-                 LastName = p.LastName,
-                 Email = p.VoiceMailEmail,
-                 //Email = p.Email,
-                 AuthLevel = p.AuthLevel,
-                 Extension = p.Extension ?? 0,
-                 RingTime = p.RingTime,
-                 UserKey = Guid.NewGuid(),
-                 SipPassword = default,
-                 LicenseType = p.LicenseType.id,
-                 VoicemailEnabled = p.VoiceMail,
-                 FollowMeEnabled = p.FollowMe,
-                 DndAllowed = p.DndAllowed,
-                 Enabled = p.LicenseType.id == 0 ? false : p.Enabled,
-                 MonitorCalls = p.RecordCalls
-                 //  ClientId = p.ClientId
-             };
+        public static PhoneUser NewUser(UserDto p) =>
+            new PhoneUser
+            {
+                FirstName = p.FirstName,
+                LastName = p.LastName,
+                Email = p.VoiceMailEmail,
+                AuthLevel = p.AuthLevel,
+                Extension = p.Extension ?? 0,
+                RingTime = p.RingTime,
+                UserKey = Guid.NewGuid(),
+                SipPassword = default,
+                LicenseType = p.LicenseType.id,
+                VoicemailEnabled = p.VoiceMail,
+                FollowMeEnabled = p.FollowMe,
+                DndAllowed = p.DndAllowed,
+                Enabled = p.LicenseType.id == 0 ? false : p.Enabled,
+                MonitorCalls = p.RecordCalls
+            };
     }
 }

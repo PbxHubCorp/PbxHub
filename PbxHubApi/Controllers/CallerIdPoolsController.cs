@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
@@ -14,15 +14,15 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class CallerIdPoolsController : ControllerBase
     {
-        private readonly INumberRoutingService _nrs;
+        private readonly ICallerIdPoolService _cips;
         private readonly IClientService _cs;
 
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public CallerIdPoolsController(INumberRoutingService nrs, IClientService cs)
+        public CallerIdPoolsController(ICallerIdPoolService cips, IClientService cs)
         {
-            _nrs = nrs;
+            _cips = cips;
             _cs = cs;
         }
 
@@ -35,7 +35,7 @@ namespace PbxHubApi.Controllers
         [HttpPost("{clientId}")]
         public async Task<ActionResult<CallerIdPool>> Create(int clientId, CallerIdPool pool)
         {
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
@@ -59,9 +59,9 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            var callerIdPool = await _nrs.PostCallerIdPool(pool);
+            var callerIdPool = await _cips.CreateCallerIdPool(pool);
 
-            return Ok(new Response<CallerIdPool>(callerIdPool, "New CallerIdPool was Created Successfully."));
+            return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool, "New CallerIdPool was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -72,14 +72,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("{poolId}")]
         public async Task<ActionResult<CallerIdPool>> Get(int poolId)
         {
-            if (!await _nrs.NumberPoolNameExists(poolId))
-            {
-                return NotFound();
-            }
-
-            var callerIdPool = await _nrs.GetCallerIdPool(poolId);
-
-            return Ok(new Response<CallerIdPool>(callerIdPool));
+            var callerIdPool = await _cips.GetCallerIdPoolById(poolId);
+            return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool)) : NotFound();
         }
 
         /// <summary>
@@ -91,14 +85,14 @@ namespace PbxHubApi.Controllers
         [HttpPut("{poolId}")]
         public async Task<ActionResult<CallerIdPool>> Update(int poolId, CallerIdPool pool)
         {
-            if (!await _nrs.NumberPoolNameExists(poolId))
+            if (!await _cips.CallerIdPoolExistsById(poolId))
             {
                 return NotFound();
             }
 
-            var callerIdPool = await _nrs.PutCallerIdPool(pool);
+            var callerIdPool = await _cips.UpdateCallerIdPool(poolId, pool);
 
-            return Ok(new Response<CallerIdPool>(callerIdPool, "CallerIdPool was Updated Successfully."));
+            return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool, "CallerIdPool was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -109,12 +103,12 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{poolId}")]
         public async Task<ActionResult> Delete(int poolId)
         {
-            if (!await _nrs.NumberPoolNameExists(poolId))
+            if (!await _cips.CallerIdPoolExistsById(poolId))
             {
                 return NotFound();
             }
 
-            return await _nrs.DeleteCallerIdPool(poolId) ? NoContent() : BadRequest();
+            return await _cips.DeleteCallerIdPool(poolId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -124,7 +118,7 @@ namespace PbxHubApi.Controllers
         [HttpGet("CallerIdPoolTypes")]
         public async Task<ActionResult<IEnumerable<PoolType>>> GetCallerIdPoolTypes()
         {
-            IEnumerable<PoolType> poolTypes = await _nrs.GetCallerIdPoolTypes();
+            IEnumerable<PoolType> poolTypes = await _cips.GetCallerIdPoolTypes();
             return Ok(new Response<IEnumerable<PoolType>>(poolTypes));
         }
     }

@@ -1,5 +1,5 @@
-﻿using PbxHubApi.Models.PbxModels;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.DtoModels
 {
@@ -12,35 +12,32 @@ namespace PbxHubApi.Common.DtoModels
         public string LastName { get; set; }
         public int Extension { get; set; }
         public int CallCount { get; set; }
-        [Range(1, 100,
-        ErrorMessage = "Value for {0} must be between {1} and {2}.")]
+        [Range(1, 100, ErrorMessage = "Value for {0} must be between {1} and {2}.")]
         public byte Priority { get; set; }
         public int? MaxCallsPerDay { get; set; }
 
         public static QueueMemberDto ToDto(PbxqueueMember p) =>
-         new QueueMemberDto
-         {
-             QueueMemberId = p.PbxqueueMemberId,
-             QueueId = p.QueueId,
-             UserId = p.UserId,
-             Priority = p.Priority,
-             MaxCallsPerDay = p.MaxCallsPerDay
-
-         };
+            new QueueMemberDto
+            {
+                QueueMemberId = p.PbxqueueMemberId,
+                QueueId = p.QueueId,
+                UserId = p.UserId,
+                Priority = p.Priority,
+                MaxCallsPerDay = p.MaxCallsPerDay
+            };
 
         public static QueueMemberDto Join(PbxqueueMember p, PhoneUser pu) =>
-         new QueueMemberDto
-         {
-             QueueMemberId = p.PbxqueueMemberId,
-             QueueId = p.QueueId,
-             UserId = p.UserId,
-             FirstName = pu.FirstName,
-             LastName = pu.LastName,
-             Extension = pu.Extension,
-             Priority = p.Priority,
-             MaxCallsPerDay = p.MaxCallsPerDay
-
-         };
+            new QueueMemberDto
+            {
+                QueueMemberId = p.PbxqueueMemberId,
+                QueueId = p.QueueId,
+                UserId = p.UserId,
+                FirstName = pu.FirstName,
+                LastName = pu.LastName,
+                Extension = pu.Extension,
+                Priority = p.Priority,
+                MaxCallsPerDay = p.MaxCallsPerDay
+            };
 
         public static void Update(QueueMemberDto p, ref PbxqueueMember pqm)
         {
@@ -61,6 +58,5 @@ namespace PbxHubApi.Common.DtoModels
                 Priority = p.Priority,
                 MaxCallsPerDay = p.MaxCallsPerDay
             };
-
     }
 }

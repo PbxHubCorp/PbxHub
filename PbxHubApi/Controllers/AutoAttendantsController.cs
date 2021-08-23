@@ -1,10 +1,10 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.AutoAttendantModels;
-using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -37,7 +37,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<AutoAttendant>> Create(int clientId, AutoAttendant aa)
         {
             //AUTH: Add Client Check Here
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
@@ -49,7 +49,7 @@ namespace PbxHubApi.Controllers
 
             var autoAttendant = await _aas.CreateAutoAttendant(aa);
 
-            return Ok(new Response<AutoAttendant>(autoAttendant, "New AutoAttendant was Created Successfully."));
+            return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant, "New AutoAttendant was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -60,14 +60,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("{autoAttendantId}")]
         public async Task<ActionResult<AutoAttendant>> Get(int autoAttendantId)
         {
-            if (!_aas.AutoAttendantExistsById(autoAttendantId))
-            {
-                return NotFound();
-            }
-            
-            var autoAttendant = await _aas.GetAAById(autoAttendantId);
-
-            return Ok(new Response<AutoAttendant>(autoAttendant));
+            var autoAttendant = await _aas.GetAutoAttendantById(autoAttendantId);
+            return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant)) : NotFound();
         }
 
         /// <summary>
@@ -89,9 +83,14 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            var autoAttendant = await _aas.EditAutoAttendant(autoAttendantId, aa);
+            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
+            {
+                return NotFound();
+            }
 
-            return Ok(new Response<AutoAttendant>(autoAttendant, "AutoAttendant was Updated Successfully."));
+            var autoAttendant = await _aas.UpdateAutoAttendant(autoAttendantId, aa);
+
+            return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant, "AutoAttendant was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -102,7 +101,7 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{autoAttendantId}")]
         public async Task<IActionResult> Delete(int autoAttendantId)
         {
-            if (!_aas.AutoAttendantExistsById(autoAttendantId))
+            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
                 return NotFound();
             }
@@ -119,14 +118,14 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<AutoAttendant>> Template(int clientId)
         {
             //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
 
             var autoAttendant = await _aas.GetTemplate(clientId);
 
-            return Ok(new Response<AutoAttendant>(autoAttendant));
+            return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant)) : BadRequest();
         }
 
         /// <summary>

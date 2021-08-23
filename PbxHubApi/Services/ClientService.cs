@@ -1,29 +1,28 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using PbxHubApi.Models.Contexts;
+using Microsoft.EntityFrameworkCore;
+using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
-using System.Collections.Concurrent;
-using PbxHubApi.Models.PbxModels;
-using System;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Database.Contexts;
 
 namespace PbxHubApi.Services
 {
     public interface IClientService
     {
-        Task<(bool error, string message)> Archive(int cid, LoginInfo loginInfo);
-        Task<List<ClientDto>> GetClients(int clientId = 0);
-        Task<ClientDto> PostClient(ClientDto clientDto);
-        Task<ClientDto> GetById(int clientId);
-        Task<ClientDto> PutClient(int clientId, ClientDto clientDto);
+        Task<(List<ClientDto>, int)> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0);
+        Task<int> GetClientsCount(string searchText, int clientId = 0);
+        Task<ClientDto> CreateClient(ClientDto clientDto);
+        Task<ClientDto> GetClientById(int clientId);
+        Task<ClientDto> UpdateClient(int clientId, ClientDto clientDto);
         Task<bool> DeleteClient(int clientId);
+        Task<bool> Archive(int cid);
+        Task<(bool, string)> GetPermission(LoginInfo loginInfo);
+        Task<bool> ClientExistsById(int clientId);
         Task<List<DestinationType>> GetDetinationTypes();
-        bool ClientExists(int id);
-        bool ClientChildrenExist(int id);
     }
 
     public class ClientService : IClientService
@@ -35,98 +34,17 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<(bool error, string message)> Archive(int cid, LoginInfo loginInfo)
+        public async Task<(List<ClientDto>, int)> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0)
         {
+            List<ClientDto> clients = new List<ClientDto>();
 
-            try
-            {
-
-                string message = "";
-                
-                if (!AuthService.CheckPermissions(loginInfo, 1, _context, out message))
-                {
-                    return (false, message);
-                }
-
-                var client = await _context.Clients
-                    .Where(x => x.ClientId == cid)
-                    .FirstOrDefaultAsync();
-                client.Archive = true; //doing this first should prevent any other changes from being made to the client.
-                client.KeyEnabled = false;
-                _context.Entry(client).State = EntityState.Modified;
-                await _context.SaveChangesAsync();
-
-                var _us = new UserService(_context);
-
-                var userlist = await _context.PhoneUsers
-                    .Where(x => x.ClientId == cid)
-                    .ToListAsync();
-                foreach (var user in userlist)
-                {
-                    await _us.ArchivePhoneUser(user.UserId);
-                }
-
-                var qlist = await _context.Pbxqueues
-                    .Where(x => x.ClientId == cid)
-                    .ToListAsync();
-                _context.Pbxqueues.RemoveRange(qlist);
-                await _context.SaveChangesAsync();
-
-                var numberpoolnames = await _context.NumberPoolNames
-                    .Where(x => x.ClientId == cid)
-                    .ToListAsync();
-                _context.NumberPoolNames.RemoveRange(numberpoolnames);
-                await _context.SaveChangesAsync();
-
-                var numberpools = await _context.NumberPools
-                    .Where(x => x.ClientId == cid)
-                    .ToListAsync();
-                _context.NumberPools.RemoveRange(numberpools);
-                await _context.SaveChangesAsync();
-
-                var dialplans = await _context.DialPlans
-                    .Where(x => x.ClientId == cid)
-                    .ToListAsync();
-
-                foreach (var dp in dialplans)
-                {
-                    var dpms = await _context.DialPlanMembers
-                        .Where(x => x.DialPlanId == dp.DialPlanId)
-                        .ToListAsync();
-                    _context.DialPlanMembers.RemoveRange(dpms);
-                    await _context.SaveChangesAsync();
-                    dpms = null;
-                }
-
-                _context.DialPlans.RemoveRange(dialplans);
-                await _context.SaveChangesAsync();
-            }
-            catch (Exception)
-            {
-                
-                return (false, "database error");
-            }
-
-            return (true,"Client was Archived Succssfully.");
-        }
-
-        public void RemoveSoundFiles(int cid)
-        {
-            _ = Task.Run(async () => 
-            {
-                CdynePBXSoundContext sc = new CdynePBXSoundContext();
-                var soundfiles = await sc.SoundFiles.Where(x => x.ClientId == cid).ToListAsync();
-                sc.SoundFiles.RemoveRange(soundfiles);
-                await sc.SaveChangesAsync();
-            });
-        }
-
-        public async Task<List<ClientDto>> GetClients(int clientId = 0)
-        {
             if (clientId == 0)
             {
-                return await _context.Clients
-                    .Where(x => x.ClientId != 1 && !x.Archive)
+                clients = await _context.Clients
+                    .Where(x => 
+                        x.ClientId != 1 &&
+                        !x.Archive &&
+                        (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
                     .Select(x => ClientDto.ClientDtoMap(x))
                     .ToListAsync();
             }
@@ -136,41 +54,105 @@ namespace PbxHubApi.Services
 
                 if (c.ParentClient == 1) // if any client has a parent client 
                 {
-                    return await _context.Clients
-                        .Where(x => x.ClientId == clientId || x.ParentClient == clientId && (bool)x.KeyEnabled && !x.Archive)
+                    clients = await _context.Clients
+                        .Where(x =>
+                            x.ClientId == clientId ||
+                            x.ParentClient == clientId &&
+                            (bool)x.KeyEnabled &&
+                            !x.Archive &&
+                            (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
                         .Select(x => ClientDto.ClientDtoMap(x))
                         .ToListAsync();
                 }
                 else
                 {
                     var parent = c.ParentClient;
-                    return await _context.Clients
-                        .Where(x => x.ClientId == c.ParentClient || x.ParentClient == c.ParentClient && (bool)x.KeyEnabled && !x.Archive)
+                    clients = await _context.Clients
+                        .Where(x =>
+                            x.ClientId == c.ParentClient ||
+                            x.ParentClient == c.ParentClient &&
+                            (bool)x.KeyEnabled &&
+                            !x.Archive &&
+                            (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
                         .Select(x => ClientDto.ClientDtoMap(x))
                         .ToListAsync();
                 }
             }
 
-            return new List<ClientDto>();
+            int totalCount = clients.Count;
+
+            if (pageSize > 0)
+            {
+                clients = clients
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (clients, totalCount);
         }
 
-        public async Task<ClientDto> PostClient(ClientDto clientDto)
+        public async Task<int> GetClientsCount(string searchText, int clientId = 0)
+        {
+            if (clientId == 0)
+            {
+                return await _context.Clients
+                    .Where(x =>
+                        x.ClientId != 1 &&
+                        !x.Archive &&
+                        (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
+                    .Select(x => ClientDto.ClientDtoMap(x))
+                    .CountAsync();
+            }
+            else
+            {
+                var c = _context.Clients.Where(x => x.ClientId == clientId && !x.Archive).FirstOrDefault();
+
+                if (c.ParentClient == 1) // if any client has a parent client 
+                {
+                    return await _context.Clients
+                        .Where(x =>
+                            x.ClientId == clientId ||
+                            x.ParentClient == clientId &&
+                            (bool)x.KeyEnabled &&
+                            !x.Archive &&
+                            (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
+                        .Select(x => ClientDto.ClientDtoMap(x))
+                        .CountAsync();
+                }
+                else
+                {
+                    var parent = c.ParentClient;
+                    return await _context.Clients
+                        .Where(x =>
+                            x.ClientId == c.ParentClient ||
+                            x.ParentClient == c.ParentClient &&
+                            (bool)x.KeyEnabled &&
+                            !x.Archive &&
+                            (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
+                        .Select(x => ClientDto.ClientDtoMap(x))
+                        .CountAsync();
+                }
+            }
+        }
+
+        public async Task<ClientDto> CreateClient(ClientDto clientDto)
         {
             var client = ClientDto.ClientMapDto(clientDto);
 
             _context.Clients.Add(client);
             await _context.SaveChangesAsync();
 
-            return await GetById(client.ClientId);
+            return await GetClientById(client.ClientId);
         }
 
-        public async Task<ClientDto> GetById(int clientId)
+        public async Task<ClientDto> GetClientById(int clientId)
         {
             var client = await _context.Clients.FindAsync(clientId);
             return ClientDto.ClientDtoMap(client);
         }
 
-        public async Task<ClientDto> PutClient(int clientId, ClientDto clientDto)
+        public async Task<ClientDto> UpdateClient(int clientId, ClientDto clientDto)
         {
             var client = ClientDto.ClientMapDto(clientDto);
             var clienttoupdate = _context.Clients.FindAsync(clientId).Result;
@@ -187,7 +169,7 @@ namespace PbxHubApi.Services
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!ClientExists(clientId))
+                if (!await ClientExistsById(clientId))
                 {
                     throw;
                 }
@@ -197,7 +179,7 @@ namespace PbxHubApi.Services
                 }
             }
 
-            return await GetById(clientId);
+            return await GetClientById(clientId);
         }
 
         public async Task<bool> DeleteClient(int clientId)
@@ -212,7 +194,7 @@ namespace PbxHubApi.Services
                 return false;
             }
 
-            if (ClientChildrenExist(clientId))
+            if (await ClientChildrenExist(clientId))
             {
                 return false;
             }
@@ -236,6 +218,94 @@ namespace PbxHubApi.Services
             return true;
         }
 
+        public async Task<bool> Archive(int clientId)
+        {
+            try
+            {
+                var client = await _context.Clients
+                    .Where(x => x.ClientId == clientId)
+                    .FirstOrDefaultAsync();
+
+                client.Archive = true; //doing this first should prevent any other changes from being made to the client.
+                client.KeyEnabled = false;
+                _context.Entry(client).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                var _us = new UserService(_context);
+                var userlist = await _context.PhoneUsers
+                    .Where(x => x.ClientId == clientId)
+                    .ToListAsync();
+
+                foreach (var user in userlist)
+                {
+                    await _us.ArchivePhoneUser(user.UserId);
+                }
+
+                var qlist = await _context.Pbxqueues
+                    .Where(x => x.ClientId == clientId)
+                    .ToListAsync();
+
+                _context.Pbxqueues.RemoveRange(qlist);
+                await _context.SaveChangesAsync();
+
+                var numberpoolnames = await _context.NumberPoolNames
+                    .Where(x => x.ClientId == clientId)
+                    .ToListAsync();
+
+                _context.NumberPoolNames.RemoveRange(numberpoolnames);
+                await _context.SaveChangesAsync();
+
+                var numberpools = await _context.NumberPools
+                    .Where(x => x.ClientId == clientId)
+                    .ToListAsync();
+
+                _context.NumberPools.RemoveRange(numberpools);
+                await _context.SaveChangesAsync();
+
+                var dialplans = await _context.DialPlans
+                    .Where(x => x.ClientId == clientId)
+                    .ToListAsync();
+
+                foreach (var dp in dialplans)
+                {
+                    var dpms = await _context.DialPlanMembers
+                        .Where(x => x.DialPlanId == dp.DialPlanId)
+                        .ToListAsync();
+
+                    _context.DialPlanMembers.RemoveRange(dpms);
+                    await _context.SaveChangesAsync();
+                    dpms = null;
+                }
+
+                _context.DialPlans.RemoveRange(dialplans);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        public async Task<(bool, string)> GetPermission(LoginInfo loginInfo)
+        {
+            string message = string.Empty;
+            var ret = AuthService.CheckPermissions(loginInfo, (int)AuthLevel.Administrator, _context, out message);
+            return (ret, message);
+        }
+
+        public async Task<bool> ClientExistsById(int clientId)
+        {
+            if (clientId == 1)
+            {
+                return false;
+            }
+
+            return await _context.Clients
+                .AnyAsync(e => e.ClientId == clientId && !e.Archive);
+        }
+
         public async Task<List<DestinationType>> GetDetinationTypes()
         {
             return await Task.Run(() =>
@@ -251,18 +321,21 @@ namespace PbxHubApi.Services
             });
         }
 
-        public bool ClientExists(int id)
+        private async Task<bool> ClientChildrenExist(int clientId)
         {
-            if (id == 1)
-            {
-                return false;
-            }
-            return _context.Clients.Any(e => e.ClientId == id && !e.Archive);
+            return await _context.Clients
+                .AnyAsync(e => e.ParentClient == clientId && !e.Archive);
         }
 
-        public bool ClientChildrenExist(int id)
+        private void RemoveSoundFiles(int clientId)
         {
-            return _context.Clients.Any(e => e.ParentClient == id && !e.Archive);
+            _ = Task.Run(async () =>
+            {
+                CdynePBXSoundContext sc = new CdynePBXSoundContext();
+                var soundfiles = await sc.SoundFiles.Where(x => x.ClientId == clientId).ToListAsync();
+                sc.SoundFiles.RemoveRange(soundfiles);
+                await sc.SaveChangesAsync();
+            });
         }
     }
 }

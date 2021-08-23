@@ -1,8 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using PbxHubApi.Models.PbxModels;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.AutoAttendantModels
 {
@@ -29,5 +29,4 @@ namespace PbxHubApi.Common.AutoAttendantModels
         public string ClosedGreetingSoundFileName { get; set; }
         public PbxTimeZone TimeZone { get; set; }
     }
-
 }

@@ -1,22 +1,21 @@
-﻿using PbxHubApi.Models.PbxModels;
+﻿using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.DtoModels
 {
     public class DidDto
     {
-
         public long PhoneNumber { get; set; }
 
         public static DidDto DidToDto(NumberPool p) =>
-          new DidDto
-          {
-              PhoneNumber = p.PhoneNumber
-          };
+            new DidDto
+            {
+                PhoneNumber = p.PhoneNumber
+            };
 
         public static NumberPool DtoDid(DidDto p) =>
-         new NumberPool
-         {
-             PhoneNumber = p.PhoneNumber
-         };
+            new NumberPool
+            {
+                PhoneNumber = p.PhoneNumber
+            };
     }
 }

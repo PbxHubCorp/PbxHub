@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Linq;
 using System.Security.Cryptography;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.Common;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Models.Contexts;
+using PbxHubApi.Database.Contexts;
 
 namespace PbxHubApi.Services
 {
@@ -52,7 +50,7 @@ namespace PbxHubApi.Services
                 return false;
             }
 
-            if (luser.AuthLevel <= permissionlevel)
+            if (luser.AuthLevel <= permissionlevel.GetHashCode())
             {
                 message = "User Has Permission";
                 return true;

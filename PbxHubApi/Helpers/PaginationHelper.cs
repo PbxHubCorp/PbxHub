@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using PbxHubApi.Filters;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Filter;
 
 namespace PbxHubApi.Helpers
 {
@@ -11,8 +11,12 @@ namespace PbxHubApi.Helpers
         public static PagedResponse<List<T>> CreatePagedReponse<T>(List<T> pagedData, PaginationFilter validFilter, int totalRecords, IUriService uriService, string route)
         {
             var respose = new PagedResponse<List<T>>(pagedData, validFilter.PageNumber, validFilter.PageSize);
-            var totalPages = ((double)totalRecords / (double)validFilter.PageSize);
-            int roundedTotalPages = Convert.ToInt32(Math.Ceiling(totalPages));
+            int roundedTotalPages = 0;
+            if (validFilter.PageSize > 0)
+            {
+                var totalPages = ((double)totalRecords / (double)validFilter.PageSize);
+                roundedTotalPages = Convert.ToInt32(Math.Ceiling(totalPages));
+            }            
             respose.NextPage =
                 validFilter.PageNumber >= 1 && validFilter.PageNumber < roundedTotalPages
                 ? uriService.GetPageUri(new PaginationFilter(validFilter.PageNumber + 1, validFilter.PageSize), route)

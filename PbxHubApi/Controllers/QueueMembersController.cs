@@ -1,5 +1,5 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
@@ -32,13 +32,7 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<QueueMemberDto>> Create(QueueMemberDto queueMemberdto)
         {
             var queueMember = await _qms.CreateQueueMember(queueMemberdto);
-
-            if (queueMember != null)
-            {
-                return BadRequest();
-            }
-
-            return Ok(new Response<QueueMemberDto>(queueMember, "New QueueMember was Created Successfully."));
+            return queueMember != null ? Ok(new Response<QueueMemberDto>(queueMember, "New QueueMember was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -49,19 +43,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("{memberId}")]
         public async Task<ActionResult<QueueMemberDto>> Get(int memberId)
         {
-            if (!await _qms.IsExistQueueMember(memberId))
-            {
-                return NotFound();
-            }
-
-            var pbxQueueMember = await _qms.GetById(memberId);
-            
-            if (pbxQueueMember == null)
-            {
-                return NotFound();
-            }
-
-            return Ok(new Response<QueueMemberDto>(pbxQueueMember));
+            var pbxQueueMember = await _qms.GetQueueMemberById(memberId);            
+            return pbxQueueMember != null ? Ok(new Response<QueueMemberDto>(pbxQueueMember)) : NotFound();
         }
 
         /// <summary>
@@ -78,14 +61,14 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            if (!await _qms.IsExistQueueMember(memberId))
+            if (!await _qms.QueueMemberExistsById(memberId))
             {
                 return NotFound();
             }
 
             var pbxQueueMember = await _qms.UpdateQueueMember(memberId, pbxqueueMemberdto);
 
-            return Ok(new Response<QueueMemberDto>(pbxQueueMember, "QueueMember was Updated Successfully."));
+            return pbxQueueMember != null ? Ok(new Response<QueueMemberDto>(pbxQueueMember, "QueueMember was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -96,7 +79,7 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{memberId}")]
         public async Task<IActionResult> Delete(int memberId)
         {
-            if (!await _qms.IsExistQueueMember(memberId))
+            if (!await _qms.QueueMemberExistsById(memberId))
             {
                 return NotFound();
             }

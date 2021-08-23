@@ -6,6 +6,7 @@
         {
             PoolType = new PoolType();
         }
+
         public int PoolId { get; set; }
         public int ClientId { get; set; }
         public string PoolName { get; set; }

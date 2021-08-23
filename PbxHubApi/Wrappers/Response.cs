@@ -2,8 +2,6 @@
 {
     public class Response<T>
     {
-        private string v;
-
         public T Data { get; set; }
         public bool Succeeded { get; set; }
         public string Error { get; set; }

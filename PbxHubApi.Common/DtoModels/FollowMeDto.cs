@@ -1,4 +1,4 @@
-﻿using PbxHubApi.Models.PbxModels;
+﻿using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.DtoModels
 {
@@ -7,17 +7,15 @@ namespace PbxHubApi.Common.DtoModels
         public string DialString { get; set; }
 
         public static FollowMeDto ToDto(FollowMe p) =>
-        new FollowMeDto
-        {
-            DialString = p.DialString
-        };
+            new FollowMeDto
+            {
+                DialString = p.DialString
+            };
 
         public static FollowMe FromDto(FollowMeDto p) =>
-         new FollowMe
-         {
-             DialString = p.DialString
-         };
-
-
+            new FollowMe
+            {
+                DialString = p.DialString
+            };
     }
 }

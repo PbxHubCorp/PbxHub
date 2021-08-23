@@ -1,0 +1,17 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+
+#nullable disable
+
+namespace PbxHubApi.Database.PbxModels
+{
+    [Keyless]
+    [Table("PhoneUserHold", Schema = "Queue")]
+    public partial class PhoneUserHold
+    {
+        [Column("UserID")]
+        public int UserId { get; set; }
+        public DateTime HoldExpire { get; set; }
+    }
+}

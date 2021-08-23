@@ -1,10 +1,12 @@
-using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Models.PbxModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -17,14 +19,16 @@ namespace PbxHubApi.Controllers
     {
         private readonly INumberRoutingService _nrs;
         private readonly IClientService _cs;
+        private readonly IUriService _uris;
 
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public NumberRoutesController(INumberRoutingService nrs, IClientService cs)
+        public NumberRoutesController(INumberRoutingService nrs, IClientService cs, IUriService uris)
         {
             _nrs = nrs;
             _cs = cs;
+            _uris = uris;
         }
 
         /// <summary>
@@ -36,12 +40,7 @@ namespace PbxHubApi.Controllers
         [HttpPost("{clientId}")]
         public async Task<ActionResult<NumberRoute>> Create(int clientId, NumberRoute nr)
         {
-            if (nr.NumberRouteId > 0)
-            {
-                BadRequest();
-            }
-
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
@@ -70,8 +69,9 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            var numberRoute = await _nrs.AddNumberPool(clientId, nr);
-            return Ok(new Response<NumberRoute>(numberRoute));
+            var numberRoute = await _nrs.CreateNumberRoute(clientId, nr);
+
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
         }
 
         /// <summary>
@@ -82,13 +82,8 @@ namespace PbxHubApi.Controllers
         [HttpGet("{numberRouteId}")]
         public async Task<ActionResult<NumberRoute>> Get(int numberRouteId)
         {
-            if (!await _nrs.NumberPoolExists(numberRouteId))
-            {
-                return NotFound();
-            }
-
-            var nr = await _nrs.GetNumberRoute(numberRouteId);
-            return Ok(new Response<NumberRoute>(nr));
+            var nr = await _nrs.GetNumberRouteById(numberRouteId);
+            return nr != null ? Ok(new Response<NumberRoute>(nr)) : NotFound();
         }
 
         /// <summary>
@@ -98,12 +93,13 @@ namespace PbxHubApi.Controllers
         /// <param name="nr"></param>
         /// <returns></returns>
         [HttpPut("{numberRouteId}")]
-        public async Task<ActionResult<NumberRoute>> Edit(int numberRouteId, NumberRoute nr)
+        public async Task<ActionResult<NumberRoute>> Update(int numberRouteId, NumberRoute nr)
         {
-            if (!await _nrs.NumberPoolExists(numberRouteId))
+            if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
                 return NotFound();
             }
+
             if (nr.UserFirst != null)
             {
                 if (nr.UserFirst.id == 0)
@@ -128,9 +124,9 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            var (message, saved, ret) = await _nrs.EditNumberPool((int)nr.ClientId, nr);
+            var numberRoute = await _nrs.UpdateNumberRoute((int)nr.ClientId, nr);
 
-            return saved ? Ok(new Response<NumberRoute>(ret)) : BadRequest();
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
         }
 
         /// <summary>
@@ -141,7 +137,7 @@ namespace PbxHubApi.Controllers
         [HttpDelete("{numberRouteId}")]
         public async Task<IActionResult> Delete(int numberRouteId)
         {
-            if (!await _nrs.NumberPoolExists(numberRouteId))
+            if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
                 return NotFound();
             }
@@ -151,25 +147,30 @@ namespace PbxHubApi.Controllers
                 return BadRequest();
             }
 
-            return await _nrs.DeleteNumberPool(numberRouteId) ? NoContent() : BadRequest();
+            return await _nrs.DeleteNumberRoute(numberRouteId) ? NoContent() : BadRequest();
         }
 
         /// <summary>
         /// Returns a list of Phone Numbers that the client is allowed to route in Phone Number Routing
         /// </summary>
         /// <param name="clientId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("EligiblePhoneNumbers/{clientId}")]
-        public async Task<ActionResult<IEnumerable<PhoneNumber>>> GetClientPhoneNumbers(int clientId)
+        public async Task<ActionResult<IEnumerable<PhoneNumber>>> GetClientPhoneNumbers(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
-            if (!_cs.ClientExists(clientId))
+            if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
 
-            var phoneNumbers = await _nrs.GetClientPhoneNumbers(clientId);
-
-            return Ok(new Response<IEnumerable<PhoneNumber>>(phoneNumbers));
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _nrs.GetPhoneNumbersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<PhoneNumber>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
     }
 }
