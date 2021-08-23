@@ -19,11 +19,13 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<QueueMember>> GetMembers(int queueId);        
         Task<IEnumerable<QueueMember>> AddMembers(int queueId, User[] users);
         Task<IEnumerable<User>> GetEligibleMembers(int queueId);
+        Task<(IEnumerable<User>, int)> GetEligibleMembers(int queueId, int pageNumber, int pageSize, string searchText);
         Task DeleteMember(int memberId);
         Task<(IEnumerable<QueueSupervisor>, int)> GetSupervisors(int queueId, int pageNumber, int pageSize);
         Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId);
         Task<IEnumerable<QueueSupervisor>> AddSupervisors(int queueId, User[] users);
         Task<IEnumerable<User>> GetEligibleSupervisors(int queueId);
+        Task<(IEnumerable<User>, int)> GetEligibleSupervisors(int queueId, int pageNumber, int pageSize, string searchText);
         Task DeleteSupervisor(int supervisorId);
     }
 
@@ -135,6 +137,18 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
+        public async Task<(IEnumerable<User>, int)> GetEligibleMembers(int queueId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>($"/api/Queues/EligibleMembers/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
         public async Task DeleteMember(int memberId)
         {
             await HttpClient.DeleteAsync($"/api/Queues/Members/{memberId}");
@@ -184,6 +198,18 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
             return response.Data;
+        }
+
+        public async Task<(IEnumerable<User>, int)> GetEligibleSupervisors(int queueId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>($"/api/Queues/EligibleSupervisors/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task DeleteSupervisor(int supervisorId)

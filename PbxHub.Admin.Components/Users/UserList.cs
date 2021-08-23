@@ -29,6 +29,11 @@ namespace PbxHub.Admin.Components.Users
         private MudTable<User> table;
         private string SearchText = null;
 
+        protected override void OnParametersSet()
+        {
+            base.OnParametersSet();
+        }
+
         private async Task OnDeleteHandler(User user)
         {
             SelectedUser = user;

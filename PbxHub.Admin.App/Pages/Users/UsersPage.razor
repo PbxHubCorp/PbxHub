@@ -42,6 +42,11 @@
     {
     }
 
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+    }
+
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;

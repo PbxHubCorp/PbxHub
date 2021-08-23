@@ -1,5 +1,9 @@
 ﻿<MudGrid Justify="Justify.Center">
     <MudItem xs="12">
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Members</MudText>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+    </MudItem>
+    <MudItem xs="12">
         <MudTable Items="@QueueMembers" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
                   ServerData="@(new Func<TableState, Task<TableData<QueueMember>>>(Reload))" @ref="table">
             <HeaderContent>
@@ -13,8 +17,8 @@
                 <MudTd DataLabel="Extension">@context.extension</MudTd>
                 <MudTd DataLabel="Priority">@context.priority</MudTd>
                 <MudTd Class="action">
-                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowQueueMemberEditDlg(context))" />
-                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteQueueMember(context.queueMemberId))" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
                 </MudTd>
             </RowTemplate>
             <PagerContent>
@@ -23,7 +27,7 @@
         </MudTable>
     </MudItem>
     <MudItem>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowQueueMemeberAddDlg())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
             Add Member
         </MudButton>
     </MudItem>

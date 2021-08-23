@@ -9,26 +9,23 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueMemberList
     {
-        [CascadingParameter]
+        [Parameter]
         public List<QueueMember> QueueMembers { get; set; }
 
-        [CascadingParameter]
+        [Parameter]
         public int TotalItems { get; set; }
-
-        [CascadingParameter]
-        public List<User> QueueEligibleMembers { get; set; }
 
         [Parameter]
         public EventCallback<(int, int)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnQueueMemberDeleted { get; set; }
+        public EventCallback OnAddQueueMembers { get; set; }
 
         [Parameter]
-        public EventCallback<List<User>> OnQueueMembersAdded { get; set; }
+        public EventCallback<QueueMember> OnSaveQueueMember { get; set; }
 
         [Parameter]
-        public EventCallback<QueueMember> OnQueueMemberSaved { get; set; }
+        public EventCallback<int> OnDeleteQueueMember { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -44,17 +41,13 @@ namespace PbxHub.Admin.Components.Queues
             return new TableData<QueueMember> { TotalItems = TotalItems, Items = QueueMembers };
         }
 
-        private async Task DeleteQueueMember(int queueMemberId)
+        private async Task OnAddHandler()
         {
-            SelectedMember = QueueMembers.Find(x => x.queueMemberId == queueMemberId);
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnQueueMemberDeleted.InvokeAsync(queueMemberId);
-            }
+            await OnAddQueueMembers.InvokeAsync();
+            _ = table.ReloadServerData();
         }
 
-        private async Task ShowQueueMemberEditDlg(QueueMember queueMember)
+        private async Task OnEditHandler(QueueMember queueMember)
         {
             var parameters = new DialogParameters { ["MemberName"] = queueMember.fullName, ["MemberPriority"] = queueMember.priority };
             var dialog = DialogService.Show<QueueMemberEditDlg>(null, parameters);
@@ -63,20 +56,19 @@ namespace PbxHub.Admin.Components.Queues
             {
                 int prioirty = (int)result.Data;
                 queueMember.priority = prioirty;
-                await OnQueueMemberSaved.InvokeAsync(queueMember);
+                await OnSaveQueueMember.InvokeAsync(queueMember);
             }
         }
 
-        private async Task ShowQueueMemeberAddDlg()
+        private async Task OnDeleteHandler(QueueMember queueMember)
         {
-            var parameters = new DialogParameters { ["QueueEligibleUsers"] = QueueEligibleMembers };
-            var dialog = DialogService.Show<QueueAddUserDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
+            SelectedMember = queueMember;
+            bool? result = await MBox.Show();
+            if (result != null)
             {
-                HashSet<User> data = (HashSet<User>)result.Data;
-                await OnQueueMembersAdded.InvokeAsync(data.ToList());
-            }
+                await OnDeleteQueueMember.InvokeAsync(queueMember.queueMemberId);
+                _ = table.ReloadServerData();
+            }            
         }
     }
 }

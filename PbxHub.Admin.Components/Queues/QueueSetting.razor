@@ -1,4 +1,15 @@
-﻿@if (QueueModel != null)
+﻿@if (QueueModel != null && QueueModel.queueId > 0)
+{
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@QueueModel.queueName</MudText>
+}
+else
+{
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Queue Setting</MudText>
+}
+
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+
+@if (QueueModel != null)
 {
     <MudCard>
         <MudCardContent>
@@ -51,7 +62,7 @@
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudTextField Value="@QueueModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
-                                      AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => ShowDidListDlg())" />
+                                      AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnShowDidList())" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
