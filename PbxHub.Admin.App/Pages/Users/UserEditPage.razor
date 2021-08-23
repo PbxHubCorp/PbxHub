@@ -7,6 +7,7 @@
 @inject IAccountService AccountService
 @inject INumberRouteService NumberRouteService
 @inject IClientService ClientService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,8 +19,9 @@
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" CallerIds="@CallerIds" CallerIdPools="@CallerIdPools"
-                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnSetUserPassword="SetUserPassword" />
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
+                  OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnSetUserPassword="SetUserPassword"
+                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
     </MudItem>
 </MudGrid>
 
@@ -41,8 +43,6 @@
     private bool IsEditPage { get => Id > 0; }
     private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
-    private List<PhoneNumber> CallerIds { get; set; } = new List<PhoneNumber>();
-    private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
     private bool IsProcessing { get; set; }
 
     protected override void OnInitialized()
@@ -56,8 +56,6 @@
         {
             LicenseTypes = (await UserService.GetLicenseTypes()).ToList();
             AuthLevels = (await AccountService.AuthLevels()).ToList();
-            CallerIdPools = (await ClientService.GetCallerIdPools(ClientId)).ToList();
-            CallerIds = (await NumberRouteService.GetEligiblePhoneNumbers(ClientId)).ToList();
             if (IsEditPage)
             {
                 User = await UserService.Get(Id);
@@ -85,6 +83,50 @@
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
     }
 
+    private async Task SelectCallerId()
+    {
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumber"] = User.callerId };
+        var dialog = DialogService.Show<SelectPhoneNumberDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled && User != null)
+        {
+            PhoneNumber number = (PhoneNumber)result.Data;
+            if (number != null)
+            {
+                User.callerId = number.phoneNumber1;
+            }
+        }
+        StateHasChanged();
+    }
+
+    private async Task SelectCallerIdPool()
+    {
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallerIdPool"] = User.callerIdPool };
+        var dialog = DialogService.Show<SelectCallerIdPoolDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled && User != null)
+        {
+            User.callerIdPool = (CallerIdPool)result.Data;
+        }
+        StateHasChanged();
+    }
+
+    private async Task SetUserPassword(LoginInfo loginInfo)
+    {
+        IsProcessing = true;
+        try
+        {
+            await AccountService.SetUserPassword(Id, loginInfo);
+            await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to set the password of the user.", NotificationType.Success);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
     private async Task SaveUser(User user)
     {
         IsProcessing = true;
@@ -98,7 +140,7 @@
             else
             {
                 User = await UserService.Create(ClientId, user);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/users/{User.userId}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
             }
         }
         catch (Exception ex)
@@ -127,22 +169,6 @@
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task SetUserPassword(LoginInfo loginInfo)
-    {
-        IsProcessing = true;
-        try
-        {
-            await AccountService.SetUserPassword(Id, loginInfo);
-            await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to set the password of the user.", NotificationType.Success);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

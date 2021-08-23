@@ -19,19 +19,19 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
-        public List<PhoneNumber> CallerIds { get; set; }
+        public EventCallback OnSelectCallerId { get; set; }
 
         [Parameter]
-        public List<CallerIdPool> CallerIdPools { get; set; }
+        public EventCallback OnSelectCallerIdPool { get; set; }
 
+        [Parameter]
+        public EventCallback<LoginInfo> OnSetUserPassword { get; set; }
+        
         [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]
         public EventCallback OnDiscardUser { get; set; }
-
-        [Parameter]
-        public EventCallback<LoginInfo> OnSetUserPassword { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -39,13 +39,13 @@ namespace PbxHub.Admin.Components.Users
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        private void ShowDidListDlg()
+        private void OnShowDidListHandler()
         {
             var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
             DialogService.Show<DidListsDlg>(null, parameters);
         }
 
-        private async Task ShowChangeSipPwdDlg()
+        private async Task OnChangeSipPwdHandler()
         {
             var parameters = new DialogParameters { ["CurPassword"] = UserModel.sipPassword };
             var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
@@ -56,32 +56,14 @@ namespace PbxHub.Admin.Components.Users
             }
         }
 
-        private async Task ShowNumberListDlg()
+        private async Task OnSelectCallerIdHandler()
         {
-            PhoneNumber selPhoneNumber = CallerIds.Find(x => x.phoneNumber1 == UserModel.callerId);
-            var parameters = new DialogParameters { ["PhoneNumbers"] = CallerIds, ["SelectedNumber"] = selPhoneNumber };
-            var dialog = DialogService.Show<PhoneNumberListDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                PhoneNumber number = (PhoneNumber)result.Data;
-                if (number != null)
-                {
-                    UserModel.callerId = number.phoneNumber1;
-                }
-            }
+            await OnSelectCallerId.InvokeAsync();
         }
 
-        private async Task ShowCallerIdPoolListDlg()
+        private async Task OnSelectCallerIdPoolHandler()
         {
-            CallerIdPool selCallerIdPool = UserModel.callerIdPool;
-            var parameters = new DialogParameters { ["CallerIdPools"] = CallerIdPools, ["SelectedCallerIdPool"] = selCallerIdPool };
-            var dialog = DialogService.Show<CallerIdPoolListDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                UserModel.callerIdPool = (CallerIdPool)result.Data;
-            }
+            await OnSelectCallerIdPool.InvokeAsync();
         }
 
         private void SetLicenseType()
@@ -105,7 +87,7 @@ namespace PbxHub.Admin.Components.Users
             await OnDiscardUser.InvokeAsync();
         }
 
-        private async Task ShowSetPasswordDlg()
+        private async Task OnSetPasswordHandler()
         {
             var parameters = new DialogParameters { ["UserEmail"] = UserModel.portalEmail };
             var dialog = DialogService.Show<SetUserPasswordDlg>(null, parameters);

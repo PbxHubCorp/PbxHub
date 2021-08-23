@@ -1,42 +1,40 @@
-﻿@if (QueueSupervisors != null)
-{
-    <MudGrid Justify="Justify.Center">
-        <MudItem xs="12">
-            <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-                <HeaderContent>
-                    <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<QueueSupervisor, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortBy="@(new Func<QueueSupervisor, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
-                    <MudTh />
-                </HeaderContent>
-                <RowTemplate>
-                    <MudTd DataLabel="Name">@context.fullName</MudTd>
-                    <MudTd DataLabel="Extension">@context.extension</MudTd>
-                    <MudTd>
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" />
-                    </MudTd>
-                </RowTemplate>
-                <PagerContent>
-                    <MudTablePager />
-                </PagerContent>
-            </MudTable>
-        </MudItem>
-        <MudItem>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowQueueSupervisorAddDlgAsync())">
-                Add Supervisor
-            </MudButton>
-        </MudItem>
-    </MudGrid>
+﻿<MudGrid Justify="Justify.Center">
+    <MudItem xs="12">
+        <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+                  ServerData="@(new Func<TableState, Task<TableData<QueueSupervisor>>>(Reload))" @ref="table">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<QueueSupervisor, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortBy="@(new Func<QueueSupervisor, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Name">@context.fullName</MudTd>
+                <MudTd DataLabel="Extension">@context.extension</MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" />
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager />
+            </PagerContent>
+        </MudTable>
+    </MudItem>
+    <MudItem>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowQueueSupervisorAddDlgAsync())">
+            Add Supervisor
+        </MudButton>
+    </MudItem>
+</MudGrid>
 
-    <MudMessageBox @ref="MBox" Title="Delete Confirmation">
-        <MessageContent>
-            <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-            @($"Are you sure you want to remove this Supervisor \"{SelectedSupervisor.fullName}\" from the queue?")
-        </MessageContent>
-        <YesButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-        </YesButton>
-        <CancelButton>
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-        </CancelButton>
-    </MudMessageBox>
-}
+<MudMessageBox @ref="MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+        @($"Are you sure you want to remove this Supervisor \"{SelectedSupervisor.fullName}\" from the queue?")
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+    </YesButton>
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+    </CancelButton>
+</MudMessageBox>

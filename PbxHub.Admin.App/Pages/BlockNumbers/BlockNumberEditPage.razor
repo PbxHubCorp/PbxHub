@@ -1,0 +1,107 @@
+﻿@page "/{ClientId:int}/blocknumbers/{Id:int}"
+@page "/{ClientId:int}/blocknumbers/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject IBlockNumberService BlockNumberService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <BlockNumberEdit BlockNumberModel="@BlockNumber" IsEdit="@IsEditPage" OnSaveBlockNumber="SaveBlockNumber" OnDiscardBlockNumber="DiscardBlockNumber" />
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private BlockNumber BlockNumber { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+
+    protected override void OnInitialized()
+    {
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await InitBlockNumberModel();
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/blocknumbers");
+    }
+
+    private async Task SaveBlockNumber(BlockNumber blockNumber)
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                BlockNumber = await BlockNumberService.Update(Id, blockNumber);
+                StateHasChanged();
+            }
+            else
+            {
+                BlockNumber = await BlockNumberService.Create(ClientId, blockNumber);
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{BlockNumber.id}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the block number.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardBlockNumber()
+    {
+        await InitBlockNumberModel();
+        StateHasChanged();
+    }
+
+    private async Task InitBlockNumberModel()
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                BlockNumber = await BlockNumberService.Get(Id);
+            }
+            else
+            {
+                BlockNumber = new BlockNumber();
+                BlockNumber.direction = BlockDirection.Inbound;
+                BlockNumber.entryDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

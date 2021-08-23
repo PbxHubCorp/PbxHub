@@ -103,7 +103,7 @@
             else
             {
                 CallFlowModel = await CallFlowService.Create(ClientId, callFlow);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/callflows/{CallFlowModel.id}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
             }
         }
         catch (Exception ex)

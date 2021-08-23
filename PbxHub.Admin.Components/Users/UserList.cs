@@ -36,7 +36,7 @@ namespace PbxHub.Admin.Components.Users
             if (result != null)
             {
                 await OnDeleteUser.InvokeAsync(user.userId);
-                table.ReloadServerData();
+                _ = table.ReloadServerData();
             }
         }
 

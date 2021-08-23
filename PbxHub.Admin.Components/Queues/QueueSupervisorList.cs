@@ -13,7 +13,13 @@ namespace PbxHub.Admin.Components.Queues
         public List<QueueSupervisor> QueueSupervisors { get; set; }
 
         [CascadingParameter]
+        public int TotalItems { get; set; }
+
+        [CascadingParameter]
         public List<User> QueueEligibleSupervisors { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int)> OnReloadTable { get; set; }
 
         [Parameter]
         public EventCallback<int> OnQueueSupervisorDeleted { get; set; }
@@ -26,6 +32,14 @@ namespace PbxHub.Admin.Components.Queues
 
         private QueueSupervisor SelectedSupervisor { get; set; }
         private MudMessageBox MBox { get; set; }
+        private MudTable<QueueSupervisor> table;
+
+        private async Task<TableData<QueueSupervisor>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize));
+
+            return new TableData<QueueSupervisor> { TotalItems = TotalItems, Items = QueueSupervisors };
+        }
 
         private async Task DeleteQueueSupervisor(int queueSupervisorId)
         {

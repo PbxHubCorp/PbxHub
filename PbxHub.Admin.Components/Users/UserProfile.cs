@@ -22,10 +22,10 @@ namespace PbxHub.Admin.Components.Users
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private async Task ShowDidListDlg()
+        private void ShowDidListDlg()
         {
             var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
-            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
+            DialogService.Show<DidListsDlg>(null, parameters);
         }
 
         private async Task ShowRingTimeEditDlg()

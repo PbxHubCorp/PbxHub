@@ -18,7 +18,10 @@
         }
         <QueueEdit Queue="@Queue" QueueTypes="@QueueTypes" QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
                    QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" IsEdit="@IsEditPage"
-                   OnSaveQueue="SaveQueue" OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave"
+                   OnSaveQueue="SaveQueue" 
+                   TotalMembers="@TotalMembers" OnReloadQueueMembersTable="@((args) => ReloadQueueMembersTable(args.Item1, args.Item2))"
+                   OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave"
+                   TotalSupervisors="@TotalSupervisors" OnReloadQueueSupervisorsTable="@((args) => ReloadQueueSupervisorsTable(args.Item1, args.Item2))"
                    OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
     </MudItem>
 </MudGrid>
@@ -45,6 +48,8 @@
     private List<User> QueueEligibleSupervisors { get; set; } = new List<User>();
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
+    private int TotalMembers { get; set; }
+    private int TotalSupervisors { get; set; }
 
     protected override void OnInitialized()
     {
@@ -68,9 +73,7 @@
             QueueTypes = (await QueueService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
-                QueueMembers = (await QueueService.GetMembers(Id)).ToList();
                 QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
-                QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
                 QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
 
                 Queue = await QueueService.Get(Id);
@@ -101,12 +104,29 @@
             else
             {
                 Queue = await QueueService.Create(ClientId, queue);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/queues/{Queue.queueId}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{Queue.queueId}");
             }
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task ReloadQueueMembersTable(int pageNumber, int pageSize)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (queueMembers, totalItems) = await QueueService.GetMembers(Id, pageNumber, pageSize);
+            QueueMembers = queueMembers.ToList();
+            TotalMembers = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
@@ -155,6 +175,23 @@
         catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the queue member.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task ReloadQueueSupervisorsTable(int pageNumber, int pageSize)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (queueSupervisors, totalItems) = await QueueService.GetSupervisors(Id, pageNumber, pageSize);
+            QueueSupervisors = queueSupervisors.ToList();
+            TotalSupervisors = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

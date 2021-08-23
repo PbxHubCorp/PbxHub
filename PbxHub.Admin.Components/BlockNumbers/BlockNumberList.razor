@@ -1,0 +1,48 @@
+﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<BlockNumber>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">BlockNumbers</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="phone_number" T="BlockNumber">Number</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="block_direction" T="BlockNumber">Direction</MudTableSortLabel></MudTh>
+        <MudTh>Description</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="block_expiration" T="BlockNumber">Expiration</MudTableSortLabel></MudTh>
+        <MudTh></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Number">
+            <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">
+                @context.phoneNumber.ToString("+# (###) ###-####")
+            </MudLink>
+        </MudTd>
+        <MudTd DataLabel="Direction">@context.direction</MudTd>
+        <MudTd DataLabel="Description">@context.description</MudTd>
+        <MudTd DataLabel="Expiration">@(context.expiration != null ? context.expirationDate.ToString("yyyy-MM-dd") : "Never")</MudTd>
+        <MudTd Class="action">
+            <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">
+                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+            </MudLink>
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
+
+<MudMessageBox @ref="MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+        @($"Are you sure you want to remove this number \"{SelectedNumber.phoneNumber}\" from the block list?")
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+    </YesButton>
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+    </CancelButton>
+</MudMessageBox>

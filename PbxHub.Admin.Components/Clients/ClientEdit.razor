@@ -27,7 +27,7 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
                         <MudDatePicker PickerVariant="PickerVariant.Dialog" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
-                                        Date="@ClientEntryDate" Disabled="@ReadOnly" />
+                                       Date="@ClientEntryDate" Disabled="@ReadOnly" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
                         <MudTextField @bind-Value="@ClientModel.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
@@ -112,7 +112,7 @@ else
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" Disabled="@ReadOnly" OnClick="@(() => OnSaveHandler())">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" Disabled="@ReadOnly" OnClick="@(() => OnSubmitHandler())">
                         Submit Changes
                     </MudButton>
                 </MudItem>

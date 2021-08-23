@@ -36,7 +36,7 @@ namespace PbxHub.Admin.Components.Maintenance
             if (result != null)
             {
                 await OnDeleteRootPhoneNumber.InvokeAsync(rootPhoneNumber.phoneNumber.id);
-                table.ReloadServerData();
+                _ = table.ReloadServerData();
             }
         }
 

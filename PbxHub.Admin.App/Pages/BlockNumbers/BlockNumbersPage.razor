@@ -1,0 +1,78 @@
+﻿@page "/client/{ClientId:int}/blocknumbers"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject IBlockNumberService BlockNumberService
+@inject IClientService ClientService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <BlockNumberList ClientId="@ClientId" BlockNumbers="@BlockNumbers" TotalItems="@TotalItems"
+                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteBlockNumber="DeleteBlockNumber" />
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private List<BlockNumber> BlockNumbers { get; set; } = new List<BlockNumber>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (blockNumbers, totalItems) = await ClientService.GetBlockNumbers(ClientId, pageNumber, pageSize, searchText);
+            BlockNumbers = blockNumbers.ToList();
+            TotalItems = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/new/");
+    }
+
+    private async Task DeleteBlockNumber(int blockNumberId)
+    {
+        IsProcessing = true;
+        try
+        {
+            await BlockNumberService.Delete(blockNumberId);
+            await Layout.AddNotification("The block number was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the block number.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

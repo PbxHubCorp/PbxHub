@@ -88,7 +88,7 @@
             else
             {
                 CallerIdPool = await CallerIdPoolsService.Create(ClientId, callerIdPool);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/calleridpools/{CallerIdPool.poolId}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
         }
         catch (Exception ex)

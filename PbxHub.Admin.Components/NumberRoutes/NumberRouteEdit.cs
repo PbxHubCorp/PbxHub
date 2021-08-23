@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
-using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.NumberRoutes
@@ -25,49 +24,31 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<CallFlow> CallFlows { get; set; }
 
         [Parameter]
-        public List<CallerIdPool> CallerIdPools { get; set; }
+        public EventCallback OnSelectNumber { get; set; }
 
         [Parameter]
-        public List<PhoneNumber> EligibleNumbers { get; set; }
+        public EventCallback OnSelectCallerIdPool { get; set; }
 
         [Parameter]
         public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
 
         [Parameter]
         public EventCallback OnDiscardNumberRoute { get; set; }
-
+        
         [Inject]
         public IDialogService DialogService { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        private async Task ShowNumberListDlg()
+        private async Task OnSelectNumberHandler()
         {
-            PhoneNumber selPhoneNumber = EligibleNumbers.Find(x => x.phoneNumber1 == NumberRouteModel.phoneNumber);
-            var parameters = new DialogParameters { ["PhoneNumbers"] = EligibleNumbers, ["SelectedNumber"] = selPhoneNumber };
-            var dialog = DialogService.Show<PhoneNumberListDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && NumberRouteModel != null)
-            {
-                PhoneNumber number = (PhoneNumber)result.Data;
-                if (number != null)
-                {
-                    NumberRouteModel.phoneNumber = number.phoneNumber1;
-                }
-            }
+            await OnSelectNumber.InvokeAsync();
         }
 
         private async Task ShowCallerIdPoolListDlg()
         {
-            CallerIdPool selCallerIdPool = NumberRouteModel.callerIdPool;
-            var parameters = new DialogParameters { ["CallerIdPools"] = CallerIdPools, ["SelectedCallerIdPool"] = selCallerIdPool };
-            var dialog = DialogService.Show<CallerIdPoolListDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && NumberRouteModel != null)
-            {
-                NumberRouteModel.callerIdPool = (CallerIdPool)result.Data;
-            }
+            await OnSelectCallerIdPool.InvokeAsync();
         }
 
         private void SetDestinationName()
@@ -132,8 +113,6 @@ namespace PbxHub.Admin.Components.NumberRoutes
             {
                 SetUserFirst();
                 SetDestinationName();
-                CallerIdPool callerIdPool = CallerIdPools.Find(x => x.poolName == NumberRouteModel.callerIdPoolName);
-                NumberRouteModel.callerIdPool = callerIdPool;
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
             }
         }

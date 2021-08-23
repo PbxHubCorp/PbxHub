@@ -15,10 +15,12 @@ namespace PbxHub.Admin.App.Services
         Task<Queue> Update(int queueId, Queue queue);
         Task Delete(int queueId);
         Task<IEnumerable<QueueType>> GetQueueTypes();
-        Task<IEnumerable<QueueMember>> GetMembers(int queueId);
+        Task<(IEnumerable<QueueMember>, int)> GetMembers(int queueId, int pageNumber, int pageSize);
+        Task<IEnumerable<QueueMember>> GetMembers(int queueId);        
         Task<IEnumerable<QueueMember>> AddMembers(int queueId, User[] users);
         Task<IEnumerable<User>> GetEligibleMembers(int queueId);
         Task DeleteMember(int memberId);
+        Task<(IEnumerable<QueueSupervisor>, int)> GetSupervisors(int queueId, int pageNumber, int pageSize);
         Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId);
         Task<IEnumerable<QueueSupervisor>> AddSupervisors(int queueId, User[] users);
         Task<IEnumerable<User>> GetEligibleSupervisors(int queueId);
@@ -87,6 +89,18 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
+        public async Task<(IEnumerable<QueueMember>, int)> GetMembers(int queueId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<QueueMember>>>($"/api/Queues/Members/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
         public async Task<IEnumerable<QueueMember>> GetMembers(int queueId)
         {
             var response = await HttpClient.GetJsonAsync<Response<IEnumerable<QueueMember>>>($"/api/Queues/Members/{queueId}");
@@ -124,6 +138,18 @@ namespace PbxHub.Admin.App.Services
         public async Task DeleteMember(int memberId)
         {
             await HttpClient.DeleteAsync($"/api/Queues/Members/{memberId}");
+        }
+
+        public async Task<(IEnumerable<QueueSupervisor>, int)> GetSupervisors(int queueId, int pageNumber, int pageSize)
+        {
+            var response = await HttpClient.GetJsonAsync<PagedResponse<IEnumerable<QueueSupervisor>>>($"/api/Queues/Supervisors/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<QueueSupervisor>> GetSupervisors(int queueId)

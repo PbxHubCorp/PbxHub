@@ -72,7 +72,7 @@
             else
             {
                 AutoAttendant = await AttendantService.Create(ClientId, attendant);
-                Nav.NavigateTo($"{Nav.BaseUri}/{ClientId}/attendants/{AutoAttendant.id}");
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/attendants/{AutoAttendant.id}");
             }
         }
         catch (Exception ex)

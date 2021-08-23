@@ -30,7 +30,7 @@ namespace PbxHub.Admin.Components.Clients
         private async Task OnDeleteHandler(int clientId)
         {
             await OnDeleteClient.InvokeAsync(clientId);
-            table.ReloadServerData();
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)
