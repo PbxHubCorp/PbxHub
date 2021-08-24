@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Linq;
 using System.Security.Cryptography;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.Common;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
@@ -38,27 +40,23 @@ namespace PbxHubApi.Helpers
             }
         }
 
-        public static bool CheckPermissions(LoginInfo logininfo, int permissionlevel, CdynePBXContext _context, out string message)
+        public static async Task<(bool, string)> CheckPermissions(LoginInfo logininfo, int permissionlevel, CdynePBXContext _context)
         {
-            var luser = _context.LoginUsers.Where(x => x.Email == logininfo.email).FirstOrDefault();
+            var luser = await _context.LoginUsers.Where(x => x.Email == logininfo.email).FirstOrDefaultAsync();
 
             if (!VerifyPassword(logininfo.password, luser.Hash, luser.Salt))
             {
-                message = "Invalid Password";
-                return false;
+                return (false, "Invalid Password");
             }
 
             if (luser.AuthLevel <= permissionlevel.GetHashCode())
             {
-                message = "User Has Permission";
-                return true;
+                return (true, "User Has Permission");
             }
             else
             {
-                message = "User Does Not Have Permission";
-                return false;
+                return (false, "User Does Not Have Permission");
             }
-
         }
 
         public static bool IsValidEmail(string email)

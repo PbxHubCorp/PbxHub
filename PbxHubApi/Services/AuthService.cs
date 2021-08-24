@@ -22,6 +22,10 @@ namespace PbxHubApi.Services
         Task<LoginUser> GetLoginUserByEmail(string email);
         Task<PhoneUser> GetPhoneUserById(int id);
         Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo);
+        Task<bool> ChangeTheme(int userId, bool darkMode);
+        Task<bool> ChangePassword(LoginInfo loginInfo);
+        Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
+        Task<IEnumerable<AuthLevel>> GetAuthLevels();
     }
 
     public class AuthService : IAuthService
@@ -78,6 +82,90 @@ namespace PbxHubApi.Services
             }
 
             return (true, "Success", loginUser);
+        }
+
+        public async Task<bool> ChangeTheme(int userId, bool darkMode)
+        {
+            try
+            {
+                var luser = await _context.LoginUsers
+                    .Where(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+
+                if (luser == default)
+                {
+                    return false;
+                }
+
+                luser.Darkmode = darkMode;
+                _context.Entry(luser).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+                throw;
+            }
+        }
+
+        public async Task<bool> ChangePassword(LoginInfo loginInfo)
+        {
+            try
+            {
+                var luser = await _context.LoginUsers
+                    .Where(x => x.Email == loginInfo.email)
+                    .FirstOrDefaultAsync();
+
+                if (AuthHelper.VerifyPassword(loginInfo.password, luser.Hash, luser.Salt))
+                {
+                    var hash = AuthHelper.GeneratePasswordHash(loginInfo.NewPassword, out byte[] salt);
+                    luser.Hash = hash;
+                    luser.Salt = salt;
+                    luser.Locked = false;
+                    luser.ChangePasswordPrompt = false;
+                    _context.Entry(luser).State = EntityState.Modified;
+                    await _context.SaveChangesAsync();
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+                throw;
+            }
+        }
+
+        public async Task<bool> SetUserPassword(int userId, LoginInfo loginInfo)
+        {
+            try
+            {
+                var luser = await _context.LoginUsers
+                    .Where(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+
+                var hash = AuthHelper.GeneratePasswordHash(loginInfo.NewPassword, out byte[] salt);
+                luser.Hash = hash;
+                luser.Salt = salt;
+                luser.ChangePasswordPrompt = true;
+                _context.Entry(luser).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
+        }
+
+        public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
+        {
+            return await _context.AuthLevels.ToListAsync();
         }
     }
 }

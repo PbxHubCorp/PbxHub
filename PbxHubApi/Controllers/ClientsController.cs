@@ -17,10 +17,10 @@ using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Controllers
 {
-    [Authorize]
     /// <summary>
     /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ClientsController : ControllerBase
