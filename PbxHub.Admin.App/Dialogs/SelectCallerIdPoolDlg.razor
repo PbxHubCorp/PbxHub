@@ -67,7 +67,7 @@
             TotalItems = totalItems;
             SelectedCallerIdPool = CallerIdPools.Find(x => x.poolId == CurrentCallerIdPool.poolId);
         }
-        catch (Exception ex)
+        catch (Exception)
         {
         }
         IsProcessing = false;

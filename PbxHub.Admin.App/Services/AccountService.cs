@@ -59,7 +59,7 @@ namespace PbxHub.Admin.App.Services
                 WebPhoneInfo WebPhoneInfo = await UserService.GetWebPhoneInfo(User.userId);
                 await LocalStorageService.SetItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY, WebPhoneInfo);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
             }

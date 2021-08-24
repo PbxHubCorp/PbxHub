@@ -28,6 +28,23 @@ namespace PbxHub.Admin.Components.BlockNumbers
         private MudMessageBox MBox;
         private MudTable<BlockNumber> table;
         private string SearchText = null;
+        private int _clientId;
+
+        protected override void OnInitialized()
+        {
+            _clientId = ClientId;
+            base.OnInitialized();
+        }
+
+        protected override void OnParametersSet()
+        {
+            if (_clientId != ClientId)
+            {
+                _clientId = ClientId;
+                _ = table.ReloadServerData();
+            }
+            base.OnParametersSet();
+        }
 
         private async Task OnDeleteHandler(BlockNumber blockNumber)
         {

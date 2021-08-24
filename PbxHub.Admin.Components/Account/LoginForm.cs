@@ -54,10 +54,9 @@ namespace PbxHub.Admin.Components.Account
                 {
                     await OnLogined.InvokeAsync(LoginModel);
                 }
-                catch (Exception ex)
+                catch (Exception)
                 {
                     ErrorMessage = "Your email or password is not valid.";
-                    Console.WriteLine(ex.Message);
                 }
                 IsProcessing = false;
             }
