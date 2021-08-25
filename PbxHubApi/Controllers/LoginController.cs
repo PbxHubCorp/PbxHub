@@ -69,22 +69,7 @@ namespace PbxHubApi.Controllers
 
                     var user = await _context.PhoneUsers.Where(x => x.UserId == luser.UserId).FirstOrDefaultAsync();
 
-                    var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
-                    var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
-                    var token = new JwtSecurityToken(
-                        issuer: _config["Jwt:ValidIssuer"],
-                        audience: _config["Jwt:ValidAudience"],
-                        expires: DateTime.Now.AddHours(12),
-                        signingCredentials: credentials);
-
-                    return Ok(new
-                    {
-                        token = new JwtSecurityTokenHandler().WriteToken(token),
-                        expiration = token.ValidTo
-                    });
-
-                    /*var authinfo = AuthHelper.Login(loginUser.email);
+                    var authinfo = AuthHelper.Login(loginUser.email);
 
                     _context.Entry(luser).State = EntityState.Modified;
                     if (!string.IsNullOrEmpty(authinfo.ErrorMsg))
@@ -96,7 +81,7 @@ namespace PbxHubApi.Controllers
                     user.AuthExpire = authinfo.AuthExpire;
                     _context.Entry(user).State = EntityState.Modified;
                     await _context.SaveChangesAsync();
-                    return LoginUserDto.PhoneUserToDto(user, luser);*/
+                    return LoginUserDto.PhoneUserToDto(user, luser);
                 }
                 else
                 {

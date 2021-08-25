@@ -1,6 +1,6 @@
 ﻿namespace PbxHubApi.Common.Constants
 {
-    public enum AuthLevel
+    public enum UserRole
     {
         Administrator = 1,
         CustomerService,

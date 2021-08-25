@@ -38,22 +38,15 @@ namespace PbxHubApi
             //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBX;User ID=bohan;Password=dev1121"));
             //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBXSound;User ID=bohan;Password=dev1121"));
 
-            services.AddAuthentication(options =>
-            {
-                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
-            })
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
-                options.SaveToken = true;
-                options.RequireHttpsMetadata = false;
                 options.TokenValidationParameters = new TokenValidationParameters()
                 {
                     ValidateIssuer = true,
                     ValidateAudience = true,
-                    ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
+                    ValidateLifetime = true,
                     ValidAudience = Configuration["JWT:ValidAudience"],
                     ValidIssuer = Configuration["JWT:ValidIssuer"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"]))
@@ -74,7 +67,6 @@ namespace PbxHubApi
             
             services.AddSwaggerGen(c =>
             {
-                //c.EnableAnnotations();
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "PbxHubApi", Version = "v1" });
                 var filePath = Path.Combine(System.AppContext.BaseDirectory, "PbxHubApi.xml");
                 c.IncludeXmlComments(filePath);
@@ -120,6 +112,7 @@ namespace PbxHubApi
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>

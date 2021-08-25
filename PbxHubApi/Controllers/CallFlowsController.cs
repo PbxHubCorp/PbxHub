@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.CallFlowModels;
@@ -14,6 +15,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class CallFlowsController : ControllerBase

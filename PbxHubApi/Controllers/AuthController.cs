@@ -4,17 +4,15 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Configuration;
-using PbxHubApi.Helpers;
+using PbxHubApi.Common.Constants;
 using PbxHubApi.Services;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
-using System.Security.Claims;
 
 namespace PbxHubApi.Controllers
 {
@@ -58,15 +56,17 @@ namespace PbxHubApi.Controllers
                 var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
                 var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
+                var userRole = Enum.GetName(typeof(UserRole), phoneUserDto.AuthLevel);
+
                 var claims = new[]
                 {
-                    new Claim(JwtRegisteredClaimNames.GivenName, user.FirstName),
-                    new Claim(JwtRegisteredClaimNames.FamilyName, user.LastName),
-                    new Claim(JwtRegisteredClaimNames.Email, user.Email),
+                    new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
+                    new Claim(ClaimTypes.Email, user.Email),
+                    new Claim(ClaimTypes.Role, userRole),
                     new Claim("UserId", phoneUserDto.UserId.ToString()),
                     new Claim("DarkMode", phoneUserDto.DarkMode.ToString()),
                     new Claim("ChangePassword", phoneUserDto.PasswordChangeRequired.ToString()),
-                    new Claim("ClientId", phoneUserDto.ClientId.ToString()),
+                    new Claim("ClientId", phoneUserDto.ClientId.ToString()),                    
                     new Claim("AuthLevel", phoneUserDto.AuthLevel.ToString())
                 };
 

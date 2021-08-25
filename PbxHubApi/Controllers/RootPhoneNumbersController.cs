@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
@@ -13,6 +14,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Used by admins to add and remove numbers from the system.
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")] //May also be used eventually for ordering numbers and assiging e911 address's as well. 
     [ApiController]
     public class RootPhoneNumbersController : ControllerBase

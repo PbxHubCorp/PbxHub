@@ -291,7 +291,7 @@ namespace PbxHubApi.Services
 
         public async Task<(bool, string)> GetPermission(LoginInfo loginInfo)
         {
-            var (ret, message) = await AuthHelper.CheckPermissions(loginInfo, (int)AuthLevel.Administrator, _context);
+            var (ret, message) = await AuthHelper.CheckPermissions(loginInfo, (int)UserRole.Administrator, _context);
             return (ret, message);
         }
 
