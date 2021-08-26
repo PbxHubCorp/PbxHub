@@ -2,8 +2,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IUserService UserService
-@inject IClientService ClientService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -38,8 +38,10 @@
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override void OnParametersSet()
@@ -52,11 +54,11 @@
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await ClientService.GetUsers(ClientId, pageNumber, pageSize, searchText);
+            var (users, totalItems) = await ApiService.GetUsers(ClientId, pageNumber, pageSize, searchText);
             Users = users.ToList();
             TotalItems = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -74,10 +76,10 @@
         IsProcessing = true;
         try
         {
-            await UserService.Delete(userId);
+            await ApiService.DeleteUser(userId);
             await Layout.AddNotification("The user was deleted successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the user.", NotificationType.Error);
             Error.ProcessError(ex);

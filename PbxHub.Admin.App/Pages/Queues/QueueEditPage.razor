@@ -3,8 +3,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IQueueService QueueService
-@inject IQueueMemberService QueueMemberService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -61,8 +61,10 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -82,17 +84,17 @@
         IsProcessing = true;
         try
         {
-            QueueTypes = (await QueueService.GetQueueTypes()).ToList();
+            QueueTypes = (await ApiService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
-                Queue = await QueueService.Get(Id);
+                Queue = await ApiService.GetQueue(Id);
             }
             else
             {
                 Queue = new Queue();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -107,16 +109,16 @@
         {
             if (IsEditPage)
             {
-                Queue = await QueueService.Update(Id, queue);
+                Queue = await ApiService.UpdateQueue(Id, queue);
                 StateHasChanged();
             }
             else
             {
-                Queue = await QueueService.Create(ClientId, queue);
+                Queue = await ApiService.CreateQueue(ClientId, queue);
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{Queue.queueId}");
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -133,11 +135,11 @@
         IsProcessing = true;
         try
         {
-            var (queueMembers, totalItems) = await QueueService.GetMembers(Id, pageNumber, pageSize);
+            var (queueMembers, totalItems) = await ApiService.GetQueueMembers(Id, pageNumber, pageSize);
             QueueMembers = queueMembers.ToList();
             TotalMembers = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -155,10 +157,10 @@
             if (!result.Cancelled)
             {
                 List<User> members = (List<User>)result.Data;
-                await QueueService.AddMembers(Id, members.ToArray<User>());
+                await ApiService.AddQueueMembers(Id, members.ToArray<User>());
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to add the queue members.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -170,9 +172,9 @@
         IsProcessing = true;
         try
         {
-            await QueueMemberService.Update(member.queueMemberId, member);
+            await ApiService.UpdateQueueMember(member.queueMemberId, member);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -184,10 +186,10 @@
     {
         try
         {
-            await QueueService.DeleteMember(memberId);
+            await ApiService.DeleteQueueMember(memberId);
             await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -203,11 +205,11 @@
         IsProcessing = true;
         try
         {
-            var (queueSupervisors, totalItems) = await QueueService.GetSupervisors(Id, pageNumber, pageSize);
+            var (queueSupervisors, totalItems) = await ApiService.GetQueueSupervisors(Id, pageNumber, pageSize);
             QueueSupervisors = queueSupervisors.ToList();
             TotalSupervisors = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -225,10 +227,10 @@
             if (!result.Cancelled)
             {
                 List<User> supervisors = (List<User>)result.Data;
-                await QueueService.AddSupervisors(Id, supervisors.ToArray<User>());
+                await ApiService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to add the queue supervisors.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -239,10 +241,10 @@
     {
         try
         {
-            await QueueService.DeleteSupervisor(supervisorId);
+            await ApiService.DeleteQueueSupervisor(supervisorId);
             await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the queue supervisor.", NotificationType.Error);
             Error.ProcessError(ex);

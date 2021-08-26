@@ -5,7 +5,6 @@
 
 @inject INumberRouteService NumberRouteService
 @inject IClientService ClientService
-@inject IAttendantService AttendantService
 @inject ICallFlowService CallFlowService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -77,7 +76,7 @@
                 NumberRoute = new NumberRoute();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -134,7 +133,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
             Error.ProcessError(ex);

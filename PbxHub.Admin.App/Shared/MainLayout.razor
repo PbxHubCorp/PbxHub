@@ -4,8 +4,8 @@
 
 @inject IJSRuntime JSRuntime
 @inject ILocalStorageService StorageService
-@inject IAccountService AccountService
-@inject IClientService ClientService
+@inject IApiService ApiService
+@inject IAuthService AuthService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
@@ -124,14 +124,18 @@
         {
             LoginUserData = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
 
-            if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
-                user.IsInRole(PermissionLevel.CustomerService.ToString()))
+            var token = await StorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+
+            ApiService.SetAuthToken(token);
+
+            if (user.IsInRole(UserRole.Administrator.ToString()) ||
+                user.IsInRole(UserRole.CustomerService.ToString()))
             {
-                Clients = (await ClientService.GetList()).ToList();
+                Clients = (await ApiService.GetClients()).ToList();
             }
-            else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
+            else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
             {
-                Clients = (await ClientService.GetClients(LoginUserData.clientId)).ToList();
+                Clients = (await ApiService.GetClients(LoginUserData.clientId)).ToList();
             }
 
             if (LoginUserData != null && LoginUserData.darkMode == false)
@@ -151,7 +155,7 @@
                 Notifications = new List<Notification>();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             Error.ProcessError(ex);
         }
@@ -183,7 +187,7 @@
             CurrentTheme = DefaultTheme;
             LoginUserData.darkMode = false;
         }
-        LoginUserData = await AccountService.ChangeTheme(LoginUserData);
+        //LoginUserData = await AccountService.ChangeTheme(LoginUserData);
         await StorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, LoginUserData);
     }
 
@@ -199,7 +203,7 @@
 
     private async Task Logout()
     {
-        await AccountService.Logout();
+        await AuthService.Logout();
     }
 
     public async Task AddNotification(string message, NotificationType notificationType)
@@ -247,7 +251,7 @@
 
     public async Task ReloadClients()
     {
-        Clients = (await ClientService.GetList()).ToList();
+        Clients = (await ApiService.GetClients()).ToList();
         StateHasChanged();
     }
 }

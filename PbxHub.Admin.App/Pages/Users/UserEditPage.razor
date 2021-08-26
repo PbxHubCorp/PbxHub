@@ -3,10 +3,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IUserService UserService
-@inject IAccountService AccountService
-@inject INumberRouteService NumberRouteService
-@inject IClientService ClientService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -45,8 +43,10 @@
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -54,11 +54,11 @@
         IsProcessing = true;
         try
         {
-            LicenseTypes = (await UserService.GetLicenseTypes()).ToList();
-            AuthLevels = (await AccountService.AuthLevels()).ToList();
+            LicenseTypes = (await ApiService.GetLicenseTypes()).ToList();
+            @*AuthLevels = (await AccountService.AuthLevels()).ToList();*@
             if (IsEditPage)
             {
-                User = await UserService.Get(Id);
+                User = await ApiService.GetUser(Id);
             }
             else
             {
@@ -70,7 +70,7 @@
                 User.licenseType = new LicenseType();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -116,10 +116,10 @@
         IsProcessing = true;
         try
         {
-            await AccountService.SetUserPassword(Id, loginInfo);
+            @*await AccountService.SetUserPassword(Id, loginInfo);*@
             await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to set the password of the user.", NotificationType.Success);
             Error.ProcessError(ex);
@@ -134,16 +134,16 @@
         {
             if (IsEditPage)
             {
-                User = await UserService.Update(Id, user);
+                User = await ApiService.UpdateUser(Id, user);
                 StateHasChanged();
             }
             else
             {
-                User = await UserService.Create(ClientId, user);
+                User = await ApiService.CreateUser(ClientId, user);
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -158,7 +158,7 @@
         {
             if (IsEditPage)
             {
-                User = await UserService.Get(Id);
+                User = await ApiService.GetUser(Id);
             }
             else
             {
@@ -166,7 +166,7 @@
             }
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);

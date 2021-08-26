@@ -11,13 +11,10 @@ namespace PbxHub.Admin.App.Shared
         [Inject]
         public NavigationManager Nav { get; set; }
 
-        [Inject]
-        public IAccountService AccountService { get; set; }
-
         protected override void Render(RenderTreeBuilder builder)
         {
             var authorize = Attribute.GetCustomAttribute(RouteData.PageType, typeof(AuthorizeAttribute)) != null;
-            if (authorize && AccountService.User == null)
+            if (authorize)
             {
                 Nav.NavigateTo($"{Nav.BaseUri}account/login");
             }

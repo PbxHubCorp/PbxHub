@@ -1,17 +1,16 @@
 ﻿@attribute [Authorize]
 
-@inject IClientService ClientService
 @inject NavigationManager Nav
 
 <CascadingValue Value="this">
     <MudNavMenu Style="margin-top:30px;">
-        <AuthorizeView Roles="@(PermissionLevel.User.ToString())">
+        <AuthorizeView Roles="@(UserRole.User.ToString())">
             <MudNavLink Href="/profile" Icon="@Icons.Material.Outlined.PeopleAlt">Profile</MudNavLink>
         </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
+        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
             <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
         </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString() + ", " + PermissionLevel.CustomerService.ToString() + ", " + PermissionLevel.CustomerAdmin.ToString())">
+        <AuthorizeView Roles="@(UserRole.Administrator.ToString() + ", " + UserRole.CustomerService.ToString() + ", " + UserRole.CustomerAdmin.ToString())">
             <MudNavGroup Title="Clients" Icon="@Icons.Material.Outlined.Business" @bind-Expanded="IsClientExpands[0]" @onclick=@(() => GotoClients())>
                 @if (Clients != null && Clients.Count > 0)
                 {
@@ -32,7 +31,7 @@
                 }
             </MudNavGroup>
         </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString() + ", " + PermissionLevel.CustomerService.ToString())" >
+        <AuthorizeView Roles="@(UserRole.Administrator.ToString() + ", " + UserRole.CustomerService.ToString())" >
             <MudNavGroup Title="Maintenance" Icon="@Icons.Material.Outlined.Settings">
                 <MudNavLink Href="/maintenance/phonenumbers" Icon="@Icons.Material.Outlined.Contacts">Phone Numbers</MudNavLink>
                 <MudNavLink Href="/maintenance/servers" Icon="@Icons.Material.Outlined.Cloud">Servers</MudNavLink>

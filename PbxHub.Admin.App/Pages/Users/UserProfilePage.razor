@@ -2,9 +2,8 @@
 
 @attribute [Authorize(Roles = "User")]
 
-@inject IUserService UserService
-@inject IAccountService AccountService
-@inject ILocalStorageService StorageService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -29,8 +28,11 @@
     private User User { get; set; }
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+
         if (Layout.LoginUserData != null)
         {
             UserId = Layout.LoginUserData.userId;
@@ -42,14 +44,14 @@
         IsProcessing = true;
         try
         {
-            User = await UserService.Get(UserId);
+            User = await ApiService.GetUser(UserId);
 
             if (User.licenseType == null)
             {
                 User.licenseType = new LicenseType();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -62,10 +64,10 @@
         IsProcessing = true;
         try
         {
-            User = await UserService.Update(UserId, user);
+            User = await ApiService.UpdateUser(UserId, user);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -78,10 +80,10 @@
         IsProcessing = true;
         try
         {
-            User = await UserService.Get(UserId);
+            User = await ApiService.GetUser(UserId);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);

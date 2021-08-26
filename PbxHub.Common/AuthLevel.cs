@@ -1,6 +1,6 @@
 ﻿namespace PbxHub.Common
 {
-    public enum PermissionLevel
+    public enum UserRole
     {
         Administrator = 1,
         CustomerService = 2,

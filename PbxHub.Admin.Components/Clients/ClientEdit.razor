@@ -63,7 +63,7 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
                         <MudTextField @bind-Value="@ClientModel.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                        ReadOnly="@(ReadOnly || Permission != PermissionLevel.Administrator)" />
+                                        ReadOnly="@(ReadOnly || Permission != UserRole.Administrator)" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
                         <MudNumericField @bind-Value="@ClientModel.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />

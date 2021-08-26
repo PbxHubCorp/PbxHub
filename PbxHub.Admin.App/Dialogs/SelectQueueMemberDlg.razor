@@ -1,4 +1,5 @@
-﻿@inject IQueueService QueueService
+﻿@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 
 <MudDialog>
     <TitleContent>
@@ -43,6 +44,12 @@
     private HashSet<User> SelectedMembers { get; set; } = new HashSet<User>();
     private bool IsProcessing { get; set; }
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
     private void OnAssignHandler()
     {
         MudDialog.Close(DialogResult.Ok<List<User>>(SelectedMembers.ToList()));
@@ -58,7 +65,7 @@
         IsProcessing = true;
         try
         {
-            var (members, totalItems) = await QueueService.GetEligibleMembers(QueueId, pageNumber, pageSize, searchText);
+            var (members, totalItems) = await ApiService.GetEligibleQueueMembers(QueueId, pageNumber, pageSize, searchText);
             Members = members.ToList();
             TotalItems = totalItems;
         }

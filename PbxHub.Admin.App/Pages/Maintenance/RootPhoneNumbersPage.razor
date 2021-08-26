@@ -49,7 +49,7 @@
             RootPhoneNumbers = rootPhoneNumbers.ToList();
             TotalItems = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -65,7 +65,7 @@
             await MaintenanceService.Delete(id);
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the root phone number.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -93,7 +93,7 @@
 
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to create the new phone number.", NotificationType.Error);
             Error.ProcessError(ex);

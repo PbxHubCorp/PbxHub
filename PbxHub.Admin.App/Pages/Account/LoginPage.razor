@@ -2,9 +2,10 @@
 
 @page "/account/login"
 
-@inject IAccountService AccountService
-@inject ILocalStorageService LocalStorageService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Nav
+@inject IAuthService AuthService
+@inject ILocalStorageService LocalStorageService
 
 <LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" OnLogined="Login" />
 
@@ -15,16 +16,21 @@
 
     private async Task Login(LoginInfo model)
     {
-        LoginUser user = await AccountService.Login(model);
-        if (user.passwordChangeRequired)
+        var authState = await AuthService.Login(model);
+        var user = authState.User;
+
+        if (user.Identity.IsAuthenticated)
         {
-            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
-            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
-            Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{user.passwordChangeRequired}");
-        }
-        else
-        {
-            Nav.NavigateTo($"{Nav.BaseUri}");
+            if (user.FindFirst("ChangePassword").Value == bool.TrueString)
+            {
+                await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
+                await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
+                Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{true}");
+            }
+            else
+            {
+                Nav.NavigateTo($"{Nav.BaseUri}");
+            }
         }
     }
 }

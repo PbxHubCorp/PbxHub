@@ -51,7 +51,7 @@
             NumberRoutes = numberRoutes.ToList();
             TotalItems = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -72,7 +72,7 @@
             await NumberRouteService.Delete(numberRouteId);
             await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the number route.", NotificationType.Error);
             Error.ProcessError(ex);

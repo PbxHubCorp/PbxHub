@@ -12,7 +12,7 @@ namespace PbxHub.Admin.Components.Clients
         public Client ClientModel { get; set; }
 
         [Parameter]
-        public PermissionLevel Permission { get; set; }
+        public UserRole Permission { get; set; }
 
         [Parameter]
         public EventCallback<Client> OnSaveClient { get; set; }
@@ -27,7 +27,7 @@ namespace PbxHub.Admin.Components.Clients
         private bool ReadOnly {
             get
             {
-                return Permission == PermissionLevel.CustomerAdmin;
+                return Permission == UserRole.CustomerAdmin;
             } 
         }
 

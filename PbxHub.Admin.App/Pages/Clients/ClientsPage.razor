@@ -2,13 +2,13 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ILocalStorageService StorageService
-@inject IClientService ClientService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
-    <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
+    <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
         <MudItem xs="12" sm="6">
             <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
         </MudItem>
@@ -21,11 +21,11 @@
         {
             <DataLoading />
         }
-        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
+        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
             <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="true"
                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteClient="ShowConfirmPwdDlg" />
         </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString() + ", " + PermissionLevel.CustomerService.ToString())">
+        <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString() + ", " + UserRole.CustomerService.ToString())">
             <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="false"
                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
         </AuthorizeView>
@@ -48,6 +48,12 @@
     private int SelectedId { get; set; }
     private bool IsProcessing { get; set; }
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
@@ -56,22 +62,22 @@
             var AuthState = await AuthenticationState;
             var user = AuthState.User;
 
-            if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
-                user.IsInRole(PermissionLevel.CustomerService.ToString()))
+            if (user.IsInRole(UserRole.Administrator.ToString()) ||
+                user.IsInRole(UserRole.CustomerService.ToString()))
             {
-                var (clients, totalItems) = (await ClientService.GetList(pageNumber, pageSize, searchText));
+                var (clients, totalItems) = (await ApiService.GetClients(pageNumber, pageSize, searchText));
                 Clients = clients.ToList();
                 TotalItems = totalItems;
             }
-            else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
+            else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
             {
-                var LoginUserData = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
-                var (clients, totalItems) = (await ClientService.GetClients(LoginUserData.clientId, pageNumber, pageSize, searchText));
+                var LoginUserData = await LocalStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+                var (clients, totalItems) = (await ApiService.GetClients(LoginUserData.clientId, pageNumber, pageSize, searchText));
                 Clients = clients.ToList();
                 TotalItems = totalItems;
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -94,7 +100,7 @@
         {
             IsProcessing = true;
             LoginInfo loginInfo = (LoginInfo)result.Data;
-            var (ret, message) = await ClientService.GetPermission(loginInfo.email, loginInfo.password);
+            var (ret, message) = await ApiService.GetPermission(loginInfo.email, loginInfo.password);
             if (ret == true)
             {
                 await DeleteClient();
@@ -111,12 +117,12 @@
     {
         try
         {
-            await ClientService.Delete(SelectedId);
+            await ApiService.DeleteClient(SelectedId);
             await Layout.ReloadClients();
             await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the client.", NotificationType.Error);
             Error.ProcessError(ex);

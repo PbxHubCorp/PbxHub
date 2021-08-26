@@ -77,7 +77,7 @@
                 CallFlowModel = await CallFlowService.GetTemplate(ClientId);
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -106,7 +106,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -122,7 +122,7 @@
             CallFlowModel = await CallFlowService.CreateExtension(Id, extension);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the extension.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -138,7 +138,7 @@
             CallFlowModel = await CallFlowService.UpdateExtensions(Id, extensions);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the extensions.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -156,7 +156,7 @@
             await InitCallFlowModel();
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the extension.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -172,7 +172,7 @@
             CallFlowModel = await CallFlowService.CreateStep(Id, step);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to create new step.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -188,7 +188,7 @@
             CallFlowModel = await CallFlowService.UpdateStep(Id, step);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -206,7 +206,7 @@
             await InitCallFlowModel();
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the step.", NotificationType.Error);
             Error.ProcessError(ex);

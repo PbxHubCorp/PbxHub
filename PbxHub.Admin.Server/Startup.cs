@@ -8,7 +8,7 @@ using Microsoft.Extensions.Hosting;
 using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
-using PbxHub.Admin.App.Services.Middlewares;
+using PbxHub.Admin.App.Middlewares;
 
 namespace PbxHub.Admin.Server
 {
@@ -39,63 +39,18 @@ namespace PbxHub.Admin.Server
                 config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
             });
             
-            services.AddScoped<AuthenticationStateProvider, CustomAuthenticationProvider>();
+            services.AddScoped<AuthenticationStateProvider, ApiAuthenticationProvider>();
 
             services.AddAuthorizationCore();
 
             services.AddScoped<ILocalStorageService, LocalStorageService>();
 
-            services.AddHttpClient<IClientService, ClientService>(client =>
+            services.AddHttpClient<IAuthService, AuthService>(client =>
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
 
-            services.AddHttpClient<IAccountService, AccountService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<IUserService, UserService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<IQueueService, QueueService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<IAttendantService, AttendantService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<IQueueMemberService, QueueMemberService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<INumberRouteService, NumberRouteService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<ICallFlowService, CallFlowService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<ICallerIdPoolsService, CallerIdPoolsService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<IMaintenanceService, MaintenanceService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<IBlockNumberService, BlockNumberService>(client =>
+            services.AddHttpClient<IApiService, ApiService>(client =>
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
