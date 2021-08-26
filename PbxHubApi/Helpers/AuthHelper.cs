@@ -3,7 +3,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.Common;
+using PbxHubApi.Common.Authentication;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
 

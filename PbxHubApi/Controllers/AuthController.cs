@@ -10,6 +10,8 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Configuration;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Services;
+using PbxHubApi.Wrappers;
+using PbxHubApi.Common.Authentication;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.PbxModels;
@@ -39,7 +41,7 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [Route("Login")]
         [HttpPost]
-        public async Task<ActionResult> Login([FromBody] LoginInfo loginInfo)
+        public async Task<ActionResult<AuthResponse>> Login([FromBody] LoginInfo loginInfo)
         {
             try
             {
@@ -53,35 +55,9 @@ namespace PbxHubApi.Controllers
                 var user = await _auths.GetPhoneUserById(luser.UserId);
                 var phoneUserDto = LoginUserDto.PhoneUserToDto(user, luser);
 
-                var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
-                var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+                var authResponse = await GenerateJwtToken(phoneUserDto);
 
-                var userRole = Enum.GetName(typeof(UserRole), phoneUserDto.AuthLevel);
-
-                var claims = new[]
-                {
-                    new Claim(ClaimTypes.Name, $"{user.FirstName} {user.LastName}"),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, userRole),
-                    new Claim("UserId", phoneUserDto.UserId.ToString()),
-                    new Claim("DarkMode", phoneUserDto.DarkMode.ToString()),
-                    new Claim("ChangePassword", phoneUserDto.PasswordChangeRequired.ToString()),
-                    new Claim("ClientId", phoneUserDto.ClientId.ToString()),                    
-                    new Claim("AuthLevel", phoneUserDto.AuthLevel.ToString())
-                };
-
-                var token = new JwtSecurityToken(
-                    issuer: _config["Jwt:ValidIssuer"],
-                    audience: _config["Jwt:ValidAudience"],
-                    expires: DateTime.Now.AddHours(12),
-                    claims: claims,
-                    signingCredentials: credentials);
-
-                return Ok(new
-                {
-                    token = new JwtSecurityTokenHandler().WriteToken(token),
-                    expiration = token.ValidTo
-                });
+                return Ok(authResponse);
             }
             catch (Exception ex)
             {
@@ -89,6 +65,26 @@ namespace PbxHubApi.Controllers
                 throw;
             }
         }
+
+        [Route("RefreshToken")]
+        [HttpPost]
+        public async Task<ActionResult<AuthResponse>> RefreshToken([FromBody] TokenRequest tokenRequest)
+        {
+            if (ModelState.IsValid)
+            {
+                var res = await VerifyToken(tokenRequest);
+
+                if (res == null)
+                {
+                    return BadRequest();
+                }
+
+                return Ok(res);
+            }
+
+            return BadRequest();
+        }
+
 
         /// <summary>
         /// This will save the users light or dark mode preferances.
@@ -171,6 +167,161 @@ namespace PbxHubApi.Controllers
         {
             var authLevels = await _auths.GetAuthLevels();
             return authLevels.ToList();
+        }
+
+        private async Task<AuthResponse> GenerateJwtToken(LoginUserDto userDto)
+        {
+            var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var userRole = Enum.GetName(typeof(UserRole), userDto.AuthLevel);
+
+            var claims = new[]
+            {
+                    new Claim(ClaimTypes.Name, $"{userDto.FirstName} {userDto.LastName}"),
+                    new Claim(ClaimTypes.Email, userDto.Email),
+                    new Claim(ClaimTypes.Role, userRole),
+                    new Claim("UserId", userDto.UserId.ToString()),
+                    new Claim("DarkMode", userDto.DarkMode.ToString()),
+                    new Claim("ChangePassword", userDto.PasswordChangeRequired.ToString()),
+                    new Claim("ClientId", userDto.ClientId.ToString()),
+                    new Claim("AuthLevel", userDto.AuthLevel.ToString())
+                };
+
+            var token = new JwtSecurityToken(
+                issuer: _config["Jwt:ValidIssuer"],
+                audience: _config["Jwt:ValidAudience"],
+                expires: DateTime.Now.AddHours(12),
+                claims: claims,
+                signingCredentials: credentials);
+
+            var jwtToken = new JwtSecurityTokenHandler().WriteToken(token);
+
+            var refreshToken = new RefreshToken()
+            {
+                Id = default,
+                JwtId = token.Id,
+                IsUsed = false,
+                UserId = userDto.UserId,
+                AddedDate = DateTime.UtcNow,
+                ExpiryDate = DateTime.UtcNow.AddYears(1),
+                IsRevoked = false,
+                Token = RandomString(25) + Guid.NewGuid()
+            };
+
+            await _auths.SaveRefreshToken(refreshToken);
+
+            return new AuthResponse()
+            {
+                Token = jwtToken,
+                Expiration = token.ValidTo,
+                RefreshToken = refreshToken.Token,
+                Success = true
+            };
+        }
+
+        private async Task<AuthResponse> VerifyToken(TokenRequest tokenRequest)
+        {
+            var jwtTokenHandler = new JwtSecurityTokenHandler();
+
+            var tokenValidationParameters = new TokenValidationParameters()
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateIssuerSigningKey = true,
+                ValidateLifetime = true,
+                ValidAudience = _config["JWT:ValidAudience"],
+                ValidIssuer = _config["JWT:ValidIssuer"],
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]))
+            };
+
+            try
+            {
+                var principal = jwtTokenHandler.ValidateToken(tokenRequest.Token, tokenValidationParameters, out var validatedToken);
+
+                if (validatedToken is JwtSecurityToken jwtSecurityToken)
+                {
+                    var result = jwtSecurityToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase);
+
+                    if (result == false)
+                    {
+                        return null;
+                    }
+                }
+
+                var utcExpiryDate = long.Parse(principal.Claims.FirstOrDefault(x => x.Type == JwtRegisteredClaimNames.Exp).Value);
+
+                var expDate = UnixTimeStampToDateTime(utcExpiryDate);
+
+                if (expDate > DateTime.UtcNow)
+                {
+                    return new AuthResponse()
+                    {
+                        Errors = new List<string>() { "We cannot refresh this since the token has not expired" },
+                        Success = false
+                    };
+                }
+
+                var storedRefreshToken = await _auths.GetRefreshToken(tokenRequest.RefreshToken);
+
+                if (storedRefreshToken == null)
+                {
+                    return new AuthResponse()
+                    {
+                        Errors = new List<string>() { "refresh token doesnt exist" },
+                        Success = false
+                    };
+                }
+
+                if (storedRefreshToken.IsUsed)
+                {
+                    return new AuthResponse()
+                    {
+                        Errors = new List<string>() { "token has been used" },
+                        Success = false
+                    };
+                }
+
+                var jti = principal.Claims.SingleOrDefault(x => x.Type == JwtRegisteredClaimNames.Jti).Value;
+
+                if (storedRefreshToken.JwtId != jti)
+                {
+                    return new AuthResponse()
+                    {
+                        Errors = new List<string>() { "the token doenst mateched the saved token" },
+                        Success = false
+                    };
+                }
+
+                storedRefreshToken.IsUsed = true;
+                await _auths.UpdateRefreshToken(storedRefreshToken);
+
+                var luser = await _auths.GetLoginUserByUserId(storedRefreshToken.UserId);
+                var user = await _auths.GetPhoneUserById(storedRefreshToken.UserId);
+                var phoneUserDto = LoginUserDto.PhoneUserToDto(user, luser);
+
+                return await GenerateJwtToken(phoneUserDto);
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+        private string RandomString(int length)
+        {
+            var random = new Random();
+            var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            return new string(Enumerable.Repeat(chars, length)
+            .Select(s => s[random.Next(s.Length)]).ToArray());
+        }
+
+        private DateTime UnixTimeStampToDateTime(double unixTimeStamp)
+        {
+            // Unix timestamp is seconds past epoch
+            System.DateTime dtDateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0, System.DateTimeKind.Utc);
+            dtDateTime = dtDateTime.AddSeconds(unixTimeStamp).ToUniversalTime();
+            return dtDateTime;
         }
     }
 }

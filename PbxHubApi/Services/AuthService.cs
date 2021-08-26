@@ -20,12 +20,16 @@ namespace PbxHubApi.Services
     public interface IAuthService
     {
         Task<LoginUser> GetLoginUserByEmail(string email);
+        Task<LoginUser> GetLoginUserByUserId(int userId);
         Task<PhoneUser> GetPhoneUserById(int id);
         Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo);
         Task<bool> ChangeTheme(int userId, bool darkMode);
         Task<bool> ChangePassword(LoginInfo loginInfo);
         Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
         Task<IEnumerable<AuthLevel>> GetAuthLevels();
+        Task SaveRefreshToken(RefreshToken refreshToken);
+        Task<RefreshToken> GetRefreshToken(string refreshToken);
+        Task UpdateRefreshToken(RefreshToken refreshToken);
     }
 
     public class AuthService : IAuthService
@@ -41,6 +45,13 @@ namespace PbxHubApi.Services
         {
             return await _context.LoginUsers
                 .Where(x => x.Email == email)
+                .FirstOrDefaultAsync();
+        }
+
+        public async Task<LoginUser> GetLoginUserByUserId(int userId)
+        {
+            return await _context.LoginUsers
+                .Where(x => x.UserId == userId)
                 .FirstOrDefaultAsync();
         }
 
@@ -166,6 +177,34 @@ namespace PbxHubApi.Services
         public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
         {
             return await _context.AuthLevels.ToListAsync();
+        }
+
+        public async Task SaveRefreshToken(RefreshToken refreshToken)
+        {
+            try
+            {
+                await _context.RefreshTokens.AddAsync(refreshToken);
+                await _context.SaveChangesAsync();
+            }
+            catch(Exception ex)
+            {
+                return;
+            }
+            
+        }
+
+        public async Task<RefreshToken> GetRefreshToken(string refreshToken)
+        {
+            var storedRefreshToken = await _context.RefreshTokens
+                .FirstOrDefaultAsync(x => x.Token == refreshToken);
+
+            return storedRefreshToken;
+        }
+
+        public async Task UpdateRefreshToken(RefreshToken refreshToken)
+        {
+            _context.RefreshTokens.Update(refreshToken);
+            await _context.SaveChangesAsync();
         }
     }
 }
