@@ -16,6 +16,13 @@
             <param name="loginInfo"></param>
             <returns></returns>
         </member>
+        <member name="M:PbxHubApi.Controllers.AuthController.RefreshToken(PbxHubApi.Common.Authentication.TokenRequest)">
+            <summary>
+            Refresh the token
+            </summary>
+            <param name="tokenRequest"></param>
+            <returns></returns>
+        </member>
         <member name="M:PbxHubApi.Controllers.AuthController.ChangeTheme(System.Int32,System.Boolean)">
             <summary>
             This will save the users light or dark mode preferances.
@@ -426,54 +433,6 @@
         <member name="M:PbxHubApi.Controllers.ClientsController.DestinationTypes">
             <summary>
             This is the destination types that were made for auto attendant and should be refactored as such eventually
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="T:PbxHubApi.Controllers.LoginController">
-            <summary>
-            Login Controller
-            </summary>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.Login(PbxHubApi.Common.UserModels.LoginInfo)">
-            <summary>
-            Initial User Login. The object this returns contains a token that will eventually need to be used for all api requests made while logged in. 
-            </summary>
-            <param name="loginUser"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.RefreshAuthToken(PbxHubApi.Common.DtoModels.LoginUserDto)">
-            <summary>
-            This Method is for refreshing the authtoken if it has not expired yet.        
-            </summary>
-            <param name="loginUser"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.ChangeTheme(PbxHubApi.Common.DtoModels.LoginUserDto)">
-            <summary>
-            This will save the users light or dark mode preferances.
-            </summary>
-            <param name="loginUser"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.ChangePassword(PbxHubApi.Common.UserModels.LoginInfo)">
-            <summary>
-            Allows the user to change their own password
-            </summary>
-            <param name="loginInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.SetUserPassword(System.Int32,PbxHubApi.Common.UserModels.LoginInfo)">
-            <summary>
-            Allows An Administrator to set a users password
-            only loginInfo.Email and loginInfo.NewPassword should be specified.
-            </summary>
-            <param name="userId"></param>
-            <param name="loginInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.GetAuthLevels">
-            <summary>
-            Returns a list of the permission levels
             </summary>
             <returns></returns>
         </member>

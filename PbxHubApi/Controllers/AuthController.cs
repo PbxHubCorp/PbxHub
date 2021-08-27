@@ -66,6 +66,11 @@ namespace PbxHubApi.Controllers
             }
         }
 
+        /// <summary>
+        /// Refresh the token
+        /// </summary>
+        /// <param name="tokenRequest"></param>
+        /// <returns></returns>
         [Route("RefreshToken")]
         [HttpPost]
         public async Task<ActionResult<AuthResponse>> RefreshToken([FromBody] TokenRequest tokenRequest)
@@ -191,7 +196,7 @@ namespace PbxHubApi.Controllers
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:ValidIssuer"],
                 audience: _config["Jwt:ValidAudience"],
-                expires: DateTime.Now.AddHours(12),
+                expires: DateTime.UtcNow.AddHours(12),
                 claims: claims,
                 signingCredentials: credentials);
 
@@ -204,7 +209,7 @@ namespace PbxHubApi.Controllers
                 IsUsed = false,
                 UserId = userDto.UserId,
                 AddedDate = DateTime.UtcNow,
-                ExpiryDate = DateTime.UtcNow.AddYears(1),
+                ExpiryDate = DateTime.UtcNow.AddHours(12),
                 IsRevoked = false,
                 Token = RandomString(25) + Guid.NewGuid()
             };
@@ -288,7 +293,7 @@ namespace PbxHubApi.Controllers
                 {
                     return new AuthResponse()
                     {
-                        Errors = new List<string>() { "the token doenst mateched the saved token" },
+                        Errors = new List<string>() { "the token doesn't mateched the saved token" },
                         Success = false
                     };
                 }
