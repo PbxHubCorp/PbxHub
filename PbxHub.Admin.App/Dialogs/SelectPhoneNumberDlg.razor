@@ -1,4 +1,5 @@
-﻿@inject INumberRouteService NumberRouteService
+﻿@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 
 <MudDialog>
     <TitleContent>
@@ -48,6 +49,12 @@
     private PhoneNumber SelectedNumber { get; set; }
     private bool IsProcessing { get; set; }
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
     private void OnAssignHandler()
     {
         MudDialog.Close(DialogResult.Ok<PhoneNumber>(SelectedNumber));
@@ -63,7 +70,7 @@
         IsProcessing = true;
         try
         {
-            var (phoneNumbers, totalItems) = await NumberRouteService.GetEligiblePhoneNumbers(ClientId, pageNumber, pageSize, searchText);
+            var (phoneNumbers, totalItems) = await ApiService.GetEligiblePhoneNumbers(ClientId, pageNumber, pageSize, searchText);
             PhoneNumbers = phoneNumbers.ToList();
             TotalItems = totalItems;
             SelectedNumber = PhoneNumbers.Find(x => x.phoneNumber1 == CurrentNumber);

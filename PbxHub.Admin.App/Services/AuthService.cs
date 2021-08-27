@@ -49,6 +49,11 @@ namespace PbxHub.Admin.App.Services
                 await response.Content.ReadAsStringAsync(),
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
+            if (!authResult.success)
+            {
+                return null;
+            }
+
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, authResult.token);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, authResult.expiration);
 

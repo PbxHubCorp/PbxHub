@@ -98,6 +98,51 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<PoolType>> GetCallerIdPoolTypes();
 
         #endregion
+
+        #region CallFlow
+
+        Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow);
+        Task<CallFlow> GetCallFlow(int callFlowId);
+        Task<CallFlow> UpdateCallFlow(int callFlowId, CallFlow callFlow);
+        Task DeleteCallFlow(int callFlowId);
+        Task<CallFlow> CreateExtension(int callFlowId, Extension extension);
+        Task<CallFlow> UpdateExtensions(int callFlowId, List<Extension> extensions);
+        Task DeleteExtension(int callFlowId, string extensionName);
+        Task<CallFlow> CreateStep(int callFlowId, Step step);
+        Task<CallFlow> UpdateStep(int callFlowId, Step step);
+        Task DeleteStep(int callFlowId, int stepId);
+        Task<CallFlow> GetTemplateCallFlow(int clientId);
+        Task<IEnumerable<DestinationType>> GetCallFlowDestinationTypes();
+
+        #endregion
+
+        #region NumberRoute
+
+        Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute);
+        Task<NumberRoute> GetNumberRoute(int numberRouteId);
+        Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute);
+        Task DeleteNumberRoute(int numberRouteId);
+        Task<(IEnumerable<PhoneNumber>, int)> GetEligiblePhoneNumbers(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId);
+
+        #endregion
+
+        #region BlockNumber
+
+        Task<BlockNumber> CreateBlockNumber(int clientId, BlockNumber blockNumber);
+        Task<BlockNumber> GetBlockNumber(int blockNumberId);
+        Task<BlockNumber> UpdateBlockNumber(int blockNumberId, BlockNumber blockNumber);
+        Task DeleteBlockNumber(int blockNumberId);
+
+        #endregion
+
+        #region RootPhoneNumber
+
+        Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
+        Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber);
+        Task DeleteRootPhoneNumber(int id);
+
+        #endregion
     }
     public class ApiService : IApiService
     {
@@ -862,6 +907,313 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
+        }
+
+        #endregion
+
+        #region CallFlow
+
+        public async Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlows/{clientId}",
+                callFlow);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<CallFlow> GetCallFlow(int callFlowId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlows/{callFlowId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<CallFlow> UpdateCallFlow(int callFlowId, CallFlow callFlow)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlow/{callFlowId}",
+                callFlow);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeleteCallFlow(int callFlowId)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/CallFlows/{callFlowId}");
+        }
+
+        public async Task<CallFlow> CreateExtension(int callFlowId, Extension extension)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlows/Extensions/{callFlowId}",
+                extension);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<CallFlow> UpdateExtensions(int callFlowId, List<Extension> extensions)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlows/Extensions/{callFlowId}",
+                extensions);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeleteExtension(int callFlowId, string extensionName)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/CallFlows/Extensions/{callFlowId}/{extensionName}");
+        }
+
+        public async Task<CallFlow> CreateStep(int callFlowId, Step step)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlows/Steps/{callFlowId}",
+                step);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        }
+
+        public async Task<CallFlow> UpdateStep(int callFlowId, Step step)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlows/Steps/{callFlowId}",
+                step);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        }
+
+        public async Task DeleteStep(int callFlowId, int stepId)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/CallFlows/Steps/{callFlowId}/{stepId}");
+        }
+
+        public async Task<CallFlow> GetTemplateCallFlow(int clientId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<CallFlow>>(
+                $"/api/CallFlows/Template/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<IEnumerable<DestinationType>> GetCallFlowDestinationTypes()
+        {
+            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>(
+                $"/api/CallFlows/DestinationTypes");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        #endregion
+
+        #region NumberRoute
+
+        public async Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<NumberRoute>>(
+                $"/api/NumberRoutes/{clientId}",
+                numberRoute);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<NumberRoute> GetNumberRoute(int numberRouteId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<NumberRoute>>(
+                $"/api/NumberRoutes/{numberRouteId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<NumberRoute>>(
+                $"/api/NumberRoutes/{numberRouteId}",
+                numberRoute);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return response.Data;
+        }
+
+        public async Task DeleteNumberRoute(int numberRouteId)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/NumberRoutes/{numberRouteId}");
+        }
+
+        public async Task<(IEnumerable<PhoneNumber>, int)> GetEligiblePhoneNumbers(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PhoneNumber>>>(
+                $"/api/NumberRoutes/EligiblePhoneNumbers/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<PhoneNumber>>>(
+                $"/api/NumberRoutes/EligiblePhoneNumbers/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        #endregion
+
+        #region BlockNumber
+
+        public async Task<BlockNumber> CreateBlockNumber(int clientId, BlockNumber blockNumber)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<BlockNumber>>(
+                $"/api/BlockNumbers/{clientId}",
+                blockNumber);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<BlockNumber> GetBlockNumber(int blockNumberId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<BlockNumber>>(
+                $"/api/BlockNumbers/{blockNumberId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<BlockNumber> UpdateBlockNumber(int blockNumberId, BlockNumber blockNumber)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<BlockNumber>>(
+                $"/api/BlockNumbers/{blockNumberId}",
+                blockNumber);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeleteBlockNumber(int blockNumberId)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/BlockNumbers/{blockNumberId}");
+        }
+
+        #endregion
+
+        #region RootPhoneNumber
+
+        public async Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<RootPhoneNumber>>>(
+                $"/api/RootPhoneNumbers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<RootPhoneNumber>>(
+                $"/api/RootPhoneNumbers",
+                phoneNumber);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeleteRootPhoneNumber(int id)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/RootPhoneNumbers/{id}");
         }
 
         #endregion

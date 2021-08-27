@@ -3,7 +3,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IBlockNumberService BlockNumberService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -37,8 +38,10 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -58,12 +61,12 @@
         {
             if (IsEditPage)
             {
-                BlockNumber = await BlockNumberService.Update(Id, blockNumber);
+                BlockNumber = await ApiService.UpdateBlockNumber(Id, blockNumber);
                 StateHasChanged();
             }
             else
             {
-                BlockNumber = await BlockNumberService.Create(ClientId, blockNumber);
+                BlockNumber = await ApiService.CreateBlockNumber(ClientId, blockNumber);
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{BlockNumber.id}");
             }
         }
@@ -88,7 +91,7 @@
         {
             if (IsEditPage)
             {
-                BlockNumber = await BlockNumberService.Get(Id);
+                BlockNumber = await ApiService.GetBlockNumber(Id);
             }
             else
             {

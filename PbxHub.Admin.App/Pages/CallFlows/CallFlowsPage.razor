@@ -2,8 +2,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ICallFlowService CallFlowService
-@inject IClientService ClientService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -38,12 +38,18 @@
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
         try
         {
-            var (callFlows, totalItems) = await ClientService.GetCallFlows(ClientId, pageNumber, pageSize, searchText);
+            var (callFlows, totalItems) = await ApiService.GetCallFlows(ClientId, pageNumber, pageSize, searchText);
             CallFlows = callFlows.ToList();
             TotalItems = totalItems;
         }
@@ -65,7 +71,7 @@
         IsProcessing = true;
         try
         {
-            await CallFlowService.Delete(callFlowId);
+            await ApiService.DeleteCallFlow(callFlowId);
             await Layout.AddNotification("The call flow was deleted successfully.", NotificationType.Success);
         }
         catch (WebException ex)

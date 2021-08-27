@@ -1,4 +1,5 @@
-﻿@inject IClientService ClientService
+﻿@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 
 <MudDialog>
     <TitleContent>
@@ -47,6 +48,12 @@
     private CallerIdPool SelectedCallerIdPool { get; set; }
     private bool IsProcessing { get; set; }
 
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
     private void OnAssignHandler()
     {
         MudDialog.Close(DialogResult.Ok<CallerIdPool>(SelectedCallerIdPool));
@@ -62,7 +69,7 @@
         IsProcessing = true;
         try
         {
-            var (callerIdPools, totalItems) = await ClientService.GetCallerIdPools(ClientId, pageNumber, pageSize, searchText);
+            var (callerIdPools, totalItems) = await ApiService.GetCallerIdPools(ClientId, pageNumber, pageSize, searchText);
             CallerIdPools = callerIdPools.ToList();
             TotalItems = totalItems;
             SelectedCallerIdPool = CallerIdPools.Find(x => x.poolId == CurrentCallerIdPool.poolId);
