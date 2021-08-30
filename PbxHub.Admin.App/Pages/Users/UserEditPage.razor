@@ -4,6 +4,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject ILocalStorageService LocalStorageService
+@inject IAuthService AuthService
 @inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -55,7 +56,7 @@
         try
         {
             LicenseTypes = (await ApiService.GetLicenseTypes()).ToList();
-            @*AuthLevels = (await AccountService.AuthLevels()).ToList();*@
+            AuthLevels = (await AuthService.GetAuthLevels()).ToList();
             if (IsEditPage)
             {
                 User = await ApiService.GetUser(Id);
@@ -116,7 +117,7 @@
         IsProcessing = true;
         try
         {
-            @*await AccountService.SetUserPassword(Id, loginInfo);*@
+            await AuthService.SetUserPassword(Id, loginInfo);
             await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
         }
         catch (WebException ex)

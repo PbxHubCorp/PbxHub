@@ -15,10 +15,11 @@ namespace PbxHub.Admin.Components.Account
         [Parameter]
         public EventCallback<LoginInfo> OnLogined { get; set; }
 
+        [Parameter]
+        public string ErrorMessage { get; set; }
+
         private LoginInfo LoginModel { get; set; } = new LoginInfo();
         private bool IsProcessing { get; set; }
-        private string ErrorMessage { get; set; }
-
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
@@ -50,14 +51,7 @@ namespace PbxHub.Admin.Components.Account
             if (context.Validate())
             {
                 IsProcessing = true;
-                try
-                {
-                    await OnLogined.InvokeAsync(LoginModel);
-                }
-                catch (Exception)
-                {
-                    ErrorMessage = "Your email or password is not valid.";
-                }
+                await OnLogined.InvokeAsync(LoginModel);
                 IsProcessing = false;
             }
         }

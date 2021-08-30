@@ -19,6 +19,10 @@ namespace PbxHub.Admin.App.Services
     {
         Task<AuthenticationState> Login(LoginInfo loginInfo);
         Task Logout();
+        Task<bool> ChangeTheme(int userId, bool darkMode);
+        Task<bool> ChangePassword(LoginInfo loginInfo);
+        Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
+        Task<IEnumerable<AuthLevel>> GetAuthLevels();
     }
 
     public class AuthService : IAuthService
@@ -38,7 +42,7 @@ namespace PbxHub.Admin.App.Services
         {
             var loginAsJson = JsonSerializer.Serialize(loginInfo);
 
-            var response = await _httpClient.PostAsync("/api/Auth/Login", new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
+            var response = await _httpClient.PostAsync($"/api/Auth/Login", new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
 
             if (!response.IsSuccessStatusCode)
             {
@@ -56,6 +60,7 @@ namespace PbxHub.Admin.App.Services
 
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, authResult.token);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, authResult.expiration);
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, authResult.darkMode);
 
             (_authenticationProvider as ApiAuthenticationProvider).MakeUserAsAuthenticated(loginInfo.email);
 
@@ -68,8 +73,45 @@ namespace PbxHub.Admin.App.Services
         {
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_EXPIRATION);
+            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
+            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_DARKMODE);
+
             (_authenticationProvider as ApiAuthenticationProvider).MakeUserAsLoggedOut();
             _httpClient.DefaultRequestHeaders.Authorization = null;
+        }
+
+        public async Task<bool> ChangeTheme(int userId, bool darkMode)
+        {
+            var response = await _httpClient.PostAsync($"/api/Auth/ChangeTheme/{userId}?darkMode={darkMode}", null);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> ChangePassword(LoginInfo loginInfo)
+        {
+            var loginAsJson = JsonSerializer.Serialize(loginInfo);
+
+            var response = await _httpClient.PostAsync(
+                $"/api/Auth/ChangePasswordUser",
+                new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> SetUserPassword(int userId, LoginInfo loginInfo)
+        {
+            var loginAsJson = JsonSerializer.Serialize(loginInfo);
+
+            var response = await _httpClient.PutAsync(
+                $"api/Auth/SetUserPassword/{userId}",
+                new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
+        {
+            return await _httpClient.GetJsonAsync<IEnumerable<AuthLevel>>($"api/Auth/AuthLevels");
         }
     }
 }

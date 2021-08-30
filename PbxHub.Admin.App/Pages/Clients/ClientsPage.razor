@@ -62,6 +62,8 @@
             var AuthState = await AuthenticationState;
             var user = AuthState.User;
 
+            var clientId = Int32.Parse(user.FindFirst("ClientId").Value);
+
             if (user.IsInRole(UserRole.Administrator.ToString()) ||
                 user.IsInRole(UserRole.CustomerService.ToString()))
             {
@@ -71,8 +73,7 @@
             }
             else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
             {
-                var LoginUserData = await LocalStorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
-                var (clients, totalItems) = (await ApiService.GetClients(LoginUserData.clientId, pageNumber, pageSize, searchText));
+                var (clients, totalItems) = (await ApiService.GetClients(clientId, pageNumber, pageSize, searchText));
                 Clients = clients.ToList();
                 TotalItems = totalItems;
             }
