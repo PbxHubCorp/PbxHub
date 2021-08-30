@@ -2,15 +2,8 @@
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using System.Text;
-using System.IdentityModel.Tokens.Jwt;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.Extensions.Configuration;
 using PbxHubApi.Helpers;
-using PbxHubApi.Services;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;

@@ -187,7 +187,6 @@ namespace PbxHubApi.Controllers
                     new Claim(ClaimTypes.Email, userDto.Email),
                     new Claim(ClaimTypes.Role, userRole),
                     new Claim("UserId", userDto.UserId.ToString()),
-                    new Claim("DarkMode", userDto.DarkMode.ToString()),
                     new Claim("ChangePassword", userDto.PasswordChangeRequired.ToString()),
                     new Claim("ClientId", userDto.ClientId.ToString()),
                     new Claim("AuthLevel", userDto.AuthLevel.ToString())
@@ -221,6 +220,7 @@ namespace PbxHubApi.Controllers
                 Token = jwtToken,
                 Expiration = token.ValidTo,
                 RefreshToken = refreshToken.Token,
+                DarkMode = userDto.DarkMode,
                 Success = true
             };
         }

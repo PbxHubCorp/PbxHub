@@ -5,20 +5,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Common\**" />
     <Compile Remove="Controllers\**" />
     <Compile Remove="Sound\**" />
+    <EmbeddedResource Remove="Common\**" />
     <EmbeddedResource Remove="Controllers\**" />
     <EmbeddedResource Remove="Sound\**" />
+    <None Remove="Common\**" />
     <None Remove="Controllers\**" />
     <None Remove="Sound\**" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PbxHubApi.Database\PbxHubApi.Database.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Common\" />
   </ItemGroup>
 
 </Project>
