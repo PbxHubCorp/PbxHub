@@ -11,10 +11,10 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueSetting
     {
-        [CascadingParameter]
+        [Parameter]
         public Queue QueueModel { get; set; }
 
-        [CascadingParameter]
+        [Parameter]
         public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
 
         [Parameter]
@@ -55,7 +55,7 @@ namespace PbxHub.Admin.Components.Queues
             }            
         }
 
-        private async Task ShowDidListDlg()
+        private async Task OnShowDidList()
         {
             var parameters = new DialogParameters { ["Dids"] = QueueModel.didList == null ? new List<Did>() : QueueModel.didList };
             var dialog = DialogService.Show<DidListsDlg>(null, parameters);

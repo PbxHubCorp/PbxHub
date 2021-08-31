@@ -2,8 +2,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IMaintenanceService MaintenanceService
-@inject IClientService ClientService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -36,8 +36,10 @@
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
@@ -45,11 +47,11 @@
         IsProcessing = true;
         try
         {
-            var (rootPhoneNumbers, totalItems) = await MaintenanceService.GetList(pageNumber, pageSize, searchText);
+            var (rootPhoneNumbers, totalItems) = await ApiService.GetRootPhoneNumbers(pageNumber, pageSize, searchText);
             RootPhoneNumbers = rootPhoneNumbers.ToList();
             TotalItems = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -62,10 +64,10 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.Delete(id);
+            await ApiService.DeleteRootPhoneNumber(id);
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the root phone number.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -89,11 +91,11 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.Create(phoneNumber);
+            await ApiService.CreateRootPhoneNumber(phoneNumber);
 
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to create the new phone number.", NotificationType.Error);
             Error.ProcessError(ex);

@@ -3,7 +3,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IClientService ClientService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -15,14 +16,14 @@
         {
             <DataLoading />
         }
-        <AuthorizeView Roles="@(PermissionLevel.Administrator.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.Administrator" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+            <ClientEdit ClientModel="@Client" Permission="@UserRole.Administrator" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
         </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.CustomerService.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerService" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+        <AuthorizeView Roles="@(UserRole.CustomerService.ToString())">
+            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerService" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
         </AuthorizeView>
-        <AuthorizeView Roles="@(PermissionLevel.CustomerAdmin.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@PermissionLevel.CustomerAdmin" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+        <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString())">
+            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerAdmin" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
         </AuthorizeView>
     </MudItem>
 </MudGrid>
@@ -42,8 +43,10 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -53,14 +56,14 @@
         {
             if (IsEditPage)
             {
-                Client = await ClientService.Get(Id);
+                Client = await ApiService.GetClient(Id);
             }
             else
             {
                 Client = new Client();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -80,17 +83,17 @@
         {
             if (IsEditPage)
             {
-                Client = await ClientService.Update(Id, client);
+                Client = await ApiService.UpdateClient(Id, client);
                 StateHasChanged();
             }
             else
             {
-                Client = await ClientService.Create(client);
+                Client = await ApiService.CreateClient(client);
                 Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
                 await Layout.ReloadClients();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the client.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -105,7 +108,7 @@
         {
             if (IsEditPage)
             {
-                Client = await ClientService.Get(Id);
+                Client = await ApiService.GetClient(Id);
             }
             else
             {
@@ -113,7 +116,7 @@
             }
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);

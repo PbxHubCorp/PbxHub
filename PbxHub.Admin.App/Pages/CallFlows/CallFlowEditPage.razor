@@ -3,8 +3,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ICallFlowService CallFlowService
-@inject IClientService ClientService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -47,8 +47,10 @@
     private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private List<Queue> Queues { get; set; } = new List<Queue>();
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -61,23 +63,23 @@
         IsProcessing = true;
         try
         {
-            PbxTimeZones = (await CallFlowService.GetTimeZones()).ToList();
-            DestinationTypes = (await CallFlowService.GetDestinationTypes()).ToList();
-            VoicemailUsers = (await ClientService.GetVoicemailUsers(ClientId)).ToList();
-            AutoAttendants = (await ClientService.GetAutoAttendants(ClientId)).ToList();
-            Queues = (await ClientService.GetQueues(ClientId)).ToList();
-            CallFlows = (await ClientService.GetCallFlows(ClientId)).ToList();
+            PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
+            DestinationTypes = (await ApiService.GetCallFlowDestinationTypes()).ToList();
+            VoicemailUsers = (await ApiService.GetVoicemailUsers(ClientId)).ToList();
+            AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
+            Queues = (await ApiService.GetQueues(ClientId)).ToList();
+            CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
 
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.Get(Id);
+                CallFlowModel = await ApiService.GetCallFlow(Id);
             }
             else
             {
-                CallFlowModel = await CallFlowService.GetTemplate(ClientId);
+                CallFlowModel = await ApiService.GetTemplateCallFlow(ClientId);
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -97,16 +99,16 @@
         {
             if (IsEditPage)
             {
-                CallFlowModel = await CallFlowService.Update(Id, callFlow);
+                CallFlowModel = await ApiService.UpdateCallFlow(Id, callFlow);
                 StateHasChanged();
             }
             else
             {
-                CallFlowModel = await CallFlowService.Create(ClientId, callFlow);
+                CallFlowModel = await ApiService.CreateCallFlow(ClientId, callFlow);
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -119,10 +121,10 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.CreateExtension(Id, extension);
+            CallFlowModel = await ApiService.CreateExtension(Id, extension);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the extension.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -135,10 +137,10 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.UpdateExtensions(Id, extensions);
+            CallFlowModel = await ApiService.UpdateExtensions(Id, extensions);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the extensions.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -151,12 +153,12 @@
         IsProcessing = true;
         try
         {
-            await CallFlowService.DeleteExtension(Id, extensionName);
+            await ApiService.DeleteExtension(Id, extensionName);
             await Layout.AddNotification("The extension was deleted successfully.", NotificationType.Success);
             await InitCallFlowModel();
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the extension.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -169,10 +171,10 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.CreateStep(Id, step);
+            CallFlowModel = await ApiService.CreateStep(Id, step);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to create new step.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -185,10 +187,10 @@
         IsProcessing = true;
         try
         {
-            CallFlowModel = await CallFlowService.UpdateStep(Id, step);
+            CallFlowModel = await ApiService.UpdateStep(Id, step);
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -201,12 +203,12 @@
         IsProcessing = true;
         try
         {
-            await CallFlowService.DeleteStep(Id, stepId);
+            await ApiService.DeleteStep(Id, stepId);
             await Layout.AddNotification("The step was deleted successfully.", NotificationType.Success);
             await InitCallFlowModel();
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the step.", NotificationType.Error);
             Error.ProcessError(ex);

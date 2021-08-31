@@ -4,8 +4,8 @@
 
 @inject IJSRuntime JSRuntime
 @inject ILocalStorageService StorageService
-@inject IAccountService AccountService
-@inject IClientService ClientService
+@inject IApiService ApiService
+@inject IAuthService AuthService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
@@ -48,7 +48,7 @@
 @code
 {
     [CascadingParameter]
-    public Task<AuthenticationState> AuthenticationState { get; set; }
+    public Task<AuthenticationState> AuthState { get; set; }
 
     [CascadingParameter]
     public Error Error { get; set; }
@@ -117,32 +117,34 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var AuthState = await AuthenticationState;
-        var user = AuthState.User;
+        var authState = await AuthState;
+        var user = authState.User;
 
         try
         {
-            LoginUserData = await StorageService.GetItem<LoginUser>(Constant.STORAGE_ITEM_USER_KEY);
+            var token = await StorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+            ApiService.SetAuthToken(token);
 
-            if (user.IsInRole(PermissionLevel.Administrator.ToString()) ||
-                user.IsInRole(PermissionLevel.CustomerService.ToString()))
+            if (user.IsInRole(UserRole.Administrator.ToString()) ||
+                user.IsInRole(UserRole.CustomerService.ToString()))
             {
-                Clients = (await ClientService.GetList()).ToList();
+                Clients = (await ApiService.GetClients()).ToList();
             }
-            else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()))
+            else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
             {
-                Clients = (await ClientService.GetClients(LoginUserData.clientId)).ToList();
+                Clients = (await ApiService.GetClients(LoginUserData.clientId)).ToList();
             }
 
-            if (LoginUserData != null && LoginUserData.darkMode == false)
-            {
-                ThemeIcon = Icons.Material.Filled.Brightness4;
-                CurrentTheme = DefaultTheme;
-            }
-            else
+            var darkMode = await StorageService.GetItem<bool>(Constant.STORAGE_ITEM_DARKMODE);
+            if (darkMode == true)
             {
                 ThemeIcon = Icons.Material.Filled.Brightness5;
                 CurrentTheme = DarkTheme;
+            }
+            else
+            {
+                ThemeIcon = Icons.Material.Filled.Brightness4;
+                CurrentTheme = DefaultTheme;
             }
 
             Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
@@ -151,7 +153,7 @@
                 Notifications = new List<Notification>();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             Error.ProcessError(ex);
         }
@@ -161,30 +163,49 @@
 
     private async Task ShowPhoneDlg()
     {
+        var phoneInfo = await StorageService.GetItem<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO);
+
+        if (phoneInfo == null)
+        {
+            var authState = await AuthState;
+            var user = authState.User;
+            var userId = Int32.Parse(user.FindFirst("UserId").Value);
+
+            var token = await StorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+
+            ApiService.SetAuthToken(token);
+
+            phoneInfo = await ApiService.GetWebPhoneInfo(userId);
+
+            if (phoneInfo != null)
+            {
+                await StorageService.SetItem<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);
+            }
+        }
+
         await JSRuntime.InvokeVoidAsync("OpenWebPhone");
     }
 
     private async Task ChangeTheme()
     {
-        if (LoginUserData == null)
+        var authState = await AuthState;
+        var user = authState.User;
+
+        if (user == null)
         {
             return;
         }
 
-        if (CurrentTheme == DefaultTheme)
+        bool darkMode = CurrentTheme == DefaultTheme;
+        var userId = Int32.Parse(user.FindFirst("UserId").Value);
+
+        var ret = await AuthService.ChangeTheme(userId, darkMode);
+
+        if (ret == true)
         {
-            ThemeIcon = Icons.Material.Filled.Brightness5;
-            CurrentTheme = DarkTheme;
-            LoginUserData.darkMode = true;
+            ThemeIcon =  darkMode ? Icons.Material.Filled.Brightness5 : Icons.Material.Filled.Brightness4;
+            CurrentTheme = darkMode ? DarkTheme : DefaultTheme;
         }
-        else
-        {
-            ThemeIcon = Icons.Material.Filled.Brightness4;
-            CurrentTheme = DefaultTheme;
-            LoginUserData.darkMode = false;
-        }
-        LoginUserData = await AccountService.ChangeTheme(LoginUserData);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_USER_KEY, LoginUserData);
     }
 
     private void NavMenuToggle()
@@ -199,7 +220,7 @@
 
     private async Task Logout()
     {
-        await AccountService.Logout();
+        await AuthService.Logout();
     }
 
     public async Task AddNotification(string message, NotificationType notificationType)
@@ -247,7 +268,7 @@
 
     public async Task ReloadClients()
     {
-        Clients = (await ClientService.GetList()).ToList();
+        Clients = (await ApiService.GetClients()).ToList();
         StateHasChanged();
     }
 }

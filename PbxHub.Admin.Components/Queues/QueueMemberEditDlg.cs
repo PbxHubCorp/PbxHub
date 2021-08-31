@@ -7,9 +7,6 @@ namespace PbxHub.Admin.Components.Queues
     public partial class QueueMemberEditDlg
     {
         [Parameter]
-        public QueueMember QueueMember { get; set; }
-
-        [Parameter]
         public string MemberName { get; set; }
 
         [Parameter]

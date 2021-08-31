@@ -2,29 +2,54 @@
 
 @page "/account/login"
 
-@inject IAccountService AccountService
 @inject ILocalStorageService LocalStorageService
+@inject IAuthService AuthService
 @inject NavigationManager Nav
 
-<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" OnLogined="Login" />
+<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" ErrorMessage="@ErrorMessage" OnLogined="Login" />
 
 @code
 {
     [CascadingParameter]
-    public Error Error { get; set; }
+    public Task<AuthenticationState> AuthState { get; set; }
+
+    private string ErrorMessage { get; set; }
 
     private async Task Login(LoginInfo model)
     {
-        LoginUser user = await AccountService.Login(model);
-        if (user.passwordChangeRequired)
+        try
         {
-            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_USER_KEY);
-            await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO_KEY);
-            Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{user.passwordChangeRequired}");
+            var result = await AuthService.Login(model);
+
+            if (result == false)
+            {
+                ErrorMessage = "Your email or password is not valid.";
+                StateHasChanged();
+                return;
+            }
+
+            var authState = await AuthState;
+            var user = authState.User;
+
+            if (user.Identity.IsAuthenticated)
+            {
+                if (user.FindFirst("ChangePassword").Value == bool.TrueString)
+                {
+                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
+                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
+                    Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{true}");
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}");
+                }
+            }
         }
-        else
+        catch (Exception ex)
         {
-            Nav.NavigateTo($"{Nav.BaseUri}");
+            ErrorMessage = "Your email or password is not valid.";
+            StateHasChanged();
+            return;
         }
     }
 }

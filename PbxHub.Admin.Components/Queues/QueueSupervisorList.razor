@@ -1,5 +1,9 @@
 ﻿<MudGrid Justify="Justify.Center">
     <MudItem xs="12">
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+    </MudItem>
+    <MudItem xs="12">
         <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
                   ServerData="@(new Func<TableState, Task<TableData<QueueSupervisor>>>(Reload))" @ref="table">
             <HeaderContent>
@@ -11,7 +15,7 @@
                 <MudTd DataLabel="Name">@context.fullName</MudTd>
                 <MudTd DataLabel="Extension">@context.extension</MudTd>
                 <MudTd>
-                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteQueueSupervisor(context.queueSupervisorId))" />
+                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
                 </MudTd>
             </RowTemplate>
             <PagerContent>
@@ -20,7 +24,7 @@
         </MudTable>
     </MudItem>
     <MudItem>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowQueueSupervisorAddDlgAsync())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
             Add Supervisor
         </MudButton>
     </MudItem>

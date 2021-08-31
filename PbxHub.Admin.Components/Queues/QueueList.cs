@@ -19,31 +19,31 @@ namespace PbxHub.Admin.Components.Queues
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteQueue { get; set; }
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        public EventCallback<int> OnDeleteQueue { get; set; }
 
         private Queue SelectedQueue { get; set; }
         private MudMessageBox MBox;
         private MudTable<Queue> table;
         private string SearchText = null;
+        private int _clientId;
 
-        private async Task OnDeleteHandler(Queue queue)
+        protected override void OnInitialized()
         {
-            SelectedQueue = queue;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteQueue.InvokeAsync(queue.queueId);
-                _ = table.ReloadServerData();
-            }
+            _clientId = ClientId;
+            base.OnInitialized();
         }
 
-        private void OnSearch(string text)
+        protected override void OnParametersSet()
         {
-            SearchText = text;
-            table.ReloadServerData();   
+            if (_clientId != ClientId)
+            {
+                _clientId = ClientId;
+                _ = table.ReloadServerData();
+            }
+            base.OnParametersSet();
         }
 
         private async Task<TableData<Queue>> Reload(TableState state)
@@ -64,6 +64,23 @@ namespace PbxHub.Admin.Components.Queues
             }
 
             return new TableData<Queue> { TotalItems = TotalItems, Items = Queues };
+        }
+
+        private void OnSearchHandler(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
+        private async Task OnDeleteHandler(Queue queue)
+        {
+            SelectedQueue = queue;
+            bool? result = await MBox.Show();
+            if (result != null)
+            {
+                await OnDeleteQueue.InvokeAsync(queue.queueId);
+                _ = table.ReloadServerData();
+            }
         }
     }
 }

@@ -17,16 +17,16 @@
         var authState = await authenticationStateTask;
         var user = authState.User;
 
-        if (user.IsInRole(PermissionLevel.Administrator.ToString()))
+        if (user.IsInRole(UserRole.Administrator.ToString()))
         {
             Nav.NavigateTo($"{Nav.BaseUri}dashboard");
         }
-        else if (user.IsInRole(PermissionLevel.CustomerAdmin.ToString()) ||
-            user.IsInRole(PermissionLevel.CustomerService.ToString()))
+        else if (user.IsInRole(UserRole.CustomerAdmin.ToString()) ||
+            user.IsInRole(UserRole.CustomerService.ToString()))
         {
             Nav.NavigateTo($"{Nav.BaseUri}clients");
         }
-        else if (user.IsInRole(PermissionLevel.User.ToString()))
+        else if (user.IsInRole(UserRole.User.ToString()))
         {
             Nav.NavigateTo($"{Nav.BaseUri}profile");
         }

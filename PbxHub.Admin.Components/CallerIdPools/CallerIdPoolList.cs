@@ -28,6 +28,23 @@ namespace PbxHub.Admin.Components.CallerIdPools
         private MudMessageBox MBox;
         private MudTable<CallerIdPool> table;
         private string SearchText = null;
+        private int _clientId;
+
+        protected override void OnInitialized()
+        {
+            _clientId = ClientId;
+            base.OnInitialized();
+        }
+
+        protected override void OnParametersSet()
+        {
+            if (_clientId != ClientId)
+            {
+                _clientId = ClientId;
+                _ = table.ReloadServerData();
+            }
+            base.OnParametersSet();
+        }
 
         private async Task OnDeleteHandler(CallerIdPool pool)
         {

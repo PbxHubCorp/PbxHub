@@ -3,7 +3,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ICallerIdPoolsService CallerIdPoolsService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -38,8 +39,10 @@
     private List<PoolType> PoolTypes { get; set; } = new List<PoolType>();
     private bool IsProcessing { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -52,17 +55,17 @@
         IsProcessing = true;
         try
         {
-            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).ToList();
+            PoolTypes = (await ApiService.GetCallerIdPoolTypes()).ToList();
             if (IsEditPage)
             {
-                CallerIdPool = await CallerIdPoolsService.Get(Id);
+                CallerIdPool = await ApiService.GetCallerIdPool(Id);
             }
             else
             {
                 CallerIdPool = new CallerIdPool();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -82,16 +85,16 @@
         {
             if (IsEditPage)
             {
-                CallerIdPool = await CallerIdPoolsService.Update(Id, callerIdPool);
+                CallerIdPool = await ApiService.UpdateCallerIdPool(Id, callerIdPool);
                 StateHasChanged();
             }
             else
             {
-                CallerIdPool = await CallerIdPoolsService.Create(ClientId, callerIdPool);
+                CallerIdPool = await ApiService.CreateCallerIdPool(ClientId, callerIdPool);
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
             Error.ProcessError(ex);

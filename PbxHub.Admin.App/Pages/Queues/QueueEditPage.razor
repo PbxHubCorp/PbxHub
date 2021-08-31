@@ -3,8 +3,9 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IQueueService QueueService
-@inject IQueueMemberService QueueMemberService
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid Justify="Justify.Center">
@@ -16,13 +17,24 @@
         {
             <DataLoading />
         }
-        <QueueEdit Queue="@Queue" QueueTypes="@QueueTypes" QueueMembers="@QueueMembers" QueueEligibleMembers="@QueueEligibleMembers"
-                   QueueSupervisors="@QueueSupervisors" QueueEligibleSupervisors="@QueueEligibleSupervisors" IsEdit="@IsEditPage"
-                   OnSaveQueue="SaveQueue" 
-                   TotalMembers="@TotalMembers" OnReloadQueueMembersTable="@((args) => ReloadQueueMembersTable(args.Item1, args.Item2))"
-                   OnQueueMemberDeleted="QueueMemberDelete" OnQueueMembersAdded="QueueMembersAdd" OnQueueMemberSaved="QueueMemberSave"
-                   TotalSupervisors="@TotalSupervisors" OnReloadQueueSupervisorsTable="@((args) => ReloadQueueSupervisorsTable(args.Item1, args.Item2))"
-                   OnQueueSupervisorDeleted="QueueSupervisorDelete" OnQueueSupervisorsAdded="QueueSupervisorsAdd" />
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12" sm="12" md="4">
+                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
+            </MudItem>
+            @if (IsEditPage)
+            {
+                <MudItem xs="12" sm="12" md="4">
+                    <QueueMemberList QueueMembers="@QueueMembers" TotalItems="@TotalMembers"
+                                     OnReloadTable="@((args) => ReloadQueueMembersTable(args.Item1, args.Item2))"
+                                     OnAddQueueMembers="AddQueueMembers" OnSaveQueueMember="SaveQueueMember" OnDeleteQueueMember="DeleteQueueMember" />
+                </MudItem>
+                <MudItem xs="12" sm="12" md="4">
+                    <QueueSupervisorList QueueSupervisors="@QueueSupervisors" TotalItems="@TotalSupervisors"
+                                         OnReloadTable="@((args) => ReloadQueueSupervisorsTable(args.Item1, args.Item2))"
+                                         OnAddQueueSupervisors="AddQueueSupervisors" OnDeleteQueueSupervisor="DeleteQueueSupervisor" />
+                </MudItem>
+            }
+        </MudGrid>
     </MudItem>
 </MudGrid>
 
@@ -43,16 +55,16 @@
     private Queue Queue { get; set; }
     private List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
     private List<QueueMember> QueueMembers { get; set; } = new List<QueueMember>();
-    private List<User> QueueEligibleMembers { get; set; } = new List<User>();
+    private int TotalMembers { get; set; }
     private List<QueueSupervisor> QueueSupervisors { get; set; } = new List<QueueSupervisor>();
-    private List<User> QueueEligibleSupervisors { get; set; } = new List<User>();
+    private int TotalSupervisors { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
-    private int TotalMembers { get; set; }
-    private int TotalSupervisors { get; set; }
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
     }
 
     protected override async Task OnParametersSetAsync()
@@ -65,25 +77,24 @@
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/queues");
     }
 
+    #region Queue
+
     private async Task InitQueueModel()
     {
         IsProcessing = true;
         try
         {
-            QueueTypes = (await QueueService.GetQueueTypes()).ToList();
+            QueueTypes = (await ApiService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
-                QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
-                QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
-
-                Queue = await QueueService.Get(Id);
+                Queue = await ApiService.GetQueue(Id);
             }
             else
             {
                 Queue = new Queue();
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -98,16 +109,16 @@
         {
             if (IsEditPage)
             {
-                Queue = await QueueService.Update(Id, queue);
+                Queue = await ApiService.UpdateQueue(Id, queue);
                 StateHasChanged();
             }
             else
             {
-                Queue = await QueueService.Create(ClientId, queue);
+                Queue = await ApiService.CreateQueue(ClientId, queue);
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{Queue.queueId}");
             }
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -115,16 +126,20 @@
         IsProcessing = false;
     }
 
+    #endregion
+
+    #region QueueMember
+
     private async Task ReloadQueueMembersTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            var (queueMembers, totalItems) = await QueueService.GetMembers(Id, pageNumber, pageSize);
+            var (queueMembers, totalItems) = await ApiService.GetQueueMembers(Id, pageNumber, pageSize);
             QueueMembers = queueMembers.ToList();
             TotalMembers = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -132,47 +147,34 @@
         IsProcessing = false;
     }
 
-    private async Task QueueMemberDelete(int memberId)
+    private async Task AddQueueMembers()
     {
-        IsProcessing = true;
         try
         {
-            await QueueService.DeleteMember(memberId);
-            await UpdatePage("members");
-            await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
+            var parameters = new DialogParameters { ["QueueId"] = Id };
+            var dialog = DialogService.Show<SelectQueueMemberDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                List<User> members = (List<User>)result.Data;
+                await ApiService.AddQueueMembers(Id, members.ToArray<User>());
+            }
         }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to delete the queue member.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task QueueMembersAdd(List<User> members)
-    {
-        IsProcessing = true;
-        try
-        {
-            await QueueService.AddMembers(Id, members.ToArray<User>());
-            await UpdatePage("members");
-        }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to add the queue members.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
-    private async Task QueueMemberSave(QueueMember member)
+    private async Task SaveQueueMember(QueueMember member)
     {
         IsProcessing = true;
         try
         {
-            await QueueMemberService.Update(member.queueMemberId, member);
+            await ApiService.UpdateQueueMember(member.queueMemberId, member);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to save the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -180,16 +182,34 @@
         IsProcessing = false;
     }
 
+    private async Task DeleteQueueMember(int memberId)
+    {
+        try
+        {
+            await ApiService.DeleteQueueMember(memberId);
+            await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
+        }
+        catch (WebException ex)
+        {
+            await Layout.AddNotification("Failed to delete the queue member.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    #endregion
+
+    #region QueueSupervisor
+
     private async Task ReloadQueueSupervisorsTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
         try
         {
-            var (queueSupervisors, totalItems) = await QueueService.GetSupervisors(Id, pageNumber, pageSize);
+            var (queueSupervisors, totalItems) = await ApiService.GetQueueSupervisors(Id, pageNumber, pageSize);
             QueueSupervisors = queueSupervisors.ToList();
             TotalSupervisors = totalItems;
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -197,59 +217,39 @@
         IsProcessing = false;
     }
 
-    private async Task QueueSupervisorDelete(int supervisorId)
+    private async Task AddQueueSupervisors()
     {
-        IsProcessing = true;
         try
         {
-            await QueueService.DeleteSupervisor(supervisorId);
-            await UpdatePage("supervisors");
-            await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
+            var parameters = new DialogParameters { ["QueueId"] = Id };
+            var dialog = DialogService.Show<SelectQueueSupervisorDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                List<User> supervisors = (List<User>)result.Data;
+                await ApiService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
+            }
         }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to delete the queue supervisor.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task QueueSupervisorsAdd(List<User> supervisors)
-    {
-        IsProcessing = true;
-        try
-        {
-            await QueueService.AddSupervisors(Id, supervisors.ToArray<User>());
-            await UpdatePage("supervisors");
-        }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("Failed to add the queue supervisors.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
-    private async Task UpdatePage(string type)
+    private async Task DeleteQueueSupervisor(int supervisorId)
     {
         try
         {
-            if (type == "members")
-            {
-                QueueMembers = (await QueueService.GetMembers(Id)).ToList();
-                QueueEligibleMembers = (await QueueService.GetEligibleMembers(Id)).ToList();
-            }
-            if (type == "supervisors")
-            {
-                QueueSupervisors = (await QueueService.GetSupervisors(Id)).ToList();
-                QueueEligibleSupervisors = (await QueueService.GetEligibleSupervisors(Id)).ToList();
-            }
-            StateHasChanged();
+            await ApiService.DeleteQueueSupervisor(supervisorId);
+            await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            await Layout.AddNotification("Failed to delete the queue supervisor.", NotificationType.Error);
             Error.ProcessError(ex);
         }
     }
+
+    #endregion
 }
