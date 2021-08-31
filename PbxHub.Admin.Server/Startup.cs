@@ -38,10 +38,10 @@ namespace PbxHub.Admin.Server
                 config.SnackbarConfiguration.ShowTransitionDuration = 500;
                 config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
             });
-            
-            services.AddScoped<AuthenticationStateProvider, ApiAuthenticationProvider>();
 
             services.AddAuthorizationCore();
+
+            services.AddScoped<AuthenticationStateProvider, ApiAuthenticationStateProvider>();
 
             services.AddScoped<ILocalStorageService, LocalStorageService>();
 

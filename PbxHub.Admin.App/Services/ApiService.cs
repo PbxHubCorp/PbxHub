@@ -42,6 +42,8 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<User>> GetVoicemailUsers(int clientId);
         Task<IEnumerable<DestinationType>> GetDestinationTypes();
 
+        Task<IEnumerable<PbxTimeZone>> GetTimeZones();
+
         #endregion
 
         #region AutoAttendant
@@ -50,8 +52,7 @@ namespace PbxHub.Admin.App.Services
         Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
         Task<AutoAttendant> UpdateAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant);
         Task DeleteAutoAttendant(int autoAttendantId);
-        Task<AutoAttendant> GetTemplateAutoAttendant(int clientId);
-        Task<IEnumerable<PbxTimeZone>> GetTimeZones();
+        Task<AutoAttendant> GetTemplateAutoAttendant(int clientId);        
 
         #endregion
 
@@ -476,6 +477,19 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
+        public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
+        {
+            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<PbxTimeZone>>>(
+                $"/api/Clients/PbxTimeZones");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
         #endregion
 
         #region AutoAttendant
@@ -531,19 +545,6 @@ namespace PbxHub.Admin.App.Services
         {
             var response = await _httpClient.GetJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/Template/{clientId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<PbxTimeZone>>>(
-                $"/api/AutoAttendants/Timezones");
 
             if (!response.Succeeded)
             {

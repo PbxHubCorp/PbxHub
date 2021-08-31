@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
@@ -17,28 +18,29 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IAuthService
     {
-        Task<AuthenticationState> Login(LoginInfo loginInfo);
+        Task<bool> Login(LoginInfo loginInfo);
         Task Logout();
         Task<bool> ChangeTheme(int userId, bool darkMode);
         Task<bool> ChangePassword(LoginInfo loginInfo);
         Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
         Task<IEnumerable<AuthLevel>> GetAuthLevels();
+        Task<IIdentity> GetIdentity();
     }
 
     public class AuthService : IAuthService
     {
         private readonly HttpClient _httpClient;
-        private readonly AuthenticationStateProvider _authenticationProvider;
+        private readonly AuthenticationStateProvider _authenticationStateProvider;
         private readonly ILocalStorageService _localStorageService;
 
         public AuthService(HttpClient httpClient, AuthenticationStateProvider authenticationStateProvider, ILocalStorageService localStorageService)
         {
             _httpClient = httpClient;
-            _authenticationProvider = authenticationStateProvider;
+            _authenticationStateProvider = authenticationStateProvider;
             _localStorageService = localStorageService;
         }
 
-        public async Task<AuthenticationState> Login(LoginInfo loginInfo)
+        public async Task<bool> Login(LoginInfo loginInfo)
         {
             var loginAsJson = JsonSerializer.Serialize(loginInfo);
 
@@ -46,7 +48,7 @@ namespace PbxHub.Admin.App.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return null;
+                return false;
             }
 
             var authResult = JsonSerializer.Deserialize<AuthToken>(
@@ -55,18 +57,18 @@ namespace PbxHub.Admin.App.Services
 
             if (!authResult.success)
             {
-                return null;
+                return false;
             }
 
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, authResult.token);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, authResult.expiration);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, authResult.darkMode);
 
-            (_authenticationProvider as ApiAuthenticationProvider).MakeUserAsAuthenticated(loginInfo.email);
+            (_authenticationStateProvider as ApiAuthenticationStateProvider).MakeUserAsAuthenticated();
 
-            var authState = await _authenticationProvider.GetAuthenticationStateAsync();
+            var authState = await _authenticationStateProvider.GetAuthenticationStateAsync();
 
-            return authState;
+            return true;
         }
 
         public async Task Logout()
@@ -76,13 +78,18 @@ namespace PbxHub.Admin.App.Services
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_DARKMODE);
 
-            (_authenticationProvider as ApiAuthenticationProvider).MakeUserAsLoggedOut();
+            (_authenticationStateProvider as ApiAuthenticationStateProvider).MakeUserAsLoggedOut();
             _httpClient.DefaultRequestHeaders.Authorization = null;
         }
 
         public async Task<bool> ChangeTheme(int userId, bool darkMode)
         {
             var response = await _httpClient.PostAsync($"/api/Auth/ChangeTheme/{userId}?darkMode={darkMode}", null);
+
+            if (response.IsSuccessStatusCode)
+            {
+                await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, darkMode);
+            }
 
             return response.IsSuccessStatusCode;
         }
@@ -112,6 +119,13 @@ namespace PbxHub.Admin.App.Services
         public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
         {
             return await _httpClient.GetJsonAsync<IEnumerable<AuthLevel>>($"api/Auth/AuthLevels");
+        }
+
+        public async Task<IIdentity> GetIdentity()
+        {
+            var authState = await _authenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+            return user.Identity;
         }
     }
 }

@@ -1,25 +1,22 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.Extensions.Configuration;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Middlewares
 {
-    public class ApiAuthenticationProvider : AuthenticationStateProvider
+    public class ApiAuthenticationStateProvider : AuthenticationStateProvider
     {
         private readonly ILocalStorageService _localStorageService;
 
-        public ApiAuthenticationProvider(ILocalStorageService localStorageService)
+        public ApiAuthenticationStateProvider(ILocalStorageService localStorageService)
         {
-            _localStorageService = localStorageService;            
+            _localStorageService = localStorageService;
         }
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
@@ -46,11 +43,9 @@ namespace PbxHub.Admin.App.Middlewares
             return authState;
         }
 
-        public void MakeUserAsAuthenticated(string email)
+        public void MakeUserAsAuthenticated()
         {
-            var authenticatedUser = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.Email, email) }, "apiauth"));
-            var authState = Task.FromResult(new AuthenticationState(authenticatedUser));
-            NotifyAuthenticationStateChanged(authState);
+            NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
         }
 
         public void MakeUserAsLoggedOut()

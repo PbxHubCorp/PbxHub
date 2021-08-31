@@ -48,7 +48,7 @@
 @code
 {
     [CascadingParameter]
-    public Task<AuthenticationState> AuthenticationState { get; set; }
+    public Task<AuthenticationState> AuthState { get; set; }
 
     [CascadingParameter]
     public Error Error { get; set; }
@@ -117,13 +117,14 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var AuthState = await AuthenticationState;
-        var user = AuthState.User;
+        var authState = await AuthState;
+        var user = authState.User;
 
         try
         {
             var token = await StorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
             ApiService.SetAuthToken(token);
+
             if (user.IsInRole(UserRole.Administrator.ToString()) ||
                 user.IsInRole(UserRole.CustomerService.ToString()))
             {
@@ -166,8 +167,8 @@
 
         if (phoneInfo == null)
         {
-            var AuthState = await AuthenticationState;
-            var user = AuthState.User;
+            var authState = await AuthState;
+            var user = authState.User;
             var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
             var token = await StorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
@@ -187,8 +188,8 @@
 
     private async Task ChangeTheme()
     {
-        var AuthState = await AuthenticationState;
-        var user = AuthState.User;
+        var authState = await AuthState;
+        var user = authState.User;
 
         if (user == null)
         {
@@ -204,7 +205,6 @@
         {
             ThemeIcon =  darkMode ? Icons.Material.Filled.Brightness5 : Icons.Material.Filled.Brightness4;
             CurrentTheme = darkMode ? DarkTheme : DefaultTheme;
-            await StorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, darkMode);
         }
     }
 
