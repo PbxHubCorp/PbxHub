@@ -99,12 +99,6 @@
             <param name="clientId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.AutoAttendantsController.TimeZones">
-            <summary>
-            Returns all eligable time zones
-            </summary>
-            <returns></returns>
-        </member>
         <member name="M:PbxHubApi.Controllers.BlockNumbersController.#ctor(PbxHubApi.Services.IBlockNumberService,PbxHubApi.Services.IClientService)">
             <summary>
             Enables the user to create, change, and delete the Blocked Number for their system
@@ -285,12 +279,6 @@
             <param name="clientId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallFlowsController.TimeZones">
-            <summary>
-            Gets all elligable timezones.
-            </summary>
-            <returns></returns>
-        </member>
         <member name="M:PbxHubApi.Controllers.CallFlowsController.DestinationTypes">
             <summary>
             Gets the eligable destination types for Call Flows
@@ -433,6 +421,12 @@
         <member name="M:PbxHubApi.Controllers.ClientsController.DestinationTypes">
             <summary>
             This is the destination types that were made for auto attendant and should be refactored as such eventually
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetTimeZones">
+            <summary>
+            Returns all eligable time zones
             </summary>
             <returns></returns>
         </member>

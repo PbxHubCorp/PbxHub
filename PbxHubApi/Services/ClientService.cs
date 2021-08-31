@@ -9,6 +9,7 @@ using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
 {
@@ -24,6 +25,7 @@ namespace PbxHubApi.Services
         Task<(bool, string)> GetPermission(LoginInfo loginInfo);
         Task<bool> ClientExistsById(int clientId);
         Task<List<DestinationType>> GetDetinationTypes();
+        Task<List<PbxTimeZone>> GetAllTimeZones();
     }
 
     public class ClientService : IClientService
@@ -319,6 +321,13 @@ namespace PbxHubApi.Services
                 };
                 return ret;
             });
+        }
+
+        public async Task<List<PbxTimeZone>> GetAllTimeZones()
+        {
+            return await _context.PbxTimeZones
+                .AsNoTracking()
+                .ToListAsync();
         }
 
         private async Task<bool> ClientChildrenExist(int clientId)

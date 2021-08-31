@@ -23,7 +23,6 @@ namespace PbxHubApi.Services
         Task<bool> DeleteAutoAttendant(int id);        
         Task<bool> AutoAttendantExistsById(int id);
         Task<AutoAttendant> GetTemplate(int clientId);
-        Task<List<PbxTimeZone>> GetAllTimeZones();
     }
 
     public class AutoAttendantService : IAutoAttendantService
@@ -622,13 +621,6 @@ namespace PbxHubApi.Services
             AA.Type = (int)DialplanType.AutoAttendant;
             AA.ClientId = clientId;
             return AA;
-        }
-
-        public async Task<List<PbxTimeZone>> GetAllTimeZones()
-        {
-            return await _context.PbxTimeZones
-                .AsNoTracking()
-                .ToListAsync();
         }
 
         private async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentDigit, string transferMessage, int clientId)

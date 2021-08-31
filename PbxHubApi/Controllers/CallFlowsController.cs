@@ -283,17 +283,6 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Gets all elligable timezones.
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("TimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> TimeZones()
-        {
-            IEnumerable<PbxTimeZone> timeZones = await _cfs.GetAllTimeZones();
-            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
-        }
-
-        /// <summary>
         /// Gets the eligable destination types for Call Flows
         /// </summary>
         /// <returns></returns>

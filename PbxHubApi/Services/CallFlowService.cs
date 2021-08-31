@@ -31,7 +31,6 @@ namespace PbxHubApi.Services
         Task<bool> StepExistsById(int stepId);
         Task<CallFlow> GetCallFlowTemplate(int clientId);
         Task<List<DestinationType>> GetDetinationTypes();
-        Task<List<PbxTimeZone>> GetAllTimeZones();
     }
 
     public class CallFlowService : ICallFlowService
@@ -480,13 +479,6 @@ namespace PbxHubApi.Services
                 };
                 return ret;
             });
-        }
-
-        public async Task<List<PbxTimeZone>> GetAllTimeZones()
-        {
-            return await _context.PbxTimeZones
-                .AsNoTracking()
-                .ToListAsync();
         }
 
         private async Task<List<Extension>> GetExtensions(int cfId)

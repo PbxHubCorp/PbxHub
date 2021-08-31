@@ -129,16 +129,5 @@ namespace PbxHubApi.Controllers
 
             return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant)) : BadRequest();
         }
-
-        /// <summary>
-        /// Returns all eligable time zones
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("TimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> TimeZones()
-        {
-            IEnumerable<PbxTimeZone> timeZones = await _aas.GetAllTimeZones();
-            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
-        }
     }
 }

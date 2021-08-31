@@ -27,11 +27,13 @@ namespace PbxHubApi.Controllers
     {
         private readonly IAuthService _auths;
         private readonly IConfiguration _config;
+        private readonly TokenValidationParameters _tokenValidationParameters;
 
-        public AuthController(IAuthService auths, IConfiguration config)
+        public AuthController(IAuthService auths, IConfiguration config, TokenValidationParameters tokenValidationParameters)
         {
             _auths = auths;
             _config = config;
+            _tokenValidationParameters = tokenValidationParameters;
         }
 
         /// <summary>
@@ -186,6 +188,7 @@ namespace PbxHubApi.Controllers
                     new Claim(ClaimTypes.Name, $"{userDto.FirstName} {userDto.LastName}"),
                     new Claim(ClaimTypes.Email, userDto.Email),
                     new Claim(ClaimTypes.Role, userRole),
+                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                     new Claim("UserId", userDto.UserId.ToString()),
                     new Claim("ChangePassword", userDto.PasswordChangeRequired.ToString()),
                     new Claim("ClientId", userDto.ClientId.ToString()),
@@ -229,20 +232,9 @@ namespace PbxHubApi.Controllers
         {
             var jwtTokenHandler = new JwtSecurityTokenHandler();
 
-            var tokenValidationParameters = new TokenValidationParameters()
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateIssuerSigningKey = true,
-                ValidateLifetime = true,
-                ValidAudience = _config["JWT:ValidAudience"],
-                ValidIssuer = _config["JWT:ValidIssuer"],
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["Jwt:Key"]))
-            };
-
             try
             {
-                var principal = jwtTokenHandler.ValidateToken(tokenRequest.Token, tokenValidationParameters, out var validatedToken);
+                var principal = jwtTokenHandler.ValidateToken(tokenRequest.Token, _tokenValidationParameters, out var validatedToken);
 
                 if (validatedToken is JwtSecurityToken jwtSecurityToken)
                 {
