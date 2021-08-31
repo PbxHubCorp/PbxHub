@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
@@ -12,13 +13,14 @@ using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
-    //[Authorize]
     /// <summary>
     /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ClientsController : ControllerBase
@@ -363,6 +365,17 @@ namespace PbxHubApi.Controllers
         {
             var destinationTypes = await _cs.GetDetinationTypes();
             return Ok(new Response<List<DestinationType>>(destinationTypes, "Get DestinationTypes Successful"));
+        }
+
+        /// <summary>
+        /// Returns all eligable time zones
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet("PbxTimeZones")]
+        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> GetTimeZones()
+        {
+            IEnumerable<PbxTimeZone> timeZones = await _cs.GetAllTimeZones();
+            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
         }
     }
 }

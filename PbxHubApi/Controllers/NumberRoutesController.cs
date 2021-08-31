@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
@@ -13,6 +14,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class NumberRoutesController : ControllerBase

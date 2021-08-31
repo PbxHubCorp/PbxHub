@@ -1,130 +1,195 @@
 ﻿using System;
 using System.Linq;
-using System.Security.Cryptography;
-using PbxHubApi.Common.Common;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using PbxHubApi.Helpers;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
 {
-    public static class AuthService
+    public interface IAuthService
     {
-        private const int SaltSize = 32;
-        private const int HashSize = 32;
-        private const int IterationCount = 10000;
+        Task<LoginUser> GetLoginUserByEmail(string email);
+        Task<LoginUser> GetLoginUserByUserId(int userId);
+        Task<PhoneUser> GetPhoneUserById(int id);
+        Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo);
+        Task<bool> ChangeTheme(int userId, bool darkMode);
+        Task<bool> ChangePassword(LoginInfo loginInfo);
+        Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
+        Task<IEnumerable<AuthLevel>> GetAuthLevels();
+        Task SaveRefreshToken(RefreshToken refreshToken);
+        Task<RefreshToken> GetRefreshToken(string refreshToken);
+        Task UpdateRefreshToken(RefreshToken refreshToken);
+    }
 
-        public static byte[] GeneratePasswordHash(string password, out byte[] salt)
+    public class AuthService : IAuthService
+    {
+        private readonly CdynePBXContext _context;
+
+        public AuthService(CdynePBXContext context)
         {
-            using (Rfc2898DeriveBytes rfc2898DeriveBytes = new Rfc2898DeriveBytes(password, SaltSize))
-            {
-                rfc2898DeriveBytes.IterationCount = IterationCount;
-                byte[] hashData = rfc2898DeriveBytes.GetBytes(HashSize);
-                byte[] saltData = rfc2898DeriveBytes.Salt;
-                salt = saltData;
-                return hashData;
-                //salt = Convert.ToBase64String(saltData);
-                // return Convert.ToBase64String(hashData);
-            }
+            _context = context;
         }
 
-        public static bool VerifyPassword(string password, byte[] passHash, byte[] passsalt)
+        public async Task<LoginUser> GetLoginUserByEmail(string email)
         {
-            var salt = Convert.ToBase64String(passsalt);
-            var hash = Convert.ToBase64String(passHash);
-            using (Rfc2898DeriveBytes rfc2898DeriveBytes = new Rfc2898DeriveBytes(password, SaltSize))
-            {
-                rfc2898DeriveBytes.IterationCount = IterationCount;
-                rfc2898DeriveBytes.Salt = Convert.FromBase64String(salt);
-                byte[] hashData = rfc2898DeriveBytes.GetBytes(HashSize);
-                return Convert.ToBase64String(hashData) == hash;
-            }
+            return await _context.LoginUsers
+                .Where(x => x.Email == email)
+                .FirstOrDefaultAsync();
         }
 
-        public static bool CheckPermissions(LoginInfo logininfo, int permissionlevel, CdynePBXContext _context, out string message)
+        public async Task<LoginUser> GetLoginUserByUserId(int userId)
         {
-            var luser = _context.LoginUsers.Where(x => x.Email == logininfo.email).FirstOrDefault();
-
-            if (!VerifyPassword(logininfo.password, luser.Hash, luser.Salt))
-            {
-                message = "Invalid Password";
-                return false;
-            }
-
-            if (luser.AuthLevel <= permissionlevel.GetHashCode())
-            {
-                message = "User Has Permission";
-                return true;
-            }
-            else
-            {
-                message = "User Does Not Have Permission";
-                return false;
-            }
-
+            return await _context.LoginUsers
+                .Where(x => x.UserId == userId)
+                .FirstOrDefaultAsync();
         }
 
-        //public static byte[] Hash(string value, byte[] salt)
-        //{
-        //    return Hash(Encoding.UTF8.GetBytes(value), salt);
-        //}
+        public async Task<PhoneUser> GetPhoneUserById(int id)
+        {
+            return await _context.PhoneUsers
+                .Where(x => x.UserId == id)
+                .FirstOrDefaultAsync();
+        }
 
-        //public static byte[] Hash(byte[] value, byte[] salt)
-        //{
-        //    byte[] saltedValue = value.Concat(salt).ToArray();
-        //    // Alternatively use CopyTo.
-        //    //var saltedValue = new byte[value.Length + salt.Length];
-        //    //value.CopyTo(saltedValue, 0);
-        //    //salt.CopyTo(saltedValue, value.Length);
+        public async Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo)
+        {
+            var loginUser = await _context.LoginUsers
+                .Where(x => x.Email == loginInfo.email)
+                .FirstOrDefaultAsync();
 
-        //    return new SHA256Managed().ComputeHash(saltedValue);
-        //}
+            if (loginUser == null || loginUser == default)
+            {
+                return (false, "Invalid Email", null);
+            }
 
-        //public bool ConfirmPassword(string password, _passworsalt)
-        //{
-        //    byte[] passwordHash = Hash(password, _passwordSalt);
+            if (loginUser.Locked)
+            {
+                return (false, "Invalid User", null);
+            }
 
-        //    return _passwordHash.SequenceEqual(passwordHash);
-        //}
+            loginUser.LastLogin = DateTime.UtcNow;
 
-        public static bool IsValidEmail(string email)
+            if (!AuthHelper.VerifyPassword(loginInfo.password, loginUser.Hash, loginUser.Salt))
+            {
+                loginUser.BadAttempts = loginUser.BadAttempts == null ? 1 : loginUser.BadAttempts++;
+                if (loginUser.BadAttempts >= 5)
+                {
+                    loginUser.Locked = true;
+                }
+                _context.Entry(loginUser).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return (false, "Invalid Password", null);
+            }
+
+            return (true, "Success", loginUser);
+        }
+
+        public async Task<bool> ChangeTheme(int userId, bool darkMode)
         {
             try
             {
-                var addr = new System.Net.Mail.MailAddress(email);
-                return addr.Address == email;
+                var luser = await _context.LoginUsers
+                    .Where(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+
+                if (luser == default)
+                {
+                    return false;
+                }
+
+                luser.Darkmode = darkMode;
+                _context.Entry(luser).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                return true;
             }
-            catch
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+                throw;
+            }
+        }
+
+        public async Task<bool> ChangePassword(LoginInfo loginInfo)
+        {
+            try
+            {
+                var luser = await _context.LoginUsers
+                    .Where(x => x.Email == loginInfo.email)
+                    .FirstOrDefaultAsync();
+
+                if (AuthHelper.VerifyPassword(loginInfo.password, luser.Hash, luser.Salt))
+                {
+                    var hash = AuthHelper.GeneratePasswordHash(loginInfo.NewPassword, out byte[] salt);
+                    luser.Hash = hash;
+                    luser.Salt = salt;
+                    luser.Locked = false;
+                    luser.ChangePasswordPrompt = false;
+                    _context.Entry(luser).State = EntityState.Modified;
+                    await _context.SaveChangesAsync();
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+                throw;
+            }
+        }
+
+        public async Task<bool> SetUserPassword(int userId, LoginInfo loginInfo)
+        {
+            try
+            {
+                var luser = await _context.LoginUsers
+                    .Where(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+
+                var hash = AuthHelper.GeneratePasswordHash(loginInfo.NewPassword, out byte[] salt);
+                luser.Hash = hash;
+                luser.Salt = salt;
+                luser.ChangePasswordPrompt = true;
+                _context.Entry(luser).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
             {
                 return false;
             }
         }
 
-        public static AuthInfo Login(string email)
+        public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
         {
-            return new AuthInfo
-            {
-                AuthToken = "token-" + email,
-                AuthExpire = DateTime.Now.AddDays(1)
-            };
+            return await _context.AuthLevels.ToListAsync();
         }
 
-        public static AuthInfo RefreshToken(string email, string oldtoken)
+        public async Task SaveRefreshToken(RefreshToken refreshToken)
         {
-            if (oldtoken != "token-" + email)
-            {
-                return new AuthInfo
-                {
-                    ErrorMsg = "Invalid Token"
-                };
-            }
-            else
-            {
-                return new AuthInfo
-                {
-                    AuthToken = "token" + email,
-                    AuthExpire = DateTime.Now.AddDays(1)
-                };
-            }
+            await _context.RefreshTokens.AddAsync(refreshToken);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<RefreshToken> GetRefreshToken(string refreshToken)
+        {
+            var storedRefreshToken = await _context.RefreshTokens
+                .FirstOrDefaultAsync(x => x.Token == refreshToken);
+
+            return storedRefreshToken;
+        }
+
+        public async Task UpdateRefreshToken(RefreshToken refreshToken)
+        {
+            _context.RefreshTokens.Update(refreshToken);
+            await _context.SaveChangesAsync();
         }
     }
 }

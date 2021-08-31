@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.CallFlowModels;
@@ -14,6 +15,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class CallFlowsController : ControllerBase
@@ -278,17 +280,6 @@ namespace PbxHubApi.Controllers
             var callFlow = await _cfs.GetCallFlowTemplate(clientId);
 
             return callFlow != null ? Ok(new Response<CallFlow>(callFlow)) : BadRequest();
-        }
-
-        /// <summary>
-        /// Gets all elligable timezones.
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("TimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> TimeZones()
-        {
-            IEnumerable<PbxTimeZone> timeZones = await _cfs.GetAllTimeZones();
-            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
         }
 
         /// <summary>

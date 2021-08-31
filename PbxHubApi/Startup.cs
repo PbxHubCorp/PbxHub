@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -7,9 +9,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using PbxHubApi.Services;
 using PbxHubApi.Database.Contexts;
-
 
 namespace PbxHubApi
 {
@@ -36,6 +39,32 @@ namespace PbxHubApi
             //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBX;User ID=bohan;Password=dev1121"));
             //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBXSound;User ID=bohan;Password=dev1121"));
 
+            var tokenValidationParameters = new TokenValidationParameters()
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateIssuerSigningKey = true,
+                ValidateLifetime = true,
+                ValidAudience = Configuration["JWT:ValidAudience"],
+                ValidIssuer = Configuration["JWT:ValidIssuer"],
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"])),
+                ClockSkew = TimeSpan.Zero
+            };
+
+            services.AddSingleton(tokenValidationParameters);
+
+            services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.SaveToken = true;
+                options.TokenValidationParameters = tokenValidationParameters;
+            });
+
             services.AddHttpContextAccessor();
 
             services.AddSingleton<IUriService>(o =>
@@ -50,11 +79,12 @@ namespace PbxHubApi
             
             services.AddSwaggerGen(c =>
             {
-                //c.EnableAnnotations();
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "PbxHubApi", Version = "v1" });
                 var filePath = Path.Combine(System.AppContext.BaseDirectory, "PbxHubApi.xml");
                 c.IncludeXmlComments(filePath);
             });
+
+            services.AddScoped<IAuthService, AuthService>();
 
             services.AddScoped<IClientService, ClientService>();
 
@@ -94,6 +124,7 @@ namespace PbxHubApi
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.UseEndpoints(endpoints =>

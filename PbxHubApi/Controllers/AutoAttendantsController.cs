@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.AutoAttendantModels;
@@ -11,6 +12,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Enables the user to create change and delete automated attendants for their system
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class AutoAttendantsController : ControllerBase
@@ -126,17 +128,6 @@ namespace PbxHubApi.Controllers
             var autoAttendant = await _aas.GetTemplate(clientId);
 
             return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant)) : BadRequest();
-        }
-
-        /// <summary>
-        /// Returns all eligable time zones
-        /// </summary>
-        /// <returns></returns>
-        [HttpGet("TimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> TimeZones()
-        {
-            IEnumerable<PbxTimeZone> timeZones = await _aas.GetAllTimeZones();
-            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
         }
     }
 }

@@ -1,5 +1,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
@@ -9,6 +10,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Queue member has its own controller because there a few configurable options for each memeber per queue
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class QueueMembersController : ControllerBase

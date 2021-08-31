@@ -63,6 +63,7 @@ namespace PbxHubApi.Database.Contexts
         public virtual DbSet<UserState> UserStates { get; set; }
         public virtual DbSet<UserStateType> UserStateTypes { get; set; }
         public virtual DbSet<UserVariable> UserVariables { get; set; }
+        public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -615,6 +616,13 @@ namespace PbxHubApi.Database.Contexts
                 entity.Property(e => e.VariableName).IsUnicode(false);
 
                 entity.Property(e => e.VariableValue).IsUnicode(false);
+            });
+
+            modelBuilder.Entity<RefreshToken>(entity =>
+            {
+                entity.Property(e => e.AddedDate).HasDefaultValueSql("(getutcdate())");
+
+                entity.Property(e => e.ExpiryDate).HasDefaultValueSql("(getutcdate())");
             });
 
             OnModelCreatingPartial(modelBuilder);

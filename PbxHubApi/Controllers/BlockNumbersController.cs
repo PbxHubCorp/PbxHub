@@ -1,11 +1,13 @@
 ﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Services;
 using PbxHubApi.Common.CallBlockingModels;
 
 namespace PbxHubApi.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class BlockNumbersController : ControllerBase

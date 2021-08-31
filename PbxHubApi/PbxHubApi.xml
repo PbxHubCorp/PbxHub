@@ -4,6 +4,54 @@
         <name>PbxHubApi</name>
     </assembly>
     <members>
+        <member name="T:PbxHubApi.Controllers.AuthController">
+            <summary>
+            Auth Controller
+            </summary>
+        </member>
+        <member name="M:PbxHubApi.Controllers.AuthController.Login(PbxHubApi.Common.UserModels.LoginInfo)">
+            <summary>
+            Initial User Login. The object this returns JWT token that will be eventually need to be used for all api requests made while logged in. 
+            </summary>
+            <param name="loginInfo"></param>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.AuthController.RefreshToken(PbxHubApi.Common.Authentication.TokenRequest)">
+            <summary>
+            Refresh the token
+            </summary>
+            <param name="tokenRequest"></param>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.AuthController.ChangeTheme(System.Int32,System.Boolean)">
+            <summary>
+            This will save the users light or dark mode preferances.
+            </summary>
+            <param name="userId"></param>
+            <param name="darkMode"></param>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.AuthController.ChangePassword(PbxHubApi.Common.UserModels.LoginInfo)">
+            <summary>
+            Allows the user to change their own password
+            </summary>
+            <param name="loginInfo"></param>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.AuthController.SetUserPassword(System.Int32,PbxHubApi.Common.UserModels.LoginInfo)">
+            <summary>
+            Allows An Administrator to set a users password, only loginInfo.Email and loginInfo.NewPassword should be specified.
+            </summary>
+            <param name="userId"></param>
+            <param name="loginInfo"></param>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.AuthController.GetAuthLevels">
+            <summary>
+            Returns a list of the permission levels
+            </summary>
+            <returns></returns>
+        </member>
         <member name="T:PbxHubApi.Controllers.AutoAttendantsController">
             <summary>
             Enables the user to create change and delete automated attendants for their system
@@ -49,12 +97,6 @@
             Gets a template for createing a new AutoAttendant
             </summary>
             <param name="clientId"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.AutoAttendantsController.TimeZones">
-            <summary>
-            Returns all eligable time zones
-            </summary>
             <returns></returns>
         </member>
         <member name="M:PbxHubApi.Controllers.BlockNumbersController.#ctor(PbxHubApi.Services.IBlockNumberService,PbxHubApi.Services.IClientService)">
@@ -237,12 +279,6 @@
             <param name="clientId"></param>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.CallFlowsController.TimeZones">
-            <summary>
-            Gets all elligable timezones.
-            </summary>
-            <returns></returns>
-        </member>
         <member name="M:PbxHubApi.Controllers.CallFlowsController.DestinationTypes">
             <summary>
             Gets the eligable destination types for Call Flows
@@ -388,51 +424,9 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="T:PbxHubApi.Controllers.LoginController">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetTimeZones">
             <summary>
-            Login Controller
-            </summary>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.Login(PbxHubApi.Common.UserModels.LoginInfo)">
-            <summary>
-            Initial User Login. The object this returns contains a token that will eventually need to be used for all api requests made while logged in. 
-            </summary>
-            <param name="loginUser"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.RefreshAuthToken(PbxHubApi.Common.DtoModels.LoginUserDto)">
-            <summary>
-            This Method is for refreshing the authtoken if it has not expired yet.        
-            </summary>
-            <param name="loginUser"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.ChangeTheme(PbxHubApi.Common.DtoModels.LoginUserDto)">
-            <summary>
-            This will save the users light or dark mode preferances.
-            </summary>
-            <param name="loginUser"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.ChangePassword(PbxHubApi.Common.UserModels.LoginInfo)">
-            <summary>
-            Allows the user to change their own password
-            </summary>
-            <param name="loginInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.SetUserPassword(System.Int32,PbxHubApi.Common.UserModels.LoginInfo)">
-            <summary>
-            Allows An Administrator to set a users password
-            only loginInfo.Email and loginInfo.NewPassword should be specified.
-            </summary>
-            <param name="userId"></param>
-            <param name="loginInfo"></param>
-            <returns></returns>
-        </member>
-        <member name="M:PbxHubApi.Controllers.LoginController.GetAuthLevels">
-            <summary>
-            Returns a list of the permission levels
+            Returns all eligable time zones
             </summary>
             <returns></returns>
         </member>

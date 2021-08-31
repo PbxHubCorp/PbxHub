@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
@@ -13,6 +14,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Allows the user to adjust Queue settings as well as add/remove users and supervisors
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class QueuesController : ControllerBase
