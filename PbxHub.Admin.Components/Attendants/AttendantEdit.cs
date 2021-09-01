@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
+using Tewr.Blazor.FileReader;
 
 namespace PbxHub.Admin.Components.Attendants
 {
@@ -36,13 +39,22 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback OnDiscardAutoAttendant { get; set; }
 
+        [Parameter]
+        public EventCallback<MultipartContent> OnUploadOpenFile { get; set; }
+
+        [Parameter]
+        public EventCallback<MultipartContent> OnUploadCloseFile { get; set; }
+
         [Inject]
         public IDialogService DialogService { get; set; }
 
+        [Inject]
+        public IFileReaderService FileReaderService { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private IBrowserFile OpenFile { get; set; }
-        private IBrowserFile CloseFile { get; set; }
+        private ElementReference _inputOpenFile;
+        private ElementReference _inputCloseFile;
 
         private async Task OnSubmitHandler()
         {
@@ -158,21 +170,39 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private void UploadOpenFile(InputFileChangeEventArgs e)
+        private async Task UploadOpenFile()
         {
-            OpenFile = e.File;
-            if (AttendantModel != null)
+            foreach(var file in await FileReaderService.CreateReference(_inputOpenFile).EnumerateFilesAsync())
             {
-                AttendantModel.openGreetingSoundFileName = OpenFile.Name;
+                if (file != null)
+                {
+                    var fileInfo = await file.ReadFileInfoAsync();
+                    using(var ms = await file.CreateMemoryStreamAsync())
+                    {
+                        var content = new MultipartFormDataContent();
+                        content.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data");
+                        content.Add(new StreamContent(ms, Convert.ToInt32(ms.Length)), "Sound", fileInfo.Name);
+                        await OnUploadOpenFile.InvokeAsync(content);
+                    }
+                }
             }
         }
 
-        private void UploadCloseFile(InputFileChangeEventArgs e)
+        private async Task UploadCloseFile()
         {
-            CloseFile = e.File;
-            if (AttendantModel != null)
+            foreach (var file in await FileReaderService.CreateReference(_inputCloseFile).EnumerateFilesAsync())
             {
-                AttendantModel.closedGreetingSoundFileName = CloseFile.Name;
+                if (file != null)
+                {
+                    var fileInfo = await file.ReadFileInfoAsync();
+                    using (var ms = await file.CreateMemoryStreamAsync(4 * 1024))
+                    {
+                        var content = new MultipartFormDataContent();
+                        content.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data");
+                        content.Add(new StreamContent(ms, Convert.ToInt32(ms.Length)), "Sound", fileInfo.Name);
+                        await OnUploadCloseFile.InvokeAsync(content);
+                    }
+                }
             }
         }
     }

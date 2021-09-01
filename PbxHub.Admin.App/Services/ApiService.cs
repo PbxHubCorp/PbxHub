@@ -144,6 +144,12 @@ namespace PbxHub.Admin.App.Services
         Task DeleteRootPhoneNumber(int id);
 
         #endregion
+
+        #region SoundFile
+
+        Task<SoundFile> UploadSoundFile(int clientId, MultipartContent content);
+
+        #endregion
     }
     public class ApiService : IApiService
     {
@@ -1215,6 +1221,24 @@ namespace PbxHub.Admin.App.Services
         {
             await _httpClient.DeleteAsync(
                 $"/api/RootPhoneNumbers/{id}");
+        }
+
+        #endregion
+
+        #region SoundFile
+
+        public async Task<SoundFile> UploadSoundFile(int clientId, MultipartContent content)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<SoundFile>>(
+                $"/api/SoundFile/Upload/{clientId}",
+                content);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
         #endregion
