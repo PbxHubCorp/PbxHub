@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using PbxHubApi.Services;
 using PbxHubApi.Database.Contexts;
+using Microsoft.Extensions.FileProviders;
 
 namespace PbxHubApi
 {
@@ -105,6 +106,8 @@ namespace PbxHubApi
             services.AddScoped<IRootPhoneNumberService, RootPhoneNumberService>();
 
             services.AddScoped<IUserService, UserService>();
+
+            services.AddScoped<ISoundFileService, SoundFileService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
