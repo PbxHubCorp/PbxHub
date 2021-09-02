@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
@@ -40,10 +39,10 @@ namespace PbxHub.Admin.Components.Attendants
         public EventCallback OnDiscardAutoAttendant { get; set; }
 
         [Parameter]
-        public EventCallback<MultipartContent> OnUploadOpenFile { get; set; }
+        public EventCallback<MultipartFormDataContent> OnUploadOpenFile { get; set; }
 
         [Parameter]
-        public EventCallback<MultipartContent> OnUploadCloseFile { get; set; }
+        public EventCallback<MultipartFormDataContent> OnUploadCloseFile { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -53,9 +52,7 @@ namespace PbxHub.Admin.Components.Attendants
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private ElementReference _inputOpenFile;
-        private ElementReference _inputCloseFile;
-
+        
         private async Task OnSubmitHandler()
         {
             form.Validate();
@@ -64,17 +61,6 @@ namespace PbxHub.Admin.Components.Attendants
                 AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == AttendantModel.timeZoneName);
                 AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
                 AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
-
-                if (AttendantModel.ttsForGreeting)
-                {
-                    AttendantModel.openGreetingSoundFileName = null;
-                    AttendantModel.closedGreetingSoundFileName = null;
-                }
-                else
-                {
-                    AttendantModel.openGreetingText = null;
-                    AttendantModel.closedGreetingText = null;
-                }
 
                 await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
             }
@@ -170,40 +156,36 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private async Task UploadOpenFile()
+        private async Task UploadOpenFile(InputFileChangeEventArgs e)
         {
-            foreach(var file in await FileReaderService.CreateReference(_inputOpenFile).EnumerateFilesAsync())
-            {
-                if (file != null)
-                {
-                    var fileInfo = await file.ReadFileInfoAsync();
-                    using(var ms = await file.CreateMemoryStreamAsync())
-                    {
-                        var content = new MultipartFormDataContent();
-                        content.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data");
-                        content.Add(new StreamContent(ms, Convert.ToInt32(ms.Length)), "Sound", fileInfo.Name);
-                        await OnUploadOpenFile.InvokeAsync(content);
-                    }
-                }
-            }
+            long maxFileSize = 1024 * 1024 * 15;
+            using var content = new MultipartFormDataContent();
+
+            var file = e.File;
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+
+            content.Add(
+                content: fileContent,
+                name: "file",
+                fileName: file.Name);
+
+            await OnUploadOpenFile.InvokeAsync(content);
         }
 
-        private async Task UploadCloseFile()
+        private async Task UploadCloseFile(InputFileChangeEventArgs e)
         {
-            foreach (var file in await FileReaderService.CreateReference(_inputCloseFile).EnumerateFilesAsync())
-            {
-                if (file != null)
-                {
-                    var fileInfo = await file.ReadFileInfoAsync();
-                    using (var ms = await file.CreateMemoryStreamAsync(4 * 1024))
-                    {
-                        var content = new MultipartFormDataContent();
-                        content.Headers.ContentDisposition = new ContentDispositionHeaderValue("form-data");
-                        content.Add(new StreamContent(ms, Convert.ToInt32(ms.Length)), "Sound", fileInfo.Name);
-                        await OnUploadCloseFile.InvokeAsync(content);
-                    }
-                }
-            }
+            long maxFileSize = 1024 * 1024 * 15;
+            using var content = new MultipartFormDataContent();
+
+            var file = e.File;
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+
+            content.Add(
+                content: fileContent,
+                name: "file",
+                fileName: file.Name);
+
+            await OnUploadCloseFile.InvokeAsync(content);
         }
     }
 }

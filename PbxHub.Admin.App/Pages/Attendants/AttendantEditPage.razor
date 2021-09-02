@@ -120,36 +120,44 @@
         IsProcessing = false;
     }
 
-    private async Task UploadOpenFile(MultipartContent content)
+    private async Task UploadOpenFile(MultipartFormDataContent content)
     {
         IsProcessing = true;
         try
         {
             var openFile = await ApiService.UploadSoundFile(ClientId, content);
-            AutoAttendant.openGreetingSoundFileName = openFile.soundId;
+            if (openFile != null)
+            {
+                AutoAttendant.ttsForGreeting = false;
+                AutoAttendant.openGreetingSoundFileName = openFile.soundId;
+            }
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            //Error.ProcessError(ex);
+            Error.ProcessError(ex);
         }
         IsProcessing = false;
     }
 
-    private async Task UploadCloseFile(MultipartContent content)
+    private async Task UploadCloseFile(MultipartFormDataContent content)
     {
         IsProcessing = true;
         try
         {
             var closeFile = await ApiService.UploadSoundFile(ClientId, content);
-            AutoAttendant.closedGreetingSoundFileName = closeFile.soundId;
+            if (closeFile != null)
+            {
+                AutoAttendant.ttsForGreeting = false;
+                AutoAttendant.closedGreetingSoundFileName = closeFile.soundId;
+            }
             StateHasChanged();
         }
-        catch (Exception ex)
+        catch (WebException ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            //Error.ProcessError(ex);
+            Error.ProcessError(ex);
         }
         IsProcessing = false;
     }

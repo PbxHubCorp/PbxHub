@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Components;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
+using System.Text.Json;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -147,7 +148,7 @@ namespace PbxHub.Admin.App.Services
 
         #region SoundFile
 
-        Task<SoundFile> UploadSoundFile(int clientId, MultipartContent content);
+        Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content);
 
         #endregion
     }
@@ -1227,18 +1228,28 @@ namespace PbxHub.Admin.App.Services
 
         #region SoundFile
 
-        public async Task<SoundFile> UploadSoundFile(int clientId, MultipartContent content)
+        public async Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content)
         {
-            var response = await _httpClient.PostJsonAsync<Response<SoundFile>>(
+            var response = await _httpClient.PostAsync(
                 $"/api/SoundFile/Upload/{clientId}",
                 content);
 
-            if (!response.Succeeded)
+            if (!response.IsSuccessStatusCode)
             {
-                throw new ResponseException(response.Error);
+                return null;
             }
 
-            return response.Data;
+            var result = JsonSerializer.Deserialize<Response<SoundFile>>(
+                await response.Content.ReadAsStringAsync(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+
+            if (!result.Succeeded)
+            {
+                return null;
+            }
+
+            return result.Data;
         }
 
         #endregion
