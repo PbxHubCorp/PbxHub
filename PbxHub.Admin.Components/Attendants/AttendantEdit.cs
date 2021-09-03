@@ -1,14 +1,13 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
-using Tewr.Blazor.FileReader;
 
 namespace PbxHub.Admin.Components.Attendants
 {
@@ -46,9 +45,6 @@ namespace PbxHub.Admin.Components.Attendants
 
         [Inject]
         public IDialogService DialogService { get; set; }
-
-        [Inject]
-        public IFileReaderService FileReaderService { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

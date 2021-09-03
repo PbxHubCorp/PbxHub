@@ -1,15 +1,14 @@
-using System;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System;
 using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Middlewares;
-using Tewr.Blazor.FileReader;
 
 namespace PbxHub.Admin.Server
 {
@@ -55,8 +54,6 @@ namespace PbxHub.Admin.Server
             {
                 client.BaseAddress = new Uri(Configuration["apiUrl"]);
             });
-
-            services.AddFileReaderService();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

@@ -12,7 +12,6 @@
 
   <ItemGroup>
     <PackageReference Include="MudBlazor" Version="5.0.15" />
-    <PackageReference Include="Tewr.Blazor.FileReader" Version="3.2.0.21211" />
   </ItemGroup>
 
   <ItemGroup>
