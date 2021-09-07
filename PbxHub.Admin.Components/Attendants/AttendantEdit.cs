@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Forms;
 using MudBlazor;
 using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
@@ -36,14 +37,18 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback OnDiscardAutoAttendant { get; set; }
 
+        [Parameter]
+        public EventCallback<MultipartFormDataContent> OnUploadOpenFile { get; set; }
+
+        [Parameter]
+        public EventCallback<MultipartFormDataContent> OnUploadCloseFile { get; set; }
+
         [Inject]
         public IDialogService DialogService { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private IBrowserFile OpenFile { get; set; }
-        private IBrowserFile CloseFile { get; set; }
-
+        
         private async Task OnSubmitHandler()
         {
             form.Validate();
@@ -52,17 +57,6 @@ namespace PbxHub.Admin.Components.Attendants
                 AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == AttendantModel.timeZoneName);
                 AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
                 AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
-
-                if (AttendantModel.ttsForGreeting)
-                {
-                    AttendantModel.openGreetingSoundFileName = null;
-                    AttendantModel.closedGreetingSoundFileName = null;
-                }
-                else
-                {
-                    AttendantModel.openGreetingText = null;
-                    AttendantModel.closedGreetingText = null;
-                }
 
                 await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
             }
@@ -158,22 +152,36 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private void UploadOpenFile(InputFileChangeEventArgs e)
+        private async Task UploadOpenFile(InputFileChangeEventArgs e)
         {
-            OpenFile = e.File;
-            if (AttendantModel != null)
-            {
-                AttendantModel.openGreetingSoundFileName = OpenFile.Name;
-            }
+            long maxFileSize = 1024 * 1024 * 15;
+            using var content = new MultipartFormDataContent();
+
+            var file = e.File;
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+
+            content.Add(
+                content: fileContent,
+                name: "file",
+                fileName: file.Name);
+
+            await OnUploadOpenFile.InvokeAsync(content);
         }
 
-        private void UploadCloseFile(InputFileChangeEventArgs e)
+        private async Task UploadCloseFile(InputFileChangeEventArgs e)
         {
-            CloseFile = e.File;
-            if (AttendantModel != null)
-            {
-                AttendantModel.closedGreetingSoundFileName = CloseFile.Name;
-            }
+            long maxFileSize = 1024 * 1024 * 15;
+            using var content = new MultipartFormDataContent();
+
+            var file = e.File;
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+
+            content.Add(
+                content: fileContent,
+                name: "file",
+                fileName: file.Name);
+
+            await OnUploadCloseFile.InvokeAsync(content);
         }
     }
 }

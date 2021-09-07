@@ -71,7 +71,7 @@
                         else
                         {
                             <MudGrid Justify="Justify.Center">
-                                <InputFile id="openFile" OnChange="@((e) => UploadOpenFile(e))" hidden />
+                                <InputFile id="openFile" OnChange="@((e) => UploadOpenFile(e))" hidden/>
                                 <MudItem xs="10" sm="10" md="7">
                                     <MudTextField @bind-Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" />
                                 </MudItem>
@@ -86,7 +86,7 @@
                                 </MudItem>
                                 <MudItem xs="2" sm="2" md="1">
                                     <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="closeFile" />
-                                </MudItem>                                
+                                </MudItem>
                             </MudGrid>
                         }
                         <MudGrid Justify="Justify.Center">

@@ -66,11 +66,19 @@ namespace PbxHub.Common
         {
             get
             {
-                return ttsForOpenGreeting;
+                if (ttsForOpenGreeting == true && ttsForClosedGreeting == true)
+                {
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
             }
             set
             {
                 ttsForOpenGreeting = value;
+                ttsForClosedGreeting = value;
             }
         }
     }

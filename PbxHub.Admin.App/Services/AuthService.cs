@@ -1,15 +1,10 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Security.Principal;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Components.Authorization;
-using Microsoft.Extensions.Configuration;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Middlewares;
 using PbxHub.Common;
@@ -19,12 +14,12 @@ namespace PbxHub.Admin.App.Services
     public interface IAuthService
     {
         Task<bool> Login(LoginInfo loginInfo);
+        Task<bool> RefreshToken(TokenRequest tokenRequest);
         Task Logout();
         Task<bool> ChangeTheme(int userId, bool darkMode);
         Task<bool> ChangePassword(LoginInfo loginInfo);
         Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
         Task<IEnumerable<AuthLevel>> GetAuthLevels();
-        Task<IIdentity> GetIdentity();
     }
 
     public class AuthService : IAuthService
@@ -44,7 +39,9 @@ namespace PbxHub.Admin.App.Services
         {
             var loginAsJson = JsonSerializer.Serialize(loginInfo);
 
-            var response = await _httpClient.PostAsync($"/api/Auth/Login", new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
+            var response = await _httpClient.PostAsync(
+                $"/api/Auth/Login",
+                new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
 
             if (!response.IsSuccessStatusCode)
             {
@@ -66,7 +63,34 @@ namespace PbxHub.Admin.App.Services
 
             (_authenticationStateProvider as ApiAuthenticationStateProvider).MakeUserAsAuthenticated();
 
-            var authState = await _authenticationStateProvider.GetAuthenticationStateAsync();
+            return true;
+        }
+
+        public async Task<bool> RefreshToken(TokenRequest tokenRequest)
+        {
+            var requestAsJson = JsonSerializer.Serialize(tokenRequest);
+
+            var response = await _httpClient.PostAsync(
+                $"/api/Auth/RefreshToken",
+                new StringContent(requestAsJson, Encoding.UTF8, "application/json"));
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return false;
+            }
+
+            var result = JsonSerializer.Deserialize<AuthToken>(
+                await response.Content.ReadAsStringAsync(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (!result.success)
+            {
+                return false;
+            }
+
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, result.token);
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, result.expiration);
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, result.darkMode);
 
             return true;
         }
@@ -84,7 +108,9 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<bool> ChangeTheme(int userId, bool darkMode)
         {
-            var response = await _httpClient.PostAsync($"/api/Auth/ChangeTheme/{userId}?darkMode={darkMode}", null);
+            var response = await _httpClient.PostAsync(
+                $"/api/Auth/ChangeTheme/{userId}?darkMode={darkMode}",
+                null);
 
             if (response.IsSuccessStatusCode)
             {
@@ -118,14 +144,8 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
         {
-            return await _httpClient.GetJsonAsync<IEnumerable<AuthLevel>>($"api/Auth/AuthLevels");
-        }
-
-        public async Task<IIdentity> GetIdentity()
-        {
-            var authState = await _authenticationStateProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-            return user.Identity;
+            return await _httpClient.GetJsonAsync<IEnumerable<AuthLevel>>(
+                $"api/Auth/AuthLevels");
         }
     }
 }

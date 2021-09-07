@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Components;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
 using System.Net.Http.Headers;
-using Microsoft.AspNetCore.Components;
+using System.Text.Json;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common;
@@ -142,6 +143,12 @@ namespace PbxHub.Admin.App.Services
         Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
         Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber);
         Task DeleteRootPhoneNumber(int id);
+
+        #endregion
+
+        #region SoundFile
+
+        Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content);
 
         #endregion
     }
@@ -1215,6 +1222,34 @@ namespace PbxHub.Admin.App.Services
         {
             await _httpClient.DeleteAsync(
                 $"/api/RootPhoneNumbers/{id}");
+        }
+
+        #endregion
+
+        #region SoundFile
+
+        public async Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content)
+        {
+            var response = await _httpClient.PostAsync(
+                $"/api/SoundFile/Upload/{clientId}",
+                content);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var result = JsonSerializer.Deserialize<Response<SoundFile>>(
+                await response.Content.ReadAsStringAsync(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+
+            if (!result.Succeeded)
+            {
+                return null;
+            }
+
+            return result.Data;
         }
 
         #endregion

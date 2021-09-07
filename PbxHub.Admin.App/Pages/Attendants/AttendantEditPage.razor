@@ -16,8 +16,10 @@
         {
             <DataLoading />
         }
-        <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants"
-                       CallFlows="@CallFlows" OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
+        <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" 
+                       Users="@Users" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows"
+                       OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
+                       OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" />
     </MudItem>
 </MudGrid>
 
@@ -109,6 +111,48 @@
             {
                 AutoAttendant = await ApiService.GetTemplateAutoAttendant(ClientId);
             }
+        }
+        catch (WebException ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task UploadOpenFile(MultipartFormDataContent content)
+    {
+        IsProcessing = true;
+        try
+        {
+            var openFile = await ApiService.UploadSoundFile(ClientId, content);
+            if (openFile != null)
+            {
+                AutoAttendant.ttsForGreeting = false;
+                AutoAttendant.openGreetingSoundFileName = openFile.soundId;
+            }
+            StateHasChanged();
+        }
+        catch (WebException ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task UploadCloseFile(MultipartFormDataContent content)
+    {
+        IsProcessing = true;
+        try
+        {
+            var closeFile = await ApiService.UploadSoundFile(ClientId, content);
+            if (closeFile != null)
+            {
+                AutoAttendant.ttsForGreeting = false;
+                AutoAttendant.closedGreetingSoundFileName = closeFile.soundId;
+            }
+            StateHasChanged();
         }
         catch (WebException ex)
         {
