@@ -22,12 +22,9 @@
                         </MudGrid>
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="8">
-                                <MudSelect T="string" Label="Timezone" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@AttendantModel.timeZoneName">
-                                    @foreach (var timeZone in PbxTimeZones)
-                                    {
-                                        <MudSelectItem Value="@timeZone.standardName">@timeZone.standardName</MudSelectItem>
-                                    }
-                                </MudSelect>
+                                <MudTextField @bind-Value="@AttendantModel.timeZoneName" Label="Time Zone" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => OnSelectTimeZoneHandler())" />
                             </MudItem>
                         </MudGrid>
                         <MudGrid Justify="Justify.Center">
@@ -111,7 +108,7 @@
                             <MudTd DataLabel="Email">@context.destinationType</MudTd>
                             <MudTd DataLabel="DID">@context.destinationName</MudTd>
                             <MudTd>
-                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowRoutingDlg(context))" />
+                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRoutingHandler(context))" />
                             </MudTd>
                         </RowTemplate>
                         <PagerContent>

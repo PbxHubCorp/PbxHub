@@ -17,19 +17,10 @@ namespace PbxHub.Admin.Components.Attendants
         public AutoAttendant AttendantModel { get; set; }
 
         [Parameter]
-        public List<DestinationType> DestinationTypes { get; set; }
+        public EventCallback OnSelectPbxTimeZone { get; set; }
 
         [Parameter]
-        public List<PbxTimeZone> PbxTimeZones { get; set; }
-
-        [Parameter]
-        public List<User> Users { get; set; }
-
-        [Parameter]
-        public List<AutoAttendant> AutoAttendants { get; set; }
-
-        [Parameter]
-        public List<CallFlow> CallFlows { get; set; }
+        public EventCallback<DigitRoute> OnEditRouting { get; set; }
 
         [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
@@ -48,13 +39,17 @@ namespace PbxHub.Admin.Components.Attendants
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        
+
+        private async Task OnSelectTimeZoneHandler()
+        {
+            await OnSelectPbxTimeZone.InvokeAsync();
+        }
+
         private async Task OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == AttendantModel.timeZoneName);
                 AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
                 AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
 
@@ -133,7 +128,12 @@ namespace PbxHub.Admin.Components.Attendants
             return null;
         }
 
-        private async Task ShowRoutingDlg(DigitRoute routing)
+        private async Task OnEditRoutingHandler(DigitRoute routing)
+        {
+            await OnEditRouting.InvokeAsync(routing);
+        }
+
+        /*private async Task ShowRoutingDlg(DigitRoute routing)
         {
             var parameters = new DialogParameters {
                 ["RoutingModel"] = routing,
@@ -150,7 +150,7 @@ namespace PbxHub.Admin.Components.Attendants
                 int index = AttendantModel.routing.FindIndex(dr => dr.digit == routing.digit);
                 AttendantModel.routing[index] = routing;
             }
-        }
+        }*/
 
         private async Task UploadOpenFile(InputFileChangeEventArgs e)
         {

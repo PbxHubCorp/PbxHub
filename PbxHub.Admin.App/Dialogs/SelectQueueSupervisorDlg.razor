@@ -17,7 +17,7 @@
                 <DataLoading />
             }
             <MudItem xs="12">
-                <EligibleQueueUserList QueueEligibleUsers="@Supervisors" TotalItems="@TotalItems" SelectedUsers="SelectedSupervisors"
+                <EligibleQueueUserList QueueEligibleUsers="@Supervisors" TotalItems="@TotalItems" SelectedUsers="@SelectedSupervisors"
                                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>

@@ -5,6 +5,7 @@
 
 @inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -16,15 +17,13 @@
         {
             <DataLoading />
         }
-        <AttendantEdit AttendantModel="@AutoAttendant" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes" 
-                       Users="@Users" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows"
+        <AttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" OnEditRouting="EditRouting"
                        OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
                        OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" />
     </MudItem>
 </MudGrid>
 
-@code
-{
+@code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -38,11 +37,6 @@
     public int ClientId { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
-    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
-    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
-    private List<User> Users { get; set; } = new List<User>();
-    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
-    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
@@ -60,6 +54,32 @@
     private void GotoList()
     {
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/attendants");
+    }
+
+    private async Task SelectPbxTimeZone()
+    {
+        var parameters = new DialogParameters { ["CurrentTimeZone"] = AutoAttendant.timeZone };
+        var dialog = DialogService.Show<SelectPbxTimezoneDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled && AutoAttendant != null)
+        {
+            AutoAttendant.timeZone = (PbxTimeZone)result.Data;
+        }
+        StateHasChanged();
+    }
+
+    private async Task EditRouting(DigitRoute routing)
+    {
+        var parameters = new DialogParameters { ["RoutingModel"] = routing, ["ClientId"] = ClientId };
+        var dialog = DialogService.Show<EditRoutingDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            routing = (DigitRoute)result.Data;
+            int index = AutoAttendant.routing.FindIndex(dr => dr.digit == routing.digit);
+            AutoAttendant.routing[index] = routing;
+        }
+        StateHasChanged();
     }
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)
@@ -97,12 +117,6 @@
         IsProcessing = true;
         try
         {
-            PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
-            DestinationTypes = (await ApiService.GetDestinationTypes()).ToList();
-            Users = (await ApiService.GetUsers(ClientId)).ToList();
-            AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
-            CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
-
             if (IsEditPage)
             {
                 AutoAttendant = await ApiService.GetAutoAttendant(Id);

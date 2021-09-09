@@ -18,8 +18,7 @@
             }
             <MudItem xs="12">
                 <EligibleNumberList PhoneNumbers="@PhoneNumbers" SelectedNumber="@SelectedNumber" TotalItems="@TotalItems"
-                                    OnSelectedPhoneNumber ="SelectPhoneNumber"
-                                    OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                                    OnSelectedPhoneNumber ="@SelectPhoneNumber" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
     </DialogContent>

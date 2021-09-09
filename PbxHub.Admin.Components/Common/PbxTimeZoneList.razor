@@ -1,0 +1,17 @@
+﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedPbxTimeZones"
+          MultiSelection="true" SelectedItemsChanged="@((HashSet<PbxTimeZone> selectedPbxTimeZones) => OnSelectedItemsChanged(selectedPbxTimeZones))"
+          ServerData="@(new Func<TableState, Task<TableData<PbxTimeZone>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<PbxTimeZone, object>(x => x.standardName))">Standard Name</MudTableSortLabel></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Standard Name">@context.standardName</MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+    </PagerContent>
+</MudTable>
