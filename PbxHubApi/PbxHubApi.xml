@@ -424,7 +424,7 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetTimeZones">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetTimeZones(PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
             <summary>
             Returns all eligable time zones
             </summary>

@@ -25,7 +25,7 @@ namespace PbxHubApi.Services
         Task<(bool, string)> GetPermission(LoginInfo loginInfo);
         Task<bool> ClientExistsById(int clientId);
         Task<List<DestinationType>> GetDetinationTypes();
-        Task<List<PbxTimeZone>> GetAllTimeZones();
+        Task<(List<PbxTimeZone>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText);
     }
 
     public class ClientService : IClientService
@@ -323,11 +323,24 @@ namespace PbxHubApi.Services
             });
         }
 
-        public async Task<List<PbxTimeZone>> GetAllTimeZones()
+        public async Task<(List<PbxTimeZone>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText)
         {
-            return await _context.PbxTimeZones
+            var timezones = await _context.PbxTimeZones
                 .AsNoTracking()
+                .Where(x => (string.IsNullOrEmpty(searchText) || x.StandardName.ToLower().Contains(searchText.ToLower())))
                 .ToListAsync();
+
+            int totalCount = timezones.Count;
+
+            if (pageSize > 0)
+            {
+                timezones = timezones
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (timezones, totalCount);
         }
 
         private async Task<bool> ClientChildrenExist(int clientId)
