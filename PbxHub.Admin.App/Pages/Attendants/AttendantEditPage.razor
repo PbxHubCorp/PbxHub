@@ -17,7 +17,8 @@
         {
             <DataLoading />
         }
-        <AttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" OnEditRouting="EditRouting"
+        <AttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" OnEditRouting="EditRouting" 
+                       OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))"
                        OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
                        OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" />
     </MudItem>
@@ -64,8 +65,8 @@
         if (!result.Cancelled && AutoAttendant != null)
         {
             AutoAttendant.timeZone = (PbxTimeZone)result.Data;
+            StateHasChanged();
         }
-        StateHasChanged();
     }
 
     private async Task EditRouting(DigitRoute routing)
@@ -78,8 +79,34 @@
             routing = (DigitRoute)result.Data;
             int index = AutoAttendant.routing.FindIndex(dr => dr.digit == routing.digit);
             AutoAttendant.routing[index] = routing;
+            StateHasChanged();
         }
-        StateHasChanged();
+    }
+
+    private async Task EditOpenHours(OpenHours openHours, int index)
+    {
+        var parameters = new DialogParameters { ["Title"] = $"Opne Hours {index}", ["OpenHoursModel"] = openHours };
+        var dialog = DialogService.Show<EditOpenHoursDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            openHours = (OpenHours)result.Data;
+            switch (index)
+            {
+                case 1:
+                    AutoAttendant.openHours1 = openHours;
+                    break;
+                case 2:
+                    AutoAttendant.openHours2 = openHours;
+                    break;
+                case 3:
+                    AutoAttendant.openHours3 = openHours;
+                    break;
+                default:
+                    break;
+            }
+            StateHasChanged();
+        }
     }
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)
