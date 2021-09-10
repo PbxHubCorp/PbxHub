@@ -89,7 +89,7 @@ else
                     <MudItem xs="12" sm="12" md="6">
                         <MudTextField @bind-Value="@NumberRouteModel.callerIdPoolName" Label="Caller ID Pool" Margin="Margin.Dense" Variant="Variant.Outlined"
                                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" 
-                                      OnAdornmentClick="@(() => ShowCallerIdPoolListDlg())" />
+                                      OnAdornmentClick="@(() => OnSelectCallerIdPoolHandler())" />
                     </MudItem>
                 </MudGrid>
             </MudForm>

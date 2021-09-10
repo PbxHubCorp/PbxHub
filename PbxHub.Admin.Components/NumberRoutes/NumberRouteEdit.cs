@@ -46,7 +46,7 @@ namespace PbxHub.Admin.Components.NumberRoutes
             await OnSelectNumber.InvokeAsync();
         }
 
-        private async Task ShowCallerIdPoolListDlg()
+        private async Task OnSelectCallerIdPoolHandler()
         {
             await OnSelectCallerIdPool.InvokeAsync();
         }

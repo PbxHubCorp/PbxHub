@@ -42,8 +42,9 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<User>> GetUsers(int clientId);
         Task<IEnumerable<User>> GetVoicemailUsers(int clientId);
         Task<IEnumerable<DestinationType>> GetDestinationTypes();
-
+        Task<(IEnumerable<PbxTimeZone>, int)> GetTimeZones(int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<PbxTimeZone>> GetTimeZones();
+        
 
         #endregion
 
@@ -482,6 +483,18 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
             return response.Data;
+        }
+
+        public async Task<(IEnumerable<PbxTimeZone>, int)> GetTimeZones(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PbxTimeZone>>>(
+                $"/api/Clients/PbxTimeZones?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()

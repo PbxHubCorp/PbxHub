@@ -1,0 +1,78 @@
+﻿@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+
+<MudDialog>
+    <TitleContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Digit @RoutingModel.digit Routing</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <MudGrid>
+            @if (IsProcessing)
+            {
+                <DataLoading />
+            }
+            <DigitRoutingEdit RoutingModel="@RoutingModel" DestinationTypes="@DestinationTypes" Users="@Users" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" />
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+            Submit Changes
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public DigitRoute RoutingModel { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private List<User> Users { get; set; } = new List<User>();
+    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
+
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+
+        IsProcessing = true;
+        try
+        {
+            DestinationTypes = (await ApiService.GetDestinationTypes()).ToList();
+            Users = (await ApiService.GetUsers(ClientId)).ToList();
+            AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
+            CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
+        }
+        catch (Exception ex)
+        {
+
+        }
+        IsProcessing = false;
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private void OnSubmitHandler()
+    {
+        MudDialog.Close(DialogResult.Ok<DigitRoute>(RoutingModel));
+    }
+}

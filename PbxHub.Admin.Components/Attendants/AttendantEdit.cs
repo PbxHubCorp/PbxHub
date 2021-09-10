@@ -17,19 +17,13 @@ namespace PbxHub.Admin.Components.Attendants
         public AutoAttendant AttendantModel { get; set; }
 
         [Parameter]
-        public List<DestinationType> DestinationTypes { get; set; }
+        public EventCallback OnSelectPbxTimeZone { get; set; }
 
         [Parameter]
-        public List<PbxTimeZone> PbxTimeZones { get; set; }
+        public EventCallback<(OpenHours, int)> OnEditOpenHours { get; set; }
 
         [Parameter]
-        public List<User> Users { get; set; }
-
-        [Parameter]
-        public List<AutoAttendant> AutoAttendants { get; set; }
-
-        [Parameter]
-        public List<CallFlow> CallFlows { get; set; }
+        public EventCallback<DigitRoute> OnEditRouting { get; set; }
 
         [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
@@ -48,13 +42,17 @@ namespace PbxHub.Admin.Components.Attendants
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        
+
+        private async Task OnSelectTimeZoneHandler()
+        {
+            await OnSelectPbxTimeZone.InvokeAsync();
+        }
+
         private async Task OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                AttendantModel.timeZone = PbxTimeZones.FirstOrDefault(tz => tz.standardName == AttendantModel.timeZoneName);
                 AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
                 AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
 
@@ -67,16 +65,17 @@ namespace PbxHub.Admin.Components.Attendants
             await OnDiscardAutoAttendant.InvokeAsync();
         }
 
-        private async Task ShowOpenHoursDlg(string title, OpenHours openHours, int index = 1)
+        private async Task OnEditOpenHoursHandler(OpenHours openHours, int index = 1)
         {
-            var parameters = new DialogParameters { ["Title"] = title, ["OpenHoursModel"] = openHours };
+            await OnEditOpenHours.InvokeAsync((openHours, index));
+            /*var parameters = new DialogParameters { ["Title"] = title, ["OpenHoursModel"] = openHours };
             var dialog = DialogService.Show<OpenHoursDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
                 OpenHours openHoursModel = (OpenHours)result.Data;
                 SetOpenHours(openHoursModel, index);
-            }
+            }*/
         }
 
         private string OpenHoursString(OpenHours openHours)
@@ -96,7 +95,7 @@ namespace PbxHub.Admin.Components.Attendants
             return null;
         }
 
-        private void SetOpenHours(OpenHours openHours, int curOpenHoursId)
+        /*private void SetOpenHours(OpenHours openHours, int curOpenHoursId)
         {
             switch (curOpenHoursId)
             {
@@ -112,7 +111,7 @@ namespace PbxHub.Admin.Components.Attendants
                 default:
                     break;
             }
-        }
+        }*/
 
         private async Task ShowDidListDlg()
         {
@@ -133,7 +132,12 @@ namespace PbxHub.Admin.Components.Attendants
             return null;
         }
 
-        private async Task ShowRoutingDlg(DigitRoute routing)
+        private async Task OnEditRoutingHandler(DigitRoute routing)
+        {
+            await OnEditRouting.InvokeAsync(routing);
+        }
+
+        /*private async Task ShowRoutingDlg(DigitRoute routing)
         {
             var parameters = new DialogParameters {
                 ["RoutingModel"] = routing,
@@ -150,9 +154,9 @@ namespace PbxHub.Admin.Components.Attendants
                 int index = AttendantModel.routing.FindIndex(dr => dr.digit == routing.digit);
                 AttendantModel.routing[index] = routing;
             }
-        }
+        }*/
 
-        private async Task UploadOpenFile(InputFileChangeEventArgs e)
+        private async Task OnUploadOpenFileHandler(InputFileChangeEventArgs e)
         {
             long maxFileSize = 1024 * 1024 * 15;
             using var content = new MultipartFormDataContent();
@@ -168,7 +172,7 @@ namespace PbxHub.Admin.Components.Attendants
             await OnUploadOpenFile.InvokeAsync(content);
         }
 
-        private async Task UploadCloseFile(InputFileChangeEventArgs e)
+        private async Task OnUploadCloseFileHandler(InputFileChangeEventArgs e)
         {
             long maxFileSize = 1024 * 1024 * 15;
             using var content = new MultipartFormDataContent();
