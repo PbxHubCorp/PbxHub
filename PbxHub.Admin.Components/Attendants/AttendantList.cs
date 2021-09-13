@@ -57,13 +57,13 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        private void OnSearch(string text)
+        private void OnSearchHandler(string text)
         {
             SearchText = text;
             _ = table.ReloadServerData();
         }
 
-        private async Task<TableData<AutoAttendant>> Reload(TableState state)
+        private async Task<TableData<AutoAttendant>> OnReloadTableHandler(TableState state)
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 

@@ -48,70 +48,10 @@ namespace PbxHub.Admin.Components.Attendants
             await OnSelectPbxTimeZone.InvokeAsync();
         }
 
-        private async Task OnSubmitHandler()
-        {
-            form.Validate();
-            if (ValidSuccess)
-            {
-                AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
-                AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
-
-                await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
-            }
-        }
-
-        private async Task OnDiscardHandler()
-        {
-            await OnDiscardAutoAttendant.InvokeAsync();
-        }
-
         private async Task OnEditOpenHoursHandler(OpenHours openHours, int index = 1)
         {
             await OnEditOpenHours.InvokeAsync((openHours, index));
-            /*var parameters = new DialogParameters { ["Title"] = title, ["OpenHoursModel"] = openHours };
-            var dialog = DialogService.Show<OpenHoursDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                OpenHours openHoursModel = (OpenHours)result.Data;
-                SetOpenHours(openHoursModel, index);
-            }*/
         }
-
-        private string OpenHoursString(OpenHours openHours)
-        {
-            if (openHours != null)
-            {
-                string startDayStr = openHours.startDay.ToString();
-                DateTime startTime;
-                DateTime.TryParse(openHours.startTime, out startTime);
-                string startTimeStr = startTime.ToString("hh:mm tt");
-                string endDayStr = openHours.endDay.ToString();
-                DateTime endTime;
-                DateTime.TryParse(openHours.endTime, out endTime);
-                string endTimeStr = endTime.ToString("hh:mm tt");
-                return startDayStr + " - " + endDayStr + " " + startTimeStr + " to " + endTimeStr;
-            }
-            return null;
-        }
-
-        /*private void SetOpenHours(OpenHours openHours, int curOpenHoursId)
-        {
-            switch (curOpenHoursId)
-            {
-                case 1:
-                    AttendantModel.openHours1 = openHours;
-                    break;
-                case 2:
-                    AttendantModel.openHours2 = openHours;
-                    break;
-                case 3:
-                    AttendantModel.openHours3 = openHours;
-                    break;
-                default:
-                    break;
-            }
-        }*/
 
         private async Task ShowDidListDlg()
         {
@@ -124,37 +64,6 @@ namespace PbxHub.Admin.Components.Attendants
                 AttendantModel.didList = data.ToList();
             }
         }
-
-        private string PlanNameLength(string planName)
-        {
-            if (planName.Length > 50)
-                return "Plan name must be smaller than length 50";
-            return null;
-        }
-
-        private async Task OnEditRoutingHandler(DigitRoute routing)
-        {
-            await OnEditRouting.InvokeAsync(routing);
-        }
-
-        /*private async Task ShowRoutingDlg(DigitRoute routing)
-        {
-            var parameters = new DialogParameters {
-                ["RoutingModel"] = routing,
-                ["DestinationTypes"] = DestinationTypes,
-                ["Users"] = Users,
-                ["AutoAttendants"] = AutoAttendants,
-                ["CallFlows"] = CallFlows
-            };
-            var dialog = DialogService.Show<RoutingEditDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                routing = (DigitRoute)result.Data;
-                int index = AttendantModel.routing.FindIndex(dr => dr.digit == routing.digit);
-                AttendantModel.routing[index] = routing;
-            }
-        }*/
 
         private async Task OnUploadOpenFileHandler(InputFileChangeEventArgs e)
         {
@@ -186,6 +95,52 @@ namespace PbxHub.Admin.Components.Attendants
                 fileName: file.Name);
 
             await OnUploadCloseFile.InvokeAsync(content);
+        }
+
+        private async Task OnEditRoutingHandler(DigitRoute routing)
+        {
+            await OnEditRouting.InvokeAsync(routing);
+        }
+
+        private async Task OnSubmitHandler()
+        {
+            form.Validate();
+            if (ValidSuccess)
+            {
+                AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
+                AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
+
+                await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
+            }
+        }
+
+        private async Task OnDiscardHandler()
+        {
+            await OnDiscardAutoAttendant.InvokeAsync();
+        }
+
+        private string ValidatePlanNameLength(string planName)
+        {
+            if (planName.Length > 50)
+                return "Plan name must be smaller than length 50";
+            return null;
+        }
+
+        private string OpenHoursString(OpenHours openHours)
+        {
+            if (openHours != null)
+            {
+                string startDayStr = openHours.startDay.ToString();
+                DateTime startTime;
+                DateTime.TryParse(openHours.startTime, out startTime);
+                string startTimeStr = startTime.ToString("hh:mm tt");
+                string endDayStr = openHours.endDay.ToString();
+                DateTime endTime;
+                DateTime.TryParse(openHours.endTime, out endTime);
+                string endTimeStr = endTime.ToString("hh:mm tt");
+                return startDayStr + " - " + endDayStr + " " + startTimeStr + " to " + endTimeStr;
+            }
+            return null;
         }
     }
 }

@@ -17,7 +17,7 @@
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="8">
                                 <MudTextField @bind-Value="@AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                              Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(PlanNameLength))" />
+                                              Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(ValidatePlanNameLength))" />
                             </MudItem>
                         </MudGrid>
                         <MudGrid Justify="Justify.Center">

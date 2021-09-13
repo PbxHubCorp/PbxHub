@@ -14,9 +14,6 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
             Submit
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnClearHandler())">
-            Clear
-        </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
             Cancel
         </MudButton>
@@ -36,22 +33,6 @@
     private void OnSubmitHandler()
     {
         MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
-        @*form.Validate();
-        if (ValidSuccess)
-        {
-            OpenHoursModel.startDay = StartDay;
-            OpenHoursModel.endDay = EndDay;
-            OpenHoursModel.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
-            OpenHoursModel.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
-            
-        }*@
-    }
-
-    private void OnClearHandler()
-    {
-        @*startTimeSpan = new TimeSpan(0, 0, 0);
-        endTimeSpan = new TimeSpan(0, 0, 0);
-        InitDayChecked(true);*@
     }
 
     private void OnCancelHandler()
