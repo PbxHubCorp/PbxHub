@@ -12,6 +12,12 @@ namespace PbxHub.Admin.Components.Attendants
         public OpenHours OpenHoursModel { get; set; }
 
         [Parameter]
+        public MudForm Form { get; set; }
+
+        [Parameter]
+        public bool ValidSuccess { get; set; }
+
+        [Parameter]
         public EventCallback<OpenHours> SubmitChanged { get; set; }
 
         private Dictionary<int, bool> DayChecked { get; set; }
@@ -19,8 +25,7 @@ namespace PbxHub.Admin.Components.Attendants
         private TimeSpan? endTimeSpan { get; set; }
         private DayOfWeek StartDay { get; set; }
         private DayOfWeek EndDay { get; set; }
-        private MudForm form { get; set; }
-        private bool ValidSuccess { get; set; }
+        
 
         protected override void OnParametersSet()
         {
@@ -58,45 +63,7 @@ namespace PbxHub.Admin.Components.Attendants
             }
         }
 
-        /*private void OnSubmitHandler()
-        {
-            form.Validate();
-            if (ValidSuccess)
-            {
-                OpenHoursModel.startDay = StartDay;
-                OpenHoursModel.endDay = EndDay;
-                OpenHoursModel.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
-                OpenHoursModel.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
-                MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
-            }
-        }
-
-        private void OnClearHandler()
-        {
-            startTimeSpan = new TimeSpan(0, 0, 0);
-            endTimeSpan = new TimeSpan(0, 0, 0);
-            InitDayChecked(true);
-        }
-
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
-        }*/
-
-        private string GetDateTimeFromTimespan(TimeSpan value)
-        {
-            DateTime curDate = DateTime.Today + value;
-            return curDate.ToString("yyyy-MM-ddTHH:mm");
-        }
-
-        private TimeSpan GetTimeSpan(string time)
-        {
-            DateTime timeValue;
-            DateTime.TryParse(time, out timeValue);
-            return timeValue.TimeOfDay;
-        }
-
-        private void OnCheckChanged(DayOfWeek day)
+        private void OnCheckChangedHandler(DayOfWeek day)
         {
             if (day <= StartDay)
             {
@@ -153,6 +120,31 @@ namespace PbxHub.Admin.Components.Attendants
             OpenHoursModel.startDay = StartDay;
             OpenHoursModel.endDay = EndDay;
             InitDayChecked();
+        }
+
+        private void OnStartTimeChangedHandler(TimeSpan? startTime)
+        {
+            startTimeSpan = startTime;
+            OpenHoursModel.startTime = GetDateTimeFromTimespan(startTime.Value);
+        }
+
+        private void OnEndTimeChangedHandler(TimeSpan? endTime)
+        {
+            endTimeSpan = endTime;
+            OpenHoursModel.endTime = GetDateTimeFromTimespan(endTime.Value);
+        }
+
+        private string GetDateTimeFromTimespan(TimeSpan value)
+        {
+            DateTime curDate = DateTime.Today + value;
+            return curDate.ToString("yyyy-MM-ddTHH:mm");
+        }
+
+        private TimeSpan GetTimeSpan(string time)
+        {
+            DateTime timeValue;
+            DateTime.TryParse(time, out timeValue);
+            return timeValue.TimeOfDay;
         }
     }
 }
