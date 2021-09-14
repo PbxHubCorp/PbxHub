@@ -1,0 +1,86 @@
+﻿@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+
+<MudDialog>
+    <TitleContent>
+        <MudGrid Justify="Justify.Center">
+            <MudItem>
+                <MudText Typo="Typo.h6">User List</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <MudGrid>
+            @if (IsProcessing)
+            {
+                <DataLoading />
+            }
+            <MudItem xs="12">
+                <EligibleUserList Users="@Users" SelectedUser="@SelectedUser" TotalItems="@TotalItems" OnSelectedUser="@SelectUser"
+                                  OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    [Parameter]
+    public int UserId { get; set; }
+
+    private List<User> Users { get; set; } = new List<User>();
+    private int TotalItems { get; set; }
+    private User SelectedUser { get; set; }
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
+    private void OnAssignHandler()
+    {
+        MudDialog.Close(DialogResult.Ok<User>(SelectedUser));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (users, totalItems) = await ApiService.GetUsers(ClientId, pageNumber, pageSize, searchText);
+            Users = users.ToList();
+            TotalItems = totalItems;
+            SelectedUser = Users.Find(x => x.userId == UserId);
+        }
+        catch (Exception)
+        {
+        }
+        IsProcessing = false;
+    }
+
+    private void SelectUser(User user)
+    {
+        SelectedUser = user;
+    }
+}
