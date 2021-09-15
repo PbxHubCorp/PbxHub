@@ -11,7 +11,7 @@ namespace PbxHubApi.Services
 {
     public interface ISoundFileService
     {
-        Task<SoundFileDto> CreateSoundFile(int clientId, MemoryStream stream);
+        Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream);
     }
 
     public class SoundFileService : ISoundFileService
@@ -23,12 +23,13 @@ namespace PbxHubApi.Services
             _context = context;
         }
 
-        public async Task<SoundFileDto> CreateSoundFile(int clientId, MemoryStream stream)
+        public async Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream)
         {
             SoundFile sf = new SoundFile();
 
             sf.ClientId = clientId;
             sf.SystemSound = true;
+            sf.SoundFileId = filename;
             sf.EntryDate = DateTime.UtcNow;
             sf.LastAccessDate = DateTime.UtcNow;
             sf.ExpirationDate = DateTime.UtcNow.AddYears(1);

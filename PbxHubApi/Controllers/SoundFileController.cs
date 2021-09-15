@@ -59,7 +59,7 @@ namespace PbxHubApi.Controllers
                         fs.Read(bytes, 0, (int)fs.Length);
                         target.Write(bytes, 0, (int)fs.Length);
                         fs.Close();
-                        var sfDto = await _sfs.CreateSoundFile(clientId, target);
+                        var sfDto = await _sfs.CreateSoundFile(clientId, fileName, target);
                         return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto)) : BadRequest();
                     }
                 }
