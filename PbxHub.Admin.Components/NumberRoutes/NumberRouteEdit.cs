@@ -88,5 +88,12 @@ namespace PbxHub.Admin.Components.NumberRoutes
         {
             await OnDiscardNumberRoute.InvokeAsync();
         }
+
+        private void OnTypeChangedHandler(string value)
+        {
+            NumberRouteModel.destinationTypeName = value;
+            DestinationType type = DestinationTypes.Find(x => x.name.ToLower() == value.ToLower());
+            NumberRouteModel.destination.type = type;
+        }
     }
 }

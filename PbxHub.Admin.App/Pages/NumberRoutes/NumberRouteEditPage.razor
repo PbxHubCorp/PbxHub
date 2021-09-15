@@ -69,7 +69,7 @@
                 NumberRoute = new NumberRoute();
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
