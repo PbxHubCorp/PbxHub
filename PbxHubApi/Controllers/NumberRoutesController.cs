@@ -7,6 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -126,7 +127,7 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            var numberRoute = await _nrs.UpdateNumberRoute((int)nr.ClientId, nr);
+            var numberRoute = await _nrs.UpdateNumberRoute(numberRouteId, nr);
 
             return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
         }
@@ -172,6 +173,23 @@ namespace PbxHubApi.Controllers
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
             var (pagedData, totalRecords) = await _nrs.GetPhoneNumbersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<PhoneNumber>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
+        /// Get the available users for setting as the first user
+        /// </summary>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
+        /// <returns></returns>
+        [HttpGet("EligibleFirstUsers")]
+        public async Task<ActionResult<IEnumerable<UserLite>>> GetFirstUsers([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _nrs.GetFirstUsersByClientId(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<UserLite>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
     }
