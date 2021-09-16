@@ -7,5 +7,6 @@ namespace PbxHubApi.Common.NumberRouteModels
         public PhoneNumber PhoneNumber { get; set; }
         public bool HasRoute { get; set; }
         public string ClientName { get; set; }
+        public bool Archive { get; set; }
     }
 }
