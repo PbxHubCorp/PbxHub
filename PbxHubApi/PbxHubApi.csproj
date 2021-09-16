@@ -9,11 +9,11 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DocumentationFile>E:\PbxHubApi\PbxHubApi\PbxHubApi.xml</DocumentationFile>
+    <DocumentationFile>bin\PbxHubApi.xml</DocumentationFile>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
-    <DocumentationFile>E:\PbxHubApi\PbxHubApi\PbxHubApi.xml</DocumentationFile>
+    <DocumentationFile>bin\PbxHubApi.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>

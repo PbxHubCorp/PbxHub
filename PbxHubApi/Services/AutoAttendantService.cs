@@ -195,6 +195,7 @@ namespace PbxHubApi.Services
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlayTTS;
+                            x.Note = "PlayTTS Closed";
                         }
                         else
                         {
@@ -209,6 +210,7 @@ namespace PbxHubApi.Services
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Closed";
                         }
                         else
                         {
@@ -225,6 +227,7 @@ namespace PbxHubApi.Services
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlayTTS;
+                            x.Note = "PlayTTS Open";
                         }
                         else
                         {
@@ -239,6 +242,7 @@ namespace PbxHubApi.Services
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Open";
                         }
                         else
                         {
@@ -471,6 +475,7 @@ namespace PbxHubApi.Services
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlayTTS;
+                            x.Note = "PlayTTS Closed";
                             _context.Entry(x).State = EntityState.Modified;
                         }
                         else
@@ -480,11 +485,12 @@ namespace PbxHubApi.Services
                     }
                     else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && naa.ClosedGreetingSoundFileName != default)
                     {
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.ClosedGreetingText);
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.ClosedGreetingSoundFileName);
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Closed";
                             _context.Entry(x).State = EntityState.Modified;
                         }
                         else
@@ -502,6 +508,7 @@ namespace PbxHubApi.Services
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlayTTS;
+                            x.Note = "PlayTTS Open";
                             _context.Entry(x).State = EntityState.Modified;
                         }
                         else
@@ -509,7 +516,7 @@ namespace PbxHubApi.Services
                             //ADDLOG: Add Logging Debug.WriteLine(specialargs)
                         }
                     }
-                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && naa.OpenGreetingSoundFileName != default)
+                    else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && naa.OpenGreetingSoundFileName != default)
                     {
                         //FIXTHIS: Change to Sound File
                         var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.OpenGreetingSoundFileName);
@@ -517,6 +524,7 @@ namespace PbxHubApi.Services
                         {
                             x.SpecialArgs = specialargs;
                             x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Open";
                             _context.Entry(x).State = EntityState.Modified;
                         }
                         else
