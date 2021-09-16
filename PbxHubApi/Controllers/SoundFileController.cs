@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -11,6 +12,10 @@ using PbxHubApi.Common.DtoModels;
 
 namespace PbxHubApi.Controllers
 {
+    /// <summary>
+    /// Manage the Sound files for greeting in AutoAttendant
+    /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class SoundFileController : ControllerBase
@@ -22,6 +27,11 @@ namespace PbxHubApi.Controllers
             _sfs = sfs;
         }
 
+        /// <summary>
+        /// Upload the sound file
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <returns></returns>
         [Route("Upload/{clientId}")]
         [HttpPost, DisableRequestSizeLimit]
         public async Task<ActionResult<SoundFileDto>> Upload(int clientId)
@@ -53,13 +63,17 @@ namespace PbxHubApi.Controllers
                     int ret = Native.ConvertSound(inputPath, outputPath);
 
                     using (var target = new MemoryStream())
-                    using (FileStream fs = new FileStream(outputPath, FileMode.Open, FileAccess.Read))
+                    using (var fs = new FileStream(outputPath, FileMode.Open, FileAccess.Read))
                     {
                         byte[] bytes = new byte[fs.Length];
                         fs.Read(bytes, 0, (int)fs.Length);
                         target.Write(bytes, 0, (int)fs.Length);
                         fs.Close();
                         var sfDto = await _sfs.CreateSoundFile(clientId, fileName, target);
+
+                        System.IO.File.Delete(inputPath);
+                        System.IO.File.Delete(outputPath);
+
                         return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto)) : BadRequest();
                     }
                 }

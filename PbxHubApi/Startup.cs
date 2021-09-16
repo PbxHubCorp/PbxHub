@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -11,9 +8,11 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System;
+using System.IO;
+using System.Text;
 using PbxHubApi.Services;
 using PbxHubApi.Database.Contexts;
-using Microsoft.Extensions.FileProviders;
 
 namespace PbxHubApi
 {

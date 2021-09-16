@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
 
@@ -22,6 +23,8 @@ namespace PbxHubApi.Services
         Task<bool> NumberRouteExistsById(int routeId);
         Task<(List<PhoneNumber>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<int> GetPhoneNumbersCount(int clientId, string searchText);
+        Task<(List<UserLite>, int)> GetFirstUsersByClientId(int pageNumber, int pageSize, string searchText);
+        Task<int> GetFirstUsersCount(int clientId, string searchText);
     }
 
     public class NumberRoutingService : INumberRoutingService
@@ -435,6 +438,58 @@ namespace PbxHubApi.Services
             }
 
             return ret.Count;
+        }
+
+        public async Task<(List<UserLite>, int)> GetFirstUsersByClientId(int pageNumber, int pageSize, string searchText)
+        {
+            var firstUsers = new List<UserLite>();
+
+            var userVariables = await _context.UserVariables
+                .Where(x => x.VariableName == "userfirstdestination")
+                .ToListAsync();
+
+            foreach(var x in userVariables)
+            {
+                var phoneUser = await _context.PhoneUsers.FindAsync(x.UserId);
+                var ret = UserLite.ToDto(phoneUser);
+                firstUsers.Add(ret);
+            }
+
+            firstUsers = firstUsers
+                .FindAll(x => (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())));
+
+            int totalCount = firstUsers.Count;
+
+            if (pageSize > 0)
+            {
+                firstUsers = firstUsers
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (firstUsers, totalCount);
+        }
+
+        public async Task<int> GetFirstUsersCount(int clientId, string searchText)
+        {
+            var firstUsers = new List<UserLite>();
+
+            var userVariables = await _context.UserVariables
+                .Where(x => x.VariableName == "userfirstdestination")
+                .ToListAsync();
+
+            foreach (var x in userVariables)
+            {
+                var phoneUser = await _context.PhoneUsers.FindAsync(x.UserId);
+                var ret = UserLite.ToDto(phoneUser);
+                firstUsers.Add(ret);
+            }
+
+            firstUsers = firstUsers
+                .FindAll(x => (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())));
+
+            return firstUsers.Count;
         }
 
         private async Task<NumberRoute> ToNumberRoute(NumberPool np)
