@@ -127,6 +127,8 @@ namespace PbxHub.Admin.App.Services
         Task DeleteNumberRoute(int numberRouteId);
         Task<(IEnumerable<PhoneNumber>, int)> GetEligiblePhoneNumbers(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId);
+        Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int pageNumber, int pageSize, string searchText);
+        Task<IEnumerable<UserLite>> GetEligibleFirstUsers();
 
         #endregion
 
@@ -143,6 +145,7 @@ namespace PbxHub.Admin.App.Services
 
         Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
         Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber);
+        Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber);
         Task DeleteRootPhoneNumber(int id);
 
         #endregion
@@ -1149,6 +1152,31 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
+        public async Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<UserLite>>>(
+                $"/api/NumberRoutes/EligibleFirstUsers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+        public async Task<IEnumerable<UserLite>> GetEligibleFirstUsers()
+        {
+            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<UserLite>>>(
+                $"/api/NumberRoutes/EligibleFirstUsers");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
         #endregion
 
         #region BlockNumber
@@ -1220,6 +1248,20 @@ namespace PbxHub.Admin.App.Services
         public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber)
         {
             var response = await _httpClient.PostJsonAsync<Response<RootPhoneNumber>>(
+                $"/api/RootPhoneNumbers",
+                phoneNumber);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<RootPhoneNumber>>(
                 $"/api/RootPhoneNumbers",
                 phoneNumber);
 

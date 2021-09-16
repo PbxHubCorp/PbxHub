@@ -18,7 +18,7 @@
             }
             <MudItem xs="12">
                 <EligibleAutoAttendantList AutoAttendants="@AutoAttendants" SelectedAutoAttendant="@SelectedAutoAttendant" TotalItems="@TotalItems"
-                                           OnSelectedAutoAttendant="@SelectAutoAttendant" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                                           OnSelectedAutoAttendant="SelectAutoAttendant" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
     </DialogContent>

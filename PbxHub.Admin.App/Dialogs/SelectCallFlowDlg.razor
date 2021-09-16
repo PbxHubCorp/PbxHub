@@ -18,7 +18,7 @@
             }
             <MudItem xs="12">
                 <EligibleCallFlowList CallFlows="@CallFlows" SelectedCallFlow="@SelectedCallFlow" TotalItems="@TotalItems"
-                                      OnSelectedCallFlow="@SelectCallFlow" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                                      OnSelectedCallFlow="SelectCallFlow" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
     </DialogContent>

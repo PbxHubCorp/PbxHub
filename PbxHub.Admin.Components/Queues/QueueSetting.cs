@@ -55,7 +55,7 @@ namespace PbxHub.Admin.Components.Queues
             }            
         }
 
-        private async Task OnShowDidList()
+        private async Task OnShowDidListHandler()
         {
             var parameters = new DialogParameters { ["Dids"] = QueueModel.didList == null ? new List<Did>() : QueueModel.didList };
             var dialog = DialogService.Show<DidListsDlg>(null, parameters);

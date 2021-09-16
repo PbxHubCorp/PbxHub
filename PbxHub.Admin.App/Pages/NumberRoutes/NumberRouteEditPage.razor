@@ -113,12 +113,12 @@
     private async Task SelectFirstUser()
     {
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserId"] = NumberRoute.userFirst != null ? NumberRoute.userFirst.id : 0 };
-        var dialog = DialogService.Show<SelectUserDlg>(null, parameters);
+        var dialog = DialogService.Show<SelectFirstUserDlg>(null, parameters);
         var result = await dialog.Result;
         if (!result.Cancelled && NumberRoute != null)
         {
-            User user = (User)result.Data;
-            if (user == null)
+            UserLite userLite = (UserLite)result.Data;
+            if (userLite == null)
             {
                 NumberRoute.userFirstName = "None";
                 NumberRoute.userFirst.id = 0;
@@ -127,10 +127,8 @@
             }
             else
             {
-                NumberRoute.userFirstName = user.fullName;
-                NumberRoute.userFirst.id = user.userId;
-                NumberRoute.userFirst.firstName = user.firstName;
-                NumberRoute.userFirst.lastName = user.lastName;
+                NumberRoute.userFirstName = userLite.fullName;
+                NumberRoute.userFirst = userLite;
             }
         }
         StateHasChanged();

@@ -39,7 +39,7 @@ else
                             <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">DID: </MudText>
                             <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
                                 @UserModel.didListStr
-                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.ViewList" Color="Color.Info" OnClick="@(() => ShowDidListDlg())" />
+                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.ViewList" Color="Color.Info" OnClick="@(() => OnShowDidListHandler())" />
                             </MudText>
                         </MudItem>
                         <MudItem xs="12" sm="12" md="12" Class="ma-1">

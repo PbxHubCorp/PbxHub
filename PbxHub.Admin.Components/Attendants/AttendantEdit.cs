@@ -53,7 +53,7 @@ namespace PbxHub.Admin.Components.Attendants
             await OnEditOpenHours.InvokeAsync((openHours, index));
         }
 
-        private async Task ShowDidListDlg()
+        private async Task OnShowDidListHandler()
         {
             var parameters = new DialogParameters { ["Dids"] = AttendantModel.didList };
             var dialog = DialogService.Show<DidListsDlg>(null, parameters);

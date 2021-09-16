@@ -21,7 +21,7 @@ namespace PbxHub.Admin.Components.Users
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private void ShowDidListDlg()
+        private void OnShowDidListHandler()
         {
             var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
             DialogService.Show<DidListsDlg>(null, parameters);

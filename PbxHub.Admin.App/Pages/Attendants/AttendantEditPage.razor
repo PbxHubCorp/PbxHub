@@ -170,7 +170,7 @@
             if (openFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
-                AutoAttendant.openGreetingSoundFileName = openFile.soundId;
+                AutoAttendant.openGreetingSoundFileName = openFile.soundFile;
             }
             StateHasChanged();
         }
@@ -191,7 +191,7 @@
             if (closeFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
-                AutoAttendant.closedGreetingSoundFileName = closeFile.soundId;
+                AutoAttendant.closedGreetingSoundFileName = closeFile.soundFile;
             }
             StateHasChanged();
         }
