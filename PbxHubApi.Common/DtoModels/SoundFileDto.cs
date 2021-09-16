@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using PbxHubApi.Database.PbxSoundModels;
 
 namespace PbxHubApi.Common.DtoModels
@@ -11,6 +7,7 @@ namespace PbxHubApi.Common.DtoModels
     {
         public int Id { get; set; }
         public Guid SoundId { get; set; }
+        public string SoundFile { get; set; }
         public int? ClientId { get; set; }
 
         public static SoundFileDto ToDto(SoundFile sf) =>
@@ -18,6 +15,7 @@ namespace PbxHubApi.Common.DtoModels
             {
                 Id = sf.Id,
                 SoundId = sf.SoundId,
+                SoundFile = sf.SoundFileId,
                 ClientId = sf.ClientId
             };
     }

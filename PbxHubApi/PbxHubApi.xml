@@ -479,6 +479,14 @@
             <param name="searchFilter"></param>
             <returns></returns>
         </member>
+        <member name="M:PbxHubApi.Controllers.NumberRoutesController.GetFirstUsers(PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
+            <summary>
+            Get the available users for setting as the first user
+            </summary>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
+            <returns></returns>
+        </member>
         <member name="T:PbxHubApi.Controllers.QueueMembersController">
             <summary>
             Queue member has its own controller because there a few configurable options for each memeber per queue
@@ -658,6 +666,18 @@
             Should only be available to the Administrator and customer service rolls. Removes a Phone Number and any routes assotiated with it.
             </summary>
             <param name="rootPhoneNumberId"></param>
+            <returns></returns>
+        </member>
+        <member name="T:PbxHubApi.Controllers.SoundFileController">
+            <summary>
+            Manage the Sound files for greeting in AutoAttendant
+            </summary>
+        </member>
+        <member name="M:PbxHubApi.Controllers.SoundFileController.Upload(System.Int32)">
+            <summary>
+            Upload the sound file
+            </summary>
+            <param name="clientId"></param>
             <returns></returns>
         </member>
         <member name="T:PbxHubApi.Controllers.UsersController">
