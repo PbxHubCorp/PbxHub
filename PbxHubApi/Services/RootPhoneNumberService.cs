@@ -15,10 +15,10 @@ namespace PbxHubApi.Services
         Task<int> GetRootPhoneNumbersCount(string searchText);
         Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber);
         Task<RootPhoneNumber> GetRootPhoneNumberById(int phoneNumberId);
+        Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber);
         Task<bool> DeleteRootPhoneNumber(int phoneNumberId);
         Task<bool> RootPhoneNumberExistsById(int phoneNumberId);
         Task<bool> RootPhoneNumberExists(PhoneNumber phoneNumber);
-        Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber);
     }
 
     public class RootPhoneNumberService : IRootPhoneNumberService
@@ -37,18 +37,7 @@ namespace PbxHubApi.Services
 
             var numbers = await _context.PhoneNumbers
                 .AsNoTracking()
-                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
                 .ToListAsync();
-
-            int totalCount = numbers.Count;
-
-            if (pageSize > 0)
-            {
-                numbers = numbers
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
-            }
 
             if (numbers.Count > 0)
             {
@@ -64,10 +53,25 @@ namespace PbxHubApi.Services
                             .Where(x => x.ClientId == number.ClientId)
                             .Select(x => x.ClientName)
                             .FirstOrDefault(),
-                         Archive = number.Archive
+                        Archive = number.Archive
                     });
                 }
             }
+
+            ret = ret
+                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()) || x.ClientName.ToLower().Contains(searchText.ToLower()))
+                .ToList();
+
+            int totalCount = ret.Count;
+
+            if (pageSize > 0)
+            {
+                ret = ret
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
             return (ret, totalCount);
         }
 
