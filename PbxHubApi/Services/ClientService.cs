@@ -47,7 +47,7 @@ namespace PbxHubApi.Services
                     .Where(x => 
                         x.ClientId != 1 &&
                         !x.Archive &&
-                        (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
+                        (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower()) || x.AdministratorEmail.ToLower().Contains(searchText.ToLower())))
                     .Select(x => ClientDto.ClientDtoMap(x))
                     .ToListAsync();
             }
