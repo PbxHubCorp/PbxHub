@@ -9,7 +9,7 @@
 
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowNewPhoneNumberDlg())">New Phone Number</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddNewPhoneNumberHandler())">New Phone Number</MudButton>
     </MudItem>
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
@@ -19,8 +19,8 @@
         {
             <DataLoading />
         }
-        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" TotalItems="@TotalItems"
-                             OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" />
+        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" TotalItems="@TotalItems" OnEditRootPhoneNumber="EditRootPhoneNumber"
+                             OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
 
@@ -59,6 +59,22 @@
         IsProcessing = false;
     }
 
+    private async Task EditRootPhoneNumber(RootPhoneNumber rootPhoneNumber)
+    {
+        var parameters = new DialogParameters {
+            ["RootPhoneNumber"] = rootPhoneNumber,
+            ["IsEdit"] = true,
+            ["Clients"] = Layout.Clients
+        };
+
+        var dialog = DialogService.Show<EditPhoneNumberDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            await EditPhoneNumber((PhoneNumber)result.Data);
+        }
+    }
+
     private async Task DeleteRootPhoneNumber(int id)
     {
         IsProcessing = true;
@@ -75,7 +91,7 @@
         IsProcessing = false;
     }
 
-    private async Task ShowNewPhoneNumberDlg()
+    private async Task OnAddNewPhoneNumberHandler()
     {
         var parameters = new DialogParameters { ["Clients"] = Layout.Clients };
         var dialog = DialogService.Show<NewPhoneNumberDlg>(null, parameters);
@@ -84,6 +100,22 @@
         {
             await AddPhoneNumber((PhoneNumber)result.Data);
         }
+    }
+
+    private async Task EditPhoneNumber(PhoneNumber phoneNumber)
+    {
+        IsProcessing = true;
+        try
+        {
+            await ApiService.UpdateRootPhoneNumber(phoneNumber);
+            await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to create the new phone number.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 
     private async Task AddPhoneNumber(PhoneNumber phoneNumber)
@@ -95,7 +127,7 @@
 
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to create the new phone number.", NotificationType.Error);
             Error.ProcessError(ex);

@@ -55,7 +55,8 @@
 
     public List<Notification> Notifications { get; set; } = new List<Notification>();
     public List<Client> Clients { get; set; } = new List<Client>();
-    public LoginUser LoginUserData { get; set; }
+    public int UserId { get; set; }
+    public int ClientId { get; set; }
 
     private bool IsLoaded;
     private bool _navMenuOpen = true;
@@ -119,6 +120,11 @@
     {
         var authState = await AuthState;
         var user = authState.User;
+        if (user.Identity.IsAuthenticated)
+        {
+            ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
+            UserId = Int32.Parse(user.FindFirst("UserId").Value);
+        }
 
         try
         {
@@ -132,7 +138,7 @@
             }
             else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
             {
-                Clients = (await ApiService.GetClients(LoginUserData.clientId)).ToList();
+                Clients = (await ApiService.GetClients(ClientId)).ToList();
             }
 
             var darkMode = await StorageService.GetItem<bool>(Constant.STORAGE_ITEM_DARKMODE);
@@ -203,7 +209,7 @@
 
         if (ret == true)
         {
-            ThemeIcon =  darkMode ? Icons.Material.Filled.Brightness5 : Icons.Material.Filled.Brightness4;
+            ThemeIcon = darkMode ? Icons.Material.Filled.Brightness5 : Icons.Material.Filled.Brightness4;
             CurrentTheme = darkMode ? DarkTheme : DefaultTheme;
         }
     }

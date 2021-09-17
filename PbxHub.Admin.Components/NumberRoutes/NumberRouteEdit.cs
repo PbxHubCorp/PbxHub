@@ -15,19 +15,22 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
-        public List<User> Users { get; set; }
-
-        [Parameter]
-        public List<AutoAttendant> AutoAttendants { get; set; }
-
-        [Parameter]
-        public List<CallFlow> CallFlows { get; set; }
-
-        [Parameter]
         public EventCallback OnSelectNumber { get; set; }
 
         [Parameter]
         public EventCallback OnSelectCallerIdPool { get; set; }
+
+        [Parameter]
+        public EventCallback OnSelectFirstUser { get; set; }
+
+        [Parameter]
+        public EventCallback OnSelectUser { get; set; }
+
+        [Parameter]
+        public EventCallback OnSelectAutoAttendant { get; set; }
+
+        [Parameter]
+        public EventCallback OnSelectCallFlow { get; set; }
 
         [Parameter]
         public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
@@ -51,58 +54,24 @@ namespace PbxHub.Admin.Components.NumberRoutes
             await OnSelectCallerIdPool.InvokeAsync();
         }
 
-        private void SetDestinationName()
+        private async Task OnSelectFirstUserHandler()
         {
-            DestinationType type = DestinationTypes.Find(x => x.name == NumberRouteModel.destinationTypeName);
-            NumberRouteModel.destination.type = type;
-            if (type.name.ToLower() == "unnasigned")
-            {
-                NumberRouteModel.destination.id = 0;
-                NumberRouteModel.destination.name = null;
-            }
-            if (type.name.ToLower() == "user")
-            {
-                if (NumberRouteModel.userFirstName == "None")
-                {
-                    User user = Users.Find(x => x.fullName == NumberRouteModel.destinationName);
-                    NumberRouteModel.destination.id = user.userId;
-                    NumberRouteModel.destination.name = user.fullName;
-                }
-                else
-                {
-                    NumberRouteModel.destination.id = 0;
-                    NumberRouteModel.destination.name = null;
-                    NumberRouteModel.destination.type = null;
-                }
-            }
-            if (type.name.ToLower() == "autoattendant")
-            {
-                AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == NumberRouteModel.destinationName);
-                NumberRouteModel.destination.id = autoAttendant.id;
-                NumberRouteModel.destination.name = autoAttendant.planName;
-            }
-            if (type.name.ToLower() == "callflow")
-            {
-                CallFlow callFlow = CallFlows.Find(x => x.name == NumberRouteModel.destinationName);
-                NumberRouteModel.destination.id = callFlow.id;
-                NumberRouteModel.destination.name = callFlow.name;
-            }
+            await OnSelectFirstUser.InvokeAsync();
         }
 
-        private void SetUserFirst()
+        private async Task OnSelectDestinationHandler()
         {
-            if (NumberRouteModel.userFirstName == "None")
+            if (NumberRouteModel.destinationTypeName.ToLower() == "user")
             {
-                NumberRouteModel.userFirst.id = 0;
-                NumberRouteModel.userFirst.firstName = null;
-                NumberRouteModel.userFirst.lastName = null;
+                await OnSelectUser.InvokeAsync();
             }
-            else
+            else if (NumberRouteModel.destinationTypeName.ToLower() == "autoattendant")
             {
-                User userFirst = Users.Find(x => x.fullName == NumberRouteModel.userFirstName);
-                NumberRouteModel.userFirst.id = userFirst.userId;
-                NumberRouteModel.userFirst.firstName = userFirst.firstName;
-                NumberRouteModel.userFirst.lastName = userFirst.lastName;
+                await OnSelectAutoAttendant.InvokeAsync();
+            }
+            else if (NumberRouteModel.destinationTypeName.ToLower() == "callflow")
+            {
+                await OnSelectCallFlow.InvokeAsync();
             }
         }
 
@@ -111,8 +80,6 @@ namespace PbxHub.Admin.Components.NumberRoutes
             form.Validate();
             if (ValidSuccess)
             {
-                SetUserFirst();
-                SetDestinationName();
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);
             }
         }
@@ -122,10 +89,11 @@ namespace PbxHub.Admin.Components.NumberRoutes
             await OnDiscardNumberRoute.InvokeAsync();
         }
 
-        private void ChangedUserFirst(string value)
+        private void OnTypeChangedHandler(string value)
         {
-            NumberRouteModel.destinationTypeName = "Unnasigned";
-            NumberRouteModel.userFirstName = value;
+            NumberRouteModel.destinationTypeName = value;
+            DestinationType type = DestinationTypes.Find(x => x.name.ToLower() == value.ToLower());
+            NumberRouteModel.destination.type = type;
         }
     }
 }

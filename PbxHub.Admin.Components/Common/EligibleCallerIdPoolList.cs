@@ -44,7 +44,7 @@ namespace PbxHub.Admin.Components.Common
             base.OnParametersSet();
         }
 
-        private void OnSearch(string text)
+        private void OnSearchHandler(string text)
         {
             SearchText = text;
             table.ReloadServerData();

@@ -18,7 +18,7 @@
             }
             <MudItem xs="12">
                 <EligibleCallerIdPoolList CallerIdPools="@CallerIdPools" SelectedCallerIdPool="@SelectedCallerIdPool" TotalItems="@TotalItems"
-                                          OnSelectedCallerIdPool="@SelectCallerIdPool" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                                          OnSelectedCallerIdPool="SelectCallerIdPool" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
     </DialogContent>
@@ -71,7 +71,11 @@
             var (callerIdPools, totalItems) = await ApiService.GetCallerIdPools(ClientId, pageNumber, pageSize, searchText);
             CallerIdPools = callerIdPools.ToList();
             TotalItems = totalItems;
-            SelectedCallerIdPool = CallerIdPools.Find(x => x.poolId == CurrentCallerIdPool.poolId);
+
+            if (CurrentCallerIdPool != null)
+            {
+                SelectedCallerIdPool = CallerIdPools.Find(x => x.poolId == CurrentCallerIdPool.poolId);
+            }
         }
         catch (Exception)
         {

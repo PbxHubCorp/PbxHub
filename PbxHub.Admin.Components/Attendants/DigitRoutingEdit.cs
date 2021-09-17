@@ -1,8 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System.Linq;
 using System.Collections.Generic;
-using System.Threading.Tasks;
-using MudBlazor;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Attendants
@@ -34,6 +31,44 @@ namespace PbxHub.Admin.Components.Attendants
             DestinationName = RoutingModel.destinationName;
             TransferMessage = RoutingModel.transferMessage;
             base.OnParametersSet();
+        }
+
+        private void OnTypeChangedHandler(string value)
+        {
+            DestinationTypeName = value;
+            RoutingModel.destinationType = value;
+        }
+
+        private void OnDestinationChangedHandler(string value)
+        {
+            DestinationName = value;
+            RoutingModel.destinationName = value;
+            
+            if (DestinationTypeName.ToLower() == "user")
+            {
+                User user = Users.Find(x => x.fullName == value);
+                RoutingModel.destinationId = user.userId;
+            }
+            else if (DestinationTypeName.ToLower() == "autoattendant")
+            {
+                AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == value);
+                RoutingModel.destinationId = autoAttendant.id;
+            }
+            else if (DestinationTypeName.ToLower() == "callflow")
+            {
+                CallFlow callFlow = CallFlows.Find(x => x.name == value);
+                RoutingModel.destinationId = callFlow.id;
+            }
+            else
+            {
+                RoutingModel.destinationId = 0;
+            }
+        }
+
+        private void OnTransferMessageChangedHandler(string value)
+        {
+            TransferMessage = value;
+            RoutingModel.transferMessage = value;
         }
     }
 }

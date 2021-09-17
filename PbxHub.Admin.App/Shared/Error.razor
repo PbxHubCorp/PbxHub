@@ -12,9 +12,10 @@
     [Parameter]
     public RenderFragment ChildContent { get; set; }
 
-    public void ProcessError(WebException ex)
+    public void ProcessError(Exception ex)
     {
-        using (WebResponse response = ex.Response)
+        Nav.NavigateTo($"{Nav.BaseUri}error/500");
+        @*using (WebResponse response = ex.Response)
         {
             HttpWebResponse httpResponse = (HttpWebResponse)response;
             if (httpResponse.StatusCode == HttpStatusCode.NotFound)
@@ -29,7 +30,7 @@
             {
                 Nav.NavigateTo($"{Nav.BaseUri}error/500");
             }
-        }
+        }*@
 
         Logger.LogError("Error:ProcessError - Type: {Type} Message: {Message}", ex.GetType(), ex.Message);
     }

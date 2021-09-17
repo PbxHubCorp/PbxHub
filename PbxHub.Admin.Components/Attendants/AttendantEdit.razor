@@ -17,7 +17,7 @@
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="8">
                                 <MudTextField @bind-Value="@AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                              Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(PlanNameLength))" />
+                                              Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(ValidatePlanNameLength))" />
                             </MudItem>
                         </MudGrid>
                         <MudGrid Justify="Justify.Center">
@@ -51,7 +51,7 @@
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="8">
                                 <MudTextField Value="@AttendantModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
-                                              AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => ShowDidListDlg())" />
+                                              AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnShowDidListHandler())" />
                             </MudItem>
                         </MudGrid>
                         @if (AttendantModel.ttsForGreeting)
