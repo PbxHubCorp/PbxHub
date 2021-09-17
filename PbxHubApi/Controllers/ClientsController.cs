@@ -372,10 +372,14 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("PbxTimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> GetTimeZones()
+        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> GetTimeZones([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
-            IEnumerable<PbxTimeZone> timeZones = await _cs.GetAllTimeZones();
-            return Ok(new Response<IEnumerable<PbxTimeZone>>(timeZones));
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _cs.GetAllTimeZones(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<PbxTimeZone>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
     }
 }

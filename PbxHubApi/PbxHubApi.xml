@@ -424,7 +424,7 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="M:PbxHubApi.Controllers.ClientsController.GetTimeZones">
+        <member name="M:PbxHubApi.Controllers.ClientsController.GetTimeZones(PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
             <summary>
             Returns all eligable time zones
             </summary>
@@ -475,6 +475,14 @@
             Returns a list of Phone Numbers that the client is allowed to route in Phone Number Routing
             </summary>
             <param name="clientId"></param>
+            <param name="pageFilter"></param>
+            <param name="searchFilter"></param>
+            <returns></returns>
+        </member>
+        <member name="M:PbxHubApi.Controllers.NumberRoutesController.GetFirstUsers(PbxHubApi.Filters.PaginationFilter,PbxHubApi.Filters.SearchFilter)">
+            <summary>
+            Get the available users for setting as the first user
+            </summary>
             <param name="pageFilter"></param>
             <param name="searchFilter"></param>
             <returns></returns>
@@ -658,6 +666,18 @@
             Should only be available to the Administrator and customer service rolls. Removes a Phone Number and any routes assotiated with it.
             </summary>
             <param name="rootPhoneNumberId"></param>
+            <returns></returns>
+        </member>
+        <member name="T:PbxHubApi.Controllers.SoundFileController">
+            <summary>
+            Manage the Sound files for greeting in AutoAttendant
+            </summary>
+        </member>
+        <member name="M:PbxHubApi.Controllers.SoundFileController.Upload(System.Int32)">
+            <summary>
+            Upload the sound file
+            </summary>
+            <param name="clientId"></param>
             <returns></returns>
         </member>
         <member name="T:PbxHubApi.Controllers.UsersController">

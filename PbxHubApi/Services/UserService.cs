@@ -44,7 +44,12 @@ namespace PbxHubApi.Services
                 .Where(
                     x => x.ClientId == clientId && 
                     !x.Archive && 
-                    (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
+                    (string.IsNullOrEmpty(searchText) || 
+                        x.FirstName.ToLower().Contains(searchText.ToLower()) ||
+                        x.LastName.ToLower().Contains(searchText.ToLower()) ||
+                        x.Email.ToLower().Contains(searchText.ToLower()) ||
+                        x.Extension.ToString().Contains(searchText.ToLower())
+                    ))
                 .Select(x => x.UserId)
                 .ToListAsync();
 
@@ -72,8 +77,13 @@ namespace PbxHubApi.Services
                 .AsNoTracking()
                 .Where(
                     x => x.ClientId == clientId && 
-                    !x.Archive && 
-                    (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
+                    !x.Archive &&
+                    (string.IsNullOrEmpty(searchText) ||
+                        x.FirstName.ToLower().Contains(searchText.ToLower()) ||
+                        x.LastName.ToLower().Contains(searchText.ToLower()) ||
+                        x.Email.ToLower().Contains(searchText.ToLower()) ||
+                        x.Extension.ToString().Contains(searchText.ToLower())
+                    ))
                 .CountAsync();
         }
 

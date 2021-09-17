@@ -74,7 +74,28 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Should only be available to the Administrator and customer service rolls. Removes a Phone Number and any routes assotiated with it.
+        /// You can only update a PhoneNumber if it is currently assigned to ClientID 1.
+        /// This allows you to assign this number to a client, or un-archive it. 
+        /// </summary>
+        /// <param name="phoneNumber"></param>
+        /// <returns></returns>
+        [HttpPut]
+        public async Task<ActionResult<RootPhoneNumber>> Update(PhoneNumber phoneNumber)
+        {
+            if (!await _rns.RootPhoneNumberExists(phoneNumber))
+            {
+                return BadRequest();
+            }
+
+            var rootPhoneNumber = await _rns.UpdateRootPhoneNumber(phoneNumber);
+
+            return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "RootPhoneNumber was Updated Successfully.")) : BadRequest();
+        }
+
+        /// <summary>
+        /// Should only be available to the Administrator and customer service rolls. 
+        /// Removes any routes associated with this number and assigns it back to ClientID 1.
+        /// If the ClientID is already 1 it will archive it instead.
         /// </summary>
         /// <param name="rootPhoneNumberId"></param>
         /// <returns></returns>

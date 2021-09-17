@@ -19,5 +19,6 @@ namespace PbxHubApi.Database.PbxModels
         public DateTime EntryDate { get; set; }
         [Column("PhoneNumber")]
         public long PhoneNumber1 { get; set; }
+        public bool Archive { get; set; }
     }
 }

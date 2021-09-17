@@ -5,10 +5,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace PbxHubApi.Database.PbxSoundModels
 {
-    [Keyless]
     [Table("SoundFile")]
     public partial class SoundFile
     {
+        [Key]
+        [Column("Id")]
+        public int Id { get; set; }
         [Column("SoundID")]
         public Guid SoundId { get; set; }
         [Column("ClientID")]

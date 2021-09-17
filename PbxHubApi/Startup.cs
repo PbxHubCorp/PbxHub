@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-using System.Text;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +8,9 @@ using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using System;
+using System.IO;
+using System.Text;
 using PbxHubApi.Services;
 using PbxHubApi.Database.Contexts;
 
@@ -105,6 +105,8 @@ namespace PbxHubApi
             services.AddScoped<IRootPhoneNumberService, RootPhoneNumberService>();
 
             services.AddScoped<IUserService, UserService>();
+
+            services.AddScoped<ISoundFileService, SoundFileService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

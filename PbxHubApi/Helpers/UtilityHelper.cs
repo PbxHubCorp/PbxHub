@@ -81,7 +81,16 @@ namespace PbxHubApi.Helpers
                     }
                     break;
                 case "sound_playsound":
-
+                    try
+                    {
+                        var soundkey = (string)obj1;
+                        specialargs = $"soundid={soundkey}";
+                        error = false;
+                    }
+                    catch (Exception e)
+                    {
+                        return (error, e.ToString());
+                    }
                     break;
                 case "numberpool":
                     try
