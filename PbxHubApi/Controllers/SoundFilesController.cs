@@ -5,7 +5,10 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
+using System.Collections.Generic;
 using System.Net.Http.Headers;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
@@ -18,13 +21,26 @@ namespace PbxHubApi.Controllers
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class SoundFileController : ControllerBase
+    public class SoundFilesController : ControllerBase
     {
         private readonly ISoundFileService _sfs;
+        private readonly IUriService _uris;
 
-        public SoundFileController(ISoundFileService sfs)
+        public SoundFilesController(ISoundFileService sfs, IUriService uris)
         {
             _sfs = sfs;
+            _uris = uris;
+        }
+
+        [HttpGet("{clientId}")]
+        public async Task<ActionResult<IEnumerable<SoundFileDto>>> GetList(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _sfs.GetSoundList(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<SoundFileDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>
