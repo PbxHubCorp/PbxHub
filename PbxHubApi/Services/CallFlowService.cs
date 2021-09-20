@@ -605,7 +605,7 @@ namespace PbxHubApi.Services
                             .FirstOrDefaultAsync();
 
                         dpm.ApplicationId = (int)Applications.Dial;
-                        dpm.SpecialArgs = $"todial={user.Extension};allowvoicemail=true;ringtime=1";
+                        dpm.SpecialArgs = $"todial={user.Extension};allowvoicemail=true;ringtime=1;voicemailonly=true";
                         dpm.Note = string.IsNullOrEmpty(s.Description) ? "Voicemail" : s.Description;
                     }
                     break;
