@@ -967,7 +967,7 @@ namespace PbxHub.Admin.App.Services
         public async Task<CallFlow> UpdateCallFlow(int callFlowId, CallFlow callFlow)
         {
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlow/{callFlowId}",
+                $"/api/CallFlows/{callFlowId}",
                 callFlow);
 
             if (!response.Succeeded)
