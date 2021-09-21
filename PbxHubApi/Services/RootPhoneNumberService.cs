@@ -92,6 +92,26 @@ namespace PbxHubApi.Services
             return (ret, totalCount);
         }
 
+        public async Task<int> GetRootPhoneNumbersCount(string searchText)
+        {
+            return await _context.PhoneNumbers
+                .AsNoTracking()
+                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
+                .CountAsync();
+        }
+
+        public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber)
+        {
+            //we already check for conflicts in the controller so just add it.
+            phoneNumber.Id = default;
+            phoneNumber.EntryDate = default;
+
+            _context.PhoneNumbers.Add(phoneNumber);
+            await _context.SaveChangesAsync();
+
+            return await GetRootPhoneNumberById(phoneNumber.Id);
+        }
+
         public async Task<RootPhoneNumber> GetRootPhoneNumberById(int phoneNumberId)
         {
             //we already verified it exists in the controller so get it.
