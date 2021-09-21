@@ -33,6 +33,8 @@ namespace PbxHubApi.Services
                 .AsNoTracking()
                 .Where(
                     x => x.ClientId == clientId &&
+                    string.IsNullOrEmpty(x.SoundFileId) &&
+                    x.SoundBinary.Count() > 0 &&
                     (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
                 .ToListAsync();
 
