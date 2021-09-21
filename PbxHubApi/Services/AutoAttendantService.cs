@@ -308,7 +308,6 @@ namespace PbxHubApi.Services
                 var args = UtilityHelper.ParseSpecialArgs(x.SpecialArgs);
                 if (x.DialPlanExtension != default)
                 {
-
                     if (x.DialPlanExtension == "open")
                     {
                         if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting)
@@ -322,6 +321,7 @@ namespace PbxHubApi.Services
                             else if (args.TryGetValue("soundid", out string soundid))
                             {
                                 AA.TtsForOpenGreeting = false;
+                                AA.OpenGreetingSoundFileName = soundid;
                                 if (Guid.TryParse(soundid, out Guid soundkey))
                                 {
                                     AA.OpenGreetingSoundFileName = soundkey.ToString(); //TODO: Get sound by key
@@ -365,7 +365,7 @@ namespace PbxHubApi.Services
                     else if (args.TryGetValue("soundid", out string soundid))
                     {
                         AA.TtsForClosedGreeting = false;
-
+                        AA.ClosedGreetingSoundFileName = soundid;
                         if (Guid.TryParse(soundid, out Guid soundkey))
                         {
                             AA.ClosedGreetingSoundFileName = soundkey.ToString(); //TODO: Get sound by key
