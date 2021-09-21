@@ -39,6 +39,37 @@ namespace PbxHubApi.Services
                 .AsNoTracking()
                 .ToListAsync();
 
+            if (!string.IsNullOrEmpty(searchText))
+            {
+                if (int.TryParse(searchText, out int searchnumber))
+                {
+                    numbers = numbers
+                        .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
+                        .ToList();
+                }
+                else
+                {
+                    var clientids = await _context.Clients
+                            .Where(x => x.ClientName.ToLower().Contains(searchText.ToLower()))
+                            .Select(x => x.ClientId)
+                            .ToListAsync();
+
+                    numbers = numbers
+                        .Where(x => clientids.Contains(x.ClientId))
+                        .ToList();
+                }
+            }
+
+            if (numbers.Count > 0)
+            {
+                numbers = numbers
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            var totalCount = await _context.PhoneNumbers.CountAsync();
+
             if (numbers.Count > 0)
             {
                 foreach (var number in numbers)
@@ -56,20 +87,6 @@ namespace PbxHubApi.Services
                         Archive = number.Archive
                     });
                 }
-            }
-
-            ret = ret
-                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()) || x.ClientName.ToLower().Contains(searchText.ToLower()))
-                .ToList();
-
-            int totalCount = ret.Count;
-
-            if (pageSize > 0)
-            {
-                ret = ret
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
             }
 
             return (ret, totalCount);
