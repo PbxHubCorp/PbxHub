@@ -39,6 +39,37 @@ namespace PbxHubApi.Services
                 .AsNoTracking()
                 .ToListAsync();
 
+            if (!string.IsNullOrEmpty(searchText))
+            {
+                if (int.TryParse(searchText, out int searchnumber))
+                {
+                    numbers = numbers
+                        .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
+                        .ToList();
+                }
+                else
+                {
+                    var clientids = await _context.Clients
+                            .Where(x => x.ClientName.ToLower().Contains(searchText.ToLower()))
+                            .Select(x => x.ClientId)
+                            .ToListAsync();
+
+                    numbers = numbers
+                        .Where(x => clientids.Contains(x.ClientId))
+                        .ToList();
+                }
+            }
+
+            if (numbers.Count > 0)
+            {
+                numbers = numbers
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            var totalCount = await _context.PhoneNumbers.CountAsync();
+
             if (numbers.Count > 0)
             {
                 foreach (var number in numbers)
@@ -58,41 +89,7 @@ namespace PbxHubApi.Services
                 }
             }
 
-            ret = ret
-                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()) || x.ClientName.ToLower().Contains(searchText.ToLower()))
-                .ToList();
-
-            int totalCount = ret.Count;
-
-            if (pageSize > 0)
-            {
-                ret = ret
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
-            }
-
             return (ret, totalCount);
-        }
-
-        public async Task<int> GetRootPhoneNumbersCount(string searchText)
-        {
-            return await _context.PhoneNumbers
-                .AsNoTracking()
-                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
-                .CountAsync();
-        }
-
-        public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber)
-        {
-            //we already check for conflicts in the controller so just add it.
-            phoneNumber.Id = default;
-            phoneNumber.EntryDate = default;
-
-            _context.PhoneNumbers.Add(phoneNumber);
-            await _context.SaveChangesAsync();
-
-            return await GetRootPhoneNumberById(phoneNumber.Id);
         }
 
         public async Task<RootPhoneNumber> GetRootPhoneNumberById(int phoneNumberId)
