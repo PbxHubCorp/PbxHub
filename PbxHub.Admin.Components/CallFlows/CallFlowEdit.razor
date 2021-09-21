@@ -8,7 +8,7 @@
                         <MudItem xs="12">
                             <MudText Align="Align.Center" Color="Color.Info">
                                 @CallFlowModel.name
-                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowEditNameDlg())" />
+                                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditNameHandler())" />
                             </MudText>
                         </MudItem>
                         <MudItem xs="12">
@@ -53,8 +53,8 @@
                                         </MudTd>
                                         <MudTd DataLabel="Description">@context.description</MudTd>
                                         <MudTd>
-                                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowEditStepDlg(context))" />
-                                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteStep(context))" />
+                                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditStepHandler(context))" />
+                                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteStepHandler(context))" />
                                         </MudTd>
                                     </RowTemplate>
                                     <PagerContent>
@@ -83,7 +83,7 @@
                     </MudGrid>
                 </MudCardContent>
                 <MudCardActions>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowNewStepDlg())">New Step</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnNewStepHandler())">New Step</MudButton>
                 </MudCardActions>
             </MudCard>
         </MudItem>
@@ -114,8 +114,10 @@
                                             else
                                             {
                                                 <MudTd>
-                                                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowEditExtensionDlg(context, true))" />
-                                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteExtension(context))" />
+                                                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info"
+                                                                   OnClick="@(() => OnEditExtensionHandler(context, true))" />
+                                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error"
+                                                                   OnClick="@(() => OnDeleteExtensionHandler(context))" />
                                                 </MudTd>
                                             }
                                     </RowTemplate>
@@ -147,16 +149,11 @@
                     </MudGrid>
                 </MudCardContent>
                 <MudCardActions>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => ShowEditExtensionDlg(new Extension(), false))">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditExtensionHandler(new Extension(), false))">
                         New Extension
                     </MudButton>
                 </MudCardActions>
             </MudCard>
-        </MudItem>
-        <MudItem>
-            <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
-                Submit Changes
-            </MudButton>
         </MudItem>
     </MudGrid>
 }

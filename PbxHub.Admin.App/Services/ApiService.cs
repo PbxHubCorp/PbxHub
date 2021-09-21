@@ -152,6 +152,7 @@ namespace PbxHub.Admin.App.Services
 
         #region SoundFile
 
+        Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText);
         Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content);
 
         #endregion
@@ -967,7 +968,7 @@ namespace PbxHub.Admin.App.Services
         public async Task<CallFlow> UpdateCallFlow(int callFlowId, CallFlow callFlow)
         {
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlow/{callFlowId}",
+                $"/api/CallFlows/{callFlowId}",
                 callFlow);
 
             if (!response.Succeeded)
@@ -1283,10 +1284,23 @@ namespace PbxHub.Admin.App.Services
 
         #region SoundFile
 
+        public async Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<SoundFile>>>(
+                $"/api/SoundFiles/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
         public async Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content)
         {
             var response = await _httpClient.PostAsync(
-                $"/api/SoundFile/Upload/{clientId}",
+                $"/api/SoundFiles/Upload/{clientId}",
                 content);
 
             if (!response.IsSuccessStatusCode)

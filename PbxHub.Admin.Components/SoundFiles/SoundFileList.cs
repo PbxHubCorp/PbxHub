@@ -1,0 +1,64 @@
+﻿using Microsoft.AspNetCore.Components;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using MudBlazor;
+using PbxHub.Common;
+
+namespace PbxHub.Admin.Components.SoundFiles
+{
+    public partial class SoundFileList
+    {
+        [Parameter]
+        public int ClientId { get; set; }
+
+        [Parameter]
+        public List<SoundFile> SoundFiles { get; set; }
+
+        [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        private MudTable<SoundFile> table;
+        private string SearchText = null;
+        private int _clientId;
+
+        protected override void OnInitialized()
+        {
+            _clientId = ClientId;
+            base.OnInitialized();
+        }
+
+        protected override void OnParametersSet()
+        {
+            if (_clientId != ClientId)
+            {
+                _clientId = ClientId;
+                _ = table.ReloadServerData();
+            }
+            base.OnParametersSet();
+        }
+
+        private async Task<TableData<SoundFile>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "sound_file":
+                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundFile)).ToList();
+                    break;
+            }
+
+            return new TableData<SoundFile> { TotalItems = TotalItems, Items = SoundFiles };
+        }
+
+        private void OnSearchHandler(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+    }
+}

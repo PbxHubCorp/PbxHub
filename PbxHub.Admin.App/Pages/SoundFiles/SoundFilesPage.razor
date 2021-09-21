@@ -1,0 +1,86 @@
+﻿@page "/client/{ClientId:int}/soundfiles"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <InputFile id="uploadFile" OnChange="@((e) => OnUploadNewFileHandler(e))" hidden />
+        <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" for="uploadFile" >Upload New Sound</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems"
+                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private List<SoundFile> SoundFiles { get; set; } = new List<SoundFile>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (soundfiles, totalItems) = await ApiService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
+            SoundFiles = soundfiles.ToList();
+            TotalItems = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/new/");
+    }
+
+    private async Task OnUploadNewFileHandler(InputFileChangeEventArgs e)
+    {
+        long maxFileSize = 1024 * 1024 * 15;
+        using var content = new MultipartFormDataContent();
+
+        var file = e.File;
+        var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+
+        content.Add(
+            content: fileContent,
+            name: "file",
+            fileName: file.Name);
+
+        var openFile = await ApiService.UploadSoundFile(ClientId, content);
+        StateHasChanged();
+    }
+}
