@@ -18,13 +18,15 @@ namespace PbxHub.Common
         public bool ttsForClosedGreeting { get; set; }
         public string openGreetingText { get; set; }
         public string closedGreetingText { get; set; }
-        public string openGreetingSoundFileName { get; set; }
-        public string closedGreetingSoundFileName { get; set; }
+        public GreetingSound openGreetingSoundFile { get; set; }
+        public GreetingSound closedGreetingSoundFile { get; set; }
         public PbxTimeZone timeZone { get; set; }
 
         public string ttsOpenGreetingType => ttsForOpenGreeting ? "Text" : "Sound";
         public string ttsClosedGreetingType => ttsForClosedGreeting ? "Text" : "Sound";
         public bool timeBased => (openHours1 != null || openHours2 != null || openHours3 != null) ? true : false;
+        public string openGreetingSoundFileName => openGreetingSoundFile != null ? openGreetingSoundFile.soundFile : null;
+        public string closedGreetingSoundFileName => closedGreetingSoundFile != null ? closedGreetingSoundFile.soundFile : null;
 
         public string timeZoneName
         {
