@@ -21,13 +21,21 @@ namespace PbxHub.Admin.Components.SoundFiles
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
+        [Parameter]
+        public EventCallback<string> OnPlaySound { get; set; }
+
+        [Parameter]
+        public EventCallback OnStopSound { get; set; }
+
         private MudTable<SoundFile> table;
         private string SearchText = null;
         private int _clientId;
+        private bool playStatus = false;
 
         protected override void OnInitialized()
         {
             _clientId = ClientId;
+            playStatus = false;
             base.OnInitialized();
         }
 
@@ -59,6 +67,19 @@ namespace PbxHub.Admin.Components.SoundFiles
         {
             SearchText = text;
             table.ReloadServerData();
+        }
+
+        private async Task OnPlaySoundHandler(bool playStatus, string soundId)
+        {
+            playStatus = !playStatus;
+            if (playStatus)
+            {
+                await OnPlaySound.InvokeAsync(soundId);
+            }
+            else
+            {
+                await OnStopSound.InvokeAsync();
+            }
         }
     }
 }

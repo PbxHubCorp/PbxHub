@@ -154,6 +154,7 @@ namespace PbxHub.Admin.App.Services
 
         Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText);
         Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content);
+        Task<SoundData> GetSoundData(string soundId);
 
         #endregion
     }
@@ -1319,6 +1320,19 @@ namespace PbxHub.Admin.App.Services
             }
 
             return result.Data;
+        }
+
+        public async Task<SoundData> GetSoundData(string soundId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<SoundData>>(
+                $"/api/SoundFiles/SoundData/{soundId}");
+
+            if (!response.Succeeded)
+            {
+                return null;
+            }
+
+            return response.Data;
         }
 
         #endregion

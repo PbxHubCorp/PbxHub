@@ -72,64 +72,23 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task OnEditStepHandler(Step step)
         {
-            if (step.application == CallFlowApplication.NoOp)
+            var parameters = new DialogParameters
             {
-                var parameters = new DialogParameters
-                {
-                    ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}",
-                    ["Extensions"] = CallFlowModel.extensions,
-                    ["StepModel"] = step,
-                    ["DestinationTypes"] = DestinationTypes,
-                    ["VoicemailUsers"] = VoicemailUsers,
-                    ["AutoAttendants"] = AutoAttendants,
-                    ["CallFlows"] = CallFlows,
-                    ["Queues"] = Queues
-                };
-                var dialog = DialogService.Show<EditStepNoOpDlg>(null, parameters);
-                var result = await dialog.Result;
-                if (!result.Cancelled)
-                {
-                    step = (Step)result.Data;
-                    await OnEditStep.InvokeAsync(step);
-                }
-            }
-
-            if (step.application == CallFlowApplication.TimeCheck)
+                ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}",
+                ["Extensions"] = CallFlowModel.extensions,
+                ["StepModel"] = step,
+                ["DestinationTypes"] = DestinationTypes,
+                ["VoicemailUsers"] = VoicemailUsers,
+                ["AutoAttendants"] = AutoAttendants,
+                ["CallFlows"] = CallFlows,
+                ["Queues"] = Queues
+            };
+            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
             {
-                var parameters = new DialogParameters
-                {
-                    ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}",
-                    ["Extensions"] = CallFlowModel.extensions,
-                    ["StepModel"] = step
-                };
-                var dialog = DialogService.Show<EditStepTimecheckDlg>(null, parameters);
-                var result = await dialog.Result;
-                if (!result.Cancelled)
-                {
-                    step = (Step)result.Data;
-                    await OnEditStep.InvokeAsync(step);
-                }
-            }
-
-            if (step.application == CallFlowApplication.Destination)
-            {
-                var parameters = new DialogParameters
-                {
-                    ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}",
-                    ["StepModel"] = step,
-                    ["DestinationTypes"] = DestinationTypes,
-                    ["VoicemailUsers"] = VoicemailUsers,
-                    ["AutoAttendants"] = AutoAttendants,
-                    ["CallFlows"] = CallFlows,
-                    ["Queues"] = Queues
-                };
-                var dialog = DialogService.Show<EditStepDestinationDlg>(null, parameters);
-                var result = await dialog.Result;
-                if (!result.Cancelled)
-                {
-                    step = (Step)result.Data;
-                    await OnEditStep.InvokeAsync(step);
-                }
+                step = (Step)result.Data;
+                await OnEditStep.InvokeAsync(step);
             }
         }
 
@@ -176,7 +135,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 ["CallFlows"] = CallFlows,
                 ["Queues"] = Queues
             };
-            var dialog = DialogService.Show<NewStepDlg>(null, parameters);
+            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {

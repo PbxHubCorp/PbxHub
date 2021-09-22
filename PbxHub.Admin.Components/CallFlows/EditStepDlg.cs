@@ -6,8 +6,11 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
-    public partial class NewStepDlg
+    public partial class EditStepDlg
     {
+        [Parameter]
+        public string Title { get; set; }
+
         [Parameter]
         public Step StepModel { get; set; }
 
@@ -18,7 +21,7 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<DestinationType> DestinationTypes { get; set; }
 
         [Parameter]
-        public List<User> VoicemailUsers { get; set; } = new List<User>();
+        public List<User> VoicemailUsers { get; set; }
 
         [Parameter]
         public List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
@@ -32,23 +35,42 @@ namespace PbxHub.Admin.Components.CallFlows
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
 
-        private string Destination { get; set; }
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
+        private string ApplicationName { get; set; }
+        private string StepExtensionName { get; set; }
+        private int StepNumber { get; set; }
         private Dictionary<int, bool> DayChecked { get; set; }
+        private string TimeCheckExtensionName { get; set; }
+        private DayOfWeek StartDay { get; set; }
+        private DayOfWeek EndDay { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
+        private string DestinationTypeName { get; set; }
+        private string DestinationName { get; set; }
+        private string Description { get; set; }
 
         protected override void OnParametersSet()
         {
+            ApplicationName = StepModel.applicationName;
+            StepExtensionName = StepModel.stepExtensionName;
+            StepNumber = StepModel.stepNumber;
+            TimeCheckExtensionName = StepModel.timeCheckExtensionName;
+
             if (StepModel.timeCheckHours == null)
             {
                 StepModel.timeCheckHours = new OpenHours();
             }
             startTimeSpan = GetTimeSpan(StepModel.timeCheckHours.startTime);
             endTimeSpan = GetTimeSpan(StepModel.timeCheckHours.endTime);
+            StartDay = StepModel.timeCheckHours.startDay;
+            EndDay = StepModel.timeCheckHours.endDay;
             InitDayChecked();
+
+            DestinationTypeName = StepModel.destinationTypeName;
+            DestinationName = StepModel.destinationName;
+            Description = StepModel.description;
         }
 
         private void OnSubmitHandler()
@@ -59,13 +81,15 @@ namespace PbxHub.Admin.Components.CallFlows
                 return;
             }
 
-            if (StepModel.applicationName == CallFlowApplication.NoOp.ToString())
+            StepModel.description = Description;
+
+            if (ApplicationName == CallFlowApplication.NoOp.ToString())
             {
                 StepModel.application = CallFlowApplication.NoOp;
                 StepModel.destination = null;
             }
 
-            if (StepModel.applicationName == CallFlowApplication.Destination.ToString())
+            if (ApplicationName == CallFlowApplication.Destination.ToString())
             {
                 StepModel.application = CallFlowApplication.Destination;
                 if (StepModel.destination == null)
@@ -73,44 +97,47 @@ namespace PbxHub.Admin.Components.CallFlows
                     StepModel.destination = new Destination();
                 }
 
-                StepModel.destination.type = DestinationTypes.Find(type => type.name == StepModel.destinationTypeName);
+                StepModel.destination.type = DestinationTypes.Find(type => type.name == DestinationTypeName);
 
-                if (StepModel.destinationTypeName.ToLower() == "user" || StepModel.destinationTypeName.ToLower() == "voicemail")
+                if (DestinationTypeName.ToLower() == "user" || DestinationTypeName.ToLower() == "voicemail")
                 {
-                    User user = VoicemailUsers.Find(x => x.fullName == StepModel.destinationName);
+                    User user = VoicemailUsers.Find(x => x.fullName == DestinationName);
                     StepModel.destination.id = user.userId;
                     StepModel.destination.name = user.fullName;
                 }
-                if (StepModel.destinationTypeName.ToLower() == "autoattendant")
+                if (DestinationTypeName.ToLower() == "autoattendant")
                 {
-                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == StepModel.destinationName);
+                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == DestinationName);
                     StepModel.destination.id = autoAttendant.id;
                     StepModel.destination.name = autoAttendant.planName;
                 }
-                if (StepModel.destinationTypeName.ToLower() == "callflow")
+                if (DestinationTypeName.ToLower() == "callflow")
                 {
-                    CallFlow callFlow = CallFlows.Find(x => x.name == StepModel.destinationName);
+                    CallFlow callFlow = CallFlows.Find(x => x.name == DestinationName);
                     StepModel.destination.id = callFlow.id;
                     StepModel.destination.name = callFlow.name;
                 }
-                if (StepModel.destinationTypeName.ToLower() == "queue")
+                if (DestinationTypeName.ToLower() == "queue")
                 {
-                    Queue queue = Queues.Find(x => x.queueName == StepModel.destinationName);
+                    Queue queue = Queues.Find(x => x.queueName == DestinationName);
                     StepModel.destination.id = queue.queueId;
                     StepModel.destination.name = queue.queueName;
                 }
             }
 
-            if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString())
+            if (ApplicationName == CallFlowApplication.TimeCheck.ToString())
             {
                 StepModel.application = CallFlowApplication.TimeCheck;
                 StepModel.destination = null;
+
+                StepModel.timeCheckExtension = Extensions.Find(x => x.name == TimeCheckExtensionName);
 
                 if (StepModel.timeCheckHours == null)
                 {
                     StepModel.timeCheckHours = new OpenHours();
                 }
-
+                StepModel.timeCheckHours.startDay = StartDay;
+                StepModel.timeCheckHours.endDay = EndDay;
                 StepModel.timeCheckHours.startTime = GetDateTimeFromTimespan(startTimeSpan.Value);
                 StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
             }
@@ -134,7 +161,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private string ValidateTimeCheckExtension(string timeCheckExtensioinName)
         {
-            if (StepModel.stepExtensionName == timeCheckExtensioinName)
+            if (StepExtensionName == timeCheckExtensioinName)
             {
                 return "The time check extension can't be same with step extension";
             }
@@ -158,9 +185,9 @@ namespace PbxHub.Admin.Components.CallFlows
                 return;
             }
 
-            if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString() && StepModel.timeCheckHours != null)
+            if (ApplicationName == CallFlowApplication.TimeCheck.ToString())
             {
-                for (int i = StepModel.timeCheckHours.startDay.GetHashCode(); i <= StepModel.timeCheckHours.endDay.GetHashCode(); i++)
+                for (int i = StartDay.GetHashCode(); i <= EndDay.GetHashCode(); i++)
                 {
                     DayChecked[i] = true;
                 }
@@ -182,58 +209,54 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private void OnCheckChanged(DayOfWeek day)
         {
-            if (StepModel.timeCheckHours == null)
-            {
-                StepModel.timeCheckHours = new OpenHours();
-            }
-            if (day <= StepModel.timeCheckHours.startDay)
+            if (day <= StartDay)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.startDay = day + 1;
+                    StartDay = day + 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.startDay = day;
+                    StartDay = day;
                 }
                 InitDayChecked();
                 return;
             }
 
-            if (day >= StepModel.timeCheckHours.endDay)
+            if (day >= EndDay)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.endDay = day - 1;
+                    EndDay = day - 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.endDay = day;
+                    EndDay = day;
                 }
                 InitDayChecked();
                 return;
             }
 
-            if (day - StepModel.timeCheckHours.startDay <= StepModel.timeCheckHours.endDay - day)
+            if (day - StartDay <= EndDay - day)
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.startDay = day + 1;
+                    StartDay = day + 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.startDay = day;
+                    StartDay = day;
                 }
             }
             else
             {
                 if (DayChecked[day.GetHashCode()] == true)
                 {
-                    StepModel.timeCheckHours.endDay = day - 1;
+                    EndDay = day - 1;
                 }
                 else
                 {
-                    StepModel.timeCheckHours.endDay = day;
+                    EndDay = day;
                 }
             }
             InitDayChecked();
