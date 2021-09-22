@@ -12,6 +12,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.SoundModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -24,11 +25,13 @@ namespace PbxHubApi.Controllers
     public class SoundFilesController : ControllerBase
     {
         private readonly ISoundFileService _sfs;
+        private readonly IAutoAttendantService _aas;
         private readonly IUriService _uris;
 
-        public SoundFilesController(ISoundFileService sfs, IUriService uris)
+        public SoundFilesController(ISoundFileService sfs, IAutoAttendantService aas, IUriService uris)
         {
             _sfs = sfs;
+            _aas = aas;
             _uris = uris;
         }
 
@@ -102,6 +105,44 @@ namespace PbxHubApi.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex}");
             }
+        }
+
+        /// <summary>
+        /// Assign the Sound to the AutoAttendant
+        /// </summary>
+        /// <param name="autoAttendantId"></param>
+        /// <param name="type"></param>
+        /// <param name="soundFile"></param>
+        /// <returns></returns>
+        [HttpPut("AssignSound/{autoAttendantId}")]
+        public async Task<ActionResult<GreetingSound>> AssignGreetingSound(int autoAttendantId, [FromQuery] GreetingType type, [FromBody] SoundFileDto soundFile)
+        {
+            if (!await _sfs.SoundFileExist(soundFile))
+            {
+                return NotFound();
+            }
+
+            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
+            {
+                return NotFound();
+            }
+
+            var greetingSound = await _aas.SetGreetingSound(autoAttendantId, type, soundFile);
+
+            return greetingSound != null ? Ok(new Response<GreetingSound>(greetingSound)) : BadRequest();
+        }
+
+        [HttpGet("SoundData/{soundId}")]
+        public async Task<ActionResult<SoundData>> GetSoundData(Guid soundId)
+        {
+            if (!await _sfs.SoundFileExistBySoundId(soundId))
+            {
+                return NotFound();
+            }
+
+            var soundData = await _sfs.GetSoundData(soundId);
+
+            return soundData != null ? Ok(new Response<SoundData>(soundData)) : BadRequest();
         }
     }
 }

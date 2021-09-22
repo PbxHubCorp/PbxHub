@@ -4,6 +4,8 @@ using System.Threading.Tasks;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.AutoAttendantModels;
+using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.SharedModels;
 
 namespace PbxHubApi.Controllers
 {

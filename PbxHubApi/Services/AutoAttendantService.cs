@@ -8,6 +8,7 @@ using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
 
@@ -23,6 +24,7 @@ namespace PbxHubApi.Services
         Task<bool> DeleteAutoAttendant(int id);        
         Task<bool> AutoAttendantExistsById(int id);
         Task<AutoAttendant> GetTemplate(int clientId);
+        Task<GreetingSound> SetGreetingSound(int autoAttendantId, GreetingType type, SoundFileDto soundFile);
     }
 
     public class AutoAttendantService : IAutoAttendantService
@@ -202,10 +204,10 @@ namespace PbxHubApi.Services
                             //ADDLOG: Add Logging Debug.WriteLine(specialargs)
                         }
                     }
-                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && aa.ClosedGreetingSoundFileName != default)
+                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && aa.ClosedGreetingSoundFile != null)
                     {
                         //TODO Finish Sound File methods
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.ClosedGreetingSoundFileName);
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.ClosedGreetingSoundFile);
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
@@ -234,10 +236,10 @@ namespace PbxHubApi.Services
                             //ADDLOG: Add Logging Debug.WriteLine(specialargs)
                         }
                     }
-                    else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && aa.OpenGreetingSoundFileName != default)
+                    else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && aa.OpenGreetingSoundFile != null)
                     {
                         //TODO Finish Sound File methods
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.OpenGreetingSoundFileName);
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.OpenGreetingSoundFile);
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
@@ -318,14 +320,15 @@ namespace PbxHubApi.Services
                                 AA.TtsForOpenGreeting = true;
                                 AA.OpenGreetingText = Greeting;
                             }
-                            else if (args.TryGetValue("soundid", out string soundid))
+                            else if (args.TryGetValue("soundid", out string soundkey) && args.TryGetValue("soundfile", out string soundfile))
                             {
                                 AA.TtsForOpenGreeting = false;
-                                AA.OpenGreetingSoundFileName = soundid;
-                                if (Guid.TryParse(soundid, out Guid soundkey))
+                                Guid.TryParse(soundkey, out Guid soundid);
+                                AA.OpenGreetingSoundFile = new GreetingSound
                                 {
-                                    AA.OpenGreetingSoundFileName = soundkey.ToString(); //TODO: Get sound by key
-                                }
+                                    SoundId = soundid,
+                                    SoundFile = soundfile
+                                };
                             }
                         }
                         else
@@ -362,14 +365,15 @@ namespace PbxHubApi.Services
                         AA.TtsForClosedGreeting = true;
                         AA.ClosedGreetingText = Greeting;
                     }
-                    else if (args.TryGetValue("soundid", out string soundid))
+                    else if (args.TryGetValue("soundid", out string soundkey) && args.TryGetValue("soundfile", out string soundfile))
                     {
                         AA.TtsForClosedGreeting = false;
-                        AA.ClosedGreetingSoundFileName = soundid;
-                        if (Guid.TryParse(soundid, out Guid soundkey))
+                        Guid.TryParse(soundkey, out Guid soundid);
+                        AA.ClosedGreetingSoundFile = new GreetingSound
                         {
-                            AA.ClosedGreetingSoundFileName = soundkey.ToString(); //TODO: Get sound by key
-                        }
+                            SoundId = soundid,
+                            SoundFile = soundfile
+                        };
                     }
                 }
                 else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1 && x.ApplicationId == (int)Applications.TimeCheck) //Time Parse special args open
@@ -483,9 +487,9 @@ namespace PbxHubApi.Services
                             //ADDLOG: Add Logging Debug.WriteLine(specialargs)
                         }
                     }
-                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && naa.ClosedGreetingSoundFileName != default)
+                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && naa.ClosedGreetingSoundFile != null)
                     {
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.ClosedGreetingSoundFileName);
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.ClosedGreetingSoundFile);
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
@@ -516,10 +520,10 @@ namespace PbxHubApi.Services
                             //ADDLOG: Add Logging Debug.WriteLine(specialargs)
                         }
                     }
-                    else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && naa.OpenGreetingSoundFileName != default)
+                    else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && naa.OpenGreetingSoundFile != null)
                     {
                         //FIXTHIS: Change to Sound File
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.OpenGreetingSoundFileName);
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.OpenGreetingSoundFile);
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
@@ -629,6 +633,67 @@ namespace PbxHubApi.Services
             AA.Type = (int)DialplanType.AutoAttendant;
             AA.ClientId = clientId;
             return AA;
+        }
+
+        public async Task<GreetingSound> SetGreetingSound(int autoAttendantId, GreetingType type, SoundFileDto soundFile)
+        {
+            var greetingSound = new GreetingSound
+            {
+                SoundId = soundFile.SoundId,
+                SoundFile = soundFile.SoundFile
+            };
+
+            var dptoedit = await _context.DialPlans.FindAsync(autoAttendantId);
+
+            //THIS CODE IS A DUPLICATE OF WHATS IN CREATE
+            var dpmstoedit = await _context.DialPlanMembers
+                .Where(x => x.DialPlanId == autoAttendantId && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
+                .ToListAsync();
+
+            foreach (var x in dpmstoedit)
+            {
+                if (x.DialPlanExtension == default)
+                {
+                    if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && type == GreetingType.ClosedGreeting)
+                    {
+
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), greetingSound);
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Closed";
+                            _context.Entry(x).State = EntityState.Modified;
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                }
+                else if (x.DialPlanExtension.ToLower().Trim() == "open")
+                {
+                    if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && type == GreetingType.OpenGreeting)
+                    {
+                        //FIXTHIS: Change to Sound File
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), greetingSound);
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Open";
+                            _context.Entry(x).State = EntityState.Modified;
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                }
+                await _context.SaveChangesAsync();
+            }
+
+            return greetingSound;
         }
 
         private async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentDigit, string transferMessage, int clientId)
