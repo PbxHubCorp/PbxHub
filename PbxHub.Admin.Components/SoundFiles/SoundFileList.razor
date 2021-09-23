@@ -15,7 +15,7 @@
         <MudTd DataLabel="ID">@context.soundId</MudTd>
         <MudTd DataLabel="Name">@context.soundFile</MudTd>
         <MudTd Class="action">
-            <MudLink Underline="Underline.None" Color="Color.Info" Class="mr-2">
+            <MudLink Href="@($"{ClientId}/soundfiles/{context.id}")" Underline="Underline.None" Color="Color.Info" Class="mr-2">
                 <MudIcon Icon="@Icons.Material.Outlined.Edit" />
             </MudLink>
             <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(playStatus, context.soundId))" />

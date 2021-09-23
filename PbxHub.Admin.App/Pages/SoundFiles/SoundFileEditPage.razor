@@ -1,0 +1,100 @@
+﻿@page "/{ClientId:int}/soundfiles/{Id:int}"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+@inject IDialogService DialogService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <SoundFileEdit SoundFileModel="@SoundFile" AutoAttendant="@AutoAttendant" OnSelectAutoAttendant="SelectAutoAttendant"
+                       OnAssignToAutoAttendant="@((args) => AssignToAutoAttendant(args.Item1, args.Item2))" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private SoundFile SoundFile { get; set; }
+    private AutoAttendant AutoAttendant { get; set; }
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await InitSoundFileModel();
+    }
+
+    private async Task InitSoundFileModel()
+    {
+        IsProcessing = true;
+        try
+        {
+            SoundFile = await ApiService.GetSoundFile(Id);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/soundfiles");
+    }
+
+    private async Task SelectAutoAttendant()
+    {
+        int autoAttendantId = 0;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantId"] = autoAttendantId };
+        var dialog = DialogService.Show<SelectAutoAttendantDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            AutoAttendant = (AutoAttendant)result.Data;
+        }
+        StateHasChanged();
+    }
+
+    private async Task AssignToAutoAttendant(int autoAttendantId, GreetingType type)
+    {
+        IsProcessing = true;
+        try
+        {
+            await ApiService.AssignSound(autoAttendantId, type, SoundFile);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

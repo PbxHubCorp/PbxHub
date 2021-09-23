@@ -40,6 +40,7 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<Queue>> GetQueues(int clientId);
         Task<(IEnumerable<User>, int)> GetUsers(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<User>> GetUsers(int clientId);
+        Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<User>> GetVoicemailUsers(int clientId);
         Task<IEnumerable<DestinationType>> GetDestinationTypes();
         Task<(IEnumerable<PbxTimeZone>, int)> GetTimeZones(int pageNumber, int pageSize, string searchText);
@@ -54,7 +55,8 @@ namespace PbxHub.Admin.App.Services
         Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
         Task<AutoAttendant> UpdateAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant);
         Task DeleteAutoAttendant(int autoAttendantId);
-        Task<AutoAttendant> GetTemplateAutoAttendant(int clientId);        
+        Task<AutoAttendant> GetTemplateAutoAttendant(int clientId);
+        Task<GreetingSound> AssignSound(int autoAttendantId, GreetingType type, SoundFile soundFile);
 
         #endregion
 
@@ -151,9 +153,9 @@ namespace PbxHub.Admin.App.Services
         #endregion
 
         #region SoundFile
-
-        Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText);
+        
         Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content);
+        Task<SoundFile> GetSoundFile(int id);
         Task<SoundData> GetSoundData(string soundId);
 
         #endregion
@@ -466,6 +468,19 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
+        public async Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<SoundFile>>>(
+                $"/api/Clients/SoundFiles/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
         public async Task<IEnumerable<User>> GetVoicemailUsers(int clientId)
         {
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<User>>>(
@@ -570,6 +585,19 @@ namespace PbxHub.Admin.App.Services
         {
             var response = await _httpClient.GetJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/Template/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<GreetingSound> AssignSound(int autoAttendantId, GreetingType type, SoundFile soundFile)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<GreetingSound>>(
+                $"/api/AutoAttendants/AssignSound/{autoAttendantId}?type={type}", soundFile);
 
             if (!response.Succeeded)
             {
@@ -1285,19 +1313,6 @@ namespace PbxHub.Admin.App.Services
 
         #region SoundFile
 
-        public async Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<SoundFile>>>(
-                $"/api/SoundFiles/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.TotalRecords);
-        }
-
         public async Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content)
         {
             var response = await _httpClient.PostAsync(
@@ -1320,6 +1335,19 @@ namespace PbxHub.Admin.App.Services
             }
 
             return result.Data;
+        }
+
+        public async Task<SoundFile> GetSoundFile(int id)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<SoundFile>>(
+                $"/api/SoundFiles/{id}");
+
+            if (!response.Succeeded)
+            {
+                return null;
+            }
+
+            return response.Data;
         }
 
         public async Task<SoundData> GetSoundData(string soundId)
