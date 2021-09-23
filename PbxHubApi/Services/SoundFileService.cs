@@ -1,9 +1,9 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.Contexts;
@@ -15,7 +15,9 @@ namespace PbxHubApi.Services
     {
         Task<(List<SoundFileDto>, int)> GetSoundList(int clientId, int pageNumber, int pageSize, string searchText);
         Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream);
+        Task<SoundFileDto> GetSoundFileById(int Id);
         Task<SoundData> GetSoundData(Guid soundId);
+        Task<bool> SoundFileExistById(int Id);
         Task<bool> SoundFileExist(SoundFileDto soundFile);
         Task<bool> SoundFileExistBySoundId(Guid soundId);
     }
@@ -81,6 +83,16 @@ namespace PbxHubApi.Services
             return SoundFileDto.ToDto(sf);
         }
 
+        public async Task<SoundFileDto> GetSoundFileById(int Id)
+        {
+            var sf = await _context.SoundFiles
+                .AsNoTracking()
+                .Where(x => x.Id == Id)
+                .FirstOrDefaultAsync();
+
+            return SoundFileDto.ToDto(sf);
+        }
+
         public async Task<SoundData> GetSoundData(Guid soundId)
         {
             var sf = await _context.SoundFiles
@@ -98,6 +110,12 @@ namespace PbxHubApi.Services
                 sd.Data = sf.SoundBinary.ToArray();                
             }
             return sd;
+        }
+
+        public async Task<bool> SoundFileExistById(int Id)
+        {
+            return await _context.SoundFiles
+                .AnyAsync(x => x.Id == Id);
         }
 
         public async Task<bool> SoundFileExist(SoundFileDto soundFile)

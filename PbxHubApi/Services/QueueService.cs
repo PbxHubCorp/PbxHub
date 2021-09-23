@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;

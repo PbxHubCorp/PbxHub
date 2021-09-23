@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.DtoModels;
@@ -293,8 +293,25 @@ namespace PbxHubApi.Services
 
         public async Task<(bool, string)> GetPermission(LoginInfo loginInfo)
         {
-            var (ret, message) = await AuthHelper.CheckPermissions(loginInfo, (int)UserRole.Administrator, _context);
-            return (ret, message);
+            var luser = await _context.LoginUsers
+                .Where(x => x.Email == loginInfo.email)
+                .FirstOrDefaultAsync();
+
+            int permissionLevel = (int)UserRole.Administrator;
+
+            if (!AuthHelper.VerifyPassword(loginInfo.password, luser.Hash, luser.Salt))
+            {
+                return (false, "Invalid Password");
+            }
+
+            if (luser.AuthLevel <= permissionLevel.GetHashCode())
+            {
+                return (true, "User Has Permission");
+            }
+            else
+            {
+                return (false, "User Does Not Have Permission");
+            }
         }
 
         public async Task<bool> ClientExistsById(int clientId)

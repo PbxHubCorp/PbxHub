@@ -25,25 +25,12 @@ namespace PbxHubApi.Controllers
     public class SoundFilesController : ControllerBase
     {
         private readonly ISoundFileService _sfs;
-        private readonly IAutoAttendantService _aas;
         private readonly IUriService _uris;
 
-        public SoundFilesController(ISoundFileService sfs, IAutoAttendantService aas, IUriService uris)
+        public SoundFilesController(ISoundFileService sfs, IUriService uris)
         {
             _sfs = sfs;
-            _aas = aas;
             _uris = uris;
-        }
-
-        [HttpGet("{clientId}")]
-        public async Task<ActionResult<IEnumerable<SoundFileDto>>> GetList(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
-        {
-            var route = Request.Path.Value;
-            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
-            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var (pagedData, totalRecords) = await _sfs.GetSoundList(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<SoundFileDto>(pagedData, validPageFilter, totalRecords, _uris, route);
-            return Ok(pagedResponse);
         }
 
         /// <summary>
@@ -108,30 +95,28 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Assign the Sound to the AutoAttendant
+        /// Get SoundFile by Id
         /// </summary>
-        /// <param name="autoAttendantId"></param>
-        /// <param name="type"></param>
-        /// <param name="soundFile"></param>
+        /// <param name="Id"></param>
         /// <returns></returns>
-        [HttpPut("AssignSound/{autoAttendantId}")]
-        public async Task<ActionResult<GreetingSound>> AssignGreetingSound(int autoAttendantId, [FromQuery] GreetingType type, [FromBody] SoundFileDto soundFile)
+        [HttpGet("{Id}")]
+        public async Task<ActionResult<SoundFileDto>> Get(int Id)
         {
-            if (!await _sfs.SoundFileExist(soundFile))
+            if (!await _sfs.SoundFileExistById(Id))
             {
                 return NotFound();
             }
 
-            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
-            {
-                return NotFound();
-            }
+            var soundFile = await _sfs.GetSoundFileById(Id);
 
-            var greetingSound = await _aas.SetGreetingSound(autoAttendantId, type, soundFile);
-
-            return greetingSound != null ? Ok(new Response<GreetingSound>(greetingSound)) : BadRequest();
+            return soundFile != null ? Ok(new Response<SoundFileDto>(soundFile)) : BadRequest();
         }
 
+        /// <summary>
+        /// Get Sound Data with soundId
+        /// </summary>
+        /// <param name="soundId"></param>
+        /// <returns></returns>
         [HttpGet("SoundData/{soundId}")]
         public async Task<ActionResult<SoundData>> GetSoundData(Guid soundId)
         {
