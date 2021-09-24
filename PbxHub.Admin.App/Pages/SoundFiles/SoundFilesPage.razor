@@ -20,8 +20,7 @@
             <DataLoading />
         }
         <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems"
-                       OnPlaySound="PlaySound" OnStopSound="StopSound"
-                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                       OnPlaySound="PlaySound" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
 
@@ -100,8 +99,8 @@
         IsProcessing = false;
     }
 
-    private async Task StopSound()
+    @*private async Task StopSound()
     {
 
-    }
+    }*@
 }

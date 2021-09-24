@@ -15,21 +15,6 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
-        public List<DestinationType> DestinationTypes { get; set; }
-
-        [Parameter]
-        public List<User> VoicemailUsers { get; set; } = new List<User>();
-
-        [Parameter]
-        public List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
-
-        [Parameter]
-        public List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
-
-        [Parameter]
-        public List<Queue> Queues { get; set; } = new List<Queue>();
-
-        [Parameter]
         public EventCallback<Step> OnCreateStep { get; set; }
 
         [Parameter]
@@ -72,7 +57,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task OnEditStepHandler(Step step)
         {
-            var parameters = new DialogParameters
+            /*var parameters = new DialogParameters
             {
                 ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}",
                 ["Extensions"] = CallFlowModel.extensions,
@@ -89,7 +74,8 @@ namespace PbxHub.Admin.Components.CallFlows
             {
                 step = (Step)result.Data;
                 await OnEditStep.InvokeAsync(step);
-            }
+            }*/
+            await OnEditStep.InvokeAsync(step);
         }
 
         private async Task OnDeleteStepHandler(Step step)
@@ -125,7 +111,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 stepNumber = 1,
                 stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
             };
-            var parameters = new DialogParameters
+            /*var parameters = new DialogParameters
             {
                 ["Extensions"] = CallFlowModel.extensions,
                 ["StepModel"] = stepModel,
@@ -141,7 +127,8 @@ namespace PbxHub.Admin.Components.CallFlows
             {
                 Step step = (Step)result.Data;
                 await OnCreateStep.InvokeAsync(step);
-            }
+            }*/
+            await OnCreateStep.InvokeAsync(stepModel);
         }
 
         private async Task OnEditExtensionHandler(Extension extension, bool isEdit = false)

@@ -6,22 +6,19 @@ using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
-    public partial class EditStepDlg
+    public partial class EditStep
     {
-        [Parameter]
-        public string Title { get; set; }
-
         [Parameter]
         public Step StepModel { get; set; }
 
         [Parameter]
-        public List<Extension> Extensions { get; set; }
+        public List<Extension> Extensions { get; set; } = new List<Extension>();
 
         [Parameter]
-        public List<DestinationType> DestinationTypes { get; set; }
+        public List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
 
         [Parameter]
-        public List<User> VoicemailUsers { get; set; }
+        public List<User> VoicemailUsers { get; set; } = new List<User>();
 
         [Parameter]
         public List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
@@ -31,9 +28,6 @@ namespace PbxHub.Admin.Components.CallFlows
 
         [Parameter]
         public List<Queue> Queues { get; set; } = new List<Queue>();
-
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -73,12 +67,12 @@ namespace PbxHub.Admin.Components.CallFlows
             Description = StepModel.description;
         }
 
-        private void OnSubmitHandler()
+        public Step OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess == false)
             {
-                return;
+                return null;
             }
 
             StepModel.description = Description;
@@ -142,12 +136,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
             }
 
-            MudDialog.Close(DialogResult.Ok<Step>(StepModel));
-        }
-
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
+            return StepModel;
         }
 
         private string ValidateStepNumber(int stepNumber)
