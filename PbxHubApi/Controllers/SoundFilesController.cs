@@ -12,6 +12,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.SoundModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -30,17 +31,6 @@ namespace PbxHubApi.Controllers
         {
             _sfs = sfs;
             _uris = uris;
-        }
-
-        [HttpGet("{clientId}")]
-        public async Task<ActionResult<IEnumerable<SoundFileDto>>> GetList(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
-        {
-            var route = Request.Path.Value;
-            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
-            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var (pagedData, totalRecords) = await _sfs.GetSoundList(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<SoundFileDto>(pagedData, validPageFilter, totalRecords, _uris, route);
-            return Ok(pagedResponse);
         }
 
         /// <summary>
@@ -102,6 +92,42 @@ namespace PbxHubApi.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex}");
             }
+        }
+
+        /// <summary>
+        /// Get SoundFile by Id
+        /// </summary>
+        /// <param name="Id"></param>
+        /// <returns></returns>
+        [HttpGet("{Id}")]
+        public async Task<ActionResult<SoundFileDto>> Get(int Id)
+        {
+            if (!await _sfs.SoundFileExistById(Id))
+            {
+                return NotFound();
+            }
+
+            var soundFile = await _sfs.GetSoundFileById(Id);
+
+            return soundFile != null ? Ok(new Response<SoundFileDto>(soundFile)) : BadRequest();
+        }
+
+        /// <summary>
+        /// Get Sound Data with soundId
+        /// </summary>
+        /// <param name="soundId"></param>
+        /// <returns></returns>
+        [HttpGet("SoundData/{soundId}")]
+        public async Task<ActionResult<SoundData>> GetSoundData(Guid soundId)
+        {
+            if (!await _sfs.SoundFileExistBySoundId(soundId))
+            {
+                return NotFound();
+            }
+
+            var soundData = await _sfs.GetSoundData(soundId);
+
+            return soundData != null ? Ok(new Response<SoundData>(soundData)) : BadRequest();
         }
     }
 }

@@ -1,10 +1,11 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxSoundModels;
 
@@ -14,6 +15,11 @@ namespace PbxHubApi.Services
     {
         Task<(List<SoundFileDto>, int)> GetSoundList(int clientId, int pageNumber, int pageSize, string searchText);
         Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream);
+        Task<SoundFileDto> GetSoundFileById(int Id);
+        Task<SoundData> GetSoundData(Guid soundId);
+        Task<bool> SoundFileExistById(int Id);
+        Task<bool> SoundFileExist(SoundFileDto soundFile);
+        Task<bool> SoundFileExistBySoundId(Guid soundId);
     }
 
     public class SoundFileService : ISoundFileService
@@ -75,6 +81,53 @@ namespace PbxHubApi.Services
             await _context.SaveChangesAsync();
 
             return SoundFileDto.ToDto(sf);
+        }
+
+        public async Task<SoundFileDto> GetSoundFileById(int Id)
+        {
+            var sf = await _context.SoundFiles
+                .AsNoTracking()
+                .Where(x => x.Id == Id)
+                .FirstOrDefaultAsync();
+
+            return SoundFileDto.ToDto(sf);
+        }
+
+        public async Task<SoundData> GetSoundData(Guid soundId)
+        {
+            var sf = await _context.SoundFiles
+                .AsNoTracking()
+                .Where(x => x.SoundId == soundId)
+                .FirstOrDefaultAsync();
+
+            var sd = new SoundData();
+
+            sd.Length = sf.SoundLength.Value;
+
+            if (sd.Length > 0)
+            {
+                sd.Data = new byte[sd.Length];
+                sd.Data = sf.SoundBinary.ToArray();                
+            }
+            return sd;
+        }
+
+        public async Task<bool> SoundFileExistById(int Id)
+        {
+            return await _context.SoundFiles
+                .AnyAsync(x => x.Id == Id);
+        }
+
+        public async Task<bool> SoundFileExist(SoundFileDto soundFile)
+        {
+            return await _context.SoundFiles
+                .AnyAsync(x => x.SoundId == soundFile.SoundId);
+        }
+
+        public async Task<bool> SoundFileExistBySoundId(Guid soundId)
+        {
+            return await _context.SoundFiles
+                .AnyAsync(x => x.SoundId == soundId);
         }
     }
 }

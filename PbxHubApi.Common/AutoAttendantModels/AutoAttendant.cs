@@ -2,6 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.AutoAttendantModels
@@ -25,8 +26,8 @@ namespace PbxHubApi.Common.AutoAttendantModels
         public bool TtsForClosedGreeting { get; set; }
         public string OpenGreetingText { get; set; }
         public string ClosedGreetingText { get; set; }
-        public string OpenGreetingSoundFileName { get; set; }
-        public string ClosedGreetingSoundFileName { get; set; }
+        public GreetingSound OpenGreetingSoundFile { get; set; }
+        public GreetingSound ClosedGreetingSoundFile { get; set; }
         public PbxTimeZone TimeZone { get; set; }
     }
 }

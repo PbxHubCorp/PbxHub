@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using System.Collections.Generic;
 using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Helpers
@@ -83,8 +84,8 @@ namespace PbxHubApi.Helpers
                 case "sound_playsound":
                     try
                     {
-                        var soundkey = (string)obj1;
-                        specialargs = $"soundid={soundkey}";
+                        var sound = (GreetingSound)obj1;
+                        specialargs = $"soundid={sound.SoundId};soundfile={sound.SoundFile}";
                         error = false;
                     }
                     catch (Exception e)
