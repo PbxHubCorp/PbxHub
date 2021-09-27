@@ -422,7 +422,7 @@ namespace PbxHubApi.Services
                 SipServer = "orfpbx3.cdyne.com",
                 PhoneApi = "https://orfpbx3.cdyne.net",
                 AllowRegistration = phoneUser.Online ? false : true,
-                RegisteredIp = phoneUser.PhoneIp == default ? "255.255.255.255" : UtilityHelper.InttoIP(phoneUser.PhoneIp).ToString(),
+                RegisteredIp = phoneUser.PhoneIp == default ? "255.255.255.255" : UtilityHelper.IntToIPString(phoneUser.PhoneIp),
                 FirstName = phoneUser.FirstName,
                 LastName = phoneUser.LastName,
                 Extension = phoneUser.Extension,

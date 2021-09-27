@@ -129,6 +129,7 @@ namespace PbxHubApi.Services
                 {
                     _context.PbxqueueMembers.RemoveRange(memberlist);
                 }
+
                 var supervisorlist = await _context.PbxqueueSupervisors
                     .Where(x => x.QueueId == queueId)
                     .ToListAsync();
@@ -137,6 +138,7 @@ namespace PbxHubApi.Services
                 {
                     _context.PbxqueueSupervisors.RemoveRange(supervisorlist);
                 }
+
                 _context.Pbxqueues.Remove(await GetPbxQueue(queueId));
                 await _context.SaveChangesAsync();
                 return true;
