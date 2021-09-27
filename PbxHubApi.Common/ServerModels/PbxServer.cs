@@ -1,13 +1,14 @@
 ﻿using PbxHubApi.Database.PbxModels;
 using System;
+using System.Net;
 
 namespace PbxHubApi.Common.ServerModels
 {
-    public class Server
+    public class PbxServer
     {
         public int id { get; set; }
-        public string PbxIp { get; set; }
-        public string PbxmachineName { get; set; }
+        public IPAddress PbxIp { get; set; }
+        public string HostName { get; set; }
         public bool Active { get; set; }
         public bool AllowRegistrations { get; set; }
         public short MaxSessions { get; set; }

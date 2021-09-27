@@ -8,20 +8,33 @@ using System.Threading.Tasks;
 
 namespace PbxHubApi.Services
 {
-    public interface IServerService
+    public interface IPbxServerService
     {
-        Task<(List<Server>, int)> GetServers(int pageNumber, int pageSize, string searchText);
+        Task<(List<PbxServer>, int)> GetServers(int pageNumber, int pageSize, string searchText);
+        Task<bool> PbxServerExists(PbxServer pbxServer);
+        Task<PbxServer> CreatePbxServer(PbxServer pbxServer);
+        Task<PbxServer> EditPbxServer(PbxServer pbxServer);
     }
 
-    public class ServerService : IServerService
+    public class PbxServerService : IPbxServerService
     {
         private readonly CdynePBXContext _context;
-        public ServerService(CdynePBXContext context)
+        public PbxServerService(CdynePBXContext context)
         {
             _context = context;
         }
 
-        public async Task<(List<Server>, int)> GetServers(int pageNumber, int pageSize, string searchText)
+        public async Task<PbxServer> CreatePbxServer(PbxServer pbxServer)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<PbxServer> EditPbxServer(PbxServer pbxServer)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<(List<PbxServer>, int)> GetServers(int pageNumber, int pageSize, string searchText)
         {
             var PbxList = await _context.PbxSettings
                 .AsNoTracking()
@@ -38,14 +51,14 @@ namespace PbxHubApi.Services
                     .ToList();
             }
 
-            var ret = new List<Server>();
+            var ret = new List<PbxServer>();
             foreach (var p in PbxList)
             {
-                var s = new Server
+                var s = new PbxServer
                 {
                     id = p.PbxIp,
-                    PbxIp = Helpers.UtilityHelper.InttoIP(p.PbxIp).ToString(),
-                    PbxmachineName = p.PbxmachineName,
+                    PbxIp = Helpers.UtilityHelper.InttoIP(p.PbxIp),
+                    HostName = p.PbxmachineName,
                     Active = p.Active,
                     AllowRegistrations = p.AllowRegistrations,
                     MaxSessions = p.MaxSessions,
@@ -65,7 +78,10 @@ namespace PbxHubApi.Services
             return (ret, totalCount);
         }
 
-
-
+        public async Task<bool> PbxServerExists(PbxServer pbxServer)
+        {
+            return await _context.PbxSettings
+                .AnyAsync(x => x.PbxmachineName == pbxServer.HostName);
+        }
     }
 }
