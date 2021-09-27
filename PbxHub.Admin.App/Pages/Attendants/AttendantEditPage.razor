@@ -20,7 +20,7 @@
         <AttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" OnEditRouting="EditRouting" 
                        OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))"
                        OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
-                       OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" />
+                       OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" />
     </MudItem>
 </MudGrid>
 
@@ -161,6 +161,28 @@
         IsProcessing = false;
     }
 
+    private async Task SetGreetingSound(GreetingType type)
+    {
+        var curSound = type == GreetingType.OpenGreeting ? AutoAttendant.openGreetingSoundFile : AutoAttendant.closedGreetingSoundFile;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentSound"] = curSound != null ? curSound : null };
+        var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            if (type == GreetingType.OpenGreeting)
+            {
+                AutoAttendant.ttsForOpenGreeting = false;
+                AutoAttendant.openGreetingSoundFile = (GreetingSound)result.Data;
+            }
+            else
+            {
+                AutoAttendant.ttsForClosedGreeting = false;
+                AutoAttendant.closedGreetingSoundFile = (GreetingSound)result.Data;
+            }
+        }
+    }
+
     private async Task UploadOpenFile(MultipartFormDataContent content)
     {
         IsProcessing = true;
@@ -170,7 +192,11 @@
             if (openFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
-                AutoAttendant.openGreetingSoundFileName = openFile.soundFile;
+                AutoAttendant.openGreetingSoundFile = new GreetingSound
+                {
+                    soundId = openFile.soundId,
+                    soundFile = openFile.soundFile
+                };
             }
             StateHasChanged();
         }
@@ -191,7 +217,11 @@
             if (closeFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
-                AutoAttendant.closedGreetingSoundFileName = closeFile.soundFile;
+                AutoAttendant.closedGreetingSoundFile = new GreetingSound
+                {
+                    soundId = closeFile.soundId,
+                    soundFile = closeFile.soundFile
+                };
             }
             StateHasChanged();
         }

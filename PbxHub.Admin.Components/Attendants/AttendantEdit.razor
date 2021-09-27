@@ -71,21 +71,27 @@
                         {
                             <MudGrid Justify="Justify.Center">
                                 <InputFile id="openFile" OnChange="@((e) => OnUploadOpenFileHandler(e))" hidden/>
-                                <MudItem xs="10" sm="10" md="7">
-                                    <MudTextField @bind-Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting Music"
-                                                  Margin="Margin.Dense" Variant="Variant.Outlined" />
+                                <MudItem xs="10" sm="10" md="6">
+                                    <MudTextField Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting Music" Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.PlayArrow"
+                                                  AdornmentColor="Color.Info" />
                                 </MudItem>
-                                <MudItem xs="2" sm="2" md="1">
+                                <MudItem xs="2" sm="2" md="2">
+                                    <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
+                                                   OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.OpenGreeting))" />
                                     <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="openFile" />
                                 </MudItem>
                             </MudGrid>
                             <MudGrid Justify="Justify.Center">
                                 <InputFile id="closeFile" OnChange="@((e) => OnUploadCloseFileHandler(e))" hidden />
-                                <MudItem xs="10" sm="10" md="7">
-                                    <MudTextField @bind-Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting Music"
-                                                  Margin="Margin.Dense" Variant="Variant.Outlined" />
+                                <MudItem xs="10" sm="10" md="6">
+                                    <MudTextField Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting Music" Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.PlayArrow"
+                                                  AdornmentColor="Color.Info" />
                                 </MudItem>
-                                <MudItem xs="2" sm="2" md="1">
+                                <MudItem xs="2" sm="2" md="2">
+                                    <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
+                                                   OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.ClosedGreeting))" />
                                     <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="closeFile" />
                                 </MudItem>
                             </MudGrid>

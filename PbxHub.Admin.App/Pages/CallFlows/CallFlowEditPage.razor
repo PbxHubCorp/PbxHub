@@ -5,6 +5,7 @@
 
 @inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -16,8 +17,7 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" DestinationTypes="@DestinationTypes"
-                      VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues"
+        <CallFlowEdit CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones"
                       OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
                       OnCreateExtension="CreateExtension" OnSaveExtensions="SaveExtensions" OnDeleteExtension="DeleteExtension" />
     </MudItem>
@@ -41,11 +41,6 @@
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
     private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
-    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
-    private List<User> VoicemailUsers { get; set; } = new List<User>();
-    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
-    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
-    private List<Queue> Queues { get; set; } = new List<Queue>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -64,11 +59,6 @@
         try
         {
             PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
-            DestinationTypes = (await ApiService.GetCallFlowDestinationTypes()).ToList();
-            VoicemailUsers = (await ApiService.GetVoicemailUsers(ClientId)).ToList();
-            AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
-            Queues = (await ApiService.GetQueues(ClientId)).ToList();
-            CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
 
             if (IsEditPage)
             {
@@ -184,18 +174,29 @@
 
     private async Task EditStep(Step step)
     {
-        IsProcessing = true;
         try
         {
-            CallFlowModel = await ApiService.UpdateStep(Id, step);
+            var parameters = new DialogParameters
+            {
+                ["StepModel"] = step,
+                ["ClientId"] = ClientId,
+                ["Extensions"] = CallFlowModel.extensions
+            };
+
+            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
+            {
+                step = (Step)result.Data;
+                CallFlowModel = await ApiService.UpdateStep(Id, step);
+            }
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private async Task DeleteStep(int stepId)

@@ -32,6 +32,9 @@ namespace PbxHub.Admin.Components.Attendants
         public EventCallback OnDiscardAutoAttendant { get; set; }
 
         [Parameter]
+        public EventCallback<GreetingType> OnSetGreetingSound { get; set; }
+
+        [Parameter]
         public EventCallback<MultipartFormDataContent> OnUploadOpenFile { get; set; }
 
         [Parameter]
@@ -63,6 +66,11 @@ namespace PbxHub.Admin.Components.Attendants
                 HashSet<Did> data = (HashSet<Did>)result.Data;
                 AttendantModel.didList = data.ToList();
             }
+        }
+
+        private async Task OnSetGreetingSoundHandler(GreetingType type)
+        {
+            await OnSetGreetingSound.InvokeAsync(type);
         }
 
         private async Task OnUploadOpenFileHandler(InputFileChangeEventArgs e)

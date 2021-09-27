@@ -71,7 +71,11 @@
             var (autoAttendants, totalItems) = await ApiService.GetAutoAttendants(ClientId, pageNumber, pageSize, searchText);
             AutoAttendants = autoAttendants.ToList();
             TotalItems = totalItems;
-            SelectedAutoAttendant = AutoAttendants.Find(x => x.id == AutoAttendantId);
+
+            if (AutoAttendantId > 0)
+            {
+                SelectedAutoAttendant = AutoAttendants.Find(x => x.id == AutoAttendantId);
+            }
         }
         catch (Exception)
         {
