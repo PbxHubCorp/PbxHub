@@ -1,0 +1,69 @@
+﻿@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+
+<MudDialog>
+    <TitleContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">CallFlow Edit</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EditCallFlowName @ref="@EditCallFlowName" CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+            Submit
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public CallFlow CallFlowModel { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
+    private bool IsProcessing { get; set; }
+    private EditCallFlowName EditCallFlowName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+
+        IsProcessing = true;
+
+        try
+        {
+            PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
+        }
+        catch (Exception)
+        {
+        }
+
+        IsProcessing = false;
+    }
+
+    private void OnSubmitHandler()
+    {
+        CallFlowModel = EditCallFlowName.OnSubmitHandler();
+        MudDialog.Close(DialogResult.Ok<CallFlow>(CallFlowModel));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}

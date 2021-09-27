@@ -35,14 +35,13 @@
         <AuthorizeView Roles="@(UserRole.Administrator.ToString() + ", " + UserRole.CustomerService.ToString())" >
             <MudNavGroup Title="Maintenance" Icon="@Icons.Material.Outlined.Settings">
                 <MudNavLink Href="/maintenance/phonenumbers" Icon="@Icons.Material.Outlined.Contacts">Phone Numbers</MudNavLink>
-                <MudNavLink Href="/maintenance/servers" Icon="@Icons.Material.Outlined.Cloud">Servers</MudNavLink>
+                <MudNavLink Href="/maintenance/pbxservers" Icon="@Icons.Material.Outlined.Cloud">Servers</MudNavLink>
             </MudNavGroup>
         </AuthorizeView>
     </MudNavMenu>
 </CascadingValue>
 
-@code
-{
+@code {
     [Parameter]
     public List<Client> Clients { get; set; }
 

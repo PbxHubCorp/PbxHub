@@ -17,8 +17,7 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones"
-                      OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
+        <CallFlowEdit CallFlowModel="@CallFlowModel" OnSaveCallFlow="SaveCallFlow" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
                       OnCreateExtension="CreateExtension" OnSaveExtensions="SaveExtensions" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
@@ -40,7 +39,6 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
-    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
 
     protected override async Task OnInitializedAsync()
     {
@@ -58,8 +56,6 @@
         IsProcessing = true;
         try
         {
-            PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
-
             if (IsEditPage)
             {
                 CallFlowModel = await ApiService.GetCallFlow(Id);
@@ -82,23 +78,34 @@
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/callflows");
     }
 
-    private async Task SaveCallFlow(CallFlow callFlow)
+    private async Task SaveCallFlow()
     {
-        IsProcessing = true;
         try
         {
-            if (IsEditPage)
+            var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel };
+            var dialog = DialogService.Show<EditCallFlowNameDlg>(null, parameters);
+            var result = await dialog.Result;
+            if (!result.Cancelled)
             {
-                CallFlowModel = await ApiService.UpdateCallFlow(Id, callFlow);
-                StateHasChanged();
+                CallFlowModel = (CallFlow)result.Data;
             }
-            else
+
+            IsProcessing = true;
+            if (CallFlowModel != null)
             {
-                CallFlowModel = await ApiService.CreateCallFlow(ClientId, callFlow);
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
+                if (IsEditPage)
+                {
+                    CallFlowModel = await ApiService.UpdateCallFlow(Id, CallFlowModel);
+                    StateHasChanged();
+                }
+                else
+                {
+                    CallFlowModel = await ApiService.CreateCallFlow(ClientId, CallFlowModel);
+                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
+                }
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
             Error.ProcessError(ex);

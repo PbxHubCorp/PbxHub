@@ -1,0 +1,49 @@
+﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<PbxServer>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">PbxServer List</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="host_name" T="PbxServer">Host Name</MudTableSortLabel></MudTh>
+        <MudTh>IP Address</MudTh>
+        <MudTh>CDR Server</MudTh>
+        <MudTh>Log Server</MudTh>
+        <MudTh>Active</MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Host Name">
+            <MudLink Underline="Underline.None" Color="Color.Info">
+                @context.hostName
+            </MudLink>
+        </MudTd>
+        <MudTd DataLabel="IP Address">@context.pbxIp</MudTd>
+        <MudTd DataLabel="CDR Server">@context.cdrserver</MudTd>
+        <MudTd DataLabel="Log Server">@context.logServer</MudTd>
+        <MudTd DataLabel="Active">@context.active</MudTd>
+        <MudTd Class="action">
+            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+        </MudTd>
+        <MudTd Class="action">
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
+
+<MudMessageBox @ref="MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
+        @($"Are you sure you want to remove this server \"{SelectedServer.hostName} \"?")
+    </MessageContent>
+    <YesButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
+    </YesButton>
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
+    </CancelButton>
+</MudMessageBox>

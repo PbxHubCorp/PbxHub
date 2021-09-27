@@ -15,9 +15,6 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
-        public EventCallback<Step> OnCreateStep { get; set; }
-
-        [Parameter]
         public EventCallback<Step> OnEditStep { get; set; }
 
         [Parameter]
@@ -33,7 +30,7 @@ namespace PbxHub.Admin.Components.CallFlows
         public EventCallback<string> OnDeleteExtension { get; set; }
 
         [Parameter]
-        public EventCallback<CallFlow> OnSaveCallFlow { get; set; }
+        public EventCallback OnSaveCallFlow { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -57,24 +54,6 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task OnEditStepHandler(Step step)
         {
-            /*var parameters = new DialogParameters
-            {
-                ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}",
-                ["Extensions"] = CallFlowModel.extensions,
-                ["StepModel"] = step,
-                ["DestinationTypes"] = DestinationTypes,
-                ["VoicemailUsers"] = VoicemailUsers,
-                ["AutoAttendants"] = AutoAttendants,
-                ["CallFlows"] = CallFlows,
-                ["Queues"] = Queues
-            };
-            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                step = (Step)result.Data;
-                await OnEditStep.InvokeAsync(step);
-            }*/
             await OnEditStep.InvokeAsync(step);
         }
 
@@ -111,24 +90,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 stepNumber = 1,
                 stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
             };
-            /*var parameters = new DialogParameters
-            {
-                ["Extensions"] = CallFlowModel.extensions,
-                ["StepModel"] = stepModel,
-                ["DestinationTypes"] = DestinationTypes,
-                ["VoicemailUsers"] = VoicemailUsers,
-                ["AutoAttendants"] = AutoAttendants,
-                ["CallFlows"] = CallFlows,
-                ["Queues"] = Queues
-            };
-            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                Step step = (Step)result.Data;
-                await OnCreateStep.InvokeAsync(step);
-            }*/
-            await OnCreateStep.InvokeAsync(stepModel);
+            await OnEditStep.InvokeAsync(stepModel);
         }
 
         private async Task OnEditExtensionHandler(Extension extension, bool isEdit = false)
@@ -172,14 +134,15 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task OnEditNameHandler()
         {
-            var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel, ["PbxTimeZones"] = PbxTimeZones };
+            await OnSaveCallFlow.InvokeAsync();
+            /*var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel, ["PbxTimeZones"] = PbxTimeZones };
             var dialog = DialogService.Show<EditCallFlowDlg>(null, parameters);
             var result = await dialog.Result;
             if (!result.Cancelled)
             {
                 CallFlowModel = (CallFlow)result.Data;
-                await OnSaveCallFlow.InvokeAsync(CallFlowModel);
-            }
+                
+            }*/
         }
     }
 }

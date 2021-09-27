@@ -15,8 +15,8 @@
         {
             <DataLoading />
         }
-        <EditStep @ref="@editStep" StepModel="@StepModel" Extensions="@Extensions" DestinationTypes="@DestinationTypes" VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants"
-                  CallFlows="@CallFlows" Queues="@Queues" />
+        <EditStep @ref="@EditStep" StepModel="@StepModel" Extensions="@Extensions" DestinationTypes="@DestinationTypes"
+                  VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -41,7 +41,7 @@
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
-    EditStep editStep;
+    EditStep EditStep;
 
     private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
     private List<User> VoicemailUsers { get; set; } = new List<User>();
@@ -57,14 +57,24 @@
         var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
         ApiService.SetAuthToken(authToken);
 
-        DestinationTypes = (await ApiService.GetCallFlowDestinationTypes()).ToList();
-        VoicemailUsers = (await ApiService.GetVoicemailUsers(ClientId)).ToList();
-        AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
-        Queues = (await ApiService.GetQueues(ClientId)).ToList();
-        CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
+        IsProcessing = true;
+
+        try
+        {
+            DestinationTypes = (await ApiService.GetCallFlowDestinationTypes()).ToList();
+            VoicemailUsers = (await ApiService.GetVoicemailUsers(ClientId)).ToList();
+            AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
+            Queues = (await ApiService.GetQueues(ClientId)).ToList();
+            CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
+        }
+        catch(Exception)
+        {
+        }
+
+        IsProcessing = false;
     }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnParametersSet()
     {
         if (StepModel != null)
         {
@@ -74,7 +84,7 @@
 
     private void OnSubmitHandler()
     {
-        StepModel = editStep.OnSubmitHandler();
+        StepModel = EditStep.OnSubmitHandler();
         MudDialog.Close(DialogResult.Ok<Step>(StepModel));
     }
 
