@@ -15,7 +15,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Host Name">
-            <MudLink Underline="Underline.None" Color="Color.Info">
+            <MudLink Href="@($"/pbxservers/{context.hostName}")" Underline="Underline.None" Color="Color.Info">
                 @context.hostName
             </MudLink>
         </MudTd>
@@ -24,10 +24,10 @@
         <MudTd DataLabel="Log Server">@context.logServer</MudTd>
         <MudTd DataLabel="Active">@context.active</MudTd>
         <MudTd Class="action">
-            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
-        </MudTd>
-        <MudTd Class="action">
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+            <MudLink Href="@($"/pbxservers/{context.hostName}")" Underline="Underline.None" Color="Color.Info">
+                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+            </MudLink>
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
         </MudTd>
     </RowTemplate>
     <PagerContent>

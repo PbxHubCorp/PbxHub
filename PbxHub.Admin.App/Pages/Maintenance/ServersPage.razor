@@ -19,7 +19,8 @@
         {
             <DataLoading />
         }
-        <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems"  OnDeleteServer="DeleteServer" 
+                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
 
@@ -60,5 +61,21 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}pbxservers/new");
+    }
+
+    private async Task DeleteServer(string machineName)
+    {
+        IsProcessing = true;
+        try
+        {
+            await ApiService.DeletePbxServer(machineName);
+            await Layout.AddNotification("The PbxServer was deleted successfully.", NotificationType.Success);
+        }
+        catch (WebException ex)
+        {
+            await Layout.AddNotification("Failed to delete the PbxServer.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 }
