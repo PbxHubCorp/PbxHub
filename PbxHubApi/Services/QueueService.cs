@@ -3,7 +3,8 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.QueueModels;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
 

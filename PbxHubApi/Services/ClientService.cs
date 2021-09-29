@@ -4,10 +4,10 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Helpers;
+using PbxHubApi.Common.ClientModels;
+using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Common.Constants;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
 

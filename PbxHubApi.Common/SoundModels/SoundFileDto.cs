@@ -1,7 +1,7 @@
 ﻿using System;
 using PbxHubApi.Database.PbxSoundModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.SoundModels
 {
     public class SoundFileDto
     {

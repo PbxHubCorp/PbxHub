@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.QueueModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -69,7 +69,6 @@ namespace PbxHubApi.Controllers
             }
 
             var pbxQueueMember = await _qms.UpdateQueueMember(memberId, pbxqueueMemberdto);
-
             return pbxQueueMember != null ? Ok(new Response<QueueMemberDto>(pbxQueueMember, "QueueMember was Updated Successfully.")) : BadRequest();
         }
 
@@ -85,7 +84,6 @@ namespace PbxHubApi.Controllers
             {
                 return NotFound();
             }
-
             return await _qms.DeleteQueueMember(memberId) ? NoContent() : BadRequest();
         }
     }

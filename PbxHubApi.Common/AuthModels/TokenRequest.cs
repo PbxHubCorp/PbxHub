@@ -1,4 +1,4 @@
-﻿namespace PbxHubApi.Common.Authentication
+﻿namespace PbxHubApi.Common.AuthModels
 {
     public class TokenRequest
     {

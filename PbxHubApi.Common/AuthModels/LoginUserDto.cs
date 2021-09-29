@@ -1,7 +1,7 @@
 ﻿using System;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.AuthModels
 {
     public class LoginUserDto
     {

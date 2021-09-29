@@ -1,11 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
+﻿using System;
 using System.Security.Cryptography;
-using System.Threading.Tasks;
-using PbxHubApi.Common.Authentication;
-using PbxHubApi.Common.UserModels;
-using PbxHubApi.Database.PbxModels;
+using PbxHubApi.Common.AuthModels;
 
 namespace PbxHubApi.Helpers
 {

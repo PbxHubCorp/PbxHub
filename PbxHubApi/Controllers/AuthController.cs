@@ -10,10 +10,8 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.Authentication;
+using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Common.Constants;
-using PbxHubApi.Common.DtoModels;
-using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers

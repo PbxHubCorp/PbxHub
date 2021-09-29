@@ -1,13 +1,11 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Database.PbxModels;
 using PbxHubApi.Common.ServerModels;
 
 namespace PbxHubApi.Controllers
@@ -15,6 +13,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Used by admins to add and remove PbxServers To/From the system
     /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class PbxServersController : ControllerBase
@@ -62,9 +61,7 @@ namespace PbxHubApi.Controllers
             {
                 return BadRequest();
             }
-
             var _pbxServer = await _rss.CreatePbxServer(pbxServer);
-
             return _pbxServer != null ? Ok(new Response<PbxServerDto>(_pbxServer, "New PbxServer was Created Successfully.")) : BadRequest();
         }
 
@@ -93,9 +90,7 @@ namespace PbxHubApi.Controllers
             {
                 return NotFound();
             }
-
             var server = await _rss.UpdatePbxServer(machineName, pbxServer);
-
             return server != null ? Ok(new Response<PbxServerDto>(server, "PbxServer was Updated Successfully.")) : BadRequest();
         }
 
@@ -111,7 +106,6 @@ namespace PbxHubApi.Controllers
             {
                 return NotFound();
             }
-
             return await _rss.DeletePbxServer(machineName) ? NoContent() : BadRequest();
         }
     }

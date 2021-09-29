@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.Constants;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.Contexts;

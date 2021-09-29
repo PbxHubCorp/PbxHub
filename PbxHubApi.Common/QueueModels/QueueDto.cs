@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.QueueModels
 {
     public class QueueDto
     {
@@ -17,7 +17,6 @@ namespace PbxHubApi.Common.DtoModels
         public byte NoAnswerAdvanceTimer { get; set; }
         public bool WrapEnabled { get; set; }
         public short WrapLength { get; set; }
-        public virtual List<QueueMemberDto> Members { get; set; }
         public int QueueId { get; set; }
 
         public static QueueDto ToDto(Pbxqueue p) =>

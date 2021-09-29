@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.PbxModels;

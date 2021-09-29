@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.ClientModels
 {
     public class ClientDto
     {

@@ -6,7 +6,8 @@ using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.QueueModels;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -49,7 +50,6 @@ namespace PbxHubApi.Controllers
             }
 
             var queue = await _qs.CreateQueue(clientId, queueDto);
-
             return  queue != null ? Ok(new Response<QueueDto>(queue, "New Queue was Created Successfully.")) : BadRequest();
         }
 
@@ -80,7 +80,6 @@ namespace PbxHubApi.Controllers
             }
 
             var queue = await _qs.UpdateQueue(queueId, queueDto);
-
             return queue != null ? Ok(new Response<QueueDto>(queue, "Queue was Updated Successfully.")) : BadRequest();
         }
 
@@ -170,7 +169,6 @@ namespace PbxHubApi.Controllers
             }
 
             var members = await _qs.AddMembers(queueId, Users);
-
             return Ok(new Response<IEnumerable<QueueMemberDto>>(members, "Members were Added Successfully."));
         }
 
@@ -249,7 +247,6 @@ namespace PbxHubApi.Controllers
             }
 
             var supervisors = await _qs.AddSupervisors(queueId, Users);
-
             return Ok(new Response<IEnumerable<QueueSupervisorDto>>(supervisors, "Supervisors were Added Successfully."));
         }
 

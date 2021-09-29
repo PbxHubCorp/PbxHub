@@ -1,6 +1,6 @@
 ﻿using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.QueueModels
 {
     public class QueueSupervisorDto
     {

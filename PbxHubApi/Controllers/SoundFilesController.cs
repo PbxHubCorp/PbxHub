@@ -5,13 +5,9 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
-using System.Collections.Generic;
 using System.Net.Http.Headers;
-using PbxHubApi.Filters;
-using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.SoundModels;
 
 namespace PbxHubApi.Controllers

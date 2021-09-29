@@ -69,7 +69,6 @@ namespace PbxHubApi.Controllers
             }
 
             var rootPhoneNumber = await _rns.CreateRootPhoneNumber(phoneNumber);
-
             return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "New RootPhoneNumber was Created Successfully.")) : BadRequest();
         }
 
@@ -88,7 +87,6 @@ namespace PbxHubApi.Controllers
             }
 
             var rootPhoneNumber = await _rns.UpdateRootPhoneNumber(phoneNumber);
-
             return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "RootPhoneNumber was Updated Successfully.")) : BadRequest();
         }
 

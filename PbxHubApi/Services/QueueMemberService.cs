@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
-using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Database.Contexts;
 
 namespace PbxHubApi.Services
