@@ -76,7 +76,18 @@
 
     protected override void OnParametersSet()
     {
-        if (StepModel != null)
+        if (StepModel == null)
+        {
+            StepModel = new Step
+            {
+                application = CallFlowApplication.NoOp,
+                applicationName = CallFlowApplication.NoOp.ToString(),
+                stepNumber = 1,
+                stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
+            };
+            Title = $"New Step";
+        }
+        else
         {
             Title = $"Step {StepModel.stepNumber} {StepModel.stepExtensionName}";
         }

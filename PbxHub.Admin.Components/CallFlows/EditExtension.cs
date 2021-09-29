@@ -3,29 +3,25 @@ using MudBlazor;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
-    public partial class EditExtensionDlg
+    public partial class EditExtension
     {
         [Parameter]
         public string ExtensionName { get; set; }
 
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
-
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        private void OnSubmitHandler()
+        public string OnSubmit()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                MudDialog.Close(DialogResult.Ok<string>(ExtensionName));
+                return ExtensionName;
             }
-        }
-
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
+            else
+            {
+                return null;
+            }
         }
 
         private string ValidateExtensionName(string extensionName)

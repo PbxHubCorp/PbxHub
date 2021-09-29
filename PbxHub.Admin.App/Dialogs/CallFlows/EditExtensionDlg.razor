@@ -5,7 +5,7 @@
     <TitleContent>
         <MudGrid>
             <MudItem xs="12">
-                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">CallFlow Edit</MudText>
+                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Extension Edit</MudText>
             </MudItem>
         </MudGrid>
         <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
@@ -15,7 +15,7 @@
         {
             <DataLoading />
         }
-        <EditCallFlowName @ref="@EditCallFlowName" CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" />
+        <EditExtension @ref="@EditExtension" ExtensionName="@ExtensionName" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -29,37 +29,18 @@
 
 @code {
     [Parameter]
-    public CallFlow CallFlowModel { get; set; }
+    public string ExtensionName { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
-    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
+    private EditExtension EditExtension { get; set; }
     private bool IsProcessing { get; set; }
-    private EditCallFlowName EditCallFlowName;
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-
-        IsProcessing = true;
-
-        try
-        {
-            PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
-        }
-        catch (Exception)
-        {
-        }
-
-        IsProcessing = false;
-    }
 
     private void OnSubmitHandler()
     {
-        CallFlowModel = EditCallFlowName.OnSubmitHandler();
-        MudDialog.Close(DialogResult.Ok<CallFlow>(CallFlowModel));
+        string extensionName = EditExtension.OnSubmit();
+        MudDialog.Close(DialogResult.Ok<string>(extensionName));
     }
 
     private void OnCancelHandler()

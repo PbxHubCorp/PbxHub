@@ -1,0 +1,8 @@
+﻿<MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12">
+            <MudTextField @bind-Value="@ExtensionName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                          Validation="@(new Func<string, string>(ValidateExtensionName))" />
+        </MudItem>
+    </MudGrid>
+</MudForm>

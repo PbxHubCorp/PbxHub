@@ -83,7 +83,7 @@
                     </MudGrid>
                 </MudCardContent>
                 <MudCardActions>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnNewStepHandler())">New Step</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditStepHandler(null))">New Step</MudButton>
                 </MudCardActions>
             </MudCard>
         </MudItem>
@@ -115,7 +115,7 @@
                                             {
                                                 <MudTd>
                                                     <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info"
-                                                                   OnClick="@(() => OnEditExtensionHandler(context, true))" />
+                                                                   OnClick="@(() => OnEditExtensionHandler(context))" />
                                                     <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error"
                                                                    OnClick="@(() => OnDeleteExtensionHandler(context))" />
                                                 </MudTd>
@@ -149,7 +149,8 @@
                     </MudGrid>
                 </MudCardContent>
                 <MudCardActions>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditExtensionHandler(new Extension(), false))">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add"
+                               OnClick="@(() => OnEditExtensionHandler(null))">
                         New Extension
                     </MudButton>
                 </MudCardActions>

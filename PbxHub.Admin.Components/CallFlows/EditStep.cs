@@ -32,26 +32,14 @@ namespace PbxHub.Admin.Components.CallFlows
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        private string ApplicationName { get; set; }
-        private string StepExtensionName { get; set; }
-        private int StepNumber { get; set; }
         private Dictionary<int, bool> DayChecked { get; set; }
-        private string TimeCheckExtensionName { get; set; }
         private DayOfWeek StartDay { get; set; }
         private DayOfWeek EndDay { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
-        private string DestinationTypeName { get; set; }
-        private string DestinationName { get; set; }
-        private string Description { get; set; }
 
         protected override void OnParametersSet()
         {
-            ApplicationName = StepModel.applicationName;
-            StepExtensionName = StepModel.stepExtensionName;
-            StepNumber = StepModel.stepNumber;
-            TimeCheckExtensionName = StepModel.timeCheckExtensionName;
-
             if (StepModel.timeCheckHours == null)
             {
                 StepModel.timeCheckHours = new OpenHours();
@@ -61,10 +49,6 @@ namespace PbxHub.Admin.Components.CallFlows
             StartDay = StepModel.timeCheckHours.startDay;
             EndDay = StepModel.timeCheckHours.endDay;
             InitDayChecked();
-
-            DestinationTypeName = StepModel.destinationTypeName;
-            DestinationName = StepModel.destinationName;
-            Description = StepModel.description;
         }
 
         public Step OnSubmitHandler()
@@ -75,15 +59,13 @@ namespace PbxHub.Admin.Components.CallFlows
                 return null;
             }
 
-            StepModel.description = Description;
-
-            if (ApplicationName == CallFlowApplication.NoOp.ToString())
+            if (StepModel.applicationName == CallFlowApplication.NoOp.ToString())
             {
                 StepModel.application = CallFlowApplication.NoOp;
                 StepModel.destination = null;
             }
 
-            if (ApplicationName == CallFlowApplication.Destination.ToString())
+            if (StepModel.applicationName == CallFlowApplication.Destination.ToString())
             {
                 StepModel.application = CallFlowApplication.Destination;
                 if (StepModel.destination == null)
@@ -91,40 +73,40 @@ namespace PbxHub.Admin.Components.CallFlows
                     StepModel.destination = new Destination();
                 }
 
-                StepModel.destination.type = DestinationTypes.Find(type => type.name == DestinationTypeName);
+                StepModel.destination.type = DestinationTypes.Find(type => type.name == StepModel.destinationTypeName);
 
-                if (DestinationTypeName.ToLower() == "user" || DestinationTypeName.ToLower() == "voicemail")
+                if (StepModel.destinationTypeName.ToLower() == "user" || StepModel.destinationTypeName.ToLower() == "voicemail")
                 {
-                    User user = VoicemailUsers.Find(x => x.fullName == DestinationName);
+                    User user = VoicemailUsers.Find(x => x.fullName == StepModel.destinationName);
                     StepModel.destination.id = user.userId;
                     StepModel.destination.name = user.fullName;
                 }
-                if (DestinationTypeName.ToLower() == "autoattendant")
+                if (StepModel.destinationTypeName.ToLower() == "autoattendant")
                 {
-                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == DestinationName);
+                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == StepModel.destinationName);
                     StepModel.destination.id = autoAttendant.id;
                     StepModel.destination.name = autoAttendant.planName;
                 }
-                if (DestinationTypeName.ToLower() == "callflow")
+                if (StepModel.destinationTypeName.ToLower() == "callflow")
                 {
-                    CallFlow callFlow = CallFlows.Find(x => x.name == DestinationName);
+                    CallFlow callFlow = CallFlows.Find(x => x.name == StepModel.destinationName);
                     StepModel.destination.id = callFlow.id;
                     StepModel.destination.name = callFlow.name;
                 }
-                if (DestinationTypeName.ToLower() == "queue")
+                if (StepModel.destinationTypeName.ToLower() == "queue")
                 {
-                    Queue queue = Queues.Find(x => x.queueName == DestinationName);
+                    Queue queue = Queues.Find(x => x.queueName == StepModel.destinationName);
                     StepModel.destination.id = queue.queueId;
                     StepModel.destination.name = queue.queueName;
                 }
             }
 
-            if (ApplicationName == CallFlowApplication.TimeCheck.ToString())
+            if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString())
             {
                 StepModel.application = CallFlowApplication.TimeCheck;
                 StepModel.destination = null;
 
-                StepModel.timeCheckExtension = Extensions.Find(x => x.name == TimeCheckExtensionName);
+                StepModel.timeCheckExtension = Extensions.Find(x => x.name == StepModel.timeCheckExtensionName);
 
                 if (StepModel.timeCheckHours == null)
                 {
@@ -150,7 +132,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private string ValidateTimeCheckExtension(string timeCheckExtensioinName)
         {
-            if (StepExtensionName == timeCheckExtensioinName)
+            if (StepModel.stepExtensionName == timeCheckExtensioinName)
             {
                 return "The time check extension can't be same with step extension";
             }
@@ -174,7 +156,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 return;
             }
 
-            if (ApplicationName == CallFlowApplication.TimeCheck.ToString())
+            if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString())
             {
                 for (int i = StartDay.GetHashCode(); i <= EndDay.GetHashCode(); i++)
                 {

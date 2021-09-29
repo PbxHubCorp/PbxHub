@@ -21,16 +21,13 @@ namespace PbxHub.Admin.Components.CallFlows
         public EventCallback<int> OnDeleteStep { get; set; }
         
         [Parameter]
-        public EventCallback<Extension> OnCreateExtension { get; set; }
-
-        [Parameter]
-        public EventCallback<List<Extension>> OnSaveExtensions { get; set; }
+        public EventCallback<Extension> OnEditExtension { get; set; }
 
         [Parameter]
         public EventCallback<string> OnDeleteExtension { get; set; }
 
         [Parameter]
-        public EventCallback OnSaveCallFlow { get; set; }
+        public EventCallback OnEditCallFlowName { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -93,28 +90,9 @@ namespace PbxHub.Admin.Components.CallFlows
             await OnEditStep.InvokeAsync(stepModel);
         }
 
-        private async Task OnEditExtensionHandler(Extension extension, bool isEdit = false)
+        private async Task OnEditExtensionHandler(Extension extension)
         {
-            var extensions = new List<Extension>();
-            extensions.Add(extension);
-
-            var parameters = new DialogParameters { ["ExtensionName"] = extension.name };
-            var dialog = DialogService.Show<EditExtensionDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                Extension newExtension = new Extension();
-                newExtension.name = (string)result.Data;
-                if (isEdit)
-                {
-                    extensions.Add(newExtension);
-                    await OnSaveExtensions.InvokeAsync(extensions);
-                }
-                else
-                {
-                    await OnCreateExtension.InvokeAsync(newExtension);
-                }
-            }
+            await OnEditExtension.InvokeAsync(extension);
         }
 
         private async Task OnDeleteExtensionHandler(Extension extension)
@@ -134,15 +112,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task OnEditNameHandler()
         {
-            await OnSaveCallFlow.InvokeAsync();
-            /*var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel, ["PbxTimeZones"] = PbxTimeZones };
-            var dialog = DialogService.Show<EditCallFlowDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                CallFlowModel = (CallFlow)result.Data;
-                
-            }*/
+            await OnEditCallFlowName.InvokeAsync();
         }
     }
 }

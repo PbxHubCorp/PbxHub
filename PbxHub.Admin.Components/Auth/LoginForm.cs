@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common;
 
-namespace PbxHub.Admin.Components.Account
+namespace PbxHub.Admin.Components.Auth
 {
     public partial class LoginForm : ComponentBase
     {
