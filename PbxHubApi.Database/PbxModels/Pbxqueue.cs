@@ -34,13 +34,7 @@ namespace PbxHubApi.Database.PbxModels
         [Column("ClientID")]
         public int ClientId { get; set; }
 
-        public QueueType QueueType { get; set; }
-
-        /*[InverseProperty(nameof(PbxqueueMember.Queue))]
-        public virtual ICollection<PbxqueueMember> PbxqueueMembers { get; set; }*/
-
-        /*[ForeignKey(nameof(QueueTypeId))]
-        [InverseProperty(nameof(QueueType.Queue))]
-        public virtual QueueType Type {get; set;}*/
+        [InverseProperty(nameof(PbxqueueMember.Queue))]
+        public virtual ICollection<PbxqueueMember> PbxqueueMembers { get; set; }
     }
 }

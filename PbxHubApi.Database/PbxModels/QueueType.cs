@@ -15,9 +15,5 @@ namespace PbxHubApi.Database.PbxModels
         [Required]
         [StringLength(50)]
         public string QueueTypeName { get; set; }
-        public List<Pbxqueue> Queues { get; set; }
-
-        /*[InverseProperty(nameof(Pbxqueue.Type))]
-        public virtual Pbxqueue Queue { get; set; }*/
     }
 }

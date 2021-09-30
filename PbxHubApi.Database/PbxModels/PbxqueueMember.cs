@@ -22,8 +22,8 @@ namespace PbxHubApi.Database.PbxModels
         public byte Priority { get; set; }
         public int? MaxCallsPerDay { get; set; }
 
-        /*[ForeignKey(nameof(QueueId))]
+        [ForeignKey(nameof(QueueId))]
         [InverseProperty(nameof(Pbxqueue.PbxqueueMembers))]
-        public virtual Pbxqueue Queue { get; set; }*/
+        public virtual Pbxqueue Queue { get; set; }
     }
 }

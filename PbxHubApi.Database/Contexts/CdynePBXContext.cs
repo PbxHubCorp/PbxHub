@@ -438,11 +438,6 @@ namespace PbxHubApi.Database.Contexts
                 entity.Property(e => e.QueueTypeId).HasDefaultValueSql("((1))");
 
                 entity.Property(e => e.WrapLength).HasDefaultValueSql("((10))");
-
-                entity.HasOne(q => q.QueueType)
-                    .WithMany(t => t.Queues)
-                    .HasForeignKey(q => q.QueueTypeId);
-
             });
 
             modelBuilder.Entity<PbxqueueMember>(entity =>
@@ -453,10 +448,10 @@ namespace PbxHubApi.Database.Contexts
 
                 entity.Property(e => e.Priority).HasDefaultValueSql("((100))");
 
-                /*entity.HasOne(d => d.Queue)
+                entity.HasOne(d => d.Queue)
                     .WithMany(p => p.PbxqueueMembers)
                     .HasForeignKey(d => d.QueueId)
-                    .HasConstraintName("FK_PBXQueueMember_PBXQueue");*/
+                    .HasConstraintName("FK_PBXQueueMember_PBXQueue");
             });
 
             modelBuilder.Entity<PbxqueueSupervisor>(entity =>
