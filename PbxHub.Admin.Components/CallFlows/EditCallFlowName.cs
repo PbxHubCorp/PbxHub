@@ -15,23 +15,13 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private string CallFlowName { get; set; }
-        private string TimeZoneName { get; set; }
-
-        protected override void OnParametersSet()
-        {
-            CallFlowName = CallFlowModel.name;
-            TimeZoneName = CallFlowModel.timeZoneName;
-            base.OnParametersSet();
-        }
 
         public CallFlow OnSubmitHandler()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                CallFlowModel.name = CallFlowName;
-                PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == TimeZoneName);
+                PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == CallFlowModel.timeZoneName);
                 CallFlowModel.timeZone = timeZone;
                 return CallFlowModel;
             }

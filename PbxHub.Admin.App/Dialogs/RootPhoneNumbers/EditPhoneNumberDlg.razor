@@ -1,0 +1,53 @@
+﻿<MudDialog>
+    <TitleContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5" Align="Align.Center">New Phone Number</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EditPhoneNumber @ref="@EditPhoneNumber" RootPhoneNumber="@RootPhoneNumber" Clients="@Clients" IsEdit="@IsEdit" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+            Submit
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public RootPhoneNumber RootPhoneNumber { get; set; }
+
+    [Parameter]
+    public List<Client> Clients { get; set; }
+
+    [Parameter]
+    public bool IsEdit { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private EditPhoneNumber EditPhoneNumber { get; set; }
+    private bool IsProcessing { get; set; }
+
+    private void OnSubmitHandler()
+    {
+        PhoneNumber phoneNumber = EditPhoneNumber.OnSubmit();
+        MudDialog.Close(DialogResult.Ok<PhoneNumber>(phoneNumber));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}

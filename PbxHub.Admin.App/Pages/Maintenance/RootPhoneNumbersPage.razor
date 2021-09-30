@@ -92,8 +92,14 @@
 
     private async Task OnAddNewPhoneNumberHandler()
     {
-        var parameters = new DialogParameters { ["Clients"] = Layout.Clients };
-        var dialog = DialogService.Show<NewPhoneNumberDlg>(null, parameters);
+        var parameters = new DialogParameters
+        {
+            ["RootPhoneNumber"] = null,
+            ["IsEdit"] = false,
+            ["Clients"] = Layout.Clients
+        };
+
+        var dialog = DialogService.Show<EditPhoneNumberDlg>(null, parameters);
         var result = await dialog.Result;
         if (!result.Cancelled)
         {

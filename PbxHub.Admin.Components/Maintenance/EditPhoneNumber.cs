@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
-    public partial class EditPhoneNumberDlg
+    public partial class EditPhoneNumber
     {
         [Parameter]
         public RootPhoneNumber RootPhoneNumber { get; set; }
@@ -18,12 +18,9 @@ namespace PbxHub.Admin.Components.Maintenance
         [Parameter]
         public List<Client> Clients { get; set; }
 
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
-
-        private long PhoneNumber { get; set; }
-        private string ClientName { get; set; }
+        private long PhoneNumber { get; set; } = 11111111111;
         private int ClientId { get; set; }
+        private string ClientName { get; set; }
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
@@ -42,7 +39,7 @@ namespace PbxHub.Admin.Components.Maintenance
             return base.OnParametersSetAsync();
         }
 
-        private void OnSubmitHandler()
+        public PhoneNumber OnSubmit()
         {
             form.Validate();
             if (ValidSuccess)
@@ -52,7 +49,7 @@ namespace PbxHub.Admin.Components.Maintenance
                 if (IsEdit)
                 {
                     RootPhoneNumber.phoneNumber.clientId = client.clientId;
-                    MudDialog.Close(DialogResult.Ok<PhoneNumber>(RootPhoneNumber.phoneNumber));
+                    return RootPhoneNumber.phoneNumber;
                 }
                 else
                 {
@@ -63,14 +60,10 @@ namespace PbxHub.Admin.Components.Maintenance
                         entryDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
                     };
 
-                    MudDialog.Close(DialogResult.Ok<PhoneNumber>(phoneNumber));
+                    return phoneNumber;
                 }
             }
-        }
-
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
+            return null;
         }
 
         private string ValidatePhoneNumber(long phoneNumber)
