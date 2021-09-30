@@ -16,7 +16,6 @@ using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -399,13 +398,13 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("PbxTimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> GetTimeZones([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<PbxTimeZoneDto>>> GetTimeZones([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
             var (pagedData, totalRecords) = await _cs.GetAllTimeZones(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<PbxTimeZone>(pagedData, validPageFilter, totalRecords, _uris, route);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<PbxTimeZoneDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
     }

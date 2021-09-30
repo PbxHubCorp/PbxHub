@@ -19,7 +19,7 @@ namespace PbxHubApi.Services
         Task<QueueDto> UpdateQueue(int queueId, QueueDto queueDto);
         Task<bool> DeleteQueue(int queueId);
         Task<bool> QueueExistsById(int queueId);
-        Task<List<QueueType>> GetQueueTypes();
+        Task<List<QueueTypeDto>> GetQueueTypes();
         Task<(List<QueueMemberDto>, int)> GetMembers(int queueId, int pageNumber, int pageSize);
         Task<(List<UserDto>, int)> GetEligibleMembers(int queueId, int pageNumber, int pageSize, string searchText);
         Task<List<QueueMemberDto>> AddMembers(int queueId, List<UserDto> Users);
@@ -65,7 +65,8 @@ namespace PbxHubApi.Services
             foreach (var q in queues)
             {
                 var toadd = QueueDto.ToDto(q);
-                toadd.QueueType = await _context.QueueTypes.FindAsync(q.QueueTypeId);
+                var queueType = await _context.QueueTypes.FindAsync(q.QueueTypeId);
+                toadd.QueueType = QueueTypeDto.ToDto(queueType);
                 ret.Add(toadd);
             }
             return (ret, totalCount);
@@ -96,7 +97,8 @@ namespace PbxHubApi.Services
         {
             var queue = await _context.Pbxqueues.FindAsync(queueId);
             var ret = QueueDto.ToDto(queue);
-            ret.QueueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
+            var queueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
+            ret.QueueType = QueueTypeDto.ToDto(queueType);
             return ret;
         }
 
@@ -156,11 +158,20 @@ namespace PbxHubApi.Services
                 .AnyAsync(e => e.QueueId == queueId);
         }
 
-        public async Task<List<QueueType>> GetQueueTypes()
+        public async Task<List<QueueTypeDto>> GetQueueTypes()
         {
-            return await _context.QueueTypes
+            List<QueueTypeDto> ret = new List<QueueTypeDto>();
+
+            var types = await _context.QueueTypes
                 .AsNoTracking()
                 .ToListAsync();
+
+            foreach(var type in types)
+            {
+                ret.Add(QueueTypeDto.ToDto(type));
+            }
+
+            return ret;
         }
 
         #endregion

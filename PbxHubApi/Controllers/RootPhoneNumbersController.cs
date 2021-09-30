@@ -7,7 +7,6 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -56,7 +55,7 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneNumber"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumber phoneNumber)
+        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumberDto phoneNumber)
         {
             if (!await _cs.ClientExistsById(phoneNumber.ClientId))
             {
@@ -79,7 +78,7 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneNumber"></param>
         /// <returns></returns>
         [HttpPut]
-        public async Task<ActionResult<RootPhoneNumber>> Update(PhoneNumber phoneNumber)
+        public async Task<ActionResult<RootPhoneNumber>> Update(PhoneNumberDto phoneNumber)
         {
             if (!await _rns.RootPhoneNumberExists(phoneNumber))
             {

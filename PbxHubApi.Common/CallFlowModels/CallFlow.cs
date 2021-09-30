@@ -13,7 +13,7 @@ namespace PbxHubApi.Common.CallFlowModels
         public List<Step> Steps { get; set; } = new List<Step>();
         public List<Extension> Extensions { get; set; } = new List<Extension>();
         public int ClientId { get; set; }
-        public PbxTimeZone TimeZone {get; set;}
+        public PbxTimeZoneDto TimeZone {get; set;}
     }
 
     public class Step

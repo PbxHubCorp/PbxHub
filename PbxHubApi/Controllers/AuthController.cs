@@ -168,7 +168,7 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [Route("AuthLevels")]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AuthLevel>>> GetAuthLevels()
+        public async Task<ActionResult<IEnumerable<AuthLevelDto>>> GetAuthLevels()
         {
             var authLevels = await _auths.GetAuthLevels();
             return authLevels.ToList();

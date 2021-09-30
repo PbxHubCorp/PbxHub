@@ -9,7 +9,6 @@ using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Database.Contexts;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
 {
@@ -25,7 +24,7 @@ namespace PbxHubApi.Services
         Task<(bool, string)> GetPermission(LoginInfo loginInfo);
         Task<bool> ClientExistsById(int clientId);
         Task<List<DestinationType>> GetDetinationTypes();
-        Task<(List<PbxTimeZone>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText);
+        Task<(List<PbxTimeZoneDto>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText);
     }
 
     public class ClientService : IClientService
@@ -340,8 +339,9 @@ namespace PbxHubApi.Services
             });
         }
 
-        public async Task<(List<PbxTimeZone>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText)
+        public async Task<(List<PbxTimeZoneDto>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText)
         {
+            List<PbxTimeZoneDto> ret = new List<PbxTimeZoneDto>();
             var timezones = await _context.PbxTimeZones
                 .AsNoTracking()
                 .Where(x => (string.IsNullOrEmpty(searchText) || x.StandardName.ToLower().Contains(searchText.ToLower())))
@@ -357,7 +357,12 @@ namespace PbxHubApi.Services
                     .ToList();
             }
 
-            return (timezones, totalCount);
+            foreach(var timezone in timezones)
+            {
+                ret.Add(PbxTimeZoneDto.ToDto(timezone));
+            }
+
+            return (ret, totalCount);
         }
 
         private async Task<bool> ClientChildrenExist(int clientId)

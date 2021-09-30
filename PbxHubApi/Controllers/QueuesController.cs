@@ -8,7 +8,6 @@ using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -104,10 +103,10 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("QueueTypes")]
-        public async Task<ActionResult<IEnumerable<QueueType>>> GetQueueTypes()
+        public async Task<ActionResult<IEnumerable<QueueTypeDto>>> GetQueueTypes()
         {
             var queueTypes = await _qs.GetQueueTypes();
-            return Ok(new Response<IEnumerable<QueueType>>(queueTypes));
+            return Ok(new Response<IEnumerable<QueueTypeDto>>(queueTypes));
         }
 
         /// <summary>

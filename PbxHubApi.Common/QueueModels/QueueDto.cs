@@ -11,7 +11,7 @@ namespace PbxHubApi.Common.QueueModels
         public string AppendCallerIdnameWith { get; set; }
         public bool AllowFollowMe { get; set; }
         public short MaxQueueWait { get; set; }
-        public QueueType QueueType { get; set; }
+        public QueueTypeDto QueueType { get; set; }
         public byte? OverrideRingTime { get; set; }
         public bool? AllowCallWaiting { get; set; }
         public byte NoAnswerAdvanceTimer { get; set; }

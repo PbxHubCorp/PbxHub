@@ -296,10 +296,12 @@ namespace PbxHubApi.Services
                 .Where(x => x.DialPlanId == dialplanId)
                 .ToListAsync();
 
-            AA.TimeZone = await _context.PbxTimeZones
+            var timeZone = await _context.PbxTimeZones
                 .AsNoTracking()
                 .Where(x => x.PbxTimeZoneId == dp.TimeZoneId)
                 .FirstOrDefaultAsync();
+
+            AA.TimeZone = PbxTimeZoneDto.ToDto(timeZone);
 
             AA.Routing = new List<DigitRoute>();
             var currentdigit = "";

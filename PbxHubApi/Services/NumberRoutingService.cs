@@ -21,7 +21,7 @@ namespace PbxHubApi.Services
         Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute nr);
         Task<bool> DeleteNumberRoute(int routeId);
         Task<bool> NumberRouteExistsById(int routeId);
-        Task<(List<PhoneNumber>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<(List<PhoneNumberDto>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<int> GetPhoneNumbersCount(int clientId, string searchText);
         Task<(List<UserLite>, int)> GetFirstUsersByClientId(int pageNumber, int pageSize, string searchText);
         Task<int> GetFirstUsersCount(int clientId, string searchText);
@@ -378,9 +378,11 @@ namespace PbxHubApi.Services
                 .AnyAsync(x => x.NumberPoolId == id);
         }
 
-        public async Task<(List<PhoneNumber>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText)
+        public async Task<(List<PhoneNumberDto>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            var ret = await _context.PhoneNumbers
+            List<PhoneNumberDto> ret = new List<PhoneNumberDto>();
+
+            var phoneNumbers = await _context.PhoneNumbers
                 .AsNoTracking()
                 .Where(
                     x => x.ClientId == clientId &&
@@ -389,15 +391,15 @@ namespace PbxHubApi.Services
 
             int totalCount = ret.Count;
             
-            if (ret.Count < 1)
+            if (phoneNumbers.Count < 1)
             {
-                ret = await _context.PhoneNumbers
+                phoneNumbers = await _context.PhoneNumbers
                     .AsNoTracking()
                     .Where(x => x.ClientId == 1 &&
                         (string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower())))
                     .ToListAsync();
 
-                foreach (var x in ret)
+                foreach (var x in phoneNumbers)
                 {
                     x.ClientId = clientId;
                 }
@@ -405,11 +407,16 @@ namespace PbxHubApi.Services
 
             if (pageSize > 0)
             {
-                ret = ret
+                phoneNumbers = phoneNumbers
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
                     .ToList();
             }
+
+            foreach(var p in phoneNumbers)
+            {
+                ret.Add(PhoneNumberDto.ToDto(p));
+            }    
 
             return (ret, totalCount);
         }

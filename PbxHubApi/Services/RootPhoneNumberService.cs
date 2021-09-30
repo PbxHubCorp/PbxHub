@@ -13,12 +13,12 @@ namespace PbxHubApi.Services
     {
         Task<(List<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
         Task<int> GetRootPhoneNumbersCount(string searchText);
-        Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber);
+        Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumberDto pnDto);
         Task<RootPhoneNumber> GetRootPhoneNumberById(int phoneNumberId);
-        Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber);
+        Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumberDto pnDto);
         Task<bool> DeleteRootPhoneNumber(int phoneNumberId);
         Task<bool> RootPhoneNumberExistsById(int phoneNumberId);
-        Task<bool> RootPhoneNumberExists(PhoneNumber phoneNumber);
+        Task<bool> RootPhoneNumberExists(PhoneNumberDto pnDto);
     }
 
     public class RootPhoneNumberService : IRootPhoneNumberService
@@ -76,7 +76,7 @@ namespace PbxHubApi.Services
                 {
                     ret.Add(new RootPhoneNumber()
                     {
-                        PhoneNumber = number,
+                        PhoneNumber = PhoneNumberDto.ToDto(number),
                         HasRoute = await _context.NumberPools
                             .Where(x => x.PhoneNumber == number.PhoneNumber1)
                             .FirstOrDefaultAsync() != default,
@@ -100,8 +100,9 @@ namespace PbxHubApi.Services
                 .CountAsync();
         }
 
-        public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber)
+        public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumberDto pnDto)
         {
+            var phoneNumber = PhoneNumberDto.FromDto(pnDto);
             //we already check for conflicts in the controller so just add it.
             phoneNumber.Id = default;
             phoneNumber.EntryDate = default;
@@ -125,7 +126,7 @@ namespace PbxHubApi.Services
 
             return new RootPhoneNumber()
             {
-                PhoneNumber = number,
+                PhoneNumber = PhoneNumberDto.ToDto(number),
                 HasRoute = hasroute != default,
                 ClientName = _context.Clients
                     .Where(x => x.ClientId == number.ClientId)
@@ -135,8 +136,10 @@ namespace PbxHubApi.Services
             };
         }
 
-        public async Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber)
+        public async Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumberDto pnDto)
         {
+            var phoneNumber = PhoneNumberDto.FromDto(pnDto);
+
             var number = await _context.PhoneNumbers
                     .Where(x => x.Id == phoneNumber.Id)
                     .FirstOrDefaultAsync();
@@ -203,10 +206,10 @@ namespace PbxHubApi.Services
                 .AnyAsync(x => x.Id == phoneNumberId);
         }
 
-        public async Task<bool> RootPhoneNumberExists(PhoneNumber phoneNumber)
+        public async Task<bool> RootPhoneNumberExists(PhoneNumberDto pnDto)
         {
             return await _context.PhoneNumbers
-                .AnyAsync(x => x.PhoneNumber1 == phoneNumber.PhoneNumber1);
+                .AnyAsync(x => x.PhoneNumber1 == pnDto.PhoneNumber1);
         }
     }
 }

@@ -150,9 +150,11 @@ namespace PbxHubApi.Services
 
             ret.ClientId = (int)dp.ClientId;
 
-            ret.TimeZone = await _context.PbxTimeZones
+            var timeZone = await _context.PbxTimeZones
                 .AsNoTracking().Where(x => x.PbxTimeZoneId == dp.TimeZoneId)
                 .FirstOrDefaultAsync();
+
+            ret.TimeZone = PbxTimeZoneDto.ToDto(timeZone);
 
             var dpm = await _context.DialPlanMembers
                 .AsNoTracking()
