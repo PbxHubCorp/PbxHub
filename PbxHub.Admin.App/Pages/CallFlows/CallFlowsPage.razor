@@ -24,6 +24,8 @@
     </MudItem>
 </MudGrid>
 
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
 @code
 {
     [CascadingParameter]
@@ -38,6 +40,8 @@
     private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -67,12 +71,19 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/new");
     }
 
-    private async Task DeleteCallFlow(int callFlowId)
+    private async Task DeleteCallFlow(CallFlow callFlow)
     {
+        MessageText = $"Are you sure you want to remove this Caller Id Pool \"{callFlow.name}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteCallFlow(callFlowId);
+            await ApiService.DeleteCallFlow(callFlow.id);
             await Layout.AddNotification("The call flow was deleted successfully.", NotificationType.Success);
         }
         catch (WebException ex)

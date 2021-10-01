@@ -18,13 +18,13 @@ namespace PbxHub.Admin.Components.CallFlows
         public EventCallback<Step> OnEditStep { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteStep { get; set; }
+        public EventCallback<Step> OnDeleteStep { get; set; }
         
         [Parameter]
         public EventCallback<Extension> OnEditExtension { get; set; }
 
         [Parameter]
-        public EventCallback<string> OnDeleteExtension { get; set; }
+        public EventCallback<Extension> OnDeleteExtension { get; set; }
 
         [Parameter]
         public EventCallback OnEditCallFlowName { get; set; }
@@ -34,10 +34,6 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private List<Step> Steps { get; set; }
         private List<Extension> Extensions { get; set; }
-        private MudMessageBox MBox1 { get; set; }
-        private MudMessageBox MBox2 { get; set; }
-        private Step SelectedStep { get; set; }
-        private Extension SelectedExtesion { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -70,24 +66,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 }
             }
 
-            SelectedStep = step;
-            bool? result = await MBox1.Show();
-            if (result != null)
-            {
-                await OnDeleteStep.InvokeAsync(step.id);
-            }
-        }
-
-        private async Task OnNewStepHandler()
-        {
-            Step stepModel = new Step
-            {
-                application = CallFlowApplication.NoOp,
-                applicationName = CallFlowApplication.NoOp.ToString(),
-                stepNumber = 1,
-                stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
-            };
-            await OnEditStep.InvokeAsync(stepModel);
+            await OnDeleteStep.InvokeAsync(step);
         }
 
         private async Task OnEditExtensionHandler(Extension extension)
@@ -102,12 +81,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 return;
             }
 
-            SelectedExtesion = extension;
-            bool? result = await MBox2.Show();
-            if (result != null)
-            {
-                await OnDeleteExtension.InvokeAsync(extension.name);
-            }
+            await OnDeleteExtension.InvokeAsync(extension);
         }
 
         private async Task OnEditNameHandler()

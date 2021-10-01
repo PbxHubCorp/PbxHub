@@ -19,13 +19,11 @@ namespace PbxHub.Admin.Components.BlockNumbers
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteBlockNumber { get; set; }
+        public EventCallback<BlockNumber> OnDeleteBlockNumber { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private BlockNumber SelectedNumber { get; set; }
-        private MudMessageBox MBox;
         private MudTable<BlockNumber> table;
         private string SearchText = null;
         private int _clientId;
@@ -48,13 +46,8 @@ namespace PbxHub.Admin.Components.BlockNumbers
 
         private async Task OnDeleteHandler(BlockNumber blockNumber)
         {
-            SelectedNumber = blockNumber;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteBlockNumber.InvokeAsync(blockNumber.id);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteBlockNumber.InvokeAsync(blockNumber);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)

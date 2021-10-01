@@ -19,13 +19,11 @@ namespace PbxHub.Admin.Components.Attendants
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteAttendant { get; set; }
+        public EventCallback<AutoAttendant> OnDeleteAttendant { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private AutoAttendant SelectedAttendant { get; set; }
-        private MudMessageBox MBox;
         private MudTable<AutoAttendant> table;
         private string SearchText = null;
         private int _clientId;
@@ -48,13 +46,8 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task OnDeleteHandler(AutoAttendant attendant)
         {
-            SelectedAttendant = attendant;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteAttendant.InvokeAsync(attendant.id);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteAttendant.InvokeAsync(attendant);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearchHandler(string text)

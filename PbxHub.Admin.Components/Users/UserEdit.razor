@@ -78,11 +78,13 @@ else
                             }
                         </MudSelect>
                     </MudItem>
-                    <MudItem xs="12" sm="6" md="6">
-                        <MudTextField @bind-Value="@UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      InputType="@MudBlazor.InputType.Password" ReadOnly="true" Required="true" RequiredError="SIP password is required!"
-                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                      OnAdornmentClick="@(() => OnChangeSipPwdHandler())" />
+                    <MudItem xs="11" sm="5" md="5">
+                        <MudTextField @bind-Value="@UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@PasswordInput"
+                                      ReadOnly="true" Required="true" RequiredError="SIP password is required!" Adornment="Adornment.End" AdornmentColor="Color.Info"
+                                      AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="@(() => OnShowPassword())" />
+                    </MudItem>
+                    <MudItem xs="1" sm="1" md="1">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" Edge="Edge.End" OnClick="@(() => OnChangeSipPwdHandler())" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

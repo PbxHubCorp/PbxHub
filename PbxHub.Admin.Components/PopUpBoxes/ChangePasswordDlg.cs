@@ -6,13 +6,9 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 {
     public partial class ChangePasswordDlg
     {
-        [Parameter]
-        public string CurPassword { get; set; }
-
         [CascadingParameter]
         public MudDialogInstance MudDialog { get; set; }
 
-        private string CurrentPassword { get; set; }
         private string NewPassword { get; set; }
         private string ConfirmPassword { get; set; }
         private bool IsShowPassword { get; set; }
@@ -20,7 +16,6 @@ namespace PbxHub.Admin.Components.PopUpBoxes
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private MudTextField<string> CurPwdField { get; set; }
         private MudTextField<string> NewPwdField { get; set; }
 
         private void OnShowPassword()
@@ -53,31 +48,11 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             MudDialog.Cancel();
         }
 
-        private string ValidateCurrentPassword(string currentPassword)
-        {
-            if (string.IsNullOrWhiteSpace(currentPassword))
-            {
-                return ("Current Password should not be empty");
-            }
-
-            if (CurPassword != null && CurPassword != currentPassword)
-            {
-                return "Current password is not correct!";
-            }
-
-            return null;
-        }
-
         private string ValidateNewPassword(string newPassword)
         {
             if (string.IsNullOrWhiteSpace(newPassword))
             {
                 return ("New Password should not be empty");
-            }
-
-            if (CurPwdField.Value == newPassword)
-            {
-                return "New password cannot be same with current password!";
             }
 
             var hasNumber = new Regex(@"[0-9]+");
@@ -102,7 +77,6 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             {
                 return "Password should contain at least one numeric value.";
             }
-
             else if (!hasSymbols.IsMatch(newPassword))
             {
                 return "Password should contain at least one special case character.";

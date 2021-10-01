@@ -21,10 +21,8 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback OnAddQueueSupervisors { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteQueueSupervisor { get; set; }
+        public EventCallback<QueueSupervisor> OnDeleteQueueSupervisor { get; set; }
 
-        private QueueSupervisor SelectedSupervisor { get; set; }
-        private MudMessageBox MBox { get; set; }
         private MudTable<QueueSupervisor> table;
 
         private async Task<TableData<QueueSupervisor>> Reload(TableState state)
@@ -42,13 +40,8 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnDeleteHandler(QueueSupervisor queueSupervisor)
         {
-            SelectedSupervisor = queueSupervisor;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteQueueSupervisor.InvokeAsync(queueSupervisor.queueSupervisorId);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteQueueSupervisor.InvokeAsync(queueSupervisor);
+            _ = table.ReloadServerData();
         }
     }
 }

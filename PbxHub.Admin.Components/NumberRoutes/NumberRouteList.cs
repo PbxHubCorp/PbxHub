@@ -19,13 +19,11 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteNumberRoute { get; set; }
+        public EventCallback<NumberRoute> OnDeleteNumberRoute { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private NumberRoute SelectedNumberRoute { get; set; }
-        private MudMessageBox MBox;
         private MudTable<NumberRoute> table;
         private string SearchText = null;
         private int _clientId;
@@ -48,13 +46,8 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private async Task OnDeleteHandler(NumberRoute numberRoute)
         {
-            SelectedNumberRoute = numberRoute;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteNumberRoute.InvokeAsync(numberRoute.numberRouteId);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteNumberRoute.InvokeAsync(numberRoute);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)

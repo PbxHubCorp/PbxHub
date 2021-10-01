@@ -22,10 +22,8 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteQueue { get; set; }
+        public EventCallback<Queue> OnDeleteQueue { get; set; }
 
-        private Queue SelectedQueue { get; set; }
-        private MudMessageBox MBox;
         private MudTable<Queue> table;
         private string SearchText = null;
         private int _clientId;
@@ -74,13 +72,8 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnDeleteHandler(Queue queue)
         {
-            SelectedQueue = queue;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteQueue.InvokeAsync(queue.queueId);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteQueue.InvokeAsync(queue);
+            _ = table.ReloadServerData();
         }
     }
 }

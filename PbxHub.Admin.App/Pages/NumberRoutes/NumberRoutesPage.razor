@@ -23,6 +23,8 @@
     </MudItem>
 </MudGrid>
 
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
 @code
 {
     [CascadingParameter]
@@ -37,6 +39,8 @@
     private List<NumberRoute> NumberRoutes { get; set; } = new List<NumberRoute>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -66,12 +70,19 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/new");
     }
 
-    private async Task DeleteNumberRoute(int numberRouteId)
+    private async Task DeleteNumberRoute(NumberRoute numberRoute)
     {
+        MessageText = $"Are you sure you want to remove this Number Route \"{numberRoute.phoneNumber}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteNumberRoute(numberRouteId);
+            await ApiService.DeleteNumberRoute(numberRoute.numberRouteId);
             await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
         }
         catch (WebException ex)

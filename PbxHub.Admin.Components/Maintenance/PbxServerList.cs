@@ -16,25 +16,18 @@ namespace PbxHub.Admin.Components.Maintenance
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<string> OnDeleteServer { get; set; }
+        public EventCallback<PbxServer> OnDeleteServer { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private PbxServer SelectedServer { get; set; }
-        private MudMessageBox MBox;
         private MudTable<PbxServer> table;
         private string SearchText = null;
 
         private async Task OnDeleteHandler(PbxServer server)
         {
-            SelectedServer = server;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteServer.InvokeAsync(server.hostName);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteServer.InvokeAsync(server);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)

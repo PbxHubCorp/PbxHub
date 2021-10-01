@@ -23,6 +23,8 @@
     </MudItem>
 </MudGrid>
 
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
 @code
 {
     [CascadingParameter]
@@ -37,6 +39,8 @@
     private List<Queue> Queues { get; set; } = new List<Queue>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -66,12 +70,19 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/new/");
     }
 
-    private async Task DeleteQueue(int queueId)
+    private async Task DeleteQueue(Queue queue)
     {
+        MessageText = $"Are you sure you want to remove this Queue \"{queue.queueName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteQueue(queueId);
+            await ApiService.DeleteQueue(queue.queueId);
             await Layout.AddNotification("The queue was deleted successfully.", NotificationType.Success);
         }
         catch (WebException ex)

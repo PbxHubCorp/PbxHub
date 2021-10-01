@@ -19,10 +19,13 @@
         {
             <DataLoading />
         }
-        <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems"  OnDeleteServer="DeleteServer" 
+        <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems"
+                       OnDeleteServer="DeleteServer" 
                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
 @code {
     [CascadingParameter]
@@ -34,6 +37,8 @@
     private List<PbxServer> PbxServers { get; set; } = new List<PbxServer>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -63,12 +68,19 @@
         Nav.NavigateTo($"{Nav.BaseUri}pbxservers/new");
     }
 
-    private async Task DeleteServer(string machineName)
+    private async Task DeleteServer(PbxServer server)
     {
+        MessageText = $"Are you sure you want to remove this server \"{server.hostName} \"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeletePbxServer(machineName);
+            await ApiService.DeletePbxServer(server.hostName);
             await Layout.AddNotification("The PbxServer was deleted successfully.", NotificationType.Success);
         }
         catch (WebException ex)

@@ -23,6 +23,8 @@
     </MudItem>
 </MudGrid>
 
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
 @code
 {
     [CascadingParameter]
@@ -40,6 +42,8 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -158,12 +162,19 @@
         IsProcessing = false;
     }
 
-    private async Task DeleteExtension(string extensionName)
+    private async Task DeleteExtension(Extension extension)
     {
+        MessageText = $"Are you sure you want to remove this extension \"{extension.name}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteExtension(Id, extensionName);
+            await ApiService.DeleteExtension(Id, extension.name);
             await InitCallFlowModel();
             StateHasChanged();
         }
@@ -212,12 +223,19 @@
         IsProcessing = false;
     }
 
-    private async Task DeleteStep(int stepId)
+    private async Task DeleteStep(Step step)
     {
+        MessageText = $"Are you sure you want to remove this step \"{step.applicationName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteStep(Id, stepId);
+            await ApiService.DeleteStep(Id, step.id);
             await InitCallFlowModel();
             StateHasChanged();
         }

@@ -24,6 +24,8 @@
     </MudItem>
 </MudGrid>
 
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
 @code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
@@ -34,6 +36,8 @@
     private List<RootPhoneNumber> RootPhoneNumbers { get; set; } = new List<RootPhoneNumber>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -74,12 +78,21 @@
         }
     }
 
-    private async Task DeleteRootPhoneNumber(int id)
+    private async Task DeleteRootPhoneNumber(RootPhoneNumber number)
     {
+        MessageText = $"Are you sure you want to remove this Number \"{number.clientName} ({number.phoneNumber.phoneNumber1})\"? "
+            + $"Deleting this phone number from here will also delete any routes associated with this number that have been programmed for the client.";
+
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteRootPhoneNumber(id);
+            await ApiService.DeleteRootPhoneNumber(number.phoneNumber.id);
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
         }
         catch (WebException ex)
