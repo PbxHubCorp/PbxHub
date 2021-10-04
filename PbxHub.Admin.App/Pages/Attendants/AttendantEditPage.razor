@@ -18,7 +18,7 @@
             <DataLoading />
         }
         <AttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" OnEditRouting="EditRouting" 
-                       OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))"
+                       OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))" OnShowDids="ShowDids"
                        OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
                        OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" />
     </MudItem>
@@ -107,6 +107,13 @@
             }
             StateHasChanged();
         }
+    }
+
+    private async Task ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = AutoAttendant.didList == null ? new List<Did>() : AutoAttendant.didList };
+        var dialog = DialogService.Show<ShowDidsDlg>(null, parameters);
+        var result = await dialog.Result;
     }
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)

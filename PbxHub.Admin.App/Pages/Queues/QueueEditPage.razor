@@ -19,7 +19,7 @@
         }
         <MudGrid Justify="Justify.Center">
             <MudItem xs="12" sm="12" md="4">
-                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
+                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnShowDids="ShowDids" OnSaveQueue="SaveQueue" />
             </MudItem>
             @if (IsEditPage)
             {
@@ -104,6 +104,13 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = Queue.didList == null ? new List<Did>() : Queue.didList };
+        var dialog = DialogService.Show<ShowDidsDlg>(null, parameters);
+        var result = await dialog.Result;
     }
 
     private async Task SaveQueue(Queue queue)

@@ -19,6 +19,9 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
+        public EventCallback OnShowDids { get; set; }
+
+        [Parameter]
         public EventCallback OnSelectCallerId { get; set; }
 
         [Parameter]
@@ -58,10 +61,9 @@ namespace PbxHub.Admin.Components.Users
             }
         }
 
-        private void OnShowDidListHandler()
+        private async Task OnShowDidListHandler()
         {
-            var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
-            DialogService.Show<DidListsDlg>(null, parameters);
+            await OnShowDids.InvokeAsync();
         }
 
         private async Task OnChangeSipPwdHandler()

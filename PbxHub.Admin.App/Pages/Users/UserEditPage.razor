@@ -18,7 +18,7 @@
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" OnShowDids="ShowDids"
                   OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnSetUserPassword="SetUserPassword"
                   OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
     </MudItem>
@@ -82,6 +82,13 @@
     private void GotoList()
     {
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
+    }
+
+    private async Task ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = User.didList == null ? new List<Did>() : User.didList };
+        var dialog = DialogService.Show<ShowDidsDlg>(null, parameters);
+        var result = await dialog.Result;
     }
 
     private async Task SelectCallerId()

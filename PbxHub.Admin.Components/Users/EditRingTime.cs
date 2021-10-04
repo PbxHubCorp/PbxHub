@@ -3,29 +3,25 @@ using MudBlazor;
 
 namespace PbxHub.Admin.Components.Users
 {
-    public partial class RingTimeEditDlg
+    public partial class EditRingTime
     {
         [Parameter]
         public int RingTime { get; set; }
 
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
-
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        private void OnSubmitHandler()
+        public int OnSubmit()
         {
             form.Validate();
             if (ValidSuccess)
             {
-                MudDialog.Close(DialogResult.Ok<int>(RingTime));
+                return RingTime;
             }
-        }
-
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
+            else
+            {
+                return 0;
+            }
         }
     }
 }

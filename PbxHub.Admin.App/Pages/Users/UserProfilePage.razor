@@ -4,6 +4,7 @@
 
 @inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -12,7 +13,7 @@
         {
             <DataLoading />
         }
-        <UserProfile UserModel="@User" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
+        <UserProfile UserModel="@User" OnShowDids="ShowDids" OnEditRingTime="EditRingTime" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
     </MudItem>
 </MudGrid>
 
@@ -53,6 +54,25 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = User.didList == null ? new List<Did>() : User.didList };
+        var dialog = DialogService.Show<ShowDidsDlg>(null, parameters);
+        var result = await dialog.Result;
+    }
+
+    private async Task EditRingTime()
+    {
+        var parameters = new DialogParameters { ["RingTime"] = User.ringTime };
+        var dialog = DialogService.Show<EditRingTimeDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (!result.Cancelled)
+        {
+            User.ringTime = (int)result.Data;
+            StateHasChanged();
+        }
     }
 
     private async Task SaveUser(User user)

@@ -8,14 +8,11 @@
         <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
-            <MudGrid Justify="Justify.Center">
-                <MudItem xs="12">
-                    <MudNumericField @bind-Value="@RingTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true"
-                                     RequiredError="Ring time is required!" Min="0" Adornment="Adornment.End" AdornmentText="Second" />
-                </MudItem>
-            </MudGrid>
-        </MudForm>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EditRingTime @ref="EditRingTime" RingTime="@RingTime" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -26,3 +23,25 @@
         </MudButton>
     </DialogActions>
 </MudDialog>
+
+@code {
+    [Parameter]
+    public int RingTime { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private EditRingTime EditRingTime { get; set; }
+    private bool IsProcessing { get; set; }
+
+    private void OnSubmitHandler()
+    {
+        int ringTime = EditRingTime.OnSubmit();
+        MudDialog.Close(DialogResult.Ok<int>(ringTime));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}

@@ -40,6 +40,9 @@ namespace PbxHub.Admin.Components.Attendants
         [Parameter]
         public EventCallback<MultipartFormDataContent> OnUploadCloseFile { get; set; }
 
+        [Parameter]
+        public EventCallback OnShowDids { get; set; }
+
         [Inject]
         public IDialogService DialogService { get; set; }
 
@@ -58,14 +61,7 @@ namespace PbxHub.Admin.Components.Attendants
 
         private async Task OnShowDidListHandler()
         {
-            var parameters = new DialogParameters { ["Dids"] = AttendantModel.didList };
-            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && AttendantModel != null)
-            {
-                HashSet<Did> data = (HashSet<Did>)result.Data;
-                AttendantModel.didList = data.ToList();
-            }
+            await OnShowDids.InvokeAsync();
         }
 
         private async Task OnSetGreetingSoundHandler(GreetingType type)

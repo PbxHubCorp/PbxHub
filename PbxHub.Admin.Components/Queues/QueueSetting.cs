@@ -18,6 +18,9 @@ namespace PbxHub.Admin.Components.Queues
         public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
 
         [Parameter]
+        public EventCallback OnShowDids { get; set; }
+
+        [Parameter]
         public EventCallback<Queue> OnSaveQueue { get; set; }
 
         [Inject]
@@ -57,14 +60,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnShowDidListHandler()
         {
-            var parameters = new DialogParameters { ["Dids"] = QueueModel.didList == null ? new List<Did>() : QueueModel.didList };
-            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && QueueModel != null)
-            {
-                HashSet<Did> data = (HashSet<Did>)result.Data;
-                QueueModel.didList = data.ToList();
-            }
+            await OnShowDids.InvokeAsync();
         }
     }
 }

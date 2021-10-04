@@ -13,6 +13,12 @@ namespace PbxHub.Admin.Components.Users
         public User UserModel { get; set; }
 
         [Parameter]
+        public EventCallback OnShowDids { get; set; }
+
+        [Parameter]
+        public EventCallback OnEditRingTime { get; set; }
+
+        [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
         [Parameter]
@@ -21,21 +27,14 @@ namespace PbxHub.Admin.Components.Users
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private void OnShowDidListHandler()
+        private async Task OnShowDidListHandler()
         {
-            var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
-            DialogService.Show<DidListsDlg>(null, parameters);
+            await OnShowDids.InvokeAsync();
         }
 
-        private async Task ShowRingTimeEditDlg()
+        private async Task OnEditRingTimeHandler()
         {
-            var parameters = new DialogParameters { ["RingTime"] = UserModel.ringTime };
-            var dialog = DialogService.Show<RingTimeEditDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                UserModel.ringTime = (int)result.Data;                
-            }
+            await OnEditRingTime.InvokeAsync();
         }
 
         private async Task OnSaveHandler()
