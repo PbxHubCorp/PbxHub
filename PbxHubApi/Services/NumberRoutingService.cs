@@ -77,103 +77,110 @@ namespace PbxHubApi.Services
 
         public async Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute nr) //TODO : Make this Match EDIT better
         {
-            var toadd = new NumberPool();
-            if (nr.UserFirst == null && nr.Destination != null)
+            try
             {
-                toadd.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
-                toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
-                toadd.ClientId = clientId;
-                toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
-                toadd.AssignDate = DateTime.Now;
-                if (nr.CallerIdPool != default)
+                var toadd = new NumberPool();
+                if (nr.UserFirst == null && nr.Destination != null)
                 {
-                    toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
+                    toadd.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
+                    toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
+                    toadd.ClientId = clientId;
+                    toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
+                    toadd.AssignDate = DateTime.Now;
+                    if (nr.CallerIdPool != default)
+                    {
+                        toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
+                    }
+
+                    switch ((DestinationTypes)nr.Destination.Type.id)
+                    {
+                        case DestinationTypes.Unnasigned:
+                            // nothing to assign just add what we have
+                            break;
+                        case DestinationTypes.AutoAttendant:
+                            var dp = await _context.DialPlans
+                                .Where(x => x.DialPlanId == nr.Destination.id)
+                                .FirstOrDefaultAsync();
+
+                            if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
+                            {
+                                toadd.DialPlanId = nr.Destination.id;
+                            }
+                            break;
+                        case DestinationTypes.CallFlow:
+                            var cf = await _context.DialPlans
+                                .Where(x => x.DialPlanId == nr.Destination.id)
+                                .FirstOrDefaultAsync();
+
+                            if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
+                            {
+                                toadd.DialPlanId = nr.Destination.id;
+                            }
+                            break;
+                        case DestinationTypes.User:
+                            var user = await _context.PhoneUsers
+                                .Where(x => x.UserId == nr.Destination.id)
+                                .FirstOrDefaultAsync();
+
+                            if (user != null)
+                            {
+                                toadd.UserId = nr.Destination.id;
+                            }
+                            break;
+                        default:
+                            //ADDLOG
+                            break;
+                    }
+                    await _context.NumberPools.AddAsync(toadd);
+                }
+                else if (nr.UserFirst != null && nr.UserFirst.id != 0)
+                {
+                    var user = await _context.PhoneUsers
+                        .FindAsync(nr.UserFirst.id); // check if user is real 
+
+                    var dialplan = await _context.DialPlans
+                        .Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id)
+                        .FirstOrDefaultAsync(); // check if dial plan is real
+
+                    toadd.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
+                    toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
+                    toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
+                    toadd.ClientId = clientId;
+                    toadd.DialPlanId = 96;
+                    toadd.UserId = user.UserId;
+                    toadd.AssignDate = DateTime.Now;
+                    if (nr.CallerIdPool != default)
+                    {
+                        toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
+                    }
+
+                    var uservartoadd = new UserVariable();
+                    uservartoadd.UserId = nr.UserFirst.id;
+                    uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
+                    uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
+                    await _context.NumberPools.AddAsync(toadd);
+                }
+                else
+                {
+                    toadd.PhoneNumber = nr.PhoneNumber;
+                    toadd.ClientId = clientId;
+                    toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
+                    toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
+                    if (nr.CallerIdPool != default)
+                    {
+                        toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
+                    }
+                    await _context.NumberPools.AddAsync(toadd);
                 }
 
-                switch ((DestinationTypes)nr.Destination.Type.id)
-                {
-                    case DestinationTypes.Unnasigned:
-                        // nothing to assign just add what we have
-                        break;
-                    case DestinationTypes.AutoAttendant:
-                        var dp = await _context.DialPlans
-                            .Where(x => x.DialPlanId == nr.Destination.id)
-                            .FirstOrDefaultAsync();
+                await _context.SaveChangesAsync();
 
-                        if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
-                        {
-                            toadd.DialPlanId = nr.Destination.id;
-                        }
-                        break;
-                    case DestinationTypes.CallFlow:
-                        var cf = await _context.DialPlans
-                            .Where(x => x.DialPlanId == nr.Destination.id)
-                            .FirstOrDefaultAsync();
-
-                        if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
-                        {
-                            toadd.DialPlanId = nr.Destination.id;
-                        }
-                        break;
-                    case DestinationTypes.User:
-                        var user = await _context.PhoneUsers
-                            .Where(x => x.UserId == nr.Destination.id)
-                            .FirstOrDefaultAsync();
-
-                        if (user != null)
-                        {
-                            toadd.UserId = nr.Destination.id;
-                        }
-                        break;
-                    default:
-                        //ADDLOG
-                        break;
-                }
-                await _context.NumberPools.AddAsync(toadd);
+                return await GetNumberRouteById(toadd.NumberPoolId);
             }
-            else if (nr.UserFirst != null && nr.UserFirst.id != 0)
+            catch (DbUpdateConcurrencyException)
             {
-                var user = await _context.PhoneUsers
-                    .FindAsync(nr.UserFirst.id); // check if user is real 
-
-                var dialplan = await _context.DialPlans
-                    .Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id)
-                    .FirstOrDefaultAsync(); // check if dial plan is real
-
-                toadd.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
-                toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
-                toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
-                toadd.ClientId = clientId;
-                toadd.DialPlanId = 96;
-                toadd.UserId = user.UserId;
-                toadd.AssignDate = DateTime.Now;
-                if (nr.CallerIdPool != default)
-                {
-                    toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
-                }
-
-                var uservartoadd = new UserVariable();
-                uservartoadd.UserId = nr.UserFirst.id;
-                uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
-                uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                await _context.NumberPools.AddAsync(toadd);
+                return null;
             }
-            else
-            {
-                toadd.PhoneNumber = nr.PhoneNumber;
-                toadd.ClientId = clientId;
-                toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
-                toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
-                if (nr.CallerIdPool != default)
-                {
-                    toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
-                }
-                await _context.NumberPools.AddAsync(toadd);
-            }
-
-            await _context.SaveChangesAsync();
-
-            return await GetNumberRouteById(toadd.NumberPoolId);
         }
 
         public async Task<NumberRoute> GetNumberRouteById(int routeId)
@@ -188,188 +195,202 @@ namespace PbxHubApi.Services
 
         public async Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute nr)
         {
-            var toedit = await _context.NumberPools
-                .FindAsync(numberRouteId);
-
-            if (toedit == null)
+            try
             {
-                return null;
-            }
+                var toedit = await _context.NumberPools
+                    .FindAsync(numberRouteId);
 
-            if (nr.CallerIdPool != null)
-            {
-                var calleridpool = await _context.NumberPoolNames
-                    .Where(x => x.ClientId == nr.ClientId && x.NumberPoolNameId == nr.CallerIdPool.PoolId)
-                    .FirstOrDefaultAsync();
-
-                if (calleridpool != null)
-                {
-                    toedit.NumberPoolNameId = nr.CallerIdPool.PoolId;
-                }
-                else
+                if (toedit == null)
                 {
                     return null;
                 }
-            }
-            else
-            {
-                toedit.NumberPoolNameId = default;
-            }
 
-            toedit.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
-            toedit.CallerId = nr.CallerId != default ? nr.CallerId : default;
-            toedit.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
-            toedit.AssignDate = DateTime.Now;
-
-            if (nr.UserFirst == null && nr.Destination != null)
-            {
-                if (toedit.UserId != null)
+                if (nr.CallerIdPool != null)
                 {
-                    toedit.UserId = default;
-                }
+                    var calleridpool = await _context.NumberPoolNames
+                        .Where(x => x.ClientId == nr.ClientId && x.NumberPoolNameId == nr.CallerIdPool.PoolId)
+                        .FirstOrDefaultAsync();
 
-                if (toedit.DialPlanId != nr.Destination.id)
-                {
-                    switch ((DestinationTypes)nr.Destination.Type.id)
+                    if (calleridpool != null)
                     {
-                        case DestinationTypes.Unnasigned:
-                            toedit.DialPlanId = default;
-                            toedit.UserId = default;
-                            break;
-                        case DestinationTypes.AutoAttendant:
-                            var dp = await _context.DialPlans
-                                .Where(x => x.DialPlanId == nr.Destination.id)
-                                .FirstOrDefaultAsync();
-
-                            if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
-                            {
-                                toedit.DialPlanId = nr.Destination.id;
-                            }
-                            else
-                            {
-                                return null;
-                            }
-                            break;
-                        case DestinationTypes.CallFlow:
-                            var cf = await _context.DialPlans
-                                .Where(x => x.DialPlanId == nr.Destination.id)
-                                .FirstOrDefaultAsync();
-
-                            if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
-                            {
-                                toedit.DialPlanId = nr.Destination.id;
-                            }
-                            else
-                            {
-                                return null;
-                            }
-                            break;
-                        case DestinationTypes.User:
-                            if (toedit.DialPlanId != null)
-                            {
-                                toedit.DialPlanId = default;
-                            }
-                            var user = await _context.PhoneUsers
-                                .Where(x => x.UserId == nr.Destination.id)
-                                .FirstOrDefaultAsync();
-
-                            if (user != null)
-                            {
-                                toedit.UserId = nr.Destination.id;
-                            }
-                            else
-                            {
-                                return null;
-                            }
-                            break;
-                        default:
-                            //ADDLOG
-                            break;
-                    }
-                    _context.Entry(toedit).State = EntityState.Modified;
-                }
-            }
-            else if (nr.UserFirst != null && nr.UserFirst.id != 0 && nr.Destination != null)
-            {
-                if (toedit.UserId != nr.UserFirst.id)
-                {
-                    var user = await _context.PhoneUsers.FindAsync(nr.UserFirst.id);
-                    if (user != null && user.ClientId == nr.ClientId)
-                    {
-                        toedit.UserId = user.UserId;
+                        toedit.NumberPoolNameId = nr.CallerIdPool.PoolId;
                     }
                     else
                     {
                         return null;
                     }
                 }
-
-                var dialplan = await _context.DialPlans
-                    .Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id)
-                    .FirstOrDefaultAsync();
-
-                if (dialplan != null && dialplan.ClientId == nr.ClientId)
+                else
                 {
-                    toedit.DialPlanId = nr.Destination.id;
+                    toedit.NumberPoolNameId = default;
+                }
+
+                toedit.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
+                toedit.CallerId = nr.CallerId != default ? nr.CallerId : default;
+                toedit.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
+                toedit.AssignDate = DateTime.Now;
+
+                if (nr.UserFirst == null && nr.Destination != null)
+                {
+                    if (toedit.UserId != null)
+                    {
+                        toedit.UserId = default;
+                    }
+
+                    if (toedit.DialPlanId != nr.Destination.id)
+                    {
+                        switch ((DestinationTypes)nr.Destination.Type.id)
+                        {
+                            case DestinationTypes.Unnasigned:
+                                toedit.DialPlanId = default;
+                                toedit.UserId = default;
+                                break;
+                            case DestinationTypes.AutoAttendant:
+                                var dp = await _context.DialPlans
+                                    .Where(x => x.DialPlanId == nr.Destination.id)
+                                    .FirstOrDefaultAsync();
+
+                                if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
+                                {
+                                    toedit.DialPlanId = nr.Destination.id;
+                                }
+                                else
+                                {
+                                    return null;
+                                }
+                                break;
+                            case DestinationTypes.CallFlow:
+                                var cf = await _context.DialPlans
+                                    .Where(x => x.DialPlanId == nr.Destination.id)
+                                    .FirstOrDefaultAsync();
+
+                                if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
+                                {
+                                    toedit.DialPlanId = nr.Destination.id;
+                                }
+                                else
+                                {
+                                    return null;
+                                }
+                                break;
+                            case DestinationTypes.User:
+                                if (toedit.DialPlanId != null)
+                                {
+                                    toedit.DialPlanId = default;
+                                }
+                                var user = await _context.PhoneUsers
+                                    .Where(x => x.UserId == nr.Destination.id)
+                                    .FirstOrDefaultAsync();
+
+                                if (user != null)
+                                {
+                                    toedit.UserId = nr.Destination.id;
+                                }
+                                else
+                                {
+                                    return null;
+                                }
+                                break;
+                            default:
+                                //ADDLOG
+                                break;
+                        }
+                        _context.Entry(toedit).State = EntityState.Modified;
+                    }
+                }
+                else if (nr.UserFirst != null && nr.UserFirst.id != 0 && nr.Destination != null)
+                {
+                    if (toedit.UserId != nr.UserFirst.id)
+                    {
+                        var user = await _context.PhoneUsers.FindAsync(nr.UserFirst.id);
+                        if (user != null && user.ClientId == nr.ClientId)
+                        {
+                            toedit.UserId = user.UserId;
+                        }
+                        else
+                        {
+                            return null;
+                        }
+                    }
+
+                    var dialplan = await _context.DialPlans
+                        .Where(x => x.DialPlanId == nr.Destination.id && x.Type == nr.Destination.Type.id)
+                        .FirstOrDefaultAsync();
+
+                    if (dialplan != null && dialplan.ClientId == nr.ClientId)
+                    {
+                        toedit.DialPlanId = nr.Destination.id;
+                    }
+                    else
+                    {
+                        return null;
+                    }
+
+                    var uservartoadd = await _context.UserVariables
+                        .Where(x => x.UserId == nr.UserFirst.id && x.VariableName == "userfirstdestination")
+                        .FirstOrDefaultAsync();
+
+                    if (uservartoadd == null)
+                    {
+                        uservartoadd = new UserVariable();
+                        uservartoadd.UserId = nr.UserFirst.id;
+                        uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
+                        uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
+                    }
+                    else
+                    {
+                        uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
+                    }
+                    var userfirstdialplan = await _context.DialPlans
+                        .AsNoTracking()
+                        .Where(x => x.DialPlanKey == Guid.Parse("D859D98D-7CD3-4516-ABF7-EFD02433442D"))
+                        .FirstOrDefaultAsync();
+
+                    if (userfirstdialplan == null)
+                    {
+                        return null;
+                    }
+                    else if (userfirstdialplan.Type != (int)DialplanType.System)
+                    {
+                        return null;
+                    }
+                    toedit.DialPlanId = userfirstdialplan.DialPlanId;
+                    _context.Entry(toedit).State = EntityState.Modified;
                 }
                 else
                 {
-                    return null;
+                    _context.Entry(toedit).State = EntityState.Modified;
                 }
 
-                var uservartoadd = await _context.UserVariables
-                    .Where(x => x.UserId == nr.UserFirst.id && x.VariableName == "userfirstdestination")
-                    .FirstOrDefaultAsync();
+                await _context.SaveChangesAsync();
 
-                if (uservartoadd == null)
-                {
-                    uservartoadd = new UserVariable();
-                    uservartoadd.UserId = nr.UserFirst.id;
-                    uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
-                    uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                }
-                else
-                {
-                    uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                }
-                var userfirstdialplan = await _context.DialPlans
-                    .AsNoTracking()
-                    .Where(x => x.DialPlanKey == Guid.Parse("D859D98D-7CD3-4516-ABF7-EFD02433442D"))
-                    .FirstOrDefaultAsync();
-
-                if (userfirstdialplan == null)
-                {
-                    return null;
-                }
-                else if (userfirstdialplan.Type != (int)DialplanType.System)
-                {
-                    return null;
-                }
-                toedit.DialPlanId = userfirstdialplan.DialPlanId;
-                _context.Entry(toedit).State = EntityState.Modified;
+                return await GetNumberRouteById(toedit.NumberPoolId);
             }
-            else
+            catch (DbUpdateConcurrencyException)
             {
-                _context.Entry(toedit).State = EntityState.Modified;
+                return null;
             }
-
-            await _context.SaveChangesAsync();
-
-            return await GetNumberRouteById(toedit.NumberPoolId);
         }
 
         public async Task<bool> DeleteNumberRoute(int routeId)
         {
-            var numberPool = await _context.NumberPools.FindAsync(routeId);
-            if (numberPool == null)
+            try
+            {
+                var numberPool = await _context.NumberPools.FindAsync(routeId);
+                if (numberPool == null)
+                {
+                    return false;
+                }
+
+                _context.NumberPools.Remove(numberPool);
+                await _context.SaveChangesAsync();
+
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
             {
                 return false;
             }
-
-            _context.NumberPools.Remove(numberPool);
-            await _context.SaveChangesAsync();
-
-            return true;
         }
 
         public async Task<bool> NumberRouteExistsById(int id)

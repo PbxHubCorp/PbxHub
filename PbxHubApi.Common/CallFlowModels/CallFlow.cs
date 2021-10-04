@@ -41,16 +41,6 @@ namespace PbxHubApi.Common.CallFlowModels
 
     public class Extension
     {
-        public Extension()
-        {
-
-        }
-
-        public Extension(string name)
-        {
-            Name = name;
-        }
-
         public string Name { get; set; }
     }
 

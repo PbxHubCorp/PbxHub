@@ -102,15 +102,22 @@ namespace PbxHubApi.Services
 
         public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumberDto pnDto)
         {
-            var phoneNumber = PhoneNumberDto.FromDto(pnDto);
-            //we already check for conflicts in the controller so just add it.
-            phoneNumber.Id = default;
-            phoneNumber.EntryDate = default;
+            try
+            {
+                var phoneNumber = PhoneNumberDto.FromDto(pnDto);
+                //we already check for conflicts in the controller so just add it.
+                phoneNumber.Id = default;
+                phoneNumber.EntryDate = default;
 
-            _context.PhoneNumbers.Add(phoneNumber);
-            await _context.SaveChangesAsync();
+                _context.PhoneNumbers.Add(phoneNumber);
+                await _context.SaveChangesAsync();
 
-            return await GetRootPhoneNumberById(phoneNumber.Id);
+                return await GetRootPhoneNumberById(phoneNumber.Id);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<RootPhoneNumber> GetRootPhoneNumberById(int phoneNumberId)
@@ -138,28 +145,35 @@ namespace PbxHubApi.Services
 
         public async Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumberDto pnDto)
         {
-            var phoneNumber = PhoneNumberDto.FromDto(pnDto);
-
-            var number = await _context.PhoneNumbers
-                    .Where(x => x.Id == phoneNumber.Id)
-                    .FirstOrDefaultAsync();
-
-            if (number.ClientId != 1)
+            try
             {
-                return await GetRootPhoneNumberById(number.Id);
+                var phoneNumber = PhoneNumberDto.FromDto(pnDto);
+
+                var number = await _context.PhoneNumbers
+                        .Where(x => x.Id == phoneNumber.Id)
+                        .FirstOrDefaultAsync();
+
+                if (number.ClientId != 1)
+                {
+                    return await GetRootPhoneNumberById(number.Id);
+                }
+
+                if (number == phoneNumber)
+                {
+                    return await GetRootPhoneNumberById(number.Id);
+                }
+                else
+                {
+                    number.ClientId = phoneNumber.ClientId;
+                    number.Archive = false;
+                    _context.Entry(number).State = EntityState.Modified;
+                    await _context.SaveChangesAsync();
+                    return await GetRootPhoneNumberById(number.Id);
+                }
             }
-
-            if (number == phoneNumber)
+            catch (DbUpdateConcurrencyException)
             {
-                return await GetRootPhoneNumberById(number.Id);
-            }
-            else
-            {
-                number.ClientId = phoneNumber.ClientId;
-                number.Archive = false;
-                _context.Entry(number).State = EntityState.Modified;
-                await _context.SaveChangesAsync();
-                return await GetRootPhoneNumberById(number.Id);
+                return null;
             }
         }
 
@@ -191,13 +205,12 @@ namespace PbxHubApi.Services
                 }
                 _context.Entry(number).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+                return true;
             }
-            catch (Exception)
+            catch (DbUpdateConcurrencyException)
             {
                 return false; //Add Log
             }
-
-            return true;
         }
 
         public async Task<bool> RootPhoneNumberExistsById(int phoneNumberId)

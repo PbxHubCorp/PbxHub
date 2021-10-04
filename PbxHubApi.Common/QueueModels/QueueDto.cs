@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.QueueModels

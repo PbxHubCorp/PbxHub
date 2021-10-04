@@ -65,21 +65,28 @@ namespace PbxHubApi.Services
 
         public async Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream)
         {
-            SoundFile sf = new SoundFile();
+            try
+            {
+                SoundFile sf = new SoundFile();
 
-            sf.ClientId = clientId;
-            sf.SystemSound = true;
-            sf.SoundFileId = filename;
-            sf.EntryDate = DateTime.UtcNow;
-            sf.LastAccessDate = DateTime.UtcNow;
-            sf.ExpirationDate = DateTime.UtcNow.AddYears(1);
-            sf.SoundBinary = stream.ToArray();
-            sf.SoundLength = stream.ToArray().Length;
+                sf.ClientId = clientId;
+                sf.SystemSound = true;
+                sf.SoundFileId = filename;
+                sf.EntryDate = DateTime.UtcNow;
+                sf.LastAccessDate = DateTime.UtcNow;
+                sf.ExpirationDate = DateTime.UtcNow.AddYears(1);
+                sf.SoundBinary = stream.ToArray();
+                sf.SoundLength = stream.ToArray().Length;
 
-            _context.SoundFiles.Add(sf);
-            await _context.SaveChangesAsync();
+                _context.SoundFiles.Add(sf);
+                await _context.SaveChangesAsync();
 
-            return SoundFileDto.ToDto(sf);
+                return SoundFileDto.ToDto(sf);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<SoundFileDto> GetSoundFileById(int Id)

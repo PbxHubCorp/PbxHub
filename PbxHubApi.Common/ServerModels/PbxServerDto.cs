@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Net;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.ServerModels
@@ -52,5 +51,20 @@ namespace PbxHubApi.Common.ServerModels
                 RecHeartBeatServer = p.RecHeartBeatServer,
                 LogServer = p.LogServer
             };
+
+        public static void Merge(PbxServerDto p, ref PbxSetting s)
+        {
+            s.PbxmachineName = p.HostName;
+            s.Active = p.Active;
+            s.AllowRegistrations = p.AllowRegistrations;
+            s.MaxSessions = p.MaxSessions;
+            s.PreferredStaticPeer = p.PreferredStaticPeer;
+            s.Cdrserver = p.Cdrserver;
+            s.AllowOutboundDialPlan = p.AllowOutboundDialPlan;
+            s.LastStartDateTime = p.LastStartDateTime;
+            s.MaxDialerSessions = p.MaxDialerSessions;
+            s.RecHeartBeatServer = p.RecHeartBeatServer;
+            s.LogServer = p.LogServer;
+        }
     }
 }

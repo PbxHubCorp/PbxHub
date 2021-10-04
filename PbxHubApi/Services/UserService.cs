@@ -89,88 +89,95 @@ namespace PbxHubApi.Services
 
         public async Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserDto)
         {
-            if (phoneUserDto.AuthLevel < 1 || phoneUserDto.AuthLevel > 4)
+            try
             {
-                phoneUserDto.AuthLevel = 4;
-            }
+                if (phoneUserDto.AuthLevel < 1 || phoneUserDto.AuthLevel > 4)
+                {
+                    phoneUserDto.AuthLevel = 4;
+                }
 
-            bool startlocked = false;
-            if (!string.IsNullOrEmpty(phoneUserDto.PortalEmail))
-            {
-                var lu = await _context.LoginUsers
-                    .Where(x => x.Email == phoneUserDto.PortalEmail && !x.Archive)
-                    .FirstOrDefaultAsync();
+                bool startlocked = false;
+                if (!string.IsNullOrEmpty(phoneUserDto.PortalEmail))
+                {
+                    var lu = await _context.LoginUsers
+                        .Where(x => x.Email == phoneUserDto.PortalEmail && !x.Archive)
+                        .FirstOrDefaultAsync();
 
-                if (lu != null)
+                    if (lu != null)
+                    {
+                        phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                        startlocked = true;
+                        //ADDLOG //loginEmail already exists
+                    }
+                }
+                else if (string.IsNullOrEmpty(phoneUserDto.PortalEmail))
                 {
                     phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                }
+
+                if (!AuthHelper.IsValidEmail(phoneUserDto.PortalEmail))
+                {
                     startlocked = true;
-                    //ADDLOG //loginEmail already exists
+                    phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
                 }
-            }
-            else if (string.IsNullOrEmpty(phoneUserDto.PortalEmail))
-            {
-                phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
-            }
 
-            if (!AuthHelper.IsValidEmail(phoneUserDto.PortalEmail))
-            {
-                startlocked = true;
-                phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
-            }
-
-            if (phoneUserDto.Extension == 0)
-            {
-                var list = await _context.PhoneUsers
-                    .AsNoTracking()
-                    .Where(x => x.ClientId == clientId && !x.Archive)
-                    .Select(x => x.Extension)
-                    .OrderByDescending(x => x)
-                    .ToListAsync();
-
-                if (list != null)
+                if (phoneUserDto.Extension == 0)
                 {
-                    int min = list.Min(), max = list.Max();
-                    var result = Enumerable.Range(min, max - min + 1).Except(list).FirstOrDefault();
-                    phoneUserDto.Extension = result == 0 ? max++ : result; // TODO : Set Client default ext range so we can start from the beginning again
-                }
-                else
-                {
-                    throw new NotImplementedException(); //ADDLOG
-                }
-            }
+                    var list = await _context.PhoneUsers
+                        .AsNoTracking()
+                        .Where(x => x.ClientId == clientId && !x.Archive)
+                        .Select(x => x.Extension)
+                        .OrderByDescending(x => x)
+                        .ToListAsync();
 
-            var phoneUser = UserDto.NewUser(phoneUserDto);
-            phoneUser.ClientId = clientId;
-            phoneUser.CallerId = phoneUserDto.CallerId == 0 ? default : phoneUserDto.CallerId.ToString();
-            if (phoneUserDto.CallerIdPool != null)
+                    if (list != null)
+                    {
+                        int min = list.Min(), max = list.Max();
+                        var result = Enumerable.Range(min, max - min + 1).Except(list).FirstOrDefault();
+                        phoneUserDto.Extension = result == 0 ? max++ : result; // TODO : Set Client default ext range so we can start from the beginning again
+                    }
+                    else
+                    {
+                        throw new NotImplementedException(); //ADDLOG
+                    }
+                }
+
+                var phoneUser = UserDto.NewUser(phoneUserDto);
+                phoneUser.ClientId = clientId;
+                phoneUser.CallerId = phoneUserDto.CallerId == 0 ? default : phoneUserDto.CallerId.ToString();
+                if (phoneUserDto.CallerIdPool != null)
+                {
+                    var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserDto.CallerIdPool.PoolId);
+                    if (cidpool != null)
+                    {
+                        var dp = await _context.DialPlans.FindAsync(cidpool.DialPlanId);
+                        phoneUser.DefaultDialPlan = dp.DialPlanKey;
+                    }
+                }
+                _context.PhoneUsers.Add(phoneUser);
+                await _context.SaveChangesAsync();
+
+                //AUTH: Check if auth user has permission to update the auth level this high
+                var loginuser = new LoginUser();
+                loginuser.AuthLevel = phoneUserDto.AuthLevel;
+                loginuser.ChangePasswordPrompt = true;
+                loginuser.ClientId = clientId;
+                loginuser.Email = phoneUserDto.PortalEmail.ToLower();
+                loginuser.Locked = startlocked;
+                var passhash = AuthHelper.GeneratePasswordHash("password", out byte[] passsalt);
+                loginuser.Hash = passhash;
+                loginuser.Salt = passsalt;
+                loginuser.UserId = phoneUser.UserId;
+                loginuser.BadAttempts = 0;
+                _context.LoginUsers.Add(loginuser);
+                await _context.SaveChangesAsync();
+
+                return await GetPhoneUserById(phoneUser.UserId);
+            }
+            catch (DbUpdateConcurrencyException)
             {
-                var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserDto.CallerIdPool.PoolId);
-                if (cidpool != null)
-                {
-                    var dp = await _context.DialPlans.FindAsync(cidpool.DialPlanId);
-                    phoneUser.DefaultDialPlan = dp.DialPlanKey;
-                }
+                return null;
             }
-            _context.PhoneUsers.Add(phoneUser);
-            await _context.SaveChangesAsync();
-
-            //AUTH: Check if auth user has permission to update the auth level this high
-            var loginuser = new LoginUser();
-            loginuser.AuthLevel = phoneUserDto.AuthLevel;
-            loginuser.ChangePasswordPrompt = true;
-            loginuser.ClientId = clientId;
-            loginuser.Email = phoneUserDto.PortalEmail.ToLower();
-            loginuser.Locked = startlocked;
-            var passhash = AuthHelper.GeneratePasswordHash("password", out byte[] passsalt);
-            loginuser.Hash = passhash;
-            loginuser.Salt = passsalt;
-            loginuser.UserId = phoneUser.UserId;
-            loginuser.BadAttempts = 0;
-            _context.LoginUsers.Add(loginuser);
-            await _context.SaveChangesAsync();
-
-            return await GetPhoneUserById(phoneUser.UserId);
         }
 
         public async Task<UserDto> GetPhoneUserById(int userId)
@@ -215,7 +222,7 @@ namespace PbxHubApi.Services
             ret.DidList = await _context.NumberPools
                 .AsNoTracking()
                 .Where(x => x.UserId == phoneUser.UserId)
-                .Select(x => DidDto.DidToDto(x))
+                .Select(x => DidDto.ToDto(x))
                 .ToListAsync();
 
             ret.FollowMes = await _context.FollowMes
@@ -229,78 +236,77 @@ namespace PbxHubApi.Services
 
         public async Task<UserDto> UpdatePhoneUser(int userId, UserDto phoneUserdto)
         {
-            var utoupdate = await _context.PhoneUsers.FindAsync(userId);
-            bool updateluser = false;
-            var lusertoupdate = await _context.LoginUsers
-                .Where(x => x.UserId == userId)
-                .FirstOrDefaultAsync();
-            // by referance because the entity obj is tracked
-            if (UserDto.Merge(phoneUserdto, ref utoupdate))
+            try
             {
-                if (phoneUserdto.Enabled == true && phoneUserdto.LicenseType.id == 0)
+                var utoupdate = await _context.PhoneUsers.FindAsync(userId);
+                bool updateluser = false;
+                var lusertoupdate = await _context.LoginUsers
+                    .Where(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+                // by referance because the entity obj is tracked
+                if (UserDto.Merge(phoneUserdto, ref utoupdate))
                 {
-                    phoneUserdto.Enabled = false;
-                }
-                if (lusertoupdate.Email != phoneUserdto.PortalEmail.ToLower())
-                {
-                    lusertoupdate.Email = phoneUserdto.PortalEmail;
-                    updateluser = true;
-                }
-                if (lusertoupdate.AuthLevel != phoneUserdto.AuthLevel) //AUTH need to make sure the user submitting the changes has the authority to do this
-                {
-                    lusertoupdate.AuthLevel = phoneUserdto.AuthLevel;
-                    updateluser = true;
-                }
-                if (lusertoupdate.Locked != phoneUserdto.PortalLocked)
-                {
-                    if (!phoneUserdto.PortalLocked)
+                    if (phoneUserdto.Enabled == true && phoneUserdto.LicenseType.id == 0)
                     {
-                        lusertoupdate.BadAttempts = 0;
+                        phoneUserdto.Enabled = false;
                     }
-                    lusertoupdate.Locked = phoneUserdto.PortalLocked;
-                    updateluser = true;
-                }
-
-                if (updateluser)
-                {
-                    _context.Entry(lusertoupdate).State = EntityState.Modified;
-                }
-
-                if (phoneUserdto.CallerIdPool != null)
-                {
-                    var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserdto.CallerIdPool.PoolId);
-                    if (cidpool != null)
+                    if (lusertoupdate.Email != phoneUserdto.PortalEmail.ToLower())
                     {
-                        var dp = await _context.DialPlans.FindAsync(cidpool.DialPlanId);
-                        if (dp != null)
+                        lusertoupdate.Email = phoneUserdto.PortalEmail;
+                        updateluser = true;
+                    }
+                    if (lusertoupdate.AuthLevel != phoneUserdto.AuthLevel) //AUTH need to make sure the user submitting the changes has the authority to do this
+                    {
+                        lusertoupdate.AuthLevel = phoneUserdto.AuthLevel;
+                        updateluser = true;
+                    }
+                    if (lusertoupdate.Locked != phoneUserdto.PortalLocked)
+                    {
+                        if (!phoneUserdto.PortalLocked)
                         {
-                            utoupdate.DefaultDialPlan = dp.DialPlanKey;
+                            lusertoupdate.BadAttempts = 0;
+                        }
+                        lusertoupdate.Locked = phoneUserdto.PortalLocked;
+                        updateluser = true;
+                    }
+
+                    if (updateluser)
+                    {
+                        _context.Entry(lusertoupdate).State = EntityState.Modified;
+                    }
+
+                    if (phoneUserdto.CallerIdPool != null)
+                    {
+                        var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserdto.CallerIdPool.PoolId);
+                        if (cidpool != null)
+                        {
+                            var dp = await _context.DialPlans.FindAsync(cidpool.DialPlanId);
+                            if (dp != null)
+                            {
+                                utoupdate.DefaultDialPlan = dp.DialPlanKey;
+                            }
                         }
                     }
+                    else
+                    {
+                        utoupdate.DefaultDialPlan = Guid.Parse("8dfebfb1-322c-46aa-a952-687551c99cdc");
+                    }
+
+                    _context.Entry(utoupdate).State = EntityState.Modified;
                 }
                 else
                 {
-                    utoupdate.DefaultDialPlan = Guid.Parse("8dfebfb1-322c-46aa-a952-687551c99cdc");
+                    return null;
                 }
 
-                _context.Entry(utoupdate).State = EntityState.Modified;
-            }
-            else
-            {
-                return null;
-            }
-
-            try
-            {
                 await _context.SaveChangesAsync();
+
+                return await GetPhoneUserById(userId);
             }
             catch (DbUpdateConcurrencyException)
             {
                 return null;
-                throw;
             }
-
-            return await GetPhoneUserById(userId);
         }
 
         public async Task<bool> ArchivePhoneUser(int userId)
@@ -371,13 +377,13 @@ namespace PbxHubApi.Services
                 _context.Entry(phoneUser).State = EntityState.Modified;
                 _context.Entry(luser).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+
+                return true;
             }
             catch (DbUpdateConcurrencyException)
             {
                 return false; //ADDLOG And maybe an alert this could break other things if only half works
             }
-
-            return true;
         }
 
         public async Task<bool> PhoneUserExistsById(int userId)

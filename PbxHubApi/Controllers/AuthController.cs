@@ -53,7 +53,7 @@ namespace PbxHubApi.Controllers
                 }
 
                 var user = await _auths.GetPhoneUserById(luser.UserId);
-                var phoneUserDto = LoginUserDto.PhoneUserToDto(user, luser);
+                var phoneUserDto = LoginUserDto.ToDto(user, luser);
 
                 var authResponse = await GenerateJwtToken(phoneUserDto);
 
@@ -293,7 +293,7 @@ namespace PbxHubApi.Controllers
 
                 var luser = await _auths.GetLoginUserByUserId(storedRefreshToken.UserId);
                 var user = await _auths.GetPhoneUserById(storedRefreshToken.UserId);
-                var phoneUserDto = LoginUserDto.PhoneUserToDto(user, luser);
+                var phoneUserDto = LoginUserDto.ToDto(user, luser);
 
                 return await GenerateJwtToken(phoneUserDto);
             }

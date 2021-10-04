@@ -26,7 +26,7 @@ namespace PbxHubApi.Common.QueueModels
                 MaxCallsPerDay = p.MaxCallsPerDay
             };
 
-        public static QueueMemberDto Join(PbxqueueMember p, PhoneUser pu) =>
+        public static QueueMemberDto ToDto(PbxqueueMember p, PhoneUser pu) =>
             new QueueMemberDto
             {
                 QueueMemberId = p.PbxqueueMemberId,
@@ -39,7 +39,7 @@ namespace PbxHubApi.Common.QueueModels
                 MaxCallsPerDay = p.MaxCallsPerDay
             };
 
-        public static void Update(QueueMemberDto p, ref PbxqueueMember pqm)
+        public static void Merge(QueueMemberDto p, ref PbxqueueMember pqm)
         {
             pqm.PbxqueueMemberId = p.QueueMemberId;
             pqm.QueueId = p.QueueId;

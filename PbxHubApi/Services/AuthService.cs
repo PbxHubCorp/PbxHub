@@ -197,8 +197,15 @@ namespace PbxHubApi.Services
 
         public async Task UpdateRefreshToken(RefreshToken refreshToken)
         {
-            _context.RefreshTokens.Update(refreshToken);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.RefreshTokens.Update(refreshToken);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return;
+            }
         }
     }
 }

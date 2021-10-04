@@ -58,11 +58,18 @@ namespace PbxHubApi.Services
 
         public async Task<PbxServerDto> CreatePbxServer(PbxServerDto pbxServer)
         {
-            var pbxSetting = PbxServerDto.FromDto(pbxServer);
-            pbxSetting.PbxIp = UtilityHelper.IPStringToInt(pbxServer.PbxIp);
-            await _context.AddAsync(pbxSetting);
-            await _context.SaveChangesAsync();
-            return await GetPbxServerByName(pbxSetting.PbxmachineName);
+            try
+            {
+                var pbxSetting = PbxServerDto.FromDto(pbxServer);
+                pbxSetting.PbxIp = UtilityHelper.IPStringToInt(pbxServer.PbxIp);
+                await _context.AddAsync(pbxSetting);
+                await _context.SaveChangesAsync();
+                return await GetPbxServerByName(pbxSetting.PbxmachineName);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<PbxServerDto> GetPbxServerByName(string machineName)
@@ -76,53 +83,40 @@ namespace PbxHubApi.Services
 
         public async Task<PbxServerDto> UpdatePbxServer(string machineName, PbxServerDto pbxServer)
         {
-            var pbxSetting = await _context.PbxSettings
-                .FirstAsync(x => x.PbxmachineName == machineName);
-
-            pbxSetting.PbxIp = UtilityHelper.IPStringToInt(pbxServer.PbxIp);
-            pbxSetting.PbxmachineName = pbxServer.HostName;
-            pbxSetting.Active = pbxServer.Active;
-            pbxSetting.AllowRegistrations = pbxServer.AllowRegistrations;
-            pbxSetting.MaxSessions = pbxServer.MaxSessions;
-            pbxSetting.PreferredStaticPeer = pbxServer.PreferredStaticPeer;
-            pbxSetting.Cdrserver = pbxServer.Cdrserver;
-            pbxSetting.AllowOutboundDialPlan = pbxServer.AllowOutboundDialPlan;
-            pbxSetting.LastStartDateTime = pbxServer.LastStartDateTime;
-            pbxSetting.MaxDialerSessions = pbxServer.MaxDialerSessions;
-            pbxSetting.RecHeartBeatServer = pbxServer.RecHeartBeatServer;
-            pbxSetting.LogServer = pbxServer.LogServer;
-
-            _context.Entry(pbxSetting).State = EntityState.Modified;
-
             try
             {
+                var pbxSetting = await _context.PbxSettings
+                    .FirstAsync(x => x.PbxmachineName == machineName);
+
+                PbxServerDto.Merge(pbxServer, ref pbxSetting);
+                pbxSetting.PbxIp = UtilityHelper.IPStringToInt(pbxServer.PbxIp);
+
+                _context.Entry(pbxSetting).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+                
+                return await GetPbxServerByName(machineName);
             }
             catch (DbUpdateConcurrencyException)
             {
                 return null;
             }
-
-            return await GetPbxServerByName(machineName);
         }
 
         public async Task<bool> DeletePbxServer(string machineName)
         {
-            var pbxSetting = await _context.PbxSettings
-                .FirstAsync(x => x.PbxmachineName == machineName);
-
-            _context.PbxSettings.Remove(pbxSetting);
-
             try
             {
+                var pbxSetting = await _context.PbxSettings
+                    .FirstAsync(x => x.PbxmachineName == machineName);
+
+                _context.PbxSettings.Remove(pbxSetting);
                 await _context.SaveChangesAsync();
+                return true;
             }
             catch (DbUpdateConcurrencyException)
             {
                 return false;
             }
-
-            return true;
         }
 
         public async Task<bool> PbxServerExists(PbxServerDto pbxServer)

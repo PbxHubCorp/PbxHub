@@ -80,7 +80,7 @@ namespace PbxHubApi
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "PbxHubApi", Version = "v1" });
-                var filePath = Path.Combine(System.AppContext.BaseDirectory, "PbxHubApi.xml");
+                var filePath = Path.Combine(AppContext.BaseDirectory, "PbxHubApi.xml");
                 c.IncludeXmlComments(filePath);
             });
 
