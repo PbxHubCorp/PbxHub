@@ -41,8 +41,7 @@
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
-    EditStep EditStep;
-
+    private EditStep EditStep { get; set; }
     private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
     private List<User> VoicemailUsers { get; set; } = new List<User>();
     private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();

@@ -46,15 +46,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnEditHandler(QueueMember queueMember)
         {
-            var parameters = new DialogParameters { ["MemberName"] = queueMember.fullName, ["MemberPriority"] = queueMember.priority };
-            var dialog = DialogService.Show<QueueMemberEditDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                int prioirty = (int)result.Data;
-                queueMember.priority = prioirty;
-                await OnSaveQueueMember.InvokeAsync(queueMember);
-            }
+            await OnSaveQueueMember.InvokeAsync(queueMember);
         }
 
         private async Task OnDeleteHandler(QueueMember queueMember)

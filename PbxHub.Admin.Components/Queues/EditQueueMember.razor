@@ -1,0 +1,8 @@
+﻿<MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12">
+            <MudNumericField @bind-Value="@MemberPriority" Label="Priority" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true"
+                             Min="1" Max="100" RequiredError="Priority is required!" Validation="@(new Func<int, string>(ValidatePriority))" />
+        </MudItem>
+    </MudGrid>
+</MudForm>

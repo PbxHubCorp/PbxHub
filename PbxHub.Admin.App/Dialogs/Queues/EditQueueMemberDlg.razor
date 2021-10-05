@@ -1,0 +1,45 @@
+﻿<MudDialog>
+    <TitleContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@MemberName</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <EditQueueMember @ref="EditQueueMember" MemberPriority="@MemberPriority" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+            Submit Changes
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public string MemberName { get; set; }
+
+    [Parameter]
+    public int MemberPriority { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private EditQueueMember EditQueueMember { get; set; }
+
+    private void OnSubmitHandler()
+    {
+        int priority = EditQueueMember.OnSubmit();
+        MudDialog.Close(DialogResult.Ok<int>(priority));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}

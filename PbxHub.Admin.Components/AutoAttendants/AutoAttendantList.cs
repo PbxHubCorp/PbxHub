@@ -1,0 +1,73 @@
+﻿using Microsoft.AspNetCore.Components;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using MudBlazor;
+using PbxHub.Common;
+
+namespace PbxHub.Admin.Components.AutoAttendants
+{
+    public partial class AutoAttendantList
+    {
+        [Parameter]
+        public int ClientId { get; set; }
+
+        [Parameter]
+        public List<AutoAttendant> Attendants { get; set; }
+
+        [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
+        public EventCallback<AutoAttendant> OnDeleteAttendant { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        private MudTable<AutoAttendant> table;
+        private string SearchText = null;
+        private int _clientId;
+
+        protected override void OnInitialized()
+        {
+            _clientId = ClientId;
+            base.OnInitialized();
+        }
+
+        protected override void OnParametersSet()
+        {
+            if (_clientId != ClientId)
+            {
+                _clientId = ClientId;
+                _ = table.ReloadServerData();
+            }
+            base.OnParametersSet();
+        }
+
+        private async Task OnDeleteHandler(AutoAttendant attendant)
+        {
+            await OnDeleteAttendant.InvokeAsync(attendant);
+            _ = table.ReloadServerData();
+        }
+
+        private void OnSearchHandler(string text)
+        {
+            SearchText = text;
+            _ = table.ReloadServerData();
+        }
+
+        private async Task<TableData<AutoAttendant>> OnReloadTableHandler(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "plan_name":
+                    Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.planName)).ToList();
+                    break;
+            }
+
+            return new TableData<AutoAttendant> { TotalItems = TotalItems, Items = Attendants };
+        }
+    }
+}

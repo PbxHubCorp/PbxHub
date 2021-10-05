@@ -1,0 +1,86 @@
+﻿@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+
+<MudDialog>
+    <TitleContent>
+        <MudGrid Justify="Justify.Center">
+            <MudItem>
+                <MudText Typo="Typo.h6">CallFlow List</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <MudGrid>
+            @if (IsProcessing)
+            {
+                <DataLoading />
+            }
+            <MudItem xs="12">
+                <EligibleCallFlowList CallFlows="@CallFlows" SelectedCallFlow="@SelectedCallFlow" TotalItems="@TotalItems"
+                                      OnSelectedCallFlow="SelectCallFlow" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+            </MudItem>
+        </MudGrid>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public int ClientId { get; set; }
+
+    [Parameter]
+    public int CallFlowId { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
+    private int TotalItems { get; set; }
+    private CallFlow SelectedCallFlow { get; set; }
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
+    private void OnAssignHandler()
+    {
+        MudDialog.Close(DialogResult.Ok<CallFlow>(SelectedCallFlow));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (callFlows, totalItems) = await ApiService.GetCallFlows(ClientId, pageNumber, pageSize, searchText);
+            CallFlows = callFlows.ToList();
+            TotalItems = totalItems;
+            SelectedCallFlow = CallFlows.Find(x => x.id == CallFlowId);
+        }
+        catch (Exception)
+        {
+        }
+        IsProcessing = false;
+    }
+
+    private void SelectCallFlow(CallFlow callFlow)
+    {
+        SelectedCallFlow = callFlow;
+    }
+}
