@@ -1,20 +1,16 @@
-﻿using Microsoft.AspNetCore.Components;
-using MudBlazor;
+﻿using MudBlazor;
 using PbxHub.Common;
 
-namespace PbxHub.Admin.Components.PopUpBoxes
+namespace PbxHub.Admin.Components.Clients
 {
-    public partial class ConfirmPasswordDlg
+    public partial class ConfirmPassword
     {
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
-
         private LoginInfo LoginInfo { get; set; } = new LoginInfo();
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
-        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;        
+        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
 
         private void OnShowPassword()
         {
@@ -32,18 +28,15 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             }
         }
 
-        private void OnSubmitHandler()
+        public LoginInfo OnSubmit()
         {
             form.Validate();
-            if (ValidSuccess)
+            if (!ValidSuccess)
             {
-                MudDialog.Close(DialogResult.Ok<LoginInfo>(LoginInfo));
+                return null;
             }
-        }
 
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
+            return LoginInfo;
         }
     }
 }

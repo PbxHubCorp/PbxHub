@@ -3,15 +3,12 @@ using System.Text.RegularExpressions;
 using MudBlazor;
 using PbxHub.Common;
 
-namespace PbxHub.Admin.Components.PopUpBoxes
+namespace PbxHub.Admin.Components.Users
 {
-    public partial class SetUserPasswordDlg
+    public partial class EditUserPassword
     {
         [Parameter]
         public string UserEmail { get; set; }
-
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
 
         private LoginInfo LoginModel { get; set; } = new LoginInfo();
         private bool IsShowPassword { get; set; }
@@ -44,18 +41,14 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             }
         }
 
-        private void OnSubmitHandler()
+        public LoginInfo OnSubmit()
         {
             form.Validate();
-            if (ValidSuccess)
+            if (!ValidSuccess)
             {
-                MudDialog.Close(DialogResult.Ok<LoginInfo>(LoginModel));
+                return null;
             }
-        }
-
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
+            return LoginModel;
         }
 
         private string ValidateNewPassword(string newPassword)

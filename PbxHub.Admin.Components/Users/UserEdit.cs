@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using MudBlazor;
-using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Users
@@ -28,7 +27,10 @@ namespace PbxHub.Admin.Components.Users
         public EventCallback OnSelectCallerIdPool { get; set; }
 
         [Parameter]
-        public EventCallback<LoginInfo> OnSetUserPassword { get; set; }
+        public EventCallback OnEditUserPassword { get; set; }
+
+        [Parameter]
+        public EventCallback OnEditSipPassword { get; set; }
         
         [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
@@ -66,14 +68,9 @@ namespace PbxHub.Admin.Components.Users
             await OnShowDids.InvokeAsync();
         }
 
-        private async Task OnChangeSipPwdHandler()
+        private async Task OnEditSipPwdHandler()
         {
-            var dialog = DialogService.Show<ChangePasswordDlg>(null);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                UserModel.sipPassword = result.Data.ToString();
-            }
+            await OnEditSipPassword.InvokeAsync();            
         }
 
         private async Task OnSelectCallerIdHandler()
@@ -107,16 +104,9 @@ namespace PbxHub.Admin.Components.Users
             await OnDiscardUser.InvokeAsync();
         }
 
-        private async Task OnSetPasswordHandler()
+        private async Task OnEditUserPwdHandler()
         {
-            var parameters = new DialogParameters { ["UserEmail"] = UserModel.portalEmail };
-            var dialog = DialogService.Show<SetUserPasswordDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                LoginInfo loginUser = (LoginInfo)result.Data;
-                await OnSetUserPassword.InvokeAsync(loginUser);
-            }
+            await OnEditUserPassword.InvokeAsync();            
         }
 
         private void OnSendMailHandler()

@@ -84,7 +84,7 @@ else
                                       AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="@(() => OnShowPassword())" />
                     </MudItem>
                     <MudItem xs="1" sm="1" md="1">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" Edge="Edge.End" OnClick="@(() => OnChangeSipPwdHandler())" />
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" Edge="Edge.End" OnClick="@(() => OnEditSipPwdHandler())" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
@@ -144,7 +144,7 @@ else
                     </MudButton>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Security" OnClick="@(() => OnSetPasswordHandler())">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Security" OnClick="@(() => OnEditUserPwdHandler())">
                         Set Password
                     </MudButton>
                 </MudItem>

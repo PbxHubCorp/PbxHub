@@ -1,14 +1,10 @@
-﻿using Microsoft.AspNetCore.Components;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using MudBlazor;
 
-namespace PbxHub.Admin.Components.PopUpBoxes
+namespace PbxHub.Admin.Components.Users
 {
-    public partial class ChangePasswordDlg
+    public partial class EditSipPassword
     {
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
-
         private string NewPassword { get; set; }
         private string ConfirmPassword { get; set; }
         private bool IsShowPassword { get; set; }
@@ -20,7 +16,7 @@ namespace PbxHub.Admin.Components.PopUpBoxes
 
         private void OnShowPassword()
         {
-            if(IsShowPassword)
+            if (IsShowPassword)
             {
                 IsShowPassword = false;
                 PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
@@ -34,18 +30,15 @@ namespace PbxHub.Admin.Components.PopUpBoxes
             }
         }
 
-        private void OnSubmitHandler()
+        public string OnSubmit()
         {
             form.Validate();
-            if (ValidSuccess)
+            if (!ValidSuccess)
             {
-                MudDialog.Close(DialogResult.Ok<string>(NewPassword));
-            }            
-        }
+                return null;
+            }
 
-        private void OnCancelHandler()
-        {
-            MudDialog.Cancel();
+            return NewPassword;
         }
 
         private string ValidateNewPassword(string newPassword)
