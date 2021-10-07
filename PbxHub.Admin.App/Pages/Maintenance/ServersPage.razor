@@ -83,7 +83,7 @@
             await ApiService.DeletePbxServer(server.hostName);
             await Layout.AddNotification("The PbxServer was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the PbxServer.", NotificationType.Error);
             Error.ProcessError(ex);

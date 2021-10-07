@@ -63,7 +63,7 @@
             Users = users.ToList();
             TotalItems = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -91,7 +91,7 @@
             await ApiService.DeleteUser(user.userId);
             await Layout.AddNotification("The user was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the user.", NotificationType.Error);
             Error.ProcessError(ex);

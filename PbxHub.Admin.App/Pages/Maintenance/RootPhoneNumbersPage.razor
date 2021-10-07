@@ -54,7 +54,7 @@
             RootPhoneNumbers = rootPhoneNumbers.ToList();
             TotalItems = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -69,13 +69,27 @@
             ["IsEdit"] = true,
             ["Clients"] = Layout.Clients
         };
-
         var dialog = DialogService.Show<EditPhoneNumberDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled)
+
+        if (result.Cancelled)
         {
-            await EditPhoneNumber((PhoneNumber)result.Data);
+            return;
         }
+
+        IsProcessing = true;
+        try
+        {
+            PhoneNumber phoneNumber = (PhoneNumber)result.Data;
+            await ApiService.UpdateRootPhoneNumber(phoneNumber);
+            await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to create the new phone number.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 
     private async Task DeleteRootPhoneNumber(RootPhoneNumber number)
@@ -95,7 +109,7 @@
             await ApiService.DeleteRootPhoneNumber(number.phoneNumber.id);
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the root phone number.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -111,38 +125,20 @@
             ["IsEdit"] = false,
             ["Clients"] = Layout.Clients
         };
-
         var dialog = DialogService.Show<EditPhoneNumberDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled)
-        {
-            await AddPhoneNumber((PhoneNumber)result.Data);
-        }
-    }
 
-    private async Task EditPhoneNumber(PhoneNumber phoneNumber)
-    {
+        if (result.Cancelled)
+        {
+            return;
+
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.UpdateRootPhoneNumber(phoneNumber);
-            await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to create the new phone number.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task AddPhoneNumber(PhoneNumber phoneNumber)
-    {
-        IsProcessing = true;
-        try
-        {
+            PhoneNumber phoneNumber = (PhoneNumber)result.Data;
             await ApiService.CreateRootPhoneNumber(phoneNumber);
-
             await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
         }
         catch (Exception ex)

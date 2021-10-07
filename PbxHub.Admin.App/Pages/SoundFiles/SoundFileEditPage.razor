@@ -76,10 +76,13 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantId"] = autoAttendantId };
         var dialog = DialogService.Show<SelectAutoAttendantDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled)
+
+        if (result.Cancelled)
         {
-            AutoAttendant = (AutoAttendant)result.Data;
+            return;
         }
+
+        AutoAttendant = (AutoAttendant)result.Data;
         StateHasChanged();
     }
 

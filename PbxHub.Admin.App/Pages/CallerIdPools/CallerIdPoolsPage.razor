@@ -58,7 +58,7 @@
             CallerIdPools = callerIdPools.ToList();
             TotalItems = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -86,7 +86,7 @@
             await ApiService.DeleteCallerIdPool(pool.poolId);
             await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the number route.", NotificationType.Error);
             Error.ProcessError(ex);

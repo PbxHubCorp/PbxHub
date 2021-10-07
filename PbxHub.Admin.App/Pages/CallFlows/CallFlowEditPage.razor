@@ -85,17 +85,19 @@
 
     private async Task EditCallFlowName()
     {
+        var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel };
+        var dialog = DialogService.Show<EditNameDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        IsProcessing = true;
         try
         {
-            var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel };
-            var dialog = DialogService.Show<EditNameDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                CallFlowModel = (CallFlow)result.Data;
-            }
-
-            IsProcessing = true;
+            CallFlowModel = (CallFlow)result.Data;
             if (CallFlowModel != null)
             {
                 if (IsEditPage)
@@ -120,39 +122,37 @@
 
     private async Task EditExtension(Extension extension)
     {
-        var parameters = new DialogParameters
-        {
-            ["ExtensionName"] = extension != null ? extension.name : null
-        };
-
+        var parameters = new DialogParameters { ["ExtensionName"] = extension != null ? extension.name : null };
         var dialog = DialogService.Show<EditExtensionDlg>(null, parameters);
         var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
 
         IsProcessing = true;
         try
         {
-            if (!result.Cancelled)
+            Extension newExtesnion = new Extension
             {
-                Extension newExtesnion = new Extension
-                {
-                    name = (string)result.Data
-                };
+                name = (string)result.Data
+            };
 
-                if (extension != null)
-                {
-                    List<Extension> extensions = new List<Extension>();
-                    extensions.Add(extension);
-                    extensions.Add(newExtesnion);
+            if (extension != null)
+            {
+                List<Extension> extensions = new List<Extension>();
+                extensions.Add(extension);
+                extensions.Add(newExtesnion);
 
-                    CallFlowModel = await ApiService.UpdateExtensions(Id, extensions);
-                }
-                else
-                {
-                    CallFlowModel = await ApiService.CreateExtension(Id, newExtesnion);
-                }
-
-                StateHasChanged();
+                CallFlowModel = await ApiService.UpdateExtensions(Id, extensions);
             }
+            else
+            {
+                CallFlowModel = await ApiService.CreateExtension(Id, newExtesnion);
+            }
+
+            StateHasChanged();
         }
         catch (Exception ex)
         {
@@ -194,26 +194,27 @@
             ["ClientId"] = ClientId,
             ["Extensions"] = CallFlowModel.extensions
         };
-
         var dialog = DialogService.Show<EditStepDlg>(null, parameters);
         var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
 
         IsProcessing = true;
         try
         {
-            if (!result.Cancelled)
+            Step newStep = (Step)result.Data;
+            if (step == null)
             {
-                Step newStep = (Step)result.Data;
-                if (step == null)
-                {
-                    CallFlowModel = await ApiService.CreateStep(Id, newStep);
-                }
-                else
-                {
-                    CallFlowModel = await ApiService.UpdateStep(Id, newStep);
-                }
-                StateHasChanged();
+                CallFlowModel = await ApiService.CreateStep(Id, newStep);
             }
+            else
+            {
+                CallFlowModel = await ApiService.UpdateStep(Id, newStep);
+            }
+            StateHasChanged();
         }
         catch (Exception ex)
         {

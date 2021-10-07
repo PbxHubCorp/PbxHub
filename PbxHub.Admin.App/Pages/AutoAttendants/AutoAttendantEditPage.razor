@@ -62,11 +62,14 @@
         var parameters = new DialogParameters { ["CurrentTimeZone"] = AutoAttendant.timeZone };
         var dialog = DialogService.Show<SelectPbxTimezoneDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && AutoAttendant != null)
+
+        if (result.Cancelled)
         {
-            AutoAttendant.timeZone = (PbxTimeZone)result.Data;
-            StateHasChanged();
+            return;
         }
+
+        AutoAttendant.timeZone = (PbxTimeZone)result.Data;
+        StateHasChanged();
     }
 
     private async Task EditRouting(DigitRoute routing)
@@ -74,13 +77,16 @@
         var parameters = new DialogParameters { ["RoutingModel"] = routing, ["ClientId"] = ClientId };
         var dialog = DialogService.Show<EditRoutingDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled)
+
+        if (result.Cancelled)
         {
-            routing = (DigitRoute)result.Data;
-            int index = AutoAttendant.routing.FindIndex(dr => dr.digit == routing.digit);
-            AutoAttendant.routing[index] = routing;
-            StateHasChanged();
+            return;
         }
+
+        routing = (DigitRoute)result.Data;
+        int index = AutoAttendant.routing.FindIndex(dr => dr.digit == routing.digit);
+        AutoAttendant.routing[index] = routing;
+        StateHasChanged();
     }
 
     private async Task EditOpenHours(OpenHours openHours, int index)
@@ -88,32 +94,34 @@
         var parameters = new DialogParameters { ["Title"] = $"Opne Hours {index}", ["OpenHoursModel"] = openHours };
         var dialog = DialogService.Show<EditOpenHoursDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled)
+
+        if (result.Cancelled)
         {
-            openHours = (OpenHours)result.Data;
-            switch (index)
-            {
-                case 1:
-                    AutoAttendant.openHours1 = openHours;
-                    break;
-                case 2:
-                    AutoAttendant.openHours2 = openHours;
-                    break;
-                case 3:
-                    AutoAttendant.openHours3 = openHours;
-                    break;
-                default:
-                    break;
-            }
-            StateHasChanged();
+            return;
         }
+
+        openHours = (OpenHours)result.Data;
+        switch (index)
+        {
+            case 1:
+                AutoAttendant.openHours1 = openHours;
+                break;
+            case 2:
+                AutoAttendant.openHours2 = openHours;
+                break;
+            case 3:
+                AutoAttendant.openHours3 = openHours;
+                break;
+            default:
+                break;
+        }
+        StateHasChanged();
     }
 
-    private async Task ShowDids()
+    private void ShowDids()
     {
         var parameters = new DialogParameters { ["Dids"] = AutoAttendant.didList == null ? new List<Did>() : AutoAttendant.didList };
-        var dialog = DialogService.Show<ShowDidsDlg>(null, parameters);
-        var result = await dialog.Result;
+        DialogService.Show<ShowDidsDlg>(null, parameters);
     }
 
     private async Task SaveAutoAttendant(AutoAttendant attendant)
@@ -132,7 +140,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the auto attendant.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -160,7 +168,7 @@
                 AutoAttendant = await ApiService.GetTemplateAutoAttendant(ClientId);
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -175,18 +183,21 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentSound"] = curSound != null ? curSound : null };
         var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled)
+
+        if (result.Cancelled)
         {
-            if (type == GreetingType.OpenGreeting)
-            {
-                AutoAttendant.ttsForOpenGreeting = false;
-                AutoAttendant.openGreetingSoundFile = (GreetingSound)result.Data;
-            }
-            else
-            {
-                AutoAttendant.ttsForClosedGreeting = false;
-                AutoAttendant.closedGreetingSoundFile = (GreetingSound)result.Data;
-            }
+            return;
+        }
+
+        if (type == GreetingType.OpenGreeting)
+        {
+            AutoAttendant.ttsForOpenGreeting = false;
+            AutoAttendant.openGreetingSoundFile = (GreetingSound)result.Data;
+        }
+        else
+        {
+            AutoAttendant.ttsForClosedGreeting = false;
+            AutoAttendant.closedGreetingSoundFile = (GreetingSound)result.Data;
         }
     }
 
@@ -207,7 +218,7 @@
             }
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -232,7 +243,7 @@
             }
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);

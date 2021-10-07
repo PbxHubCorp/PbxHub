@@ -106,11 +106,10 @@
         IsProcessing = false;
     }
 
-    private async Task ShowDids()
+    private void ShowDids()
     {
         var parameters = new DialogParameters { ["Dids"] = Queue.didList == null ? new List<Did>() : Queue.didList };
-        var dialog = DialogService.Show<ShowDidsDlg>(null, parameters);
-        var result = await dialog.Result;
+        DialogService.Show<ShowDidsDlg>(null, parameters);
     }
 
     private async Task SaveQueue(Queue queue)
@@ -224,7 +223,7 @@
             await ApiService.DeleteQueueMember(member.queueMemberId);
             await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -292,7 +291,7 @@
             await ApiService.DeleteQueueSupervisor(supervisor.queueSupervisorId);
             await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the queue supervisor.", NotificationType.Error);
             Error.ProcessError(ex);

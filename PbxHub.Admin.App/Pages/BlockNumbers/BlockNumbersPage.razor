@@ -58,7 +58,7 @@
             BlockNumbers = blockNumbers.ToList();
             TotalItems = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -86,7 +86,7 @@
             await ApiService.DeleteBlockNumber(blockNumber.id);
             await Layout.AddNotification("The block number was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the block number.", NotificationType.Error);
             Error.ProcessError(ex);

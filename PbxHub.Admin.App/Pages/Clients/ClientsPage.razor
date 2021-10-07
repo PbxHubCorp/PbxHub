@@ -102,7 +102,6 @@
         }
 
         IsProcessing = true;
-
         try
         {
             LoginInfo loginInfo = (LoginInfo)result.Data;
@@ -125,7 +124,6 @@
             await Layout.AddNotification("Failed to delete the client.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-
         IsProcessing = false;
     }
 }
