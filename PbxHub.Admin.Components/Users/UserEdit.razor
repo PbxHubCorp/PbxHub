@@ -1,4 +1,6 @@
-﻿@if (UserModel != null && UserModel.userId > 0)
+﻿@using PbxHub.Admin.Components.Custom
+
+@if (UserModel != null && UserModel.userId > 0)
 {
     <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@UserModel.firstName @UserModel.lastName</MudText>
 }
@@ -46,7 +48,7 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
                         <MudTextField Value="@UserModel.didListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" 
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info"
                                       OnAdornmentClick="@(() => OnShowDidListHandler())" />
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
@@ -78,13 +80,10 @@ else
                             }
                         </MudSelect>
                     </MudItem>
-                    <MudItem xs="11" sm="5" md="5">
-                        <MudTextField @bind-Value="@UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@PasswordInput"
-                                      ReadOnly="true" Required="true" RequiredError="SIP password is required!" Adornment="Adornment.End" AdornmentColor="Color.Info"
-                                      AdornmentIcon="@PasswordInputIcon" OnAdornmentClick="@(() => OnShowPassword())" />
-                    </MudItem>
-                    <MudItem xs="1" sm="1" md="1">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" Edge="Edge.End" OnClick="@(() => OnEditSipPwdHandler())" />
+                    <MudItem xs="12" sm="6" md="6">
+                        <CustomTextField @bind-Value="@UserModel.sipPassword" Label="SIP Password" Margin="Margin.Dense" Variant="Variant.Outlined" InputType="@PasswordInput" ReadOnly="true" Required="true" RequiredError="SIP password is required!"
+                                         AdornmentStart="Adornment.Start" AdornmentStartColor="Color.Info" AdornmentStartIcon="@Icons.Material.Outlined.Edit" OnAdornmentStartClick="@(() => OnEditSipPwdHandler())"
+                                         AdornmentEnd="Adornment.End" AdornmentEndColor="Color.Info" AdornmentEndIcon="@PasswordInputIcon" OnAdornmentEndClick="@(() => OnShowPassword())" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
