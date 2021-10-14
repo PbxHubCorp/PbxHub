@@ -19,9 +19,12 @@
             <DataLoading />
         }
         <UserList ClientId="@ClientId" Users="Users" TotalItems="@TotalItems"
-                  OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteUser="DeleteUser" />
+                  OnDeleteUser="DeleteUser"
+                  OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
 @code
 {
@@ -37,6 +40,8 @@
     private List<User> Users { get; set; } = new List<User>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -58,7 +63,7 @@
             Users = users.ToList();
             TotalItems = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -71,15 +76,22 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/new/");
     }
 
-    private async Task DeleteUser(int userId)
+    private async Task DeleteUser(User user)
     {
+        MessageText = $"Are you sure you want to remove this User \"{user.firstName} {user.lastName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteUser(userId);
+            await ApiService.DeleteUser(user.userId);
             await Layout.AddNotification("The user was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the user.", NotificationType.Error);
             Error.ProcessError(ex);

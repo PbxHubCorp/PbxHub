@@ -19,9 +19,12 @@
             <DataLoading />
         }
         <CallFlowList ClientId="@ClientId" CallFlows="@CallFlows" TotalItems="@TotalItems"
-                      OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteCallFlow="DeleteCallFlow" />
+                      OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
+                      OnDeleteCallFlow="DeleteCallFlow" />
     </MudItem>
 </MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
 @code
 {
@@ -37,6 +40,8 @@
     private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -53,7 +58,7 @@
             CallFlows = callFlows.ToList();
             TotalItems = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -66,15 +71,22 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/new");
     }
 
-    private async Task DeleteCallFlow(int callFlowId)
+    private async Task DeleteCallFlow(CallFlow callFlow)
     {
+        MessageText = $"Are you sure you want to remove this Caller Id Pool \"{callFlow.name}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteCallFlow(callFlowId);
+            await ApiService.DeleteCallFlow(callFlow.id);
             await Layout.AddNotification("The call flow was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the call flow.", NotificationType.Error);
             Error.ProcessError(ex);

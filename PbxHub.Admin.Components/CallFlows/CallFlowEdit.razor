@@ -61,19 +61,6 @@
                                         <MudTablePager />
                                     </PagerContent>
                                 </MudTable>
-
-                                <MudMessageBox @ref="MBox1" Title="Delete Confirmation">
-                                    <MessageContent>
-                                        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-                                        @($"Are you sure you want to remove this step \"{SelectedStep.applicationName}\"?")
-                                    </MessageContent>
-                                    <YesButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-                                    </YesButton>
-                                    <CancelButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-                                    </CancelButton>
-                                </MudMessageBox>
                             }
                             else
                             {
@@ -83,7 +70,7 @@
                     </MudGrid>
                 </MudCardContent>
                 <MudCardActions>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnNewStepHandler())">New Step</MudButton>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditStepHandler(null))">New Step</MudButton>
                 </MudCardActions>
             </MudCard>
         </MudItem>
@@ -115,7 +102,7 @@
                                             {
                                                 <MudTd>
                                                     <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info"
-                                                                   OnClick="@(() => OnEditExtensionHandler(context, true))" />
+                                                                   OnClick="@(() => OnEditExtensionHandler(context))" />
                                                     <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error"
                                                                    OnClick="@(() => OnDeleteExtensionHandler(context))" />
                                                 </MudTd>
@@ -125,21 +112,6 @@
                                         <MudTablePager />
                                     </PagerContent>
                                 </MudTable>
-
-                                <MudMessageBox @ref="MBox2" Title="Delete Confirmation">
-                                    <MessageContent>
-                                        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-                                        @($"Are you sure you want to remove this extension \"{SelectedExtesion.name}\"?")
-                                        <br />
-                                        If you delete this extension, the steps that belong to that will be also deleted.
-                                    </MessageContent>
-                                    <YesButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-                                    </YesButton>
-                                    <CancelButton>
-                                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-                                    </CancelButton>
-                                </MudMessageBox>
                             }
                             else
                             {
@@ -149,7 +121,8 @@
                     </MudGrid>
                 </MudCardContent>
                 <MudCardActions>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditExtensionHandler(new Extension(), false))">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add"
+                               OnClick="@(() => OnEditExtensionHandler(null))">
                         New Extension
                     </MudButton>
                 </MudCardActions>

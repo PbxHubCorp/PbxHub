@@ -17,7 +17,6 @@ namespace PbxHub.Common
         public int noAnswerAdvanceTimer { get; set; }
         public bool wrapEnabled { get; set; }
         public int wrapLength { get; set; }
-        public QueueMember[] members { get; set; }
         public List<Did> didList { get; set; }
 
         public string queueTypeName

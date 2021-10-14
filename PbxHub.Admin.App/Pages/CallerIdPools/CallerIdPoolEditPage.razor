@@ -65,7 +65,7 @@
                 CallerIdPool = new CallerIdPool();
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -94,7 +94,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
             Error.ProcessError(ex);

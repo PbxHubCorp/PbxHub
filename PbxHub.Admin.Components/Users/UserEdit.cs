@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using MudBlazor;
-using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Users
@@ -19,13 +18,19 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
+        public EventCallback OnShowDids { get; set; }
+
+        [Parameter]
         public EventCallback OnSelectCallerId { get; set; }
 
         [Parameter]
         public EventCallback OnSelectCallerIdPool { get; set; }
 
         [Parameter]
-        public EventCallback<LoginInfo> OnSetUserPassword { get; set; }
+        public EventCallback OnEditUserPassword { get; set; }
+
+        [Parameter]
+        public EventCallback OnEditSipPassword { get; set; }
         
         [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
@@ -38,22 +43,34 @@ namespace PbxHub.Admin.Components.Users
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+        private bool IsShowPassword { get; set; }
+        private InputType PasswordInput = InputType.Password;
+        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
 
-        private void OnShowDidListHandler()
+        private void OnShowPassword()
         {
-            var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
-            DialogService.Show<DidListsDlg>(null, parameters);
+            if (IsShowPassword)
+            {
+                IsShowPassword = false;
+                PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+                PasswordInput = InputType.Password;
+            }
+            else
+            {
+                IsShowPassword = true;
+                PasswordInputIcon = Icons.Material.Outlined.Visibility;
+                PasswordInput = InputType.Text;
+            }
         }
 
-        private async Task OnChangeSipPwdHandler()
+        private async Task OnShowDidListHandler()
         {
-            var parameters = new DialogParameters { ["CurPassword"] = UserModel.sipPassword };
-            var dialog = DialogService.Show<ChangePasswordDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && UserModel != null)
-            {
-                UserModel.sipPassword = result.Data.ToString();
-            }
+            await OnShowDids.InvokeAsync();
+        }
+
+        private async Task OnEditSipPwdHandler()
+        {
+            await OnEditSipPassword.InvokeAsync();            
         }
 
         private async Task OnSelectCallerIdHandler()
@@ -87,16 +104,9 @@ namespace PbxHub.Admin.Components.Users
             await OnDiscardUser.InvokeAsync();
         }
 
-        private async Task OnSetPasswordHandler()
+        private async Task OnEditUserPwdHandler()
         {
-            var parameters = new DialogParameters { ["UserEmail"] = UserModel.portalEmail };
-            var dialog = DialogService.Show<SetUserPasswordDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                LoginInfo loginUser = (LoginInfo)result.Data;
-                await OnSetUserPassword.InvokeAsync(loginUser);
-            }
+            await OnEditUserPassword.InvokeAsync();            
         }
 
         private void OnSendMailHandler()

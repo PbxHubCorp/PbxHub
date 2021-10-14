@@ -19,13 +19,11 @@ namespace PbxHub.Admin.Components.CallerIdPools
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteCallerIdPool { get; set; }
+        public EventCallback<CallerIdPool> OnDeleteCallerIdPool { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private CallerIdPool SelectedPool { get; set; }
-        private MudMessageBox MBox;
         private MudTable<CallerIdPool> table;
         private string SearchText = null;
         private int _clientId;
@@ -48,13 +46,8 @@ namespace PbxHub.Admin.Components.CallerIdPools
 
         private async Task OnDeleteHandler(CallerIdPool pool)
         {
-            SelectedPool = pool;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteCallerIdPool.InvokeAsync(pool.poolId);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteCallerIdPool.InvokeAsync(pool);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)

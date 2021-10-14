@@ -15,35 +15,25 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
-        public EventCallback<Step> OnCreateStep { get; set; }
-
-        [Parameter]
         public EventCallback<Step> OnEditStep { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteStep { get; set; }
+        public EventCallback<Step> OnDeleteStep { get; set; }
         
         [Parameter]
-        public EventCallback<Extension> OnCreateExtension { get; set; }
+        public EventCallback<Extension> OnEditExtension { get; set; }
 
         [Parameter]
-        public EventCallback<List<Extension>> OnSaveExtensions { get; set; }
+        public EventCallback<Extension> OnDeleteExtension { get; set; }
 
         [Parameter]
-        public EventCallback<string> OnDeleteExtension { get; set; }
-
-        [Parameter]
-        public EventCallback<CallFlow> OnSaveCallFlow { get; set; }
+        public EventCallback OnEditCallFlowName { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
 
         private List<Step> Steps { get; set; }
         private List<Extension> Extensions { get; set; }
-        private MudMessageBox MBox1 { get; set; }
-        private MudMessageBox MBox2 { get; set; }
-        private Step SelectedStep { get; set; }
-        private Extension SelectedExtesion { get; set; }
 
         protected override void OnParametersSet()
         {
@@ -57,24 +47,6 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task OnEditStepHandler(Step step)
         {
-            /*var parameters = new DialogParameters
-            {
-                ["Title"] = $"Step {step.stepNumber} {step.stepExtensionName}",
-                ["Extensions"] = CallFlowModel.extensions,
-                ["StepModel"] = step,
-                ["DestinationTypes"] = DestinationTypes,
-                ["VoicemailUsers"] = VoicemailUsers,
-                ["AutoAttendants"] = AutoAttendants,
-                ["CallFlows"] = CallFlows,
-                ["Queues"] = Queues
-            };
-            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                step = (Step)result.Data;
-                await OnEditStep.InvokeAsync(step);
-            }*/
             await OnEditStep.InvokeAsync(step);
         }
 
@@ -94,65 +66,12 @@ namespace PbxHub.Admin.Components.CallFlows
                 }
             }
 
-            SelectedStep = step;
-            bool? result = await MBox1.Show();
-            if (result != null)
-            {
-                await OnDeleteStep.InvokeAsync(step.id);
-            }
+            await OnDeleteStep.InvokeAsync(step);
         }
 
-        private async Task OnNewStepHandler()
+        private async Task OnEditExtensionHandler(Extension extension)
         {
-            Step stepModel = new Step
-            {
-                application = CallFlowApplication.NoOp,
-                applicationName = CallFlowApplication.NoOp.ToString(),
-                stepNumber = 1,
-                stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
-            };
-            /*var parameters = new DialogParameters
-            {
-                ["Extensions"] = CallFlowModel.extensions,
-                ["StepModel"] = stepModel,
-                ["DestinationTypes"] = DestinationTypes,
-                ["VoicemailUsers"] = VoicemailUsers,
-                ["AutoAttendants"] = AutoAttendants,
-                ["CallFlows"] = CallFlows,
-                ["Queues"] = Queues
-            };
-            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                Step step = (Step)result.Data;
-                await OnCreateStep.InvokeAsync(step);
-            }*/
-            await OnCreateStep.InvokeAsync(stepModel);
-        }
-
-        private async Task OnEditExtensionHandler(Extension extension, bool isEdit = false)
-        {
-            var extensions = new List<Extension>();
-            extensions.Add(extension);
-
-            var parameters = new DialogParameters { ["ExtensionName"] = extension.name };
-            var dialog = DialogService.Show<EditExtensionDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                Extension newExtension = new Extension();
-                newExtension.name = (string)result.Data;
-                if (isEdit)
-                {
-                    extensions.Add(newExtension);
-                    await OnSaveExtensions.InvokeAsync(extensions);
-                }
-                else
-                {
-                    await OnCreateExtension.InvokeAsync(newExtension);
-                }
-            }
+            await OnEditExtension.InvokeAsync(extension);
         }
 
         private async Task OnDeleteExtensionHandler(Extension extension)
@@ -162,24 +81,12 @@ namespace PbxHub.Admin.Components.CallFlows
                 return;
             }
 
-            SelectedExtesion = extension;
-            bool? result = await MBox2.Show();
-            if (result != null)
-            {
-                await OnDeleteExtension.InvokeAsync(extension.name);
-            }
+            await OnDeleteExtension.InvokeAsync(extension);
         }
 
         private async Task OnEditNameHandler()
         {
-            var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel, ["PbxTimeZones"] = PbxTimeZones };
-            var dialog = DialogService.Show<EditCallFlowDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                CallFlowModel = (CallFlow)result.Data;
-                await OnSaveCallFlow.InvokeAsync(CallFlowModel);
-            }
+            await OnEditCallFlowName.InvokeAsync();
         }
     }
 }

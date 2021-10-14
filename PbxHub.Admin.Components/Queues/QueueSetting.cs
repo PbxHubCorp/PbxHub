@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Admin.Components.PopUpBoxes;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.Components.Queues
@@ -16,6 +15,9 @@ namespace PbxHub.Admin.Components.Queues
 
         [Parameter]
         public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
+
+        [Parameter]
+        public EventCallback OnShowDids { get; set; }
 
         [Parameter]
         public EventCallback<Queue> OnSaveQueue { get; set; }
@@ -57,14 +59,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnShowDidListHandler()
         {
-            var parameters = new DialogParameters { ["Dids"] = QueueModel.didList == null ? new List<Did>() : QueueModel.didList };
-            var dialog = DialogService.Show<DidListsDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled && QueueModel != null)
-            {
-                HashSet<Did> data = (HashSet<Did>)result.Data;
-                QueueModel.didList = data.ToList();
-            }
+            await OnShowDids.InvokeAsync();
         }
     }
 }

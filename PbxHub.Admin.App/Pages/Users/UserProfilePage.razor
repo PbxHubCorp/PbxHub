@@ -4,6 +4,7 @@
 
 @inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -12,7 +13,7 @@
         {
             <DataLoading />
         }
-        <UserProfile UserModel="@User" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
+        <UserProfile UserModel="@User" OnShowDids="ShowDids" OnEditRingTime="EditRingTime" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
     </MudItem>
 </MudGrid>
 
@@ -47,12 +48,33 @@
                 User.licenseType = new LicenseType();
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private void ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = User.didList == null ? new List<Did>() : User.didList };
+        DialogService.Show<ShowDidsDlg>(null, parameters);
+    }
+
+    private async Task EditRingTime()
+    {
+        var parameters = new DialogParameters { ["RingTime"] = User.ringTime };
+        var dialog = DialogService.Show<EditRingTimeDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        User.ringTime = (int)result.Data;
+        StateHasChanged();
     }
 
     private async Task SaveUser(User user)
@@ -63,7 +85,7 @@
             User = await ApiService.UpdateUser(UserId, user);
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -79,7 +101,7 @@
             User = await ApiService.GetUser(UserId);
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);

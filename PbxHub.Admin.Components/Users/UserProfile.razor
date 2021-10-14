@@ -46,7 +46,7 @@ else
                             <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Ring Time: </MudText>
                             <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
                                 @UserModel.ringTime (Second)
-                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => ShowRingTimeEditDlg())" />
+                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRingTimeHandler())" />
                             </MudText>
                         </MudItem>
                         <MudItem xs="12" sm="12" md="12" Class="ma-1">

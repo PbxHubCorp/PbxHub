@@ -24,13 +24,11 @@ namespace PbxHub.Admin.Components.Queues
         public EventCallback<QueueMember> OnSaveQueueMember { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteQueueMember { get; set; }
+        public EventCallback<QueueMember> OnDeleteQueueMember { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
 
-        private QueueMember SelectedMember { get; set; }
-        private MudMessageBox MBox { get; set; }
         private MudTable<QueueMember> table;
 
         private async Task<TableData<QueueMember>> Reload(TableState state)
@@ -48,26 +46,13 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnEditHandler(QueueMember queueMember)
         {
-            var parameters = new DialogParameters { ["MemberName"] = queueMember.fullName, ["MemberPriority"] = queueMember.priority };
-            var dialog = DialogService.Show<QueueMemberEditDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                int prioirty = (int)result.Data;
-                queueMember.priority = prioirty;
-                await OnSaveQueueMember.InvokeAsync(queueMember);
-            }
+            await OnSaveQueueMember.InvokeAsync(queueMember);
         }
 
         private async Task OnDeleteHandler(QueueMember queueMember)
         {
-            SelectedMember = queueMember;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteQueueMember.InvokeAsync(queueMember.queueMemberId);
-                _ = table.ReloadServerData();
-            }            
+            await OnDeleteQueueMember.InvokeAsync(queueMember);
+            _ = table.ReloadServerData();
         }
     }
 }

@@ -86,13 +86,16 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumber"] = NumberRoute.phoneNumber };
         var dialog = DialogService.Show<SelectPhoneNumberDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && NumberRoute != null)
+
+        if (result.Cancelled)
         {
-            PhoneNumber number = (PhoneNumber)result.Data;
-            if (number != null)
-            {
-                NumberRoute.phoneNumber = number.phoneNumber1;
-            }
+            return;
+        }
+
+        PhoneNumber number = (PhoneNumber)result.Data;
+        if (number != null)
+        {
+            NumberRoute.phoneNumber = number.phoneNumber1;
         }
         StateHasChanged();
     }
@@ -102,10 +105,13 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallerIdPool"] = NumberRoute.callerIdPool };
         var dialog = DialogService.Show<SelectCallerIdPoolDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && NumberRoute != null)
+
+        if (result.Cancelled)
         {
-            NumberRoute.callerIdPool = (CallerIdPool)result.Data;
+            return;
         }
+
+        NumberRoute.callerIdPool = (CallerIdPool)result.Data;
         StateHasChanged();
     }
 
@@ -114,21 +120,24 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserId"] = NumberRoute.userFirst != null ? NumberRoute.userFirst.id : 0 };
         var dialog = DialogService.Show<SelectFirstUserDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && NumberRoute != null)
+
+        if (result.Cancelled)
         {
-            UserLite userLite = (UserLite)result.Data;
-            if (userLite == null)
-            {
-                NumberRoute.userFirstName = "None";
-                NumberRoute.userFirst.id = 0;
-                NumberRoute.userFirst.firstName = null;
-                NumberRoute.userFirst.lastName = null;
-            }
-            else
-            {
-                NumberRoute.userFirstName = userLite.fullName;
-                NumberRoute.userFirst = userLite;
-            }
+            return;
+        }
+
+        UserLite userLite = (UserLite)result.Data;
+        if (userLite == null)
+        {
+            NumberRoute.userFirstName = "None";
+            NumberRoute.userFirst.id = 0;
+            NumberRoute.userFirst.firstName = null;
+            NumberRoute.userFirst.lastName = null;
+        }
+        else
+        {
+            NumberRoute.userFirstName = userLite.fullName;
+            NumberRoute.userFirst = userLite;
         }
         StateHasChanged();
     }
@@ -145,13 +154,16 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserId"] = userId };
         var dialog = DialogService.Show<SelectUserDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && NumberRoute != null)
+
+        if (result.Cancelled)
         {
-            User user = (User)result.Data;
-            NumberRoute.destinationName = user.fullName;
-            NumberRoute.destination.id = user.userId;
-            NumberRoute.destination.name = user.fullName;
+            return;
         }
+
+        User user = (User)result.Data;
+        NumberRoute.destinationName = user.fullName;
+        NumberRoute.destination.id = user.userId;
+        NumberRoute.destination.name = user.fullName;
         StateHasChanged();
     }
 
@@ -167,13 +179,16 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantId"] = autoAttendantId };
         var dialog = DialogService.Show<SelectAutoAttendantDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && NumberRoute != null)
+
+        if (result.Cancelled)
         {
-            AutoAttendant attendant = (AutoAttendant)result.Data;
-            NumberRoute.destinationName = attendant.planName;
-            NumberRoute.destination.id = attendant.id;
-            NumberRoute.destination.name = attendant.planName;
+            return;
         }
+
+        AutoAttendant attendant = (AutoAttendant)result.Data;
+        NumberRoute.destinationName = attendant.planName;
+        NumberRoute.destination.id = attendant.id;
+        NumberRoute.destination.name = attendant.planName;
         StateHasChanged();
     }
 
@@ -189,13 +204,16 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowId"] = callFlowId };
         var dialog = DialogService.Show<SelectCallFlowDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && NumberRoute != null)
+
+        if (result.Cancelled)
         {
-            CallFlow callFlow = (CallFlow)result.Data;
-            NumberRoute.destinationName = callFlow.name;
-            NumberRoute.destination.id = callFlow.id;
-            NumberRoute.destination.name = callFlow.name;
+            return;
         }
+
+        CallFlow callFlow = (CallFlow)result.Data;
+        NumberRoute.destinationName = callFlow.name;
+        NumberRoute.destination.id = callFlow.id;
+        NumberRoute.destination.name = callFlow.name;
         StateHasChanged();
     }
 
@@ -215,7 +233,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
             Error.ProcessError(ex);

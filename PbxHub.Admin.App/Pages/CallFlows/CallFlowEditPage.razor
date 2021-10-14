@@ -17,11 +17,13 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones"
-                      OnSaveCallFlow="SaveCallFlow" OnCreateStep="CreateStep" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
-                      OnCreateExtension="CreateExtension" OnSaveExtensions="SaveExtensions" OnDeleteExtension="DeleteExtension" />
+        <CallFlowEdit CallFlowModel="@CallFlowModel" OnEditCallFlowName="EditCallFlowName"
+                      OnEditStep="EditStep" OnDeleteStep="DeleteStep"
+                      OnEditExtension="EditExtension" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
 @code
 {
@@ -40,7 +42,8 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
-    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -58,8 +61,6 @@
         IsProcessing = true;
         try
         {
-            PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
-
             if (IsEditPage)
             {
                 CallFlowModel = await ApiService.GetCallFlow(Id);
@@ -69,7 +70,7 @@
                 CallFlowModel = await ApiService.GetTemplateCallFlow(ClientId);
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -82,23 +83,36 @@
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/callflows");
     }
 
-    private async Task SaveCallFlow(CallFlow callFlow)
+    private async Task EditCallFlowName()
     {
+        var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel };
+        var dialog = DialogService.Show<EditNameDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            if (IsEditPage)
+            CallFlowModel = (CallFlow)result.Data;
+            if (CallFlowModel != null)
             {
-                CallFlowModel = await ApiService.UpdateCallFlow(Id, callFlow);
-                StateHasChanged();
-            }
-            else
-            {
-                CallFlowModel = await ApiService.CreateCallFlow(ClientId, callFlow);
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
+                if (IsEditPage)
+                {
+                    CallFlowModel = await ApiService.UpdateCallFlow(Id, CallFlowModel);
+                    StateHasChanged();
+                }
+                else
+                {
+                    CallFlowModel = await ApiService.CreateCallFlow(ClientId, CallFlowModel);
+                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
+                }
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -106,31 +120,41 @@
         IsProcessing = false;
     }
 
-    private async Task CreateExtension(Extension extension)
+    private async Task EditExtension(Extension extension)
     {
-        IsProcessing = true;
-        try
-        {
-            CallFlowModel = await ApiService.CreateExtension(Id, extension);
-            StateHasChanged();
-        }
-        catch (WebException ex)
-        {
-            await Layout.AddNotification("Failed to save the extension.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
+        var parameters = new DialogParameters { ["ExtensionName"] = extension != null ? extension.name : null };
+        var dialog = DialogService.Show<EditExtensionDlg>(null, parameters);
+        var result = await dialog.Result;
 
-    private async Task SaveExtensions(List<Extension> extensions)
-    {
+        if (result.Cancelled)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            CallFlowModel = await ApiService.UpdateExtensions(Id, extensions);
+            Extension newExtesnion = new Extension
+            {
+                name = (string)result.Data
+            };
+
+            if (extension != null)
+            {
+                List<Extension> extensions = new List<Extension>();
+                extensions.Add(extension);
+                extensions.Add(newExtesnion);
+
+                CallFlowModel = await ApiService.UpdateExtensions(Id, extensions);
+            }
+            else
+            {
+                CallFlowModel = await ApiService.CreateExtension(Id, newExtesnion);
+            }
+
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the extensions.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -138,17 +162,23 @@
         IsProcessing = false;
     }
 
-    private async Task DeleteExtension(string extensionName)
+    private async Task DeleteExtension(Extension extension)
     {
+        MessageText = $"Are you sure you want to remove this extension \"{extension.name}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteExtension(Id, extensionName);
-            await Layout.AddNotification("The extension was deleted successfully.", NotificationType.Success);
+            await ApiService.DeleteExtension(Id, extension.name);
             await InitCallFlowModel();
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the extension.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -156,39 +186,33 @@
         IsProcessing = false;
     }
 
-    private async Task CreateStep(Step step)
+    private async Task EditStep(Step step)
     {
+        var parameters = new DialogParameters
+        {
+            ["StepModel"] = step,
+            ["ClientId"] = ClientId,
+            ["Extensions"] = CallFlowModel.extensions
+        };
+        var dialog = DialogService.Show<EditStepDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            CallFlowModel = await ApiService.CreateStep(Id, step);
-            StateHasChanged();
-        }
-        catch (WebException ex)
-        {
-            await Layout.AddNotification("Failed to create new step.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task EditStep(Step step)
-    {
-        try
-        {
-            var parameters = new DialogParameters
+            Step newStep = (Step)result.Data;
+            if (step == null)
             {
-                ["StepModel"] = step,
-                ["ClientId"] = ClientId,
-                ["Extensions"] = CallFlowModel.extensions
-            };
-
-            var dialog = DialogService.Show<EditStepDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
+                CallFlowModel = await ApiService.CreateStep(Id, newStep);
+            }
+            else
             {
-                step = (Step)result.Data;
-                CallFlowModel = await ApiService.UpdateStep(Id, step);
+                CallFlowModel = await ApiService.UpdateStep(Id, newStep);
             }
             StateHasChanged();
         }
@@ -197,19 +221,26 @@
             await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
-    private async Task DeleteStep(int stepId)
+    private async Task DeleteStep(Step step)
     {
+        MessageText = $"Are you sure you want to remove this step \"{step.applicationName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteStep(Id, stepId);
-            await Layout.AddNotification("The step was deleted successfully.", NotificationType.Success);
+            await ApiService.DeleteStep(Id, step.id);
             await InitCallFlowModel();
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the step.", NotificationType.Error);
             Error.ProcessError(ex);

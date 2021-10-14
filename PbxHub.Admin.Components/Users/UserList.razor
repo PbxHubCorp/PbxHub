@@ -37,15 +37,3 @@
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
     </PagerContent>
 </MudTable>
-<MudMessageBox @ref="MBox" Title="Delete Confirmation">
-    <MessageContent>
-        <MudIcon Icon="@Icons.Material.Outlined.Warning" Color="Color.Warning" Size="Size.Small" Class="mr-1" />
-        @($"Are you sure you want to remove this User \"{SelectedUser.firstName} {SelectedUser.lastName}\"?")
-    </MessageContent>
-    <YesButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Delete">Delete</MudButton>
-    </YesButton>
-    <CancelButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel">Cancel</MudButton>
-    </CancelButton>
-</MudMessageBox>

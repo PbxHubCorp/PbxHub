@@ -19,13 +19,11 @@ namespace PbxHub.Admin.Components.CallFlows
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteCallFlow { get; set; }
+        public EventCallback<CallFlow> OnDeleteCallFlow { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private CallFlow SelectedCallFlow { get; set; }
-        private MudMessageBox MBox;
         private MudTable<CallFlow> table;
         private string SearchText = null;
         private int _clientId;
@@ -48,13 +46,8 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private async Task OnDeleteHandler(CallFlow callFlow)
         {
-            SelectedCallFlow = callFlow;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteCallFlow.InvokeAsync(callFlow.id);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteCallFlow.InvokeAsync(callFlow);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)

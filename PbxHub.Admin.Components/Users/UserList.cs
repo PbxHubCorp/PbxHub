@@ -19,13 +19,11 @@ namespace PbxHub.Admin.Components.Users
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteUser { get; set; }
+        public EventCallback<User> OnDeleteUser { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private User SelectedUser { get; set; }
-        private MudMessageBox MBox;
         private MudTable<User> table;
         private string SearchText = null;
         private int _clientId;
@@ -48,13 +46,8 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnDeleteHandler(User user)
         {
-            SelectedUser = user;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteUser.InvokeAsync(user.userId);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteUser.InvokeAsync(user);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)

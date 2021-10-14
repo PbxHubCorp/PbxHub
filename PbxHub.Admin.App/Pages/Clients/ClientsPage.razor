@@ -23,7 +23,7 @@
         }
         <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
             <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="true"
-                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteClient="ShowConfirmPwdDlg" />
+                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteClient="DeleteClient" />
         </AuthorizeView>
         <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString() + ", " + UserRole.CustomerService.ToString())">
             <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="false"
@@ -45,7 +45,6 @@
 
     private List<Client> Clients { get; set; } = new List<Client>();
     private int TotalItems { get; set; }
-    private int SelectedId { get; set; }
     private bool IsProcessing { get; set; }
 
     protected override async Task OnInitializedAsync()
@@ -78,7 +77,7 @@
                 TotalItems = totalItems;
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -92,41 +91,39 @@
         Nav.NavigateTo($"{Nav.BaseUri}clients/new");
     }
 
-    private async Task ShowConfirmPwdDlg(int clientId)
+    private async Task DeleteClient(int clientId)
     {
-        SelectedId = clientId;
         var dialog = DialogService.Show<ConfirmPasswordDlg>(null);
         var result = await dialog.Result;
-        if (!result.Cancelled)
+
+        if (result.Cancelled)
         {
-            IsProcessing = true;
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
             LoginInfo loginInfo = (LoginInfo)result.Data;
             var (ret, message) = await ApiService.GetPermission(loginInfo.email, loginInfo.password);
+
             if (ret == true)
             {
-                await DeleteClient();
+                await ApiService.DeleteClient(clientId);
+                await Layout.ReloadClients();
+                await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
+                StateHasChanged();
             }
             else
             {
                 await Layout.AddNotification(message, NotificationType.Error);
             }
-            IsProcessing = false;
         }
-    }
-
-    private async Task DeleteClient()
-    {
-        try
-        {
-            await ApiService.DeleteClient(SelectedId);
-            await Layout.ReloadClients();
-            await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
-            StateHasChanged();
-        }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the client.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 }

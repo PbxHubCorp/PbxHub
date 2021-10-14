@@ -159,6 +159,16 @@ namespace PbxHub.Admin.App.Services
         Task<SoundData> GetSoundData(string soundId);
 
         #endregion
+
+        #region PbxServers
+
+        Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText);
+        Task<PbxServer> CreatePbxServer(PbxServer server);
+        Task<PbxServer> GetPbxServer(string machineName);
+        Task<PbxServer> UpdatePbxServer(string machineName, PbxServer server);
+        Task DeletePbxServer(string machineName);
+
+        #endregion
     }
     public class ApiService : IApiService
     {
@@ -1361,6 +1371,70 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
+        }
+
+        #endregion
+
+        #region PbxServer
+
+        public async Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PbxServer>>>(
+                $"/api/PbxServers?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<PbxServer> CreatePbxServer(PbxServer server)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<PbxServer>>(
+                $"/api/PbxServers",
+                server);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<PbxServer> GetPbxServer(string machineName)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<PbxServer>>(
+                $"/api/PbxServers/{machineName}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<PbxServer> UpdatePbxServer(string machineName, PbxServer server)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<PbxServer>>(
+                $"/api/PbxServers/{machineName}",
+                server);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeletePbxServer(string machineName)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/PbxServers/{machineName}");
         }
 
         #endregion

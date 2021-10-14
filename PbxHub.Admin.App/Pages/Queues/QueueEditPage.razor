@@ -19,7 +19,7 @@
         }
         <MudGrid Justify="Justify.Center">
             <MudItem xs="12" sm="12" md="4">
-                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnSaveQueue="SaveQueue" />
+                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnShowDids="ShowDids" OnSaveQueue="SaveQueue" />
             </MudItem>
             @if (IsEditPage)
             {
@@ -37,6 +37,8 @@
         </MudGrid>
     </MudItem>
 </MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
 @code
 {
@@ -60,6 +62,8 @@
     private int TotalSupervisors { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -94,12 +98,18 @@
                 Queue = new Queue();
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private void ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = Queue.didList == null ? new List<Did>() : Queue.didList };
+        DialogService.Show<ShowDidsDlg>(null, parameters);
     }
 
     private async Task SaveQueue(Queue queue)
@@ -118,7 +128,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{Queue.queueId}");
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -139,7 +149,7 @@
             QueueMembers = queueMembers.ToList();
             TotalMembers = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -149,32 +159,48 @@
 
     private async Task AddQueueMembers()
     {
+        var parameters = new DialogParameters { ["QueueId"] = Id };
+        var dialog = DialogService.Show<SelectQueueMemberDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        List<User> members = (List<User>)result.Data;
         try
         {
-            var parameters = new DialogParameters { ["QueueId"] = Id };
-            var dialog = DialogService.Show<SelectQueueMemberDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                List<User> members = (List<User>)result.Data;
-                await ApiService.AddQueueMembers(Id, members.ToArray<User>());
-            }
+            await ApiService.AddQueueMembers(Id, members.ToArray<User>());
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to add the queue members.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task SaveQueueMember(QueueMember member)
     {
+        var parameters = new DialogParameters { ["MemberName"] = member.fullName, ["MemberPriority"] = member.priority };
+        var dialog = DialogService.Show<EditQueueMemberDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
         IsProcessing = true;
+        int prioirty = (int)result.Data;
+        member.priority = prioirty;
         try
         {
             await ApiService.UpdateQueueMember(member.queueMemberId, member);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -182,14 +208,22 @@
         IsProcessing = false;
     }
 
-    private async Task DeleteQueueMember(int memberId)
+    private async Task DeleteQueueMember(QueueMember member)
     {
+        MessageText = $"Are you sure you want to remove this Member \"{member.fullName}\" from the queue?";
+        bool? result = await MBox.Show();
+
+        if (result == null)
+        {
+            return;
+        }
+
         try
         {
-            await ApiService.DeleteQueueMember(memberId);
+            await ApiService.DeleteQueueMember(member.queueMemberId);
             await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the queue member.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -209,7 +243,7 @@
             QueueSupervisors = queueSupervisors.ToList();
             TotalSupervisors = totalItems;
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -219,36 +253,50 @@
 
     private async Task AddQueueSupervisors()
     {
+        var parameters = new DialogParameters { ["QueueId"] = Id };
+        var dialog = DialogService.Show<SelectQueueSupervisorDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        List<User> supervisors = (List<User>)result.Data;
         try
         {
-            var parameters = new DialogParameters { ["QueueId"] = Id };
-            var dialog = DialogService.Show<SelectQueueSupervisorDlg>(null, parameters);
-            var result = await dialog.Result;
-            if (!result.Cancelled)
-            {
-                List<User> supervisors = (List<User>)result.Data;
-                await ApiService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
-            }
+            await ApiService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to add the queue supervisors.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
-    private async Task DeleteQueueSupervisor(int supervisorId)
+    private async Task DeleteQueueSupervisor(QueueSupervisor supervisor)
     {
+        MessageText = $"Are you sure you want to remove this Supervisor \"{supervisor.fullName}\" from the queue?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
         try
         {
-            await ApiService.DeleteQueueSupervisor(supervisorId);
+            await ApiService.DeleteQueueSupervisor(supervisor.queueSupervisorId);
             await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to delete the queue supervisor.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     #endregion

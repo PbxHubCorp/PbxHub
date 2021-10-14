@@ -1,0 +1,87 @@
+﻿@if (ServerModel != null)
+{
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@ServerModel.hostName</MudText>
+}
+else
+{
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">PbxServer Name</MudText>
+}
+
+<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+
+@if (ServerModel != null)
+{
+    <MudCard Style="width:100%;">
+        <MudCardContent>
+            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTextField @bind-Value="@ServerModel.hostName" Label="Server Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                      Required="true" RequiredError="Server name is required!" />
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTextField @bind-Value="@ServerModel.pbxIp" Label="IP Address" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                      Required="true" RequiredError="Admin email is required!" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudNumericField T="short" @bind-Value="@ServerModel.maxSessions" Label="Max Sessions" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudNumericField T="short" @bind-Value="@ServerModel.maxDialerSessions" Label="Max Dial Sessions" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTextField @bind-Value="@ServerModel.cdrserver" Label="Cdr Server" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTextField @bind-Value="@ServerModel.logServer" Label="Log Server" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTextField @bind-Value="@ServerModel.preferredStaticPeer" Label="Preferred StaticPeer" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudDatePicker PickerVariant="PickerVariant.Dialog" Label="Last Start DateTime" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined"
+                                       Margin="Margin.Dense" Date="@LastStartDateTime" />
+                    </MudItem>
+                </MudGrid>
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12">
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="6" md="3">
+                                <MudCheckBox @bind-Checked="@ServerModel.active" Label="Active" Color="Color.Info" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="3">
+                                <MudCheckBox @bind-Checked="@ServerModel.allowRegistration" Label="Registration" Color="Color.Info" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="3">
+                                <MudCheckBox @bind-Checked="@ServerModel.allowOutboundDialPlan" Label="OuboundDialPlan" Color="Color.Info" />
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="3">
+                                <MudCheckBox @bind-Checked="@ServerModel.recHeartBeatServer" Label="RecHeartBeatServer" Color="Color.Info" />
+                            </MudItem>
+                        </MudGrid>
+                    </MudItem>
+                </MudGrid>
+            </MudForm>
+        </MudCardContent>
+        <MudCardActions>
+            <MudGrid Spacing="6" Justify="Justify.Center">
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                        Submit Changes
+                    </MudButton>
+                </MudItem>
+                <MudItem>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                        Discard Changes
+                    </MudButton>
+                </MudItem>
+            </MudGrid>
+        </MudCardActions>
+    </MudCard>
+}

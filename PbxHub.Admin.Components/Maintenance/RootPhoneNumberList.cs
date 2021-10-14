@@ -16,7 +16,7 @@ namespace PbxHub.Admin.Components.Maintenance
         public int TotalItems { get; set; }
 
         [Parameter]
-        public EventCallback<int> OnDeleteRootPhoneNumber { get; set; }
+        public EventCallback<RootPhoneNumber> OnDeleteRootPhoneNumber { get; set; }
 
         [Parameter]
         public EventCallback<RootPhoneNumber> OnEditRootPhoneNumber { get; set; }
@@ -24,8 +24,6 @@ namespace PbxHub.Admin.Components.Maintenance
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        private RootPhoneNumber SelectedNumber { get; set; }
-        private MudMessageBox MBox;
         private MudTable<RootPhoneNumber> table;
         private string SearchText = null;
 
@@ -37,13 +35,8 @@ namespace PbxHub.Admin.Components.Maintenance
 
         private async Task OnDeleteHandler(RootPhoneNumber rootPhoneNumber)
         {
-            SelectedNumber = rootPhoneNumber;
-            bool? result = await MBox.Show();
-            if (result != null)
-            {
-                await OnDeleteRootPhoneNumber.InvokeAsync(rootPhoneNumber.phoneNumber.id);
-                _ = table.ReloadServerData();
-            }
+            await OnDeleteRootPhoneNumber.InvokeAsync(rootPhoneNumber);
+            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)

@@ -70,7 +70,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{BlockNumber.id}");
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the block number.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -100,7 +100,7 @@
                 BlockNumber.entryDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);

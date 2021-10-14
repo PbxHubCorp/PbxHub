@@ -28,8 +28,7 @@
     </MudItem>
 </MudGrid>
 
-@code
-{
+@code {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -63,7 +62,7 @@
                 Client = new Client();
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -93,7 +92,7 @@
                 await Layout.ReloadClients();
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the client.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -116,7 +115,7 @@
             }
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);

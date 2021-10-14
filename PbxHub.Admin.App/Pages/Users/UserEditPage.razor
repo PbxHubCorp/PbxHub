@@ -19,8 +19,9 @@
             <DataLoading />
         }
         <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
-                  OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnSetUserPassword="SetUserPassword"
-                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
+                  OnShowDids="ShowDids" OnEditSipPassword="EditSipPassword" OnSelectCallerId="SelectCallerId"
+                  OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword" OnSaveUser="SaveUser"
+                  OnDiscardUser="DiscardUser" />
     </MudItem>
 </MudGrid>
 
@@ -71,7 +72,7 @@
                 User.licenseType = new LicenseType();
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -84,18 +85,41 @@
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
     }
 
+    private void ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = User.didList == null ? new List<Did>() : User.didList };
+        DialogService.Show<ShowDidsDlg>(null, parameters);
+    }
+
+    private async Task EditSipPassword()
+    {
+        var dialog = DialogService.Show<EditSipPasswordDlg>(null);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        User.sipPassword = result.Data.ToString();
+        StateHasChanged();
+    }
+
     private async Task SelectCallerId()
     {
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumber"] = User.callerId };
         var dialog = DialogService.Show<SelectPhoneNumberDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && User != null)
+
+        if (result.Cancelled)
         {
-            PhoneNumber number = (PhoneNumber)result.Data;
-            if (number != null)
-            {
-                User.callerId = number.phoneNumber1;
-            }
+            return;
+        }
+
+        PhoneNumber number = (PhoneNumber)result.Data;
+        if (number != null)
+        {
+            User.callerId = number.phoneNumber1;
         }
         StateHasChanged();
     }
@@ -105,22 +129,35 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallerIdPool"] = User.callerIdPool };
         var dialog = DialogService.Show<SelectCallerIdPoolDlg>(null, parameters);
         var result = await dialog.Result;
-        if (!result.Cancelled && User != null)
+
+        if (result.Cancelled)
         {
-            User.callerIdPool = (CallerIdPool)result.Data;
+            return;
         }
+
+        User.callerIdPool = (CallerIdPool)result.Data;
         StateHasChanged();
     }
 
-    private async Task SetUserPassword(LoginInfo loginInfo)
+    private async Task EditUserPassword()
     {
+        var parameters = new DialogParameters { ["Email"] = User.portalEmail };
+        var dialog = DialogService.Show<EditUserPasswordDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
         IsProcessing = true;
         try
         {
+            LoginInfo loginInfo = (LoginInfo)result.Data;
             await AuthService.SetUserPassword(Id, loginInfo);
             await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to set the password of the user.", NotificationType.Success);
             Error.ProcessError(ex);
@@ -144,7 +181,7 @@
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
             }
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
             Error.ProcessError(ex);
@@ -167,7 +204,7 @@
             }
             StateHasChanged();
         }
-        catch (WebException ex)
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
