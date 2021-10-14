@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.AutoAttendantModels;
+using PbxHubApi.Common.SoundModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -16,14 +17,16 @@ namespace PbxHubApi.Controllers
     public class AutoAttendantsController : ControllerBase
     {
         private readonly IAutoAttendantService _aas;
+        private readonly ISoundFileService _sfs;
         private readonly IClientService _cs;
 
         /// <summary>
         /// Enables the user to create change and delete automated attendants for their system
         /// </summary>
-        public AutoAttendantsController(IAutoAttendantService aas, IClientService cs)
+        public AutoAttendantsController(IAutoAttendantService aas, ISoundFileService sfs, IClientService cs)
         {
             _aas = aas;
+            _sfs = sfs;
             _cs = cs;
         }
 
@@ -126,6 +129,31 @@ namespace PbxHubApi.Controllers
             var autoAttendant = await _aas.GetTemplate(clientId);
 
             return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant)) : BadRequest();
+        }
+
+        /// <summary>
+        /// Assgin the sound file to the AutoAttendant
+        /// </summary>
+        /// <param name="autoAttendantId"></param>
+        /// <param name="type"></param>
+        /// <param name="soundFile"></param>
+        /// <returns></returns>
+        [HttpPut("AssignSound/{autoAttendantId}")]
+        public async Task<ActionResult<GreetingSound>> AssignGreetingSound(int autoAttendantId, [FromQuery] GreetingType type, [FromBody] SoundFileDto soundFile)
+        {
+            if (!await _sfs.SoundFileExist(soundFile))
+            {
+                return NotFound();
+            }
+
+            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
+            {
+                return NotFound();
+            }
+
+            var greetingSound = await _aas.SetGreetingSound(autoAttendantId, type, soundFile);
+
+            return greetingSound != null ? Ok(new Response<GreetingSound>(greetingSound)) : BadRequest();
         }
     }
 }

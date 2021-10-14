@@ -1,10 +1,10 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Helpers;
-using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
 
@@ -19,7 +19,7 @@ namespace PbxHubApi.Services
         Task<bool> ChangeTheme(int userId, bool darkMode);
         Task<bool> ChangePassword(LoginInfo loginInfo);
         Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
-        Task<IEnumerable<AuthLevel>> GetAuthLevels();
+        Task<IEnumerable<AuthLevelDto>> GetAuthLevels();
         Task SaveRefreshToken(RefreshToken refreshToken);
         Task<RefreshToken> GetRefreshToken(string refreshToken);
         Task UpdateRefreshToken(RefreshToken refreshToken);
@@ -167,9 +167,18 @@ namespace PbxHubApi.Services
             }
         }
 
-        public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
+        public async Task<IEnumerable<AuthLevelDto>> GetAuthLevels()
         {
-            return await _context.AuthLevels.ToListAsync();
+            List<AuthLevelDto> ret = new List<AuthLevelDto>();
+
+            var authLevels = await _context.AuthLevels.ToListAsync();
+
+            foreach(var level in authLevels)
+            {
+                ret.Add(AuthLevelDto.ToDto(level));
+            }
+
+            return ret;
         }
 
         public async Task SaveRefreshToken(RefreshToken refreshToken)
@@ -188,8 +197,15 @@ namespace PbxHubApi.Services
 
         public async Task UpdateRefreshToken(RefreshToken refreshToken)
         {
-            _context.RefreshTokens.Update(refreshToken);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.RefreshTokens.Update(refreshToken);
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return;
+            }
         }
     }
 }

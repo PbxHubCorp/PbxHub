@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Common.CallBlockingModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
@@ -71,36 +71,43 @@ namespace PbxHubApi.Services
 
         public async Task<BlockNumber> CreateBlockNumber(int clientId, BlockNumber bn)
         {
-            Abuse ab = new Abuse();
-
-            ab.ClientId = clientId;
-            ab.Description = bn.Description;
-            ab.EntryDate = bn.EntryDate;
-            ab.Expiration = bn.Expiration;
-            ab.PhoneNumber = bn.PhoneNumber;
-            ab.UserId = bn.UserId;
-
-            switch (bn.Direction)
+            try
             {
-                case BlockDirection.Inbound:
-                    ab.Inbound = true;
-                    ab.Outbound = false;
-                    break;
-                case BlockDirection.Outboud:
-                    ab.Outbound = true;
-                    ab.Inbound = false;
-                    break;
-                case BlockDirection.Both:
-                    ab.Inbound = true;
-                    ab.Outbound = true;
-                    break;
+                Abuse ab = new Abuse();
+
+                ab.ClientId = clientId;
+                ab.Description = bn.Description;
+                ab.EntryDate = bn.EntryDate;
+                ab.Expiration = bn.Expiration;
+                ab.PhoneNumber = bn.PhoneNumber;
+                ab.UserId = bn.UserId;
+
+                switch (bn.Direction)
+                {
+                    case BlockDirection.Inbound:
+                        ab.Inbound = true;
+                        ab.Outbound = false;
+                        break;
+                    case BlockDirection.Outboud:
+                        ab.Outbound = true;
+                        ab.Inbound = false;
+                        break;
+                    case BlockDirection.Both:
+                        ab.Inbound = true;
+                        ab.Outbound = true;
+                        break;
+                }
+
+                _context.Abuses.Add(ab);
+                await _context.SaveChangesAsync();
+                var id = ab.Id;
+
+                return await GetBlockNumberById(id);
             }
-
-            _context.Abuses.Add(ab);
-            await _context.SaveChangesAsync();
-            var id = ab.Id;
-
-            return await GetBlockNumberById(id);
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<BlockNumber> GetBlockNumberById(int blockNumberId)
@@ -140,69 +147,69 @@ namespace PbxHubApi.Services
 
         public async Task<BlockNumber> UpdateBlockNumber(int blockNumberId, BlockNumber nbn)
         {
-            var ab = await _context.Abuses
-                .AsNoTracking()
-                .Where(x => x.Id == blockNumberId)
-                .FirstOrDefaultAsync();
-
-            ab.ClientId = nbn.ClientId;
-            ab.Description = nbn.Description;
-            ab.EntryDate = nbn.EntryDate;
-            ab.Expiration = nbn.Expiration;
-            ab.PhoneNumber = nbn.PhoneNumber;
-            ab.UserId = nbn.UserId;
-
-            switch (nbn.Direction)
-            {
-                case BlockDirection.Inbound:
-                    ab.Inbound = true;
-                    ab.Outbound = false;
-                    break;
-                case BlockDirection.Outboud:
-                    ab.Outbound = true;
-                    ab.Inbound = false;
-                    break;
-                case BlockDirection.Both:
-                    ab.Inbound = true;
-                    ab.Outbound = true;
-                    break;
-            }
-
-            _context.Entry(ab).State = EntityState.Modified;
-
             try
             {
+                var ab = await _context.Abuses
+                    .AsNoTracking()
+                    .Where(x => x.Id == blockNumberId)
+                    .FirstOrDefaultAsync();
+
+                ab.ClientId = nbn.ClientId;
+                ab.Description = nbn.Description;
+                ab.EntryDate = nbn.EntryDate;
+                ab.Expiration = nbn.Expiration;
+                ab.PhoneNumber = nbn.PhoneNumber;
+                ab.UserId = nbn.UserId;
+
+                switch (nbn.Direction)
+                {
+                    case BlockDirection.Inbound:
+                        ab.Inbound = true;
+                        ab.Outbound = false;
+                        break;
+                    case BlockDirection.Outboud:
+                        ab.Outbound = true;
+                        ab.Inbound = false;
+                        break;
+                    case BlockDirection.Both:
+                        ab.Inbound = true;
+                        ab.Outbound = true;
+                        break;
+                }
+
+                _context.Entry(ab).State = EntityState.Modified;
+
                 await _context.SaveChangesAsync();
+
+                return await GetBlockNumberById(ab.Id);
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!await BlockNumberExistsById(blockNumberId))
-                {
-                    throw;
-                }
-                else
-                {
-                    throw;
-                }
+                return null;
             }
-
-            return await GetBlockNumberById(ab.Id);
         }
 
         public async Task<bool> DeleteBlockNumber(int blockNumberId)
         {
-            var abuse = _context.Abuses
-                .Where(x => x.Id == blockNumberId)
-                .FirstOrDefault();
+            try
+            {
+                var abuse = _context.Abuses
+                    .Where(x => x.Id == blockNumberId)
+                    .FirstOrDefault();
 
-            if (abuse == null)
+                if (abuse == null)
+                {
+                    return false;
+                }
+
+                _context.Abuses.Remove(abuse);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
             {
                 return false;
             }
-
-            _context.Abuses.Remove(abuse);
-            await _context.SaveChangesAsync();
-            return true;
         }
 
         public async Task<bool> BlockNumberExistsById(int blockNumberId)

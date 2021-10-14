@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.QueueModels;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts;
 using PbxHubApi.Database.PbxModels;
 
@@ -18,7 +19,7 @@ namespace PbxHubApi.Services
         Task<QueueDto> UpdateQueue(int queueId, QueueDto queueDto);
         Task<bool> DeleteQueue(int queueId);
         Task<bool> QueueExistsById(int queueId);
-        Task<List<QueueType>> GetQueueTypes();
+        Task<List<QueueTypeDto>> GetQueueTypes();
         Task<(List<QueueMemberDto>, int)> GetMembers(int queueId, int pageNumber, int pageSize);
         Task<(List<UserDto>, int)> GetEligibleMembers(int queueId, int pageNumber, int pageSize, string searchText);
         Task<List<QueueMemberDto>> AddMembers(int queueId, List<UserDto> Users);
@@ -64,7 +65,8 @@ namespace PbxHubApi.Services
             foreach (var q in queues)
             {
                 var toadd = QueueDto.ToDto(q);
-                toadd.QueueType = await _context.QueueTypes.FindAsync(q.QueueTypeId);
+                var queueType = await _context.QueueTypes.FindAsync(q.QueueTypeId);
+                toadd.QueueType = QueueTypeDto.ToDto(queueType);
                 ret.Add(toadd);
             }
             return (ret, totalCount);
@@ -82,39 +84,45 @@ namespace PbxHubApi.Services
 
         public async Task<QueueDto> CreateQueue(int clientId, QueueDto queueDto)
         {
-            var clientkey = await _context.Clients.FindAsync(clientId);
-            var pbxqueue = QueueDto.FromDto(queueDto);
-            pbxqueue.ClientId = clientId;
-            pbxqueue.ClientKey = clientkey.LicenseKey;
-            _context.Pbxqueues.Add(pbxqueue);
-            await _context.SaveChangesAsync();
-            return await GetQueueById(pbxqueue.QueueId);
+            try
+            {
+                var clientkey = await _context.Clients.FindAsync(clientId);
+                var pbxqueue = QueueDto.FromDto(queueDto);
+                pbxqueue.ClientId = clientId;
+                pbxqueue.ClientKey = clientkey.LicenseKey;
+                _context.Pbxqueues.Add(pbxqueue);
+                await _context.SaveChangesAsync();
+                return await GetQueueById(pbxqueue.QueueId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<QueueDto> GetQueueById(int queueId)
         {
             var queue = await _context.Pbxqueues.FindAsync(queueId);
             var ret = QueueDto.ToDto(queue);
-            ret.QueueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
+            var queueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
+            ret.QueueType = QueueTypeDto.ToDto(queueType);
             return ret;
         }
 
         public async Task<QueueDto> UpdateQueue(int queueId, QueueDto queueDto)
         {
-            var pbxqueue = await GetPbxQueue(queueId);
-            Merge(queueDto, ref pbxqueue);
-            _context.Entry(pbxqueue).State = EntityState.Modified;
-
             try
             {
+                var pbxqueue = await GetPbxQueue(queueId);
+                QueueDto.Merge(queueDto, ref pbxqueue);
+                _context.Entry(pbxqueue).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+                return await GetQueueById(queueId);
             }
             catch (DbUpdateConcurrencyException)
             {
                 return null;
             }
-
-            return await GetQueueById(queueId);
         }
 
         public async Task<bool> DeleteQueue(int queueId)
@@ -129,6 +137,7 @@ namespace PbxHubApi.Services
                 {
                     _context.PbxqueueMembers.RemoveRange(memberlist);
                 }
+
                 var supervisorlist = await _context.PbxqueueSupervisors
                     .Where(x => x.QueueId == queueId)
                     .ToListAsync();
@@ -137,6 +146,7 @@ namespace PbxHubApi.Services
                 {
                     _context.PbxqueueSupervisors.RemoveRange(supervisorlist);
                 }
+
                 _context.Pbxqueues.Remove(await GetPbxQueue(queueId));
                 await _context.SaveChangesAsync();
                 return true;
@@ -153,11 +163,20 @@ namespace PbxHubApi.Services
                 .AnyAsync(e => e.QueueId == queueId);
         }
 
-        public async Task<List<QueueType>> GetQueueTypes()
+        public async Task<List<QueueTypeDto>> GetQueueTypes()
         {
-            return await _context.QueueTypes
+            List<QueueTypeDto> ret = new List<QueueTypeDto>();
+
+            var types = await _context.QueueTypes
                 .AsNoTracking()
                 .ToListAsync();
+
+            foreach(var type in types)
+            {
+                ret.Add(QueueTypeDto.ToDto(type));
+            }
+
+            return ret;
         }
 
         #endregion
@@ -180,7 +199,7 @@ namespace PbxHubApi.Services
 
             var ret = (from a in memberlist
                        join b in userlist on a.UserId equals b.UserId
-                       select QueueMemberDto.Join(a, b)).ToList();
+                       select QueueMemberDto.ToDto(a, b)).ToList();
 
             int totalCount = ret.Count;
 
@@ -229,45 +248,44 @@ namespace PbxHubApi.Services
 
         public async Task<List<QueueMemberDto>> AddMembers(int queueId, List<UserDto> Users)
         {
-            foreach (var x in Users)
-            {
-                var m = new PbxqueueMember
-                {
-                    QueueId = queueId,
-                    UserId = (int)x.UserId,
-                    EntryDate = DateTime.UtcNow
-                };
-
-                _context.PbxqueueMembers.Add(m);
-                m = null;
-            }
-
             try
             {
+                foreach (var x in Users)
+                {
+                    var m = new PbxqueueMember
+                    {
+                        QueueId = queueId,
+                        UserId = (int)x.UserId,
+                        EntryDate = DateTime.UtcNow
+                    };
+
+                    _context.PbxqueueMembers.Add(m);
+                    m = null;
+                }
                 await _context.SaveChangesAsync();
+
+                var clientid = await GetQueueClientID(queueId);
+
+                var userlist = _context.PhoneUsers
+                    .Where(x => x.ClientId == clientid)
+                    .Select(x => x)
+                    .ToListAsync().Result;
+
+                var memberlist = _context.PbxqueueMembers
+                    .Where(x => x.QueueId == queueId)
+                    .Select(x => x)
+                    .ToListAsync().Result;
+
+                var ret = (from a in memberlist
+                           join b in userlist on a.UserId equals b.UserId
+                           select QueueMemberDto.ToDto(a, b)).ToList();
+
+                return ret;
             }
             catch (DbUpdateConcurrencyException)
             {
-                throw; //ADDLOG
+                return null;
             }
-
-            var clientid = await GetQueueClientID(queueId);
-
-            var userlist = _context.PhoneUsers
-                .Where(x => x.ClientId == clientid)
-                .Select(x => x)
-                .ToListAsync().Result;
-
-            var memberlist = _context.PbxqueueMembers
-                .Where(x => x.QueueId == queueId)
-                .Select(x => x)
-                .ToListAsync().Result;
-
-            var ret = (from a in memberlist
-                       join b in userlist on a.UserId equals b.UserId
-                       select QueueMemberDto.Join(a, b)).ToList();
-
-            return ret;
         }
 
         public async Task<bool> DeleteMember(int memberId)
@@ -311,7 +329,7 @@ namespace PbxHubApi.Services
 
             var ret = (from a in memberlist
                        join b in userlist on a.UserId equals b.UserId
-                       select QueueSupervisorDto.Merge(a, b)).ToList();
+                       select QueueSupervisorDto.ToDto(a, b)).ToList();
 
             int totalCount = ret.Count;
 
@@ -359,46 +377,45 @@ namespace PbxHubApi.Services
 
         public async Task<List<QueueSupervisorDto>> AddSupervisors(int queueId, List<UserDto> Users)
         {
-            foreach (var x in Users)
-            {
-                var m = new PbxqueueSupervisor
-                {
-                    PbxqueueSupervisorId = 0,
-                    QueueId = queueId,
-                    UserId = (int)x.UserId
-                };
-
-                _context.PbxqueueSupervisors.Add(m);
-                m = null;
-            }
-
             try
             {
+                foreach (var x in Users)
+                {
+                    var m = new PbxqueueSupervisor
+                    {
+                        PbxqueueSupervisorId = 0,
+                        QueueId = queueId,
+                        UserId = (int)x.UserId
+                    };
+
+                    _context.PbxqueueSupervisors.Add(m);
+                    m = null;
+                }
+
                 await _context.SaveChangesAsync();
+
+                var clientId = await GetQueueClientID(queueId);
+                var userList = await _context.PhoneUsers
+                    .AsNoTracking()
+                    .Where(x => x.ClientId == clientId)
+                    .Select(x => x)
+                    .ToListAsync();
+                var memberList = await _context.PbxqueueSupervisors
+                    .AsNoTracking()
+                    .Where(x => x.QueueId == queueId)
+                    .Select(x => x)
+                    .ToListAsync();
+
+                var ret = (from a in memberList
+                           join b in userList on a.UserId equals b.UserId
+                           select QueueSupervisorDto.ToDto(a, b)).ToList();
+
+                return ret;
             }
             catch (DbUpdateConcurrencyException)
             {
-                throw; //ADDLOG
+                return null;
             }
-            var clientId = await GetQueueClientID(queueId);
-
-            var userList = await _context.PhoneUsers
-                .AsNoTracking()
-                .Where(x => x.ClientId == clientId)
-                .Select(x => x)
-                .ToListAsync();
-
-            var memberList = await _context.PbxqueueSupervisors
-                .AsNoTracking()
-                .Where(x => x.QueueId == queueId)
-                .Select(x => x)
-                .ToListAsync();
-
-            var ret = (from a in memberList
-                       join b in userList on a.UserId equals b.UserId
-                       select QueueSupervisorDto.Merge(a, b)).ToList();
-
-            return ret;
         }
 
         public async Task<bool> DeleteSupervisor(int supervisorId)
@@ -437,21 +454,6 @@ namespace PbxHubApi.Services
                 .Where(x => x.QueueId == queueId)
                 .Select(x => x.ClientId)
                 .FirstOrDefaultAsync();
-        }
-
-        private void Merge(QueueDto p, ref Pbxqueue q)
-        {
-            q.QueueKey = p.QueueKey;
-            q.QueueName = p.QueueName;
-            q.AppendCallerIdnameWith = p.AppendCallerIdnameWith;
-            q.AllowFollowMe = p.AllowFollowMe;
-            q.MaxQueueWait = p.MaxQueueWait;
-            q.QueueTypeId = p.QueueType.QueueTypeId;
-            q.OverrideRingTime = p.OverrideRingTime;
-            q.AllowCallWaiting = p.AllowCallWaiting;
-            q.NoAnswerAdvanceTimer = p.NoAnswerAdvanceTimer;
-            q.WrapEnabled = p.WrapEnabled;
-            q.WrapLength = p.WrapLength;
         }
     }
 }

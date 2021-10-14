@@ -1,13 +1,12 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -56,7 +55,7 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneNumber"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumber phoneNumber)
+        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumberDto phoneNumber)
         {
             if (!await _cs.ClientExistsById(phoneNumber.ClientId))
             {
@@ -69,7 +68,6 @@ namespace PbxHubApi.Controllers
             }
 
             var rootPhoneNumber = await _rns.CreateRootPhoneNumber(phoneNumber);
-
             return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "New RootPhoneNumber was Created Successfully.")) : BadRequest();
         }
 
@@ -80,7 +78,7 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneNumber"></param>
         /// <returns></returns>
         [HttpPut]
-        public async Task<ActionResult<RootPhoneNumber>> Update(PhoneNumber phoneNumber)
+        public async Task<ActionResult<RootPhoneNumber>> Update(PhoneNumberDto phoneNumber)
         {
             if (!await _rns.RootPhoneNumberExists(phoneNumber))
             {
@@ -88,7 +86,6 @@ namespace PbxHubApi.Controllers
             }
 
             var rootPhoneNumber = await _rns.UpdateRootPhoneNumber(phoneNumber);
-
             return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "RootPhoneNumber was Updated Successfully.")) : BadRequest();
         }
 

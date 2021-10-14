@@ -80,7 +80,7 @@ namespace PbxHubApi
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "PbxHubApi", Version = "v1" });
-                var filePath = Path.Combine(System.AppContext.BaseDirectory, "PbxHubApi.xml");
+                var filePath = Path.Combine(AppContext.BaseDirectory, "PbxHubApi.xml");
                 c.IncludeXmlComments(filePath);
             });
 
@@ -107,6 +107,8 @@ namespace PbxHubApi
             services.AddScoped<IUserService, UserService>();
 
             services.AddScoped<ISoundFileService, SoundFileService>();
+
+            services.AddScoped<IPbxServerService, PbxServerService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

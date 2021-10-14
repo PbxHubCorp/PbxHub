@@ -10,11 +10,6 @@ namespace PbxHubApi.Database.PbxModels
     [Table("PBXQueue", Schema = "Queue")]
     public partial class Pbxqueue
     {
-        public Pbxqueue()
-        {
-            PbxqueueMembers = new HashSet<PbxqueueMember>();
-        }
-
         [Key]
         [Column("QueueID")]
         public int QueueId { get; set; }

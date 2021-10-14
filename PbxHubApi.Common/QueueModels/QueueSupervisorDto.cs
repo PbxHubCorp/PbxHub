@@ -1,6 +1,6 @@
 ﻿using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.QueueModels
 {
     public class QueueSupervisorDto
     {
@@ -19,7 +19,7 @@ namespace PbxHubApi.Common.DtoModels
                 UserId = p.UserId
             };
 
-        public static QueueSupervisorDto Merge(PbxqueueSupervisor p, PhoneUser pu) =>
+        public static QueueSupervisorDto ToDto(PbxqueueSupervisor p, PhoneUser pu) =>
             new QueueSupervisorDto
             {
                 QueueSupervisorId = p.PbxqueueSupervisorId,
@@ -30,7 +30,7 @@ namespace PbxHubApi.Common.DtoModels
                 Extension = pu.Extension
             };
 
-        public static void Update(QueueSupervisorDto p, ref PbxqueueSupervisor pqm)
+        public static void Merge(QueueSupervisorDto p, ref PbxqueueSupervisor pqm)
         {
             pqm.PbxqueueSupervisorId = p.QueueSupervisorId;
             pqm.QueueId = p.QueueId;

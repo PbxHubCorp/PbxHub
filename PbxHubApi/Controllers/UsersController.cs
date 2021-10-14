@@ -1,10 +1,9 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Controllers
@@ -44,7 +43,6 @@ namespace PbxHubApi.Controllers
             }
 
             var user = await _us.CreatePhoneUser(clientId, phoneUserDto);
-
             return user != null ? Ok(new Response<UserDto>(user, "New User was Created Successfully.")) : BadRequest();
         }
 
@@ -80,7 +78,6 @@ namespace PbxHubApi.Controllers
             }
 
             var user = await _us.UpdatePhoneUser(userId, phoneUserDto);
-
             return user != null ? Ok(new Response<UserDto>(user, "User was Updated Successfully.")) : BadRequest();
         }
 
@@ -128,7 +125,6 @@ namespace PbxHubApi.Controllers
             }
 
             bool result = await _us.CreateWebServiceLogins(clientId);
-
             return result == true ? Ok(new Response<bool>(result, "Password was Changed Successfully")) : BadRequest();
         }
 
@@ -146,7 +142,6 @@ namespace PbxHubApi.Controllers
             }
 
             var webPhoneInfo = await _us.GetWebPhoneInfo(userId);
-
             return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
         }
 

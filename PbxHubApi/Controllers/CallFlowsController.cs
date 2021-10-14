@@ -1,14 +1,13 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -245,7 +244,7 @@ namespace PbxHubApi.Controllers
         /// <param name="callFlowId"></param>
         /// <param name="stepId"></param>
         /// <returns></returns>
-        [HttpDelete("Steps/{callflowid}/{stepid}")]
+        [HttpDelete("Steps/{callflowId}/{stepId}")]
         public async Task<ActionResult<CallFlow>> DeleteStep(int callFlowId, int stepId)
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))

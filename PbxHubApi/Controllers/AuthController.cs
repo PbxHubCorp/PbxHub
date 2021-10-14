@@ -1,19 +1,17 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.Extensions.Configuration;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.Extensions.Configuration;
-using PbxHubApi.Common.Constants;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.Authentication;
-using PbxHubApi.Common.DtoModels;
-using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.AuthModels;
+using PbxHubApi.Common.Constants;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
@@ -55,7 +53,7 @@ namespace PbxHubApi.Controllers
                 }
 
                 var user = await _auths.GetPhoneUserById(luser.UserId);
-                var phoneUserDto = LoginUserDto.PhoneUserToDto(user, luser);
+                var phoneUserDto = LoginUserDto.ToDto(user, luser);
 
                 var authResponse = await GenerateJwtToken(phoneUserDto);
 
@@ -170,7 +168,7 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [Route("AuthLevels")]
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<AuthLevel>>> GetAuthLevels()
+        public async Task<ActionResult<IEnumerable<AuthLevelDto>>> GetAuthLevels()
         {
             var authLevels = await _auths.GetAuthLevels();
             return authLevels.ToList();
@@ -295,11 +293,11 @@ namespace PbxHubApi.Controllers
 
                 var luser = await _auths.GetLoginUserByUserId(storedRefreshToken.UserId);
                 var user = await _auths.GetPhoneUserById(storedRefreshToken.UserId);
-                var phoneUserDto = LoginUserDto.PhoneUserToDto(user, luser);
+                var phoneUserDto = LoginUserDto.ToDto(user, luser);
 
                 return await GenerateJwtToken(phoneUserDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
@@ -309,14 +307,16 @@ namespace PbxHubApi.Controllers
         {
             var random = new Random();
             var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-            return new string(Enumerable.Repeat(chars, length)
-            .Select(s => s[random.Next(s.Length)]).ToArray());
+            return new string(Enumerable
+                .Repeat(chars, length)
+                .Select(s => s[random.Next(s.Length)])
+                .ToArray());
         }
 
         private DateTime UnixTimeStampToDateTime(double unixTimeStamp)
         {
             // Unix timestamp is seconds past epoch
-            System.DateTime dtDateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0, System.DateTimeKind.Utc);
+            DateTime dtDateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
             dtDateTime = dtDateTime.AddSeconds(unixTimeStamp).ToUniversalTime();
             return dtDateTime;
         }

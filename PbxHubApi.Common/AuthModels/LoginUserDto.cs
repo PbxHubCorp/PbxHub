@@ -1,7 +1,7 @@
 ﻿using System;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.AuthModels
 {
     public class LoginUserDto
     {
@@ -18,7 +18,7 @@ namespace PbxHubApi.Common.DtoModels
         public bool PasswordChangeRequired { get; set; }
         public int AttemptsRemaining { get; set; }
 
-        public static LoginUserDto PhoneUserToDto(PhoneUser p) =>
+        public static LoginUserDto ToDto(PhoneUser p) =>
             new LoginUserDto
             {
                 FirstName = p.FirstName,
@@ -30,7 +30,7 @@ namespace PbxHubApi.Common.DtoModels
                 ClientId = (int)p.ClientId
             };
 
-        public static LoginUserDto PhoneUserToDto(PhoneUser p, LoginUser u) =>
+        public static LoginUserDto ToDto(PhoneUser p, LoginUser u) =>
             new LoginUserDto
             {
                 FirstName = p.FirstName,

@@ -8,7 +8,7 @@ using System.IO;
 using System.Net.Http.Headers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.DtoModels;
+using PbxHubApi.Common.SoundModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -18,13 +18,15 @@ namespace PbxHubApi.Controllers
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
-    public class SoundFileController : ControllerBase
+    public class SoundFilesController : ControllerBase
     {
         private readonly ISoundFileService _sfs;
+        private readonly IUriService _uris;
 
-        public SoundFileController(ISoundFileService sfs)
+        public SoundFilesController(ISoundFileService sfs, IUriService uris)
         {
             _sfs = sfs;
+            _uris = uris;
         }
 
         /// <summary>
@@ -86,6 +88,42 @@ namespace PbxHubApi.Controllers
             {
                 return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex}");
             }
+        }
+
+        /// <summary>
+        /// Get SoundFile by Id
+        /// </summary>
+        /// <param name="Id"></param>
+        /// <returns></returns>
+        [HttpGet("{Id}")]
+        public async Task<ActionResult<SoundFileDto>> Get(int Id)
+        {
+            if (!await _sfs.SoundFileExistById(Id))
+            {
+                return NotFound();
+            }
+
+            var soundFile = await _sfs.GetSoundFileById(Id);
+
+            return soundFile != null ? Ok(new Response<SoundFileDto>(soundFile)) : BadRequest();
+        }
+
+        /// <summary>
+        /// Get Sound Data with soundId
+        /// </summary>
+        /// <param name="soundId"></param>
+        /// <returns></returns>
+        [HttpGet("SoundData/{soundId}")]
+        public async Task<ActionResult<SoundData>> GetSoundData(Guid soundId)
+        {
+            if (!await _sfs.SoundFileExistBySoundId(soundId))
+            {
+                return NotFound();
+            }
+
+            var soundData = await _sfs.GetSoundData(soundId);
+
+            return soundData != null ? Ok(new Response<SoundData>(soundData)) : BadRequest();
         }
     }
 }

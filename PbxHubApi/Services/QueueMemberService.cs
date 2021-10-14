@@ -1,6 +1,6 @@
-﻿using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.DtoModels;
+﻿using Microsoft.EntityFrameworkCore;
+using System.Threading.Tasks;
+using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Database.Contexts;
 
 namespace PbxHubApi.Services
@@ -25,12 +25,19 @@ namespace PbxHubApi.Services
 
         public async Task<QueueMemberDto> CreateQueueMember(QueueMemberDto queueMemberDto)
         {
-            var pbxqueueMember = QueueMemberDto.FromDto(queueMemberDto);
+            try
+            {
+                var pbxqueueMember = QueueMemberDto.FromDto(queueMemberDto);
 
-            _context.PbxqueueMembers.Add(pbxqueueMember);
-            await _context.SaveChangesAsync();
+                _context.PbxqueueMembers.Add(pbxqueueMember);
+                await _context.SaveChangesAsync();
 
-            return await GetQueueMemberById(pbxqueueMember.PbxqueueMemberId);
+                return await GetQueueMemberById(pbxqueueMember.PbxqueueMemberId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<QueueMemberDto> GetQueueMemberById(int memberId)
@@ -41,35 +48,33 @@ namespace PbxHubApi.Services
 
         public async Task<QueueMemberDto> UpdateQueueMember(int memberId, QueueMemberDto queueMemberDto)
         {
-            var actualmemeber = await _context.PbxqueueMembers.FindAsync(memberId);
-            QueueMemberDto.Update(queueMemberDto, ref actualmemeber);
-            _context.Entry(actualmemeber).State = EntityState.Modified;
-
             try
             {
+                var actualmemeber = await _context.PbxqueueMembers.FindAsync(memberId);
+                QueueMemberDto.Merge(queueMemberDto, ref actualmemeber);
+                _context.Entry(actualmemeber).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
+                return await GetQueueMemberById(memberId);
             }
             catch (DbUpdateConcurrencyException)
             {
                 return null;
             }
-
-            return await GetQueueMemberById(memberId);
         }
 
         public async Task<bool> DeleteQueueMember(int memberId)
         {
-            var pbxqueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
-            if (pbxqueueMember == null)
+            try
+            {
+                var pbxqueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
+                _context.PbxqueueMembers.Remove(pbxqueueMember);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
             {
                 return false;
             }
-
-            _context.PbxqueueMembers.Remove(pbxqueueMember);
-
-            await _context.SaveChangesAsync();
-
-            return true;
         }
 
         public async Task<bool> QueueMemberExistsById(int memberId)

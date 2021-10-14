@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using System.Collections.Generic;
 using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Helpers
@@ -83,8 +84,8 @@ namespace PbxHubApi.Helpers
                 case "sound_playsound":
                     try
                     {
-                        var soundkey = (string)obj1;
-                        specialargs = $"soundid={soundkey}";
+                        var sound = (GreetingSound)obj1;
+                        specialargs = $"soundid={sound.SoundId};soundfile={sound.SoundFile}";
                         error = false;
                     }
                     catch (Exception e)
@@ -226,8 +227,9 @@ namespace PbxHubApi.Helpers
             return OpenHours;
         }
 
-        public static int IPtoInt(System.Net.IPAddress IPAddr)
+        public static int IPStringToInt(string IPAddrStr)
         {
+            IPAddress IPAddr = IPAddress.Parse(IPAddrStr);
             byte[] baIP = IPAddr.GetAddressBytes();
             byte tB = baIP[0];
             baIP[0] = baIP[3];
@@ -238,7 +240,7 @@ namespace PbxHubApi.Helpers
             return BitConverter.ToInt32(baIP, 0);
         }
 
-        public static IPAddress InttoIP(int? IPint)
+        public static string IntToIPString(int? IPint)
         {
             byte[] baIP = BitConverter.GetBytes((int)IPint);
             byte tB = baIP[0];
@@ -247,7 +249,8 @@ namespace PbxHubApi.Helpers
             tB = baIP[1];
             baIP[1] = baIP[2];
             baIP[2] = tB;
-            return new IPAddress(baIP);
+            IPAddress ip = new IPAddress(baIP);
+            return ip.ToString();
         }
 
         private static DayOfWeek FindDOW(string DayToFind, DayOfWeek dayOfWeek)

@@ -1,4 +1,4 @@
-﻿namespace PbxHubApi.Common.UserModels
+﻿namespace PbxHubApi.Common.AuthModels
 {
     public class LoginInfo
     {

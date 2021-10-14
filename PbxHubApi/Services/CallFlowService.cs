@@ -1,8 +1,8 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.Constants;
@@ -87,50 +87,57 @@ namespace PbxHubApi.Services
 
         public async Task<CallFlow> CreateCallFlow(CallFlow ncf)
         {
-            var ret = new CallFlow();
-
-            DialPlan dp = new DialPlan(); // this dialplan becomes the tracked entity and has the updated info after changes are saved
-            dp.DialPlanId = default;
-            dp.ClientId = ncf.ClientId;
-            dp.PlanName = ncf.Name;
-            dp.Type = (int)DialplanType.CallFlow;
-            dp.TimeZoneId = ncf.TimeZone.PbxTimeZoneId;
-            _context.DialPlans.Add(dp);
-            await _context.SaveChangesAsync();
-
-            //need to create the defaults that the client doesn't see first
-            var templateDialPlanId = _context.DialPlanTemplates
-                .AsNoTracking()
-                .Where(x => x.DialPlanTemplateId == 2 && x.DialPlanTypeId == (int)DialplanType.CallFlow)
-                .Select(x => x.DialPlanId)
-                .FirstOrDefault();
-
-            var memberlist = await _context.DialPlanMembers
-                .AsNoTracking()
-                .Where(x => x.DialPlanId == templateDialPlanId && x.DialPlanExtension == default)
-                .ToListAsync();
-
-            foreach (var x in memberlist)
+            try
             {
-                if (x.DialPlanExtension != default)
+                var ret = new CallFlow();
+
+                DialPlan dp = new DialPlan(); // this dialplan becomes the tracked entity and has the updated info after changes are saved
+                dp.DialPlanId = default;
+                dp.ClientId = ncf.ClientId;
+                dp.PlanName = ncf.Name;
+                dp.Type = (int)DialplanType.CallFlow;
+                dp.TimeZoneId = ncf.TimeZone.PbxTimeZoneId;
+                _context.DialPlans.Add(dp);
+                await _context.SaveChangesAsync();
+
+                //need to create the defaults that the client doesn't see first
+                var templateDialPlanId = _context.DialPlanTemplates
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanTemplateId == 2 && x.DialPlanTypeId == (int)DialplanType.CallFlow)
+                    .Select(x => x.DialPlanId)
+                    .FirstOrDefault();
+
+                var memberlist = await _context.DialPlanMembers
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanId == templateDialPlanId && x.DialPlanExtension == default)
+                    .ToListAsync();
+
+                foreach (var x in memberlist)
                 {
-                    continue;
+                    if (x.DialPlanExtension != default)
+                    {
+                        continue;
+                    }
+                    x.PlanMemberId = default;
+                    x.DialPlanId = dp.DialPlanId;
+                    x.EntryDate = default;
                 }
-                x.PlanMemberId = default;
-                x.DialPlanId = dp.DialPlanId;
-                x.EntryDate = default;
-            }
 
-            //now for their actual steps
-            foreach (var s in ncf.Steps)
+                //now for their actual steps
+                foreach (var s in ncf.Steps)
+                {
+                    var dpm = await DialPlanMemberFromStep(dp.DialPlanId, s);
+                    memberlist.Add(dpm);
+                }
+                _context.DialPlanMembers.AddRange(memberlist);
+                await _context.SaveChangesAsync();
+
+                return await GetCallFlowById(dp.DialPlanId);
+            }
+            catch (DbUpdateConcurrencyException)
             {
-                var dpm = await DialPlanMemberFromStep(dp.DialPlanId, s);
-                memberlist.Add(dpm);
+                return null;
             }
-            _context.DialPlanMembers.AddRange(memberlist);
-            await _context.SaveChangesAsync();
-
-            return await GetCallFlowById(dp.DialPlanId);
         }
 
         public async Task<CallFlow> GetCallFlowById(int cfId)
@@ -150,9 +157,11 @@ namespace PbxHubApi.Services
 
             ret.ClientId = (int)dp.ClientId;
 
-            ret.TimeZone = await _context.PbxTimeZones
+            var timeZone = await _context.PbxTimeZones
                 .AsNoTracking().Where(x => x.PbxTimeZoneId == dp.TimeZoneId)
                 .FirstOrDefaultAsync();
+
+            ret.TimeZone = PbxTimeZoneDto.ToDto(timeZone);
 
             var dpm = await _context.DialPlanMembers
                 .AsNoTracking()
@@ -183,81 +192,62 @@ namespace PbxHubApi.Services
 
         public async Task<CallFlow> UpdateCallFlow(int cfId, CallFlow cf)
         {
-            var dptoedit = await _context.DialPlans.FindAsync(cfId);
-            dptoedit.PlanName = dptoedit.PlanName == cf.Name ? dptoedit.PlanName : cf.Name;
-            dptoedit.TimeZoneId = dptoedit.TimeZoneId == cf.TimeZone.PbxTimeZoneId ? dptoedit.TimeZoneId : cf.TimeZone.PbxTimeZoneId;
-            _context.Entry(dptoedit).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-            return await GetCallFlowById(cfId);
+            try
+            {
+                var dptoedit = await _context.DialPlans.FindAsync(cfId);
+                dptoedit.PlanName = dptoedit.PlanName == cf.Name ? dptoedit.PlanName : cf.Name;
+                dptoedit.TimeZoneId = dptoedit.TimeZoneId == cf.TimeZone.PbxTimeZoneId ? dptoedit.TimeZoneId : cf.TimeZone.PbxTimeZoneId;
+                _context.Entry(dptoedit).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return await GetCallFlowById(cfId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<bool> DeleteCallFlow(int cfId)
         {
-            var list = await _context.NumberPools
-                .Where(x => x.DialPlanId == cfId)
-                .ToListAsync();
-
-            if (list.Count > 0)
+            try
             {
-                foreach (var x in list)
+                var list = await _context.NumberPools
+                    .Where(x => x.DialPlanId == cfId)
+                    .ToListAsync();
+
+                if (list.Count > 0)
                 {
-                    x.DialPlanId = default;
-                    x.UserId = default;
+                    foreach (var x in list)
+                    {
+                        x.DialPlanId = default;
+                        x.UserId = default;
+                    }
                 }
+
+                var dptoremove = await _context.DialPlans.FindAsync(cfId);
+
+                if (dptoremove == null)
+                {
+                    return false;
+                }
+
+                var dpmstoremove = await _context.DialPlanMembers
+                    .Where(x => x.DialPlanId == cfId)
+                    .ToListAsync();
+
+                if (dptoremove != null)
+                {
+                    _context.DialPlanMembers.RemoveRange(dpmstoremove);
+                }
+
+                _context.DialPlans.Remove(dptoremove);
+                await _context.SaveChangesAsync();
+                
+                return true;
             }
-
-            var dptoremove = await _context.DialPlans.FindAsync(cfId);
-
-            if (dptoremove == null)
+            catch (DbUpdateConcurrencyException)
             {
                 return false;
-            }
-
-
-            var dpmstoremove = await _context.DialPlanMembers
-                .Where(x => x.DialPlanId == cfId)
-                .ToListAsync();
-
-            if (dptoremove == null)
-            {
-                _context.DialPlans.Remove(dptoremove);
-
-                try
-                {
-                    await _context.SaveChangesAsync();
-                }
-                catch (Exception)
-                {
-                    return false;
-
-                }
-                return true;
-            }
-            else
-            {
-                _context.DialPlanMembers.RemoveRange(dpmstoremove);
-
-                try
-                {
-                    await _context.SaveChangesAsync();
-                }
-                catch (Exception)
-                {
-                    return false;
-                }
-
-                _context.DialPlans.Remove(dptoremove);
-
-                try
-                {
-                    await _context.SaveChangesAsync();
-                }
-                catch (Exception)
-                {
-                    return false;
-                }
-
-                return true;
             }
         }
 
@@ -287,46 +277,60 @@ namespace PbxHubApi.Services
 
         public async Task<CallFlow> UpdateExtension(int cfId, List<Extension> extList)
         {
-            //already checked if its a duplicate in the controller so just change them
-            var oldext = extList[0];
-            var newext = extList[1];
-
-            var memberlist = await _context.DialPlanMembers
-                .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == oldext.Name)
-                .ToListAsync();
-
-            foreach (var x in memberlist)
+            try
             {
-                x.DialPlanExtension = newext.Name.Trim().ToLower();
-                _context.Entry(x).State = EntityState.Modified;
+                //already checked if its a duplicate in the controller so just change them
+                var oldext = extList[0];
+                var newext = extList[1];
+
+                var memberlist = await _context.DialPlanMembers
+                    .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == oldext.Name)
+                    .ToListAsync();
+
+                foreach (var x in memberlist)
+                {
+                    x.DialPlanExtension = newext.Name.Trim().ToLower();
+                    _context.Entry(x).State = EntityState.Modified;
+                }
+
+                await _context.SaveChangesAsync();
+
+                if (oldext.Name == "start")
+                {
+                    await AddExtension(cfId, new Extension { Name = "start" });
+                }
+
+                return await GetCallFlowById(cfId);
             }
-
-            await _context.SaveChangesAsync();
-
-            if (oldext.Name == "start")
+            catch (DbUpdateConcurrencyException)
             {
-                await AddExtension(cfId, new Extension { Name = "start" });
+                return null;
             }
-
-            return await GetCallFlowById(cfId);
         }
 
         public async Task<CallFlow> DeleteExtension(int cfId, string extensionName)
         {
-            //already checked if its a duplicate in the controller so just remove them
-            var memberlist = await _context.DialPlanMembers
-                .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == extensionName)
-                .ToListAsync();
-
-            _context.DialPlanMembers.RemoveRange(memberlist);
-            await _context.SaveChangesAsync();
-
-            if (extensionName == "start")
+            try
             {
-                await AddExtension(cfId, new Extension { Name = "start" });
-            }
+                //already checked if its a duplicate in the controller so just remove them
+                var memberlist = await _context.DialPlanMembers
+                    .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == extensionName)
+                    .ToListAsync();
 
-            return await GetCallFlowById(cfId);
+                _context.DialPlanMembers.RemoveRange(memberlist);
+                await _context.SaveChangesAsync();
+
+                if (extensionName == "start")
+                {
+                    await AddExtension(cfId, new Extension { Name = "start" });
+                }
+
+                return await GetCallFlowById(cfId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<bool> ExtensionExistsByName(int cfId, string extensionName)
@@ -337,111 +341,132 @@ namespace PbxHubApi.Services
 
         public async Task<CallFlow> AddStep(int cfId, Step s)
         {
-            //check extension and step number to see if others need to be adjusted
-            var match = _context.DialPlanMembers
-                .Any(x => x.DialPlanId == cfId && x.DialPlanExtension == s.StepExtension.Name && x.ExtensionLineNum == s.StepNumber);
-
-            if (match)
+            try
             {
-                var memberlist = await _context.DialPlanMembers
-                    .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == s.StepExtension.Name)
-                    .ToListAsync();
+                //check extension and step number to see if others need to be adjusted
+                var match = _context.DialPlanMembers
+                    .Any(x => x.DialPlanId == cfId && x.DialPlanExtension == s.StepExtension.Name && x.ExtensionLineNum == s.StepNumber);
 
-                foreach (var item in memberlist)
+                if (match)
                 {
-                    if (item.ExtensionLineNum < s.StepNumber)
-                    {
-                        continue;
-                    }
-
-                    item.ExtensionLineNum++;
-                    _context.Entry(item).State = EntityState.Modified;
-                }
-                await _context.SaveChangesAsync();
-            }
-
-            var dpm = await DialPlanMemberFromStep(cfId, s);
-            _context.DialPlanMembers.Add(dpm);
-            await _context.SaveChangesAsync();
-            return await GetCallFlowById(cfId);
-        }
-
-        public async Task<CallFlow> UpdateStep(int cfId, Step s)
-        {
-            var dpmtoedit = await _context.DialPlanMembers
-                .Where(x => x.PlanMemberId == s.Id)
-                .FirstOrDefaultAsync();
-
-            var newdpm = await DialPlanMemberFromStep(cfId, s);
-
-            dpmtoedit.ApplicationId = newdpm.ApplicationId;
-            dpmtoedit.Note = newdpm.Note;
-            dpmtoedit.SpecialArgs = newdpm.SpecialArgs;
-
-            _context.Entry(dpmtoedit).State = EntityState.Modified;
-            await _context.SaveChangesAsync();
-            return await GetCallFlowById(cfId);
-        }
-
-        public async Task<CallFlow> DeleteStep(int cfId, int stepId)
-        {
-            var dptoremove = await _context.DialPlanMembers
-                .Where(x => x.PlanMemberId == stepId)
-                .FirstOrDefaultAsync();
-
-            if (dptoremove == null)
-            {
-                return await GetCallFlowById(cfId);
-            }
-
-            if (dptoremove.DialPlanExtension == "start" && dptoremove.ExtensionLineNum == 1)
-            {
-                return await GetCallFlowById(cfId); // can not delete the only step in the start extension 
-            }
-
-            var list = await _context.DialPlanMembers
-                .AsNoTracking()
-                .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == dptoremove.DialPlanExtension)
-                .Select(x => x.ExtensionLineNum)
-                .OrderByDescending(x => x)
-                .ToListAsync();
-
-            if (list != null)
-            {
-                short max = list.Max();
-                if (dptoremove.ExtensionLineNum == max) // then just remove it we already checked if it was the only non removeable one
-                {
-                    _context.DialPlanMembers.Remove(dptoremove);
-                    await _context.SaveChangesAsync();
-                }
-                else //remove it first, then we have some things to adjust
-                {
-                    _context.DialPlanMembers.Remove(dptoremove);
-                    await _context.SaveChangesAsync();
-
                     var memberlist = await _context.DialPlanMembers
-                        .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == dptoremove.DialPlanExtension)
+                        .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == s.StepExtension.Name)
                         .ToListAsync();
 
                     foreach (var item in memberlist)
                     {
-                        if (item.ExtensionLineNum < dptoremove.ExtensionLineNum)
+                        if (item.ExtensionLineNum < s.StepNumber)
                         {
                             continue;
                         }
 
-                        item.ExtensionLineNum--;
+                        item.ExtensionLineNum++;
                         _context.Entry(item).State = EntityState.Modified;
                     }
                     await _context.SaveChangesAsync();
                 }
+
+                var dpm = await DialPlanMemberFromStep(cfId, s);
+                _context.DialPlanMembers.Add(dpm);
+                await _context.SaveChangesAsync();
+                return await GetCallFlowById(cfId);
             }
-            else
+            catch (DbUpdateConcurrencyException)
             {
-                //ADDLOG dialplan does not exist ? shouldn't ever happen unless someone is meddling in the database or breaks something in the API
-                throw new NotImplementedException();
+                return null;
             }
-            return await GetCallFlowById(cfId);
+        }
+
+        public async Task<CallFlow> UpdateStep(int cfId, Step s)
+        {
+            try
+            {
+                var dpmtoedit = await _context.DialPlanMembers
+                    .Where(x => x.PlanMemberId == s.Id)
+                    .FirstOrDefaultAsync();
+
+                var newdpm = await DialPlanMemberFromStep(cfId, s);
+
+                dpmtoedit.ApplicationId = newdpm.ApplicationId;
+                dpmtoedit.Note = newdpm.Note;
+                dpmtoedit.SpecialArgs = newdpm.SpecialArgs;
+
+                _context.Entry(dpmtoedit).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                return await GetCallFlowById(cfId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
+        }
+
+        public async Task<CallFlow> DeleteStep(int cfId, int stepId)
+        {
+            try
+            {
+                var dptoremove = await _context.DialPlanMembers
+                    .Where(x => x.PlanMemberId == stepId)
+                    .FirstOrDefaultAsync();
+
+                if (dptoremove == null)
+                {
+                    return await GetCallFlowById(cfId);
+                }
+
+                if (dptoremove.DialPlanExtension == "start" && dptoremove.ExtensionLineNum == 1)
+                {
+                    return await GetCallFlowById(cfId); // can not delete the only step in the start extension 
+                }
+
+                var list = await _context.DialPlanMembers
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == dptoremove.DialPlanExtension)
+                    .Select(x => x.ExtensionLineNum)
+                    .OrderByDescending(x => x)
+                    .ToListAsync();
+
+                if (list != null)
+                {
+                    short max = list.Max();
+                    if (dptoremove.ExtensionLineNum == max) // then just remove it we already checked if it was the only non removeable one
+                    {
+                        _context.DialPlanMembers.Remove(dptoremove);
+                        await _context.SaveChangesAsync();
+                    }
+                    else //remove it first, then we have some things to adjust
+                    {
+                        _context.DialPlanMembers.Remove(dptoremove);
+                        await _context.SaveChangesAsync();
+
+                        var memberlist = await _context.DialPlanMembers
+                            .Where(x => x.DialPlanId == cfId && x.DialPlanExtension == dptoremove.DialPlanExtension)
+                            .ToListAsync();
+
+                        foreach (var item in memberlist)
+                        {
+                            if (item.ExtensionLineNum < dptoremove.ExtensionLineNum)
+                            {
+                                continue;
+                            }
+
+                            item.ExtensionLineNum--;
+                            _context.Entry(item).State = EntityState.Modified;
+                        }
+                        await _context.SaveChangesAsync();
+                    }
+                }
+                else
+                {
+                    //ADDLOG dialplan does not exist ? shouldn't ever happen unless someone is meddling in the database or breaks something in the API
+                    throw new NotImplementedException();
+                }
+                return await GetCallFlowById(cfId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
         }
 
         public async Task<bool> StepExistsById(int stepId)
@@ -605,7 +630,7 @@ namespace PbxHubApi.Services
                             .FirstOrDefaultAsync();
 
                         dpm.ApplicationId = (int)Applications.Dial;
-                        dpm.SpecialArgs = $"todial={user.Extension};allowvoicemail=true;ringtime=1";
+                        dpm.SpecialArgs = $"todial={user.Extension};allowvoicemail=true;ringtime=1;voicemailonly=true";
                         dpm.Note = string.IsNullOrEmpty(s.Description) ? "Voicemail" : s.Description;
                     }
                     break;
@@ -697,7 +722,7 @@ namespace PbxHubApi.Services
                     var timeargs = UtilityHelper.ParseSpecialArgs(dpm.SpecialArgs);
                     if (timeargs.TryGetValue("extension", out string timeextension))
                     {
-                        toadd.TimeCheckExtension = new Extension(timeextension);
+                        toadd.TimeCheckExtension = new Extension { Name = timeextension };
                         toadd.TimeCheckExtension.Name = timeextension;
                     }
                     break;

@@ -17,13 +17,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="DLLs\**" />
     <Compile Remove="Models\**" />
-    <Content Remove="DLLs\**" />
     <Content Remove="Models\**" />
-    <EmbeddedResource Remove="DLLs\**" />
     <EmbeddedResource Remove="Models\**" />
-    <None Remove="DLLs\**" />
     <None Remove="Models\**" />
   </ItemGroup>
 

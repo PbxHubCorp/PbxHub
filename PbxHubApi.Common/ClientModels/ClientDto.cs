@@ -2,11 +2,11 @@
 using System.ComponentModel.DataAnnotations;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.ClientModels
 {
     public class ClientDto
     {
-        public static ClientDto ClientDtoMap(Client _client) =>
+        public static ClientDto ToDto(Client _client) =>
             new ClientDto
             {
                 ClientId = _client.ClientId,
@@ -31,12 +31,6 @@ namespace PbxHubApi.Common.DtoModels
                 KeyEnabled = _client.KeyEnabled,
             };
 
-        /// <summary>
-        /// Used to update an entity object with passed in values
-        /// </summary>
-        /// <param name="x">Values to update the Entity Obj</param>
-        /// <param name="u">Entity Obj</param>
-        /// <returns></returns>
         public static bool Merge(Client x, ref Client u)
         {
             if (u.ClientId != x.ClientId)
@@ -67,7 +61,7 @@ namespace PbxHubApi.Common.DtoModels
             return true;
         }
 
-        public static Client ClientMapDto(ClientDto _clientdto) =>
+        public static Client FromDto(ClientDto _clientdto) =>
             new Client
             {
                 ClientId = _clientdto.ClientId,

@@ -1,13 +1,13 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.DtoModels;
-using PbxHubApi.Database.PbxModels;
+using PbxHubApi.Common.QueueModels;
+using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -49,7 +49,6 @@ namespace PbxHubApi.Controllers
             }
 
             var queue = await _qs.CreateQueue(clientId, queueDto);
-
             return  queue != null ? Ok(new Response<QueueDto>(queue, "New Queue was Created Successfully.")) : BadRequest();
         }
 
@@ -80,7 +79,6 @@ namespace PbxHubApi.Controllers
             }
 
             var queue = await _qs.UpdateQueue(queueId, queueDto);
-
             return queue != null ? Ok(new Response<QueueDto>(queue, "Queue was Updated Successfully.")) : BadRequest();
         }
 
@@ -105,10 +103,10 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("QueueTypes")]
-        public async Task<ActionResult<IEnumerable<QueueType>>> GetQueueTypes()
+        public async Task<ActionResult<IEnumerable<QueueTypeDto>>> GetQueueTypes()
         {
             var queueTypes = await _qs.GetQueueTypes();
-            return Ok(new Response<IEnumerable<QueueType>>(queueTypes));
+            return Ok(new Response<IEnumerable<QueueTypeDto>>(queueTypes));
         }
 
         /// <summary>
@@ -170,7 +168,6 @@ namespace PbxHubApi.Controllers
             }
 
             var members = await _qs.AddMembers(queueId, Users);
-
             return Ok(new Response<IEnumerable<QueueMemberDto>>(members, "Members were Added Successfully."));
         }
 
@@ -249,7 +246,6 @@ namespace PbxHubApi.Controllers
             }
 
             var supervisors = await _qs.AddSupervisors(queueId, Users);
-
             return Ok(new Response<IEnumerable<QueueSupervisorDto>>(supervisors, "Supervisors were Added Successfully."));
         }
 

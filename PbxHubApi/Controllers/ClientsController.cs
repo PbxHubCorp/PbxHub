@@ -1,19 +1,21 @@
-using System.Collections.Generic;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
+using PbxHubApi.Common.ClientModels;
+using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.CallBlockingModels;
 using PbxHubApi.Common.CallFlowModels;
-using PbxHubApi.Common.DtoModels;
 using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -33,6 +35,7 @@ namespace PbxHubApi.Controllers
         private readonly INumberRoutingService _nrs;
         private readonly IQueueService _qs;
         private readonly IUserService _us;
+        private readonly ISoundFileService _sfs;
         private readonly IUriService _uris;
 
         /// <summary>
@@ -40,7 +43,8 @@ namespace PbxHubApi.Controllers
         /// </summary>
         public ClientsController(IClientService cs, IAutoAttendantService aas, 
             IBlockNumberService bns, ICallerIdPoolService cips, ICallFlowService cfs,
-            INumberRoutingService nrs, IQueueService qs, IUserService us, IUriService uris)
+            INumberRoutingService nrs, IQueueService qs, IUserService us,
+            ISoundFileService sfs, IUriService uris)
         {
             _cs = cs;
             _aas = aas;
@@ -50,6 +54,7 @@ namespace PbxHubApi.Controllers
             _nrs = nrs;
             _qs = qs;
             _us = us;
+            _sfs = sfs;
             _uris = uris;
         }
 
@@ -339,6 +344,24 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
+        /// Gets all sound files for the specified client.
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
+        /// <returns></returns>
+        [HttpGet("SoundFiles/{clientId}")]
+        public async Task<ActionResult<IEnumerable<SoundFileDto>>> GetSoundFiles(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _sfs.GetSoundList(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<SoundFileDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
         /// Gets all users with voicemail enabled for the specified client.
         /// </summary>
         /// <param name="clientId"></param>
@@ -356,6 +379,9 @@ namespace PbxHubApi.Controllers
             return Ok(new Response<IEnumerable<UserDto>>(users));
         }
 
+        
+
+
         /// <summary>
         /// This is the destination types that were made for auto attendant and should be refactored as such eventually
         /// </summary>
@@ -372,13 +398,13 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("PbxTimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZone>>> GetTimeZones([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<PbxTimeZoneDto>>> GetTimeZones([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
             var (pagedData, totalRecords) = await _cs.GetAllTimeZones(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<PbxTimeZone>(pagedData, validPageFilter, totalRecords, _uris, route);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<PbxTimeZoneDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
     }

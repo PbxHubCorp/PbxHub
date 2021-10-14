@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace PbxHubApi.Common.Authentication
+namespace PbxHubApi.Common.AuthModels
 {
     public class AuthInfo
     {

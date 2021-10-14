@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
-using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.DtoModels
+namespace PbxHubApi.Common.UserModels
 {
     public class UserDto
     {
