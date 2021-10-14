@@ -21,6 +21,7 @@ namespace PbxHubApi.Database.Contexts
             if (!optionsBuilder.IsConfigured)
             {
                 optionsBuilder.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2");
+                //optionsBuilder.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBXSound;User ID=bohan;Password=dev1121");
             }
         }
 
@@ -28,18 +29,7 @@ namespace PbxHubApi.Database.Contexts
         {
             modelBuilder.HasAnnotation("Relational:Collation", "SQL_Latin1_General_CP1_CI_AS");
 
-            modelBuilder.Entity<SoundFile>(entity =>
-            {
-                entity.Property(e => e.EntryDate).HasDefaultValueSql("(getutcdate())");
-
-                entity.Property(e => e.ExpirationDate).HasDefaultValueSql("('2999-01-01')");
-
-                entity.Property(e => e.LastAccessDate).HasDefaultValueSql("(getutcdate())");
-
-                entity.Property(e => e.SoundFileId).IsUnicode(false);
-
-                entity.Property(e => e.SoundId).HasDefaultValueSql("(newid())");
-            });
+            modelBuilder.Entity<SoundFile>();
 
             OnModelCreatingPartial(modelBuilder);
         }

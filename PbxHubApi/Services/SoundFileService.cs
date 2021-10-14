@@ -24,6 +24,7 @@ namespace PbxHubApi.Services
     public class SoundFileService : ISoundFileService
     {
         private readonly CdynePBXSoundContext _context;
+        //private readonly PbxSoundDbContext _context;
 
         public SoundFileService(CdynePBXSoundContext context)
         {
@@ -70,7 +71,7 @@ namespace PbxHubApi.Services
                 SoundFile sf = new SoundFile();
 
                 sf.ClientId = clientId;
-                sf.SystemSound = true;
+                sf.SoundId = Guid.NewGuid();
                 sf.SoundFileId = filename;
                 sf.EntryDate = DateTime.UtcNow;
                 sf.LastAccessDate = DateTime.UtcNow;

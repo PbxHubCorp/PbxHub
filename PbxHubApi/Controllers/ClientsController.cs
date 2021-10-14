@@ -379,9 +379,6 @@ namespace PbxHubApi.Controllers
             return Ok(new Response<IEnumerable<UserDto>>(users));
         }
 
-        
-
-
         /// <summary>
         /// This is the destination types that were made for auto attendant and should be refactored as such eventually
         /// </summary>
