@@ -41,43 +41,6 @@ namespace PbxHub.Admin.Components.Users
             return NewPassword;
         }
 
-        private string ValidateNewPassword(string newPassword)
-        {
-            if (string.IsNullOrWhiteSpace(newPassword))
-            {
-                return ("New Password should not be empty");
-            }
-
-            var hasNumber = new Regex(@"[0-9]+");
-            var hasUpperChar = new Regex(@"[A-Z]+");
-            var hasMiniMaxChars = new Regex(@".{8}");
-            var hasLowerChar = new Regex(@"[a-z]+");
-            var hasSymbols = new Regex(@"[!@#$%^&*()_+=\[{\]};:<>|./?,-]");
-
-            if (!hasLowerChar.IsMatch(newPassword))
-            {
-                return "Password should contain at least one lower case letter.";
-            }
-            else if (!hasUpperChar.IsMatch(newPassword))
-            {
-                return "Password should contain at least one upper case letter.";
-            }
-            else if (!hasMiniMaxChars.IsMatch(newPassword))
-            {
-                return "Password should not be lesser than 8 characters.";
-            }
-            else if (!hasNumber.IsMatch(newPassword))
-            {
-                return "Password should contain at least one numeric value.";
-            }
-            else if (!hasSymbols.IsMatch(newPassword))
-            {
-                return "Password should contain at least one special case character.";
-            }
-
-            return null;
-        }
-
         private string ValidateConfirmPassword(string confirmPassword)
         {
             if (string.IsNullOrWhiteSpace(confirmPassword))
