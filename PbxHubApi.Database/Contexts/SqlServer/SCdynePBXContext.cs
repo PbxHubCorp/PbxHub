@@ -1,15 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Database.Contexts
+namespace PbxHubApi.Database.Contexts.SqlServer
 {
-    public partial class CdynePBXContext : DbContext
+    public partial class SCdynePBXContext : DbContext
     {
-        public CdynePBXContext()
+        public SCdynePBXContext()
         {
         }
 
-        public CdynePBXContext(DbContextOptions<CdynePBXContext> options)
+        public SCdynePBXContext(DbContextOptions<SCdynePBXContext> options)
             : base(options)
         {
         }
@@ -68,8 +68,9 @@ namespace PbxHubApi.Database.Contexts
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
-            {
+            {                
                 optionsBuilder.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2");
+                //optionsBuilder.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBX;User ID=bohan;Password=dev1121");
             }
         }
 

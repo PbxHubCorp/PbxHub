@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.ServerModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 
 namespace PbxHubApi.Services
 {
@@ -21,8 +21,8 @@ namespace PbxHubApi.Services
 
     public class PbxServerService : IPbxServerService
     {
-        private readonly CdynePBXContext _context;
-        public PbxServerService(CdynePBXContext context)
+        private readonly SCdynePBXContext _context;
+        public PbxServerService(SCdynePBXContext context)
         {
             _context = context;
         }

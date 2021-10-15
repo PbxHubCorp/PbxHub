@@ -1,15 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Database.PbxSoundModels;
 
-namespace PbxHubApi.Database.Contexts
+namespace PbxHubApi.Database.Contexts.SqlServer
 {
-    public partial class CdynePBXSoundContext : DbContext
+    public partial class SCdynePBXSoundContext : DbContext
     {
-        public CdynePBXSoundContext()
+        public SCdynePBXSoundContext()
         {
         }
 
-        public CdynePBXSoundContext(DbContextOptions<CdynePBXSoundContext> options)
+        public SCdynePBXSoundContext(DbContextOptions<SCdynePBXSoundContext> options)
             : base(options)
         {
         }

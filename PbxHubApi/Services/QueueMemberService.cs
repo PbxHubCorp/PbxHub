@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
 using PbxHubApi.Common.QueueModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 
 namespace PbxHubApi.Services
 {
@@ -16,9 +16,9 @@ namespace PbxHubApi.Services
 
     public class QueueMemberService : IQueueMemberService
     {
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
 
-        public QueueMemberService(CdynePBXContext context)
+        public QueueMemberService(SCdynePBXContext context)
         {
             _context = context;
         }

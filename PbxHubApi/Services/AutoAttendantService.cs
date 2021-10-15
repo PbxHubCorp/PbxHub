@@ -8,7 +8,7 @@ using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.SoundModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -53,9 +53,9 @@ namespace PbxHubApi.Services
             Destination = 2
         }
 
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
 
-        public AutoAttendantService(CdynePBXContext context)
+        public AutoAttendantService(SCdynePBXContext context)
         {
             _context = context;
         }

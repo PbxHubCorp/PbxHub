@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using PbxHubApi.Common.CallBlockingModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -21,9 +21,9 @@ namespace PbxHubApi.Services
 
     public class BlockNumberService : IBlockNumberService
     {
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
 
-        public BlockNumberService(CdynePBXContext context)
+        public BlockNumberService(SCdynePBXContext context)
         {
             _context = context;
         }

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.AuthModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -27,9 +27,9 @@ namespace PbxHubApi.Services
 
     public class AuthService : IAuthService
     {
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
 
-        public AuthService(CdynePBXContext context)
+        public AuthService(SCdynePBXContext context)
         {
             _context = context;
         }

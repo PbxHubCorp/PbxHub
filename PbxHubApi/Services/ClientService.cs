@@ -8,7 +8,7 @@ using PbxHubApi.Common.ClientModels;
 using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 
 namespace PbxHubApi.Services
 {
@@ -29,9 +29,9 @@ namespace PbxHubApi.Services
 
     public class ClientService : IClientService
     {
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
 
-        public ClientService(CdynePBXContext context)
+        public ClientService(SCdynePBXContext context)
         {
             _context = context;
         }
