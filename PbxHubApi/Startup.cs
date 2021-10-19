@@ -29,18 +29,21 @@ namespace PbxHubApi
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            //contractor specific database connections
-            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
-            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=ORF1SVDPBX166;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+
+#if (DEBUG)
+            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalPBXConnection")));
+            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalSoundConnection")));
+            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("LocalPostgresConnection")));
 
             //dev/dev connections
             //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
             //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
-
-            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBX;User ID=bohan;Password=dev1121"));
-            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=DESKTOP-MQ7Q7CF\\SQLEXPRESS;Initial Catalog=CdynePBXSound;User ID=bohan;Password=dev1121"));
-
-            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql("User ID=postgres;Password=dev1121!;Host=localhost;Port=5432;Database=CdynePBXSound;Pooling=true;"));
+#else
+            //contractor specific database connections
+            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
+            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
+            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
+#endif
 
             var tokenValidationParameters = new TokenValidationParameters()
             {

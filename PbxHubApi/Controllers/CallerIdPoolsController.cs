@@ -41,6 +41,7 @@ namespace PbxHubApi.Controllers
             {
                 return NotFound();
             }
+
             if (pool.ClientId != clientId)
             {
                 if (pool.ClientId == 0)
@@ -52,10 +53,12 @@ namespace PbxHubApi.Controllers
                     return BadRequest();
                 }
             }
+
             if (pool.PoolType == null)
             {
                 return BadRequest();
             }
+
             if (string.IsNullOrEmpty(pool.PoolName))
             {
                 return BadRequest();
