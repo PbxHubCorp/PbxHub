@@ -16,6 +16,12 @@ namespace PbxHub.Admin.Components.Auth
         public bool Required { get; set; }
 
         [Parameter]
+        public string Email { get; set; }
+
+        [Parameter]
+        public string Password { get; set; }
+
+        [Parameter]
         public EventCallback<LoginInfo> OnResetPassword { get; set; }
 
         private MudForm form { get; set; }
@@ -31,6 +37,18 @@ namespace PbxHub.Admin.Components.Auth
         private MudTextField<string> CurPwdField;
         private MudTextField<string> NewPwdField;
 
+        protected override void OnParametersSet()
+        {
+            if (!string.IsNullOrEmpty(Email))
+            {
+                LoginModel.email = Email;
+            }
+            
+            if (!string.IsNullOrEmpty(Password))
+            {
+                LoginModel.password = Password;
+            }
+        }
 
         private void OnShowPassword()
         {
