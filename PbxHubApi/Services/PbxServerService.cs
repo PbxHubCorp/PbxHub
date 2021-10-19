@@ -10,7 +10,7 @@ namespace PbxHubApi.Services
 {
     public interface IPbxServerService
     {
-        Task<(List<PbxServerDto>, int)> GetServers(int pageNumber, int pageSize, string searchText);        
+        Task<(List<PbxServerDto>, int)> GetServers(int pageNumber, int pageSize, string searchText);
         Task<PbxServerDto> CreatePbxServer(PbxServerDto pbxServer);
         Task<PbxServerDto> GetPbxServerByName(string machineName);
         Task<PbxServerDto> UpdatePbxServer(string machineName, PbxServerDto pbxServer);
