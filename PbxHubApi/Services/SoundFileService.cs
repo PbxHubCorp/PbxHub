@@ -41,34 +41,38 @@ namespace PbxHubApi.Services
 
             if (_pcontext.Database.CanConnect())
             {
-                totalCount = _pcontext.SoundFiles.Where(
-                   x => x.ClientId == clientId && (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
-                   .Count();
+                totalCount = _pcontext.SoundFiles
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                    .Count();
 
                 sounds = await _pcontext.SoundFiles
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
-                .Skip((pageNumber - 1) * pageSize)
+                    .AsNoTracking()
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                    .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
-                .ToListAsync();
+                    .ToListAsync();
             }
 
             if (sounds.Count == 0)
             {
-                totalCount = _scontext.SoundFiles.Where(
-                    x => x.ClientId == clientId && (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                totalCount = _scontext.SoundFiles
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
                     .Count();
 
                 sounds = await _scontext.SoundFiles
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
-                 .Skip((pageNumber - 1) * pageSize)
+                    .AsNoTracking()
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                    .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
-                .ToListAsync();
+                    .ToListAsync();
             }
 
             if (sounds.Count > 0)
