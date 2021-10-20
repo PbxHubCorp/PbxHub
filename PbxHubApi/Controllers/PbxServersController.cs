@@ -83,12 +83,13 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxServer"></param>
         /// <returns></returns>
         [HttpPut("{machineName}")]
-        public async Task<ActionResult<PbxServerDto>> Update(string machineName, PbxServerDto pbxServer)
+        public async Task<ActionResult<PbxServerDto>> Update(string machineName, [FromBody] PbxServerDto pbxServer)
         {
             if (!await _pss.PbxServerExistsByName(machineName))
             {
                 return NotFound();
             }
+
             var server = await _pss.UpdatePbxServer(machineName, pbxServer);
             return server != null ? Ok(new Response<PbxServerDto>(server, "PbxServer was Updated Successfully.")) : BadRequest();
         }
@@ -105,6 +106,7 @@ namespace PbxHubApi.Controllers
             {
                 return NotFound();
             }
+
             return await _pss.DeletePbxServer(machineName) ? NoContent() : BadRequest();
         }
     }

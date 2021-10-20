@@ -58,5 +58,22 @@ namespace PbxHubApi.Common.StaticPeerModels
                 Enabled = peer.Enabled,
                 Providerprefix = peer.ProviderPrefix
             };
+
+        public static void Merge(StaticPeerDto sp, ref PbxStaticPeer psp)
+        {
+            psp.StaticPeerId = sp.StaticPeerId;
+            psp.StaticPeerKey = sp.StaticPeerKey;
+            psp.StaticPeerName = sp.StaticPeerName;
+            psp.Address = sp.Address;
+            psp.Port = sp.Port;
+            psp.DefaultRoute = sp.DefaultRoute;
+            psp.MaxChannels = sp.MaxChannels;
+            psp.BindServer = sp.BindServer;
+            psp.DefaultDialPlan = sp.DefaultDialPlan;
+            psp.RingTime = sp.RingTime;
+            psp.RateDeckId = sp.RateDeckId;
+            psp.Enabled = sp.Enabled;
+            psp.Providerprefix = sp.ProviderPrefix;
+        }
     }
 }

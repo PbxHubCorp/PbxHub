@@ -11,8 +11,11 @@ namespace PbxHubApi.Services
     {
         Task<(List<StaticPeerDto>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText);
         Task<StaticPeerDto> CreateStaticPeer(StaticPeerDto staticPeer);
-        Task<bool> StaticPeerExists(StaticPeerDto staticPeer);
         Task<StaticPeerDto> GetStaticPeerById(int staticPeerId);
+        Task<StaticPeerDto> UpdateStaticPeer(int staticPeerId, StaticPeerDto staticPeer);
+        Task<bool> DeleteStaticPeer(int staticPeerId);
+        Task<bool> StaticPeerExists(StaticPeerDto staticPeer);
+        Task<bool> StaticPeerExistsById(int staticPeerId);
     }
 
     public class StaticPeerService : IStaticPeerService
@@ -76,10 +79,53 @@ namespace PbxHubApi.Services
             return ret;
         }
 
+        public async Task<StaticPeerDto> UpdateStaticPeer(int staticPeerId, StaticPeerDto staticPeer)
+        {
+            try
+            {
+                var pbxPeer = await _context.PbxStaticPeers
+                    .FirstAsync(x => x.StaticPeerId == staticPeerId);
+
+                StaticPeerDto.Merge(staticPeer, ref pbxPeer);
+
+                _context.Entry(pbxPeer).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                return await GetStaticPeerById(staticPeerId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
+        }
+
+        public async Task<bool> DeleteStaticPeer(int staticPeerId)
+        {
+            try
+            {
+                var pbxPeer = await _context.PbxStaticPeers
+                    .FirstAsync(x => x.StaticPeerId == staticPeerId);
+
+                _context.PbxStaticPeers.Remove(pbxPeer);
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
+        }
+
         public async Task<bool> StaticPeerExists(StaticPeerDto staticPeer)
         {
             return await _context.PbxStaticPeers
                 .AnyAsync(x => x.StaticPeerName == staticPeer.StaticPeerName);
+        }
+
+        public async Task<bool> StaticPeerExistsById(int staticPeerId)
+        {
+            return await _context.PbxStaticPeers
+                .AnyAsync(x => x.StaticPeerId == staticPeerId);
         }
     }
 }

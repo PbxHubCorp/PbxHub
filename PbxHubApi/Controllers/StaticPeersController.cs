@@ -47,6 +47,11 @@ namespace PbxHubApi.Controllers
             return Ok(pagedResponse);
         }
 
+        /// <summary>
+        /// Allows the user to create new Static Peer in the system
+        /// </summary>
+        /// <param name="staticPeer"></param>
+        /// <returns></returns>
         [HttpPost]
         public async Task<ActionResult<StaticPeerDto>> Create(StaticPeerDto staticPeer)
         {
@@ -57,6 +62,52 @@ namespace PbxHubApi.Controllers
 
             var _staticPeer = await _sps.CreateStaticPeer(staticPeer);
             return _staticPeer != null ? Ok(new Response<StaticPeerDto>(_staticPeer, "New StaticPeer was Created Successfully.")) : BadRequest();
+        }
+
+        /// <summary>
+        /// Allows the user to get the StaticPeer by Id
+        /// </summary>
+        /// <param name="staticPeerId"></param>
+        /// <returns></returns>
+        [HttpGet("{staticPeerId}")]
+        public async Task<ActionResult<StaticPeerDto>> Get(int staticPeerId)
+        {
+            var staticPeer = await _sps.GetStaticPeerById(staticPeerId);
+            return staticPeer != null ? Ok(new Response<StaticPeerDto>(staticPeer)) : NotFound();
+        }
+
+        /// <summary>
+        /// Allows the user to update the StaticPeer
+        /// </summary>
+        /// <param name="staticPeerId"></param>
+        /// <param name="staticPeer"></param>
+        /// <returns></returns>
+        [HttpPut("{staticPeerId}")]
+        public async Task<ActionResult<StaticPeerDto>> Update(int staticPeerId, [FromBody] StaticPeerDto staticPeer)
+        {
+            if (!await _sps.StaticPeerExistsById(staticPeerId))
+            {
+                return NotFound();
+            }
+
+            var peer = await _sps.UpdateStaticPeer(staticPeerId, staticPeer);
+            return peer != null ? Ok(new Response<StaticPeerDto>(peer, "StaticPeer was Updated Successfully.")) : BadRequest();
+        }
+
+        /// <summary>
+        /// Allows the user to delete the StaticPeer
+        /// </summary>
+        /// <param name="staticPeerId"></param>
+        /// <returns></returns>
+        [HttpDelete("{staticPeerId}")]
+        public async Task<IActionResult> Delete(int staticPeerId)
+        {
+            if (!await _sps.StaticPeerExistsById(staticPeerId))
+            {
+                return NotFound();
+            }
+
+            return await _sps.DeleteStaticPeer(staticPeerId) ? NoContent() : BadRequest();
         }
     }
 }
