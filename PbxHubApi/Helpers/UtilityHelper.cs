@@ -227,22 +227,14 @@ namespace PbxHubApi.Helpers
             return OpenHours;
         }
 
-        public static int IPStringToInt(string IPAddrStr)
-        {
-            IPAddress IPAddr = IPAddress.Parse(IPAddrStr);
-            byte[] baIP = IPAddr.GetAddressBytes();
-            byte tB = baIP[0];
-            baIP[0] = baIP[3];
-            baIP[3] = tB;
-            tB = baIP[1];
-            baIP[1] = baIP[2];
-            baIP[2] = tB;
-            return BitConverter.ToInt32(baIP, 0);
-        }
-
         public static string IntToIPString(int? IPint)
         {
-            byte[] baIP = BitConverter.GetBytes((int)IPint);
+            if (IPint == null)
+            {
+                return "0.0.0.0";
+            }
+
+            byte[] baIP = BitConverter.GetBytes(IPint.Value);
             byte tB = baIP[0];
             baIP[0] = baIP[3];
             baIP[3] = tB;

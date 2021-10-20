@@ -1,11 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.StaticPeerModels
+namespace PbxHubApi.Common.MaintenanceModels
 {
     public class StaticPeerDto
     {

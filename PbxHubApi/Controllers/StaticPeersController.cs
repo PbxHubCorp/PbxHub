@@ -6,7 +6,7 @@ using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.StaticPeerModels;
+using PbxHubApi.Common.MaintenanceModels;
 
 namespace PbxHubApi.Controllers
 {

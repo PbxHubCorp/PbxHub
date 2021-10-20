@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using PbxHubApi.Common.StaticPeerModels;
+using PbxHubApi.Common.MaintenanceModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 
 namespace PbxHubApi.Services

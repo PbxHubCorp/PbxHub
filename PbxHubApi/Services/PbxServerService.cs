@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using PbxHubApi.Helpers;
-using PbxHubApi.Common.ServerModels;
+using PbxHubApi.Common.MaintenanceModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 
 namespace PbxHubApi.Services
@@ -49,7 +49,6 @@ namespace PbxHubApi.Services
             foreach (var p in PbxList)
             {
                 var s = PbxServerDto.ToDto(p);
-                s.PbxIp = UtilityHelper.IntToIPString(p.PbxIp);
                 ret.Add(s);
             }
 
@@ -61,7 +60,6 @@ namespace PbxHubApi.Services
             try
             {
                 var pbxSetting = PbxServerDto.FromDto(pbxServer);
-                pbxSetting.PbxIp = UtilityHelper.IPStringToInt(pbxServer.PbxIp);
                 await _context.AddAsync(pbxSetting);
                 await _context.SaveChangesAsync();
                 return await GetPbxServerByName(pbxSetting.PbxmachineName);
@@ -77,7 +75,6 @@ namespace PbxHubApi.Services
             var pbxSetting = await _context.PbxSettings
                 .FirstAsync(x => x.PbxmachineName == machineName);
             var ret = PbxServerDto.ToDto(pbxSetting);
-            ret.PbxIp = UtilityHelper.IntToIPString(pbxSetting.PbxIp);
             return ret;
         }
 
@@ -89,7 +86,6 @@ namespace PbxHubApi.Services
                     .FirstAsync(x => x.PbxmachineName == machineName);
 
                 PbxServerDto.Merge(pbxServer, ref pbxSetting);
-                pbxSetting.PbxIp = UtilityHelper.IPStringToInt(pbxServer.PbxIp);
 
                 _context.Entry(pbxSetting).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
