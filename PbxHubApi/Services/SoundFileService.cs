@@ -37,35 +37,38 @@ namespace PbxHubApi.Services
         {
             var ret = new List<SoundFileDto>();
             var sounds = new List<SoundFile>();
+            int totalCount = 0;
 
             if (_pcontext.Database.CanConnect())
             {
+                totalCount = _pcontext.SoundFiles.Where(
+                   x => x.ClientId == clientId && (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                   .Count();
+
                 sounds = await _pcontext.SoundFiles
                 .AsNoTracking()
                 .Where(
                     x => x.ClientId == clientId &&
                     (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
                 .ToListAsync();
             }
 
             if (sounds.Count == 0)
             {
+                totalCount = _scontext.SoundFiles.Where(
+                    x => x.ClientId == clientId && (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                    .Count();
+
                 sounds = await _scontext.SoundFiles
                 .AsNoTracking()
                 .Where(
                     x => x.ClientId == clientId &&
                     (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
-                .ToListAsync();
-            }
-
-            int totalCount = sounds.Count;
-
-            if (pageSize > 0)
-            {
-                sounds = sounds
-                    .Skip((pageNumber - 1) * pageSize)
+                 .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
-                    .ToList();
+                .ToListAsync();
             }
 
             if (sounds.Count > 0)
