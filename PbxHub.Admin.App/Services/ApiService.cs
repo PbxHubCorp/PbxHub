@@ -160,13 +160,30 @@ namespace PbxHub.Admin.App.Services
 
         #endregion
 
-        #region PbxServers
+        #region PbxServer
 
         Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText);
         Task<PbxServer> CreatePbxServer(PbxServer server);
         Task<PbxServer> GetPbxServer(string machineName);
         Task<PbxServer> UpdatePbxServer(string machineName, PbxServer server);
         Task DeletePbxServer(string machineName);
+
+        #endregion
+
+        #region StaticPeer
+
+        Task<(IEnumerable<StaticPeer>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText);
+        Task<StaticPeer> CreateStaticPeer(StaticPeer staticPeer);
+        Task<StaticPeer> GetStaticPeer(int staticPeerId);
+        Task<StaticPeer> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer);
+        Task DeleteStaticPeer(int staticPeerId);
+
+        #endregion
+
+        #region MonitorStorageLocation
+
+        Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText);
+        Task DeleteMonitorStorageLocation(int locationId);
 
         #endregion
     }
@@ -1435,6 +1452,93 @@ namespace PbxHub.Admin.App.Services
         {
             await _httpClient.DeleteAsync(
                 $"/api/PbxServers/{machineName}");
+        }
+
+        #endregion
+
+        #region StaticPeer
+
+        public async Task<(IEnumerable<StaticPeer>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<StaticPeer>>>(
+                $"/api/StaticPeers?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<StaticPeer> CreateStaticPeer(StaticPeer staticPeer)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<StaticPeer>>(
+                $"/api/StaticPeers",
+                staticPeer);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<StaticPeer> GetStaticPeer(int staticPeerId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<StaticPeer>>(
+                $"/api/StaticPeers/{staticPeerId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<StaticPeer> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<StaticPeer>>(
+                $"/api/StaticPeers/{staticPeerId}",
+                staticPeer);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeleteStaticPeer(int staticPeerId)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/StaticPeers/{staticPeerId}");
+        }
+
+        #endregion
+
+        #region MonitorStorageLocation
+
+        public async Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<MonitorStorageLocation>>>(
+                $"/api/MonitorStorageLocaions?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task DeleteMonitorStorageLocation(int locationId)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/MonitorStorageLocaions/{locationId}");
         }
 
         #endregion

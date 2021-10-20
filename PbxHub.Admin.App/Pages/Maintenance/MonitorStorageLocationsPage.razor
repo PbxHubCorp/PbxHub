@@ -1,0 +1,96 @@
+﻿@page "/maintenance/locations"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService")]
+
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+@inject IDialogService DialogService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New StaticPeer</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <MonitorStorageLocationList Locations="@Locations" TotalItems="@TotalItems"
+                                    OnDeleteLocation="DeleteLocation"
+                                    OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    private List<MonitorStorageLocation> Locations { get; set; } = new List<MonitorStorageLocation>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        var (locations, totalItems) = await ApiService.GetMonitorStorageLocations(pageNumber, pageSize, searchText);
+        Locations = locations.ToList();
+        TotalItems = totalItems;
+        @*try
+        {
+            var (locations, totalItems) = await ApiService.GetMonitorStorageLocations(pageNumber, pageSize, searchText);
+            Locations = locations.ToList();
+            TotalItems = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }*@
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}locations/new");
+    }
+
+    private async Task DeleteLocation(MonitorStorageLocation location)
+    {
+        MessageText = $"Are you sure you want to remove this Storage Location \"{location.monitorStorageLocationName} \"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await ApiService.DeleteMonitorStorageLocation(location.monitorStorageLocationId);
+            await Layout.AddNotification("The StaticPeer was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the StaticPeer.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

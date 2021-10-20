@@ -64,7 +64,7 @@
 
     private void GotoList()
     {
-        Nav.NavigateTo($"{Nav.BaseUri}pbxservers");
+        Nav.NavigateTo($"{Nav.BaseUri}maintenance/pbxservers");
     }
 
     private async Task SaveServer(PbxServer server)
@@ -81,7 +81,6 @@
             {
                 Server = await ApiService.CreatePbxServer(server);
                 Nav.NavigateTo($"{Nav.BaseUri}pbxservers/{Server.hostName}");
-                await Layout.ReloadClients();
             }
         }
         catch (Exception ex)
