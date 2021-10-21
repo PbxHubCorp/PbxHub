@@ -19,7 +19,7 @@
         {
             <DataLoading />
         }
-        <MonitorStorageLocationList Locations="@Locations" TotalItems="@TotalItems"
+        <MonitorStorageLocationList MonitorStorageLocations="@MonitorStorageLocations" TotalItems="@TotalItems"
                                     OnDeleteLocation="DeleteLocation"
                                     OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
@@ -34,7 +34,7 @@
     [CascadingParameter]
     public Error Error { get; set; }
 
-    private List<MonitorStorageLocation> Locations { get; set; } = new List<MonitorStorageLocation>();
+    private List<MonitorStorageLocation> MonitorStorageLocations { get; set; } = new List<MonitorStorageLocation>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
@@ -48,21 +48,18 @@
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
-        IsProcessing = true;
-        var (locations, totalItems) = await ApiService.GetMonitorStorageLocations(pageNumber, pageSize, searchText);
-        Locations = locations.ToList();
-        TotalItems = totalItems;
-        @*try
+        IsProcessing = true;        
+        try
         {
             var (locations, totalItems) = await ApiService.GetMonitorStorageLocations(pageNumber, pageSize, searchText);
-            Locations = locations.ToList();
+            MonitorStorageLocations = locations.ToList();
             TotalItems = totalItems;
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
-        }*@
+        }
         IsProcessing = false;
     }
 

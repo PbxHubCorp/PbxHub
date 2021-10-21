@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace PbxHub.Common
 {
@@ -21,5 +17,29 @@ namespace PbxHub.Common
         public DateTime? faileAt { get; set; }
         public DateTime? lastPing { get; set; }
         public string heartBeatServerIp { get; set; }
+
+        public string availableValue
+        {
+            get
+            {
+                return available.ToString();
+            }
+            set
+            {
+                available = value == "True";
+            }
+        }
+
+        public string enabledValue
+        {
+            get
+            {
+                return enabled.ToString();
+            }
+            set
+            {
+                enabled = value == "True";
+            }
+        }
     }
 }

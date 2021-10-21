@@ -1,0 +1,119 @@
+﻿@page "/locations/{Id:int}"
+@page "/locations/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <MonitorStorageLocationEdit MonitorStorageLocationModel="@MonitorStorageLocation" OnSaveMonitorStorageLocation="SaveMonitorStorageLocation"
+                                    OnDiscardMonitorStorageLocation="DiscardMonitorStorageLocation" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private MonitorStorageLocation MonitorStorageLocation { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                MonitorStorageLocation = await ApiService.GetMonitorStorageLocation(Id);
+            }
+            else
+            {
+                MonitorStorageLocation = new MonitorStorageLocation();
+                MonitorStorageLocation.entryDate = DateTime.UtcNow;
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}maintenance/locations");
+    }
+
+    private async Task SaveMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation)
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                MonitorStorageLocation = await ApiService.UpdateMonitorStorageLocation(Id, monitorStorageLocation);
+                StateHasChanged();
+            }
+            else
+            {
+                MonitorStorageLocation = await ApiService.CreateMonitorStorageLocation(monitorStorageLocation);
+                Nav.NavigateTo($"{Nav.BaseUri}locations/{MonitorStorageLocation.monitorStorageLocationId}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardMonitorStorageLocation()
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                MonitorStorageLocation = await ApiService.GetMonitorStorageLocation(Id);
+            }
+            else
+            {
+                MonitorStorageLocation = new MonitorStorageLocation();
+                MonitorStorageLocation.entryDate = DateTime.UtcNow;
+            }
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

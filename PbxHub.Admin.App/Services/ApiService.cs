@@ -183,7 +183,10 @@ namespace PbxHub.Admin.App.Services
         #region MonitorStorageLocation
 
         Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText);
-        Task DeleteMonitorStorageLocation(int locationId);
+        Task<MonitorStorageLocation> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation);
+        Task<MonitorStorageLocation> GetMonitorStorageLocation(int monitorStorageLocationId);
+        Task<MonitorStorageLocation> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation);
+        Task DeleteMonitorStorageLocation(int monitorStorageLocationId);
 
         #endregion
     }
@@ -1535,10 +1538,51 @@ namespace PbxHub.Admin.App.Services
             return (response.Data, response.TotalRecords);
         }
 
-        public async Task DeleteMonitorStorageLocation(int locationId)
+        public async Task<MonitorStorageLocation> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation)
+        {
+            var response = await _httpClient.PostJsonAsync<Response<MonitorStorageLocation>>(
+                $"/api/MonitorStorageLocaions",
+                monitorStorageLocation);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<MonitorStorageLocation> GetMonitorStorageLocation(int monitorStorageLocationId)
+        {
+            var response = await _httpClient.GetJsonAsync<Response<MonitorStorageLocation>>(
+                $"/api/MonitorStorageLocaions/{monitorStorageLocationId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<MonitorStorageLocation> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<MonitorStorageLocation>>(
+                $"/api/MonitorStorageLocaions/{monitorStorageLocationId}",
+                monitorStorageLocation);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task DeleteMonitorStorageLocation(int monitorStorageLocationId)
         {
             await _httpClient.DeleteAsync(
-                $"/api/MonitorStorageLocaions/{locationId}");
+                $"/api/MonitorStorageLocaions/{monitorStorageLocationId}");
         }
 
         #endregion

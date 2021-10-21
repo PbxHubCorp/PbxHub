@@ -10,7 +10,7 @@ namespace PbxHub.Admin.Components.Maintenance
     public partial class MonitorStorageLocationList
     {
         [Parameter]
-        public List<MonitorStorageLocation> Locations { get; set; }
+        public List<MonitorStorageLocation> MonitorStorageLocations { get; set; }
 
         [Parameter]
         public int TotalItems { get; set; }
@@ -43,11 +43,11 @@ namespace PbxHub.Admin.Components.Maintenance
             switch (state.SortLabel)
             {
                 case "location_name":
-                    Locations = (Locations.OrderByDirection(state.SortDirection, o => o.monitorStorageLocationName)).ToList();
+                    MonitorStorageLocations = (MonitorStorageLocations.OrderByDirection(state.SortDirection, o => o.monitorStorageLocationName)).ToList();
                     break;
             }
 
-            return new TableData<MonitorStorageLocation> { TotalItems = TotalItems, Items = Locations };
+            return new TableData<MonitorStorageLocation> { TotalItems = TotalItems, Items = MonitorStorageLocations };
         }
     }
 }

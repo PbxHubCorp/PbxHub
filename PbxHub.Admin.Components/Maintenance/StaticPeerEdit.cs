@@ -19,6 +19,7 @@ namespace PbxHub.Admin.Components.Maintenance
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+
         protected override void OnParametersSet()
         {
             base.OnParametersSet();

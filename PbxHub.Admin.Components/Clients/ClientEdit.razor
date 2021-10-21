@@ -1,27 +1,27 @@
 ﻿@if (ClientModel != null)
 {
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@ClientModel.clientName</MudText>
-}
-else
-{
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Client Name</MudText>
-}
+    @if (ClientModel.clientName != null)
+    {
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@ClientModel.clientName</MudText>
+    }
+    else
+    {
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Client</MudText>
+    }
 
-<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+    <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 
-@if (ClientModel != null)
-{
     <MudCard Style="width:100%;">
         <MudCardContent>
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
                         <MudTextField @bind-Value="@ClientModel.clientName" Label="Client Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly"
-                                        Required="true" RequiredError="Client name is required!" />
+                                      Required="true" RequiredError="Client name is required!" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
                         <MudTextField @bind-Value="@ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" ReadOnly="@ReadOnly"
-                                        RequiredError="Admin email is required!" Validation="@(new EmailAddressAttribute() { ErrorMessage = "The email address is invalid" })" />
+                                      RequiredError="Admin email is required!" Validation="@(new EmailAddressAttribute() { ErrorMessage = "The email address is invalid" })" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
@@ -44,11 +44,11 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
                         <MudNumericField @bind-Value="@ClientModel.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                            ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                                         ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
                         <MudNumericField @bind-Value="@ClientModel.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                            ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                                         ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
@@ -57,13 +57,13 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
                         <MudNumericField @bind-Value="@ClientModel.timeBetweenEachDialerQueryInSeconds" Label="Time Between Each DialQueue" Margin="Margin.Dense" Min="0"
-                                            ReadOnly="@ReadOnly" Variant="Variant.Outlined" />
+                                         ReadOnly="@ReadOnly" Variant="Variant.Outlined" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
                         <MudTextField @bind-Value="@ClientModel.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                        ReadOnly="@(ReadOnly || Permission != UserRole.Administrator)" />
+                                      ReadOnly="@(ReadOnly || Permission != UserRole.Administrator)" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
                         <MudNumericField @bind-Value="@ClientModel.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
