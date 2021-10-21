@@ -22,7 +22,7 @@ namespace PbxHubApi.Controllers
         private readonly IUriService _uris;
 
         /// <summary>
-        ///  Allows the user to add edit and remove Static Peers from the system.
+        /// Allows the user to add edit and remove Static Peers from the system.
         /// </summary>
         public StaticPeersController(IStaticPeerService sps, IUriService uris)
         {
@@ -88,6 +88,11 @@ namespace PbxHubApi.Controllers
             if (!await _sps.StaticPeerExistsById(staticPeerId))
             {
                 return NotFound();
+            }
+
+            if (staticPeerId != staticPeer.StaticPeerId)
+            {
+                return BadRequest();
             }
 
             var peer = await _sps.UpdateStaticPeer(staticPeerId, staticPeer);

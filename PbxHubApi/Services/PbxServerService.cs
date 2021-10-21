@@ -60,7 +60,7 @@ namespace PbxHubApi.Services
             try
             {
                 var pbxSetting = PbxServerDto.FromDto(pbxServer);
-                await _context.AddAsync(pbxSetting);
+                await _context.PbxSettings.AddAsync(pbxSetting);
                 await _context.SaveChangesAsync();
                 return await GetPbxServerByName(pbxSetting.PbxmachineName);
             }

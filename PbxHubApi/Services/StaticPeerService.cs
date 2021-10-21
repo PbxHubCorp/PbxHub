@@ -61,7 +61,7 @@ namespace PbxHubApi.Services
             {
                 var pbxPeer = StaticPeerDto.FromDto(staticPeer);
                 pbxPeer.DefaultDialPlan = Guid.Parse("E14E3EA6-5107-4C95-B594-A24C471D21C1");
-                await _context.AddAsync(pbxPeer);
+                await _context.PbxStaticPeers.AddAsync(pbxPeer);
                 await _context.SaveChangesAsync();
                 return await GetStaticPeerById(pbxPeer.StaticPeerId);
             }
@@ -121,7 +121,7 @@ namespace PbxHubApi.Services
         public async Task<bool> StaticPeerExists(StaticPeerDto staticPeer)
         {
             return await _context.PbxStaticPeers
-                .AnyAsync(x => x.StaticPeerName == staticPeer.StaticPeerName);
+                .AnyAsync(x => x.StaticPeerKey == staticPeer.StaticPeerKey);
         }
 
         public async Task<bool> StaticPeerExistsById(int staticPeerId)

@@ -90,6 +90,11 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
+            if (machineName != pbxServer.HostName)
+            {
+                return BadRequest();
+            }
+
             var server = await _pss.UpdatePbxServer(machineName, pbxServer);
             return server != null ? Ok(new Response<PbxServerDto>(server, "PbxServer was Updated Successfully.")) : BadRequest();
         }

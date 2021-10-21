@@ -7,6 +7,11 @@ namespace PbxHubApi.Common.DtoHelpers
     {
         public static int IPStringToInt(string IPAddrStr)
         {
+            if (IPAddrStr == null)
+            {
+                return 0;
+            }
+
             IPAddress IPAddr = IPAddress.Parse(IPAddrStr);
             byte[] baIP = IPAddr.GetAddressBytes();
             byte tB = baIP[0];
