@@ -18,7 +18,14 @@
             <MudLink Href="@($"{ClientId}/soundfiles/{context.id}")" Underline="Underline.None" Color="Color.Info" Class="mr-2">
                 <MudIcon Icon="@Icons.Material.Outlined.Edit" />
             </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(playStatus, context.soundId))" />
+            @if (!context.playStatus)
+            {
+                <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+            }
+            else
+            {
+                <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+            }
             <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
         </MudTd>
     </RowTemplate>

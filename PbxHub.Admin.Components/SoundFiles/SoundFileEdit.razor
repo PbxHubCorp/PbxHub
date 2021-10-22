@@ -14,7 +14,8 @@
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@SoundFileModel.soundFile" Label="File Name" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
+                        <MudTextField @bind-Value="@SoundFileModel.soundFile" Label="File Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                      Adornment="Adornment.End" AdornmentIcon="@SoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlaySoundHandler())"/>
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

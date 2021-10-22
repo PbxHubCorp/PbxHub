@@ -157,6 +157,7 @@ namespace PbxHub.Admin.App.Services
         Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content);
         Task<SoundFile> GetSoundFile(int id);
         Task<SoundData> GetSoundData(string soundId);
+        Task GetSoundFileData(string soundId);
 
         #endregion
 
@@ -1391,6 +1392,12 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
+        }
+
+        public async Task GetSoundFileData(string soundId)
+        {
+            var response = await _httpClient.GetAsync(
+                $"/api/SoundFiles/SoundFile/{soundId}");
         }
 
         #endregion
