@@ -72,7 +72,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="StaticFiles\" />
+    <Folder Include="StaticFiles\Sounds\" />
   </ItemGroup>
 
 </Project>

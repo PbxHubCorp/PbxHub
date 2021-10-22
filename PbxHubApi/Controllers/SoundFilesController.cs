@@ -21,12 +21,10 @@ namespace PbxHubApi.Controllers
     public class SoundFilesController : ControllerBase
     {
         private readonly ISoundFileService _sfs;
-        private readonly IUriService _uris;
 
-        public SoundFilesController(ISoundFileService sfs, IUriService uris)
+        public SoundFilesController(ISoundFileService sfs)
         {
             _sfs = sfs;
-            _uris = uris;
         }
 
         /// <summary>

@@ -165,7 +165,7 @@ namespace PbxHubApi.Services
 
             if (sf == null && _scontext.Database.CanConnect())
             {
-                sf = await _pcontext.SoundFiles
+                sf = await _scontext.SoundFiles
                     .AsNoTracking()
                     .Where(x => x.SoundId == soundId)
                     .FirstOrDefaultAsync();
