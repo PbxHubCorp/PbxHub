@@ -40,11 +40,18 @@ namespace PbxHub.Admin.Components.AutoAttendants
         [Parameter]
         public EventCallback OnShowDids { get; set; }
 
-        [Inject]
-        public IDialogService DialogService { get; set; }
+        [Parameter]
+        public EventCallback<string> OnPlaySound { get; set; }
+
+        [Parameter]
+        public EventCallback OnPauseSound { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+        private bool OpenSoundPlayStatus { get; set; }
+        private bool CloseSoundPlayStatus { get; set; }
+        private string OpenSoundIcon = Icons.Material.Outlined.PlayArrow;
+        private string CloseSoundIcon = Icons.Material.Outlined.PlayArrow;
 
         private async Task OnSelectTimeZoneHandler()
         {
@@ -142,6 +149,46 @@ namespace PbxHub.Admin.Components.AutoAttendants
                 return startDayStr + " - " + endDayStr + " " + startTimeStr + " to " + endTimeStr;
             }
             return null;
+        }
+
+        private async Task OnPlayOpenSoundHandler()
+        {
+            if (AttendantModel.openGreetingSoundFile != null)
+            {
+                string soundId = AttendantModel.openGreetingSoundFile.soundId;
+                OpenSoundPlayStatus = !OpenSoundPlayStatus;
+
+                if (OpenSoundPlayStatus)
+                {
+                    OpenSoundIcon = Icons.Material.Outlined.Stop;
+                    await OnPlaySound.InvokeAsync(soundId);
+                }
+                else
+                {
+                    OpenSoundIcon = Icons.Material.Outlined.PlayArrow;
+                    await OnPauseSound.InvokeAsync();
+                }
+            }
+        }
+
+        private async Task OnPlayCloseSoundHandler()
+        {
+            if (AttendantModel.closedGreetingSoundFile != null)
+            {
+                string soundId = AttendantModel.closedGreetingSoundFile.soundId;
+                CloseSoundPlayStatus = !CloseSoundPlayStatus;
+
+                if (CloseSoundPlayStatus)
+                {
+                    CloseSoundIcon = Icons.Material.Outlined.Stop;
+                    await OnPlaySound.InvokeAsync(soundId);
+                }
+                else
+                {
+                    CloseSoundIcon = Icons.Material.Outlined.PlayArrow;
+                    await OnPauseSound.InvokeAsync();
+                }
+            }
         }
     }
 }

@@ -4,6 +4,8 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject ILocalStorageService LocalStorageService
+@inject IWebHostEnvironment WebHostEnvironment
+@inject IJSRuntime JSRuntime
 @inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -20,7 +22,9 @@
         <AutoAttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" OnEditRouting="EditRouting"
                            OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))" OnShowDids="ShowDids"
                            OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
-                           OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" />
+                           OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile"
+                           OnPlaySound="PlaySound" OnPauseSound="PauseSound" />
+        <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
     </MudItem>
 </MudGrid>
 
@@ -40,6 +44,7 @@
     private AutoAttendant AutoAttendant { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
+    private string SoundPath { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -249,5 +254,48 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task PlaySound(string soundId)
+    {
+        IsProcessing = true;
+        try
+        {
+            string wwwPath = WebHostEnvironment.WebRootPath;
+
+            var folderName = Path.Combine("assets", "sound");
+            var pathToSave = Path.Combine(WebHostEnvironment.WebRootPath, folderName);
+            if (Directory.Exists(pathToSave) == false)
+            {
+                Directory.CreateDirectory(pathToSave);
+            }
+
+            var fileName = soundId.ToString() + ".wav";
+            var inputPath = Path.Combine(pathToSave, fileName);
+
+            if (File.Exists(inputPath) == false)
+            {
+                var soundData = await ApiService.GetSoundData(soundId);
+                using (var stream = new FileStream(inputPath, FileMode.Create))
+                {
+                    stream.Write(soundData.data);
+                    stream.Close();
+                }
+            }
+
+            SoundPath = "\\assets\\sound\\" + fileName;
+            await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task PauseSound()
+    {
+        await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
     }
 }
