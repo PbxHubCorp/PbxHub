@@ -384,10 +384,10 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("DestinationTypes")]
-        public async Task<ActionResult<List<DestinationType>>> DestinationTypes()
+        public async Task<ActionResult<IEnumerable<DestinationType>>> DestinationTypes()
         {
             var destinationTypes = await _cs.GetDetinationTypes();
-            return Ok(new Response<List<DestinationType>>(destinationTypes, "Get DestinationTypes Successful"));
+            return Ok(new Response<IEnumerable<DestinationType>>(destinationTypes));
         }
 
         /// <summary>

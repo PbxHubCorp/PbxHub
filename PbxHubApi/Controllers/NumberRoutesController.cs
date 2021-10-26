@@ -73,7 +73,7 @@ namespace PbxHubApi.Controllers
 
             var numberRoute = await _nrs.CreateNumberRoute(clientId, nr);
 
-            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -128,7 +128,7 @@ namespace PbxHubApi.Controllers
 
             var numberRoute = await _nrs.UpdateNumberRoute(numberRouteId, nr);
 
-            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>

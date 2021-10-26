@@ -167,7 +167,7 @@ namespace PbxHubApi.Controllers
         /// <param name="extensionName"></param>
         /// <returns></returns>
         [HttpDelete("Extensions/{callFlowId}/{extensionName}")]
-        public async Task<ActionResult<CallFlow>> DeleteExtension(int callFlowId, string extensionName)
+        public async Task<ActionResult> DeleteExtension(int callFlowId, string extensionName)
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
@@ -181,7 +181,7 @@ namespace PbxHubApi.Controllers
 
             var callFlow = await _cfs.DeleteExtension(callFlowId, extensionName);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Extension was Deleted Successfully.")) : BadRequest();
+            return callFlow != null ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -245,7 +245,7 @@ namespace PbxHubApi.Controllers
         /// <param name="stepId"></param>
         /// <returns></returns>
         [HttpDelete("Steps/{callflowId}/{stepId}")]
-        public async Task<ActionResult<CallFlow>> DeleteStep(int callFlowId, int stepId)
+        public async Task<ActionResult> DeleteStep(int callFlowId, int stepId)
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
@@ -259,7 +259,7 @@ namespace PbxHubApi.Controllers
 
             var callFlow = await _cfs.DeleteStep(callFlowId, stepId);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Step was Deleted Successfully.")) : BadRequest();
+            return callFlow != null ? NoContent() : BadRequest();
         }
 
         /// <summary>

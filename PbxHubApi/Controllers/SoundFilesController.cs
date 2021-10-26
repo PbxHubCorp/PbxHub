@@ -74,7 +74,7 @@ namespace PbxHubApi.Controllers
                         System.IO.File.Delete(inputPath);
                         System.IO.File.Delete(outputPath);
 
-                        return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto)) : BadRequest();
+                        return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) : BadRequest();
                     }
                 }
                 else
