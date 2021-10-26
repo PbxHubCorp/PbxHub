@@ -21,9 +21,9 @@ namespace PbxHub.Admin.App.Services
         Task<IEnumerable<Client>> GetClients();
         Task<(IEnumerable<Client>, int)> GetClients(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Client>> GetClients(int clientId);
-        Task<Client> CreateClient(Client client);
+        Task<(Client, string)> CreateClient(Client client);
         Task<Client> GetClient(int clientId);
-        Task<Client> UpdateClient(int clientId, Client client);
+        Task<(Client, string)> UpdateClient(int clientId, Client client);
         Task DeleteClient(int clientId);
         Task<(bool, string)> GetPermission(string email, string password);
         Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize, string searchText);
@@ -51,9 +51,9 @@ namespace PbxHub.Admin.App.Services
 
         #region AutoAttendant
 
-        Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant);
+        Task<(AutoAttendant, string)> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant);
         Task<AutoAttendant> GetAutoAttendant(int autoAttendantId);
-        Task<AutoAttendant> UpdateAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant);
+        Task<(AutoAttendant, string)> UpdateAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant);
         Task DeleteAutoAttendant(int autoAttendantId);
         Task<AutoAttendant> GetTemplateAutoAttendant(int clientId);
         Task<GreetingSound> AssignSound(int autoAttendantId, GreetingType type, SoundFile soundFile);
@@ -62,9 +62,9 @@ namespace PbxHub.Admin.App.Services
 
         #region User
 
-        Task<User> CreateUser(int clientId, User user);
+        Task<(User, string)> CreateUser(int clientId, User user);
         Task<User> GetUser(int userId);
-        Task<User> UpdateUser(int userId, User user);
+        Task<(User, string)> UpdateUser(int userId, User user);
         Task DeleteUser(int userId);
         Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
         Task<IEnumerable<LicenseType>> GetLicenseTypes();
@@ -73,21 +73,21 @@ namespace PbxHub.Admin.App.Services
 
         #region Queue
 
-        Task<Queue> CreateQueue(int clientId, Queue queue);
+        Task<(Queue, string)> CreateQueue(int clientId, Queue queue);
         Task<Queue> GetQueue(int queueId);
-        Task<Queue> UpdateQueue(int queueId, Queue queue);
+        Task<(Queue, string)> UpdateQueue(int queueId, Queue queue);
         Task DeleteQueue(int queueId);
         Task<IEnumerable<QueueType>> GetQueueTypes();
         Task<(IEnumerable<QueueMember>, int)> GetQueueMembers(int queueId, int pageNumber, int pageSize);
         Task<IEnumerable<QueueMember>> GetQueueMembers(int queueId);
-        Task<IEnumerable<QueueMember>> AddQueueMembers(int queueId, User[] users);
+        Task<(IEnumerable<QueueMember>, string)> AddQueueMembers(int queueId, User[] users);
         Task<IEnumerable<User>> GetEligibleQueueMembers(int queueId);
         Task<(IEnumerable<User>, int)> GetEligibleQueueMembers(int queueId, int pageNumber, int pageSize, string searchText);
-        Task<QueueMember> UpdateQueueMember(int memberId, QueueMember queueMember);
+        Task<(QueueMember, string)> UpdateQueueMember(int memberId, QueueMember queueMember);
         Task DeleteQueueMember(int memberId);
         Task<(IEnumerable<QueueSupervisor>, int)> GetQueueSupervisors(int queueId, int pageNumber, int pageSize);
         Task<IEnumerable<QueueSupervisor>> GetQueueSupervisors(int queueId);
-        Task<IEnumerable<QueueSupervisor>> AddQueueSupervisors(int queueId, User[] users);
+        Task<(IEnumerable<QueueSupervisor>, string)> AddQueueSupervisors(int queueId, User[] users);
         Task<IEnumerable<User>> GetEligibleQueueSupervisors(int queueId);
         Task<(IEnumerable<User>, int)> GetEligibleQueueSupervisors(int queueId, int pageNumber, int pageSize, string searchText);
         Task DeleteQueueSupervisor(int supervisorId);
@@ -96,9 +96,9 @@ namespace PbxHub.Admin.App.Services
 
         #region CallerIdPool
 
-        Task<CallerIdPool> CreateCallerIdPool(int clientId, CallerIdPool callerIdPool);
+        Task<(CallerIdPool, string)> CreateCallerIdPool(int clientId, CallerIdPool callerIdPool);
         Task<CallerIdPool> GetCallerIdPool(int poolId);
-        Task<CallerIdPool> UpdateCallerIdPool(int poolId, CallerIdPool callerIdPool);
+        Task<(CallerIdPool, string)> UpdateCallerIdPool(int poolId, CallerIdPool callerIdPool);
         Task DeleteCallerIdPool(int poolId);
         Task<IEnumerable<PoolType>> GetCallerIdPoolTypes();
 
@@ -106,15 +106,15 @@ namespace PbxHub.Admin.App.Services
 
         #region CallFlow
 
-        Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow);
+        Task<(CallFlow, string)> CreateCallFlow(int clientId, CallFlow callFlow);
         Task<CallFlow> GetCallFlow(int callFlowId);
-        Task<CallFlow> UpdateCallFlow(int callFlowId, CallFlow callFlow);
+        Task<(CallFlow, string)> UpdateCallFlow(int callFlowId, CallFlow callFlow);
         Task DeleteCallFlow(int callFlowId);
-        Task<CallFlow> CreateExtension(int callFlowId, Extension extension);
-        Task<CallFlow> UpdateExtensions(int callFlowId, List<Extension> extensions);
+        Task<(CallFlow, string)> CreateExtension(int callFlowId, Extension extension);
+        Task<(CallFlow, string)> UpdateExtensions(int callFlowId, List<Extension> extensions);
         Task DeleteExtension(int callFlowId, string extensionName);
-        Task<CallFlow> CreateStep(int callFlowId, Step step);
-        Task<CallFlow> UpdateStep(int callFlowId, Step step);
+        Task<(CallFlow, string)> CreateStep(int callFlowId, Step step);
+        Task<(CallFlow, string)> UpdateStep(int callFlowId, Step step);
         Task DeleteStep(int callFlowId, int stepId);
         Task<CallFlow> GetTemplateCallFlow(int clientId);
         Task<IEnumerable<DestinationType>> GetCallFlowDestinationTypes();
@@ -123,9 +123,9 @@ namespace PbxHub.Admin.App.Services
 
         #region NumberRoute
 
-        Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute);
+        Task<(NumberRoute, string)> CreateNumberRoute(int clientId, NumberRoute numberRoute);
         Task<NumberRoute> GetNumberRoute(int numberRouteId);
-        Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute);
+        Task<(NumberRoute, string)> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute);
         Task DeleteNumberRoute(int numberRouteId);
         Task<(IEnumerable<PhoneNumber>, int)> GetEligiblePhoneNumbers(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId);
@@ -136,9 +136,9 @@ namespace PbxHub.Admin.App.Services
 
         #region BlockNumber
 
-        Task<BlockNumber> CreateBlockNumber(int clientId, BlockNumber blockNumber);
+        Task<(BlockNumber, string)> CreateBlockNumber(int clientId, BlockNumber blockNumber);
         Task<BlockNumber> GetBlockNumber(int blockNumberId);
-        Task<BlockNumber> UpdateBlockNumber(int blockNumberId, BlockNumber blockNumber);
+        Task<(BlockNumber, string)> UpdateBlockNumber(int blockNumberId, BlockNumber blockNumber);
         Task DeleteBlockNumber(int blockNumberId);
 
         #endregion
@@ -146,15 +146,15 @@ namespace PbxHub.Admin.App.Services
         #region RootPhoneNumber
 
         Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
-        Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber);
-        Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber);
+        Task<(RootPhoneNumber, string)> CreateRootPhoneNumber(PhoneNumber phoneNumber);
+        Task<(RootPhoneNumber, string)> UpdateRootPhoneNumber(PhoneNumber phoneNumber);
         Task DeleteRootPhoneNumber(int id);
 
         #endregion
 
         #region SoundFile
         
-        Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content);
+        Task<(SoundFile, string)> UploadSoundFile(int clientId, MultipartFormDataContent content);
         Task<SoundFile> GetSoundFile(int id);
         Task<SoundData> GetSoundData(string soundId);
         Task GetSoundFileData(string soundId);
@@ -164,9 +164,9 @@ namespace PbxHub.Admin.App.Services
         #region PbxServer
 
         Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText);
-        Task<PbxServer> CreatePbxServer(PbxServer server);
+        Task<(PbxServer, string)> CreatePbxServer(PbxServer server);
         Task<PbxServer> GetPbxServer(string machineName);
-        Task<PbxServer> UpdatePbxServer(string machineName, PbxServer server);
+        Task<(PbxServer, string)> UpdatePbxServer(string machineName, PbxServer server);
         Task DeletePbxServer(string machineName);
 
         #endregion
@@ -174,9 +174,9 @@ namespace PbxHub.Admin.App.Services
         #region StaticPeer
 
         Task<(IEnumerable<StaticPeer>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText);
-        Task<StaticPeer> CreateStaticPeer(StaticPeer staticPeer);
+        Task<(StaticPeer, string)> CreateStaticPeer(StaticPeer staticPeer);
         Task<StaticPeer> GetStaticPeer(int staticPeerId);
-        Task<StaticPeer> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer);
+        Task<(StaticPeer, string)> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer);
         Task DeleteStaticPeer(int staticPeerId);
 
         #endregion
@@ -184,9 +184,9 @@ namespace PbxHub.Admin.App.Services
         #region MonitorStorageLocation
 
         Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText);
-        Task<MonitorStorageLocation> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation);
+        Task<(MonitorStorageLocation, string)> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation);
         Task<MonitorStorageLocation> GetMonitorStorageLocation(int monitorStorageLocationId);
-        Task<MonitorStorageLocation> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation);
+        Task<(MonitorStorageLocation, string)> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation);
         Task DeleteMonitorStorageLocation(int monitorStorageLocationId);
 
         #endregion
@@ -258,7 +258,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<Client> CreateClient(Client client)
+        public async Task<(Client, string)> CreateClient(Client client)
         {
             var response = await _httpClient.PostJsonAsync<Response<Client>>(
                 $"/api/Clients",
@@ -269,7 +269,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<Client> GetClient(int clientId)
@@ -285,7 +285,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<Client> UpdateClient(int clientId, Client client)
+        public async Task<(Client, string)> UpdateClient(int clientId, Client client)
         {
             var response = await _httpClient.PutJsonAsync<Response<Client>>(
                 $"/api/Clients/{clientId}",
@@ -295,7 +295,7 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteClient(int clientId)
@@ -565,7 +565,7 @@ namespace PbxHub.Admin.App.Services
 
         #region AutoAttendant
 
-        public async Task<AutoAttendant> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant)
+        public async Task<(AutoAttendant, string)> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant)
         {
             var response = await _httpClient.PostJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/{clientId}",
@@ -576,7 +576,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<AutoAttendant> GetAutoAttendant(int autoAttendantId)
@@ -592,7 +592,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<AutoAttendant> UpdateAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant)
+        public async Task<(AutoAttendant, string)> UpdateAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant)
         {
             var response = await _httpClient.PutJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/{autoAttendantId}",
@@ -603,7 +603,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteAutoAttendant(int autoAttendantId)
@@ -642,7 +642,7 @@ namespace PbxHub.Admin.App.Services
 
         #region User
 
-        public async Task<User> CreateUser(int clientId, User user)
+        public async Task<(User, string)> CreateUser(int clientId, User user)
         {
             var response = await _httpClient.PostJsonAsync<Response<User>>(
                 $"/api/Users/{clientId}",
@@ -653,7 +653,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<User> GetUser(int userId)
@@ -669,7 +669,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<User> UpdateUser(int userId, User user)
+        public async Task<(User, string)> UpdateUser(int userId, User user)
         {
             var response = await _httpClient.PutJsonAsync<Response<User>>(
                 $"/api/Users/{userId}",
@@ -679,7 +679,7 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteUser(int userId)
@@ -718,7 +718,7 @@ namespace PbxHub.Admin.App.Services
 
         #region Queue
 
-        public async Task<Queue> CreateQueue(int clientId, Queue queue)
+        public async Task<(Queue, string)> CreateQueue(int clientId, Queue queue)
         {
             var response = await _httpClient.PostJsonAsync<Response<Queue>>(
                 $"/api/Queues/{clientId}",
@@ -729,7 +729,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<Queue> GetQueue(int queueId)
@@ -745,7 +745,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<Queue> UpdateQueue(int queueId, Queue queue)
+        public async Task<(Queue, string)> UpdateQueue(int queueId, Queue queue)
         {
             var response = await _httpClient.PutJsonAsync<Response<Queue>>(
                 $"/api/Queues/{queueId}",
@@ -756,7 +756,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteQueue(int queueId)
@@ -803,7 +803,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<IEnumerable<QueueMember>> AddQueueMembers(int queueId, User[] users)
+        public async Task<(IEnumerable<QueueMember>, string)> AddQueueMembers(int queueId, User[] users)
         {
             var response = await _httpClient.PostJsonAsync<Response<IEnumerable<QueueMember>>>(
                 $"/api/Queues/Members/{queueId}", users);
@@ -812,7 +812,7 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<IEnumerable<User>> GetEligibleQueueMembers(int queueId)
@@ -841,7 +841,7 @@ namespace PbxHub.Admin.App.Services
             return (response.Data, response.TotalRecords);
         }
 
-        public async Task<QueueMember> UpdateQueueMember(int memberId, QueueMember queueMember)
+        public async Task<(QueueMember, string)> UpdateQueueMember(int memberId, QueueMember queueMember)
         {
             var response = await _httpClient.PutJsonAsync<Response<QueueMember>>(
                 $"/api/QueueMembers/{memberId}",
@@ -852,7 +852,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteQueueMember(int memberId)
@@ -887,7 +887,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<IEnumerable<QueueSupervisor>> AddQueueSupervisors(int queueId, User[] users)
+        public async Task<(IEnumerable<QueueSupervisor>, string)> AddQueueSupervisors(int queueId, User[] users)
         {
             var response = await _httpClient.PostJsonAsync<Response<IEnumerable<QueueSupervisor>>>(
                 $"/api/Queues/Supervisors/{queueId}", users);
@@ -896,7 +896,7 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<IEnumerable<User>> GetEligibleQueueSupervisors(int queueId)
@@ -934,7 +934,7 @@ namespace PbxHub.Admin.App.Services
 
         #region CallerIdPool
 
-        public async Task<CallerIdPool> CreateCallerIdPool(int clientId, CallerIdPool callerIdPool)
+        public async Task<(CallerIdPool, string)> CreateCallerIdPool(int clientId, CallerIdPool callerIdPool)
         {
             var response = await _httpClient.PostJsonAsync<Response<CallerIdPool>>(
                 $"/api/CallerIdPools/{clientId}",
@@ -945,7 +945,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<CallerIdPool> GetCallerIdPool(int poolId)
@@ -961,7 +961,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<CallerIdPool> UpdateCallerIdPool(int poolId, CallerIdPool callerIdPool)
+        public async Task<(CallerIdPool, string)> UpdateCallerIdPool(int poolId, CallerIdPool callerIdPool)
         {
             var response = await _httpClient.PutJsonAsync<Response<CallerIdPool>>(
                 $"/api/CallerIdPools/{poolId}",
@@ -972,7 +972,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteCallerIdPool(int poolId)
@@ -998,7 +998,7 @@ namespace PbxHub.Admin.App.Services
 
         #region CallFlow
 
-        public async Task<CallFlow> CreateCallFlow(int clientId, CallFlow callFlow)
+        public async Task<(CallFlow, string)> CreateCallFlow(int clientId, CallFlow callFlow)
         {
             var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/{clientId}",
@@ -1009,7 +1009,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<CallFlow> GetCallFlow(int callFlowId)
@@ -1025,7 +1025,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<CallFlow> UpdateCallFlow(int callFlowId, CallFlow callFlow)
+        public async Task<(CallFlow, string)> UpdateCallFlow(int callFlowId, CallFlow callFlow)
         {
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/{callFlowId}",
@@ -1036,7 +1036,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteCallFlow(int callFlowId)
@@ -1045,7 +1045,7 @@ namespace PbxHub.Admin.App.Services
                 $"/api/CallFlows/{callFlowId}");
         }
 
-        public async Task<CallFlow> CreateExtension(int callFlowId, Extension extension)
+        public async Task<(CallFlow, string)> CreateExtension(int callFlowId, Extension extension)
         {
             var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Extensions/{callFlowId}",
@@ -1056,10 +1056,10 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
-        public async Task<CallFlow> UpdateExtensions(int callFlowId, List<Extension> extensions)
+        public async Task<(CallFlow, string)> UpdateExtensions(int callFlowId, List<Extension> extensions)
         {
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Extensions/{callFlowId}",
@@ -1070,7 +1070,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteExtension(int callFlowId, string extensionName)
@@ -1079,7 +1079,7 @@ namespace PbxHub.Admin.App.Services
                 $"/api/CallFlows/Extensions/{callFlowId}/{extensionName}");
         }
 
-        public async Task<CallFlow> CreateStep(int callFlowId, Step step)
+        public async Task<(CallFlow, string)> CreateStep(int callFlowId, Step step)
         {
             var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Steps/{callFlowId}",
@@ -1089,10 +1089,10 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
-        public async Task<CallFlow> UpdateStep(int callFlowId, Step step)
+        public async Task<(CallFlow, string)> UpdateStep(int callFlowId, Step step)
         {
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Steps/{callFlowId}",
@@ -1102,7 +1102,7 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteStep(int callFlowId, int stepId)
@@ -1141,7 +1141,7 @@ namespace PbxHub.Admin.App.Services
 
         #region NumberRoute
 
-        public async Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute numberRoute)
+        public async Task<(NumberRoute, string)> CreateNumberRoute(int clientId, NumberRoute numberRoute)
         {
             var response = await _httpClient.PostJsonAsync<Response<NumberRoute>>(
                 $"/api/NumberRoutes/{clientId}",
@@ -1152,7 +1152,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<NumberRoute> GetNumberRoute(int numberRouteId)
@@ -1168,7 +1168,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute)
+        public async Task<(NumberRoute, string)> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute)
         {
             var response = await _httpClient.PutJsonAsync<Response<NumberRoute>>(
                 $"/api/NumberRoutes/{numberRouteId}",
@@ -1178,7 +1178,7 @@ namespace PbxHub.Admin.App.Services
             {
                 throw new ResponseException(response.Error);
             }
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteNumberRoute(int numberRouteId)
@@ -1242,7 +1242,7 @@ namespace PbxHub.Admin.App.Services
 
         #region BlockNumber
 
-        public async Task<BlockNumber> CreateBlockNumber(int clientId, BlockNumber blockNumber)
+        public async Task<(BlockNumber, string)> CreateBlockNumber(int clientId, BlockNumber blockNumber)
         {
             var response = await _httpClient.PostJsonAsync<Response<BlockNumber>>(
                 $"/api/BlockNumbers/{clientId}",
@@ -1253,7 +1253,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<BlockNumber> GetBlockNumber(int blockNumberId)
@@ -1269,7 +1269,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<BlockNumber> UpdateBlockNumber(int blockNumberId, BlockNumber blockNumber)
+        public async Task<(BlockNumber, string)> UpdateBlockNumber(int blockNumberId, BlockNumber blockNumber)
         {
             var response = await _httpClient.PutJsonAsync<Response<BlockNumber>>(
                 $"/api/BlockNumbers/{blockNumberId}",
@@ -1280,7 +1280,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteBlockNumber(int blockNumberId)
@@ -1306,7 +1306,7 @@ namespace PbxHub.Admin.App.Services
             return (response.Data, response.TotalRecords);
         }
 
-        public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumber phoneNumber)
+        public async Task<(RootPhoneNumber, string)> CreateRootPhoneNumber(PhoneNumber phoneNumber)
         {
             var response = await _httpClient.PostJsonAsync<Response<RootPhoneNumber>>(
                 $"/api/RootPhoneNumbers",
@@ -1317,10 +1317,10 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
-        public async Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumber phoneNumber)
+        public async Task<(RootPhoneNumber, string)> UpdateRootPhoneNumber(PhoneNumber phoneNumber)
         {
             var response = await _httpClient.PutJsonAsync<Response<RootPhoneNumber>>(
                 $"/api/RootPhoneNumbers",
@@ -1331,7 +1331,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteRootPhoneNumber(int id)
@@ -1344,7 +1344,7 @@ namespace PbxHub.Admin.App.Services
 
         #region SoundFile
 
-        public async Task<SoundFile> UploadSoundFile(int clientId, MultipartFormDataContent content)
+        public async Task<(SoundFile, string)> UploadSoundFile(int clientId, MultipartFormDataContent content)
         {
             var response = await _httpClient.PostAsync(
                 $"/api/SoundFiles/Upload/{clientId}",
@@ -1352,7 +1352,7 @@ namespace PbxHub.Admin.App.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return null;
+                throw new Exception();
             }
 
             var result = JsonSerializer.Deserialize<Response<SoundFile>>(
@@ -1362,10 +1362,10 @@ namespace PbxHub.Admin.App.Services
 
             if (!result.Succeeded)
             {
-                return null;
+                throw new ResponseException(result.Error);
             }
 
-            return result.Data;
+            return (result.Data, result.Message);
         }
 
         public async Task<SoundFile> GetSoundFile(int id)
@@ -1417,7 +1417,7 @@ namespace PbxHub.Admin.App.Services
             return (response.Data, response.TotalRecords);
         }
 
-        public async Task<PbxServer> CreatePbxServer(PbxServer server)
+        public async Task<(PbxServer, string)> CreatePbxServer(PbxServer server)
         {
             var response = await _httpClient.PostJsonAsync<Response<PbxServer>>(
                 $"/api/PbxServers",
@@ -1428,7 +1428,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<PbxServer> GetPbxServer(string machineName)
@@ -1444,7 +1444,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<PbxServer> UpdatePbxServer(string machineName, PbxServer server)
+        public async Task<(PbxServer, string)> UpdatePbxServer(string machineName, PbxServer server)
         {
             var response = await _httpClient.PutJsonAsync<Response<PbxServer>>(
                 $"/api/PbxServers/{machineName}",
@@ -1455,7 +1455,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeletePbxServer(string machineName)
@@ -1481,7 +1481,7 @@ namespace PbxHub.Admin.App.Services
             return (response.Data, response.TotalRecords);
         }
 
-        public async Task<StaticPeer> CreateStaticPeer(StaticPeer staticPeer)
+        public async Task<(StaticPeer, string)> CreateStaticPeer(StaticPeer staticPeer)
         {
             var response = await _httpClient.PostJsonAsync<Response<StaticPeer>>(
                 $"/api/StaticPeers",
@@ -1492,7 +1492,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<StaticPeer> GetStaticPeer(int staticPeerId)
@@ -1508,7 +1508,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<StaticPeer> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer)
+        public async Task<(StaticPeer, string)> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer)
         {
             var response = await _httpClient.PutJsonAsync<Response<StaticPeer>>(
                 $"/api/StaticPeers/{staticPeerId}",
@@ -1519,7 +1519,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteStaticPeer(int staticPeerId)
@@ -1545,7 +1545,7 @@ namespace PbxHub.Admin.App.Services
             return (response.Data, response.TotalRecords);
         }
 
-        public async Task<MonitorStorageLocation> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation)
+        public async Task<(MonitorStorageLocation, string)> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation)
         {
             var response = await _httpClient.PostJsonAsync<Response<MonitorStorageLocation>>(
                 $"/api/MonitorStorageLocaions",
@@ -1556,7 +1556,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task<MonitorStorageLocation> GetMonitorStorageLocation(int monitorStorageLocationId)
@@ -1572,7 +1572,7 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<MonitorStorageLocation> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation)
+        public async Task<(MonitorStorageLocation, string)> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation)
         {
             var response = await _httpClient.PutJsonAsync<Response<MonitorStorageLocation>>(
                 $"/api/MonitorStorageLocaions/{monitorStorageLocationId}",
@@ -1583,7 +1583,7 @@ namespace PbxHub.Admin.App.Services
                 throw new ResponseException(response.Error);
             }
 
-            return response.Data;
+            return (response.Data, response.Message);
         }
 
         public async Task DeleteMonitorStorageLocation(int monitorStorageLocationId)

@@ -84,8 +84,17 @@
             name: "file",
             fileName: file.Name);
 
-        var openFile = await ApiService.UploadSoundFile(ClientId, content);
-        StateHasChanged();
+        try
+        {
+            var (openFile, message) = await ApiService.UploadSoundFile(ClientId, content);
+            StateHasChanged();
+            await Layout.AddNotification(message, NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
     }
 
     private async Task PlaySound(string soundId)

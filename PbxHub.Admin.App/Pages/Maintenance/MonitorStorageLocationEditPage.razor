@@ -74,16 +74,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                MonitorStorageLocation = await ApiService.UpdateMonitorStorageLocation(Id, monitorStorageLocation);
+                var (_monitorStorageLocation, _message) = await ApiService.UpdateMonitorStorageLocation(Id, monitorStorageLocation);
+                MonitorStorageLocation = _monitorStorageLocation;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                MonitorStorageLocation = await ApiService.CreateMonitorStorageLocation(monitorStorageLocation);
+                var (_monitorStorageLocation, _message) = await ApiService.CreateMonitorStorageLocation(monitorStorageLocation);
+                MonitorStorageLocation = _monitorStorageLocation;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}locations/{MonitorStorageLocation.monitorStorageLocationId}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {

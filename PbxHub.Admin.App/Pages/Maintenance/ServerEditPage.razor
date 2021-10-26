@@ -72,16 +72,22 @@
         IsProcessing = true;
         try
         {
+            string messge = string.Empty;
             if (IsEditPage)
             {
-                Server = await ApiService.UpdatePbxServer(MachineName, server);
+                var (_server, _message) = await ApiService.UpdatePbxServer(MachineName, server);
+                Server = _server;
+                messge = _message;
                 StateHasChanged();
             }
             else
             {
-                Server = await ApiService.CreatePbxServer(server);
+                var (_server, _message) = await ApiService.CreatePbxServer(server);
+                Server = _server;
+                messge = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}pbxservers/{Server.hostName}");
             }
+            await Layout.AddNotification(messge, NotificationType.Success);
         }
         catch (Exception ex)
         {

@@ -134,16 +134,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                AutoAttendant = await ApiService.UpdateAutoAttendant(Id, attendant);
+                var (_autoAttendant, _message) = await ApiService.UpdateAutoAttendant(Id, attendant);
+                AutoAttendant = _autoAttendant;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                AutoAttendant = await ApiService.CreateAutoAttendant(ClientId, attendant);
+                var (_autoAttendant, _message) = await ApiService.CreateAutoAttendant(ClientId, attendant);
+                AutoAttendant = _autoAttendant;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -211,7 +217,7 @@
         IsProcessing = true;
         try
         {
-            var openFile = await ApiService.UploadSoundFile(ClientId, content);
+            var (openFile, message) = await ApiService.UploadSoundFile(ClientId, content);
             if (openFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
@@ -222,6 +228,7 @@
                 };
             }
             StateHasChanged();
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -236,7 +243,7 @@
         IsProcessing = true;
         try
         {
-            var closeFile = await ApiService.UploadSoundFile(ClientId, content);
+            var (closeFile, message) = await ApiService.UploadSoundFile(ClientId, content);
             if (closeFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
@@ -247,6 +254,7 @@
                 };
             }
             StateHasChanged();
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {

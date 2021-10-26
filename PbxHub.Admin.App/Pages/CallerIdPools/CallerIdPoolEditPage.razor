@@ -83,16 +83,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                CallerIdPool = await ApiService.UpdateCallerIdPool(Id, callerIdPool);
+                var (_callerIdPool, _message) = await ApiService.UpdateCallerIdPool(Id, callerIdPool);
+                CallerIdPool = _callerIdPool;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                CallerIdPool = await ApiService.CreateCallerIdPool(ClientId, callerIdPool);
+                var (_callerIdPool, _message) = await ApiService.CreateCallerIdPool(ClientId, callerIdPool);
+                CallerIdPool = _callerIdPool;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {

@@ -82,8 +82,10 @@
         IsProcessing = true;
         try
         {
-            User = await ApiService.UpdateUser(UserId, user);
+            var (_user, _message) = await ApiService.UpdateUser(UserId, user);
+            User = _user;
             StateHasChanged();
+            await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
         {

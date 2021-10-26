@@ -73,16 +73,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                StaticPeer = await ApiService.UpdateStaticPeer(Id, staticPeer);
+                var (_staticPeer, _message) = await ApiService.UpdateStaticPeer(Id, staticPeer);
+                StaticPeer = _staticPeer;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                StaticPeer = await ApiService.CreateStaticPeer(staticPeer);
+                var (_staticPeer, _message) = await ApiService.CreateStaticPeer(staticPeer);
+                StaticPeer = _staticPeer;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}staticpeers/{StaticPeer.staticPeerId}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
