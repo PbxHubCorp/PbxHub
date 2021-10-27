@@ -22,7 +22,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public CallerIdPoolsController(ICallerIdPoolService cips, IClientService cs)
+        public CallerIdPoolsController(
+            ICallerIdPoolService cips, IClientService cs)
         {
             _cips = cips;
             _cs = cs;
@@ -35,7 +36,8 @@ namespace PbxHubApi.Controllers
         /// <param name="pool"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<CallerIdPool>> Create(int clientId, CallerIdPool pool)
+        public async Task<ActionResult<CallerIdPool>> Create(
+            [FromRoute] int clientId, [FromBody] CallerIdPool pool)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -75,7 +77,8 @@ namespace PbxHubApi.Controllers
         /// <param name="poolId"></param>
         /// <returns></returns>
         [HttpGet("{poolId}")]
-        public async Task<ActionResult<CallerIdPool>> Get(int poolId)
+        public async Task<ActionResult<CallerIdPool>> Get(
+            [FromRoute] int poolId)
         {
             var callerIdPool = await _cips.GetCallerIdPoolById(poolId);
             return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool)) : NotFound();
@@ -88,7 +91,8 @@ namespace PbxHubApi.Controllers
         /// <param name="pool"></param>
         /// <returns></returns>
         [HttpPut("{poolId}")]
-        public async Task<ActionResult<CallerIdPool>> Update(int poolId, CallerIdPool pool)
+        public async Task<ActionResult<CallerIdPool>> Update(
+            [FromRoute] int poolId, [FromBody] CallerIdPool pool)
         {
             if (!await _cips.CallerIdPoolExistsById(poolId))
             {
@@ -106,7 +110,8 @@ namespace PbxHubApi.Controllers
         /// <param name="poolId"></param>
         /// <returns></returns>
         [HttpDelete("{poolId}")]
-        public async Task<ActionResult> Delete(int poolId)
+        public async Task<ActionResult> Delete(
+            [FromRoute] int poolId)
         {
             if (!await _cips.CallerIdPoolExistsById(poolId))
             {

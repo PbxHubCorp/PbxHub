@@ -24,7 +24,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to add edit and remove MonitorStorageLocation from the system.
         /// </summary>
-        public MonitorStorageLocaionsController(IMonitorStorageLocatioinService msls, IUriService uris)
+        public MonitorStorageLocaionsController(
+            IMonitorStorageLocatioinService msls, IUriService uris)
         {
             _msls = msls;
             _uris = uris;
@@ -37,7 +38,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<MonitorStorageLocationDto>>> GetMonitorStorageLocations([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<MonitorStorageLocationDto>>> GetMonitorStorageLocations(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
@@ -53,7 +55,8 @@ namespace PbxHubApi.Controllers
         /// <param name="monitorStorageLocationDto"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<MonitorStorageLocationDto>> Create([FromBody] MonitorStorageLocationDto monitorStorageLocationDto)
+        public async Task<ActionResult<MonitorStorageLocationDto>> Create(
+            [FromBody] MonitorStorageLocationDto monitorStorageLocationDto)
         {
             if (await _msls.MonitorStorageLocationExists(monitorStorageLocationDto))
             {
@@ -70,7 +73,8 @@ namespace PbxHubApi.Controllers
         /// <param name="monitorStorageLocationId"></param>
         /// <returns></returns>
         [HttpGet("{monitorStorageLocationId}")]
-        public async Task<ActionResult<MonitorStorageLocationDto>> Get(int monitorStorageLocationId)
+        public async Task<ActionResult<MonitorStorageLocationDto>> Get(
+            [FromRoute] int monitorStorageLocationId)
         {
             var monitorStorageLocation = await _msls.GetMonitorStorageLocationById(monitorStorageLocationId);
             return monitorStorageLocation != null ? Ok(new Response<MonitorStorageLocationDto>(monitorStorageLocation)) : NotFound();
@@ -83,7 +87,8 @@ namespace PbxHubApi.Controllers
         /// <param name="monitorStorageLocationDto"></param>
         /// <returns></returns>
         [HttpPut("{monitorStorageLocationId}")]
-        public async Task<ActionResult<MonitorStorageLocationDto>> Update(int monitorStorageLocationId, [FromBody] MonitorStorageLocationDto monitorStorageLocationDto)
+        public async Task<ActionResult<MonitorStorageLocationDto>> Update(
+            [FromRoute] int monitorStorageLocationId, [FromBody] MonitorStorageLocationDto monitorStorageLocationDto)
         {
             if (!await _msls.MonitorStorageLocationExistsById(monitorStorageLocationId))
             {
@@ -105,7 +110,8 @@ namespace PbxHubApi.Controllers
         /// <param name="monitorStorageLocationId"></param>
         /// <returns></returns>
         [HttpDelete("{monitorStorageLocationId}")]
-        public async Task<IActionResult> Delete(int monitorStorageLocationId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int monitorStorageLocationId)
         {
             if (!await _msls.MonitorStorageLocationExistsById(monitorStorageLocationId))
             {

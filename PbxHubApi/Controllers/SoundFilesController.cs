@@ -22,7 +22,8 @@ namespace PbxHubApi.Controllers
     {
         private readonly ISoundFileService _sfs;
 
-        public SoundFilesController(ISoundFileService sfs)
+        public SoundFilesController(
+            ISoundFileService sfs)
         {
             _sfs = sfs;
         }
@@ -34,7 +35,8 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [Route("Upload/{clientId}")]
         [HttpPost, DisableRequestSizeLimit]
-        public async Task<ActionResult<SoundFileDto>> Upload(int clientId)
+        public async Task<ActionResult<SoundFileDto>> Upload(
+            [FromRoute] int clientId)
         {
             try
             {
@@ -94,7 +96,8 @@ namespace PbxHubApi.Controllers
         /// <param name="Id"></param>
         /// <returns></returns>
         [HttpGet("{Id}")]
-        public async Task<ActionResult<SoundFileDto>> Get(int Id)
+        public async Task<ActionResult<SoundFileDto>> Get(
+            [FromRoute] int Id)
         {
             if (!await _sfs.SoundFileExistById(Id))
             {
@@ -112,7 +115,8 @@ namespace PbxHubApi.Controllers
         /// <param name="soundId"></param>
         /// <returns></returns>
         [HttpGet("SoundData/{soundId}")]
-        public async Task<ActionResult<SoundData>> GetSoundData(Guid soundId)
+        public async Task<ActionResult<SoundData>> GetSoundData(
+            [FromRoute] Guid soundId)
         {
             if (!await _sfs.SoundFileExistBySoundId(soundId))
             {

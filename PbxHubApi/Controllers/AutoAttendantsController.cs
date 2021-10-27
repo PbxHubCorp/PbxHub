@@ -23,7 +23,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Enables the user to create change and delete automated attendants for their system
         /// </summary>
-        public AutoAttendantsController(IAutoAttendantService aas, ISoundFileService sfs, IClientService cs)
+        public AutoAttendantsController(
+            IAutoAttendantService aas, ISoundFileService sfs, IClientService cs)
         {
             _aas = aas;
             _sfs = sfs;
@@ -37,7 +38,8 @@ namespace PbxHubApi.Controllers
         /// <param name="aa"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<AutoAttendant>> Create(int clientId, AutoAttendant aa)
+        public async Task<ActionResult<AutoAttendant>> Create(
+            [FromRoute] int clientId, [FromBody] AutoAttendant aa)
         {
             //AUTH: Add Client Check Here
             if (!await _cs.ClientExistsById(clientId))
@@ -61,7 +63,8 @@ namespace PbxHubApi.Controllers
         /// <param name="autoAttendantId"></param>
         /// <returns></returns>
         [HttpGet("{autoAttendantId}")]
-        public async Task<ActionResult<AutoAttendant>> Get(int autoAttendantId)
+        public async Task<ActionResult<AutoAttendant>> Get(
+            [FromRoute] int autoAttendantId)
         {
             var autoAttendant = await _aas.GetAutoAttendantById(autoAttendantId);
             return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant)) : NotFound();
@@ -74,7 +77,8 @@ namespace PbxHubApi.Controllers
         /// <param name="aa"></param>
         /// <returns></returns>
         [HttpPut("{autoAttendantId}")]
-        public async Task<ActionResult<AutoAttendant>> Update(int autoAttendantId, AutoAttendant aa)
+        public async Task<ActionResult<AutoAttendant>> Update(
+            [FromRoute] int autoAttendantId, [FromBody] AutoAttendant aa)
         {
             if (autoAttendantId != aa.id)
             {
@@ -102,7 +106,8 @@ namespace PbxHubApi.Controllers
         /// <param name="autoAttendantId"></param>
         /// <returns></returns>
         [HttpDelete("{autoAttendantId}")]
-        public async Task<IActionResult> Delete(int autoAttendantId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int autoAttendantId)
         {
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
@@ -118,7 +123,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientId"></param>
         /// <returns></returns>
         [HttpGet("Template/{clientId}")]
-        public async Task<ActionResult<AutoAttendant>> Template(int clientId)
+        public async Task<ActionResult<AutoAttendant>> Template(
+            [FromRoute] int clientId)
         {
             //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             if (!await _cs.ClientExistsById(clientId))
@@ -139,7 +145,8 @@ namespace PbxHubApi.Controllers
         /// <param name="soundFile"></param>
         /// <returns></returns>
         [HttpPut("AssignSound/{autoAttendantId}")]
-        public async Task<ActionResult<GreetingSound>> AssignGreetingSound(int autoAttendantId, [FromQuery] GreetingType type, [FromBody] SoundFileDto soundFile)
+        public async Task<ActionResult<GreetingSound>> AssignGreetingSound(
+            [FromRoute] int autoAttendantId, [FromQuery] GreetingType type, [FromBody] SoundFileDto soundFile)
         {
             if (!await _sfs.SoundFileExist(soundFile))
             {

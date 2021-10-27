@@ -24,7 +24,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to add edit and remove Static Peers from the system.
         /// </summary>
-        public StaticPeersController(IStaticPeerService sps, IUriService uris)
+        public StaticPeersController(
+            IStaticPeerService sps, IUriService uris)
         {
             _sps = sps;
             _uris = uris;
@@ -37,7 +38,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<StaticPeerDto>>> GetStaticPeers([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<StaticPeerDto>>> GetStaticPeers(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
@@ -53,7 +55,8 @@ namespace PbxHubApi.Controllers
         /// <param name="staticPeer"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<StaticPeerDto>> Create(StaticPeerDto staticPeer)
+        public async Task<ActionResult<StaticPeerDto>> Create(
+            [FromBody] StaticPeerDto staticPeer)
         {
             if (await _sps.StaticPeerExists(staticPeer))
             {
@@ -70,7 +73,8 @@ namespace PbxHubApi.Controllers
         /// <param name="staticPeerId"></param>
         /// <returns></returns>
         [HttpGet("{staticPeerId}")]
-        public async Task<ActionResult<StaticPeerDto>> Get(int staticPeerId)
+        public async Task<ActionResult<StaticPeerDto>> Get(
+            [FromRoute] int staticPeerId)
         {
             var staticPeer = await _sps.GetStaticPeerById(staticPeerId);
             return staticPeer != null ? Ok(new Response<StaticPeerDto>(staticPeer)) : NotFound();
@@ -83,7 +87,8 @@ namespace PbxHubApi.Controllers
         /// <param name="staticPeer"></param>
         /// <returns></returns>
         [HttpPut("{staticPeerId}")]
-        public async Task<ActionResult<StaticPeerDto>> Update(int staticPeerId, [FromBody] StaticPeerDto staticPeer)
+        public async Task<ActionResult<StaticPeerDto>> Update(
+            [FromRoute] int staticPeerId, [FromBody] StaticPeerDto staticPeer)
         {
             if (!await _sps.StaticPeerExistsById(staticPeerId))
             {
@@ -105,7 +110,8 @@ namespace PbxHubApi.Controllers
         /// <param name="staticPeerId"></param>
         /// <returns></returns>
         [HttpDelete("{staticPeerId}")]
-        public async Task<IActionResult> Delete(int staticPeerId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int staticPeerId)
         {
             if (!await _sps.StaticPeerExistsById(staticPeerId))
             {

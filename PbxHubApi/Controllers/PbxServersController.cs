@@ -24,7 +24,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to add edit and remove pbx servers from the system.
         /// </summary>
-        public PbxServersController(IPbxServerService pss, IUriService uris)
+        public PbxServersController(
+            IPbxServerService pss, IUriService uris)
         {
             _pss = pss;
             _uris = uris;
@@ -37,7 +38,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<PbxServerDto>>> GetServers([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<PbxServerDto>>> GetServers(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
@@ -53,7 +55,8 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxServer"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<PbxServerDto>> Create(PbxServerDto pbxServer)
+        public async Task<ActionResult<PbxServerDto>> Create(
+            [FromBody] PbxServerDto pbxServer)
         {
             if (await _pss.PbxServerExists(pbxServer))
             {
@@ -70,7 +73,8 @@ namespace PbxHubApi.Controllers
         /// <param name="machineName"></param>
         /// <returns></returns>
         [HttpGet("{machineName}")]
-        public async Task<ActionResult<PbxServerDto>> Get(string machineName)
+        public async Task<ActionResult<PbxServerDto>> Get(
+            [FromRoute] string machineName)
         {
             var pbxServer = await _pss.GetPbxServerByName(machineName);
             return pbxServer != null ? Ok(new Response<PbxServerDto>(pbxServer)) : NotFound();
@@ -83,7 +87,8 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxServer"></param>
         /// <returns></returns>
         [HttpPut("{machineName}")]
-        public async Task<ActionResult<PbxServerDto>> Update(string machineName, [FromBody] PbxServerDto pbxServer)
+        public async Task<ActionResult<PbxServerDto>> Update(
+            [FromRoute] string machineName, [FromBody] PbxServerDto pbxServer)
         {
             if (!await _pss.PbxServerExistsByName(machineName))
             {
@@ -105,7 +110,8 @@ namespace PbxHubApi.Controllers
         /// <param name="machineName"></param>
         /// <returns></returns>
         [HttpDelete("{machineName}")]
-        public async Task<IActionResult> Delete(string machineName)
+        public async Task<IActionResult> Delete(
+            [FromRoute] string machineName)
         {
             if (!await _pss.PbxServerExistsByName(machineName))
             {

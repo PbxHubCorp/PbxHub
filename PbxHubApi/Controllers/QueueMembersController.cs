@@ -20,7 +20,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Queue member has its own controller because there a few configurable options for each memeber per queue
         /// </summary>
-        public QueueMembersController(IQueueMemberService qms)
+        public QueueMembersController(
+            IQueueMemberService qms)
         {
             _qms = qms;
         }
@@ -31,7 +32,8 @@ namespace PbxHubApi.Controllers
         /// <param name="queueMemberdto"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<QueueMemberDto>> Create(QueueMemberDto queueMemberdto)
+        public async Task<ActionResult<QueueMemberDto>> Create(
+            [FromBody] QueueMemberDto queueMemberdto)
         {
             var queueMember = await _qms.CreateQueueMember(queueMemberdto);
             return queueMember != null ? Ok(new Response<QueueMemberDto>(queueMember, "New QueueMember was Created Successfully.")) : BadRequest();
@@ -43,7 +45,8 @@ namespace PbxHubApi.Controllers
         /// <param name="memberId"></param>
         /// <returns></returns>
         [HttpGet("{memberId}")]
-        public async Task<ActionResult<QueueMemberDto>> Get(int memberId)
+        public async Task<ActionResult<QueueMemberDto>> Get(
+            [FromRoute] int memberId)
         {
             var pbxQueueMember = await _qms.GetQueueMemberById(memberId);            
             return pbxQueueMember != null ? Ok(new Response<QueueMemberDto>(pbxQueueMember)) : NotFound();
@@ -56,7 +59,8 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxqueueMemberdto"></param>
         /// <returns></returns>
         [HttpPut("{memberId}")]
-        public async Task<ActionResult<QueueMemberDto>> Update(int memberId, QueueMemberDto pbxqueueMemberdto)
+        public async Task<ActionResult<QueueMemberDto>> Update(
+            [FromRoute] int memberId, [FromBody] QueueMemberDto pbxqueueMemberdto)
         {
             if (memberId != pbxqueueMemberdto.QueueMemberId)
             {
@@ -78,7 +82,8 @@ namespace PbxHubApi.Controllers
         /// <param name="memberId"></param>
         /// <returns></returns>
         [HttpDelete("{memberId}")]
-        public async Task<IActionResult> Delete(int memberId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int memberId)
         {
             if (!await _qms.QueueMemberExistsById(memberId))
             {
