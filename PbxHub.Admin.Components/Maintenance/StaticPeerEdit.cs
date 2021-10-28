@@ -1,8 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.StaticPeers;
 
 namespace PbxHub.Admin.Components.Maintenance
 {

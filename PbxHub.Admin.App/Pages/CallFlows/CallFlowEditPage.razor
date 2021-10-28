@@ -1,4 +1,8 @@
-﻿@page "/{ClientId:int}/callflows/{Id:int}"
+﻿@using PbxHub.Admin.App.Dialogs.CallFlows
+@using PbxHub.Admin.Components.CallFlows
+@using PbxHub.Common.CallFlows
+
+@page "/{ClientId:int}/callflows/{Id:int}"
 @page "/{ClientId:int}/callflows/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]

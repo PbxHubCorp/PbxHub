@@ -1,4 +1,14 @@
-﻿@page "/{ClientId:int}/autoattendants/{Id:int}"
+﻿@using Microsoft.AspNetCore.Hosting;
+@using Microsoft.JSInterop
+@using System.IO
+@using System.Net.Http
+@using PbxHub.Admin.App.Dialogs.AutoAttendants
+@using PbxHub.Admin.Components.AutoAttendants
+@using PbxHub.Common.AutoAttendant
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Sounds
+
+@page "/{ClientId:int}/autoattendants/{Id:int}"
 @page "/{ClientId:int}/autoattendants/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]

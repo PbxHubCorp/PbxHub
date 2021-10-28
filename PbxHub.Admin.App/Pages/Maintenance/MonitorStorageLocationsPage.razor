@@ -1,4 +1,7 @@
-﻿@page "/maintenance/locations"
+﻿@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.MonitorStorageLocations
+
+@page "/maintenance/locations"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
@@ -48,7 +51,7 @@
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
-        IsProcessing = true;        
+        IsProcessing = true;
         try
         {
             var (locations, totalItems) = await ApiService.GetMonitorStorageLocations(pageNumber, pageSize, searchText);

@@ -1,5 +1,5 @@
 ﻿using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.Components.Clients
 {

@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Users;
 
 namespace PbxHub.Admin.Components.Users
 {

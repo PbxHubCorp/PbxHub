@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedSoundFiles"
+﻿@using PbxHub.Common.Sounds
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedSoundFiles"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<SoundFile> selectedSounds) => OnSelectedItemsChanged(selectedSounds))"
           ServerData="@(new Func<TableState, Task<TableData<SoundFile>>>(Reload))" @ref="table">
     <ToolBarContent>

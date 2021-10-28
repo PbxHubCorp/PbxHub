@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Text.RegularExpressions;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.Components.Users
 {

@@ -1,4 +1,7 @@
-﻿@page "/{ClientId:int}/blocknumbers/{Id:int}"
+﻿@using PbxHub.Admin.Components.BlockNumbers
+@using PbxHub.Common.BlockNumber
+
+@page "/{ClientId:int}/blocknumbers/{Id:int}"
 @page "/{ClientId:int}/blocknumbers/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]

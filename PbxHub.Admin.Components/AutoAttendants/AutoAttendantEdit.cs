@@ -4,7 +4,8 @@ using System;
 using System.Net.Http;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {

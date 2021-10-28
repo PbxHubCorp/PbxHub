@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallFlows"
+﻿@using PbxHub.Common.CallFlows
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallFlows"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<CallFlow> selectedCallFlows) => OnSelectedItemsChanged(selectedCallFlows))"
           ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
     <ToolBarContent>

@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedPbxTimeZones"
+﻿@using PbxHub.Common.Shared
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedPbxTimeZones"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<PbxTimeZone> selectedPbxTimeZones) => OnSelectedItemsChanged(selectedPbxTimeZones))"
           ServerData="@(new Func<TableState, Task<TableData<PbxTimeZone>>>(Reload))" @ref="table">
     <ToolBarContent>

@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
+﻿@using PbxHub.Common.NumberRoutes
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))"
           ServerData="@(new Func<TableState, Task<TableData<PhoneNumber>>>(Reload))" @ref="table">
     <ToolBarContent>

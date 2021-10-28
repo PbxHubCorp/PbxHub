@@ -1,4 +1,10 @@
-﻿@page "/{ClientId:int}/queues/{Id:int}"
+﻿@using PbxHub.Admin.App.Dialogs.Queues
+@using PbxHub.Admin.Components.Queues
+@using PbxHub.Common.Queues;
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Users
+
+@page "/{ClientId:int}/queues/{Id:int}"
 @page "/{ClientId:int}/queues/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]

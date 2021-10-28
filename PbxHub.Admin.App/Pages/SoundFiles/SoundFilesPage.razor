@@ -1,4 +1,11 @@
-﻿@page "/client/{ClientId:int}/soundfiles"
+﻿@using Microsoft.AspNetCore.Hosting;
+@using Microsoft.JSInterop
+@using System.IO
+@using System.Net.Http
+@using PbxHub.Admin.Components.SoundFiles
+@using PbxHub.Common.Sounds
+
+@page "/client/{ClientId:int}/soundfiles"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 

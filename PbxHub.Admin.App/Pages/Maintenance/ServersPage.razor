@@ -1,4 +1,7 @@
-﻿@page "/maintenance/pbxservers"
+﻿@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.PbxServers
+
+@page "/maintenance/pbxservers"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
@@ -20,7 +23,7 @@
             <DataLoading />
         }
         <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems"
-                       OnDeleteServer="DeleteServer" 
+                       OnDeleteServer="DeleteServer"
                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>

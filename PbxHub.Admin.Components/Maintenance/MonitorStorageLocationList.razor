@@ -1,4 +1,6 @@
-﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+﻿@using PbxHub.Common.MonitorStorageLocations
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
           ServerData="@(new Func<TableState, Task<TableData<MonitorStorageLocation>>>(Reload))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">Monitor Storage Location List</MudText>

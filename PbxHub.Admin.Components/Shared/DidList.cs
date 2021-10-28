@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
 using System.Linq;
-using PbxHub.Common;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Shared
 {

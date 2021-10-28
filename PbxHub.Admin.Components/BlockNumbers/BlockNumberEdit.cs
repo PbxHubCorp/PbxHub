@@ -2,7 +2,7 @@
 using System;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.BlockNumber;
 
 namespace PbxHub.Admin.Components.BlockNumbers
 {

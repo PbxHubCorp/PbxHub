@@ -1,4 +1,7 @@
-﻿@page "/staticpeers/{Id:int}"
+﻿@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.StaticPeers
+
+@page "/staticpeers/{Id:int}"
 @page "/staticpeers/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]

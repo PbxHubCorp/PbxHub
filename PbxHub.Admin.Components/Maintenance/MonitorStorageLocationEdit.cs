@@ -2,7 +2,7 @@
 using System;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.MonitorStorageLocations;
 
 namespace PbxHub.Admin.Components.Maintenance
 {

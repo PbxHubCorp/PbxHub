@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedUsers"
+﻿@using PbxHub.Common.Users
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedUsers"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<User> selectedUsers) => OnSelectedItemsChanged(selectedUsers))"
           ServerData="@(new Func<TableState, Task<TableData<User>>>(Reload))" @ref="table">
     <ToolBarContent>
