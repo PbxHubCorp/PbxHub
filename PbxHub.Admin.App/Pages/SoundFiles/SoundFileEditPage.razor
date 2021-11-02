@@ -146,7 +146,6 @@
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            await Layout.AddNotification(ex.Message, NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
