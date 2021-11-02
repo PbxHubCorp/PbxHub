@@ -17,6 +17,7 @@ namespace PbxHubApi.Services
         Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream);
         Task<SoundFileDto> GetSoundFileById(int Id);
         Task<SoundData> GetSoundData(Guid soundId);
+        Task<bool> DeleteSoundFile(Guid soundId);
         Task<bool> SoundFileExistById(int Id);
         Task<bool> SoundFileExist(SoundFileDto soundFile);
         Task<bool> SoundFileExistBySoundId(Guid soundId);
@@ -187,6 +188,50 @@ namespace PbxHubApi.Services
             else
             {
                 return null;
+            }
+        }
+
+        public async Task<bool> DeleteSoundFile(Guid soundId)
+        {
+            try
+            {
+                SoundFile sf = null;
+
+                if (sf == null && _pcontext.Database.CanConnect())
+                {
+                    sf = await _pcontext.SoundFiles
+                        .AsNoTracking()
+                        .Where(x => x.SoundId == soundId)
+                        .FirstOrDefaultAsync();
+
+                    if (sf != null)
+                    {
+                        _pcontext.SoundFiles.Remove(sf);
+                        await _pcontext.SaveChangesAsync();
+                        return true;
+                    }                    
+                }
+
+                if (sf == null && _scontext.Database.CanConnect())
+                {
+                    sf = await _scontext.SoundFiles
+                        .AsNoTracking()
+                        .Where(x => x.SoundId == soundId)
+                        .FirstOrDefaultAsync();
+
+                    if (sf != null)
+                    {
+                        _scontext.SoundFiles.Remove(sf);
+                        await _scontext.SaveChangesAsync();
+                        return true;
+                    }                    
+                }
+
+                return false;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
             }
         }
 
