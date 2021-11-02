@@ -27,6 +27,9 @@ namespace PbxHub.Admin.Components.SoundFiles
         [Parameter]
         public EventCallback OnPauseSound { get; set; }
 
+        [Parameter]
+        public EventCallback<SoundFile> OnDeleteSoundFile { get; set; }
+
         private MudTable<SoundFile> table;
         private string SearchText = null;
         private int _clientId;
@@ -78,6 +81,12 @@ namespace PbxHub.Admin.Components.SoundFiles
             {
                 await OnPauseSound.InvokeAsync();
             }
+        }
+
+        private async Task OnDeleteHandler(SoundFile soundFile)
+        {
+            await OnDeleteSoundFile.InvokeAsync(soundFile);
+            _ = table.ReloadServerData();
         }
     }
 }

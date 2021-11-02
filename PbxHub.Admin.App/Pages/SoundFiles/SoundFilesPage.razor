@@ -28,11 +28,14 @@
         {
             <DataLoading />
         }
-        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems" OnPlaySound="PlaySound"
-                       OnPauseSound="PauseSound" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems"
+                       OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnDeleteSoundFile="DeleteSoundFile"
+                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
 </MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
 @code
 {
@@ -49,6 +52,8 @@
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
     private string SoundPath { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
@@ -145,5 +150,28 @@
     private async Task PauseSound()
     {
         await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
+    }
+
+    private async Task DeleteSoundFile(SoundFile soundFile)
+    {
+        MessageText = $"Are you sure you want to remove this SoundFile \"{soundFile.soundId}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await ApiService.DeleteSoundFile(soundFile.soundId);
+            await Layout.AddNotification("The SoundFile was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the sound file.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 }
