@@ -45,6 +45,21 @@ namespace PbxHub.Admin.Components.Maintenance
                 case "peer_name":
                     StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.staticPeerName)).ToList();
                     break;
+                case "peer_address":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.address)).ToList();
+                    break;
+                case "port":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.port)).ToList();
+                    break;
+                case "bind_server":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.bindServer)).ToList();
+                    break;                
+                case "provider":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.providerPrefix)).ToList();
+                    break;
+                case "enabled":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.enabled)).ToList();
+                    break;
             }
 
             return new TableData<StaticPeer> { TotalItems = TotalItems, Items = StaticPeers };

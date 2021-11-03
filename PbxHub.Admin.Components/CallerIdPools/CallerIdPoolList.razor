@@ -9,17 +9,17 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel SortLabel="type_name" T="CallerIdPool">Type</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="pool_name" T="CallerIdPool">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="type_name" T="CallerIdPool">Type</MudTableSortLabel></MudTh>
         <MudTh></MudTh>
     </HeaderContent>
     <RowTemplate>
-        <MudTd DataLabel="CallerId Pool">
+        <MudTd DataLabel="Pool Name">
             <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">
-                @context.poolTypeName
+                @context.poolName
             </MudLink>
         </MudTd>
-        <MudTd DataLabel="Caller ID">@context.poolName</MudTd>
+        <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>        
         <MudTd Class="action">
             <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">
                 <MudIcon Icon="@Icons.Material.Outlined.Edit" />

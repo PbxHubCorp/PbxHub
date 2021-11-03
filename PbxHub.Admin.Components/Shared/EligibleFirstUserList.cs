@@ -54,6 +54,13 @@ namespace PbxHub.Admin.Components.Shared
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
+            switch (state.SortLabel)
+            {
+                case "user_name":
+                    UserLites = (UserLites.OrderByDirection(state.SortDirection, o => o.fullName)).ToList();
+                    break;
+            }
+
             return new TableData<UserLite> { TotalItems = TotalItems, Items = UserLites };
         }
 

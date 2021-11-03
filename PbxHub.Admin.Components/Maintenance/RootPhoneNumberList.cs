@@ -54,6 +54,12 @@ namespace PbxHub.Admin.Components.Maintenance
                 case "client_name":
                     RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.clientName)).ToList();
                     break;
+                case "phone_number":
+                    RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.phoneNumber.phoneNumber1)).ToList();
+                    break;
+                case "has_route":
+                    RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.hasRoute)).ToList();
+                    break;
             }
 
             return new TableData<RootPhoneNumber> { TotalItems = TotalItems, Items = RootPhoneNumbers };

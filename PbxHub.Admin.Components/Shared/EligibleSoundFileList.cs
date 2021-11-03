@@ -48,6 +48,16 @@ namespace PbxHub.Admin.Components.Shared
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
+            switch (state.SortLabel)
+            {
+                case "sound_id":
+                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundId)).ToList();
+                    break;
+                case "file_name":
+                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundFile)).ToList();
+                    break;
+            }
+
             return new TableData<SoundFile> { TotalItems = TotalItems, Items = SoundFiles };
         }
 

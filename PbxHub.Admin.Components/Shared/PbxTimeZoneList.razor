@@ -8,7 +8,7 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<PbxTimeZone, object>(x => x.standardName))">Standard Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="standard_name" T="PbxTimeZone">Standard Name</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Standard Name">@context.standardName</MudTd>

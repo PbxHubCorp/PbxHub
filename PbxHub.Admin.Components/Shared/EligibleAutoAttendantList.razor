@@ -8,7 +8,7 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<AutoAttendant, object>(x => x.planName))">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="plan_name" T="AutoAttendant">Name</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">@context.planName</MudTd>

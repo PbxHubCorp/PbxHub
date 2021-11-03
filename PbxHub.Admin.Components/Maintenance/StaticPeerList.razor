@@ -11,10 +11,10 @@
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="peer_name" T="StaticPeer">Name</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="peer_address" T="StaticPeer">Address</MudTableSortLabel></MudTh>
-        <MudTh>Port</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="port" T="StaticPeer">Port</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="bind_server" T="StaticPeer">Bind Server</MudTableSortLabel></MudTh>
-        <MudTh>Enabled</MudTh>
-        <MudTh>Provider</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="provider" T="StaticPeer">Provider</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="enabled" T="StaticPeer">Enabled</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
@@ -25,8 +25,8 @@
         <MudTd DataLabel="Address">@context.address</MudTd>
         <MudTd DataLabel="Port">@context.port</MudTd>
         <MudTd DataLabel="Bind Server">@context.bindServer</MudTd>
-        <MudTd DataLabel="Enabled">@context.enabled</MudTd>
         <MudTd DataLabel="Provider">@context.providerPrefix</MudTd>
+        <MudTd DataLabel="Enabled">@context.enabled</MudTd>
         <MudTd Class="action">
             <MudLink Href="@($"/staticpeers/{context.staticPeerId}")" Underline="Underline.None" Color="Color.Info">
                 <MudIcon Icon="@Icons.Material.Outlined.Edit" />

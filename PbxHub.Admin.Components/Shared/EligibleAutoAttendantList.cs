@@ -54,6 +54,13 @@ namespace PbxHub.Admin.Components.Shared
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
+            switch (state.SortLabel)
+            {
+                case "plan_name":
+                    AutoAttendants = (AutoAttendants.OrderByDirection(state.SortDirection, o => o.planName)).ToList();
+                    break;
+            }
+
             return new TableData<AutoAttendant> { TotalItems = TotalItems, Items = AutoAttendants };
         }
 

@@ -8,8 +8,8 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel SortBy="@(new Func<SoundFile, object>(x => x.soundId))">Sound ID</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<SoundFile, object>(x => x.soundFile))">File Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="sound_id" T="SoundFile">Sound ID</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="file_name" T="SoundFile">File Name</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Sound Id">@context.soundId</MudTd>

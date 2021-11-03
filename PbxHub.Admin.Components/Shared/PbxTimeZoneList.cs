@@ -54,6 +54,13 @@ namespace PbxHub.Admin.Components.Shared
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
+            switch (state.SortLabel)
+            {
+                case "standard_name":
+                    PbxTimeZones = (PbxTimeZones.OrderByDirection(state.SortDirection, o => o.standardName)).ToList();
+                    break;
+            }
+
             return new TableData<PbxTimeZone> { TotalItems = TotalItems, Items = PbxTimeZones };
         }
 

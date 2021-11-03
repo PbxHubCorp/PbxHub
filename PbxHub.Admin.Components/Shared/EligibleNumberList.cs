@@ -53,6 +53,16 @@ namespace PbxHub.Admin.Components.Shared
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
 
+            switch (state.SortLabel)
+            {
+                case "phone_number":
+                    PhoneNumbers = (PhoneNumbers.OrderByDirection(state.SortDirection, o => o.phoneNumber1)).ToList();
+                    break;
+                case "entry_date":
+                    PhoneNumbers = (PhoneNumbers.OrderByDirection(state.SortDirection, o => o.entryDate)).ToList();
+                    break;
+            }
+
             return new TableData<PhoneNumber> { TotalItems = TotalItems, Items = PhoneNumbers };
         }
 

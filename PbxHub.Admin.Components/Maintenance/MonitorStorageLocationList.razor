@@ -10,11 +10,11 @@
     </ToolBarContent>
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="location_name" T="MonitorStorageLocation">Name</MudTableSortLabel></MudTh>
-        <MudTh>ServerIP</MudTh>
-        <MudTh>HeartBeat ServerIP</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="server_ip" T="MonitorStorageLocation">ServerIP</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="heartbeat_ip" T="MonitorStorageLocation">HeartBeat ServerIP</MudTableSortLabel></MudTh>
         <MudTh>UncLocation</MudTh>
-        <MudTh>Entry Date</MudTh>
-        <MudTh>Enabled</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="entry_date" T="MonitorStorageLocation">Entry Date</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="enabled" T="MonitorStorageLocation">Enabled</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
@@ -25,7 +25,7 @@
         <MudTd DataLabel="ServerIP">@context.monitorServerIp</MudTd>
         <MudTd DataLabel="HeartBeat ServerIP">@context.heartBeatServerIp</MudTd>
         <MudTd DataLabel="UncLocation">@context.unclocation</MudTd>
-        <MudTd DataLabel="Entry Date">@context.entryDate</MudTd>
+        <MudTd DataLabel="Entry Date">@context.entryDate.ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
         <MudTd DataLabel="Enabled">@context.enabled</MudTd>
         <MudTd Class="action">
             <MudLink Href="@($"/locations/{context.monitorStorageLocationId}")" Underline="Underline.None" Color="Color.Info">

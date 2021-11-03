@@ -65,6 +65,12 @@ namespace PbxHub.Admin.Components.AutoAttendants
                 case "plan_name":
                     Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.planName)).ToList();
                     break;
+                case "open_type":
+                    Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.ttsOpenGreetingType)).ToList();
+                    break;
+                case "closed_type":
+                    Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.ttsClosedGreetingType)).ToList();
+                    break;
             }
 
             return new TableData<AutoAttendant> { TotalItems = TotalItems, Items = Attendants };

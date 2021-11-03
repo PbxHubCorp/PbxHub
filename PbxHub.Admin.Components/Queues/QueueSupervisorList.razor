@@ -9,8 +9,8 @@
         <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
                   ServerData="@(new Func<TableState, Task<TableData<QueueSupervisor>>>(Reload))" @ref="table">
             <HeaderContent>
-                <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<QueueSupervisor, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortBy="@(new Func<QueueSupervisor, object>(x => x.extension))">Extension</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="supervisor_name" T="QueueSupervisor">Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="extension" T="QueueSupervisor">Extension</MudTableSortLabel></MudTh>
                 <MudTh />
             </HeaderContent>
             <RowTemplate>

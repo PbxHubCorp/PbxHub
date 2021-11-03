@@ -45,6 +45,18 @@ namespace PbxHub.Admin.Components.Maintenance
                 case "location_name":
                     MonitorStorageLocations = (MonitorStorageLocations.OrderByDirection(state.SortDirection, o => o.monitorStorageLocationName)).ToList();
                     break;
+                case "server_ip":
+                    MonitorStorageLocations = (MonitorStorageLocations.OrderByDirection(state.SortDirection, o => o.monitorServerIp)).ToList();
+                    break;
+                case "heartbeat_ip":
+                    MonitorStorageLocations = (MonitorStorageLocations.OrderByDirection(state.SortDirection, o => o.heartBeatServerIp)).ToList();
+                    break;
+                case "entry_date":
+                    MonitorStorageLocations = (MonitorStorageLocations.OrderByDirection(state.SortDirection, o => o.entryDate)).ToList();
+                    break;
+                case "enabled":
+                    MonitorStorageLocations = (MonitorStorageLocations.OrderByDirection(state.SortDirection, o => o.enabled)).ToList();
+                    break;
             }
 
             return new TableData<MonitorStorageLocation> { TotalItems = TotalItems, Items = MonitorStorageLocations };
