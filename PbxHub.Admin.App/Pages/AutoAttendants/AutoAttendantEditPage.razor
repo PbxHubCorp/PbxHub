@@ -29,11 +29,20 @@
         {
             <DataLoading />
         }
-        <AutoAttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" OnEditRouting="EditRouting"
-                           OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))" OnShowDids="ShowDids"
-                           OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
-                           OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile"
-                           OnPlaySound="PlaySound" OnPauseSound="PauseSound" />
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12" sm="12" md="8">
+                <AutoAttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone"
+                                   OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))" OnShowDids="ShowDids"
+                                   OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
+                                   OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile"
+                                   OnPlaySound="PlaySound" OnPauseSound="PauseSound" />
+            </MudItem>
+            <MudItem xs="12" sm="12" md="4">
+                <DigitRouteList DigitRoutes="@DigitRoutes" TotalItems="@TotalItems" OnEditRouting="EditRouting"
+                                OnReloadTable="@((args) => ReloadDigitRoutesTable(args.Item1, args.Item2))" />
+            </MudItem>
+        </MudGrid>
+        
         <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
     </MudItem>
 </MudGrid>
@@ -52,6 +61,8 @@
     public int ClientId { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
+    private List<DigitRoute> DigitRoutes { get; set; } = new List<DigitRoute>();
+    private int TotalItems { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private string SoundPath { get; set; }
@@ -84,23 +95,6 @@
         }
 
         AutoAttendant.timeZone = (PbxTimeZone)result.Data;
-        StateHasChanged();
-    }
-
-    private async Task EditRouting(DigitRoute routing)
-    {
-        var parameters = new DialogParameters { ["RoutingModel"] = routing, ["ClientId"] = ClientId };
-        var dialog = DialogService.Show<EditRoutingDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        routing = (DigitRoute)result.Data;
-        int index = AutoAttendant.routing.FindIndex(dr => dr.digit == routing.digit);
-        AutoAttendant.routing[index] = routing;
         StateHasChanged();
     }
 
@@ -315,5 +309,49 @@
     private async Task PauseSound()
     {
         await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
+    }
+
+    private async Task ReloadDigitRoutesTable(int pageNumber, int pageSize)
+    {
+        IsProcessing = true;
+        @*try
+        {*@
+            if (IsEditPage == true)
+            {
+                var (digitRoutes, totalItems) = await ApiService.GetDigitRoutes(Id, pageNumber, pageSize);
+                DigitRoutes = digitRoutes.ToList();
+                TotalItems = totalItems;
+            }
+            else
+            {
+                var (digitRoutes, totalItems) = await ApiService.GetTemplateDigitRoutes(pageNumber, pageSize);
+                DigitRoutes = digitRoutes.ToList();
+                TotalItems = totalItems;
+            }
+
+        @*}
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }*@
+        IsProcessing = false;
+    }
+
+    private async Task EditRouting(DigitRoute routing)
+    {
+        var parameters = new DialogParameters { ["RoutingModel"] = routing, ["ClientId"] = ClientId };
+        var dialog = DialogService.Show<EditRoutingDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        routing = (DigitRoute)result.Data;
+        int index = DigitRoutes.FindIndex(dr => dr.digit == routing.digit);
+        DigitRoutes[index] = routing;
+        StateHasChanged();
     }
 }

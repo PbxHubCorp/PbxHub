@@ -1,0 +1,30 @@
+﻿@using PbxHub.Common.AutoAttendant
+
+<MudGrid Justify="Justify.Center">
+    <MudItem xs="12">
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+                  ServerData="@(new Func<TableState, Task<TableData<DigitRoute>>>(Reload))" @ref="table">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel SortLabel="digit_name" T="DigitRoute">Digit</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="destination_type" T="DigitRoute">Destination Type</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="destination_name" T="DigitRoute">Destination</MudTableSortLabel></MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Digit">@context.digit</MudTd>
+                <MudTd DataLabel="Destination Type">@context.destinationType</MudTd>
+                <MudTd DataLabel="Destination">@context.destinationName</MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRoutingHandler(context))" />
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+            </PagerContent>
+        </MudTable>
+    </MudItem>
+</MudGrid>

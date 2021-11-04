@@ -27,9 +27,6 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<QueueMember> OnDeleteQueueMember { get; set; }
 
-        [Inject]
-        public IDialogService DialogService { get; set; }
-
         private MudTable<QueueMember> table;
 
         private async Task<TableData<QueueMember>> Reload(TableState state)

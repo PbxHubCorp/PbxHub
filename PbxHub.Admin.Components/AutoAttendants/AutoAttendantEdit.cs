@@ -21,9 +21,6 @@ namespace PbxHub.Admin.Components.AutoAttendants
         public EventCallback<(OpenHours, int)> OnEditOpenHours { get; set; }
 
         [Parameter]
-        public EventCallback<DigitRoute> OnEditRouting { get; set; }
-
-        [Parameter]
         public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
         [Parameter]
@@ -104,11 +101,6 @@ namespace PbxHub.Admin.Components.AutoAttendants
                 fileName: file.Name);
 
             await OnUploadCloseFile.InvokeAsync(content);
-        }
-
-        private async Task OnEditRoutingHandler(DigitRoute routing)
-        {
-            await OnEditRouting.InvokeAsync(routing);
         }
 
         private async Task OnSubmitHandler()
