@@ -23,7 +23,10 @@ namespace PbxHubApi.Services
         Task<bool> DeleteAutoAttendant(int id);        
         Task<bool> AutoAttendantExistsById(int id);
         Task<AutoAttendant> GetTemplate(int clientId);
-        Task<GreetingSound> SetGreetingSound(int autoAttendantId, GreetingType type, SoundFileDto soundFile);
+        Task<GreetingSound> SetGreetingSound(int dialplanId, GreetingType type, SoundFileDto soundFile);
+        Task<(List<DigitRoute>, int)> GetDigitRoutesById(int dialplanId, int pageNumber, int pageSize);
+        Task<(List<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize);
+        Task<bool> UpdateDigitRoutes(int dialplanId, List<DigitRoute> routes);
     }
 
     public class AutoAttendantService : IAutoAttendantService
@@ -259,7 +262,7 @@ namespace PbxHubApi.Services
                     x.EntryDate = default;
                 }
 
-                foreach (var x in aa.Routing)
+                /*foreach (var x in aa.Routing)
                 {
                     var dpml = await DigitRoutePlanMemberBuilder(x, id);
                     foreach (var z in dpml)
@@ -269,7 +272,7 @@ namespace PbxHubApi.Services
                         dpml = null;
                     }
                 }
-                await _context.DialPlanMembers.AddRangeAsync(memberlist);
+                await _context.DialPlanMembers.AddRangeAsync(memberlist);*/
                 await _context.SaveChangesAsync();
 
                 return await GetAutoAttendantById(id);
@@ -310,7 +313,7 @@ namespace PbxHubApi.Services
 
             AA.TimeZone = PbxTimeZoneDto.ToDto(timeZone);
 
-            AA.Routing = new List<DigitRoute>();
+            //AA.Routing = new List<DigitRoute>();
             var currentdigit = "";
             var transfermessage = "";
             foreach (var x in memberlist)
@@ -344,7 +347,7 @@ namespace PbxHubApi.Services
                             continue;
                         }
                     }
-                    else
+                    /*else
                     {
                         var dr = await DialPlanMemberToDigitRoute(x, currentdigit, transfermessage, (int)AA.ClientId);
                         if (dr == null)
@@ -364,7 +367,7 @@ namespace PbxHubApi.Services
                             continue;
                         }
                         AA.Routing.Add(dr);
-                    }
+                    }*/
                 }
                 else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting)
                 {
@@ -550,7 +553,7 @@ namespace PbxHubApi.Services
                     await _context.SaveChangesAsync();
                 }
 
-                if (naa.Routing.Count > 0)
+                /*if (naa.Routing.Count > 0)
                 {
                     var oldaa = await GetAutoAttendantById(naa.id);
                     foreach (var dr in naa.Routing)
@@ -576,7 +579,7 @@ namespace PbxHubApi.Services
                             dpml = null;
                         }
                     }
-                }
+                }*/
                 return await GetAutoAttendantById(id);
             }
             catch (DbUpdateConcurrencyException)
@@ -657,7 +660,7 @@ namespace PbxHubApi.Services
             return AA;
         }
 
-        public async Task<GreetingSound> SetGreetingSound(int autoAttendantId, GreetingType type, SoundFileDto soundFile)
+        public async Task<GreetingSound> SetGreetingSound(int dialplanId, GreetingType type, SoundFileDto soundFile)
         {
             try
             {
@@ -667,9 +670,9 @@ namespace PbxHubApi.Services
                     SoundFile = soundFile.SoundFile
                 };
 
-                var dptoedit = await _context.DialPlans.FindAsync(autoAttendantId);
+                var dptoedit = await _context.DialPlans.FindAsync(dialplanId);
                 var dpmstoedit = await _context.DialPlanMembers
-                    .Where(x => x.DialPlanId == autoAttendantId && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
+                    .Where(x => x.DialPlanId == dialplanId && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
                     .ToListAsync();
 
                 foreach (var x in dpmstoedit)
@@ -720,6 +723,116 @@ namespace PbxHubApi.Services
             catch (DbUpdateConcurrencyException)
             {
                 return null;
+            }
+        }
+
+        public async Task<(List<DigitRoute>, int)> GetDigitRoutesById(int dialplanId, int pageNumber, int pageSize)
+        {
+            var Routing = new List<DigitRoute>();
+            var currentdigit = "";
+            var transfermessage = "";
+
+            var clientId = await _context.DialPlans
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == dialplanId)
+                .Select(x => x.ClientId)
+                .FirstOrDefaultAsync();
+
+            var memberlist = await _context.DialPlanMembers
+                .AsNoTracking()
+                .Where(x => x.DialPlanId == dialplanId)
+                .ToListAsync();
+
+            foreach (var x in memberlist)
+            {
+                if (x.DialPlanExtension != default && x.DialPlanExtension != "open")
+                {
+                    var dr = await DialPlanMemberToDigitRoute(x, currentdigit, transfermessage, (int)clientId);
+                    if (dr == null)
+                    {
+                        throw new Exception(); //ADDLOG: Add Logging
+                    }
+                    if (dr.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage && dr.ApplicationId == Applications.Sound_PlayTTS)
+                    {
+                        currentdigit = dr.Digit;
+                        transfermessage = dr.TransferMessage;
+                        continue;
+                    }
+                    else if (dr.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage && dr.ApplicationId == Applications.NoOp)
+                    {
+                        currentdigit = dr.Digit;
+                        transfermessage = null;
+                        continue;
+                    }
+                    Routing.Add(dr);
+                }
+            }
+
+            int totalCount = Routing.Count;
+
+            if (pageSize > 0)
+            {
+                Routing = Routing
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (Routing, totalCount);
+        }
+
+        public async Task<(List<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize)
+        {
+            var templateDialPlanId = _context.DialPlanTemplates
+                .AsNoTracking()
+                .Where(x => x.DialPlanTemplateId == 1)
+                .Select(x => x.DialPlanId)
+                .FirstOrDefault();
+
+            return await GetDigitRoutesById(templateDialPlanId, pageNumber, pageSize);
+        }
+
+        public async Task<bool> UpdateDigitRoutes(int dialplanId, List<DigitRoute> routes)
+        {
+            try
+            {
+                if (routes.Count > 0)
+                {
+                    var (oldRoutes, count) = await GetDigitRoutesById(dialplanId, 0, 0);
+                    foreach (var dr in routes)
+                    {
+                        var index = routes.IndexOf(dr);
+                        var oldroute = oldRoutes[routes.IndexOf(dr)];
+                        if (dr.ApplicationId == oldroute.ApplicationId && dr.DestinationId == oldroute.DestinationId && dr.TransferMessage == oldroute.TransferMessage)
+                        {
+                            continue;
+                        }
+                        else
+                        {
+                            var Old = await _context.DialPlanMembers
+                                .Where(x => x.DialPlanId == dialplanId && x.DialPlanExtension == dr.Digit)
+                                .ToListAsync();
+
+                            _context.RemoveRange(Old);
+                            await _context.SaveChangesAsync();
+
+                            var dpml = await DigitRoutePlanMemberBuilder(dr, dialplanId);
+                            await _context.DialPlanMembers.AddRangeAsync(dpml);
+                            await _context.SaveChangesAsync();
+                            dpml = null;
+                        }
+                    }
+
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
             }
         }
 

@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.AutoAttendantModels;
@@ -19,16 +22,18 @@ namespace PbxHubApi.Controllers
         private readonly IAutoAttendantService _aas;
         private readonly ISoundFileService _sfs;
         private readonly IClientService _cs;
+        private readonly IUriService _uris;
 
         /// <summary>
         /// Enables the user to create change and delete automated attendants for their system
         /// </summary>
         public AutoAttendantsController(
-            IAutoAttendantService aas, ISoundFileService sfs, IClientService cs)
+            IAutoAttendantService aas, ISoundFileService sfs, IClientService cs, IUriService uris)
         {
             _aas = aas;
             _sfs = sfs;
             _cs = cs;
+            _uris = uris;
         }
 
         /// <summary>
@@ -45,11 +50,6 @@ namespace PbxHubApi.Controllers
             if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
-            }
-
-            if (aa.Routing.Count != 12)
-            {
-                return BadRequest();
             }
 
             var autoAttendant = await _aas.CreateAutoAttendant(aa);
@@ -81,11 +81,6 @@ namespace PbxHubApi.Controllers
             [FromRoute] int autoAttendantId, [FromBody] AutoAttendant aa)
         {
             if (autoAttendantId != aa.id)
-            {
-                return BadRequest();
-            }
-
-            if (aa.Routing.Count > 0 && aa.Routing.Count != 12)
             {
                 return BadRequest();
             }
@@ -161,6 +156,59 @@ namespace PbxHubApi.Controllers
             var greetingSound = await _aas.SetGreetingSound(autoAttendantId, type, soundFile);
 
             return greetingSound != null ? Ok(new Response<GreetingSound>(greetingSound)) : BadRequest();
+        }
+
+        /// <summary>
+        /// Get DigitRoutes with AutoAttenant Id
+        /// </summary>
+        /// <param name="autoAttendantId"></param>
+        /// <param name="pageFilter"></param>
+        /// <returns></returns>
+        [HttpGet("DigitRoutes/{autoAttendantId}")]
+        public async Task<ActionResult<IEnumerable<DigitRoute>>> GetDigitRoutes(
+            [FromRoute] int autoAttendantId, [FromQuery] PaginationFilter pageFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var (pagedData, totalRecords) = await _aas.GetDigitRoutesById(autoAttendantId, validPageFilter.PageNumber, validPageFilter.PageSize);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<DigitRoute>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
+        /// Get Template DigitRoutes
+        /// </summary>
+        /// <param name="pageFilter"></param>
+        /// <returns></returns>
+        [HttpGet("TemplateDigitRoutes")]
+        public async Task<ActionResult<IEnumerable<DigitRoute>>> GetTemplateDigitRoutes(
+            [FromQuery] PaginationFilter pageFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var (pagedData, totalRecords) = await _aas.GetTemplateDigitRoutes(validPageFilter.PageNumber, validPageFilter.PageSize);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<DigitRoute>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
+        /// Update the DigitRoutes of AutoAttendant
+        /// </summary>
+        /// <param name="autoAttendantId"></param>
+        /// <param name="routes"></param>
+        /// <returns></returns>
+        [HttpPut("UpdateDigitRoutes/{autoAttendantId}")]
+        public async Task<ActionResult<IEnumerable<DigitRoute>>> UpdateDigitRoutes(
+            [FromRoute] int autoAttendantId, [FromBody] List<DigitRoute> routes)
+        {
+            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
+            {
+                return NotFound();
+            }
+
+            var ret = await _aas.UpdateDigitRoutes(autoAttendantId, routes);
+
+            return ret == true ? Ok(new Response<List<DigitRoute>>(routes, "DigitRoutes was Updated Successfully.")) : BadRequest();
         }
     }
 }
