@@ -138,22 +138,24 @@
         IsProcessing = true;
         try
         {
-            string message = string.Empty;
             if (IsEditPage)
             {
                 var (_autoAttendant, _message) = await ApiService.UpdateAutoAttendant(Id, attendant);
                 AutoAttendant = _autoAttendant;
-                message = _message;
                 StateHasChanged();
+                await Layout.AddNotification(_message, NotificationType.Success);
             }
             else
             {
                 var (_autoAttendant, _message) = await ApiService.CreateAutoAttendant(ClientId, attendant);
                 AutoAttendant = _autoAttendant;
-                message = _message;
+                var (_digitRoutes, _message1) = await ApiService.UpdateDigitRoutes(AutoAttendant.id, DigitRoutes);
+
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
+
+                await Layout.AddNotification(_message, NotificationType.Success);
+                await Layout.AddNotification(_message1, NotificationType.Success);
             }
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -314,8 +316,8 @@
     private async Task ReloadDigitRoutesTable(int pageNumber, int pageSize)
     {
         IsProcessing = true;
-        @*try
-        {*@
+        try
+        {
             if (IsEditPage == true)
             {
                 var (digitRoutes, totalItems) = await ApiService.GetDigitRoutes(Id, pageNumber, pageSize);
@@ -329,12 +331,12 @@
                 TotalItems = totalItems;
             }
 
-        @*}
+        }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
-        }*@
+        }
         IsProcessing = false;
     }
 
@@ -352,6 +354,22 @@
         routing = (DigitRoute)result.Data;
         int index = DigitRoutes.FindIndex(dr => dr.digit == routing.digit);
         DigitRoutes[index] = routing;
-        StateHasChanged();
+
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                var (_digitRoutes, _message) = await ApiService.UpdateDigitRoutes(Id, DigitRoutes);
+                StateHasChanged();
+                await Layout.AddNotification(_message, NotificationType.Success);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 }

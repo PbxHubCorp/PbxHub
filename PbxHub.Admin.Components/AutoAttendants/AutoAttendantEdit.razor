@@ -2,11 +2,11 @@
 
 @if (AttendantModel != null && AttendantModel.planName != null)
 {
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@AttendantModel.planName Settings</MudText>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@AttendantModel.planName</MudText>
 }
 else
 {
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Attendant</MudText>
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New AutoAttendant</MudText>
 }
 
 <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
@@ -102,29 +102,6 @@ else
                     </MudItem>
                 </MudGrid>
             </MudForm>
-                @*<MudItem xs="12" sm="12" md="4">
-                        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
-                        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
-                        <MudTable Items="@AttendantModel.routing" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
-                            <HeaderContent>
-                                <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<DigitRoute, object>(x => x.digit))">Digit</MudTableSortLabel></MudTh>
-                                <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationType))">Destination Type</MudTableSortLabel></MudTh>
-                                <MudTh><MudTableSortLabel SortBy="@(new Func<DigitRoute, object>(x => x.destinationName))">Destination</MudTableSortLabel></MudTh>
-                                <MudTh />
-                            </HeaderContent>
-                            <RowTemplate>
-                                <MudTd DataLabel="License Type">@context.digit</MudTd>
-                                <MudTd DataLabel="Email">@context.destinationType</MudTd>
-                                <MudTd DataLabel="DID">@context.destinationName</MudTd>
-                                <MudTd>
-                                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRoutingHandler(context))" />
-                                </MudTd>
-                            </RowTemplate>
-                            <PagerContent>
-                                <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
-                            </PagerContent>
-                        </MudTable>
-                    </MudItem>*@
         </MudCardContent>
         <MudCardActions>
             <MudGrid Justify="Justify.Center" Spacing="6">

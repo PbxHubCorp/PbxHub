@@ -71,6 +71,7 @@ namespace PbxHub.Admin.App.Services
         Task<GreetingSound> AssignSound(int autoAttendantId, GreetingType type, SoundFile soundFile);
         Task<(IEnumerable<DigitRoute>, int)> GetDigitRoutes(int autoAttendantId, int pageNumber, int pageSize);
         Task<(IEnumerable<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize);
+        Task<(IEnumerable<DigitRoute>, string)> UpdateDigitRoutes(int autoAttendantId, List<DigitRoute> routes);
 
         #endregion
 
@@ -677,6 +678,20 @@ namespace PbxHub.Admin.App.Services
             }
 
             return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<(IEnumerable<DigitRoute>, string)> UpdateDigitRoutes(int autoAttendantId, List<DigitRoute> routes)
+        {
+            var response = await _httpClient.PutJsonAsync<Response<List<DigitRoute>>>(
+                $"/api/AutoAttendants/UpdateDigitRoutes/{autoAttendantId}",
+                routes);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
         }
 
         #endregion
