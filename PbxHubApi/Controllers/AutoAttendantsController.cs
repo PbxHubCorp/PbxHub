@@ -206,6 +206,11 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
+            if (routes.Count == 0 || routes.Count < 0)
+            {
+                return BadRequest();
+            }
+
             var ret = await _aas.UpdateDigitRoutes(autoAttendantId, routes);
 
             return ret == true ? Ok(new Response<List<DigitRoute>>(routes, "DigitRoutes was Updated Successfully.")) : BadRequest();
