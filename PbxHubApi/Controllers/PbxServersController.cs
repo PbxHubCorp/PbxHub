@@ -6,7 +6,7 @@ using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
-using PbxHubApi.Common.ServerModels;
+using PbxHubApi.Common.MaintenanceModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -18,17 +18,16 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class PbxServersController : ControllerBase
     {
-        private readonly IPbxServerService _rss;
-        private readonly IClientService _cs;
+        private readonly IPbxServerService _pss;
         private readonly IUriService _uris;
 
         /// <summary>
         /// Allows the user to add edit and remove pbx servers from the system.
         /// </summary>
-        public PbxServersController(IPbxServerService rss, IClientService cs, IUriService uris)
+        public PbxServersController(
+            IPbxServerService pss, IUriService uris)
         {
-            _rss = rss;
-            _cs = cs;
+            _pss = pss;
             _uris = uris;
         }
 
@@ -39,12 +38,13 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<PbxServerDto>>> GetServers([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<PbxServerDto>>> GetServers(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var (pagedData, totalRecords) = await _rss.GetServers(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _pss.GetServers(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<PbxServerDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
@@ -55,13 +55,15 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxServer"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<PbxServerDto>> Create(PbxServerDto pbxServer)
+        public async Task<ActionResult<PbxServerDto>> Create(
+            [FromBody] PbxServerDto pbxServer)
         {
-            if (await _rss.PbxServerExists(pbxServer))
+            if (await _pss.PbxServerExists(pbxServer))
             {
                 return BadRequest();
             }
-            var _pbxServer = await _rss.CreatePbxServer(pbxServer);
+
+            var _pbxServer = await _pss.CreatePbxServer(pbxServer);
             return _pbxServer != null ? Ok(new Response<PbxServerDto>(_pbxServer, "New PbxServer was Created Successfully.")) : BadRequest();
         }
 
@@ -71,9 +73,10 @@ namespace PbxHubApi.Controllers
         /// <param name="machineName"></param>
         /// <returns></returns>
         [HttpGet("{machineName}")]
-        public async Task<ActionResult<PbxServerDto>> Get(string machineName)
+        public async Task<ActionResult<PbxServerDto>> Get(
+            [FromRoute] string machineName)
         {
-            var pbxServer = await _rss.GetPbxServerByName(machineName);
+            var pbxServer = await _pss.GetPbxServerByName(machineName);
             return pbxServer != null ? Ok(new Response<PbxServerDto>(pbxServer)) : NotFound();
         }
 
@@ -84,13 +87,20 @@ namespace PbxHubApi.Controllers
         /// <param name="pbxServer"></param>
         /// <returns></returns>
         [HttpPut("{machineName}")]
-        public async Task<ActionResult<PbxServerDto>> Update(string machineName, PbxServerDto pbxServer)
+        public async Task<ActionResult<PbxServerDto>> Update(
+            [FromRoute] string machineName, [FromBody] PbxServerDto pbxServer)
         {
-            if (!await _rss.PbxServerExistsByName(machineName))
+            if (!await _pss.PbxServerExistsByName(machineName))
             {
                 return NotFound();
             }
-            var server = await _rss.UpdatePbxServer(machineName, pbxServer);
+
+            if (machineName != pbxServer.HostName)
+            {
+                return BadRequest();
+            }
+
+            var server = await _pss.UpdatePbxServer(machineName, pbxServer);
             return server != null ? Ok(new Response<PbxServerDto>(server, "PbxServer was Updated Successfully.")) : BadRequest();
         }
 
@@ -100,13 +110,15 @@ namespace PbxHubApi.Controllers
         /// <param name="machineName"></param>
         /// <returns></returns>
         [HttpDelete("{machineName}")]
-        public async Task<IActionResult> Delete(string machineName)
+        public async Task<IActionResult> Delete(
+            [FromRoute] string machineName)
         {
-            if (!await _rss.PbxServerExistsByName(machineName))
+            if (!await _pss.PbxServerExistsByName(machineName))
             {
                 return NotFound();
             }
-            return await _rss.DeletePbxServer(machineName) ? NoContent() : BadRequest();
+
+            return await _pss.DeletePbxServer(machineName) ? NoContent() : BadRequest();
         }
     }
 }

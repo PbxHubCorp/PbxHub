@@ -5,7 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using PbxHubApi.Common.SoundModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.Postgresql;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxSoundModels;
 
 namespace PbxHubApi.Services
@@ -16,6 +17,7 @@ namespace PbxHubApi.Services
         Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream);
         Task<SoundFileDto> GetSoundFileById(int Id);
         Task<SoundData> GetSoundData(Guid soundId);
+        Task<bool> DeleteSoundFile(Guid soundId);
         Task<bool> SoundFileExistById(int Id);
         Task<bool> SoundFileExist(SoundFileDto soundFile);
         Task<bool> SoundFileExistBySoundId(Guid soundId);
@@ -23,32 +25,55 @@ namespace PbxHubApi.Services
 
     public class SoundFileService : ISoundFileService
     {
-        private readonly CdynePBXSoundContext _context;
+        private readonly SCdynePBXSoundContext _scontext;
+        private readonly PCdynePBXSoundContext _pcontext;
 
-        public SoundFileService(CdynePBXSoundContext context)
+        public SoundFileService(SCdynePBXSoundContext scontext, PCdynePBXSoundContext pcontext)
         {
-            _context = context;
+            _scontext = scontext;
+            _pcontext = pcontext;
         }
 
         public async Task<(List<SoundFileDto>, int)> GetSoundList(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var ret = new List<SoundFileDto>();
+            var sounds = new List<SoundFile>();
+            int totalCount = 0;
 
-            var sounds = await _context.SoundFiles
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
-                .ToListAsync();
-
-            int totalCount = sounds.Count;
-
-            if (pageSize > 0)
+            if (_pcontext.Database.CanConnect())
             {
-                sounds = sounds
+                totalCount = _pcontext.SoundFiles
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                    .Count();
+
+                sounds = await _pcontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
                     .Skip((pageNumber - 1) * pageSize)
                     .Take(pageSize)
-                    .ToList();
+                    .ToListAsync();
+            }
+
+            if (sounds.Count == 0)
+            {
+                totalCount = _scontext.SoundFiles
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                    .Count();
+
+                sounds = await _scontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(
+                        x => x.ClientId == clientId &&
+                        (string.IsNullOrEmpty(searchText) || x.SoundFileId.ToLower().Contains(searchText.ToLower())))
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
             }
 
             if (sounds.Count > 0)
@@ -70,7 +95,7 @@ namespace PbxHubApi.Services
                 SoundFile sf = new SoundFile();
 
                 sf.ClientId = clientId;
-                sf.SystemSound = true;
+                sf.SoundId = Guid.NewGuid();
                 sf.SoundFileId = filename;
                 sf.EntryDate = DateTime.UtcNow;
                 sf.LastAccessDate = DateTime.UtcNow;
@@ -78,9 +103,17 @@ namespace PbxHubApi.Services
                 sf.SoundBinary = stream.ToArray();
                 sf.SoundLength = stream.ToArray().Length;
 
-                _context.SoundFiles.Add(sf);
-                await _context.SaveChangesAsync();
-
+                if (_pcontext.Database.CanConnect())
+                {
+                    _pcontext.SoundFiles.Add(sf);
+                    await _pcontext.SaveChangesAsync();
+                }
+                else
+                {
+                    _scontext.SoundFiles.Add(sf);
+                    await _scontext.SaveChangesAsync();
+                }
+                
                 return SoundFileDto.ToDto(sf);
             }
             catch (DbUpdateConcurrencyException)
@@ -91,49 +124,172 @@ namespace PbxHubApi.Services
 
         public async Task<SoundFileDto> GetSoundFileById(int Id)
         {
-            var sf = await _context.SoundFiles
-                .AsNoTracking()
-                .Where(x => x.Id == Id)
-                .FirstOrDefaultAsync();
+            SoundFile sf = null;
 
-            return SoundFileDto.ToDto(sf);
+            if (sf == null && _pcontext.Database.CanConnect())
+            {
+                sf = await _pcontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(x => x.Id == Id)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (sf == null && _scontext.Database.CanConnect())
+            {
+                sf = await _scontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(x => x.Id == Id)
+                    .FirstOrDefaultAsync();
+            }
+            
+            if (sf != null)
+            {
+                return SoundFileDto.ToDto(sf);
+            }
+            else
+            {
+                return null;
+            }
         }
 
         public async Task<SoundData> GetSoundData(Guid soundId)
         {
-            var sf = await _context.SoundFiles
-                .AsNoTracking()
-                .Where(x => x.SoundId == soundId)
-                .FirstOrDefaultAsync();
+            SoundFile sf = null;
 
-            var sd = new SoundData();
-
-            sd.Length = sf.SoundLength.Value;
-
-            if (sd.Length > 0)
+            if (sf == null && _pcontext.Database.CanConnect())
             {
-                sd.Data = new byte[sd.Length];
-                sd.Data = sf.SoundBinary.ToArray();                
+                sf = await _pcontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(x => x.SoundId == soundId)
+                    .FirstOrDefaultAsync();
             }
-            return sd;
+
+            if (sf == null && _scontext.Database.CanConnect())
+            {
+                sf = await _scontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(x => x.SoundId == soundId)
+                    .FirstOrDefaultAsync();
+            }
+            
+            if (sf != null)
+            {
+                var sd = new SoundData();
+
+                sd.Length = sf.SoundLength.Value;
+
+                if (sd.Length > 0)
+                {
+                    sd.Data = new byte[sd.Length];
+                    sd.Data = sf.SoundBinary.ToArray();
+                }
+                return sd;
+            }
+            else
+            {
+                return null;
+            }
+        }
+
+        public async Task<bool> DeleteSoundFile(Guid soundId)
+        {
+            try
+            {
+                SoundFile sf = null;
+
+                if (sf == null && _pcontext.Database.CanConnect())
+                {
+                    sf = await _pcontext.SoundFiles
+                        .AsNoTracking()
+                        .Where(x => x.SoundId == soundId)
+                        .FirstOrDefaultAsync();
+
+                    if (sf != null)
+                    {
+                        _pcontext.SoundFiles.Remove(sf);
+                        await _pcontext.SaveChangesAsync();
+                        return true;
+                    }                    
+                }
+
+                if (sf == null && _scontext.Database.CanConnect())
+                {
+                    sf = await _scontext.SoundFiles
+                        .AsNoTracking()
+                        .Where(x => x.SoundId == soundId)
+                        .FirstOrDefaultAsync();
+
+                    if (sf != null)
+                    {
+                        _scontext.SoundFiles.Remove(sf);
+                        await _scontext.SaveChangesAsync();
+                        return true;
+                    }                    
+                }
+
+                return false;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
+            }
         }
 
         public async Task<bool> SoundFileExistById(int Id)
         {
-            return await _context.SoundFiles
-                .AnyAsync(x => x.Id == Id);
+            bool ret = false;
+
+            if (_pcontext.Database.CanConnect())
+            {
+                ret = await _pcontext.SoundFiles
+                    .AnyAsync(x => x.Id == Id);
+            }
+
+            if (ret == false && _scontext.Database.CanConnect())
+            {
+                ret = await _scontext.SoundFiles
+                    .AnyAsync(x => x.Id == Id);
+            }
+
+            return ret;
         }
 
         public async Task<bool> SoundFileExist(SoundFileDto soundFile)
         {
-            return await _context.SoundFiles
-                .AnyAsync(x => x.SoundId == soundFile.SoundId);
+            bool ret = false;
+
+            if (_pcontext.Database.CanConnect())
+            {
+                ret = await _pcontext.SoundFiles
+                    .AnyAsync(x => x.SoundId == soundFile.SoundId);
+            }
+
+            if (ret == false && _scontext.Database.CanConnect())
+            {
+                ret = await _scontext.SoundFiles
+                    .AnyAsync(x => x.SoundId == soundFile.SoundId);
+            }
+
+            return ret;
         }
 
         public async Task<bool> SoundFileExistBySoundId(Guid soundId)
         {
-            return await _context.SoundFiles
-                .AnyAsync(x => x.SoundId == soundId);
+            bool ret = false;
+
+            if (_pcontext.Database.CanConnect())
+            {
+                ret = await _pcontext.SoundFiles
+                    .AnyAsync(x => x.SoundId == soundId);
+            }
+
+            if (ret == false && _scontext.Database.CanConnect())
+            {
+                ret = await _scontext.SoundFiles
+                    .AnyAsync(x => x.SoundId == soundId);
+            }
+
+            return ret;
         }
     }
 }

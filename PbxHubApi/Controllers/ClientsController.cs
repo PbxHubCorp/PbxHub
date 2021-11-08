@@ -41,10 +41,9 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Client controller is used to control the client settings as well get complete lists of most objects for each client.
         /// </summary>
-        public ClientsController(IClientService cs, IAutoAttendantService aas, 
-            IBlockNumberService bns, ICallerIdPoolService cips, ICallFlowService cfs,
-            INumberRoutingService nrs, IQueueService qs, IUserService us,
-            ISoundFileService sfs, IUriService uris)
+        public ClientsController(
+            IClientService cs, IAutoAttendantService aas, IBlockNumberService bns, ICallerIdPoolService cips, ICallFlowService cfs,
+            INumberRoutingService nrs, IQueueService qs, IUserService us, ISoundFileService sfs, IUriService uris)
         {
             _cs = cs;
             _aas = aas;
@@ -65,7 +64,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet]
-        public async Task<ActionResult<IEnumerable<ClientDto>>> GetList([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<ClientDto>>> GetList(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
@@ -83,7 +83,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("Clients/{clientId}")]
-        public async Task<ActionResult<IEnumerable<ClientDto>>> GetClients(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<ClientDto>>> GetClients(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             //(based on client parentid column)
             if (!await _cs.ClientExistsById(clientId))
@@ -105,7 +106,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientDto"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<ClientDto>> Create(ClientDto clientDto)
+        public async Task<ActionResult<ClientDto>> Create(
+            [FromBody] ClientDto clientDto)
         {
             var client = await _cs.CreateClient(clientDto);
             return client != null ? Ok(new Response<ClientDto>(client, "New Client was Created Successfully.")) : BadRequest();
@@ -117,7 +119,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientId"></param>
         /// <returns></returns>
         [HttpGet("{clientId}")]
-        public async Task<ActionResult<ClientDto>> Get(int clientId)
+        public async Task<ActionResult<ClientDto>> Get(
+            [FromRoute] int clientId)
         {
             var client = await _cs.GetClientById(clientId);
             return client != null ? Ok(new Response<ClientDto>(client)) : NotFound();
@@ -130,7 +133,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientDto"></param>
         /// <returns></returns>
         [HttpPut("{clientId}")]
-        public async Task<ActionResult<ClientDto>> Update(int clientId, ClientDto clientDto)
+        public async Task<ActionResult<ClientDto>> Update(
+            [FromRoute] int clientId, [FromBody] ClientDto clientDto)
         {
             if (clientId != clientDto.ClientId)
             {
@@ -153,7 +157,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientId"></param>
         /// <returns></returns>
         [HttpDelete("{clientId}")]
-        public async Task<IActionResult> Delete(int clientId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int clientId)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -169,7 +174,8 @@ namespace PbxHubApi.Controllers
         /// <param name="filter"></param>
         /// <returns></returns>
         [HttpGet("Permission")]
-        public async Task<ActionResult<bool>> GetPermission([FromQuery] LoginInfoFilter filter)
+        public async Task<ActionResult<bool>> GetPermission(
+            [FromQuery] LoginInfoFilter filter)
         {
             LoginInfoFilter validFilter = new LoginInfoFilter(filter.Email, filter.Password);
 
@@ -190,7 +196,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("AutoAttendants/{clientId}")]
-        public async Task<ActionResult<IEnumerable<AutoAttendant>>> GetAutoAttendants(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<AutoAttendant>>> GetAutoAttendants(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             {
@@ -213,7 +220,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("BlockNumbers/{clientId}")]
-        public async Task<ActionResult<IEnumerable<BlockNumber>>> GetBlockNumbers(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<BlockNumber>>> GetBlockNumbers(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -236,7 +244,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("CallerIdPools/{clientId}")]
-        public async Task<ActionResult<IEnumerable<CallerIdPool>>> GetCallerIdPools(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<CallerIdPool>>> GetCallerIdPools(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
@@ -259,7 +268,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("CallFlows/{clientId}")]
-        public async Task<ActionResult<IEnumerable<CallFlow>>> GetCallFlows(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<CallFlow>>> GetCallFlows(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -282,7 +292,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("NumberRoutes/{clientId}")]
-        public async Task<ActionResult<IEnumerable<NumberRoute>>> GetNumberRoutes(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<NumberRoute>>> GetNumberRoutes(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -305,7 +316,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("Queues/{clientId}")]
-        public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -328,7 +340,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("Users/{clientId}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetPhoneUsers(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetPhoneUsers(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -351,7 +364,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("SoundFiles/{clientId}")]
-        public async Task<ActionResult<IEnumerable<SoundFileDto>>> GetSoundFiles(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<SoundFileDto>>> GetSoundFiles(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
@@ -367,7 +381,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientId"></param>
         /// <returns></returns>
         [HttpGet("VoicemailUsers/{clientId}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetVoicemailUsers(int clientId)
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetVoicemailUsers(
+            [FromRoute] int clientId)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -379,18 +394,15 @@ namespace PbxHubApi.Controllers
             return Ok(new Response<IEnumerable<UserDto>>(users));
         }
 
-        
-
-
         /// <summary>
         /// This is the destination types that were made for auto attendant and should be refactored as such eventually
         /// </summary>
         /// <returns></returns>
         [HttpGet("DestinationTypes")]
-        public async Task<ActionResult<List<DestinationType>>> DestinationTypes()
+        public async Task<ActionResult<IEnumerable<DestinationType>>> DestinationTypes()
         {
             var destinationTypes = await _cs.GetDetinationTypes();
-            return Ok(new Response<List<DestinationType>>(destinationTypes, "Get DestinationTypes Successful"));
+            return Ok(new Response<IEnumerable<DestinationType>>(destinationTypes));
         }
 
         /// <summary>
@@ -398,7 +410,8 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <returns></returns>
         [HttpGet("PbxTimeZones")]
-        public async Task<ActionResult<IEnumerable<PbxTimeZoneDto>>> GetTimeZones([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<PbxTimeZoneDto>>> GetTimeZones(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);

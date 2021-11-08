@@ -7,7 +7,7 @@ using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -29,10 +29,10 @@ namespace PbxHubApi.Services
 
     public class NumberRoutingService : INumberRoutingService
     {
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
         private readonly ICallerIdPoolService _cips;
 
-        public NumberRoutingService(CdynePBXContext context, ICallerIdPoolService cips)
+        public NumberRoutingService(SCdynePBXContext context, ICallerIdPoolService cips)
         {
             _context = context;
             _cips = cips;

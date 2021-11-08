@@ -25,7 +25,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Call Flows are used to route calls to various destinations in order. You can ring a call to multiple queues or users without the call going to voicemail
         /// </summary>
-        public CallFlowsController(ICallFlowService cfs, IClientService cs)
+        public CallFlowsController(
+            ICallFlowService cfs, IClientService cs)
         {
             _cfs = cfs;
             _cs = cs;
@@ -38,7 +39,8 @@ namespace PbxHubApi.Controllers
         /// <param name="CF"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<CallFlow>> Create(int clientId, CallFlow CF)
+        public async Task<ActionResult<CallFlow>> Create(
+            [FromRoute] int clientId, [FromBody] CallFlow CF)
         {
             //auth check if the authinticated user has permission to manage this client
             if (!await _cs.ClientExistsById(clientId))
@@ -62,7 +64,8 @@ namespace PbxHubApi.Controllers
         /// <param name="callFlowId"></param>
         /// <returns></returns>
         [HttpGet("{callFlowId}")]
-        public async Task<ActionResult<CallFlow>> Get(int callFlowId)
+        public async Task<ActionResult<CallFlow>> Get(
+            [FromRoute] int callFlowId)
         {
             var callFlow = await _cfs.GetCallFlowById(callFlowId);
             return callFlow != null ? Ok(new Response<CallFlow>(callFlow)) : NotFound();
@@ -76,7 +79,8 @@ namespace PbxHubApi.Controllers
         /// <param name="cf"></param>
         /// <returns></returns>
         [HttpPut("{callFlowId}")]
-        public async Task<ActionResult<CallFlow>> Update(int callFlowId, CallFlow cf)
+        public async Task<ActionResult<CallFlow>> Update(
+            [FromRoute] int callFlowId, [FromBody] CallFlow cf)
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
@@ -94,7 +98,8 @@ namespace PbxHubApi.Controllers
         /// <param name="callFlowId"></param>
         /// <returns></returns>
         [HttpDelete("{callFlowId}")]
-        public async Task<ActionResult> Delete(int callFlowId)
+        public async Task<ActionResult> Delete(
+            [FromRoute] int callFlowId)
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
@@ -111,7 +116,8 @@ namespace PbxHubApi.Controllers
         /// <param name="ext"></param>
         /// <returns></returns>
         [HttpPost("Extensions/{callFlowId}")]
-        public async Task<ActionResult<CallFlow>> CreateExtension(int callFlowId, Extension ext)
+        public async Task<ActionResult<CallFlow>> CreateExtension(
+            [FromRoute] int callFlowId, [FromBody] Extension ext)
         {
             if (ext.Name.Contains(" "))
             {
@@ -135,7 +141,8 @@ namespace PbxHubApi.Controllers
         /// <param name="extList"></param>
         /// <returns></returns>
         [HttpPut("Extensions/{callFlowId}")]
-        public async Task<ActionResult<CallFlow>> UpdateExtensions(int callFlowId, List<Extension> extList)
+        public async Task<ActionResult<CallFlow>> UpdateExtensions(
+            [FromRoute] int callFlowId, [FromBody] List<Extension> extList)
         {
             if (extList.Count != 2)
             {
@@ -167,7 +174,8 @@ namespace PbxHubApi.Controllers
         /// <param name="extensionName"></param>
         /// <returns></returns>
         [HttpDelete("Extensions/{callFlowId}/{extensionName}")]
-        public async Task<ActionResult<CallFlow>> DeleteExtension(int callFlowId, string extensionName)
+        public async Task<ActionResult> DeleteExtension(
+            [FromRoute] int callFlowId, [FromRoute] string extensionName)
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
@@ -181,7 +189,7 @@ namespace PbxHubApi.Controllers
 
             var callFlow = await _cfs.DeleteExtension(callFlowId, extensionName);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Extension was Deleted Successfully.")) : BadRequest();
+            return callFlow != null ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -191,7 +199,8 @@ namespace PbxHubApi.Controllers
         /// <param name="s"></param>
         /// <returns></returns>
         [HttpPost("Steps/{callFlowId}")]
-        public async Task<ActionResult<CallFlow>> CreateStep(int callFlowId, Step s)
+        public async Task<ActionResult<CallFlow>> CreateStep(
+            [FromRoute] int callFlowId, [FromBody] Step s)
         {
             if (s.StepExtension == null)
             {
@@ -216,7 +225,8 @@ namespace PbxHubApi.Controllers
         /// <param name="s"></param>
         /// <returns></returns>
         [HttpPut("Steps/{callFlowId}")]
-        public async Task<ActionResult<CallFlow>> UpdateStep(int callFlowId, Step s)
+        public async Task<ActionResult<CallFlow>> UpdateStep(
+            [FromRoute] int callFlowId, [FromBody] Step s)
         {
             if (!await _cfs.StepExistsById(s.Id))
             {
@@ -245,7 +255,8 @@ namespace PbxHubApi.Controllers
         /// <param name="stepId"></param>
         /// <returns></returns>
         [HttpDelete("Steps/{callflowId}/{stepId}")]
-        public async Task<ActionResult<CallFlow>> DeleteStep(int callFlowId, int stepId)
+        public async Task<ActionResult> DeleteStep(
+            [FromRoute] int callFlowId, [FromRoute] int stepId)
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
@@ -259,7 +270,7 @@ namespace PbxHubApi.Controllers
 
             var callFlow = await _cfs.DeleteStep(callFlowId, stepId);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Step was Deleted Successfully.")) : BadRequest();
+            return callFlow != null ? NoContent() : BadRequest();
         }
 
         /// <summary>
@@ -269,7 +280,8 @@ namespace PbxHubApi.Controllers
         /// <param name="clientId"></param>
         /// <returns></returns>
         [HttpGet("Template/{clientId}")]
-        public async Task<ActionResult<CallFlow>> GetTemplate(int clientId)
+        public async Task<ActionResult<CallFlow>> GetTemplate(
+            [FromRoute] int clientId)
         {
             if (!await _cs.ClientExistsById(clientId))
             {

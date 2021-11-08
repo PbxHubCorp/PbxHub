@@ -25,7 +25,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public RootPhoneNumbersController(IRootPhoneNumberService rns, IClientService cs, IUriService uris)
+        public RootPhoneNumbersController(
+            IRootPhoneNumberService rns, IClientService cs, IUriService uris)
         {   
             _rns = rns;
             _cs = cs;
@@ -39,7 +40,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet] //AUTH make sure auth user has permission
-        public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetList([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<RootPhoneNumber>>> GetList(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
@@ -55,7 +57,8 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneNumber"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult<RootPhoneNumber>> Create(PhoneNumberDto phoneNumber)
+        public async Task<ActionResult<RootPhoneNumber>> Create(
+            [FromBody] PhoneNumberDto phoneNumber)
         {
             if (!await _cs.ClientExistsById(phoneNumber.ClientId))
             {
@@ -78,7 +81,8 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneNumber"></param>
         /// <returns></returns>
         [HttpPut]
-        public async Task<ActionResult<RootPhoneNumber>> Update(PhoneNumberDto phoneNumber)
+        public async Task<ActionResult<RootPhoneNumber>> Update(
+            [FromBody] PhoneNumberDto phoneNumber)
         {
             if (!await _rns.RootPhoneNumberExists(phoneNumber))
             {
@@ -97,7 +101,8 @@ namespace PbxHubApi.Controllers
         /// <param name="rootPhoneNumberId"></param>
         /// <returns></returns>
         [HttpDelete("{rootPhoneNumberId}")]
-        public async Task<ActionResult> Delete(int rootPhoneNumberId)
+        public async Task<ActionResult> Delete(
+            [FromRoute] int rootPhoneNumberId)
         {
             
             if (!await _rns.RootPhoneNumberExistsById(rootPhoneNumberId))

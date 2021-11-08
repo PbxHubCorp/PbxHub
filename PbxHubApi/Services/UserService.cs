@@ -7,7 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -29,8 +29,8 @@ namespace PbxHubApi.Services
 
     public class UserService : IUserService
     {
-        private readonly CdynePBXContext _context;
-        public UserService(CdynePBXContext context)
+        private readonly SCdynePBXContext _context;
+        public UserService(SCdynePBXContext context)
         {
             _context = context;
         }

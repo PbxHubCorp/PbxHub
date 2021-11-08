@@ -7,7 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -35,8 +35,8 @@ namespace PbxHubApi.Services
 
     public class CallFlowService : ICallFlowService
     {
-        private readonly CdynePBXContext _context;
-        public CallFlowService(CdynePBXContext context)
+        private readonly SCdynePBXContext _context;
+        public CallFlowService(SCdynePBXContext context)
         {
             _context = context;
         }

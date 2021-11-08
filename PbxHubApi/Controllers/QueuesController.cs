@@ -26,7 +26,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to adjust Queue settings as well as add/remove users and supervisors
         /// </summary>
-        public QueuesController(IQueueService qs, IClientService cs, IUriService uris)
+        public QueuesController(
+            IQueueService qs, IClientService cs, IUriService uris)
         {
             _qs = qs;
             _cs = cs;
@@ -40,7 +41,8 @@ namespace PbxHubApi.Controllers
         /// <param name="queueDto"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<QueueDto>> Create(int clientId, QueueDto queueDto)
+        public async Task<ActionResult<QueueDto>> Create(
+            [FromRoute] int clientId, [FromBody] QueueDto queueDto)
         {
             //AUTH User should have permission for this client
             if (!await _cs.ClientExistsById(clientId))
@@ -58,7 +60,8 @@ namespace PbxHubApi.Controllers
         /// <param name="queueId"></param>
         /// <returns></returns>
         [HttpGet("{queueId}")]
-        public async Task<ActionResult<QueueDto>> Get(int queueId)
+        public async Task<ActionResult<QueueDto>> Get(
+            [FromRoute] int queueId)
         {
             var queue = await _qs.GetQueueById(queueId);
             return queue != null ? Ok(new Response<QueueDto>(queue)) : NotFound() ;
@@ -71,7 +74,8 @@ namespace PbxHubApi.Controllers
         /// <param name="queueDto"></param>
         /// <returns></returns>
         [HttpPut("{queueId}")]
-        public async Task<ActionResult<QueueDto>> Update(int queueId, QueueDto queueDto)
+        public async Task<ActionResult<QueueDto>> Update(
+            [FromRoute] int queueId, [FromBody] QueueDto queueDto)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -88,7 +92,8 @@ namespace PbxHubApi.Controllers
         /// <param name="queueId"></param>
         /// <returns></returns>
         [HttpDelete("{queueId}")]
-        public async Task<IActionResult> Delete(int queueId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int queueId)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -116,7 +121,8 @@ namespace PbxHubApi.Controllers
         /// <param name="pageFilter"></param>
         /// <returns></returns>
         [HttpGet("Members/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> GetMembers(int queueId, [FromQuery] PaginationFilter pageFilter)
+        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> GetMembers(
+            [FromRoute] int queueId, [FromQuery] PaginationFilter pageFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -138,7 +144,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("EligibleMembers/{queueId}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(int queueId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleMembers(
+            [FromRoute] int queueId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -160,7 +167,8 @@ namespace PbxHubApi.Controllers
         /// <param name="Users"></param>
         /// <returns></returns>
         [HttpPost("Members/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> AddMembers(int queueId, List<UserDto> Users)
+        public async Task<ActionResult<IEnumerable<QueueMemberDto>>> AddMembers(
+            [FromRoute] int queueId, [FromBody] List<UserDto> Users)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -177,7 +185,8 @@ namespace PbxHubApi.Controllers
         /// <param name="memberId"></param>
         /// <returns></returns>
         [HttpDelete("Members/{memberId}")]
-        public async Task<IActionResult> DeleteMember(int memberId)
+        public async Task<IActionResult> DeleteMember(
+            [FromRoute] int memberId)
         {
             if (!await _qs.QueueMemberExistsById(memberId))
             {
@@ -194,7 +203,8 @@ namespace PbxHubApi.Controllers
         /// <param name="pageFilter"></param>
         /// <returns></returns>
         [HttpGet("Supervisors/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> GetSupervisors(int queueId, [FromQuery] PaginationFilter pageFilter)
+        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> GetSupervisors(
+            [FromRoute] int queueId, [FromQuery] PaginationFilter pageFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -216,7 +226,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("EligibleSupervisors/{queueId}")]
-        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(int queueId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<UserDto>>> GetEligibleSupervisors(
+            [FromRoute] int queueId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -238,7 +249,8 @@ namespace PbxHubApi.Controllers
         /// <param name="Users"></param>
         /// <returns></returns>
         [HttpPost("Supervisors/{queueId}")]
-        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> AddSupervisors(int queueId, List<UserDto> Users)
+        public async Task<ActionResult<IEnumerable<QueueSupervisorDto>>> AddSupervisors(
+            [FromRoute] int queueId, [FromBody] List<UserDto> Users)
         {
             if (!await _qs.QueueExistsById(queueId))
             {
@@ -255,7 +267,8 @@ namespace PbxHubApi.Controllers
         /// <param name="supervisorId"></param>
         /// <returns></returns>
         [HttpDelete("Supervisors/{supervisorId}")]
-        public async Task<IActionResult> DeleteSupervisor(int supervisorId)
+        public async Task<IActionResult> DeleteSupervisor(
+            [FromRoute] int supervisorId)
         {
             //AUTH: Need to add a verification for all Deletes. Even though its by primary key, to avoid bugs on the interfaceing causing damage. 
             if (!await _qs.QueueSupervisorExistsById(supervisorId))

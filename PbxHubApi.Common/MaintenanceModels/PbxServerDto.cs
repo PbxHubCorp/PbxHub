@@ -1,7 +1,8 @@
 ﻿using System;
+using PbxHubApi.Common.DtoHelpers;
 using PbxHubApi.Database.PbxModels;
 
-namespace PbxHubApi.Common.ServerModels
+namespace PbxHubApi.Common.MaintenanceModels
 {
     public class PbxServerDto
     {
@@ -23,6 +24,7 @@ namespace PbxHubApi.Common.ServerModels
             new PbxServerDto
             {
                 id = pbxSetting.PbxIp,
+                PbxIp = IPConvertHelper.IntToIPString(pbxSetting.PbxIp),
                 HostName = pbxSetting.PbxmachineName,
                 Active = pbxSetting.Active,
                 AllowRegistrations = pbxSetting.AllowRegistrations,
@@ -40,6 +42,7 @@ namespace PbxHubApi.Common.ServerModels
             new PbxSetting
             {
                 PbxmachineName = p.HostName,
+                PbxIp = IPConvertHelper.IPStringToInt(p.PbxIp),
                 Active = p.Active,
                 AllowRegistrations = p.AllowRegistrations,
                 MaxSessions = p.MaxSessions,
@@ -55,6 +58,7 @@ namespace PbxHubApi.Common.ServerModels
         public static void Merge(PbxServerDto p, ref PbxSetting s)
         {
             s.PbxmachineName = p.HostName;
+            s.PbxIp = IPConvertHelper.IPStringToInt(p.PbxIp);
             s.Active = p.Active;
             s.AllowRegistrations = p.AllowRegistrations;
             s.MaxSessions = p.MaxSessions;

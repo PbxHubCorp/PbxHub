@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -24,9 +24,9 @@ namespace PbxHubApi.Services
 
     public class CallerIdPoolService : ICallerIdPoolService
     {
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
 
-        public CallerIdPoolService(CdynePBXContext context)
+        public CallerIdPoolService(SCdynePBXContext context)
         {
             _context = context;
         }

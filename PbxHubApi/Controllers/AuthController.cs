@@ -183,15 +183,15 @@ namespace PbxHubApi.Controllers
 
             var claims = new[]
             {
-                    new Claim(ClaimTypes.Name, $"{userDto.FirstName} {userDto.LastName}"),
-                    new Claim(ClaimTypes.Email, userDto.Email),
-                    new Claim(ClaimTypes.Role, userRole),
-                    new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
-                    new Claim("UserId", userDto.UserId.ToString()),
-                    new Claim("ChangePassword", userDto.PasswordChangeRequired.ToString()),
-                    new Claim("ClientId", userDto.ClientId.ToString()),
-                    new Claim("AuthLevel", userDto.AuthLevel.ToString())
-                };
+                new Claim(ClaimTypes.Name, $"{userDto.FirstName} {userDto.LastName}"),
+                new Claim(ClaimTypes.Email, userDto.Email),
+                new Claim(ClaimTypes.Role, userRole),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+                new Claim("UserId", userDto.UserId.ToString()),
+                new Claim("ChangePassword", userDto.PasswordChangeRequired.ToString()),
+                new Claim("ClientId", userDto.ClientId.ToString()),
+                new Claim("AuthLevel", userDto.AuthLevel.ToString())
+            };
 
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:ValidIssuer"],

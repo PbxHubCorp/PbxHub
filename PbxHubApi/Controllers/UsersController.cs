@@ -22,7 +22,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to adjust user settings as well as add/remove users
         /// </summary>
-        public UsersController(IUserService us, IClientService cs)
+        public UsersController(
+            IUserService us, IClientService cs)
         {
             _us = us;
             _cs = cs;
@@ -35,7 +36,8 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneUserDto"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<UserDto>> Create(int clientId, UserDto phoneUserDto)
+        public async Task<ActionResult<UserDto>> Create(
+            [FromRoute] int clientId, [FromBody] UserDto phoneUserDto)
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
@@ -52,7 +54,8 @@ namespace PbxHubApi.Controllers
         /// <param name="userId"></param>
         /// <returns></returns>
         [HttpGet("{userId}")]
-        public async Task<ActionResult<UserDto>> Get(int userId)
+        public async Task<ActionResult<UserDto>> Get(
+            [FromRoute] int userId)
         {
             var user = await _us.GetPhoneUserById(userId);
             return user != null ? Ok(new Response<UserDto>(user)) : NotFound();
@@ -65,7 +68,8 @@ namespace PbxHubApi.Controllers
         /// <param name="phoneUserDto"></param>
         /// <returns></returns>
         [HttpPut("{userId}")]
-        public async Task<ActionResult<UserDto>> Update(int userId, UserDto phoneUserDto)
+        public async Task<ActionResult<UserDto>> Update(
+            [FromRoute] int userId, [FromBody] UserDto phoneUserDto)
         {
             if (userId != phoneUserDto.UserId)
             {
@@ -87,7 +91,8 @@ namespace PbxHubApi.Controllers
         /// <param name="userId"></param>
         /// <returns></returns>
         [HttpDelete("{userId}")]
-        public async Task<IActionResult> Delete(int userId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int userId)
         {
             if (!await _us.PhoneUserExistsById(userId))
             {
@@ -104,7 +109,8 @@ namespace PbxHubApi.Controllers
         /// <param name="password"></param>
         /// <returns></returns>
         [HttpPost("{clientId}/{password}")]
-        public async Task<ActionResult<bool>> CreateWebServiceLogins(int clientId, string password)
+        public async Task<ActionResult<bool>> CreateWebServiceLogins(
+            [FromRoute] int clientId, [FromRoute] string password)
         {
 
             if (string.IsNullOrEmpty(password))
@@ -134,7 +140,8 @@ namespace PbxHubApi.Controllers
         /// <param name="userId"></param>
         /// <returns></returns>
         [HttpGet("WebPhoneInfo/{userId}")]
-        public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfo(int userId)
+        public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfo(
+            [FromRoute] int userId)
         {
             if (!await _us.PhoneUserExistsById(userId))
             {

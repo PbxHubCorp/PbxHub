@@ -4,7 +4,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.NumberRouteModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -23,9 +23,9 @@ namespace PbxHubApi.Services
 
     public class RootPhoneNumberService : IRootPhoneNumberService
     {
-        private readonly CdynePBXContext _context;
+        private readonly SCdynePBXContext _context;
 
-        public RootPhoneNumberService(CdynePBXContext context)
+        public RootPhoneNumberService(SCdynePBXContext context)
         {
             _context = context;
         }

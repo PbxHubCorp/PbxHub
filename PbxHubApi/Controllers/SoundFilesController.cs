@@ -21,12 +21,11 @@ namespace PbxHubApi.Controllers
     public class SoundFilesController : ControllerBase
     {
         private readonly ISoundFileService _sfs;
-        private readonly IUriService _uris;
 
-        public SoundFilesController(ISoundFileService sfs, IUriService uris)
+        public SoundFilesController(
+            ISoundFileService sfs)
         {
             _sfs = sfs;
-            _uris = uris;
         }
 
         /// <summary>
@@ -36,7 +35,8 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [Route("Upload/{clientId}")]
         [HttpPost, DisableRequestSizeLimit]
-        public async Task<ActionResult<SoundFileDto>> Upload(int clientId)
+        public async Task<ActionResult<SoundFileDto>> Upload(
+            [FromRoute] int clientId)
         {
             try
             {
@@ -76,7 +76,7 @@ namespace PbxHubApi.Controllers
                         System.IO.File.Delete(inputPath);
                         System.IO.File.Delete(outputPath);
 
-                        return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto)) : BadRequest();
+                        return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) : BadRequest();
                     }
                 }
                 else
@@ -96,7 +96,8 @@ namespace PbxHubApi.Controllers
         /// <param name="Id"></param>
         /// <returns></returns>
         [HttpGet("{Id}")]
-        public async Task<ActionResult<SoundFileDto>> Get(int Id)
+        public async Task<ActionResult<SoundFileDto>> Get(
+            [FromRoute] int Id)
         {
             if (!await _sfs.SoundFileExistById(Id))
             {
@@ -114,7 +115,8 @@ namespace PbxHubApi.Controllers
         /// <param name="soundId"></param>
         /// <returns></returns>
         [HttpGet("SoundData/{soundId}")]
-        public async Task<ActionResult<SoundData>> GetSoundData(Guid soundId)
+        public async Task<ActionResult<SoundData>> GetSoundData(
+            [FromRoute] Guid soundId)
         {
             if (!await _sfs.SoundFileExistBySoundId(soundId))
             {
@@ -124,6 +126,18 @@ namespace PbxHubApi.Controllers
             var soundData = await _sfs.GetSoundData(soundId);
 
             return soundData != null ? Ok(new Response<SoundData>(soundData)) : BadRequest();
+        }
+
+        [HttpDelete("{soundId}")]
+        public async Task<ActionResult> Delete(
+            [FromRoute] Guid soundId)
+        {
+            if (!await _sfs.SoundFileExistBySoundId(soundId))
+            {
+                return NotFound();
+            }
+
+            return await _sfs.DeleteSoundFile(soundId) ? NoContent() : BadRequest();
         }
     }
 }

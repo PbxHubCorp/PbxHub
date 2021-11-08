@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Common.UserModels;
-using PbxHubApi.Database.Contexts;
+using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
@@ -34,8 +34,8 @@ namespace PbxHubApi.Services
 
     public class QueueService : IQueueService
     {
-        private readonly CdynePBXContext _context;
-        public QueueService(CdynePBXContext context)
+        private readonly SCdynePBXContext _context;
+        public QueueService(SCdynePBXContext context)
         {
             _context = context;
         }

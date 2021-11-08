@@ -26,7 +26,8 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
         /// </summary>
-        public NumberRoutesController(INumberRoutingService nrs, IClientService cs, IUriService uris)
+        public NumberRoutesController(
+            INumberRoutingService nrs, IClientService cs, IUriService uris)
         {
             _nrs = nrs;
             _cs = cs;
@@ -40,7 +41,8 @@ namespace PbxHubApi.Controllers
         /// <param name="nr"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<NumberRoute>> Create(int clientId, NumberRoute nr)
+        public async Task<ActionResult<NumberRoute>> Create(
+            [FromRoute] int clientId, [FromBody] NumberRoute nr)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -73,7 +75,7 @@ namespace PbxHubApi.Controllers
 
             var numberRoute = await _nrs.CreateNumberRoute(clientId, nr);
 
-            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -82,7 +84,8 @@ namespace PbxHubApi.Controllers
         /// <param name="numberRouteId"></param>
         /// <returns></returns>
         [HttpGet("{numberRouteId}")]
-        public async Task<ActionResult<NumberRoute>> Get(int numberRouteId)
+        public async Task<ActionResult<NumberRoute>> Get(
+            [FromRoute] int numberRouteId)
         {
             var nr = await _nrs.GetNumberRouteById(numberRouteId);
             return nr != null ? Ok(new Response<NumberRoute>(nr)) : NotFound();
@@ -95,7 +98,8 @@ namespace PbxHubApi.Controllers
         /// <param name="nr"></param>
         /// <returns></returns>
         [HttpPut("{numberRouteId}")]
-        public async Task<ActionResult<NumberRoute>> Update(int numberRouteId, NumberRoute nr)
+        public async Task<ActionResult<NumberRoute>> Update(
+            [FromRoute] int numberRouteId, [FromBody] NumberRoute nr)
         {
             if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
@@ -128,7 +132,7 @@ namespace PbxHubApi.Controllers
 
             var numberRoute = await _nrs.UpdateNumberRoute(numberRouteId, nr);
 
-            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute)) : BadRequest();
+            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Updated Successfully.")) : BadRequest();
         }
 
         /// <summary>
@@ -137,7 +141,8 @@ namespace PbxHubApi.Controllers
         /// <param name="numberRouteId"></param>
         /// <returns></returns>
         [HttpDelete("{numberRouteId}")]
-        public async Task<IActionResult> Delete(int numberRouteId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int numberRouteId)
         {
             if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
@@ -160,7 +165,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("EligiblePhoneNumbers/{clientId}")]
-        public async Task<ActionResult<IEnumerable<PhoneNumberDto>>> GetClientPhoneNumbers(int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<PhoneNumberDto>>> GetClientPhoneNumbers(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -182,7 +188,8 @@ namespace PbxHubApi.Controllers
         /// <param name="searchFilter"></param>
         /// <returns></returns>
         [HttpGet("EligibleFirstUsers")]
-        public async Task<ActionResult<IEnumerable<UserLite>>> GetFirstUsers([FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        public async Task<ActionResult<IEnumerable<UserLite>>> GetFirstUsers(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);

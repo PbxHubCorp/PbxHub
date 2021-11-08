@@ -20,7 +20,8 @@ namespace PbxHubApi.Controllers
         /// </summary>
         /// <param name="bns"></param>
         /// <param name="cs"></param>
-        public BlockNumbersController(IBlockNumberService bns, IClientService cs)
+        public BlockNumbersController(
+            IBlockNumberService bns, IClientService cs)
         {
             _bns = bns;
             _cs = cs;
@@ -33,7 +34,8 @@ namespace PbxHubApi.Controllers
         /// <param name="bn"></param>
         /// <returns></returns>
         [HttpPost("{clientId}")]
-        public async Task<ActionResult<BlockNumber>> Create(int clientId, BlockNumber bn)
+        public async Task<ActionResult<BlockNumber>> Create(
+            [FromRoute] int clientId, [FromBody] BlockNumber bn)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
@@ -51,7 +53,8 @@ namespace PbxHubApi.Controllers
         /// <param name="blockNumberId"></param>
         /// <returns></returns>
         [HttpGet("{blockNumberId}")]
-        public async Task<ActionResult<BlockNumber>> Get(int blockNumberId)
+        public async Task<ActionResult<BlockNumber>> Get(
+            [FromRoute] int blockNumberId)
         {
             var blockNumber = await _bns.GetBlockNumberById(blockNumberId);
             return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber)) : NotFound();
@@ -64,7 +67,8 @@ namespace PbxHubApi.Controllers
         /// <param name="bn"></param>
         /// <returns></returns>
         [HttpPut("{blockNumberId}")]
-        public async Task<ActionResult<BlockNumber>> Update(int blockNumberId, BlockNumber bn)
+        public async Task<ActionResult<BlockNumber>> Update(
+            [FromRoute] int blockNumberId, [FromBody] BlockNumber bn)
         {
             if (blockNumberId != bn.Id)
             {
@@ -87,7 +91,8 @@ namespace PbxHubApi.Controllers
         /// <param name="blockNumberId"></param>
         /// <returns></returns>
         [HttpDelete("{blockNumberId}")]
-        public async Task<IActionResult> Delete(int blockNumberId)
+        public async Task<IActionResult> Delete(
+            [FromRoute] int blockNumberId)
         {
             if (!await _bns.BlockNumberExistsById(blockNumberId))
             {

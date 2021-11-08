@@ -1,5 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -9,24 +8,26 @@ namespace PbxHubApi.Database.PbxSoundModels
     public partial class SoundFile
     {
         [Key]
-        [Column("Id")]
+        [Column("id")]
         public int Id { get; set; }
-        [Column("SoundID")]
+        [Column("soundid")]
         public Guid SoundId { get; set; }
-        [Column("ClientID")]
+        [Column("clientid")]
         public int? ClientId { get; set; }
+        [Column("systemsound")]
         public bool SystemSound { get; set; }
-        [Column(TypeName = "datetime")]
+        [Column("entrydate")]
         public DateTime EntryDate { get; set; }
-        [Column("SoundFileID")]
+        [Column("soundfileid")]
         [StringLength(255)]
         public string SoundFileId { get; set; }
-        [Column(TypeName = "datetime")]
+        [Column("lastaccessdate")]
         public DateTime LastAccessDate { get; set; }
+        [Column("soundlength")]
         public int? SoundLength { get; set; }
-        [Column(TypeName = "datetime")]
+        [Column("expirationdate")]
         public DateTime ExpirationDate { get; set; }
-        [Required]
+        [Column("soundbinary")]
         public byte[] SoundBinary { get; set; }
     }
 }
