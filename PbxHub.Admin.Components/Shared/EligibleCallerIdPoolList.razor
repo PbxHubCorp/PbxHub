@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
+﻿@using PbxHub.Common.CallerIdPools
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<CallerIdPool> selectedCallerIdPools) => OnSelectedItemsChanged(selectedCallerIdPools))"
           ServerData="@(new Func<TableState, Task<TableData<CallerIdPool>>>(Reload))" @ref="table">
     <ToolBarContent>
@@ -6,12 +8,12 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallerIdPool, object>(x => x.poolTypeName))">Pool Type</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortBy="@(new Func<CallerIdPool, object>(x => x.poolName))">Pool Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="pool_name" T="CallerIdPool">Pool Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="pool_type" T="CallerIdPool">Pool Type</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
-        <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>
         <MudTd DataLabel="Pool Name">@context.poolName</MudTd>
+        <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>
     </RowTemplate>
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />

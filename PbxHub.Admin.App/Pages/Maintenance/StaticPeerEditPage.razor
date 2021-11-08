@@ -1,0 +1,127 @@
+﻿@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.StaticPeers
+
+@page "/staticpeers/{Id:int}"
+@page "/staticpeers/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject ILocalStorageService LocalStorageService
+@inject IApiService ApiService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <StaticPeerEdit StaticPeerModel="@StaticPeer" OnSaveStaticPeer="SaveStaticPeer" OnDiscardStaticPeer="DiscardStaticPeer" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private StaticPeer StaticPeer { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+        ApiService.SetAuthToken(authToken);
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                StaticPeer = await ApiService.GetStaticPeer(Id);
+            }
+            else
+            {
+                StaticPeer = new StaticPeer();
+                StaticPeer.staticPeerKey = Guid.NewGuid();
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}maintenance/staticpeers");
+    }
+
+    private async Task SaveStaticPeer(StaticPeer staticPeer)
+    {
+        IsProcessing = true;
+        try
+        {
+            string message = string.Empty;
+            if (IsEditPage)
+            {
+                var (_staticPeer, _message) = await ApiService.UpdateStaticPeer(Id, staticPeer);
+                StaticPeer = _staticPeer;
+                message = _message;
+                StateHasChanged();
+            }
+            else
+            {
+                var (_staticPeer, _message) = await ApiService.CreateStaticPeer(staticPeer);
+                StaticPeer = _staticPeer;
+                message = _message;
+                Nav.NavigateTo($"{Nav.BaseUri}staticpeers/{StaticPeer.staticPeerId}");
+            }
+            await Layout.AddNotification(message, NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardStaticPeer()
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                StaticPeer = await ApiService.GetStaticPeer(Id);
+            }
+            else
+            {
+                StaticPeer = new StaticPeer();
+                StaticPeer.staticPeerKey = Guid.NewGuid();
+            }
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedAutoAttendants"
+﻿@using PbxHub.Common.AutoAttendant
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedAutoAttendants"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<AutoAttendant> selectedAttendants) => OnSelectedItemsChanged(selectedAttendants))"
           ServerData="@(new Func<TableState, Task<TableData<AutoAttendant>>>(Reload))" @ref="table">
     <ToolBarContent>
@@ -6,7 +8,7 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<AutoAttendant, object>(x => x.planName))">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="plan_name" T="AutoAttendant">Name</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">@context.planName</MudTd>

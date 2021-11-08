@@ -1,4 +1,8 @@
-﻿@page "/clients"
+﻿@using PbxHub.Admin.App.Dialogs.Clients
+@using PbxHub.Admin.Components.Clients
+@using PbxHub.Common.Clients
+
+@page "/clients"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
@@ -15,7 +19,7 @@
         <MudItem xs="12">
             <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
         </MudItem>
-    </AuthorizeView>    
+    </AuthorizeView>
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {

@@ -1,0 +1,40 @@
+﻿@using PbxHub.Common.MonitorStorageLocations
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<MonitorStorageLocation>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Monitor Storage Location List</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="location_name" T="MonitorStorageLocation">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="server_ip" T="MonitorStorageLocation">ServerIP</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="heartbeat_ip" T="MonitorStorageLocation">HeartBeat ServerIP</MudTableSortLabel></MudTh>
+        <MudTh>UncLocation</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="entry_date" T="MonitorStorageLocation">Entry Date</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="enabled" T="MonitorStorageLocation">Enabled</MudTableSortLabel></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"/locations/{context.monitorStorageLocationId}")" Underline="Underline.None" Color="Color.Info">
+                @context.monitorStorageLocationName
+            </MudLink>
+        </MudTd>
+        <MudTd DataLabel="ServerIP">@context.monitorServerIp</MudTd>
+        <MudTd DataLabel="HeartBeat ServerIP">@context.heartBeatServerIp</MudTd>
+        <MudTd DataLabel="UncLocation">@context.unclocation</MudTd>
+        <MudTd DataLabel="Entry Date">@context.entryDate.ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
+        <MudTd DataLabel="Enabled">@context.enabled</MudTd>
+        <MudTd Class="action">
+            <MudLink Href="@($"/locations/{context.monitorStorageLocationId}")" Underline="Underline.None" Color="Color.Info">
+                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
+            </MudLink>
+            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

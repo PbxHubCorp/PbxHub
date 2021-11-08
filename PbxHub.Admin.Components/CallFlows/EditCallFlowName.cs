@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.CallFlows;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.CallFlows
 {

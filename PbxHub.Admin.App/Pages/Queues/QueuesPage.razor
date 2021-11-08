@@ -1,4 +1,7 @@
-﻿@page "/client/{ClientId:int}/queues"
+﻿@using PbxHub.Admin.Components.Queues
+@using PbxHub.Common.Queues
+
+@page "/client/{ClientId:int}/queues"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 

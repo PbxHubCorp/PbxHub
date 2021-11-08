@@ -2,7 +2,8 @@
 using System;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Auth;
+using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.Components.Clients
 {

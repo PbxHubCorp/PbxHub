@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Middlewares;
+using PbxHub.Common.Auth;
 using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services

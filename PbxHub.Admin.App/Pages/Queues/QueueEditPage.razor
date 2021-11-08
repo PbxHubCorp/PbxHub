@@ -1,4 +1,10 @@
-﻿@page "/{ClientId:int}/queues/{Id:int}"
+﻿@using PbxHub.Admin.App.Dialogs.Queues
+@using PbxHub.Admin.Components.Queues
+@using PbxHub.Common.Queues;
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Users
+
+@page "/{ClientId:int}/queues/{Id:int}"
 @page "/{ClientId:int}/queues/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
@@ -117,16 +123,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                Queue = await ApiService.UpdateQueue(Id, queue);
+                var (_queue, _message) = await ApiService.UpdateQueue(Id, queue);
+                Queue = _queue;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                Queue = await ApiService.CreateQueue(ClientId, queue);
+                var (_queue, _message) = await ApiService.CreateQueue(ClientId, queue);
+                Queue = _queue;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{Queue.queueId}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -168,11 +180,13 @@
             return;
         }
 
-        IsProcessing = true;
         List<User> members = (List<User>)result.Data;
+
+        IsProcessing = true;
         try
         {
-            await ApiService.AddQueueMembers(Id, members.ToArray<User>());
+            var (_members, _message) = await ApiService.AddQueueMembers(Id, members.ToArray<User>());
+            await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -193,12 +207,14 @@
             return;
         }
 
-        IsProcessing = true;
         int prioirty = (int)result.Data;
         member.priority = prioirty;
+
+        IsProcessing = true;
         try
         {
-            await ApiService.UpdateQueueMember(member.queueMemberId, member);
+            var (_member, _message) = await ApiService.UpdateQueueMember(member.queueMemberId, member);
+            await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -262,11 +278,13 @@
             return;
         }
 
-        IsProcessing = true;
         List<User> supervisors = (List<User>)result.Data;
+
+        IsProcessing = true;
         try
         {
-            await ApiService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
+            var (_supervisors, _message) = await ApiService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
+            await Layout.AddNotification(_message, NotificationType.Error);
         }
         catch (Exception ex)
         {

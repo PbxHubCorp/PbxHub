@@ -1,4 +1,6 @@
-﻿@if (BlockNumberModel != null && BlockNumberModel.id > 0)
+﻿@using PbxHub.Common.BlockNumber
+
+@if (BlockNumberModel != null && BlockNumberModel.id > 0)
 {
     <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@BlockNumberModel.phoneNumber</MudText>
 }

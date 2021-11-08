@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
-using PbxHub.Common;
+using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.CallFlows;
+using PbxHub.Common.Shared;
+using PbxHub.Common.Users;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {

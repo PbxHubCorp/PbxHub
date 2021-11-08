@@ -1,4 +1,11 @@
-﻿@page "/{ClientId:int}/users/{Id:int}"
+﻿@using PbxHub.Admin.App.Dialogs.Users
+@using PbxHub.Admin.Components.Users
+@using PbxHub.Common.CallerIdPools
+@using PbxHub.Common.NumberRoutes
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Users
+
+@page "/{ClientId:int}/users/{Id:int}"
 @page "/{ClientId:int}/users/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
@@ -170,16 +177,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                User = await ApiService.UpdateUser(Id, user);
+                var (_user, _message) = await ApiService.UpdateUser(Id, user);
+                User = _user;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                User = await ApiService.CreateUser(ClientId, user);
+                var (_user, _message) = await ApiService.CreateUser(ClientId, user);
+                User = _user;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {

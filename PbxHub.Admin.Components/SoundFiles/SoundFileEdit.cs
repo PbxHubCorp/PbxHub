@@ -2,7 +2,9 @@
 using System;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.Shared;
+using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.Components.SoundFiles
 {
@@ -20,10 +22,18 @@ namespace PbxHub.Admin.Components.SoundFiles
         [Parameter]
         public EventCallback<(int, GreetingType)> OnAssignToAutoAttendant { get; set; }
 
+        [Parameter]
+        public EventCallback<string> OnPlaySound { get; set; }
+
+        [Parameter]
+        public EventCallback OnPauseSound { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
         private string AutoAttendantName { get; set; }
         private string GreetingTypeValue { get; set; }
+        private bool PlayStatus { get; set; }
+        private string SoundIcon = Icons.Material.Outlined.PlayArrow;
 
         protected override Task OnParametersSetAsync()
         {
@@ -33,6 +43,22 @@ namespace PbxHub.Admin.Components.SoundFiles
             }
 
             return base.OnParametersSetAsync();
+        }
+
+        private async Task OnPlaySoundHandler()
+        {
+            if (PlayStatus)
+            {
+                PlayStatus = false;
+                SoundIcon = Icons.Material.Outlined.Stop;
+                await OnPlaySound.InvokeAsync(SoundFileModel.soundId);
+            }
+            else
+            {
+                PlayStatus = true;
+                SoundIcon = Icons.Material.Outlined.PlayArrow;
+                await OnPauseSound.InvokeAsync();
+            }
         }
 
         private async Task OnSelectAttendantHandler()

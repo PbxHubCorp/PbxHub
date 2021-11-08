@@ -1,16 +1,16 @@
 ﻿@if (ServerModel != null)
 {
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@ServerModel.hostName</MudText>
-}
-else
-{
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">PbxServer Name</MudText>
-}
+    @if (ServerModel.hostName != null)
+    {
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@ServerModel.hostName</MudText>
+    }
+    else
+    {
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New PbxServer</MudText>
+    }
 
-<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+    <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
 
-@if (ServerModel != null)
-{
     <MudCard Style="width:100%;">
         <MudCardContent>
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">

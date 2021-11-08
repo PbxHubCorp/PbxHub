@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.CallerIdPools;
 
 namespace PbxHub.Admin.Components.Shared
 {
@@ -53,6 +53,16 @@ namespace PbxHub.Admin.Components.Shared
         private async Task<TableData<CallerIdPool>> Reload(TableState state)
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "pool_name":
+                    CallerIdPools = (CallerIdPools.OrderByDirection(state.SortDirection, o => o.poolName)).ToList();
+                    break;
+                case "pool_type":
+                    CallerIdPools = (CallerIdPools.OrderByDirection(state.SortDirection, o => o.poolTypeName)).ToList();
+                    break;
+            }
 
             return new TableData<CallerIdPool> { TotalItems = TotalItems, Items = CallerIdPools };
         }

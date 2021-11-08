@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallFlows"
+﻿@using PbxHub.Common.CallFlows
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallFlows"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<CallFlow> selectedCallFlows) => OnSelectedItemsChanged(selectedCallFlows))"
           ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
     <ToolBarContent>
@@ -6,7 +8,7 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<CallFlow, object>(x => x.name))">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="name" T="CallFlow">Name</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">@context.name</MudTd>

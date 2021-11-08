@@ -1,0 +1,68 @@
+﻿using Microsoft.AspNetCore.Components;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using MudBlazor;
+using PbxHub.Common.StaticPeers;
+
+namespace PbxHub.Admin.Components.Maintenance
+{
+    public partial class StaticPeerList
+    {
+        [Parameter]
+        public List<StaticPeer> StaticPeers { get; set; }
+
+        [Parameter]
+        public int TotalItems { get; set; }
+
+        [Parameter]
+        public EventCallback<StaticPeer> OnDeleteStaticPeer { get; set; }
+
+        [Parameter]
+        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        private MudTable<StaticPeer> table;
+        private string SearchText = null;
+
+        private async Task OnDeleteHandler(StaticPeer staticPeer)
+        {
+            await OnDeleteStaticPeer.InvokeAsync(staticPeer);
+            _ = table.ReloadServerData();
+        }
+
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
+        private async Task<TableData<StaticPeer>> Reload(TableState state)
+        {
+            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "peer_name":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.staticPeerName)).ToList();
+                    break;
+                case "peer_address":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.address)).ToList();
+                    break;
+                case "port":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.port)).ToList();
+                    break;
+                case "bind_server":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.bindServer)).ToList();
+                    break;                
+                case "provider":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.providerPrefix)).ToList();
+                    break;
+                case "enabled":
+                    StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.enabled)).ToList();
+                    break;
+            }
+
+            return new TableData<StaticPeer> { TotalItems = TotalItems, Items = StaticPeers };
+        }
+    }
+}

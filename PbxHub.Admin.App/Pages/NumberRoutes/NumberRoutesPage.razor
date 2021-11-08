@@ -1,4 +1,7 @@
-﻿@page "/client/{ClientId:int}/numberroutes"
+﻿@using PbxHub.Admin.Components.NumberRoutes
+@using PbxHub.Common.NumberRoutes
+
+@page "/client/{ClientId:int}/numberroutes"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 

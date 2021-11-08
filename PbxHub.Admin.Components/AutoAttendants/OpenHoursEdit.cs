@@ -2,7 +2,7 @@
 using System;
 using System.Collections.Generic;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.Components.Shared
 {
@@ -47,6 +47,16 @@ namespace PbxHub.Admin.Components.Shared
         private async Task<TableData<SoundFile>> Reload(TableState state)
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "sound_id":
+                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundId)).ToList();
+                    break;
+                case "file_name":
+                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundFile)).ToList();
+                    break;
+            }
 
             return new TableData<SoundFile> { TotalItems = TotalItems, Items = SoundFiles };
         }

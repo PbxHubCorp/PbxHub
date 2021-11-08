@@ -3,7 +3,7 @@ using System;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.Components.Auth
 {
@@ -14,6 +14,12 @@ namespace PbxHub.Admin.Components.Auth
 
         [Parameter]
         public bool Required { get; set; }
+
+        [Parameter]
+        public string Email { get; set; }
+
+        [Parameter]
+        public string Password { get; set; }
 
         [Parameter]
         public EventCallback<LoginInfo> OnResetPassword { get; set; }
@@ -31,6 +37,18 @@ namespace PbxHub.Admin.Components.Auth
         private MudTextField<string> CurPwdField;
         private MudTextField<string> NewPwdField;
 
+        protected override void OnParametersSet()
+        {
+            if (!string.IsNullOrEmpty(Email))
+            {
+                LoginModel.email = Email;
+            }
+            
+            if (!string.IsNullOrEmpty(Password))
+            {
+                LoginModel.password = Password;
+            }
+        }
 
         private void OnShowPassword()
         {

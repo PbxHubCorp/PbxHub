@@ -1,4 +1,8 @@
-﻿@page "/maintenance/phonenumbers"
+﻿@using PbxHub.Admin.App.Dialogs.RootPhoneNumbers
+@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.NumberRoutes
+
+@page "/maintenance/phonenumbers"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
@@ -64,7 +68,8 @@
 
     private async Task EditRootPhoneNumber(RootPhoneNumber rootPhoneNumber)
     {
-        var parameters = new DialogParameters {
+        var parameters = new DialogParameters
+        {
             ["RootPhoneNumber"] = rootPhoneNumber,
             ["IsEdit"] = true,
             ["Clients"] = Layout.Clients
@@ -81,8 +86,8 @@
         try
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
-            await ApiService.UpdateRootPhoneNumber(phoneNumber);
-            await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
+            var (_rootPhoneNumber, _message) = await ApiService.UpdateRootPhoneNumber(phoneNumber);
+            await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -138,8 +143,8 @@
         try
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
-            await ApiService.CreateRootPhoneNumber(phoneNumber);
-            await Layout.AddNotification("The phone number was created successfully.", NotificationType.Success);
+            var (_rootPhoneNumber, _message) = await ApiService.CreateRootPhoneNumber(phoneNumber);
+            await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
         {

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.AutoAttendant;
 
 namespace PbxHub.Admin.Components.Shared
 {
@@ -53,6 +53,13 @@ namespace PbxHub.Admin.Components.Shared
         private async Task<TableData<AutoAttendant>> Reload(TableState state)
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+
+            switch (state.SortLabel)
+            {
+                case "plan_name":
+                    AutoAttendants = (AutoAttendants.OrderByDirection(state.SortDirection, o => o.planName)).ToList();
+                    break;
+            }
 
             return new TableData<AutoAttendant> { TotalItems = TotalItems, Items = AutoAttendants };
         }

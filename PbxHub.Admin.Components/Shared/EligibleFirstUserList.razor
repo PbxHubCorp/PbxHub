@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedUserLites"
+﻿@using PbxHub.Common.Users
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedUserLites"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<UserLite> selectedUserLites) => OnSelectedItemsChanged(selectedUserLites))"
           ServerData="@(new Func<TableState, Task<TableData<UserLite>>>(Reload))" @ref="table">
     <ToolBarContent>
@@ -6,7 +8,7 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<UserLite, object>(x => x.fullName))">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="user_name" T="UserLite">Name</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">@context.fullName</MudTd>

@@ -1,4 +1,7 @@
-﻿@page "/client/{ClientId:int}/autoattendants"
+﻿@using PbxHub.Admin.Components.AutoAttendants
+@using PbxHub.Common.AutoAttendant
+
+@page "/client/{ClientId:int}/autoattendants"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 

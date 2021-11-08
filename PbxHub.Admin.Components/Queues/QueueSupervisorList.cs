@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Queues;
 
 namespace PbxHub.Admin.Components.Queues
 {
@@ -28,6 +29,16 @@ namespace PbxHub.Admin.Components.Queues
         private async Task<TableData<QueueSupervisor>> Reload(TableState state)
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize));
+
+            switch (state.SortLabel)
+            {
+                case "supervisor_name":
+                    QueueSupervisors = (QueueSupervisors.OrderByDirection(state.SortDirection, o => o.fullName)).ToList();
+                    break;
+                case "extension":
+                    QueueSupervisors = (QueueSupervisors.OrderByDirection(state.SortDirection, o => o.extension)).ToList();
+                    break;
+            }
 
             return new TableData<QueueSupervisor> { TotalItems = TotalItems, Items = QueueSupervisors };
         }

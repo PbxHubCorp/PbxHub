@@ -1,4 +1,7 @@
-﻿@page "/{ClientId:int}/calleridpools/{Id:int}"
+﻿@using PbxHub.Admin.Components.CallerIdPools
+@using PbxHub.Common.CallerIdPools
+
+@page "/{ClientId:int}/calleridpools/{Id:int}"
 @page "/{ClientId:int}/calleridpools/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
@@ -83,16 +86,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                CallerIdPool = await ApiService.UpdateCallerIdPool(Id, callerIdPool);
+                var (_callerIdPool, _message) = await ApiService.UpdateCallerIdPool(Id, callerIdPool);
+                CallerIdPool = _callerIdPool;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                CallerIdPool = await ApiService.CreateCallerIdPool(ClientId, callerIdPool);
+                var (_callerIdPool, _message) = await ApiService.CreateCallerIdPool(ClientId, callerIdPool);
+                CallerIdPool = _callerIdPool;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{CallerIdPool.poolId}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {

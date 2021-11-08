@@ -1,4 +1,6 @@
-﻿<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
+﻿@using PbxHub.Common.NumberRoutes
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))"
           ServerData="@(new Func<TableState, Task<TableData<PhoneNumber>>>(Reload))" @ref="table">
     <ToolBarContent>
@@ -6,8 +8,8 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
-        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<PhoneNumber, object>(x => x.phoneNumber1))">PhoneNumber</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortBy="@(new Func<PhoneNumber, object>(x => x.entryDate))">Entry Date</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="phone_number" T="PhoneNumber">PhoneNumber</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="entry_date" T="PhoneNumber">Entry Date</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="PhoneNumber">@context.phoneNumber1.ToString("+# (###) ###-####")</MudTd>

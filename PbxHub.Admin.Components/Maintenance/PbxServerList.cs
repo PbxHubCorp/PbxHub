@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.PbxServers;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
@@ -44,6 +44,18 @@ namespace PbxHub.Admin.Components.Maintenance
             {
                 case "host_name":
                     PbxServers = (PbxServers.OrderByDirection(state.SortDirection, o => o.hostName)).ToList();
+                    break;
+                case "ip_address":
+                    PbxServers = (PbxServers.OrderByDirection(state.SortDirection, o => o.pbxIp)).ToList();
+                    break;
+                case "cdr_server":
+                    PbxServers = (PbxServers.OrderByDirection(state.SortDirection, o => o.cdrserver)).ToList();
+                    break;
+                case "log_server":
+                    PbxServers = (PbxServers.OrderByDirection(state.SortDirection, o => o.logServer)).ToList();
+                    break;
+                case "active":
+                    PbxServers = (PbxServers.OrderByDirection(state.SortDirection, o => o.active)).ToList();
                     break;
             }
 

@@ -1,4 +1,6 @@
-﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+﻿@using PbxHub.Common.AutoAttendant
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
           ServerData="@(new Func<TableState, Task<TableData<AutoAttendant>>>(OnReloadTableHandler))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">AutoAttendants</MudText>
@@ -8,8 +10,8 @@
     </ToolBarContent>
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="plan_name" T="AutoAttendant">Name</MudTableSortLabel></MudTh>
-        <MudTh>TTS Open Type</MudTh>
-        <MudTh>TTS Closed Type</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="open_type" T="AutoAttendant">TTS Open Type</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="closed_type" T="AutoAttendant">TTS Closed Type</MudTableSortLabel></MudTh>
         <MudTh>Time Based</MudTh>
         <MudTh />
     </HeaderContent>

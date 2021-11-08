@@ -8,7 +8,7 @@ using MudBlazor.Utilities;
 
 namespace PbxHub.Admin.Components.Custom
 {
-    public partial class CustomTextField<T>
+    public partial class CustomTextField<T> : MudBaseInput<T>
     {
         [Parameter] public Adornment AdornmentStart { get; set; } = Adornment.Start;
 
@@ -63,6 +63,19 @@ namespace PbxHub.Admin.Components.Custom
         protected string AdornmentStartClassname => GetAdornmentStartClassname();
 
         protected string AdornmentEndClassname => GetAdornmentEndClassname();
+
+        public override async Task SetParametersAsync(ParameterView parameters)
+        {
+            await base.SetParametersAsync(parameters);
+
+            _internalText = Text;
+        }
+
+        public Task SetText(string text)
+        {
+            _internalText = text;
+            return SetTextAsync(text);
+        }
 
         protected string GetClassname(Func<bool> shrinkWhen) =>
             new CssBuilder("mud-input")

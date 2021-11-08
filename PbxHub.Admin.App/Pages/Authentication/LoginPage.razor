@@ -1,4 +1,6 @@
-﻿@layout AuthLayout
+﻿@using PbxHub.Admin.Components.Auth
+
+@layout AuthLayout
 
 @page "/account/login"
 
@@ -37,7 +39,7 @@
                 {
                     await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
                     await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
-                    Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{true}");
+                    Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{true}/{model.email}/{model.password}");
                 }
                 else
                 {

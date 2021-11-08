@@ -1,4 +1,7 @@
-﻿@page "/{ClientId:int}/blocknumbers/{Id:int}"
+﻿@using PbxHub.Admin.Components.BlockNumbers
+@using PbxHub.Common.BlockNumber
+
+@page "/{ClientId:int}/blocknumbers/{Id:int}"
 @page "/{ClientId:int}/blocknumbers/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
@@ -59,16 +62,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             if (IsEditPage)
             {
-                BlockNumber = await ApiService.UpdateBlockNumber(Id, blockNumber);
+                var (_blockNumber, _message) = await ApiService.UpdateBlockNumber(Id, blockNumber);
+                BlockNumber = _blockNumber;
+                message = _message;
                 StateHasChanged();
             }
             else
             {
-                BlockNumber = await ApiService.CreateBlockNumber(ClientId, blockNumber);
+                var (_blockNumber, _message) = await ApiService.CreateBlockNumber(ClientId, blockNumber);
+                BlockNumber = _blockNumber;
+                message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{BlockNumber.id}");
             }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {

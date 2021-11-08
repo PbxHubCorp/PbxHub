@@ -1,4 +1,8 @@
-﻿@page "/{ClientId:int}/callflows/{Id:int}"
+﻿@using PbxHub.Admin.App.Dialogs.CallFlows
+@using PbxHub.Admin.Components.CallFlows
+@using PbxHub.Common.CallFlows
+
+@page "/{ClientId:int}/callflows/{Id:int}"
 @page "/{ClientId:int}/callflows/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
@@ -94,23 +98,27 @@
             return;
         }
 
+        CallFlowModel = (CallFlow)result.Data;
+
         IsProcessing = true;
         try
         {
-            CallFlowModel = (CallFlow)result.Data;
-            if (CallFlowModel != null)
+            string message = string.Empty;
+            if (IsEditPage)
             {
-                if (IsEditPage)
-                {
-                    CallFlowModel = await ApiService.UpdateCallFlow(Id, CallFlowModel);
-                    StateHasChanged();
-                }
-                else
-                {
-                    CallFlowModel = await ApiService.CreateCallFlow(ClientId, CallFlowModel);
-                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
-                }
+                var (_callFlow, _message) = await ApiService.UpdateCallFlow(Id, CallFlowModel);
+                CallFlowModel = _callFlow;
+                message = _message;
+                StateHasChanged();
             }
+            else
+            {
+                var (_callFlow, _message) = await ApiService.CreateCallFlow(ClientId, CallFlowModel);
+                CallFlowModel = _callFlow;
+                message = _message;
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
+            }
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -139,20 +147,26 @@
                 name = (string)result.Data
             };
 
+            string message = string.Empty;
+
             if (extension != null)
             {
                 List<Extension> extensions = new List<Extension>();
                 extensions.Add(extension);
                 extensions.Add(newExtesnion);
 
-                CallFlowModel = await ApiService.UpdateExtensions(Id, extensions);
+                var (_callFlow, _message) = await ApiService.UpdateExtensions(Id, extensions);
+                CallFlowModel = _callFlow;
+                message = _message;
             }
             else
             {
-                CallFlowModel = await ApiService.CreateExtension(Id, newExtesnion);
+                var (_callFlow, _message) = await ApiService.CreateExtension(Id, newExtesnion);
+                CallFlowModel = _callFlow;
+                message = _message;
             }
-
             StateHasChanged();
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -205,16 +219,22 @@
         IsProcessing = true;
         try
         {
+            string message = string.Empty;
             Step newStep = (Step)result.Data;
             if (step == null)
             {
-                CallFlowModel = await ApiService.CreateStep(Id, newStep);
+                var (_callFlow, _message) = await ApiService.CreateStep(Id, newStep);
+                CallFlowModel = _callFlow;
+                message = _message;
             }
             else
             {
-                CallFlowModel = await ApiService.UpdateStep(Id, newStep);
+                var (_callFlow, _message) = await ApiService.UpdateStep(Id, newStep);
+                CallFlowModel = _callFlow;
+                message = _message;
             }
             StateHasChanged();
+            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {

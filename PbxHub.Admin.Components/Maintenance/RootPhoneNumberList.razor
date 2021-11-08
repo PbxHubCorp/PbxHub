@@ -1,4 +1,6 @@
-﻿<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+﻿@using PbxHub.Common.NumberRoutes
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
           ServerData="@(new Func<TableState, Task<TableData<RootPhoneNumber>>>(Reload))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">Root PhoneNumber List</MudText>
@@ -7,17 +9,17 @@
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="phone_number" T="RootPhoneNumber">Phone Number</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="client_name" T="RootPhoneNumber">Client</MudTableSortLabel></MudTh>
-        <MudTh>Phone Number</MudTh>
-        <MudTh>Has Route?</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="has_route" T="RootPhoneNumber">Has Route?</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Phone Number">
             <MudLink Underline="Underline.None" Color="Color.Info">
-                @context.clientName
+                @context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")
             </MudLink>
         </MudTd>
-        <MudTd DataLabel="Phone Number">@context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")</MudTd>
+        <MudTd DataLabel="Phone Number">@context.clientName</MudTd>
         <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>
         <MudTd Class="action">
             <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />

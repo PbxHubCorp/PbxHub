@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.AutoAttendant;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
@@ -64,6 +64,12 @@ namespace PbxHub.Admin.Components.AutoAttendants
             {
                 case "plan_name":
                     Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.planName)).ToList();
+                    break;
+                case "open_type":
+                    Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.ttsOpenGreetingType)).ToList();
+                    break;
+                case "closed_type":
+                    Attendants = (Attendants.OrderByDirection(state.SortDirection, o => o.ttsClosedGreetingType)).ToList();
                     break;
             }
 

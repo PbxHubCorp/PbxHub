@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.Components.SoundFiles
 {
@@ -25,17 +25,18 @@ namespace PbxHub.Admin.Components.SoundFiles
         public EventCallback<string> OnPlaySound { get; set; }
 
         [Parameter]
-        public EventCallback OnStopSound { get; set; }
+        public EventCallback OnPauseSound { get; set; }
+
+        [Parameter]
+        public EventCallback<SoundFile> OnDeleteSoundFile { get; set; }
 
         private MudTable<SoundFile> table;
         private string SearchText = null;
         private int _clientId;
-        private bool playStatus = false;
-
+        
         protected override void OnInitialized()
         {
             _clientId = ClientId;
-            playStatus = false;
             base.OnInitialized();
         }
 
@@ -69,17 +70,23 @@ namespace PbxHub.Admin.Components.SoundFiles
             table.ReloadServerData();
         }
 
-        private async Task OnPlaySoundHandler(bool playStatus, string soundId)
+        private async Task OnPlaySoundHandler(SoundFile soundFile)
         {
-            playStatus = !playStatus;
-            if (playStatus)
+            soundFile.playStatus = !soundFile.playStatus;
+            if (soundFile.playStatus)
             {
-                await OnPlaySound.InvokeAsync(soundId);
+                await OnPlaySound.InvokeAsync(soundFile.soundId);
             }
             else
             {
-                await OnStopSound.InvokeAsync();
+                await OnPauseSound.InvokeAsync();
             }
+        }
+
+        private async Task OnDeleteHandler(SoundFile soundFile)
+        {
+            await OnDeleteSoundFile.InvokeAsync(soundFile);
+            _ = table.ReloadServerData();
         }
     }
 }

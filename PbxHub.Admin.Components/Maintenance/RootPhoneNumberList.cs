@@ -3,7 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common;
+using PbxHub.Common.NumberRoutes;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
@@ -53,6 +53,12 @@ namespace PbxHub.Admin.Components.Maintenance
             {
                 case "client_name":
                     RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.clientName)).ToList();
+                    break;
+                case "phone_number":
+                    RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.phoneNumber.phoneNumber1)).ToList();
+                    break;
+                case "has_route":
+                    RootPhoneNumbers = (RootPhoneNumbers.OrderByDirection(state.SortDirection, o => o.hasRoute)).ToList();
                     break;
             }
 

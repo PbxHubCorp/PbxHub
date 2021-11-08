@@ -1,8 +1,0 @@
-﻿namespace PbxHub.Common
-{
-    public class PoolType
-    {
-        public int id { get; set; }
-        public string name { get; set; }
-    }
-}
