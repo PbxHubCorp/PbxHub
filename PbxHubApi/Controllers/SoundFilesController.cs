@@ -15,7 +15,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Manage the Sound files for greeting in AutoAttendant
     /// </summary>
-    ///[Authorize]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class SoundFilesController : ControllerBase
