@@ -110,6 +110,12 @@
         }
 
         openHours = (OpenHours)result.Data;
+
+        if (openHours == null)
+        {
+            return;
+        }
+
         switch (index)
         {
             case 1:

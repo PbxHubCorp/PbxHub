@@ -8,10 +8,12 @@
 
 @inject IJSRuntime JSRuntime
 @inject ILocalStorageService StorageService
+@inject HttpInterceptorService Interceptor
 @inject IApiService ApiService
 @inject IAuthService AuthService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
+
 
 <MudThemeProvider Theme="@CurrentTheme" />
 <MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
@@ -124,6 +126,7 @@
     {
         var authState = await AuthState;
         var user = authState.User;
+        Interceptor.RegisterEvent();
         if (user.Identity.IsAuthenticated)
         {
             ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
@@ -281,4 +284,6 @@
         Clients = (await ApiService.GetClients()).ToList();
         StateHasChanged();
     }
+
+    public void Dispose() => Interceptor.DisposeEvent();
 }

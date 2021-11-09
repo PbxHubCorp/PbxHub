@@ -14,7 +14,6 @@
         <MudTh><MudTableSortLabel SortLabel="user_first_name" T="NumberRoute">User First</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="destination_type_name" T="NumberRoute">Destination Type</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="destination_name" T="NumberRoute">Destination</MudTableSortLabel></MudTh>
-        <MudTh>Description</MudTh>
         <MudTh><MudTableSortLabel SortLabel="pool_name" T="NumberRoute">Caller ID Pool</MudTableSortLabel></MudTh>
     </HeaderContent>
     <RowTemplate>
@@ -27,7 +26,6 @@
         <MudTd DataLabel="User Destination">@context.userFirstName</MudTd>
         <MudTd DataLabel="Destination Type">@context.destinationTypeName</MudTd>
         <MudTd DataLabel="Destination">@context.destinationName</MudTd>
-        <MudTd DataLabel="Description">@context.description</MudTd>
         <MudTd DataLabel="Caller ID Pool">@context.callerIdPoolName</MudTd>
         <MudTd Class="action">
             <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">

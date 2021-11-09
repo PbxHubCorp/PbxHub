@@ -1,21 +1,22 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Middlewares;
 using PbxHub.Common.Auth;
-using PbxHub.Common;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IAuthService
     {
         Task<bool> Login(LoginInfo loginInfo);
-        Task<bool> RefreshToken(TokenRequest tokenRequest);
+        Task<string> RefreshToken(TokenRequest tokenRequest);
         Task Logout();
         Task<bool> ChangeTheme(int userId, bool darkMode);
         Task<bool> ChangePassword(LoginInfo loginInfo);
@@ -59,15 +60,18 @@ namespace PbxHub.Admin.App.Services
             }
 
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, authResult.token);
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, authResult.refreshToken);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, authResult.expiration);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, authResult.darkMode);
 
             (_authenticationStateProvider as ApiAuthenticationStateProvider).MakeUserAsAuthenticated();
 
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authResult.token);
+
             return true;
         }
 
-        public async Task<bool> RefreshToken(TokenRequest tokenRequest)
+        public async Task<string> RefreshToken(TokenRequest tokenRequest)
         {
             var requestAsJson = JsonSerializer.Serialize(tokenRequest);
 
@@ -77,7 +81,7 @@ namespace PbxHub.Admin.App.Services
 
             if (!response.IsSuccessStatusCode)
             {
-                return false;
+                return string.Empty;
             }
 
             var result = JsonSerializer.Deserialize<AuthToken>(
@@ -86,14 +90,17 @@ namespace PbxHub.Admin.App.Services
 
             if (!result.success)
             {
-                return false;
+                return string.Empty;
             }
 
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, result.token);
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, result.expiration);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, result.darkMode);
 
-            return true;
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", result.token);
+
+            return result.refreshToken;
         }
 
         public async Task Logout()
