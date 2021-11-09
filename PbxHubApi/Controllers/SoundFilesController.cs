@@ -15,7 +15,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Manage the Sound files for greeting in AutoAttendant
     /// </summary>
-    [Authorize]
+    ///[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class SoundFilesController : ControllerBase
@@ -52,9 +52,13 @@ namespace PbxHubApi.Controllers
 
                 if (file.Length > 0)
                 {
+                    SoundFileDto sfDto = null;
                     var fileName = ContentDispositionHeaderValue.Parse(file.ContentDisposition).FileName.Trim('"');
+                    var ext = Path.GetExtension(fileName);
                     var inputPath = Path.Combine(pathToSave, fileName);
                     var outputPath = Path.Combine(pathToSave, "result.wav");
+                    var resultPath = inputPath;
+                    int ret = 0;
 
                     using (var stream = new FileStream(inputPath, FileMode.Create))
                     {
@@ -62,22 +66,47 @@ namespace PbxHubApi.Controllers
                         stream.Close();
                     }
 
-                    int ret = Native.ConvertSound(inputPath, outputPath);
+                    string[] VALID_EXTENSIONS = new string[2] { ".wav", ".wave" };
 
-                    using (var target = new MemoryStream())
-                    using (var fs = new FileStream(outputPath, FileMode.Open, FileAccess.Read))
+                    if (!VALID_EXTENSIONS.Contains(ext.ToLower()))
                     {
-                        byte[] bytes = new byte[fs.Length];
-                        fs.Read(bytes, 0, (int)fs.Length);
-                        target.Write(bytes, 0, (int)fs.Length);
-                        fs.Close();
-                        var sfDto = await _sfs.CreateSoundFile(clientId, fileName, target);
+                        ret = Native.ConvertSound(inputPath, outputPath);
+                        if (ret == 0)
+                        {
+                            resultPath = outputPath;
+                        }
+                    }
+                    else
+                    {
+                        ret = 0;
+                        resultPath = inputPath;
+                    }
 
+                    if (ret == 0)
+                    {
+                        using (var target = new MemoryStream())
+                        using (var fs = new FileStream(resultPath, FileMode.Open, FileAccess.Read))
+                        {
+                            byte[] bytes = new byte[fs.Length];
+                            fs.Read(bytes, 0, (int)fs.Length);
+                            target.Write(bytes, 0, (int)fs.Length);
+                            fs.Close();
+                            sfDto = await _sfs.CreateSoundFile(clientId, fileName, target);
+                        }
+                    }
+
+                    if (!VALID_EXTENSIONS.Contains(ext.ToLower()))
+                    {
                         System.IO.File.Delete(inputPath);
                         System.IO.File.Delete(outputPath);
-
-                        return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) : BadRequest();
                     }
+                    else
+                    {
+                        System.IO.File.Delete(inputPath);
+                    }
+
+                    return ret == 0 ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) :
+                        Ok(new Response<SoundFileDto>(null, "The Sound File is Unsupported Format."));
                 }
                 else
                 {
