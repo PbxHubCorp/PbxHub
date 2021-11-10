@@ -2,7 +2,6 @@
 @using PbxHub.Common.CallFlows
 @using PbxHub.Common.Shared
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 
 <MudDialog>
@@ -44,9 +43,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-
         IsProcessing = true;
         try
         {

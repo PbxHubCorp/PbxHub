@@ -5,7 +5,6 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 @inject NavigationManager Nav
 
@@ -48,8 +47,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
     }
 
     protected override void OnParametersSet()

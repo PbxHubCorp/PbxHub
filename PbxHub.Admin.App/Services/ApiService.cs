@@ -25,8 +25,6 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IApiService
     {
-        void SetAuthToken(string authToken);
-
         #region Client
 
         Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText);
@@ -214,10 +212,6 @@ namespace PbxHub.Admin.App.Services
         public ApiService(HttpClient httpClient)
         {
             _httpClient = httpClient;
-        }
-        public void SetAuthToken(string authToken)
-        {
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", authToken);
         }
 
         #region Client

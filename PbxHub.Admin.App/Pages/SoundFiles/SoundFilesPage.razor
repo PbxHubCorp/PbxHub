@@ -9,7 +9,6 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ILocalStorageService LocalStorageService
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
 @inject IApiService ApiService
@@ -57,8 +56,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
     }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)

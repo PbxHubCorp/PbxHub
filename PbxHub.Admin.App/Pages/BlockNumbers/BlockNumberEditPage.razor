@@ -6,7 +6,6 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 @inject NavigationManager Nav
 
@@ -40,12 +39,6 @@
     private BlockNumber BlockNumber { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-    }
 
     protected override async Task OnParametersSetAsync()
     {

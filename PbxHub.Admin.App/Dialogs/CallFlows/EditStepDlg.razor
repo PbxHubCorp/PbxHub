@@ -5,7 +5,6 @@
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 
 <MudDialog>
@@ -60,11 +59,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-
         IsProcessing = true;
-
         try
         {
             DestinationTypes = (await ApiService.GetCallFlowDestinationTypes()).ToList();
@@ -76,7 +71,6 @@
         catch (Exception)
         {
         }
-
         IsProcessing = false;
     }
 

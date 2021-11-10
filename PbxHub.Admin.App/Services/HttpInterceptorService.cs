@@ -1,5 +1,4 @@
-﻿using System;
-using System.Net.Http.Headers;
+﻿using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Toolbelt.Blazor;
 
@@ -13,7 +12,7 @@ namespace PbxHub.Admin.App.Services
 		public HttpInterceptorService(HttpClientInterceptor interceptor, RefreshTokenService refreshTokenService)
 		{
 			_interceptor = interceptor;
-			_refreshTokenService = _refreshTokenService;
+			_refreshTokenService = refreshTokenService;
 		}
 
 		public void RegisterEvent() => _interceptor.BeforeSendAsync += InterceptBeforeHttpAsync;
@@ -22,7 +21,7 @@ namespace PbxHub.Admin.App.Services
 		{
 			var absPath = e.Request.RequestUri.AbsolutePath;
 
-			if (!absPath.Contains("token") && !absPath.Contains("accounts"))
+			if (!absPath.ToLower().Contains("token") && !absPath.ToLower().Contains("login"))
 			{
 				var token = await _refreshTokenService.TryRefreshToken();
 

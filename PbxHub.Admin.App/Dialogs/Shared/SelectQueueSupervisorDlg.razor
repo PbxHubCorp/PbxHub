@@ -1,6 +1,5 @@
 ﻿@using PbxHub.Common.Users
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 
 <MudDialog>
@@ -45,12 +44,6 @@
     private int TotalItems { get; set; }
     private HashSet<User> SelectedSupervisors { get; set; } = new HashSet<User>();
     private bool IsProcessing { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-    }
 
     private void OnAssignHandler()
     {

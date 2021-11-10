@@ -7,7 +7,6 @@
 
 @attribute [Authorize(Roles = "User")]
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -36,8 +35,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
         UserId = Layout.UserId;
     }
 

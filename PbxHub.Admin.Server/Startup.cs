@@ -27,7 +27,6 @@ namespace PbxHub.Admin.Server
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
-            
 
             services.AddMudServices(config =>
             {
@@ -47,14 +46,8 @@ namespace PbxHub.Admin.Server
             }
             .EnableIntercept(sp));
 
-            services.AddHttpClient<IAuthService, AuthService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-            services.AddHttpClient<IApiService, ApiService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IApiService, ApiService>();
             services.AddScoped<RefreshTokenService>();
             services.AddHttpClientInterceptor();
 
