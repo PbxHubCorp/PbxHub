@@ -6,7 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
 using System.Net.Http;
-using Toolbelt.Blazor.Extensions.DependencyInjection;
 using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
@@ -43,18 +42,14 @@ namespace PbxHub.Admin.Server
             services.AddScoped(sp => new HttpClient
             {
                 BaseAddress = new Uri(Configuration["apiUrl"])
-            }
-            .EnableIntercept(sp));
+            });
 
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IApiService, ApiService>();
-            services.AddScoped<RefreshTokenService>();
-            services.AddHttpClientInterceptor();
 
             services.AddScoped<ILocalStorageService, LocalStorageService>();
             services.AddAuthorizationCore();
             services.AddScoped<AuthenticationStateProvider, ApiAuthenticationStateProvider>();
-            services.AddScoped<HttpInterceptorService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

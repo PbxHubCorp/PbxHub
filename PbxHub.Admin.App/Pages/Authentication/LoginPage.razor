@@ -38,7 +38,10 @@
                 if (user.FindFirst("ChangePassword").Value == bool.TrueString)
                 {
                     await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
+                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_REFRESHTOKEN);
+                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_EXPIRATION);
                     await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
+                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_DARKMODE);
                     Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{true}/{model.email}/{model.password}");
                 }
                 else

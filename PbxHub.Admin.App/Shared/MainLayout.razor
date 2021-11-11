@@ -8,7 +8,6 @@
 
 @inject IJSRuntime JSRuntime
 @inject ILocalStorageService StorageService
-@inject HttpInterceptorService Interceptor
 @inject IApiService ApiService
 @inject IAuthService AuthService
 @inject IDialogService DialogService
@@ -124,8 +123,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        Interceptor.RegisterEvent();
-
         var authState = await AuthState;
         var user = authState.User;
 
@@ -277,6 +274,4 @@
         Clients = (await ApiService.GetClients()).ToList();
         StateHasChanged();
     }
-
-    public void Dispose() => Interceptor.DisposeEvent();
 }

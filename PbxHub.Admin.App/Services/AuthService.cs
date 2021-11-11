@@ -106,6 +106,7 @@ namespace PbxHub.Admin.App.Services
         public async Task Logout()
         {
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
+            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_REFRESHTOKEN);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_EXPIRATION);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_DARKMODE);
