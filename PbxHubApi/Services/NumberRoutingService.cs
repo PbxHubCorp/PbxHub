@@ -15,14 +15,12 @@ namespace PbxHubApi.Services
     public interface INumberRoutingService
     {
         Task<(List<NumberRoute>, int)> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<int> GetNumberRoutesCount(int clientId, string searchText);
         Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute nr);
         Task<NumberRoute> GetNumberRouteById(int routeId);
         Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute nr);
         Task<bool> DeleteNumberRoute(int routeId);
         Task<bool> NumberRouteExistsById(int routeId);
         Task<(List<PhoneNumberDto>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<int> GetPhoneNumbersCount(int clientId, string searchText);
         Task<(List<UserLite>, int)> GetFirstUsersByClientId(int pageNumber, int pageSize, string searchText);
         Task<int> GetFirstUsersCount(int clientId, string searchText);
     }
@@ -63,16 +61,6 @@ namespace PbxHubApi.Services
                 ret.Add(await ToNumberRoute(x));
             }
             return (ret, totalCount);
-        }
-
-        public async Task<int> GetNumberRoutesCount(int clientId, string searchText)
-        {
-            return await _context.NumberPools
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    (string.IsNullOrEmpty(searchText) || x.PhoneNumber.ToString().ToLower().Contains(searchText.ToLower())))
-                .CountAsync();
         }
 
         public async Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute nr) //TODO : Make this Match EDIT better
@@ -440,32 +428,6 @@ namespace PbxHubApi.Services
             }    
 
             return (ret, totalCount);
-        }
-
-        public async Task<int> GetPhoneNumbersCount(int clientId, string searchText)
-        {
-            var ret = await _context.PhoneNumbers
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    (string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower())))
-                .ToListAsync();
-
-            if (ret.Count < 1)
-            {
-                ret = await _context.PhoneNumbers
-                    .AsNoTracking()
-                    .Where(x => x.ClientId == 1 &&
-                        (string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower())))
-                    .ToListAsync();
-
-                foreach (var x in ret)
-                {
-                    x.ClientId = clientId;
-                }
-            }
-
-            return ret.Count;
         }
 
         public async Task<(List<UserLite>, int)> GetFirstUsersByClientId(int pageNumber, int pageSize, string searchText)

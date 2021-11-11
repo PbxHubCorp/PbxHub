@@ -12,7 +12,6 @@ namespace PbxHubApi.Services
     public interface IRootPhoneNumberService
     {
         Task<(List<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
-        Task<int> GetRootPhoneNumbersCount(string searchText);
         Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumberDto pnDto);
         Task<RootPhoneNumber> GetRootPhoneNumberById(int phoneNumberId);
         Task<RootPhoneNumber> UpdateRootPhoneNumber(PhoneNumberDto pnDto);
@@ -90,14 +89,6 @@ namespace PbxHubApi.Services
             }
 
             return (ret, totalCount);
-        }
-
-        public async Task<int> GetRootPhoneNumbersCount(string searchText)
-        {
-            return await _context.PhoneNumbers
-                .AsNoTracking()
-                .Where(x => string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower()))
-                .CountAsync();
         }
 
         public async Task<RootPhoneNumber> CreateRootPhoneNumber(PhoneNumberDto pnDto)

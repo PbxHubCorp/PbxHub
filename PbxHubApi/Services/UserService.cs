@@ -15,7 +15,6 @@ namespace PbxHubApi.Services
     public interface IUserService
     {
         Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<int> GetPhoneUsersCount(int clientId, string searchText);
         Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserdto);
         Task<UserDto> GetPhoneUserById(int userId);
         Task<UserDto> UpdatePhoneUser(int userId, UserDto phoneUserDto);
@@ -69,22 +68,6 @@ namespace PbxHubApi.Services
                 ret.Add(retuser);
             }
             return (ret, totalCount);
-        }
-
-        public async Task<int> GetPhoneUsersCount(int clientId, string searchText)
-        {
-            return await _context.PhoneUsers
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId && 
-                    !x.Archive &&
-                    (string.IsNullOrEmpty(searchText) ||
-                        x.FirstName.ToLower().Contains(searchText.ToLower()) ||
-                        x.LastName.ToLower().Contains(searchText.ToLower()) ||
-                        x.Email.ToLower().Contains(searchText.ToLower()) ||
-                        x.Extension.ToString().Contains(searchText.ToLower())
-                    ))
-                .CountAsync();
         }
 
         public async Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserDto)

@@ -15,7 +15,6 @@ namespace PbxHubApi.Services
     public interface IClientService
     {
         Task<(List<ClientDto>, int)> GetClients(int pageNumber, int pageSize, string searchText, int clientId = 0);
-        Task<int> GetClientsCount(string searchText, int clientId = 0);
         Task<ClientDto> CreateClient(ClientDto clientDto);
         Task<ClientDto> GetClientById(int clientId);
         Task<ClientDto> UpdateClient(int clientId, ClientDto clientDto);
@@ -92,47 +91,6 @@ namespace PbxHubApi.Services
             }
 
             return (clients, totalCount);
-        }
-
-        public async Task<int> GetClientsCount(string searchText, int clientId = 0)
-        {
-            if (clientId == 0)
-            {
-                return await _context.Clients
-                    .Where(x =>
-                        x.ClientId != 1 &&
-                        !x.Archive &&
-                        (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
-                    .CountAsync();
-            }
-            else
-            {
-                var c = _context.Clients.Where(x => x.ClientId == clientId && !x.Archive).FirstOrDefault();
-
-                if (c.ParentClient == 1) // if any client has a parent client 
-                {
-                    return await _context.Clients
-                        .Where(x =>
-                            x.ClientId == clientId ||
-                            x.ParentClient == clientId &&
-                            (bool)x.KeyEnabled &&
-                            !x.Archive &&
-                            (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
-                        .CountAsync();
-                }
-                else
-                {
-                    var parent = c.ParentClient;
-                    return await _context.Clients
-                        .Where(x =>
-                            x.ClientId == c.ParentClient ||
-                            x.ParentClient == c.ParentClient &&
-                            (bool)x.KeyEnabled &&
-                            !x.Archive &&
-                            (string.IsNullOrEmpty(searchText) || x.ClientName.ToLower().Contains(searchText.ToLower())))
-                        .CountAsync();
-                }
-            }
         }
 
         public async Task<ClientDto> CreateClient(ClientDto clientDto)
