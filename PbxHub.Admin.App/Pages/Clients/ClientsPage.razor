@@ -6,9 +6,9 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
-@inject IDialogService DialogService
 @inject NavigationManager Nav
+@inject IDialogService DialogService
+@inject IApiService ApiService
 
 <MudGrid>
     <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
@@ -50,15 +50,11 @@
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
-    }
-
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
-        @*try
-        {*@
+        try
+        {
             var AuthState = await AuthenticationState;
             var user = AuthState.User;
 
@@ -77,13 +73,13 @@
                 Clients = clients.ToList();
                 TotalItems = totalItems;
             }
-        @*}*@
-        @*catch (Exception ex)
+        }
+        catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             await Layout.AddNotification(ex.Message, NotificationType.Error);
             Error.ProcessError(ex);
-        }*@
+        }
         IsProcessing = false;
     }
 

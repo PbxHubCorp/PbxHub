@@ -49,10 +49,6 @@
     private bool IsProcessing { get; set; }
     private string SoundPath { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
-    }
-
     protected override async Task OnParametersSetAsync()
     {
         await InitSoundFileModel();

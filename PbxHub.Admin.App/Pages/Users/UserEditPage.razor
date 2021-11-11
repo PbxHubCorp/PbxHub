@@ -51,10 +51,6 @@
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
-    }
-
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;

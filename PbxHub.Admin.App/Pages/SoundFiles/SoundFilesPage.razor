@@ -54,10 +54,6 @@
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
-    }
-
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
