@@ -49,7 +49,7 @@ namespace PbxHub.Admin.Server
 
             services.AddScoped<ILocalStorageService, LocalStorageService>();
             services.AddAuthorizationCore();
-            services.AddScoped<AuthenticationStateProvider, ApiAuthenticationStateProvider>();
+            services.AddScoped<AuthenticationStateProvider, AuthStateProvider>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

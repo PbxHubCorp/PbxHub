@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text.Json;
 using PbxHub.Admin.App.Helpers;using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;

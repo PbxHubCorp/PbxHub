@@ -12,12 +12,12 @@ using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Middlewares
 {
-    public class ApiAuthenticationStateProvider : AuthenticationStateProvider
+    public class AuthStateProvider : AuthenticationStateProvider
     {
         private readonly HttpClient _httpClient;
         private readonly ILocalStorageService _localStorageService;
 
-        public ApiAuthenticationStateProvider(HttpClient httpClient, ILocalStorageService localStorageService)
+        public AuthStateProvider(HttpClient httpClient, ILocalStorageService localStorageService)
         {
             _httpClient = httpClient;
             _localStorageService = localStorageService;

@@ -1,6 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
-using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -27,13 +26,15 @@ namespace PbxHub.Admin.App.Services
     public class AuthService : IAuthService
     {
         private readonly HttpClient _httpClient;
-        private readonly AuthenticationStateProvider _authenticationStateProvider;
+        private readonly AuthenticationStateProvider _authStateProvider;
         private readonly ILocalStorageService _localStorageService;
 
-        public AuthService(HttpClient httpClient, AuthenticationStateProvider authenticationStateProvider, ILocalStorageService localStorageService)
+        public AuthService(HttpClient httpClient,
+            AuthenticationStateProvider authStateProvider,
+            ILocalStorageService localStorageService)
         {
             _httpClient = httpClient;
-            _authenticationStateProvider = authenticationStateProvider;
+            _authStateProvider = authStateProvider;
             _localStorageService = localStorageService;
         }
 
@@ -64,7 +65,7 @@ namespace PbxHub.Admin.App.Services
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, authResult.expiration);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, authResult.darkMode);
 
-            (_authenticationStateProvider as ApiAuthenticationStateProvider).MakeUserAsAuthenticated();
+            (_authStateProvider as AuthStateProvider).MakeUserAsAuthenticated();
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authResult.token);
 
@@ -111,7 +112,7 @@ namespace PbxHub.Admin.App.Services
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_DARKMODE);
 
-            (_authenticationStateProvider as ApiAuthenticationStateProvider).MakeUserAsLoggedOut();
+            (_authStateProvider as AuthStateProvider).MakeUserAsLoggedOut();
             _httpClient.DefaultRequestHeaders.Authorization = null;
         }
 

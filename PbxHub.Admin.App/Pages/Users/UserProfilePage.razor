@@ -33,7 +33,7 @@
     private User User { get; set; }
     private bool IsProcessing { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         UserId = Layout.UserId;
     }
