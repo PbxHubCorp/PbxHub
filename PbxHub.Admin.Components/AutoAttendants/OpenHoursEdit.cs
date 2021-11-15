@@ -11,22 +11,28 @@ namespace PbxHub.Admin.Components.AutoAttendants
         [Parameter]
         public OpenHours OpenHoursModel { get; set; }
 
-        [Parameter]
-        public MudForm Form { get; set; }
-
-        [Parameter]
-        public bool ValidSuccess { get; set; }
-
-        [Parameter]
-        public EventCallback<OpenHours> SubmitChanged { get; set; }
-
         private Dictionary<int, bool> DayChecked { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
         private DayOfWeek StartDay { get; set; }
         private DayOfWeek EndDay { get; set; }
-        
 
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+
+        public OpenHours OnSubmitHandler()
+        {
+            form.Validate();
+            if (ValidSuccess)
+            {
+                return OpenHoursModel;
+            }
+            else
+            {
+                return null;
+            }
+        }
+        
         protected override void OnParametersSet()
         {
             if (OpenHoursModel == null)

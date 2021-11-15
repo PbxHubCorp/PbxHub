@@ -5,6 +5,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
+using System.Net.Http;
 using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
@@ -24,7 +25,6 @@ namespace PbxHub.Admin.Server
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddRazorPages();
-
             services.AddServerSideBlazor();
 
             services.AddMudServices(config =>
@@ -39,21 +39,17 @@ namespace PbxHub.Admin.Server
                 config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
             });
 
-            services.AddAuthorizationCore();
+            services.AddScoped(sp => new HttpClient
+            {
+                BaseAddress = new Uri(Configuration["apiUrl"])
+            });
 
-            services.AddScoped<AuthenticationStateProvider, ApiAuthenticationStateProvider>();
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IApiService, ApiService>();
 
             services.AddScoped<ILocalStorageService, LocalStorageService>();
-
-            services.AddHttpClient<IAuthService, AuthService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
-
-            services.AddHttpClient<IApiService, ApiService>(client =>
-            {
-                client.BaseAddress = new Uri(Configuration["apiUrl"]);
-            });
+            services.AddAuthorizationCore();
+            services.AddScoped<AuthenticationStateProvider, AuthStateProvider>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

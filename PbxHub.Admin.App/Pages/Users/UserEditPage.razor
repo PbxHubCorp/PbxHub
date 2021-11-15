@@ -10,7 +10,6 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ILocalStorageService LocalStorageService
 @inject IAuthService AuthService
 @inject IApiService ApiService
 @inject IDialogService DialogService
@@ -51,12 +50,6 @@
     private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-    }
 
     protected override async Task OnParametersSetAsync()
     {

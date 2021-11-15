@@ -9,7 +9,6 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -70,12 +69,6 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-    }
 
     protected override async Task OnParametersSetAsync()
     {

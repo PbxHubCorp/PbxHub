@@ -29,11 +29,6 @@
 
     private string _authMessage;    
 
-    protected override async Task OnInitializedAsync()
-    {
-        await base.OnInitializedAsync();
-    }
-
     private async Task LogUsername()
     {
         var authState = await AuthenticationStateTask;

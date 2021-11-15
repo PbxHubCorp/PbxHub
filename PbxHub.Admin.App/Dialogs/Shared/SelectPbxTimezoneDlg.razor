@@ -1,6 +1,5 @@
 ﻿@using PbxHub.Common.Shared
 
-@inject ILocalStorageService LocalStorageService
 @inject IApiService ApiService
 
 <MudDialog>
@@ -48,12 +47,6 @@
     private int TotalItems { get; set; }
     private PbxTimeZone SelectedTimeZone { get; set; }
     private bool IsProcessing { get; set; }
-
-    protected override async Task OnInitializedAsync()
-    {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-    }
 
     private void OnAssignHandler()
     {

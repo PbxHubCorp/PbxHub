@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
 using System;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Security.Claims;
@@ -10,12 +12,14 @@ using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Middlewares
 {
-    public class ApiAuthenticationStateProvider : AuthenticationStateProvider
+    public class AuthStateProvider : AuthenticationStateProvider
     {
+        private readonly HttpClient _httpClient;
         private readonly ILocalStorageService _localStorageService;
 
-        public ApiAuthenticationStateProvider(ILocalStorageService localStorageService)
+        public AuthStateProvider(HttpClient httpClient, ILocalStorageService localStorageService)
         {
+            _httpClient = httpClient;
             _localStorageService = localStorageService;
         }
 
@@ -35,11 +39,12 @@ namespace PbxHub.Admin.App.Middlewares
             }
 
             var claims = ParseClaimsFromJwt(token);
-
             var identity = new ClaimsIdentity(claims, Constant.JWT_AUTH_TYPE);
-
             var userClaimPrincipal = new ClaimsPrincipal(identity);
             var authState = new AuthenticationState(userClaimPrincipal);
+
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", token);
+
             return authState;
         }
 

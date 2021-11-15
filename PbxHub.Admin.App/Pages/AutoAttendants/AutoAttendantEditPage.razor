@@ -13,7 +13,6 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ILocalStorageService LocalStorageService
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
 @inject IApiService ApiService
@@ -67,12 +66,6 @@
     private bool IsProcessing { get; set; }
     private string SoundPath { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
-        var authToken = await LocalStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-        ApiService.SetAuthToken(authToken);
-    }
-
     protected override async Task OnParametersSetAsync()
     {
         await InitAttendantModel();
@@ -110,6 +103,12 @@
         }
 
         openHours = (OpenHours)result.Data;
+
+        if (openHours == null)
+        {
+            return;
+        }
+
         switch (index)
         {
             case 1:

@@ -13,6 +13,7 @@
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 
+
 <MudThemeProvider Theme="@CurrentTheme" />
 <MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
 <MudSnackbarProvider />
@@ -124,6 +125,7 @@
     {
         var authState = await AuthState;
         var user = authState.User;
+
         if (user.Identity.IsAuthenticated)
         {
             ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
@@ -132,9 +134,6 @@
 
         try
         {
-            var token = await StorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-            ApiService.SetAuthToken(token);
-
             if (user.IsInRole(UserRole.Administrator.ToString()) ||
                 user.IsInRole(UserRole.CustomerService.ToString()))
             {
@@ -168,7 +167,6 @@
             Error.ProcessError(ex);
         }
         IsLoaded = true;
-        await base.OnInitializedAsync();
     }
 
     private async Task ShowPhoneDlg()
@@ -181,12 +179,7 @@
             var user = authState.User;
             var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
-            var token = await StorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-
-            ApiService.SetAuthToken(token);
-
             phoneInfo = await ApiService.GetWebPhoneInfo(userId);
-
             if (phoneInfo != null)
             {
                 await StorageService.SetItem<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);
