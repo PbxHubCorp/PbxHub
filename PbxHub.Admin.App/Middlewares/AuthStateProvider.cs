@@ -33,7 +33,7 @@ namespace PbxHub.Admin.App.Middlewares
                 return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
             }
 
-            if (string.IsNullOrEmpty(expiration) || DateTime.Parse(expiration.ToString()) <= DateTime.UtcNow)
+            if (string.IsNullOrEmpty(expiration) || DateTime.Parse(expiration) <= DateTime.Now)
             {
                 return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
             }
