@@ -244,19 +244,6 @@ namespace PbxHubApi.Controllers
                     }
                 }
 
-                var utcExpiryDate = long.Parse(principal.Claims.FirstOrDefault(x => x.Type == JwtRegisteredClaimNames.Exp).Value);
-
-                var expDate = UnixTimeStampToDateTime(utcExpiryDate);
-
-                if (expDate > DateTime.UtcNow)
-                {
-                    return new AuthResponse()
-                    {
-                        Errors = new List<string>() { "We cannot refresh this since the token has not expired" },
-                        Success = false
-                    };
-                }
-
                 var storedRefreshToken = await _auths.GetRefreshToken(tokenRequest.RefreshToken);
 
                 if (storedRefreshToken == null)
@@ -297,7 +284,7 @@ namespace PbxHubApi.Controllers
 
                 return await GenerateJwtToken(phoneUserDto);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 return null;
             }
