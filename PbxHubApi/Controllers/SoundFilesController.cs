@@ -71,18 +71,21 @@ namespace PbxHubApi.Controllers
                     if (!VALID_EXTENSIONS.Contains(ext.ToLower()))
                     {
                         ret = Native.ConvertSound(inputPath, outputPath);
-                        if (ret == 0)
+                        if (ret > 0)
                         {
                             resultPath = outputPath;
                         }
                     }
                     else
                     {
-                        ret = 0;
-                        resultPath = inputPath;
+                        ret = Native.ResampeWave(inputPath, outputPath);
+                        if (ret > 0)
+                        {
+                            resultPath = outputPath;
+                        }
                     }
 
-                    if (ret == 0)
+                    if (ret > 0)
                     {
                         using (var target = new MemoryStream())
                         using (var fs = new FileStream(resultPath, FileMode.Open, FileAccess.Read))
@@ -95,17 +98,10 @@ namespace PbxHubApi.Controllers
                         }
                     }
 
-                    if (!VALID_EXTENSIONS.Contains(ext.ToLower()))
-                    {
-                        System.IO.File.Delete(inputPath);
-                        System.IO.File.Delete(outputPath);
-                    }
-                    else
-                    {
-                        System.IO.File.Delete(inputPath);
-                    }
+                    System.IO.File.Delete(inputPath);
+                    System.IO.File.Delete(outputPath);
 
-                    return ret == 0 ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) :
+                    return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) :
                         Ok(new Response<SoundFileDto>(null, "The Sound File is Unsupported Format."));
                 }
                 else
