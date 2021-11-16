@@ -144,8 +144,7 @@
                 Clients = (await ApiService.GetClients(ClientId)).ToList();
             }
 
-            var darkMode = await StorageService.GetItem<bool>(Constant.STORAGE_ITEM_DARKMODE);
-            if (darkMode == true)
+            if (user.FindFirst("DarkMode").Value == bool.TrueString)
             {
                 ThemeIcon = Icons.Material.Filled.Brightness5;
                 CurrentTheme = DarkTheme;

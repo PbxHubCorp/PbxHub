@@ -26,14 +26,8 @@ namespace PbxHub.Admin.App.Middlewares
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
             var token = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-            var expiration = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_EXPIRATION);
 
             if (string.IsNullOrWhiteSpace(token))
-            {
-                return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
-            }
-
-            if (string.IsNullOrEmpty(expiration) || DateTime.Parse(expiration) <= DateTime.Now)
             {
                 return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
             }
@@ -42,6 +36,14 @@ namespace PbxHub.Admin.App.Middlewares
             var identity = new ClaimsIdentity(claims, Constant.JWT_AUTH_TYPE);
             var userClaimPrincipal = new ClaimsPrincipal(identity);
             var authState = new AuthenticationState(userClaimPrincipal);
+
+            var user = authState.User;
+            var exp = user.FindFirst(c => c.Type.Equals("exp")).Value;
+            var expTime = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(exp));
+            if (expTime < DateTime.UtcNow)
+            {
+                return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
+            }
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", token);
 
