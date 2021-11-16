@@ -52,11 +52,8 @@ namespace PbxHubApi.Controllers
                     return Unauthorized(message);
                 }
 
-                var user = await _auths.GetPhoneUserById(luser.UserId);
-                var phoneUserDto = LoginUserDto.ToDto(user, luser);
-
-                var authResponse = await GenerateJwtToken(phoneUserDto);
-
+                var userDto = await _auths.GetLoginUserById(luser.UserId);
+                var authResponse = await GenerateJwtToken(userDto);
                 return Ok(authResponse);
             }
             catch (Exception ex)
@@ -99,9 +96,20 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [Route("ChangeTheme/{userId}")]
         [HttpPost]
-        public async Task<ActionResult> ChangeTheme(int userId, [FromQuery] bool darkMode)
+        public async Task<ActionResult<AuthResponse>> ChangeTheme([FromRoute] int userId, [FromQuery] bool darkMode)
         {
-            return await _auths.ChangeTheme(userId, darkMode) ? Ok() : BadRequest();
+            var ret = await _auths.ChangeTheme(userId, darkMode);
+
+            if (ret == true)
+            {
+                var userDto = await _auths.GetLoginUserById(userId);
+                var authResponse = await GenerateJwtToken(userDto);
+                return Ok(authResponse);
+            }
+            else
+            {
+                return BadRequest();
+            }
         }
 
         /// <summary>
@@ -141,7 +149,7 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [Route("SetUserPassword/{userId}")]
         [HttpPut]
-        public async Task<ActionResult> SetUserPassword(int userId, [FromBody] LoginInfo loginInfo)
+        public async Task<ActionResult> SetUserPassword([FromRoute] int userId, [FromBody] LoginInfo loginInfo)
         {
             var luser = await _auths.GetLoginUserByEmail(loginInfo.email);
 
@@ -189,6 +197,7 @@ namespace PbxHubApi.Controllers
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim("UserId", userDto.UserId.ToString()),
                 new Claim("ChangePassword", userDto.PasswordChangeRequired.ToString()),
+                new Claim("DarkMode", userDto.DarkMode.ToString()),
                 new Claim("ClientId", userDto.ClientId.ToString()),
                 new Claim("AuthLevel", userDto.AuthLevel.ToString())
             };
@@ -219,9 +228,7 @@ namespace PbxHubApi.Controllers
             return new AuthResponse()
             {
                 Token = jwtToken,
-                Expiration = token.ValidTo,
                 RefreshToken = refreshToken.Token,
-                DarkMode = userDto.DarkMode,
                 Success = true
             };
         }
@@ -278,11 +285,8 @@ namespace PbxHubApi.Controllers
                 storedRefreshToken.IsUsed = true;
                 await _auths.UpdateRefreshToken(storedRefreshToken);
 
-                var luser = await _auths.GetLoginUserByUserId(storedRefreshToken.UserId);
-                var user = await _auths.GetPhoneUserById(storedRefreshToken.UserId);
-                var phoneUserDto = LoginUserDto.ToDto(user, luser);
-
-                return await GenerateJwtToken(phoneUserDto);
+                var userDto = await _auths.GetLoginUserById(storedRefreshToken.UserId);
+                return await GenerateJwtToken(userDto);
             }
             catch (Exception ex)
             {
@@ -298,14 +302,6 @@ namespace PbxHubApi.Controllers
                 .Repeat(chars, length)
                 .Select(s => s[random.Next(s.Length)])
                 .ToArray());
-        }
-
-        private DateTime UnixTimeStampToDateTime(double unixTimeStamp)
-        {
-            // Unix timestamp is seconds past epoch
-            DateTime dtDateTime = new DateTime(1970, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc);
-            dtDateTime = dtDateTime.AddSeconds(unixTimeStamp).ToUniversalTime();
-            return dtDateTime;
         }
     }
 }

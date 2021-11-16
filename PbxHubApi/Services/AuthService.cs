@@ -13,8 +13,7 @@ namespace PbxHubApi.Services
     public interface IAuthService
     {
         Task<LoginUser> GetLoginUserByEmail(string email);
-        Task<LoginUser> GetLoginUserByUserId(int userId);
-        Task<PhoneUser> GetPhoneUserById(int id);
+        Task<LoginUserDto> GetLoginUserById(int id);
         Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo);
         Task<bool> ChangeTheme(int userId, bool darkMode);
         Task<bool> ChangePassword(LoginInfo loginInfo);
@@ -41,18 +40,17 @@ namespace PbxHubApi.Services
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<LoginUser> GetLoginUserByUserId(int userId)
+        public async Task<LoginUserDto> GetLoginUserById(int id)
         {
-            return await _context.LoginUsers
-                .Where(x => x.UserId == userId)
-                .FirstOrDefaultAsync();
-        }
-
-        public async Task<PhoneUser> GetPhoneUserById(int id)
-        {
-            return await _context.PhoneUsers
+            var puser = await _context.PhoneUsers
                 .Where(x => x.UserId == id)
                 .FirstOrDefaultAsync();
+            
+            var luser = await _context.LoginUsers
+                .Where(x => x.UserId == id)
+                .FirstOrDefaultAsync();
+
+            return LoginUserDto.ToDto(puser, luser);
         }
 
         public async Task<(bool, string, LoginUser)> CheckCredentials(LoginInfo loginInfo)
