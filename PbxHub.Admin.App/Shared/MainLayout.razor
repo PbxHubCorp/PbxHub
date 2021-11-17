@@ -144,7 +144,7 @@
                 Clients = (await ApiService.GetClients(ClientId)).ToList();
             }
 
-            if (user.FindFirst("DarkMode").Value == bool.TrueString)
+            if (user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString)
             {
                 ThemeIcon = Icons.Material.Filled.Brightness5;
                 CurrentTheme = DarkTheme;

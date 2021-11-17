@@ -195,11 +195,20 @@
 
     private async Task EditStep(Step step)
     {
+        int stepCount = 0;
+        if (step != null)
+        {
+            var steps = CallFlowModel.steps.Where(x => x.stepExtensionName == step.stepExtensionName);
+            stepCount = steps.ToList().Count;
+        }
+
         var parameters = new DialogParameters
         {
             ["StepModel"] = step,
             ["ClientId"] = ClientId,
-            ["Extensions"] = CallFlowModel.extensions
+            ["Steps"] = CallFlowModel.steps,
+            ["Extensions"] = CallFlowModel.extensions,
+            ["IsEdit"] = step != null
         };
         var dialog = DialogService.Show<EditStepDlg>(null, parameters);
         var result = await dialog.Result;

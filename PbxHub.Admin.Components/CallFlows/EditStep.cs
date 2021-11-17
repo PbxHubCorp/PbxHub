@@ -16,6 +16,9 @@ namespace PbxHub.Admin.Components.CallFlows
         public Step StepModel { get; set; }
 
         [Parameter]
+        public List<Step> Steps { get; set; } = new List<Step>();
+
+        [Parameter]
         public List<Extension> Extensions { get; set; } = new List<Extension>();
 
         [Parameter]
@@ -33,6 +36,9 @@ namespace PbxHub.Admin.Components.CallFlows
         [Parameter]
         public List<Queue> Queues { get; set; } = new List<Queue>();
 
+        [Parameter]
+        public bool IsEdit { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
@@ -41,9 +47,18 @@ namespace PbxHub.Admin.Components.CallFlows
         private DayOfWeek EndDay { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
+        private int StepCount { get; set; }
 
         protected override void OnParametersSet()
         {
+            var steps = Steps.FindAll(x => x.stepExtensionName == StepModel.stepExtensionName);
+            StepCount = IsEdit == true ? steps.Count : steps.Count+1;
+
+            if (IsEdit == false)
+            {
+                StepModel.stepNumber = StepCount;
+            }
+
             if (StepModel.timeCheckHours == null)
             {
                 StepModel.timeCheckHours = new OpenHours();
@@ -51,7 +66,7 @@ namespace PbxHub.Admin.Components.CallFlows
             startTimeSpan = GetTimeSpan(StepModel.timeCheckHours.startTime);
             endTimeSpan = GetTimeSpan(StepModel.timeCheckHours.endTime);
             StartDay = StepModel.timeCheckHours.startDay;
-            EndDay = StepModel.timeCheckHours.endDay;
+            EndDay = StepModel.timeCheckHours.endDay;            
             InitDayChecked();
         }
 
@@ -125,11 +140,26 @@ namespace PbxHub.Admin.Components.CallFlows
             return StepModel;
         }
 
+        private void OnExtensionChangedHandler(string value)
+        {
+            StepModel.stepExtensionName = value;
+            var steps = Steps.FindAll(x => x.stepExtensionName == StepModel.stepExtensionName);
+            StepCount = IsEdit == true ? steps.Count : steps.Count + 1;
+            if (IsEdit == false)
+            {
+                StepModel.stepNumber = StepCount;
+            }
+        }
+
         private string ValidateStepNumber(int stepNumber)
         {
             if (stepNumber < 1)
             {
                 return "The step number cannot be zero.";
+            }
+            if (stepNumber > StepCount)
+            {
+                return $"The step number cannot be exceeded {StepCount}";
             }
             return null;
         }

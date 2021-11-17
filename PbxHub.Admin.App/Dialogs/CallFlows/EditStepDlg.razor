@@ -21,8 +21,8 @@
         {
             <DataLoading />
         }
-        <EditStep @ref="@EditStep" StepModel="@StepModel" Extensions="@Extensions" DestinationTypes="@DestinationTypes"
-                  VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues" />
+        <EditStep @ref="@EditStep" StepModel="@StepModel" Steps="@Steps" Extensions="@Extensions" DestinationTypes="@DestinationTypes"
+                  IsEdit="@IsEdit" VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -42,7 +42,13 @@
     public Step StepModel { get; set; }
 
     [Parameter]
+    public List<Step> Steps { get; set; }
+
+    [Parameter]
     public List<Extension> Extensions { get; set; }
+
+    [Parameter]
+    public bool IsEdit { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
@@ -83,7 +89,7 @@
                 application = CallFlowApplication.NoOp,
                 applicationName = CallFlowApplication.NoOp.ToString(),
                 stepNumber = 1,
-                stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
+                stepExtensionName = "start"
             };
             Title = $"New Step";
         }
