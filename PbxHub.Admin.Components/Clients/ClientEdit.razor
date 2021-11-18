@@ -28,8 +28,8 @@
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudDatePicker PickerVariant="PickerVariant.Dialog" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
-                                       Date="@ClientEntryDate" Disabled="@ReadOnly" />
+                        <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
+                                       Date="@ClientEntryDate.ToLocalTime()" Disabled="@ReadOnly" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
                         <MudTextField @bind-Value="@ClientModel.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />

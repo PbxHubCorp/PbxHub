@@ -20,8 +20,8 @@
                                       Required="true" RequiredError="MonitorStorageLocation name is required!" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@MonitorStorageLocationModel.entryDate" Label="Entry Date" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      Disabled="true" Required="true" />
+                        <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
+                                       Date="@MonitorStorageLocationModel.entryDate.ToLocalTime()" Disabled="true" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

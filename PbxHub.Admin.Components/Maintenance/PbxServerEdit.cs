@@ -27,7 +27,7 @@ namespace PbxHub.Admin.Components.Maintenance
             {
                 if (ServerModel.lastStartDateTime == null || ServerModel.lastStartDateTime.Value.ToString() == "0001-01-01T00:00:00")
                 {
-                    LastStartDateTime = DateTime.Now;
+                    LastStartDateTime = DateTime.UtcNow;
                 }
                 else
                 {

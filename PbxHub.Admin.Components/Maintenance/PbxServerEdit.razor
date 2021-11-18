@@ -45,8 +45,8 @@
                         <MudTextField @bind-Value="@ServerModel.preferredStaticPeer" Label="Preferred StaticPeer" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudDatePicker PickerVariant="PickerVariant.Dialog" Label="Last Start DateTime" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined"
-                                       Margin="Margin.Dense" Date="@LastStartDateTime" />
+                        <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Last Start DateTime" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined"
+                                       Margin="Margin.Dense" Date="@LastStartDateTime.ToLocalTime()" />
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">

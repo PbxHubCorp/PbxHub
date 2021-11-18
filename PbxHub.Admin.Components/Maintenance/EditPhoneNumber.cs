@@ -59,7 +59,7 @@ namespace PbxHub.Admin.Components.Maintenance
                     {
                         clientId = client.clientId,
                         phoneNumber1 = PhoneNumber,
-                        entryDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+                        entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
                     };
 
                     return phoneNumber;
