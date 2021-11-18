@@ -98,7 +98,7 @@ namespace PbxHubApi.Services
                 var phoneNumber = PhoneNumberDto.FromDto(pnDto);
                 //we already check for conflicts in the controller so just add it.
                 phoneNumber.Id = default;
-                phoneNumber.EntryDate = default;
+                phoneNumber.EntryDate = DateTime.UtcNow;
 
                 _context.PhoneNumbers.Add(phoneNumber);
                 await _context.SaveChangesAsync();

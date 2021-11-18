@@ -356,7 +356,7 @@ namespace PbxHubApi.Services
                 phoneUser.Archive = true;
                 phoneUser.Enabled = false;
                 phoneUser.SipPassword = "U&3rD!&@bL3D";
-                phoneUser.AuthExpire = DateTime.Now;
+                phoneUser.AuthExpire = DateTime.UtcNow;
                 _context.Entry(phoneUser).State = EntityState.Modified;
                 _context.Entry(luser).State = EntityState.Modified;
                 await _context.SaveChangesAsync();

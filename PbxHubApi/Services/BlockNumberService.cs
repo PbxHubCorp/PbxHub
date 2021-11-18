@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -66,7 +67,7 @@ namespace PbxHubApi.Services
 
                 ab.ClientId = clientId;
                 ab.Description = bn.Description;
-                ab.EntryDate = bn.EntryDate;
+                ab.EntryDate = DateTime.UtcNow;
                 ab.Expiration = bn.Expiration;
                 ab.PhoneNumber = bn.PhoneNumber;
                 ab.UserId = bn.UserId;
@@ -145,7 +146,6 @@ namespace PbxHubApi.Services
 
                 ab.ClientId = nbn.ClientId;
                 ab.Description = nbn.Description;
-                ab.EntryDate = nbn.EntryDate;
                 ab.Expiration = nbn.Expiration;
                 ab.PhoneNumber = nbn.PhoneNumber;
                 ab.UserId = nbn.UserId;

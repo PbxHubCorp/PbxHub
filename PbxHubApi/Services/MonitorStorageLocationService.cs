@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -59,6 +60,7 @@ namespace PbxHubApi.Services
             try
             {
                 var monitorStorageLocation = MonitorStorageLocationDto.FromDto(monitorStorageLocationDto);
+                monitorStorageLocation.EntryDate = DateTime.UtcNow;
                 await _context.MonitorStorageLocations.AddAsync(monitorStorageLocation);
                 await _context.SaveChangesAsync();
                 return await GetMonitorStorageLocationById(monitorStorageLocation.MonitorStorageLocationId);

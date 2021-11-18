@@ -74,7 +74,7 @@ namespace PbxHubApi.Services
                     toadd.CallerId = nr.CallerId != default ? nr.CallerId : default;
                     toadd.ClientId = clientId;
                     toadd.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
-                    toadd.AssignDate = DateTime.Now;
+                    toadd.AssignDate = DateTime.UtcNow;
                     if (nr.CallerIdPool != default)
                     {
                         toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
@@ -136,7 +136,7 @@ namespace PbxHubApi.Services
                     toadd.ClientId = clientId;
                     toadd.DialPlanId = 96;
                     toadd.UserId = user.UserId;
-                    toadd.AssignDate = DateTime.Now;
+                    toadd.AssignDate = DateTime.UtcNow;
                     if (nr.CallerIdPool != default)
                     {
                         toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
@@ -216,7 +216,7 @@ namespace PbxHubApi.Services
                 toedit.PhoneNumber = nr.PhoneNumber; //TODO: make sure we can clean this and reject the request if not. We can add the clean number method to the utility service and reject it at the controller level 
                 toedit.CallerId = nr.CallerId != default ? nr.CallerId : default;
                 toedit.Description = !string.IsNullOrEmpty(nr.Description) ? nr.Description.Trim().Length > 20 ? nr.Description.Substring(0, 20) : nr.Description : default;
-                toedit.AssignDate = DateTime.Now;
+                toedit.AssignDate = DateTime.UtcNow;
 
                 if (nr.UserFirst == null && nr.Destination != null)
                 {
