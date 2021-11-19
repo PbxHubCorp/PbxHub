@@ -70,14 +70,14 @@ namespace PbxHub.Admin.Components.CallFlows
             InitDayChecked();
         }
 
-        public Step OnSubmitHandler()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess == false)
-            {
-                return null;
-            }
+            return ValidSuccess;
+        }
 
+        public Step OnSubmitHandler()
+        {
             if (StepModel.applicationName == CallFlowApplication.NoOp.ToString())
             {
                 StepModel.application = CallFlowApplication.NoOp;
@@ -166,11 +166,27 @@ namespace PbxHub.Admin.Components.CallFlows
 
         private string ValidateTimeCheckExtension(string timeCheckExtensioinName)
         {
+            if (string.IsNullOrEmpty(timeCheckExtensioinName))
+            {
+                return "The time check extension must be set.";
+            }
             if (StepModel.stepExtensionName == timeCheckExtensioinName)
             {
                 return "The time check extension can't be same with step extension";
             }
             return null;
+        }
+
+        private void OnStartTimeChangedHandler(TimeSpan? startTime)
+        {
+            startTimeSpan = startTime;
+            StepModel.timeCheckHours.startTime = GetDateTimeFromTimespan(startTime.Value);
+        }
+
+        private void OnEndTimeChangedHandler(TimeSpan? endTime)
+        {
+            endTimeSpan = endTime;
+            StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTime.Value);
         }
 
         private void InitDayChecked(bool bClear = false)
@@ -224,6 +240,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     StartDay = day;
                 }
+                StepModel.timeCheckHours.startDay = StartDay;
                 InitDayChecked();
                 return;
             }
@@ -238,6 +255,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     EndDay = day;
                 }
+                StepModel.timeCheckHours.endDay = EndDay;
                 InitDayChecked();
                 return;
             }
@@ -252,6 +270,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     StartDay = day;
                 }
+                StepModel.timeCheckHours.startDay = StartDay;
             }
             else
             {
@@ -263,6 +282,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     EndDay = day;
                 }
+                StepModel.timeCheckHours.endDay = EndDay;
             }
             InitDayChecked();
         }

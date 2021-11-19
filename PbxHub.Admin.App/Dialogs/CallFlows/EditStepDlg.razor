@@ -101,8 +101,11 @@
 
     private void OnSubmitHandler()
     {
-        StepModel = EditStep.OnSubmitHandler();
-        MudDialog.Close(DialogResult.Ok<Step>(StepModel));
+        if (EditStep.Validate() == true)
+        {
+            StepModel = EditStep.OnSubmitHandler();
+            MudDialog.Close(DialogResult.Ok<Step>(StepModel));
+        }
     }
 
     private void OnCancelHandler()

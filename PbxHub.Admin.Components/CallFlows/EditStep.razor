@@ -78,12 +78,12 @@
                 </MudSelect>
             </MudItem>
             <MudItem xs="6">
-                <MudTimePicker Label="Open Time" @bind-Time="@startTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
-                               Margin="Margin.Dense" Required="true" RequiredError="Open time is required!" />
+                <MudTimePicker Label="Open Time" Time="@startTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
+                               Margin="Margin.Dense" Required="true" RequiredError="Open time is required!" TimeChanged="@((e) => OnStartTimeChangedHandler(e))" />
             </MudItem>
             <MudItem xs="6">
-                <MudTimePicker Label="Close Time" @bind-Time="@endTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
-                               Margin="Margin.Dense" Required="true" RequiredError="Close time is required" />
+                <MudTimePicker Label="Close Time" Time="@endTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
+                               Margin="Margin.Dense" Required="true" RequiredError="Close time is required" TimeChanged="@((e) => OnEndTimeChangedHandler(e))" />
             </MudItem>
             <MudItem xs="12">
                 <MudText Align="Align.Center">Selected Days Must be Consecutive</MudText>
