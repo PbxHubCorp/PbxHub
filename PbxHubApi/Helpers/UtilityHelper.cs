@@ -52,7 +52,7 @@ namespace PbxHubApi.Helpers
                     {
                         var sb = new StringBuilder($"extension={ext};");
                         var openhours = (OpenHours)obj1;
-                        var pbxtimezone = PbxTimeZoneDto.FromDto((PbxTimeZoneDto)obj2);
+                        var pbxtimezone = (PbxTimeZone)obj2;
                         if (pbxtimezone != null)
                         {
                             sb.Append($"TimeZoneId={pbxtimezone.PbxTimeZoneId};");
