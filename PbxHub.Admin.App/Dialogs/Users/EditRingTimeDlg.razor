@@ -38,8 +38,11 @@
 
     private void OnSubmitHandler()
     {
-        int ringTime = EditRingTime.OnSubmit();
-        MudDialog.Close(DialogResult.Ok<int>(ringTime));
+        if (EditRingTime.Validate() == true)
+        {
+            int ringTime = EditRingTime.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<int>(ringTime));
+        }
     }
 
     private void OnCancelHandler()

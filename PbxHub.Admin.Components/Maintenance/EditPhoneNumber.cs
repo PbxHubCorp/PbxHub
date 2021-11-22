@@ -41,31 +41,32 @@ namespace PbxHub.Admin.Components.Maintenance
             return base.OnParametersSetAsync();
         }
 
-        public PhoneNumber OnSubmit()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
+            return ValidSuccess;
+        }
+
+        public PhoneNumber OnSubmit()
+        {
+            Client client = Clients.Find(x => x.clientName == ClientName);
+
+            if (IsEdit)
             {
-                Client client = Clients.Find(x => x.clientName == ClientName);
-
-                if (IsEdit)
-                {
-                    RootPhoneNumber.phoneNumber.clientId = client.clientId;
-                    return RootPhoneNumber.phoneNumber;
-                }
-                else
-                {
-                    PhoneNumber phoneNumber = new PhoneNumber
-                    {
-                        clientId = client.clientId,
-                        phoneNumber1 = PhoneNumber,
-                        entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-                    };
-
-                    return phoneNumber;
-                }
+                RootPhoneNumber.phoneNumber.clientId = client.clientId;
+                return RootPhoneNumber.phoneNumber;
             }
-            return null;
+            else
+            {
+                PhoneNumber phoneNumber = new PhoneNumber
+                {
+                    clientId = client.clientId,
+                    phoneNumber1 = PhoneNumber,
+                    entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+                };
+
+                return phoneNumber;
+            }
         }
 
         private string ValidatePhoneNumber(long phoneNumber)

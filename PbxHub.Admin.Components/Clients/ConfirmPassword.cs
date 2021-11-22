@@ -28,14 +28,14 @@ namespace PbxHub.Admin.Components.Clients
             }
         }
 
-        public LoginInfo OnSubmit()
+        public bool Validate()
         {
             form.Validate();
-            if (!ValidSuccess)
-            {
-                return null;
-            }
+            return ValidSuccess;
+        }
 
+        public LoginInfo OnSubmit()
+        {
             return LoginInfo;
         }
     }

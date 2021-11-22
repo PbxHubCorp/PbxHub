@@ -37,8 +37,11 @@
 
     private void OnSubmitHandler()
     {
-        OpenHoursModel = OpenHoursEdit.OnSubmitHandler();
-        MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
+        if (OpenHoursEdit.Validate() == true)
+        {
+            OpenHoursModel = OpenHoursEdit.OnSubmitHandler();
+            MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
+        }
     }
 
     private void OnCancelHandler()

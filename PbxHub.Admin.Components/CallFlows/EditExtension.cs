@@ -11,17 +11,15 @@ namespace PbxHub.Admin.Components.CallFlows
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        public string OnSubmit()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
-            {
-                return ExtensionName;
-            }
-            else
-            {
-                return null;
-            }
+            return ValidSuccess;
+        }
+
+        public string OnSubmit()
+        {
+            return ExtensionName;
         }
 
         private string ValidateExtensionName(string extensionName)

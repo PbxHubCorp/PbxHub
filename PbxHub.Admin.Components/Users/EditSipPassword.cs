@@ -14,6 +14,17 @@ namespace PbxHub.Admin.Components.Users
         private bool ValidSuccess { get; set; }
         private MudTextField<string> NewPwdField { get; set; }
 
+        public bool Validate()
+        {
+            form.Validate();
+            return ValidSuccess;
+        }
+
+        public string OnSubmit()
+        {
+            return NewPassword;
+        }
+
         private void OnShowPassword()
         {
             if (IsShowPassword)
@@ -28,17 +39,6 @@ namespace PbxHub.Admin.Components.Users
                 PasswordInputIcon = Icons.Material.Outlined.Visibility;
                 PasswordInput = InputType.Text;
             }
-        }
-
-        public string OnSubmit()
-        {
-            form.Validate();
-            if (!ValidSuccess)
-            {
-                return null;
-            }
-
-            return NewPassword;
         }
 
         private string ValidateConfirmPassword(string confirmPassword)

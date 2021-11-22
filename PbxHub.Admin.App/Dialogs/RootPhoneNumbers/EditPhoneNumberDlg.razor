@@ -46,8 +46,11 @@
 
     private void OnSubmitHandler()
     {
-        PhoneNumber phoneNumber = EditPhoneNumber.OnSubmit();
-        MudDialog.Close(DialogResult.Ok<PhoneNumber>(phoneNumber));
+        if (EditPhoneNumber.Validate() == true)
+        {
+            PhoneNumber phoneNumber = EditPhoneNumber.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<PhoneNumber>(phoneNumber));
+        }
     }
 
     private void OnCancelHandler()

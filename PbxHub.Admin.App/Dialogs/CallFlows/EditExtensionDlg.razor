@@ -40,8 +40,11 @@
 
     private void OnSubmitHandler()
     {
-        string extensionName = EditExtension.OnSubmit();
-        MudDialog.Close(DialogResult.Ok<string>(extensionName));
+        if (EditExtension.Validate() == true)
+        {
+            string extensionName = EditExtension.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<string>(extensionName));
+        }
     }
 
     private void OnCancelHandler()

@@ -36,8 +36,11 @@
 
     private void OnSubmitHandler()
     {
-        int priority = EditQueueMember.OnSubmit();
-        MudDialog.Close(DialogResult.Ok<int>(priority));
+        if (EditQueueMember.Validate() == true)
+        {
+            int priority = EditQueueMember.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<int>(priority));
+        }
     }
 
     private void OnCancelHandler()

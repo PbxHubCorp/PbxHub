@@ -11,17 +11,15 @@ namespace PbxHub.Admin.Components.Users
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        public int OnSubmit()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
-            {
-                return RingTime;
-            }
-            else
-            {
-                return 0;
-            }
+            return ValidSuccess;
+        }
+
+        public int OnSubmit()
+        {
+            return RingTime;
         }
     }
 }

@@ -20,17 +20,15 @@ namespace PbxHub.Admin.Components.AutoAttendants
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        public OpenHours OnSubmitHandler()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
-            {
-                return OpenHoursModel;
-            }
-            else
-            {
-                return null;
-            }
+            return ValidSuccess;
+        }
+
+        public OpenHours OnSubmitHandler()
+        {
+            return OpenHoursModel;
         }
         
         protected override void OnParametersSet()

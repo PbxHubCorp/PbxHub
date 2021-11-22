@@ -17,19 +17,17 @@ namespace PbxHub.Admin.Components.CallFlows
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        public CallFlow OnSubmitHandler()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
-            {
-                PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == CallFlowModel.timeZoneName);
-                CallFlowModel.timeZone = timeZone;
-                return CallFlowModel;
-            }
-            else
-            {
-                return null;
-            }
+            return ValidSuccess;
+        }
+
+        public CallFlow OnSubmitHandler()
+        {
+            PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == CallFlowModel.timeZoneName);
+            CallFlowModel.timeZone = timeZone;
+            return CallFlowModel;
         }
     }
 }

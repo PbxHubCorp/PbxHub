@@ -11,17 +11,15 @@ namespace PbxHub.Admin.Components.Queues
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        public int OnSubmit()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
-            {
-                return MemberPriority;
-            }
-            else
-            {
-                return -1;
-            }
+            return ValidSuccess;
+        }
+
+        public int OnSubmit()
+        {
+            return MemberPriority;
         }
 
         private string ValidatePriority(int priority)

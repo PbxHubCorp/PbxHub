@@ -25,6 +25,17 @@ namespace PbxHub.Admin.Components.Users
             base.OnParametersSet();
         }
 
+        public bool Validate()
+        {
+            form.Validate();
+            return ValidSuccess;
+        }
+
+        public LoginInfo OnSubmit()
+        {
+            return LoginModel;
+        }
+
         private void OnShowPassword()
         {
             if (IsShowPassword)
@@ -39,16 +50,6 @@ namespace PbxHub.Admin.Components.Users
                 PasswordInputIcon = Icons.Material.Outlined.Visibility;
                 PasswordInput = InputType.Text;
             }
-        }
-
-        public LoginInfo OnSubmit()
-        {
-            form.Validate();
-            if (!ValidSuccess)
-            {
-                return null;
-            }
-            return LoginModel;
         }
 
         private string ValidateNewPassword(string newPassword)
