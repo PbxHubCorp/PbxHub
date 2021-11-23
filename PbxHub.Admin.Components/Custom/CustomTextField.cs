@@ -47,7 +47,7 @@ namespace PbxHub.Admin.Components.Custom
         public string Standalone { get; set; }
 
         private ElementReference _elementReference;
-        protected string InputTypeString => InputType.ToDescriptionString();
+        //protected string InputTypeString => InputType.ToDescriptionString();
         private string _internalText;
 
         protected string ControlClassname =>
@@ -86,7 +86,7 @@ namespace PbxHub.Admin.Components.Custom
                 .AddClass("mud-shrink", when: shrinkWhen)
                 .AddClass("mud-disabled", Disabled)
                 .AddClass("mud-input-error", HasErrors)
-                .AddClass("mud-ltr", InputType == InputType.Email || InputType == InputType.Telephone)
+                //.AddClass("mud-ltr", InputType == InputType.Email || InputType == InputType.Telephone)
                 .AddClass(Class)
                 .Build();
 

@@ -234,3 +234,7 @@ app {
         content: normal;
     }
 }
+
+.mud-tooltip-root {
+    width: 100%;
+}
