@@ -68,7 +68,7 @@ namespace PbxHub.Admin.Components.Auth
 
         private async Task OnSubmit()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 IsProcessing = true;

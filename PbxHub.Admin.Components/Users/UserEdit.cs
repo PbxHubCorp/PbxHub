@@ -92,7 +92,7 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnSaveHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 SetLicenseType();

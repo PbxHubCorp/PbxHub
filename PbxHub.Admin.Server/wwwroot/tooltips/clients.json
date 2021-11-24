@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Client Name",
+    "description": "Input the name of Client"
+  },
+  {
+    "name": "Admin Email",
+    "description": "Input the Email Address of Client"
+  },
+  {
+    "name": "Entry Date",
+    "description": "Select the date for entry"
+  },
+  {
+    "name": "Dedicated PBX",
+    "description": "Dedicated PBX"
+  },
+  {
+    "name": "Call Status Postback",
+    "description": "Call Status Postback"
+  },
+  {
+    "name": "Agent Status Postback",
+    "description": "Agent Status Postback"
+  },
+  {
+    "name": "Call Reporting History",
+    "description": "Call Reporting History"
+  },
+  {
+    "name": "Call Recording History",
+    "description": "Call Recording History"
+  },
+  {
+    "name": "Max Dial Cpr",
+    "description": "Max Dial Cpr"
+  },
+  {
+    "name": "Time Between Each DialQueue",
+    "description": "Time Between Each DialQueue"
+  },
+  {
+    "name": "Parent Client",
+    "description": "Parent Client"
+  },
+  {
+    "name": "Advanced Users",
+    "description": "Advanced Users"
+  },
+  {
+    "name": "Mid Level Users",
+    "description": "Mid Level Users"
+  },
+  {
+    "name": "Basic Level Users",
+    "description": "Basic Level Users"
+  },
+  {
+    "name": "TTS",
+    "description": "TTS"
+  },
+  {
+    "name": "Messaging",
+    "description": "Messaging"
+  },
+  {
+    "name": "Key Enabled",
+    "description": "Key Enabled"
+  },
+  {
+    "name": "Reporting",
+    "description": "Reporting"
+  },
+  {
+    "name": "Dialer",
+    "description": "Dialer"
+  },
+  {
+    "name": "Call Recording",
+    "description": "Call Recording"
+  },
+  {
+    "name": "Submit Changes",
+    "description": "Submit Changes"
+  },
+  {
+    "name": "Discard Changes",
+    "description": "Discard Changes"
+  }
+]

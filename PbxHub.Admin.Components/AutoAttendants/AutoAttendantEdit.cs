@@ -105,7 +105,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
 
         private async Task OnSubmitHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;

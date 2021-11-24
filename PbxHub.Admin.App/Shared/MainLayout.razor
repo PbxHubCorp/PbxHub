@@ -25,7 +25,7 @@
             <MudAppBar Elevation="1">
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
-                <MudAppBarSpacer />
+                <MudSpacer />
                 <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
                 <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
                 <MudBadge Content="@Notifications.Count" Color="Color.Info" Overlap="true" Class="mx-4 my-4">

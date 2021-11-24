@@ -44,7 +44,7 @@ namespace PbxHub.Admin.Components.BlockNumbers
 
         private async Task OnSubmitHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 if (ExpirationDate != null)

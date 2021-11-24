@@ -25,7 +25,7 @@ namespace PbxHub.Admin.Components.CallerIdPools
 
         private async Task OnSaveHandler()
         {
-            form.Validate();
+            await form .Validate();
             if (ValidSuccess)
             {
                 PoolType poolType = PoolTypes.Find(x => x.name == CallerIdPoolModel.poolTypeName);

@@ -1,5 +1,6 @@
 ﻿@using PbxHub.Admin.Components.Clients
 @using PbxHub.Common.Clients
+@using PbxHub.Common.ToolTip
 
 @page "/clients/{Id:int}"
 @page "/clients/new"
@@ -7,6 +8,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -19,13 +21,13 @@
             <DataLoading />
         }
         <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.Administrator" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            <ClientEdit ClientModel="@Client" Permission="@UserRole.Administrator" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
         </AuthorizeView>
         <AuthorizeView Roles="@(UserRole.CustomerService.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerService" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerService" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
         </AuthorizeView>
         <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerAdmin" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerAdmin" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
         </AuthorizeView>
     </MudItem>
 </MudGrid>
@@ -43,10 +45,12 @@
     private Client Client { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
+
         try
         {
             if (IsEditPage)
@@ -57,6 +61,8 @@
             {
                 Client = new Client();
             }
+
+            ToolTips = (ToolTipService.GetClientToolTips()).ToList();
         }
         catch (Exception ex)
         {

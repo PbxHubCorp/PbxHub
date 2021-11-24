@@ -78,7 +78,7 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private async Task OnSaveHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);

@@ -43,7 +43,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnSaveHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 if (QueueModel.queueId < 1)

@@ -68,7 +68,7 @@ namespace PbxHub.Admin.Components.SoundFiles
 
         private async Task OnAssignHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess && AutoAttendant != null)
             {
                 int id = AutoAttendant.id;

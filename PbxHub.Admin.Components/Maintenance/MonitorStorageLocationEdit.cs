@@ -22,7 +22,7 @@ namespace PbxHub.Admin.Components.Maintenance
 
         private async Task OnSubmitHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 await OnSaveMonitorStorageLocation.InvokeAsync(MonitorStorageLocationModel);

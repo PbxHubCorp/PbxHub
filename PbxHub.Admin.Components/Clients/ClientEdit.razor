@@ -18,80 +18,100 @@
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTooltip Text="Input Client's name">
+                        <MudTooltip Text="@GetToolTip("Client Name")">
                             <MudTextField @bind-Value="@ClientModel.clientName" Label="Client Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly"
                                           Required="true" RequiredError="Client name is required!" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" ReadOnly="@ReadOnly"
-                                      RequiredError="Admin email is required!" Validation="@(new EmailAddressAttribute() { ErrorMessage = "The email address is invalid" })" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
-                                       Date="@ClientEntryDate.ToLocalTime()" Disabled="@ReadOnly" />
+                        <MudTooltip Text="@GetToolTip("Admin Email")">
+                            <MudTextField @bind-Value="@ClientModel.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" ReadOnly="@ReadOnly"
+                                          RequiredError="Admin email is required!" Validation="@(new EmailAddressAttribute() { ErrorMessage = "The email address is invalid" })" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@ClientModel.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@ClientModel.callStatusPostback" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                        <MudTooltip Text="@GetToolTip("Entry Date")">
+                            <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
+                                           Date="@ClientEntryDate.ToLocalTime()" Disabled="@ReadOnly" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@ClientModel.agentStatusPostback" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField @bind-Value="@ClientModel.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                        <MudTooltip Text="@GetToolTip("Dedicated PBX")">
+                            <MudTextField @bind-Value="@ClientModel.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField @bind-Value="@ClientModel.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                         ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField @bind-Value="@ClientModel.maxDialerCpr" Label="Max Dial Cpr" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                        <MudTooltip Text="@GetToolTip("Call Status Postback")">
+                            <MudTextField @bind-Value="@ClientModel.callStatusPostback" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField @bind-Value="@ClientModel.timeBetweenEachDialerQueryInSeconds" Label="Time Between Each DialQueue" Margin="Margin.Dense" Min="0"
-                                         ReadOnly="@ReadOnly" Variant="Variant.Outlined" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@ClientModel.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      ReadOnly="@(ReadOnly || Permission != UserRole.Administrator)" />
+                        <MudTooltip Text="@GetToolTip("Agent Status Postback")">
+                            <MudTextField @bind-Value="@ClientModel.agentStatusPostback" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField @bind-Value="@ClientModel.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField @bind-Value="@ClientModel.midLevelUsers" Label="Mid Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                        <MudTooltip Text="@GetToolTip("Call Reporting History")">
+                            <MudNumericField @bind-Value="@ClientModel.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                             ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField @bind-Value="@ClientModel.basicLevelUsers" Label="Basic Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                        <MudTooltip Text="@GetToolTip("Call Recording History")">
+                            <MudNumericField @bind-Value="@ClientModel.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                             ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Max Dial Cpr")">
+                            <MudNumericField @bind-Value="@ClientModel.maxDialerCpr" Label="Max Dial Cpr" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Time Between Each DialQueue")">
+                            <MudNumericField @bind-Value="@ClientModel.timeBetweenEachDialerQueryInSeconds" Label="Time Between Each DialQueue" Margin="Margin.Dense" Min="0"
+                                             ReadOnly="@ReadOnly" Variant="Variant.Outlined" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Parent Client")">
+                            <MudTextField @bind-Value="@ClientModel.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          ReadOnly="@(ReadOnly || Permission != UserRole.Administrator)" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Advanced Users")">
+                            <MudNumericField @bind-Value="@ClientModel.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Mid Level Users")">
+                            <MudNumericField @bind-Value="@ClientModel.midLevelUsers" Label="Mid Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Basic Level Users")">
+                            <MudNumericField @bind-Value="@ClientModel.basicLevelUsers" Label="Basic Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                        </MudTooltip>
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="8" md="6">
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@ClientModel.tts" Label="TTS" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                <MudTooltip Text="@GetToolTip("TTS")">
+                                    <MudCheckBox @bind-Checked="@ClientModel.tts" Label="TTS" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                </MudTooltip>
                             </MudItem>
                             <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@ClientModel.sms" Label="Messaging" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                <MudTooltip Text="@GetToolTip("Messaging")">
+                                    <MudCheckBox @bind-Checked="@ClientModel.sms" Label="Messaging" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                </MudTooltip>
                             </MudItem>
                             <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@ClientModel.keyEnabled" Label="Key Enabled" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                <MudTooltip Text="@GetToolTip("Key Enabled")">
+                                    <MudCheckBox @bind-Checked="@ClientModel.keyEnabled" Label="Key Enabled" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                </MudTooltip>
                             </MudItem>
                         </MudGrid>
                     </MudItem>
@@ -100,13 +120,19 @@
                     <MudItem xs="12" sm="8" md="6">
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@ClientModel.reporting" Label="Reporting" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                <MudTooltip Text="@GetToolTip("Reporting")">
+                                    <MudCheckBox @bind-Checked="@ClientModel.reporting" Label="Reporting" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                </MudTooltip>
                             </MudItem>
                             <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@ClientModel.dialer" Label="Dialer" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                <MudTooltip Text="@GetToolTip("Dialer")">
+                                    <MudCheckBox @bind-Checked="@ClientModel.dialer" Label="Dialer" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                </MudTooltip>
                             </MudItem>
                             <MudItem xs="4">
-                                <MudCheckBox @bind-Checked="@ClientModel.callRecording" Label="Call Recording" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                <MudTooltip Text="@GetToolTip("Call Recording")">
+                                    <MudCheckBox @bind-Checked="@ClientModel.callRecording" Label="Call Recording" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                </MudTooltip>
                             </MudItem>
                         </MudGrid>
                     </MudItem>
@@ -116,16 +142,18 @@
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudTooltip Text="Submit Changes">
+                    <MudTooltip Text="@(GetToolTip("Submit Changes"))">
                         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" Disabled="@ReadOnly" OnClick="@(() => OnSubmitHandler())">
                             Submit Changes
                         </MudButton>
                     </MudTooltip>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" Disabled="@ReadOnly" OnClick="@(() => OnDiscardHandler())">
-                        Discard Changes
-                    </MudButton>
+                    <MudTooltip Text="@(GetToolTip("Discard Changes"))">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" Disabled="@ReadOnly" OnClick="@(() => OnDiscardHandler())">
+                            Discard Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
             </MudGrid>
         </MudCardActions>
