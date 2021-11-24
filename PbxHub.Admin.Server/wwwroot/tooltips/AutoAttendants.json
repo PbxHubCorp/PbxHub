@@ -1,0 +1,8 @@
+[
+  {
+    "type": "Input Field",
+    "category": "Clients",
+    "name": "Client Name",
+    "description": "Input the name of Client"
+  }
+]

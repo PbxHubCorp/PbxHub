@@ -1,0 +1,66 @@
+﻿@using PbxHub.Admin.Components.ToolTips
+@using PbxHub.Common.ToolTip
+
+@page "/manage/tooltips"
+
+@attribute [Authorize(Roles = "Administrator")]
+
+@inject IToolTipService ToolTipService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudText Typo="Typo.h6">ToolTips</MudText>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <ToolTipList ToolTips="@ToolTips" TotalItems="@TotalItems" Categories="@Categories"
+                     OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3, args.Item4))" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+    private int TotalItems { get; set; }
+    private List<string> Categories { get; set; } = new List<string>();
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Categories = (ToolTipService.GetCategories()).ToList();
+
+        await base.OnInitializedAsync();
+    }
+
+    private async Task ReloadTable(string category, int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (tooltips, totalItems) = ToolTipService.GetToolTips(category, pageNumber, pageSize, searchText);
+            ToolTips = tooltips.ToList();
+            TotalItems = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

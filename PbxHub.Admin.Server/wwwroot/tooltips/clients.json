@@ -1,111 +1,133 @@
 [
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Client Name",
     "description": "Input the name of Client"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Admin Email",
     "description": "Input the Email Address of Client"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Entry Date",
     "description": "Select the date for entry"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Dedicated PBX",
     "description": "Dedicated PBX"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Call Status Postback",
     "description": "Call Status Postback"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Agent Status Postback",
     "description": "Agent Status Postback"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Call Reporting History",
     "description": "Call Reporting History"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Call Recording History",
     "description": "Call Recording History"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Max Dial Cpr",
     "description": "Max Dial Cpr"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Time Between Each DialQueue",
     "description": "Time Between Each DialQueue"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Parent Client",
     "description": "Parent Client"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Advanced Users",
     "description": "Advanced Users"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Mid Level Users",
     "description": "Mid Level Users"
   },
   {
     "type": "Input Field",
+    "category": "Clients",
     "name": "Basic Level Users",
     "description": "Basic Level Users"
   },
   {
     "type": "Check Field",
+    "category": "Clients",
     "name": "TTS",
     "description": "TTS"
   },
   {
     "type": "Check Field",
+    "category": "Clients",
     "name": "Messaging",
     "description": "Messaging"
   },
   {
     "type": "Check Field",
+    "category": "Clients",
     "name": "Key Enabled",
     "description": "Key Enabled"
   },
   {
     "type": "Check Field",
+    "category": "Clients",
     "name": "Reporting",
     "description": "Reporting"
   },
   {
     "type": "Check Field",
+    "category": "Clients",
     "name": "Dialer",
     "description": "Dialer"
   },
   {
     "type": "Check Field",
+    "category": "Clients",
     "name": "Call Recording",
     "description": "Call Recording"
   },
   {
     "type": "Button",
+    "category": "Clients",
     "name": "Submit Changes",
     "description": "Submit Changes"
   },
   {
     "type": "Button",
+    "category": "Clients",
     "name": "Discard Changes",
     "description": "Discard Changes"
   }
