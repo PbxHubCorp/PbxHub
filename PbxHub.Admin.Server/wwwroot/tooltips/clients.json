@@ -1,89 +1,111 @@
 [
   {
+    "type": "Input Field",
     "name": "Client Name",
     "description": "Input the name of Client"
   },
   {
+    "type": "Input Field",
     "name": "Admin Email",
     "description": "Input the Email Address of Client"
   },
   {
+    "type": "Input Field",
     "name": "Entry Date",
     "description": "Select the date for entry"
   },
   {
+    "type": "Input Field",
     "name": "Dedicated PBX",
     "description": "Dedicated PBX"
   },
   {
+    "type": "Input Field",
     "name": "Call Status Postback",
     "description": "Call Status Postback"
   },
   {
+    "type": "Input Field",
     "name": "Agent Status Postback",
     "description": "Agent Status Postback"
   },
   {
+    "type": "Input Field",
     "name": "Call Reporting History",
     "description": "Call Reporting History"
   },
   {
+    "type": "Input Field",
     "name": "Call Recording History",
     "description": "Call Recording History"
   },
   {
+    "type": "Input Field",
     "name": "Max Dial Cpr",
     "description": "Max Dial Cpr"
   },
   {
+    "type": "Input Field",
     "name": "Time Between Each DialQueue",
     "description": "Time Between Each DialQueue"
   },
   {
+    "type": "Input Field",
     "name": "Parent Client",
     "description": "Parent Client"
   },
   {
+    "type": "Input Field",
     "name": "Advanced Users",
     "description": "Advanced Users"
   },
   {
+    "type": "Input Field",
     "name": "Mid Level Users",
     "description": "Mid Level Users"
   },
   {
+    "type": "Input Field",
     "name": "Basic Level Users",
     "description": "Basic Level Users"
   },
   {
+    "type": "Check Field",
     "name": "TTS",
     "description": "TTS"
   },
   {
+    "type": "Check Field",
     "name": "Messaging",
     "description": "Messaging"
   },
   {
+    "type": "Check Field",
     "name": "Key Enabled",
     "description": "Key Enabled"
   },
   {
+    "type": "Check Field",
     "name": "Reporting",
     "description": "Reporting"
   },
   {
+    "type": "Check Field",
     "name": "Dialer",
     "description": "Dialer"
   },
   {
+    "type": "Check Field",
     "name": "Call Recording",
     "description": "Call Recording"
   },
   {
+    "type": "Button",
     "name": "Submit Changes",
     "description": "Submit Changes"
   },
   {
+    "type": "Button",
     "name": "Discard Changes",
     "description": "Discard Changes"
   }
