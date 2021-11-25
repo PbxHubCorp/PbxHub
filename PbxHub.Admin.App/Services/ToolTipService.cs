@@ -13,7 +13,8 @@ namespace PbxHub.Admin.App.Services
     {
         IEnumerable<string> GetCategories();
         (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText);
-        IEnumerable<ToolTip> GetClientToolTips();
+        bool UpdateToolTip(ToolTip toolTip);
+        IEnumerable<ToolTip> GetToolTipsByCategory(string category);
     }
 
     public class ToolTipService : IToolTipService
@@ -55,8 +56,7 @@ namespace PbxHub.Admin.App.Services
             }
             else
             {
-                json = File.ReadAllText($"wwwroot/tooltips/{category}.json");
-                tooltips.AddRange(JsonConvert.DeserializeObject<ToolTip[]>(json));
+                tooltips.AddRange(GetToolTipsByCategory(category).ToList());
             }
 
             if (string.IsNullOrEmpty(searchText) == false)
@@ -73,9 +73,28 @@ namespace PbxHub.Admin.App.Services
             return (tooltips, totalNumber);
         }
 
-        public IEnumerable<ToolTip> GetClientToolTips()
+        public bool UpdateToolTip(ToolTip toolTip)
         {
-            string json = File.ReadAllText("wwwroot/tooltips/clients.json");
+            try
+            {
+                string json = File.ReadAllText($"wwwroot/tooltips/{toolTip.category}.json");
+                var toolTips = JsonConvert.DeserializeObject<ToolTip[]>(json).ToList();
+                int index = toolTips.FindIndex(x => x.name.ToLower() == toolTip.name.ToLower());
+                toolTips.RemoveAt(index);
+                toolTips.Insert(index, toolTip);
+                string output = JsonConvert.SerializeObject(toolTips, Formatting.Indented);
+                File.WriteAllText($"wwwroot/tooltips/{toolTip.category}.json", output);
+                return true;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        public IEnumerable<ToolTip> GetToolTipsByCategory(string category)
+        {
+            string json = File.ReadAllText($"wwwroot/tooltips/{category}.json");
             return JsonConvert.DeserializeObject<ToolTip[]>(json);
         }
     }

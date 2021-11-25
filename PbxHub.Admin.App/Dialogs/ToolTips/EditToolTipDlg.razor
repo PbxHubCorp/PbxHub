@@ -1,0 +1,53 @@
+﻿@using PbxHub.Admin.Components.ToolTips
+@using PbxHub.Common.ToolTip
+
+<MudDialog>
+    <TitleContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5" Align="Align.Center">Edit ToolTip</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EditToolTip @ref="@EditToolTip" ToolTip="@ToolTip" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+            Submit
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter]
+    public ToolTip ToolTip { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private EditToolTip EditToolTip { get; set; }
+    private bool IsProcessing { get; set; }
+
+    private void OnSubmitHandler()
+    {
+        if (EditToolTip.Validate() == true)
+        {
+            ToolTip toolTip = EditToolTip.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<ToolTip>(toolTip));
+        }
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}
