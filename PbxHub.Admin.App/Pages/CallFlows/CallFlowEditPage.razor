@@ -1,6 +1,7 @@
 ﻿@using PbxHub.Admin.App.Dialogs.CallFlows
 @using PbxHub.Admin.Components.CallFlows
 @using PbxHub.Common.CallFlows
+@using PbxHub.Common.ToolTip
 
 @page "/{ClientId:int}/callflows/{Id:int}"
 @page "/{ClientId:int}/callflows/new"
@@ -8,6 +9,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -20,8 +22,8 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" OnEditCallFlowName="EditCallFlowName"
-                      OnEditStep="EditStep" OnDeleteStep="DeleteStep"
+        <CallFlowEdit CallFlowModel="@CallFlowModel" ToolTips="@ToolTips"
+                      OnEditCallFlowName="EditCallFlowName" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
                       OnEditExtension="EditExtension" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
@@ -47,9 +49,11 @@
     private CallFlow CallFlowModel { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
         await InitCallFlowModel();
     }
 

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Queues;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Queues
 {
@@ -24,7 +25,22 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<QueueSupervisor> OnDeleteQueueSupervisor { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private MudTable<QueueSupervisor> table;
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
 
         private async Task<TableData<QueueSupervisor>> Reload(TableState state)
         {

@@ -5,6 +5,7 @@ using System.Linq;
 using MudBlazor;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.Shared;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
@@ -34,6 +35,9 @@ namespace PbxHub.Admin.Components.CallFlows
         [Inject]
         public IDialogService DialogService { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private List<Step> Steps { get; set; }
         private List<Extension> Extensions { get; set; }
 
@@ -44,6 +48,18 @@ namespace PbxHub.Admin.Components.CallFlows
                 Arranges(CallFlowModel.steps, CallFlowModel.extensions);
             }
             base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
         }
 
         protected void Arranges(List<Step> steps, List<Extension> extensions)

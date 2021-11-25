@@ -1,90 +1,90 @@
 [
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Name",
     "description": "Input the name of AutoAttendant"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Time Zone",
     "description": "Select the Time Zone with Edit Button"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Open Hours 1",
     "description": "Edit the Open Hours"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Open Hours 2",
     "description": "Edit the Open Hours"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Open Hours 3",
     "description": "Edit the Open Hours"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "DID",
     "description": "Show the DID list"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Open Greeting",
     "description": "Input Greeting text for Opening"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Closed Greeting",
     "description": "Input Greeting text for Closing"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Open Greeting Music",
     "description": "Upload the Greeting Music for Opening"
   },
   {
-    "type": "Input Field",
+    "type": "InputField",
     "category": "AutoAttendants",
     "name": "Closed Greeting Music",
     "description": "Upload the Greeting Music for Opening"
   },
   {
-    "type": "Icon Button",
+    "type": "IconButton",
     "category": "AutoAttendants",
     "name": "Select Music",
     "description": "Select Music File"
   },
   {
-    "type": "Icon Button",
+    "type": "IconButton",
     "category": "AutoAttendants",
     "name": "Upload Music",
     "description": "Upload Music File"
   },
   {
-    "type": "Check Field",
+    "type": "CheckField",
     "category": "AutoAttendants",
     "name": "TTS For Greeting",
     "description": "Change the TTS Type"
   },
   {
-    "type": "Input Field",
+    "type": "Button",
     "category": "AutoAttendants",
     "name": "Submit Changes",
     "description": "Save the AutoAttendant"
   },
   {
-    "type": "Input Field",
+    "type": "Button",
     "category": "AutoAttendants",
     "name": "Discard Changes",
     "description": "Discard Changes"

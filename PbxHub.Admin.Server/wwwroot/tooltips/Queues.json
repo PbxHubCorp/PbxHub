@@ -1,0 +1,104 @@
+[
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "Queue Name",
+    "description": "Input the name of Queue"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "Append Caller Id",
+    "description": "Input the CallerId to Append"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "Max Queue Wait",
+    "description": "Input the duration for Max Queue Wait"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "Queue Type",
+    "description": "Select the Queue Type"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "Override Ring Time",
+    "description": "Input the duration for Override Ring Time"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "No Answer Time",
+    "description": "Input the duration for No Answer Time"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "Wrap Timer",
+    "description": "Input the duration for Wrap Timer"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "DID",
+    "description": "Show the DIDs"
+  },
+  {
+    "type": "CheckField",
+    "category": "Queues",
+    "name": "Follow Me",
+    "description": "Set the Follow Me"
+  },
+  {
+    "type": "CheckField",
+    "category": "Queues",
+    "name": "Call Waiting",
+    "description": "Set the Call Waiting"
+  },
+  {
+    "type": "CheckField",
+    "category": "Queues",
+    "name": "Wrap Enabled",
+    "description": "Set the Wrap Enabled"
+  },
+  {
+    "type": "Button",
+    "category": "Queues",
+    "name": "Submit Changes",
+    "description": "Save the Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "Queues",
+    "name": "EditMember",
+    "description": "Edit the QueueMember"
+  },
+  {
+    "type": "IconButton",
+    "category": "Queues",
+    "name": "DeleteMember",
+    "description": "Delete the QueueMember"
+  },
+  {
+    "type": "Button",
+    "category": "Queues",
+    "name": "Add Member",
+    "description": "Add the new QueueMember"
+  },
+  {
+    "type": "IconButton",
+    "category": "Queues",
+    "name": "DeleteSupervisor",
+    "description": "Delete the QueueSupervisor"
+  },
+  {
+    "type": "Button",
+    "category": "Queues",
+    "name": "Add Supervisor",
+    "description": "Add the new QueueSupervisor"
+  }
+]

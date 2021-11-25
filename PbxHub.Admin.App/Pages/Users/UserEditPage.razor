@@ -4,6 +4,7 @@
 @using PbxHub.Common.NumberRoutes
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
+@using PbxHub.Common.ToolTip
 
 @page "/{ClientId:int}/users/{Id:int}"
 @page "/{ClientId:int}/users/new"
@@ -12,6 +13,7 @@
 
 @inject IAuthService AuthService
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -24,7 +26,7 @@
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" ToolTips="@ToolTips"
                   OnShowDids="ShowDids" OnEditSipPassword="EditSipPassword" OnSelectCallerId="SelectCallerId"
                   OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword" OnSaveUser="SaveUser"
                   OnDiscardUser="DiscardUser" />
@@ -50,10 +52,12 @@
     private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
             LicenseTypes = (await ApiService.GetLicenseTypes()).ToList();

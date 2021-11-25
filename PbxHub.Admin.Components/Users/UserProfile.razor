@@ -29,25 +29,31 @@ else
                             <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">@UserModel.portalEmail</MudText>
                         </MudItem>
                         <MudItem xs="12" sm="12" md="12" Class="ma-1">
-                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Follow Me#:</MudText>
-                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
-                                @UserModel.followMesStr
-                                <MudIconButton Class="ml-1 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
-                            </MudText>
+                            <MudTooltip Text="@GetToolTip("Follow Me#")">
+                                <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Follow Me#:</MudText>
+                                <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
+                                    @UserModel.followMesStr
+                                    <MudIconButton Class="ml-1 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                                </MudText>
+                            </MudTooltip>
                         </MudItem>
                         <MudItem xs="12" sm="12" md="12" Class="ma-1">
-                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">DID: </MudText>
-                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
-                                @UserModel.didListStr
-                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.ViewList" Color="Color.Info" OnClick="@(() => OnShowDidListHandler())" />
-                            </MudText>
+                            <MudTooltip Text="@GetToolTip("DID")">
+                                <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">DID: </MudText>
+                                <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
+                                    @UserModel.didListStr
+                                    <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.ViewList" Color="Color.Info" OnClick="@(() => OnShowDidListHandler())" />
+                                </MudText>
+                            </MudTooltip>
                         </MudItem>
                         <MudItem xs="12" sm="12" md="12" Class="ma-1">
-                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Ring Time: </MudText>
-                            <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
-                                @UserModel.ringTime (Second)
-                                <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRingTimeHandler())" />
-                            </MudText>
+                            <MudTooltip Text="@GetToolTip("Ring Time")">
+                                <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Ring Time: </MudText>
+                                <MudText Typo="Typo.body1" Inline="true" Align="Align.Left">
+                                    @UserModel.ringTime (Second)
+                                    <MudIconButton Class="ml-3 pa-0" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRingTimeHandler())" />
+                                </MudText>
+                            </MudTooltip>
                         </MudItem>
                         <MudItem xs="12" sm="12" md="12" Class="ma-1">
                             <MudText Typo="Typo.body1" Inline="true" Align="Align.Left" Color="Color.Info">Extension:</MudText>
@@ -112,14 +118,18 @@ else
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
-                        Submit Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Submit Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
+                            Submit Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
-                        Discard Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Discard Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                            Discard Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
             </MudGrid>
         </MudCardActions>

@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Users;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Users
 {
@@ -24,6 +26,21 @@ namespace PbxHub.Admin.Components.Users
 
         [Inject]
         public IDialogService DialogService { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
 
         private async Task OnShowDidListHandler()
         {

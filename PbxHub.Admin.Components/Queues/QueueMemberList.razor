@@ -13,14 +13,21 @@
                 <MudTh><MudTableSortLabel SortLabel="extension" T="QueueMember">Extension</MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel SortLabel="priority" T="QueueMember">Priority</MudTableSortLabel></MudTh>
                 <MudTh />
+                <MudTh />
             </HeaderContent>
             <RowTemplate>
                 <MudTd DataLabel="Name">@context.fullName</MudTd>
                 <MudTd DataLabel="Extension">@context.extension</MudTd>
                 <MudTd DataLabel="Priority">@context.priority</MudTd>
                 <MudTd Class="action">
-                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+                    <MudTooltip Text="@GetToolTip("EditMember")">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+                    </MudTooltip>
+                </MudTd>
+                <MudTd Class="action">
+                    <MudTooltip Text="@GetToolTip("DeleteMember")">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+                    </MudTooltip>
                 </MudTd>
             </RowTemplate>
             <PagerContent>
@@ -29,8 +36,10 @@
         </MudTable>
     </MudItem>
     <MudItem>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
-            Add Member
-        </MudButton>
+        <MudTooltip Text="@GetToolTip("Add Member")">
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
+                Add Member
+            </MudButton>
+        </MudTooltip>
     </MudItem>
 </MudGrid>

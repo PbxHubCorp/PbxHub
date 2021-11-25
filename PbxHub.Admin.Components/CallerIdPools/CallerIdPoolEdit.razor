@@ -16,19 +16,23 @@ else
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudSelect T="string" Label="Pool Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@CallerIdPoolModel.poolTypeName">
-                            <MudSelectItem Value="@("None")">None</MudSelectItem>
+                        <MudTooltip Text="@GetToolTip("Pool Type")">
+                            <MudSelect T="string" Label="Pool Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@CallerIdPoolModel.poolTypeName">
+                                <MudSelectItem Value="@("None")">None</MudSelectItem>
                                 @foreach (var type in PoolTypes)
                                 {
                                     <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
                                 }
-                        </MudSelect>
+                            </MudSelect>
+                        </MudTooltip>
                     </MudItem>
                 </MudGrid>
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@CallerIdPoolModel.poolName" Label="Pool Name" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true"
-                                      RequiredError="Pool Name is required!" />
+                        <MudTooltip Text="@GetToolTip("Pool Name")">
+                            <MudTextField @bind-Value="@CallerIdPoolModel.poolName" Label="Pool Name" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true"
+                                          RequiredError="Pool Name is required!" />
+                        </MudTooltip>
                     </MudItem>
                 </MudGrid>
             </MudForm>
@@ -36,14 +40,18 @@ else
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
-                        Submit Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Submit Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
+                            Submit Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
-                        Discard Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Discard Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                            Discard Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
             </MudGrid>
         </MudCardActions>

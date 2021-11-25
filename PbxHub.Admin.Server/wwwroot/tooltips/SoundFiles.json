@@ -1,0 +1,32 @@
+[
+  {
+    "type": "InputField",
+    "category": "SoundFiles",
+    "name": "Sound ID",
+    "description": "Sound ID"
+  },
+  {
+    "type": "InputField",
+    "category": "SoundFiles",
+    "name": "File Name",
+    "description": "File Name"
+  },
+  {
+    "type": "InputField",
+    "category": "SoundFiles",
+    "name": "AutoAttendant Name",
+    "description": "Select the AutoAttendant"
+  },
+  {
+    "type": "InputField",
+    "category": "SoundFiles",
+    "name": "Greeting Type",
+    "description": "Select the Greeting Type"
+  },
+  {
+    "type": "Button",
+    "category": "SoundFiles",
+    "name": "Assign",
+    "description": "Assign the Sound"
+  }
+]

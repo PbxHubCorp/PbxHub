@@ -1,5 +1,6 @@
 ﻿@using PbxHub.Admin.Components.BlockNumbers
 @using PbxHub.Common.BlockNumber
+@using PbxHub.Common.ToolTip
 
 @page "/{ClientId:int}/blocknumbers/{Id:int}"
 @page "/{ClientId:int}/blocknumbers/new"
@@ -7,6 +8,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,7 +20,7 @@
         {
             <DataLoading />
         }
-        <BlockNumberEdit BlockNumberModel="@BlockNumber" IsEdit="@IsEditPage" OnSaveBlockNumber="SaveBlockNumber" OnDiscardBlockNumber="DiscardBlockNumber" />
+        <BlockNumberEdit BlockNumberModel="@BlockNumber" ToolTips="@ToolTips" IsEdit="@IsEditPage" OnSaveBlockNumber="SaveBlockNumber" OnDiscardBlockNumber="DiscardBlockNumber" />
     </MudItem>
 </MudGrid>
 
@@ -39,9 +41,11 @@
     private BlockNumber BlockNumber { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
         await InitBlockNumberModel();
     }
 

@@ -3,6 +3,7 @@
 @using PbxHub.Common.Queues;
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
+@using PbxHub.Common.ToolTip
 
 @page "/{ClientId:int}/queues/{Id:int}"
 @page "/{ClientId:int}/queues/new"
@@ -10,6 +11,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -24,17 +26,17 @@
         }
         <MudGrid Justify="Justify.Center">
             <MudItem xs="12" sm="12" md="4">
-                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" OnShowDids="ShowDids" OnSaveQueue="SaveQueue" />
+                <QueueSetting QueueModel="@Queue" QueueTypes="@QueueTypes" ToolTips="@ToolTips" OnShowDids="ShowDids" OnSaveQueue="SaveQueue" />
             </MudItem>
             @if (IsEditPage)
             {
                 <MudItem xs="12" sm="12" md="4">
-                    <QueueMemberList QueueMembers="@QueueMembers" TotalItems="@TotalMembers"
+                    <QueueMemberList QueueMembers="@QueueMembers" TotalItems="@TotalMembers" ToolTips="@ToolTips"
                                      OnReloadTable="@((args) => ReloadQueueMembersTable(args.Item1, args.Item2))"
                                      OnAddQueueMembers="AddQueueMembers" OnSaveQueueMember="SaveQueueMember" OnDeleteQueueMember="DeleteQueueMember" />
                 </MudItem>
                 <MudItem xs="12" sm="12" md="4">
-                    <QueueSupervisorList QueueSupervisors="@QueueSupervisors" TotalItems="@TotalSupervisors"
+                    <QueueSupervisorList QueueSupervisors="@QueueSupervisors" TotalItems="@TotalSupervisors" ToolTips="@ToolTips"
                                          OnReloadTable="@((args) => ReloadQueueSupervisorsTable(args.Item1, args.Item2))"
                                          OnAddQueueSupervisors="AddQueueSupervisors" OnDeleteQueueSupervisor="DeleteQueueSupervisor" />
                 </MudItem>
@@ -69,9 +71,11 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Queues")).ToList();
         await InitQueueModel();
     }
 

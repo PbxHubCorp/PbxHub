@@ -5,6 +5,7 @@
 @using PbxHub.Common.NumberRoutes
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
+@using PbxHub.Common.ToolTip
 
 @page "/{ClientId:int}/numberroutes/{Id:int}"
 @page "/{ClientId:int}/numberroutes/new"
@@ -12,6 +13,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -24,7 +26,7 @@
         {
             <DataLoading />
         }
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes"
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" ToolTips="@ToolTips"
                          OnSelectNumber="SelectNumber" OnSelectCallerIdPool="SelectCallerIdPool" OnSelectFirstUser="SelectFirstUser"
                          OnSelectUser="SelectUser" OnSelectAutoAttendant="SelectAutoAttendant" OnSelectCallFlow="SelectCallFlow"
                          OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
@@ -48,9 +50,11 @@
     private NumberRoute NumberRoute { get; set; }
     private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("NumberRoutes")).ToList();
         await InitNumberRouteModel();
     }
 

@@ -71,7 +71,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        ToolTips = (ToolTipService.GetAutoAttendantToolTips()).ToList();
+        ToolTips = (ToolTipService.GetToolTipsByCategory("AutoAttendants")).ToList();
         await InitAttendantModel();
     }
 

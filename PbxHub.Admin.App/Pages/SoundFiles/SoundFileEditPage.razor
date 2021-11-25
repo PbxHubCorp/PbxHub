@@ -5,6 +5,7 @@
 @using PbxHub.Common.AutoAttendant
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Sounds
+@using PbxHub.Common.ToolTip
 
 @page "/{ClientId:int}/soundfiles/{Id:int}"
 
@@ -13,6 +14,7 @@
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -25,7 +27,7 @@
         {
             <DataLoading />
         }
-        <SoundFileEdit SoundFileModel="@SoundFile" AutoAttendant="@AutoAttendant" OnSelectAutoAttendant="SelectAutoAttendant"
+        <SoundFileEdit SoundFileModel="@SoundFile" AutoAttendant="@AutoAttendant" ToolTips="@ToolTips" OnSelectAutoAttendant="SelectAutoAttendant"
                        OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnAssignToAutoAttendant="@((args) => AssignToAutoAttendant(args.Item1, args.Item2))" />
     </MudItem>
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
@@ -48,9 +50,11 @@
     private AutoAttendant AutoAttendant { get; set; }
     private bool IsProcessing { get; set; }
     private string SoundPath { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("SoundFiles")).ToList();
         await InitSoundFileModel();
     }
 

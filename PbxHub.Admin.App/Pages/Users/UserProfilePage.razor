@@ -2,12 +2,14 @@
 @using PbxHub.Admin.Components.Users
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
+@using PbxHub.Common.ToolTip
 
 @page "/profile"
 
 @attribute [Authorize(Roles = "User")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -17,7 +19,7 @@
         {
             <DataLoading />
         }
-        <UserProfile UserModel="@User" OnShowDids="ShowDids" OnEditRingTime="EditRingTime" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
+        <UserProfile UserModel="@User" ToolTips="@ToolTips" OnShowDids="ShowDids" OnEditRingTime="EditRingTime" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
     </MudItem>
 </MudGrid>
 
@@ -32,6 +34,7 @@
     private int UserId { get; set; }
     private User User { get; set; }
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override void OnInitialized()
     {
@@ -41,6 +44,7 @@
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
             User = await ApiService.GetUser(UserId);
