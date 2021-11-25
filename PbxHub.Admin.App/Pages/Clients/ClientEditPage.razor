@@ -62,7 +62,7 @@
                 Client = new Client();
             }
 
-            ToolTips = (ToolTipService.GetClientToolTips()).ToList();
+            ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
         }
         catch (Exception ex)
         {

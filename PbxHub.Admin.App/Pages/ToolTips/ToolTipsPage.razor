@@ -1,4 +1,5 @@
-﻿@using PbxHub.Admin.Components.ToolTips
+﻿@using PbxHub.Admin.App.Dialogs.ToolTips
+@using PbxHub.Admin.Components.ToolTips
 @using PbxHub.Common.ToolTip
 
 @page "/manage/tooltips"
@@ -6,6 +7,7 @@
 @attribute [Authorize(Roles = "Administrator")]
 
 @inject IToolTipService ToolTipService
+@inject IDialogService DialogService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -20,7 +22,7 @@
         {
             <DataLoading />
         }
-        <ToolTipList ToolTips="@ToolTips" TotalItems="@TotalItems" Categories="@Categories"
+        <ToolTipList ToolTips="@ToolTips" TotalItems="@TotalItems" Categories="@Categories" OnEditToolTip="EditToolTip"
                      OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3, args.Item4))" />
     </MudItem>
 </MudGrid>
@@ -59,6 +61,43 @@
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditToolTip(ToolTip toolTip)
+    {
+        var parameters = new DialogParameters
+        {
+            ["ToolTip"] = toolTip,
+        };
+
+        var dialog = DialogService.Show<EditToolTipDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            toolTip = (ToolTip)result.Data;
+            var ret = ToolTipService.UpdateToolTip(toolTip);
+            if (ret == true)
+            {
+                await Layout.AddNotification("ToolTip was Saved Successfully.", NotificationType.Success);
+            }
+            else
+            {
+                await Layout.AddNotification("Failed to save the ToolTip.", NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the ToolTip.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;
