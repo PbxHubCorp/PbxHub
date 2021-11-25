@@ -3,9 +3,11 @@ using Microsoft.AspNetCore.Components.Forms;
 using System;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.Shared;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
@@ -44,12 +46,27 @@ namespace PbxHub.Admin.Components.AutoAttendants
         [Parameter]
         public EventCallback OnPauseSound { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
         private bool OpenSoundPlayStatus { get; set; }
         private bool CloseSoundPlayStatus { get; set; }
         private string OpenSoundIcon = Icons.Material.Outlined.PlayArrow;
         private string CloseSoundIcon = Icons.Material.Outlined.PlayArrow;
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
 
         private async Task OnSelectTimeZoneHandler()
         {

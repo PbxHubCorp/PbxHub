@@ -7,6 +7,7 @@
 @using PbxHub.Common.AutoAttendant
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Sounds
+@using PbxHub.Common.ToolTip
 
 @page "/{ClientId:int}/autoattendants/{Id:int}"
 @page "/{ClientId:int}/autoattendants/new"
@@ -16,6 +17,7 @@
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -30,7 +32,7 @@
         }
         <MudGrid Justify="Justify.Center">
             <MudItem xs="12" sm="12" md="8">
-                <AutoAttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone"
+                <AutoAttendantEdit AttendantModel="@AutoAttendant" OnSelectPbxTimeZone="SelectPbxTimeZone" ToolTips="@ToolTips"
                                    OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))" OnShowDids="ShowDids"
                                    OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
                                    OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile"
@@ -65,9 +67,11 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private string SoundPath { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetAutoAttendantToolTips()).ToList();
         await InitAttendantModel();
     }
 

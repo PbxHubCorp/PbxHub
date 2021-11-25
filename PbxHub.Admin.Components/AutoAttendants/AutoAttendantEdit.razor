@@ -18,54 +18,60 @@ else
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="8">
-                        <MudTextField @bind-Value="@AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                        Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(ValidatePlanNameLength))" />
+                        <MudTooltip Text="@GetToolTip("Name")">
+                            <MudTextField @bind-Value="@AttendantModel.planName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          Required="true" RequiredError="Plan name is required!" Validation="@(new Func<string, string>(ValidatePlanNameLength))" />
+                        </MudTooltip>
                     </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="8">
-                        <MudTextField @bind-Value="@AttendantModel.timeZoneName" Label="Time Zone" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                        OnAdornmentClick="@(() => OnSelectTimeZoneHandler())" />
+                        <MudTooltip Text="@GetToolTip("Time Zone")">
+                            <MudTextField @bind-Value="@AttendantModel.timeZoneName" Label="Time Zone" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                          OnAdornmentClick="@(() => OnSelectTimeZoneHandler())" />
+                        </MudTooltip>
                     </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="8">
-                        <MudTextField Label="Open Hours 1:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours1))"
-                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                        OnAdornmentClick="@(() => OnEditOpenHoursHandler(AttendantModel.openHours1, 1))" />
+                        <MudTooltip Text="@GetToolTip("Open Hours 1")">
+                            <MudTextField Label="Open Hours 1" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours1))"
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                          OnAdornmentClick="@(() => OnEditOpenHoursHandler(AttendantModel.openHours1, 1))" />
+                        </MudTooltip>
                     </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="8">
-                        <MudTextField Label="Open Hours 2:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours2))"
-                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                        OnAdornmentClick="@(() => OnEditOpenHoursHandler(AttendantModel.openHours2, 2))" />
+                        <MudTooltip Text="@GetToolTip("Open Hours 2")">
+                            <MudTextField Label="Open Hours 2" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours2))"
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                          OnAdornmentClick="@(() => OnEditOpenHoursHandler(AttendantModel.openHours2, 2))" />
+                        </MudTooltip>
                     </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="8">
-                        <MudTextField Label="Open Hours 3:" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours3))"
-                                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                        OnAdornmentClick="@(() => OnEditOpenHoursHandler(AttendantModel.openHours3, 3))" />
+                        <MudTooltip Text="@GetToolTip("Open Hours 3")">
+                            <MudTextField Label="Open Hours 3" Margin="Margin.Dense" Variant="Variant.Outlined" Value="@(OpenHoursString(AttendantModel.openHours3))"
+                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                          OnAdornmentClick="@(() => OnEditOpenHoursHandler(AttendantModel.openHours3, 3))" />
+                        </MudTooltip>
                     </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="8">
-                        <MudTextField Value="@AttendantModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
-                                        AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnShowDidListHandler())" />
+                        <MudTooltip Text="@GetToolTip("DID")">
+                            <MudTextField Value="@AttendantModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                          AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnShowDidListHandler())" />
+                        </MudTooltip>
                     </MudItem>
                 </MudGrid>
                 @if (AttendantModel.ttsForGreeting)
                 {
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="12" sm="12" md="5">
-                            <MudTextField @bind-Value="@AttendantModel.openGreetingText" Label="Open Greeting" Margin="Margin.Dense"
-                                            Variant="Variant.Outlined" Lines="5" />
+                            <MudTooltip Text="@GetToolTip("Open Greeting")">
+                                <MudTextField @bind-Value="@AttendantModel.openGreetingText" Label="Open Greeting" Margin="Margin.Dense"
+                                              Variant="Variant.Outlined" Lines="5" />
+                            </MudTooltip>
                         </MudItem>
                         <MudItem xs="12" sm="12" md="5">
-                            <MudTextField @bind-Value="@AttendantModel.closedGreetingText" Label="Closed Greeting" Margin="Margin.Dense"
-                                            Variant="Variant.Outlined" Lines="5" />
+                            <MudTooltip Text="@GetToolTip("Closed Greeting")">
+                                <MudTextField @bind-Value="@AttendantModel.closedGreetingText" Label="Closed Greeting" Margin="Margin.Dense"
+                                              Variant="Variant.Outlined" Lines="5" />
+                            </MudTooltip>
                         </MudItem>
                     </MudGrid>
                 }
@@ -74,31 +80,43 @@ else
                     <MudGrid Justify="Justify.Center">
                         <InputFile id="openFile" OnChange="@((e) => OnUploadOpenFileHandler(e))" hidden />
                         <MudItem xs="10" sm="10" md="6">
-                            <MudTextField Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
-                                            Adornment="Adornment.End" AdornmentIcon="@OpenSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlayOpenSoundHandler())" />
+                            <MudTooltip Text="@GetToolTip("Open Greeting Music")">
+                                <MudTextField Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
+                                              Adornment="Adornment.End" AdornmentIcon="@OpenSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlayOpenSoundHandler())" />
+                            </MudTooltip>
                         </MudItem>
                         <MudItem xs="2" sm="2" md="2">
-                            <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
-                                            OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.OpenGreeting))" />
-                            <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="openFile" />
+                            <MudTooltip Text="@GetToolTip("Select Music")">
+                                <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
+                                               OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.OpenGreeting))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@GetToolTip("Upload Music")">
+                                <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="openFile" />
+                            </MudTooltip>
                         </MudItem>
-                    </MudGrid>
-                    <MudGrid Justify="Justify.Center">
                         <InputFile id="closeFile" OnChange="@((e) => OnUploadCloseFileHandler(e))" hidden />
                         <MudItem xs="10" sm="10" md="6">
-                            <MudTextField Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
-                                            Adornment="Adornment.End" AdornmentIcon="@CloseSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlayCloseSoundHandler())" />
+                            <MudTooltip Text="@GetToolTip("Closed Greeting Music")">
+                                <MudTextField Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
+                                              Adornment="Adornment.End" AdornmentIcon="@CloseSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlayCloseSoundHandler())" />
+                            </MudTooltip>
                         </MudItem>
                         <MudItem xs="2" sm="2" md="2">
-                            <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
-                                            OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.ClosedGreeting))" />
-                            <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="closeFile" />
+                            <MudTooltip Text="@GetToolTip("Select Music")">
+                                <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
+                                               OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.ClosedGreeting))" />
+                            </MudTooltip>
+                            <MudTooltip Text="@GetToolTip("Upload Music")">
+                                <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.CloudUpload" for="closeFile" />
+                            </MudTooltip>
                         </MudItem>
                     </MudGrid>
                 }
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="8" Class="mb-1">
-                        <MudCheckBox @bind-Checked="@AttendantModel.ttsForGreeting" Label="TTS For Greeting" Color="Color.Info" />
+                        <MudTooltip Text="@GetToolTip("TTS For Greeting")">
+                            <MudCheckBox @bind-Checked="@AttendantModel.ttsForGreeting" Label="TTS For Greeting" Color="Color.Info" />
+                        </MudTooltip>
                     </MudItem>
                 </MudGrid>
             </MudForm>
@@ -106,14 +124,18 @@ else
         <MudCardActions>
             <MudGrid Justify="Justify.Center" Spacing="6">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
-                        Submit Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Submit Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                            Submit Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
-                        Discard Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Discard Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                            Discard Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
             </MudGrid>
         </MudCardActions>

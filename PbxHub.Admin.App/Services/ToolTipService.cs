@@ -14,6 +14,7 @@ namespace PbxHub.Admin.App.Services
         IEnumerable<string> GetCategories();
         (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText);
         IEnumerable<ToolTip> GetClientToolTips();
+        IEnumerable<ToolTip> GetAutoAttendantToolTips();
     }
 
     public class ToolTipService : IToolTipService
@@ -75,7 +76,13 @@ namespace PbxHub.Admin.App.Services
 
         public IEnumerable<ToolTip> GetClientToolTips()
         {
-            string json = File.ReadAllText("wwwroot/tooltips/clients.json");
+            string json = File.ReadAllText("wwwroot/tooltips/Clients.json");
+            return JsonConvert.DeserializeObject<ToolTip[]>(json);
+        }
+
+        public IEnumerable<ToolTip> GetAutoAttendantToolTips()
+        {
+            string json = File.ReadAllText("wwwroot/tooltips/AutoAttendants.json");
             return JsonConvert.DeserializeObject<ToolTip[]>(json);
         }
     }
