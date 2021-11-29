@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.MonitorStorageLocations;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
@@ -16,13 +17,36 @@ namespace PbxHub.Admin.Components.Maintenance
         public int TotalItems { get; set; }
 
         [Parameter]
+        public EventCallback<MonitorStorageLocation> OnEditLocation { get; set; }
+
+        [Parameter]
         public EventCallback<MonitorStorageLocation> OnDeleteLocation { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private MudTable<MonitorStorageLocation> table;
         private string SearchText = null;
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
+
+        private async Task OnEditHandler(MonitorStorageLocation location)
+        {
+            await OnEditLocation.InvokeAsync(location);
+        }
 
         private async Task OnDeleteHandler(MonitorStorageLocation location)
         {

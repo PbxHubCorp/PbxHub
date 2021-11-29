@@ -1,12 +1,14 @@
 ﻿@using PbxHub.Admin.App.Dialogs.RootPhoneNumbers
 @using PbxHub.Admin.Components.Maintenance
 @using PbxHub.Common.NumberRoutes
+@using PbxHub.Common.ToolTip
 
 @page "/maintenance/phonenumbers"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -22,8 +24,9 @@
         {
             <DataLoading />
         }
-        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" TotalItems="@TotalItems" OnEditRootPhoneNumber="EditRootPhoneNumber"
-                             OnDeleteRootPhoneNumber="DeleteRootPhoneNumber" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" TotalItems="@TotalItems" ToolTips="@ToolTips"
+                             OnEditRootPhoneNumber="EditRootPhoneNumber" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber"
+                             OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
 
@@ -41,6 +44,13 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("RootPhoneNumbers")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {

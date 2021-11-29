@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.PbxServers;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
@@ -16,6 +18,9 @@ namespace PbxHub.Admin.Components.Maintenance
 
         [Parameter]
         public EventCallback OnDiscardServer { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -39,6 +44,17 @@ namespace PbxHub.Admin.Components.Maintenance
             base.OnParametersSet();
         }
 
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
         private async Task OnSubmitHandler()
         {
             await form.Validate();

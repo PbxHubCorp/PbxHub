@@ -12,6 +12,7 @@
         <MudTh><MudTableSortLabel SortLabel="phone_number" T="RootPhoneNumber">Phone Number</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="client_name" T="RootPhoneNumber">Client</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="has_route" T="RootPhoneNumber">Has Route?</MudTableSortLabel></MudTh>
+        <MudTh />
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Phone Number">
@@ -22,10 +23,12 @@
         <MudTd DataLabel="Phone Number">@context.clientName</MudTd>
         <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>
         <MudTd Class="action">
-            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-        </MudTd>
-        <MudTd Class="action">
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            <MudTooltip Text="@GetToolTip("Edit RootPhoneNumber")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete RootPhoneNumber")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
         </MudTd>
     </RowTemplate>
     <PagerContent>

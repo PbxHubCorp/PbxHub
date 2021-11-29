@@ -16,61 +16,75 @@
             <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@StaticPeerModel.staticPeerName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      Required="true" RequiredError="StaticPeer name is required!" />
+                        <MudTooltip Text="@GetToolTip("Name")">
+                            <MudTextField @bind-Value="@StaticPeerModel.staticPeerName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          Required="true" RequiredError="StaticPeer name is required!" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@StaticPeerModel.staticPeerKey" Label="Key" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      Disabled="true" Required="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@StaticPeerModel.address" Label="Address" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                      Required="true" RequiredError="Address is required!" />
+                        <MudTooltip Text="@GetToolTip("Key")">
+                            <MudTextField @bind-Value="@StaticPeerModel.staticPeerKey" Label="Key" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          Disabled="true" Required="true" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField T="int" @bind-Value="@StaticPeerModel.port" Label="Port" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudSelect T="string" Label="Default Routes" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                   @bind-Value="@StaticPeerModel.defaultRouteValue">
-                            <MudSelectItem Value="@("True")">Yes</MudSelectItem>
-                            <MudSelectItem Value="@("False")">No</MudSelectItem>
-                        </MudSelect>
+                        <MudTooltip Text="@GetToolTip("Address")">
+                            <MudTextField @bind-Value="@StaticPeerModel.address" Label="Address" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          Required="true" RequiredError="Address is required!" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField T="int" @bind-Value="@StaticPeerModel.maxChannels" Label="Max Channels" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@StaticPeerModel.bindServer" Label="Bind Server" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTooltip Text="@GetToolTip("Port")">
+                            <MudNumericField T="int" @bind-Value="@StaticPeerModel.port" Label="Port" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@StaticPeerModel.defaultDialPlan" Label="Default DialPlan" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField T="int" @bind-Value="@StaticPeerModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
-                    </MudItem>
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudNumericField T="int" @bind-Value="@StaticPeerModel.rateDeckId" Label="Rate DeckId" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudSelect T="string" Label="Enabled" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                   @bind-Value="@StaticPeerModel.enabledValue">
-                            <MudSelectItem Value="@("True")">Yes</MudSelectItem>
-                            <MudSelectItem Value="@("False")">No</MudSelectItem>
-                        </MudSelect>
+                        <MudTooltip Text="@GetToolTip("Default Routes")">
+                            <MudSelect T="string" Label="Default Routes" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@StaticPeerModel.defaultRouteValue">
+                                <MudSelectItem Value="@("True")">Yes</MudSelectItem>
+                                <MudSelectItem Value="@("False")">No</MudSelectItem>
+                            </MudSelect>
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="6">
-                        <MudTextField @bind-Value="@StaticPeerModel.providerPrefix" Label="Provider" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTooltip Text="@GetToolTip("Max Channels")">
+                            <MudNumericField T="int" @bind-Value="@StaticPeerModel.maxChannels" Label="Max Channels" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Bind Server")">
+                            <MudTextField @bind-Value="@StaticPeerModel.bindServer" Label="Bind Server" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Default DialPlan")">
+                            <MudTextField @bind-Value="@StaticPeerModel.defaultDialPlan" Label="Default DialPlan" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Ring Time")">
+                            <MudNumericField T="int" @bind-Value="@StaticPeerModel.ringTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Rate DeckId")">
+                            <MudNumericField T="int" @bind-Value="@StaticPeerModel.rateDeckId" Label="Rate DeckId" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Enabled")">
+                            <MudSelect T="string" Label="Enabled" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@StaticPeerModel.enabledValue">
+                                <MudSelectItem Value="@("True")">Yes</MudSelectItem>
+                                <MudSelectItem Value="@("False")">No</MudSelectItem>
+                            </MudSelect>
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Provider")">
+                            <MudTextField @bind-Value="@StaticPeerModel.providerPrefix" Label="Provider" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudTooltip>
                     </MudItem>
                 </MudGrid>
             </MudForm>
@@ -78,14 +92,18 @@
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
-                        Submit Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Submit Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                            Submit Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
                 <MudItem>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
-                        Discard Changes
-                    </MudButton>
+                    <MudTooltip Text="@GetToolTip("Discard Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                            Discard Changes
+                        </MudButton>
+                    </MudTooltip>
                 </MudItem>
             </MudGrid>
         </MudCardActions>

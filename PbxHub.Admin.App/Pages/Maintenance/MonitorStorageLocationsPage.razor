@@ -1,11 +1,13 @@
 ﻿@using PbxHub.Admin.Components.Maintenance
 @using PbxHub.Common.MonitorStorageLocations
+@using PbxHub.Common.ToolTip
 
 @page "/maintenance/locations"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -21,9 +23,8 @@
         {
             <DataLoading />
         }
-        <MonitorStorageLocationList MonitorStorageLocations="@MonitorStorageLocations" TotalItems="@TotalItems"
-                                    OnDeleteLocation="DeleteLocation"
-                                    OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MonitorStorageLocationList MonitorStorageLocations="@MonitorStorageLocations" TotalItems="@TotalItems" ToolTips="@ToolTips"
+                                    OnEditLocation="EditLocation" OnDeleteLocation="DeleteLocation" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
 
@@ -41,6 +42,13 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("MonitorStorages")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -62,6 +70,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}locations/new");
+    }
+
+    private async Task EditLocation(MonitorStorageLocation location)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}locations/{location.monitorStorageLocationId}");
     }
 
     private async Task DeleteLocation(MonitorStorageLocation location)

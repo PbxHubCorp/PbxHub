@@ -1,11 +1,13 @@
 ﻿@using PbxHub.Admin.Components.Maintenance
 @using PbxHub.Common.PbxServers
+@using PbxHub.Common.ToolTip
 
 @page "/maintenance/pbxservers"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -21,8 +23,8 @@
         {
             <DataLoading />
         }
-        <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems"
-                       OnDeleteServer="DeleteServer"
+        <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems" ToolTips="@ToolTips"
+                       OnEditServer="EditServer" OnDeleteServer="DeleteServer"
                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
@@ -41,6 +43,13 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("PbxServers")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -62,6 +71,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}pbxservers/new");
+    }
+
+    private async Task EditServer(PbxServer server)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}pbxservers/{server.hostName}");
     }
 
     private async Task DeleteServer(PbxServer server)

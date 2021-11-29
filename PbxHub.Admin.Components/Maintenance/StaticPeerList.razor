@@ -28,10 +28,12 @@
         <MudTd DataLabel="Provider">@context.providerPrefix</MudTd>
         <MudTd DataLabel="Enabled">@context.enabled</MudTd>
         <MudTd Class="action">
-            <MudLink Href="@($"/staticpeers/{context.staticPeerId}")" Underline="Underline.None" Color="Color.Info">
-                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-            </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            <MudTooltip Text="@GetToolTip("Edit StaticPeer")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete StaticPeer")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
         </MudTd>
     </RowTemplate>
     <PagerContent>

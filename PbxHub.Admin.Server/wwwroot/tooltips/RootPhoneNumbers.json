@@ -1,0 +1,14 @@
+[
+  {
+    "type": "IconButton",
+    "category": "RootPhoneNumbers",
+    "name": "Edit RootPhoneNumber",
+    "description": "Edit RootPhoneNumber"
+  },
+  {
+    "type": "IconButton",
+    "category": "RootPhoneNumbers",
+    "name": "Delete RootPhoneNumber",
+    "description": "Delete RootPhoneNumber"
+  }
+]
