@@ -52,7 +52,7 @@
         IsProcessing = true;
         try
         {
-            var (tooltips, totalItems) = await ToolTipService.GetToolTips(category, pageNumber, pageSize, searchText);
+            var (tooltips, totalItems) = ToolTipService.GetToolTips(category, pageNumber, pageSize, searchText);
             ToolTips = tooltips.ToList();
             TotalItems = totalItems;
         }
