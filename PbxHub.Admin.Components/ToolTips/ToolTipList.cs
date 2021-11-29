@@ -26,10 +26,22 @@ namespace PbxHub.Admin.Components.ToolTips
 
         private MudTable<ToolTip> table;
         private string SearchText = null;
-        private string Category = "All";
+        private string Category { get; set; } = "All";
+        private string _category = string.Empty;
+
+        protected override void OnInitialized()
+        {
+            _category = Category;
+            base.OnInitialized();
+        }
 
         protected override void OnParametersSet()
         {
+            if (_category != Category)
+            {
+                _category = Category;
+                _ = table.ReloadServerData();
+            }
             base.OnParametersSet();
         }
 

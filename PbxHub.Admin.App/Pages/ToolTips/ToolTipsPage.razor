@@ -45,8 +45,6 @@
     protected override async Task OnInitializedAsync()
     {
         Categories = (ToolTipService.GetCategories()).ToList();
-
-        await base.OnInitializedAsync();
     }
 
     private async Task ReloadTable(string category, int pageNumber, int pageSize, string searchText)
@@ -54,7 +52,7 @@
         IsProcessing = true;
         try
         {
-            var (tooltips, totalItems) = ToolTipService.GetToolTips(category, pageNumber, pageSize, searchText);
+            var (tooltips, totalItems) = await ToolTipService.GetToolTips(category, pageNumber, pageSize, searchText);
             ToolTips = tooltips.ToList();
             TotalItems = totalItems;
         }

@@ -12,7 +12,7 @@ namespace PbxHub.Admin.App.Services
     public interface IToolTipService
     {
         IEnumerable<string> GetCategories();
-        (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText);
+        Task<(IEnumerable<ToolTip>, int)> GetToolTips(string category, int pageNumber, int pageSize, string searchText);
         bool UpdateToolTip(ToolTip toolTip);
         IEnumerable<ToolTip> GetToolTipsByCategory(string category);
     }
@@ -37,7 +37,7 @@ namespace PbxHub.Admin.App.Services
             return categories;
         }
 
-        public (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText)
+        public async Task<(IEnumerable<ToolTip>, int)> GetToolTips(string category, int pageNumber, int pageSize, string searchText)
         {
             List<ToolTip> tooltips = new List<ToolTip>();
             int totalNumber = 0;
@@ -61,7 +61,8 @@ namespace PbxHub.Admin.App.Services
 
             if (string.IsNullOrEmpty(searchText) == false)
             {
-                tooltips = tooltips.FindAll(x => x.name.ToLower().Contains(searchText.ToLower()));
+                tooltips = tooltips
+                    .FindAll(x => (x.name.ToLower().Contains(searchText.ToLower()) || x.description.ToLower().Contains(searchText.ToLower())));
             }
 
             totalNumber = tooltips.Count;

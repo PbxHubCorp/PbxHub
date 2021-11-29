@@ -5,7 +5,7 @@
     <ToolBarContent>
         <MudSpacer />
         <MudSelect T="string" Label="Category" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" Class="mr-2"
-                   ValueChanged="@((v) => OnCategoryChangedHandler(v))" Value="@Category">
+                   ValueChanged="@(v => OnCategoryChangedHandler(v))" Value="@Category">
             @foreach (var cat in Categories)
             {
                 <MudSelectItem Value="@cat">@cat</MudSelectItem>
