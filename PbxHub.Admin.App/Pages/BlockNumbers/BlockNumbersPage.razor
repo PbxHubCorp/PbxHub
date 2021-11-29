@@ -1,11 +1,13 @@
 ﻿@using PbxHub.Admin.Components.BlockNumbers
 @using PbxHub.Common.BlockNumber
+@using PbxHub.Common.ToolTip
 
 @page "/client/{ClientId:int}/blocknumbers"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -20,9 +22,9 @@
         {
             <DataLoading />
         }
-        <BlockNumberList ClientId="@ClientId" BlockNumbers="@BlockNumbers" TotalItems="@TotalItems"
+        <BlockNumberList ClientId="@ClientId" BlockNumbers="@BlockNumbers" TotalItems="@TotalItems" ToolTips="@ToolTips"
                          OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
-                         OnDeleteBlockNumber="DeleteBlockNumber" />
+                         OnEditBlockNumber="EditBlockNumber" OnDeleteBlockNumber="DeleteBlockNumber" />
     </MudItem>
 </MudGrid>
 
@@ -44,6 +46,13 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -65,6 +74,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/new/");
+    }
+
+    private async Task EditBlockNumber(BlockNumber blockNumber)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{blockNumber.id}");
     }
 
     private async Task DeleteBlockNumber(BlockNumber blockNumber)

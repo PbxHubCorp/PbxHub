@@ -1,14 +1,16 @@
 ﻿@using PbxHub.Admin.App.Dialogs.Clients
 @using PbxHub.Admin.Components.Clients
 @using PbxHub.Common.Clients
+@using PbxHub.Common.ToolTip
 
 @page "/clients"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject NavigationManager Nav
-@inject IDialogService DialogService
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
+@inject IDialogService DialogService
+@inject NavigationManager Nav
 
 <MudGrid>
     <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
@@ -25,12 +27,13 @@
             <DataLoading />
         }
         <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
-            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="true"
-                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteClient="DeleteClient" />
+            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="true" ToolTips="@ToolTips"
+                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
+                        OnEditClient="EditClient" OnDeleteClient="DeleteClient" />
         </AuthorizeView>
         <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString() + ", " + UserRole.CustomerService.ToString())">
-            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="false"
-                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="false" ToolTips="@ToolTips"
+                        OnEditClient="EditClient" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
         </AuthorizeView>
     </MudItem>
 </MudGrid>
@@ -49,6 +52,13 @@
     private List<Client> Clients { get; set; } = new List<Client>();
     private int TotalItems { get; set; }
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -86,6 +96,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}clients/new");
+    }
+
+    private async Task EditClient(Client client)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}clients/{client.clientId}");
     }
 
     private async Task DeleteClient(int clientId)

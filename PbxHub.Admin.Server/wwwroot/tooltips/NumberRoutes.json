@@ -52,5 +52,17 @@
     "category": "NumberRoutes",
     "name": "Discard Changes",
     "description": "Discard the changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "NumberRoutes",
+    "name": "Edit NumberRoute",
+    "description": "Edit NumberRoute"
+  },
+  {
+    "type": "IconButton",
+    "category": "NumberRoutes",
+    "name": "Delete NumberRoute",
+    "description": "Delete NumberRoute"
   }
 ]

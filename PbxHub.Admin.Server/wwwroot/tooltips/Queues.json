@@ -100,5 +100,17 @@
     "category": "Queues",
     "name": "Add Supervisor",
     "description": "Add the new QueueSupervisor"
+  },
+  {
+    "type": "IconButton",
+    "category": "Queues",
+    "name": "Edit Queue",
+    "description": "Edit Queue"
+  },
+  {
+    "type": "IconButton",
+    "category": "Queues",
+    "name": "Delete Queue",
+    "description": "Delete Queue"
   }
 ]

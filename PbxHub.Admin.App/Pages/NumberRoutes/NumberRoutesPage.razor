@@ -1,11 +1,13 @@
 ﻿@using PbxHub.Admin.Components.NumberRoutes
 @using PbxHub.Common.NumberRoutes
+@using PbxHub.Common.ToolTip
 
 @page "/client/{ClientId:int}/numberroutes"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -20,8 +22,9 @@
         {
             <DataLoading />
         }
-        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" TotalItems="@TotalItems"
-                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteNumberRoute="DeleteNumberRoute" />
+        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes" TotalItems="@TotalItems" ToolTips="@ToolTips"
+                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
+                         OnEditNumberRoute="EditNumberRoute" OnDeleteNumberRoute="DeleteNumberRoute" />
     </MudItem>
 </MudGrid>
 
@@ -43,6 +46,13 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("NumberRoutes")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -64,6 +74,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/new");
+    }
+
+    private async Task EditNumberRoute(NumberRoute numberRoute)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{numberRoute.numberRouteId}");
     }
 
     private async Task DeleteNumberRoute(NumberRoute numberRoute)

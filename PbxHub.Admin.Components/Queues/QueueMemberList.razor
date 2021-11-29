@@ -13,7 +13,6 @@
                 <MudTh><MudTableSortLabel SortLabel="extension" T="QueueMember">Extension</MudTableSortLabel></MudTh>
                 <MudTh><MudTableSortLabel SortLabel="priority" T="QueueMember">Priority</MudTableSortLabel></MudTh>
                 <MudTh />
-                <MudTh />
             </HeaderContent>
             <RowTemplate>
                 <MudTd DataLabel="Name">@context.fullName</MudTd>
@@ -23,8 +22,6 @@
                     <MudTooltip Text="@GetToolTip("EditMember")">
                         <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
                     </MudTooltip>
-                </MudTd>
-                <MudTd Class="action">
                     <MudTooltip Text="@GetToolTip("DeleteMember")">
                         <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
                     </MudTooltip>

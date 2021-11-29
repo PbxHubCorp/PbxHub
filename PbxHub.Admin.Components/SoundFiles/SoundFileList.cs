@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Sounds;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.SoundFiles
 {
@@ -22,6 +23,9 @@ namespace PbxHub.Admin.Components.SoundFiles
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
+        public EventCallback<SoundFile> OnEditSound { get; set; }
+
+        [Parameter]
         public EventCallback<string> OnPlaySound { get; set; }
 
         [Parameter]
@@ -29,6 +33,9 @@ namespace PbxHub.Admin.Components.SoundFiles
 
         [Parameter]
         public EventCallback<SoundFile> OnDeleteSoundFile { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<SoundFile> table;
         private string SearchText = null;
@@ -50,6 +57,18 @@ namespace PbxHub.Admin.Components.SoundFiles
             base.OnParametersSet();
         }
 
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
+
         private async Task<TableData<SoundFile>> Reload(TableState state)
         {
             await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
@@ -68,6 +87,11 @@ namespace PbxHub.Admin.Components.SoundFiles
         {
             SearchText = text;
             table.ReloadServerData();
+        }
+
+        private async Task OnEditHandler(SoundFile soundFile)
+        {
+            await OnEditSound.InvokeAsync(soundFile);
         }
 
         private async Task OnPlaySoundHandler(SoundFile soundFile)

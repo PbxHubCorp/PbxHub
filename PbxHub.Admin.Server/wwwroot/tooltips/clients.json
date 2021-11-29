@@ -130,5 +130,17 @@
     "category": "Clients",
     "name": "Discard Changes",
     "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "Clients",
+    "name": "Edit Client",
+    "description": "Edit Client"
+  },
+  {
+    "type": "IconButton",
+    "category": "Clients",
+    "name": "Delete Client",
+    "description": "Delete Client"
   }
 ]

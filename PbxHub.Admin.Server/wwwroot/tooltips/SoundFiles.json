@@ -28,5 +28,29 @@
     "category": "SoundFiles",
     "name": "Assign",
     "description": "Assign the Sound"
+  },
+  {
+    "type": "IconButton",
+    "category": "SoundFiles",
+    "name": "Edit SoundFile",
+    "description": "Edit SoundFile"
+  },
+  {
+    "type": "IconButton",
+    "category": "SoundFiles",
+    "name": "Play SoundFile",
+    "description": "Play SoundFile"
+  },
+  {
+    "type": "IconButton",
+    "category": "SoundFiles",
+    "name": "Stop SoundFile",
+    "description": "Stop SoundFile"
+  },
+  {
+    "type": "IconButton",
+    "category": "SoundFiles",
+    "name": "Delete SoundFile",
+    "description": "Delete SoundFile"
   }
 ]

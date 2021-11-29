@@ -238,3 +238,7 @@ app {
 .mud-tooltip-root {
     width: 100%;
 }
+
+.mud-table-cell.action {
+    display: flex;
+}

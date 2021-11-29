@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.BlockNumber;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.BlockNumbers
 {
@@ -19,10 +20,16 @@ namespace PbxHub.Admin.Components.BlockNumbers
         public int TotalItems { get; set; }
 
         [Parameter]
+        public EventCallback<BlockNumber> OnEditBlockNumber { get; set; }
+
+        [Parameter]
         public EventCallback<BlockNumber> OnDeleteBlockNumber { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<BlockNumber> table;
         private string SearchText = null;
@@ -42,6 +49,23 @@ namespace PbxHub.Admin.Components.BlockNumbers
                 _ = table.ReloadServerData();
             }
             base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
+
+        private async Task OnEditHandler(BlockNumber blockNumber)
+        {
+            await OnEditBlockNumber.InvokeAsync(blockNumber);
         }
 
         private async Task OnDeleteHandler(BlockNumber blockNumber)

@@ -88,5 +88,17 @@
     "category": "AutoAttendants",
     "name": "Discard Changes",
     "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Edit AutoAttendant",
+    "description": "Edit AutoAttendant"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Delete AutoAttendant",
+    "description": "Delete AutoAttendant"
   }
 ]

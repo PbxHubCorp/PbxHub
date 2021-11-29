@@ -23,10 +23,12 @@
         <MudTd DataLabel="Steps">@context.stepsCount</MudTd>
         <MudTd DataLabel="Time Zone">@context.timeZoneName</MudTd>
         <MudTd Class="action">
-            <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">
-                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-            </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            <MudTooltip Text="@GetToolTip("Edit CallFlow")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete CallFlow")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
         </MudTd>
     </RowTemplate>
     <PagerContent>

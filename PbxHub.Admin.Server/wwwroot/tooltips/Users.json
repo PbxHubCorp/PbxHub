@@ -142,5 +142,17 @@
     "category": "Users",
     "name": "Send Welcome Email",
     "description": "Send the Welcome Email to User"
+  },
+  {
+    "type": "IconButton",
+    "category": "Users",
+    "name": "Edit User",
+    "description": "Edit User"
+  },
+  {
+    "type": "IconButton",
+    "category": "Users",
+    "name": "Delete User",
+    "description": "Delete User"
   }
 ]

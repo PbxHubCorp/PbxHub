@@ -1,11 +1,13 @@
 ﻿@using PbxHub.Admin.Components.CallerIdPools
 @using PbxHub.Common.CallerIdPools
+@using PbxHub.Common.ToolTip
 
 @page "/client/{ClientId:int}/calleridpools"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -20,8 +22,8 @@
         {
             <DataLoading />
         }
-        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" TotalItems="@TotalItems"
-                          OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnDeleteCallerIdPool="DeleteCallerIdPool" />
+        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" TotalItems="@TotalItems" ToolTips="@ToolTips"
+                          OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" OnEditCallerIdPool="EditCallerIdPool" OnDeleteCallerIdPool="DeleteCallerIdPool" />
     </MudItem>
 </MudGrid>
 
@@ -44,6 +46,13 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallerIdPools")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -65,6 +74,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/new");
+    }
+
+    private async Task EditCallerIdPool(CallerIdPool pool)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{pool.poolId}");
     }
 
     private async Task DeleteCallerIdPool(CallerIdPool pool)

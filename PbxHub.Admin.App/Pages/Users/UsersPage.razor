@@ -1,11 +1,13 @@
 ﻿@using PbxHub.Admin.Components.Users
 @using PbxHub.Common.Users
+@using PbxHub.Common.ToolTip
 
 @page "/client/{ClientId:int}/users"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -20,9 +22,8 @@
         {
             <DataLoading />
         }
-        <UserList ClientId="@ClientId" Users="Users" TotalItems="@TotalItems"
-                  OnDeleteUser="DeleteUser"
-                  OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <UserList ClientId="@ClientId" Users="Users" TotalItems="@TotalItems" ToolTips="@ToolTips"
+                  OnEditUser="EditUser" OnDeleteUser="DeleteUser" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
 
@@ -44,9 +45,11 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override void OnParametersSet()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         base.OnParametersSet();
     }
 
@@ -70,6 +73,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/new/");
+    }
+
+    private async Task EditUser(User user)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{user.userId}");
     }
 
     private async Task DeleteUser(User user)

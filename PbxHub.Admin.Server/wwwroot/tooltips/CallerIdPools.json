@@ -22,5 +22,17 @@
     "category": "CallerIdPools",
     "name": "Discard Changes",
     "description": "Discard the changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallerIdPools",
+    "name": "Edit CallerIdPool",
+    "description": "Edit CallerIdPool"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallerIdPools",
+    "name": "Delete CallerIdPool",
+    "description": "Delete CallerIdPool"
   }
 ]

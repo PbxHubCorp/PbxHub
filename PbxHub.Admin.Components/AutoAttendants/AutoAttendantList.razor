@@ -25,10 +25,12 @@
         <MudTd DataLabel="TTS Closed Type">@context.ttsClosedGreetingType</MudTd>
         <MudTd DataLabel="Time Based">@(context.timeBased? "Yes" : "No")</MudTd>
         <MudTd Class="action">
-            <MudLink Href="@($"{ClientId}/autoattendants/{context.id}")" Underline="Underline.None" Color="Color.Info">
-                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-            </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            <MudTooltip Text="@GetToolTip("Edit AutoAttendant")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete AutoAttendant")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
         </MudTd>
     </RowTemplate>
     <PagerContent>

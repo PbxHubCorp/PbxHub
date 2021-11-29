@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.CallerIdPools;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallerIdPools
 {
@@ -19,10 +20,16 @@ namespace PbxHub.Admin.Components.CallerIdPools
         public int TotalItems { get; set; }
 
         [Parameter]
+        public EventCallback<CallerIdPool> OnEditCallerIdPool { get; set; }
+
+        [Parameter]
         public EventCallback<CallerIdPool> OnDeleteCallerIdPool { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<CallerIdPool> table;
         private string SearchText = null;
@@ -42,6 +49,23 @@ namespace PbxHub.Admin.Components.CallerIdPools
                 _ = table.ReloadServerData();
             }
             base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return null;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            return tooltip.description;
+        }
+
+        private async Task OnEditHandler(CallerIdPool pool)
+        {
+            await OnEditCallerIdPool.InvokeAsync(pool);
         }
 
         private async Task OnDeleteHandler(CallerIdPool pool)

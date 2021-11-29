@@ -30,7 +30,6 @@
                                         <MudTh>Destination</MudTh>
                                         <MudTh>Description</MudTh>
                                         <MudTh />
-                                        <MudTh />
                                     </HeaderContent>
                                     <RowTemplate>
                                         <MudTd DataLabel="Step">@context.stepNumber</MudTd>
@@ -57,12 +56,10 @@
                                             }
                                         </MudTd>
                                         <MudTd DataLabel="Description">@context.description</MudTd>
-                                        <MudTd>
+                                        <MudTd Class="action">
                                             <MudTooltip Text="@GetToolTip("EditStep")">
                                                 <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditStepHandler(context))" />
                                             </MudTooltip>
-                                        </MudTd>
-                                        <MudTd>
                                             <MudTooltip Text="@GetToolTip("DeleteStep")">
                                                 <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteStepHandler(context))" />
                                             </MudTooltip>
@@ -104,24 +101,20 @@
                                     <HeaderContent>
                                         <MudTh>Name</MudTh>
                                         <MudTh />
-                                        <MudTh />
                                     </HeaderContent>
                                     <RowTemplate>
                                         <MudTd DataLabel="Name">@context.name</MudTd>
                                             @if (context.name.ToLower() == "start")
                                             {
                                                 <MudTd />
-                                                <MudTd />
                                             }
                                             else
                                             {
-                                                <MudTd>
+                                                <MudTd Class="action">
                                                     <MudTooltip Text="@GetToolTip("EditExtension")">
                                                         <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info"
                                                                        OnClick="@(() => OnEditExtensionHandler(context))" />
                                                     </MudTooltip>
-                                                </MudTd>
-                                                <MudTd>
                                                     <MudTooltip Text="@GetToolTip("DeleteExtenstion")">
                                                         <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error"
                                                                        OnClick="@(() => OnDeleteExtensionHandler(context))" />

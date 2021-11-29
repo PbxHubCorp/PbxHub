@@ -40,5 +40,17 @@
     "category": "CallFlows",
     "name": "NewExtension",
     "description": "Create the new Extension"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "Edit CallFlow",
+    "description": "Edit CallFlow"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "Delete CallFlow",
+    "description": "Delete CallFlow"
   }
 ]

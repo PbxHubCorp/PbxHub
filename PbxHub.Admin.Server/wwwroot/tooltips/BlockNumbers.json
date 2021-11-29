@@ -34,5 +34,17 @@
     "category": "BlockNumbers",
     "name": "Discard Changes",
     "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "BlockNumbers",
+    "name": "Edit BlockNumber",
+    "description": "Edit BlockNumber"
+  },
+  {
+    "type": "IconButton",
+    "category": "BlockNumbers",
+    "name": "Delete BlockNumber",
+    "description": "Delete BlockNumber"
   }
 ]
