@@ -61,7 +61,8 @@ namespace PbxHub.Admin.App.Services
 
             if (string.IsNullOrEmpty(searchText) == false)
             {
-                tooltips = tooltips.FindAll(x => x.name.ToLower().Contains(searchText.ToLower()));
+                tooltips = tooltips
+                    .FindAll(x => (x.name.ToLower().Contains(searchText.ToLower()) || x.description.ToLower().Contains(searchText.ToLower())));
             }
 
             totalNumber = tooltips.Count;
