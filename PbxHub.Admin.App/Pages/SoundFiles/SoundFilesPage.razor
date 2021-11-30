@@ -4,7 +4,6 @@
 @using System.Net.Http
 @using PbxHub.Admin.Components.SoundFiles
 @using PbxHub.Common.Sounds
-@using PbxHub.Common.ToolTip
 
 @page "/client/{ClientId:int}/soundfiles"
 
@@ -22,7 +21,7 @@
         <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" for="uploadFile">Upload New Sound</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)

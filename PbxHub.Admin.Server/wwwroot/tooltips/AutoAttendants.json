@@ -100,5 +100,83 @@
     "category": "AutoAttendants",
     "name": "Delete AutoAttendant",
     "description": "Delete AutoAttendant"
+  },
+  {
+    "type": "DateTimePicker",
+    "category": "AutoAttendants",
+    "name": "Open Time",
+    "description": "Select the Open Time"
+  },
+  {
+    "type": "DateTimePicker",
+    "category": "AutoAttendants",
+    "name": "Close Time",
+    "description": "Select the Close Time"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Sun",
+    "description": "Select Sunday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Mon",
+    "description": "Select Monday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Tue",
+    "description": "Select Tuesday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Wed",
+    "description": "Select Wednesday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Thu",
+    "description": "Select Thursday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Fri",
+    "description": "Select Friday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Sat",
+    "description": "Select Saturday"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Edit Routing",
+    "description": "Edit Routing"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Destination Type",
+    "description": "Select the Type of Destination"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Destination",
+    "description": "Select the Destination"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "TransferMessage",
+    "description": "Input the TransferMessage"
   }
 ]

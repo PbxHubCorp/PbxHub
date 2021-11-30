@@ -10,5 +10,17 @@
     "category": "RootPhoneNumbers",
     "name": "Delete RootPhoneNumber",
     "description": "Delete RootPhoneNumber"
+  },
+  {
+    "type": "InputField",
+    "category": "RootPhoneNumbers",
+    "name": "Phone Number",
+    "description": "Input the Phone Number"
+  },
+  {
+    "type": "InputField",
+    "category": "RootPhoneNumbers",
+    "name": "Client",
+    "description": "Select the Client"
   }
 ]

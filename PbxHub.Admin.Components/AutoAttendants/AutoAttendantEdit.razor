@@ -9,7 +9,7 @@ else
     <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New AutoAttendant</MudText>
 }
 
-<MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
 
 @if (AttendantModel != null)
 {
@@ -85,7 +85,7 @@ else
                                               Adornment="Adornment.End" AdornmentIcon="@OpenSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlayOpenSoundHandler())" />
                             </MudTooltip>
                         </MudItem>
-                        <MudItem xs="2" sm="2" md="2">
+                        <MudItem xs="2" sm="2" md="2" Style="display: flex;">
                             <MudTooltip Text="@GetToolTip("Select Music")">
                                 <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
                                                OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.OpenGreeting))" />
@@ -101,7 +101,7 @@ else
                                               Adornment="Adornment.End" AdornmentIcon="@CloseSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlayCloseSoundHandler())" />
                             </MudTooltip>
                         </MudItem>
-                        <MudItem xs="2" sm="2" md="2">
+                        <MudItem xs="2" sm="2" md="2" Style="display: flex;">
                             <MudTooltip Text="@GetToolTip("Select Music")">
                                 <MudIconButton HtmlTag="label" Color="Color.Info" Icon="@Icons.Material.Outlined.Edit"
                                                OnClick="@(() => OnSetGreetingSoundHandler(GreetingType.ClosedGreeting))" />
@@ -113,7 +113,7 @@ else
                     </MudGrid>
                 }
                 <MudGrid Justify="Justify.Center">
-                    <MudItem xs="8" Class="mb-1">
+                    <MudItem Class="mb-1">
                         <MudTooltip Text="@GetToolTip("TTS For Greeting")">
                             <MudCheckBox @bind-Checked="@AttendantModel.ttsForGreeting" Label="TTS For Greeting" Color="Color.Info" />
                         </MudTooltip>

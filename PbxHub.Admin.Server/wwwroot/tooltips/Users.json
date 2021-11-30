@@ -154,5 +154,23 @@
     "category": "Users",
     "name": "Delete User",
     "description": "Delete User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "New Password",
+    "description": "Input the New Password of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Confirm Password",
+    "description": "Input the Confirm Password"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Email",
+    "description": "Input the Email of User"
   }
 ]

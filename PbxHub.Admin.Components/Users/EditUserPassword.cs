@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Text.RegularExpressions;
+using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Auth;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Users
 {
@@ -9,6 +11,9 @@ namespace PbxHub.Admin.Components.Users
     {
         [Parameter]
         public string UserEmail { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
         private LoginInfo LoginModel { get; set; } = new LoginInfo();
         private bool IsShowPassword { get; set; }
@@ -34,6 +39,25 @@ namespace PbxHub.Admin.Components.Users
         public LoginInfo OnSubmit()
         {
             return LoginModel;
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
         }
 
         private void OnShowPassword()

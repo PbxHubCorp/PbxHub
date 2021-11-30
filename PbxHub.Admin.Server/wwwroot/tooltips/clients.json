@@ -142,5 +142,17 @@
     "category": "Clients",
     "name": "Delete Client",
     "description": "Delete Client"
+  },
+  {
+    "type": "InputField",
+    "category": "Clients",
+    "name": "Email",
+    "description": "Input the Email"
+  },
+  {
+    "type": "InputField",
+    "category": "Clients",
+    "name": "Password",
+    "description": "Input the Password"
   }
 ]

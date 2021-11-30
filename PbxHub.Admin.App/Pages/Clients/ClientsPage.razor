@@ -1,7 +1,6 @@
 ﻿@using PbxHub.Admin.App.Dialogs.Clients
 @using PbxHub.Admin.Components.Clients
 @using PbxHub.Common.Clients
-@using PbxHub.Common.ToolTip
 
 @page "/clients"
 
@@ -18,7 +17,7 @@
             <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
         </MudItem>
         <MudItem xs="12">
-            <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+            <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
         </MudItem>
     </AuthorizeView>
     <MudItem xs="12" Class="sub-content">

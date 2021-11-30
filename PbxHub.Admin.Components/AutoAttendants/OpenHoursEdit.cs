@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Shared;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
@@ -10,6 +11,9 @@ namespace PbxHub.Admin.Components.AutoAttendants
     {
         [Parameter]
         public OpenHours OpenHoursModel { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private Dictionary<int, bool> DayChecked { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
@@ -42,6 +46,25 @@ namespace PbxHub.Admin.Components.AutoAttendants
             StartDay = OpenHoursModel.startDay;
             EndDay = OpenHoursModel.endDay;
             InitDayChecked();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
         }
 
         private void InitDayChecked(bool bClear = false)

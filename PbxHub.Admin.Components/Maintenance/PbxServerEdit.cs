@@ -48,12 +48,19 @@ namespace PbxHub.Admin.Components.Maintenance
         {
             if (ToolTips == null)
             {
-                return null;
+                return string.Empty;
             }
 
             var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
 
-            return tooltip.description;
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
         }
         private async Task OnSubmitHandler()
         {

@@ -7,6 +7,7 @@ using PbxHub.Common.CallFlows;
 using PbxHub.Common.Queues;
 using PbxHub.Common.Shared;
 using PbxHub.Common.Users;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
@@ -38,6 +39,9 @@ namespace PbxHub.Admin.Components.CallFlows
 
         [Parameter]
         public bool IsEdit { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -138,6 +142,25 @@ namespace PbxHub.Admin.Components.CallFlows
             }
 
             return StepModel;
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
         }
 
         private void OnExtensionChangedHandler(string value)

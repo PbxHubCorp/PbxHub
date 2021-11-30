@@ -1,6 +1,7 @@
 ﻿@using PbxHub.Admin.Components.CallFlows
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 
 <MudDialog>
     <TitleContent>
@@ -9,14 +10,15 @@
                 <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Extension Edit</MudText>
             </MudItem>
         </MudGrid>
-        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EditExtension @ref="@EditExtension" ExtensionName="@ExtensionName" />
+        <EditExtension @ref="@EditExtension" ExtensionName="@ExtensionName" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -35,8 +37,15 @@
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+
     private EditExtension EditExtension { get; set; }
     private bool IsProcessing { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
+    }
 
     private void OnSubmitHandler()
     {

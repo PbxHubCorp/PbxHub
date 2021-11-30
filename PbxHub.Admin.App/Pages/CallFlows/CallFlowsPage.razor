@@ -1,6 +1,5 @@
 ﻿@using PbxHub.Admin.Components.CallFlows
 @using PbxHub.Common.CallFlows
-@using PbxHub.Common.ToolTip
 
 @page "/client/{ClientId:int}/callflows"
 
@@ -15,7 +14,7 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Call Flow</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)

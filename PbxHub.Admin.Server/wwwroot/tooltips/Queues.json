@@ -112,5 +112,11 @@
     "category": "Queues",
     "name": "Delete Queue",
     "description": "Delete Queue"
+  },
+  {
+    "type": "InputField",
+    "category": "Queues",
+    "name": "Priority",
+    "description": "Input the Priority"
   }
 ]

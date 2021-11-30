@@ -1,10 +1,15 @@
-﻿using System.Text.RegularExpressions;
+﻿using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using MudBlazor;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Users
 {
     public partial class EditSipPassword
     {
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+
         private string NewPassword { get; set; }
         private string ConfirmPassword { get; set; }
         private bool IsShowPassword { get; set; }
@@ -23,6 +28,25 @@ namespace PbxHub.Admin.Components.Users
         public string OnSubmit()
         {
             return NewPassword;
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
         }
 
         private void OnShowPassword()

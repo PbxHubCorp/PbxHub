@@ -6,44 +6,58 @@
     </MudGrid>
     <MudGrid Justify="Justify.Center">
         <MudItem xs="6">
-            <MudTimePicker Label="Open Time" Time="@startTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
-                           Margin="Margin.Dense" Required="true" RequiredError="Open time is required!" TimeChanged="@((e) => OnStartTimeChangedHandler(e))" />
+            <MudTooltip Text="@GetToolTip("Open Time")">
+                <MudTimePicker Label="Open Time" Time="@startTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
+                               Margin="Margin.Dense" Required="true" RequiredError="Open time is required!" TimeChanged="@((e) => OnStartTimeChangedHandler(e))" />
+            </MudTooltip>
         </MudItem>
         <MudItem xs="6">
-            <MudTimePicker Label="Close Time" Time="@endTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
-                           Margin="Margin.Dense" Required="true" RequiredError="Close time is required" TimeChanged="@((e) => OnEndTimeChangedHandler(e))" />
-        </MudItem>
-    </MudGrid>
-    <MudGrid Justify="Justify.Center">
-        <MudItem xs="3">
-            <MudCheckBox Checked="@(DayChecked[DayOfWeek.Sunday.GetHashCode()])" Label="Sun" Color="Color.Info"
-                         @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Sunday))" />
+            <MudTooltip Text="@GetToolTip("Close Time")">
+                <MudTimePicker Label="Close Time" Time="@endTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
+                               Margin="Margin.Dense" Required="true" RequiredError="Close time is required" TimeChanged="@((e) => OnEndTimeChangedHandler(e))" />
+            </MudTooltip>
         </MudItem>
         <MudItem xs="3">
-            <MudCheckBox Checked="@(DayChecked[DayOfWeek.Monday.GetHashCode()])" Label="Mon" Color="Color.Info"
-                         @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Monday))" />
+            <MudTooltip Text="@GetToolTip("Sun")">
+                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Sunday.GetHashCode()])" Label="Sun" Color="Color.Info"
+                             @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Sunday))" />
+            </MudTooltip>
         </MudItem>
         <MudItem xs="3">
-            <MudCheckBox Checked="@(DayChecked[DayOfWeek.Tuesday.GetHashCode()])" Label="Tue" Color="Color.Info"
-                         @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Tuesday))" />
+            <MudTooltip Text="@GetToolTip("Mon")">
+                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Monday.GetHashCode()])" Label="Mon" Color="Color.Info"
+                             @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Monday))" />
+            </MudTooltip>
         </MudItem>
         <MudItem xs="3">
-            <MudCheckBox Checked="@(DayChecked[DayOfWeek.Wednesday.GetHashCode()])" Label="Wed" Color="Color.Info"
-                         @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Wednesday))" />
-        </MudItem>
-    </MudGrid>
-    <MudGrid Justify="Justify.Center">
-        <MudItem xs="3">
-            <MudCheckBox Checked="@(DayChecked[DayOfWeek.Thursday.GetHashCode()])" Label="Thu" Color="Color.Info"
-                         @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Thursday))" />
+            <MudTooltip Text="@GetToolTip("Tue")">
+                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Tuesday.GetHashCode()])" Label="Tue" Color="Color.Info"
+                             @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Tuesday))" />
+            </MudTooltip>
         </MudItem>
         <MudItem xs="3">
-            <MudCheckBox Checked="@(DayChecked[DayOfWeek.Friday.GetHashCode()])" Label="Fri" Color="Color.Info"
-                         @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Friday))" />
+            <MudTooltip Text="@GetToolTip("Wed")">
+                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Wednesday.GetHashCode()])" Label="Wed" Color="Color.Info"
+                             @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Wednesday))" />
+            </MudTooltip>
         </MudItem>
         <MudItem xs="3">
-            <MudCheckBox Checked="@(DayChecked[DayOfWeek.Saturday.GetHashCode()])" Label="Sat" Color="Color.Info"
-                         @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Saturday))" />
+            <MudTooltip Text="@GetToolTip("Thu")">
+                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Thursday.GetHashCode()])" Label="Thu" Color="Color.Info"
+                             @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Thursday))" />
+            </MudTooltip>
+        </MudItem>
+        <MudItem xs="3">
+            <MudTooltip Text="@GetToolTip("Fri")">
+                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Friday.GetHashCode()])" Label="Fri" Color="Color.Info"
+                             @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Friday))" />
+            </MudTooltip>
+        </MudItem>
+        <MudItem xs="3">
+            <MudTooltip Text="@GetToolTip("Sat")">
+                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Saturday.GetHashCode()])" Label="Sat" Color="Color.Info"
+                             @onclick="@(() => OnCheckChangedHandler(DayOfWeek.Saturday))" />
+            </MudTooltip>
         </MudItem>
     </MudGrid>
 </MudForm>

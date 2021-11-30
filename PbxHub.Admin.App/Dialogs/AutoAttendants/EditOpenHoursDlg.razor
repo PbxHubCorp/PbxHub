@@ -1,6 +1,8 @@
 ﻿@using PbxHub.Admin.Components.AutoAttendants
 @using PbxHub.Common.Shared
 
+@inject IToolTipService ToolTipService
+
 <MudDialog>
     <TitleContent>
         <MudGrid>
@@ -8,10 +10,11 @@
                 <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@Title</MudText>
             </MudItem>
         </MudGrid>
-        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <OpenHoursEdit @ref="@OpenHoursEdit" OpenHoursModel="@OpenHoursModel" />
+        <OpenHoursEdit @ref="@OpenHoursEdit" OpenHoursModel="@OpenHoursModel" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -33,7 +36,14 @@
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+
     private OpenHoursEdit OpenHoursEdit;
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("AutoAttendants")).ToList();
+    }
 
     private void OnSubmitHandler()
     {

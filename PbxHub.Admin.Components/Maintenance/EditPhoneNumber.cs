@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Clients;
 using PbxHub.Common.NumberRoutes;
-
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
@@ -19,6 +19,9 @@ namespace PbxHub.Admin.Components.Maintenance
 
         [Parameter]
         public List<Client> Clients { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private long PhoneNumber { get; set; } = 11111111111;
         private int ClientId { get; set; }
@@ -66,6 +69,25 @@ namespace PbxHub.Admin.Components.Maintenance
                 };
 
                 return phoneNumber;
+            }
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
             }
         }
 

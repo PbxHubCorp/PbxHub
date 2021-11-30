@@ -3,6 +3,7 @@
 @using PbxHub.Common.Shared
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 
 <MudDialog>
     <TitleContent>
@@ -11,14 +12,15 @@
                 <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">CallFlow Edit</MudText>
             </MudItem>
         </MudGrid>
-        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EditCallFlowName @ref="@EditCallFlowName" CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" />
+        <EditCallFlowName @ref="@EditCallFlowName" CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -31,15 +33,22 @@
 </MudDialog>
 
 @code {
-        [Parameter]
-        public CallFlow CallFlowModel { get; set; }
+    [Parameter]
+    public CallFlow CallFlowModel { get; set; }
 
-        [CascadingParameter]
-        public MudDialogInstance MudDialog { get; set; }
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
 
     private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+
     private bool IsProcessing { get; set; }
     private EditCallFlowName EditCallFlowName;
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
+    }
 
     protected override async Task OnInitializedAsync()
     {

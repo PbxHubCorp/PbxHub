@@ -1,7 +1,6 @@
 ﻿@using PbxHub.Admin.App.Dialogs.RootPhoneNumbers
 @using PbxHub.Admin.Components.Maintenance
 @using PbxHub.Common.NumberRoutes
-@using PbxHub.Common.ToolTip
 
 @page "/maintenance/phonenumbers"
 
@@ -17,7 +16,7 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddNewPhoneNumberHandler())">New Phone Number</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
