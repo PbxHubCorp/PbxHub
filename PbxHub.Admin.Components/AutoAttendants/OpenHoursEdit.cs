@@ -37,10 +37,6 @@ namespace PbxHub.Admin.Components.AutoAttendants
         
         protected override void OnParametersSet()
         {
-            if (OpenHoursModel == null)
-            {
-                OpenHoursModel = new OpenHours();
-            }
             startTimeSpan = GetTimeSpan(OpenHoursModel.startTime);
             endTimeSpan = GetTimeSpan(OpenHoursModel.endTime);
             StartDay = OpenHoursModel.startDay;
