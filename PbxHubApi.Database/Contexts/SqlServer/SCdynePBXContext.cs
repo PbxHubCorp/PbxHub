@@ -64,6 +64,8 @@ namespace PbxHubApi.Database.Contexts.SqlServer
         public virtual DbSet<UserStateType> UserStateTypes { get; set; }
         public virtual DbSet<UserVariable> UserVariables { get; set; }
         public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
+        public virtual DbSet<Report> Reports { get; set; }
+        public virtual DbSet<Filter> Filters { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -625,6 +627,24 @@ namespace PbxHubApi.Database.Contexts.SqlServer
 
                 entity.Property(e => e.ExpiryDate).HasDefaultValueSql("(getutcdate())");
             });
+
+            modelBuilder.Entity<Report>(entity =>
+            {
+                entity.Property(e => e.Name).IsUnicode(false);
+
+                entity.Property(e => e.Delivery).IsUnicode(false);
+
+                entity.Property(e => e.Type).IsUnicode(false);
+
+                entity.Property(e => e.Schedule).IsUnicode(false);
+            });
+
+            modelBuilder.Entity<Filter>(entity =>
+            {
+                entity.Property(e => e.Name).IsUnicode(false);
+
+                entity.Property(e => e.Type).IsUnicode(false);
+            }); 
 
             OnModelCreatingPartial(modelBuilder);
         }

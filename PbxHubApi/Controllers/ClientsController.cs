@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
+using PbxHubApi.Services.Reporting;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.ClientModels;
 using PbxHubApi.Common.AuthModels;
@@ -16,6 +17,7 @@ using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.ReportingModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -36,6 +38,7 @@ namespace PbxHubApi.Controllers
         private readonly IQueueService _qs;
         private readonly IUserService _us;
         private readonly ISoundFileService _sfs;
+        private readonly IReportsService _rs;
         private readonly IUriService _uris;
 
         /// <summary>
@@ -43,7 +46,7 @@ namespace PbxHubApi.Controllers
         /// </summary>
         public ClientsController(
             IClientService cs, IAutoAttendantService aas, IBlockNumberService bns, ICallerIdPoolService cips, ICallFlowService cfs,
-            INumberRoutingService nrs, IQueueService qs, IUserService us, ISoundFileService sfs, IUriService uris)
+            INumberRoutingService nrs, IQueueService qs, IUserService us, ISoundFileService sfs, IReportsService rs, IUriService uris)
         {
             _cs = cs;
             _aas = aas;
@@ -54,6 +57,7 @@ namespace PbxHubApi.Controllers
             _qs = qs;
             _us = us;
             _sfs = sfs;
+            _rs = rs;
             _uris = uris;
         }
 
@@ -372,6 +376,25 @@ namespace PbxHubApi.Controllers
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
             var (pagedData, totalRecords) = await _sfs.GetSoundList(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<SoundFileDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
+        /// Gets all Reports for the specified client.
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
+        /// <returns></returns>
+        [HttpGet("Reports/{clientId}")]
+        public async Task<ActionResult<IEnumerable<ReportDto>>> GetReports(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _rs.GetReportsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<ReportDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 

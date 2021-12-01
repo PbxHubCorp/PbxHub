@@ -12,6 +12,7 @@ using System;
 using System.IO;
 using System.Text;
 using PbxHubApi.Services;
+using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
 
@@ -119,6 +120,8 @@ namespace PbxHubApi
             services.AddScoped<IStaticPeerService, StaticPeerService>();
 
             services.AddScoped<IMonitorStorageLocatioinService, MonitorStorageLocationService>();
+
+            services.AddScoped<IReportsService, ReportsService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
