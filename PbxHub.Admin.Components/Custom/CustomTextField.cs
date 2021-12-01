@@ -30,24 +30,14 @@ namespace PbxHub.Admin.Components.Custom
 
         [Parameter] public EventCallback<MouseEventArgs> OnAdornmentEndClick { get; set; }
 
-        [Parameter] public string Placeholder { get; set; }
-
-        [Parameter] public int? Counter { get; set; }
-
-        [Parameter] public int MaxLength { get; set; } = 524288;
-
-        [Parameter] public string Label { get; set; }
-
-        [Parameter] public bool TextUpdateSuppression { get; set; } = true;
-
-        [Parameter] public virtual string Pattern { get; set; }
+        [Parameter] public InputType InputType { get; set; }
 
         [Parameter] public EventCallback<WheelEventArgs> OnMouseWheel { get; set; }
 
         public string Standalone { get; set; }
 
         private ElementReference _elementReference;
-        //protected string InputTypeString => InputType.ToDescriptionString();
+        protected string InputTypeString => Enum.GetName<InputType>(InputType);
         private string _internalText;
 
         protected string ControlClassname =>
@@ -86,7 +76,7 @@ namespace PbxHub.Admin.Components.Custom
                 .AddClass("mud-shrink", when: shrinkWhen)
                 .AddClass("mud-disabled", Disabled)
                 .AddClass("mud-input-error", HasErrors)
-                //.AddClass("mud-ltr", InputType == InputType.Email || InputType == InputType.Telephone)
+                .AddClass("mud-ltr", InputType == InputType.Email || InputType == InputType.Telephone)
                 .AddClass(Class)
                 .Build();
 
