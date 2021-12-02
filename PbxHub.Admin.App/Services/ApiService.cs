@@ -230,8 +230,14 @@ namespace PbxHub.Admin.App.Services
             var authState = await _authProvider.GetAuthenticationStateAsync();
             var user = authState.User;
 
-            var exp = user.FindFirst(c => c.Type.Equals("exp")).Value;
-            var expTime = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(exp));
+            var exp = user.FindFirst(c => c.Type.Equals("exp"));
+
+            if (exp == null)
+            {
+                return;
+            }
+
+            var expTime = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(exp.Value));
 
             var timeUTC = DateTime.UtcNow;
 
