@@ -1,0 +1,134 @@
+﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Net.Http;
+using System.Text.Json;
+using PbxHub.Admin.App.Helpers;
+using PbxHub.Admin.App.Wrapped;
+using PbxHub.Admin.App.Exceptions;
+using PbxHub.Common.Auth;
+using PbxHub.Common.Reporting;
+
+namespace PbxHub.Admin.App.Services
+{
+    public interface IReportingService
+    {
+        Task<(IEnumerable<Report>, int)> GetReports(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<IEnumerable<Report>> GetReports(int clientId);
+
+        Task<(IEnumerable<Filter>, int)> GetFilters(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<IEnumerable<Filter>> GetFilters(int clientId);
+    }
+
+    public class ReportingService : IReportingService
+    {
+        private readonly HttpClient _httpClient;
+        private readonly AuthenticationStateProvider _authProvider;
+        private readonly ILocalStorageService _localStorageService;
+        private readonly IAuthService _authService;
+
+        public ReportingService(
+            HttpClient httpClient,
+            AuthenticationStateProvider authProvider,
+            ILocalStorageService localStorageService,
+            IAuthService authService)
+        {
+            _httpClient = httpClient;
+            _authProvider = authProvider;
+            _localStorageService = localStorageService;
+            _authService = authService;
+        }
+
+        private async Task TryRefreshToken()
+        {
+            var authState = await _authProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            var exp = user.FindFirst(c => c.Type.Equals("exp"));
+
+            if (exp == null)
+            {
+                return;
+            }
+
+            var expTime = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(exp.Value));
+
+            var timeUTC = DateTime.UtcNow;
+
+            var diff = expTime - timeUTC;
+            if (diff.TotalMinutes <= 2)
+            {
+                var token = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+                var refreshToken = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_REFRESHTOKEN);
+                TokenRequest tokenRequest = new TokenRequest
+                {
+                    token = token,
+                    refreshToken = refreshToken
+                };
+                await _authService.RefreshToken(tokenRequest);
+            }
+        }
+
+        public async Task<(IEnumerable<Report>, int)> GetReports(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Report>>>(
+                $"/api/Clients/Reports/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<IEnumerable<Report>> GetReports(int clientId)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Report>>>(
+                $"/api/Clients/Reports/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(IEnumerable<Filter>, int)> GetFilters(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Filter>>>(
+                $"/api/Clients/ReportFilters/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<IEnumerable<Filter>> GetFilters(int clientId)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Filter>>>(
+                $"/api/Clients/ReportFilters/{clientId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+    }
+}

@@ -1,0 +1,113 @@
+﻿@using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Reporting
+
+@page "/client/{ClientId:int}/reporting"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@inject IReportingService ReportingService
+@*@inject IToolTipService ToolTipService*@
+@inject NavigationManager Nav
+
+<MudGrid Class="sub-content">
+    @if (IsProcessing)
+    {
+        <DataLoading />
+    }
+    <MudItem xs="12" sm="6" md="8">
+        <MudGrid>
+            <MudItem>
+                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewReportURL())">New Report</MudButton>
+            </MudItem>
+            <MudItem xs="12">
+                <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+            </MudItem>
+            <MudItem xs="12" Class="sub-content">
+                <ReportList ClientId="@ClientId" Reports="@Reports" TotalItems="@TotalReports" ToolTips="@ToolTips"
+                            OnReloadTable="@((args) => ReloadReportTable(args.Item1, args.Item2, args.Item3))" />
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+    <MudItem xs="12" sm="6" md="4">
+        <MudGrid>
+            <MudItem>
+                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Filter</MudButton>
+            </MudItem>
+            <MudItem xs="12">
+                <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+            </MudItem>
+            <MudItem xs="12" Class="sub-content">
+                <FilterList ClientId="@ClientId" Filters="@Filters" TotalItems="@TotalFilters" ToolTips="@ToolTips"
+                            OnReloadTable="@((args) => ReloadFilterTable(args.Item1, args.Item2, args.Item3))" />
+            </MudItem>
+        </MudGrid>
+    </MudItem>    
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code
+{
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private List<Report> Reports { get; set; } = new List<Report>();
+    private int TotalReports { get; set; }
+    private List<Filter> Filters { get; set; } = new List<Filter>();
+    private int TotalFilters { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        @*ToolTips = (ToolTipService.GetToolTipsByCategory("Queues")).ToList();*@
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadReportTable(int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (reports, totalReports) = await ReportingService.GetReports(ClientId, pageNumber, pageSize, searchText);
+            Reports = reports.ToList();
+            TotalReports = totalReports;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewReportURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/new/");
+    }
+
+    private async Task ReloadFilterTable(int pageNumber, int pageSize, string searchText)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (filters, totalFilters) = await ReportingService.GetFilters(ClientId, pageNumber, pageSize, searchText);
+            Filters = filters.ToList();
+            TotalFilters = totalFilters;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}
