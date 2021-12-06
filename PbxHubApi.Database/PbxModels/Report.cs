@@ -16,18 +16,17 @@ namespace PbxHubApi.Database.PbxModels
         public int ClientId { get; set; }
         [StringLength(50)]
         public string Name { get; set; }
-        [StringLength(10)]
-        public string Delivery { get; set; }
-        [StringLength(10)]
-        public string Type { get; set; }
-        [StringLength(10)]
-        public string Schedule { get; set; }
+        [Column("Delivery")]
+        public int Delivery { get; set; }
+        [Column("Type")]
+        public int Type { get; set; }
+        [Column("Schedule")]
+        public int Schedule { get; set; }
         [Column("FilterId")]
         public int FilterId { get; set; }
         [Column(TypeName = "datetime")]
         public DateTime Time { get; set; }
         [Column(TypeName = "bit")]
         public bool? IsDeleted { get; set; }
-
     }
 }

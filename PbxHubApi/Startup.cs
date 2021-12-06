@@ -122,6 +122,12 @@ namespace PbxHubApi
             services.AddScoped<IMonitorStorageLocatioinService, MonitorStorageLocationService>();
 
             services.AddScoped<IReportsService, ReportsService>();
+
+            services.AddScoped<IFiltersService, FiltersService>();
+
+            services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
+
+            services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

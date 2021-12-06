@@ -4,6 +4,28 @@ using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.ReportingModels
 {
+    public enum Delivery
+    {
+        Email = 1,
+        Folder,
+        Manual
+    }
+
+    public enum ReportType
+    {
+        Excel = 1,
+        CSV,
+        Graph
+    }
+
+    public enum Schedule
+    {
+        Daily = 1,
+        Weekly,
+        Monthly,
+        Manual
+    }
+
     public class ReportDto
     {
         public int ReportId { get; set; }
@@ -11,14 +33,11 @@ namespace PbxHubApi.Common.ReportingModels
         [StringLength(50)]
         public string ReportName { get; set; }
         [Required]
-        [StringLength(10)]
-        public string Delivery { get; set; }
+        public Delivery Delivery { get; set; }
         [Required]
-        [StringLength(10)]
-        public string Type { get; set; }
+        public ReportType Type { get; set; }
         [Required]
-        [StringLength(10)]
-        public string Schedule { get; set; }
+        public Schedule Schedule { get; set; }
         [Required]
         public int FilterId { get; set; }
         [Required]
@@ -33,9 +52,9 @@ namespace PbxHubApi.Common.ReportingModels
             {
                 ReportId = _report.Id,
                 ReportName = _report.Name,
-                Delivery = _report.Delivery,
-                Type = _report.Type,
-                Schedule = _report.Schedule,
+                Delivery = (Delivery)_report.Delivery,
+                Type = (ReportType)_report.Type,
+                Schedule = (Schedule)_report.Schedule,
                 FilterId = _report.FilterId,
                 Time = _report.Time,
                 ClientId = _report.ClientId
@@ -46,9 +65,9 @@ namespace PbxHubApi.Common.ReportingModels
             {
                 Id = _reportDto.ReportId,
                 Name = _reportDto.ReportName,
-                Delivery = _reportDto.Delivery,
-                Type = _reportDto.Type,
-                Schedule = _reportDto.Schedule,
+                Delivery = ((int)_reportDto.Delivery),
+                Type = ((int)_reportDto.Type),
+                Schedule = ((int)_reportDto.Schedule),
                 FilterId = _reportDto.FilterId,
                 Time = _reportDto.Time,
                 ClientId = _reportDto.ClientId
@@ -57,9 +76,9 @@ namespace PbxHubApi.Common.ReportingModels
         public static void Merge(ReportDto reportDto, ref Report report)
         {
             report.Name = reportDto.ReportName;
-            report.Delivery = reportDto.Delivery;
-            report.Type = reportDto.Type;
-            report.Schedule = reportDto.Schedule;
+            report.Delivery = ((int)reportDto.Delivery);
+            report.Type = ((int)reportDto.Type);
+            report.Schedule = ((int)reportDto.Schedule);
             report.FilterId = reportDto.FilterId;
             report.Time = reportDto.Time;
             report.ClientId = reportDto.ClientId;

@@ -1,7 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Services;
@@ -10,8 +8,12 @@ using PbxHubApi.Common.ReportingModels;
 
 namespace PbxHubApi.Controllers
 {
+    /// <summary>
+    /// Allows the user to manage the Reports
+    /// </summary>
+    [Authorize]
     [Route("api/[controller]")]
-    [ApiController]
+    [ApiController]    
     public class ReportsController : ControllerBase
     {
         private readonly IReportsService _rs;
@@ -75,27 +77,6 @@ namespace PbxHubApi.Controllers
             }
 
             return await _rs.DeleteReport(reportId) ? NoContent() : BadRequest();
-        }
-
-        [HttpGet("Deliveries")]
-        public async Task<ActionResult<IEnumerable<string>>> GetDeliveries()
-        {
-            var deliveries = await _rs.GetDeliveries();
-            return Ok(new Response<IEnumerable<string>>(deliveries));
-        }
-
-        [HttpGet("Types")]
-        public async Task<ActionResult<IEnumerable<string>>> GetTypes()
-        {
-            var deliveries = await _rs.GetTypes();
-            return Ok(new Response<IEnumerable<string>>(deliveries));
-        }
-
-        [HttpGet("Schedules")]
-        public async Task<ActionResult<IEnumerable<string>>> GetSchedules()
-        {
-            var deliveries = await _rs.GetSchedules();
-            return Ok(new Response<IEnumerable<string>>(deliveries));
         }
     }
 }

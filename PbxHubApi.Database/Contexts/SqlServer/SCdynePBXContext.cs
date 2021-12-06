@@ -66,6 +66,9 @@ namespace PbxHubApi.Database.Contexts.SqlServer
         public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
         public virtual DbSet<Report> Reports { get; set; }
         public virtual DbSet<Filter> Filters { get; set; }
+        public virtual DbSet<CallStateFilter> CallStateFilters { get; set; }
+
+        public virtual DbSet<UserStateFilter> UserStateFilters { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -631,20 +634,50 @@ namespace PbxHubApi.Database.Contexts.SqlServer
             modelBuilder.Entity<Report>(entity =>
             {
                 entity.Property(e => e.Name).IsUnicode(false);
-
-                entity.Property(e => e.Delivery).IsUnicode(false);
-
-                entity.Property(e => e.Type).IsUnicode(false);
-
-                entity.Property(e => e.Schedule).IsUnicode(false);
             });
 
             modelBuilder.Entity<Filter>(entity =>
             {
                 entity.Property(e => e.Name).IsUnicode(false);
+            });
 
-                entity.Property(e => e.Type).IsUnicode(false);
-            }); 
+            modelBuilder.Entity<CallStateFilter>(entity =>
+            {
+                entity.Property(e => e.Users).IsUnicode(false);
+
+                entity.Property(e => e.Queues).IsUnicode(false);
+
+                entity.Property(e => e.CallFlows).IsUnicode(false);
+
+                entity.Property(e => e.Numbers).IsUnicode(false);
+
+                entity.Property(e => e.CallerIds).IsUnicode(false);
+
+                entity.Property(e => e.Fields).IsUnicode(false);
+
+                entity.Property(e => e.SegmentFields).IsUnicode(false);
+            });
+
+            modelBuilder.Entity<UserStateFilter>(entity =>
+            {
+                entity.Property(e => e.FilterMode).IsUnicode(false);
+
+                entity.Property(e => e.States).IsUnicode(false);
+
+                entity.Property(e => e.CallCounts).IsUnicode(false);
+
+                entity.Property(e => e.MissedCallCounts).IsUnicode(false);
+
+                entity.Property(e => e.AnsweredCallCounts).IsUnicode(false);
+
+                entity.Property(e => e.Queues).IsUnicode(false);
+
+                entity.Property(e => e.Users).IsUnicode(false);
+
+                entity.Property(e => e.NumberRoutes).IsUnicode(false);
+
+                entity.Property(e => e.InboundCallerId).IsUnicode(false);
+            });
 
             OnModelCreatingPartial(modelBuilder);
         }

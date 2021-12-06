@@ -16,35 +16,10 @@ namespace PbxHubApi.Services.Reporting
         Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto);
         Task<bool> DeleteReport(int reportId);
         Task<bool> ReportExistsById(int reportId);
-        Task<IEnumerable<string>> GetDeliveries();
-        Task<IEnumerable<string>> GetTypes();
-        Task<IEnumerable<string>> GetSchedules();
     }
 
     public class ReportsService : IReportsService
     {
-        private enum Delivery
-        {
-            Email = 1,
-            Folder,
-            Manual
-        }
-
-        private enum Type
-        {
-            Excel = 1,
-            CSV,
-            Graph
-        }
-
-        private enum Schedule
-        {
-            Daily = 1,
-            Weekly,
-            Monthly,
-            Manual
-        }
-
         private readonly SCdynePBXContext _context;
 
         public ReportsService(SCdynePBXContext context)
@@ -157,9 +132,9 @@ namespace PbxHubApi.Services.Reporting
         {
             try
             {
-                var report = _context.Reports
+                var report = await _context.Reports
                     .Where(x => x.Id == reportId)
-                    .FirstOrDefault();
+                    .FirstOrDefaultAsync();
 
                 if (report == null)
                 {
@@ -184,21 +159,6 @@ namespace PbxHubApi.Services.Reporting
         {
             return await _context.Reports
                 .AnyAsync(x => (x.Id == reportId && x.IsDeleted != true));
-        }
-
-        public async Task<IEnumerable<string>> GetDeliveries()
-        {
-            return Enum.GetNames<Delivery>();
-        }
-
-        public async Task<IEnumerable<string>> GetTypes()
-        {
-            return Enum.GetNames<Type>();
-        }
-
-        public async Task<IEnumerable<string>> GetSchedules()
-        {
-            return Enum.GetNames<Schedule>();
         }
     }
 }

@@ -39,6 +39,7 @@ namespace PbxHubApi.Controllers
         private readonly IUserService _us;
         private readonly ISoundFileService _sfs;
         private readonly IReportsService _rs;
+        private readonly IFiltersService _fs;
         private readonly IUriService _uris;
 
         /// <summary>
@@ -46,7 +47,8 @@ namespace PbxHubApi.Controllers
         /// </summary>
         public ClientsController(
             IClientService cs, IAutoAttendantService aas, IBlockNumberService bns, ICallerIdPoolService cips, ICallFlowService cfs,
-            INumberRoutingService nrs, IQueueService qs, IUserService us, ISoundFileService sfs, IReportsService rs, IUriService uris)
+            INumberRoutingService nrs, IQueueService qs, IUserService us, ISoundFileService sfs, IReportsService rs,
+            IFiltersService fs, IUriService uris)
         {
             _cs = cs;
             _aas = aas;
@@ -58,6 +60,7 @@ namespace PbxHubApi.Controllers
             _us = us;
             _sfs = sfs;
             _rs = rs;
+            _fs = fs;
             _uris = uris;
         }
 
@@ -395,6 +398,25 @@ namespace PbxHubApi.Controllers
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
             var (pagedData, totalRecords) = await _rs.GetReportsByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<ReportDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
+        }
+
+        /// <summary>
+        /// Gets all ReportFilters for the specified client.
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
+        /// <returns></returns>
+        [HttpGet("ReportFilters/{clientId}")]
+        public async Task<ActionResult<IEnumerable<FilterDto>>> GetReportFilters(
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _fs.GetFiltersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<FilterDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
 
