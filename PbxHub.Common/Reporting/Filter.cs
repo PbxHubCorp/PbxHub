@@ -26,6 +26,10 @@ namespace PbxHub.Common.Reporting
             {
                 return Enum.GetName<FilterType>(type);
             }
+            set
+            {
+                type = Enum.Parse<FilterType>(value);
+            }
         }
     }
 }

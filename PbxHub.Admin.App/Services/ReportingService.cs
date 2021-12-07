@@ -15,11 +15,26 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IReportingService
     {
+        #region Report
+
         Task<(IEnumerable<Report>, int)> GetReports(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Report>> GetReports(int clientId);
 
+        #endregion
+
+        #region ReportFilter
+
         Task<(IEnumerable<Filter>, int)> GetFilters(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Filter>> GetFilters(int clientId);
+
+        #endregion
+
+        #region CallStateFilter
+
+        Task<CallStateFilter> GetCallStateFilter(int stateId);
+
+        #endregion
+
     }
 
     public class ReportingService : IReportingService
@@ -71,6 +86,8 @@ namespace PbxHub.Admin.App.Services
             }
         }
 
+        #region Report
+
         public async Task<(IEnumerable<Report>, int)> GetReports(int clientId, int pageNumber, int pageSize, string searchText)
         {
             await TryRefreshToken();
@@ -101,6 +118,10 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
+        #endregion
+
+        #region Filter
+
         public async Task<(IEnumerable<Filter>, int)> GetFilters(int clientId, int pageNumber, int pageSize, string searchText)
         {
             await TryRefreshToken();
@@ -130,5 +151,26 @@ namespace PbxHub.Admin.App.Services
 
             return response.Data;
         }
+
+        #endregion
+
+        #region CallStateFilter
+
+        public async Task<CallStateFilter> GetCallStateFilter(int stateId)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.GetJsonAsync<Response<CallStateFilter>>(
+                $"/api/CallStateFilters/{stateId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        #endregion
     }
 }

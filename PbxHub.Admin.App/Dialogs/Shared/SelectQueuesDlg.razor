@@ -1,14 +1,10 @@
-﻿@using PbxHub.Common.CallFlows
+﻿@using PbxHub.Common.Queues
 
 @inject IApiService ApiService
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">CallFlow List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">Queue List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -18,8 +14,8 @@
                 <DataLoading />
             }
             <MudItem xs="12">
-                <EligibleCallFlowList CallFlows="@CallFlows" SelectedCallFlow="@SelectedCallFlow" TotalItems="@TotalItems"
-                                      OnSelectedCallFlow="SelectCallFlow" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                <EligibleQueueList Queues="@Queues" SelectedQueues="@SelectedQueues" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                                   OnSelectedQueues="SelectQueues" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
     </DialogContent>
@@ -38,19 +34,29 @@
     public int ClientId { get; set; }
 
     [Parameter]
-    public int CallFlowId { get; set; }
+    public List<int> QueueIds { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
-    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
+    private List<Queue> Queues { get; set; } = new List<Queue>();
     private int TotalItems { get; set; }
-    private CallFlow SelectedCallFlow { get; set; }
+    private HashSet<Queue> SelectedQueues { get; set; }
     private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        MudDialog.Close(DialogResult.Ok<CallFlow>(SelectedCallFlow));
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<Queue>>(SelectedQueues.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<Queue>(SelectedQueues.First()));
+        }
     }
 
     private void OnCancelHandler()
@@ -63,10 +69,15 @@
         IsProcessing = true;
         try
         {
-            var (callFlows, totalItems) = await ApiService.GetCallFlows(ClientId, pageNumber, pageSize, searchText);
-            CallFlows = callFlows.ToList();
+            var (queues, totalItems) = await ApiService.GetQueues(ClientId, pageNumber, pageSize, searchText);
+            Queues = queues.ToList();
             TotalItems = totalItems;
-            SelectedCallFlow = CallFlows.Find(x => x.id == CallFlowId);
+
+            foreach (var id in QueueIds)
+            {
+                var queue = Queues.Find(x => x.queueId == id);
+                SelectedQueues.Add(queue);
+            }
         }
         catch (Exception)
         {
@@ -74,8 +85,8 @@
         IsProcessing = false;
     }
 
-    private void SelectCallFlow(CallFlow callFlow)
+    private void SelectQueues(HashSet<Queue> queues)
     {
-        SelectedCallFlow = callFlow;
+        SelectedQueues = queues;
     }
 }

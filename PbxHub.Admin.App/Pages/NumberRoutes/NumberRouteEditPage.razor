@@ -155,8 +155,11 @@
             userId = NumberRoute.destination.id;
         }
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserId"] = userId };
-        var dialog = DialogService.Show<SelectUserDlg>(null, parameters);
+        List<int> UserIds = new List<int>();
+        UserIds.Add(userId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -205,8 +208,8 @@
             callFlowId = NumberRoute.destination.id;
         }
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowId"] = callFlowId };
-        var dialog = DialogService.Show<SelectCallFlowDlg>(null, parameters);
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowId"] = callFlowId, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)

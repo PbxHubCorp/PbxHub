@@ -1,4 +1,5 @@
-﻿@using PbxHub.Admin.Components.Reporting
+﻿@using PbxHub.Admin.App.Dialogs.Reporting
+@using PbxHub.Admin.Components.Reporting
 @using PbxHub.Common.Reporting
 
 @page "/client/{ClientId:int}/reporting"
@@ -6,7 +7,8 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IReportingService ReportingService
-@*@inject IToolTipService ToolTipService*@
+@inject IDialogService DialogService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid Class="sub-content">
@@ -31,7 +33,7 @@
     <MudItem xs="12" sm="6" md="4">
         <MudGrid>
             <MudItem>
-                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Filter</MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewFilterURL())">New Filter</MudButton>
             </MudItem>
             <MudItem xs="12">
                 <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
@@ -41,12 +43,12 @@
                             OnReloadTable="@((args) => ReloadFilterTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
-    </MudItem>    
+    </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
+@code 
 {
     [CascadingParameter]
     public MainLayout Layout { get; set; }
@@ -68,7 +70,6 @@
 
     protected override void OnParametersSet()
     {
-        @*ToolTips = (ToolTipService.GetToolTipsByCategory("Queues")).ToList();*@
         base.OnParametersSet();
     }
 
@@ -92,6 +93,34 @@
     private void GotoNewReportURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/new/");
+    }
+
+    private async Task GotoNewFilterURL()
+    {
+        var parameters = new DialogParameters { ["Title"] = "New Filter" };
+        var dialog = DialogService.Show<EditReportingFilterDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        Filter filter = (Filter)result.Data;
+
+        if (filter == null)
+        {
+            return;
+        }
+
+        if (filter.type == FilterType.CallState)
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callstates/new/{filter.filterName}");
+        }
+        else
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/userstates/new/{filter.filterName}");
+        }
     }
 
     private async Task ReloadFilterTable(int pageNumber, int pageSize, string searchText)

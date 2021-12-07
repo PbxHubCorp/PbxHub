@@ -1,0 +1,58 @@
+﻿@using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Reporting
+
+@inject IToolTipService ToolTipService
+
+<MudDialog>
+    <TitleContent>
+        <MudGrid>
+            <MudItem xs="12">
+                <MudText Typo="Typo.h5" Align="Align.Center">@Title</MudText>
+            </MudItem>
+        </MudGrid>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <EditReportingFilter @ref="EditFilter" Filter="@FilterModel" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+            Submit
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    [Parameter]
+    public string Title { get; set; }
+
+    private Filter FilterModel { get; set; }
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+    private EditReportingFilter @EditFilter;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+    }
+
+    private void OnSubmitHandler()
+    {
+        if (EditFilter.Validate() == true)
+        {
+            Filter filter = EditFilter.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<Filter>(filter));
+        }
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}
