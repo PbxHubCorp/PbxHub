@@ -153,6 +153,11 @@ namespace PbxHubApi.Controllers
             return soundData != null ? Ok(new Response<SoundData>(soundData)) : BadRequest();
         }
 
+        /// <summary>
+        /// Delete the SoundFile by SoundId
+        /// </summary>
+        /// <param name="soundId"></param>
+        /// <returns></returns>
         [HttpDelete("{soundId}")]
         public async Task<ActionResult> Delete(
             [FromRoute] Guid soundId)

@@ -26,6 +26,12 @@ namespace PbxHubApi.Controllers
             _cs = cs;
         }
 
+        /// <summary>
+        /// Create the UserState with Client ID
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="stateDto"></param>
+        /// <returns></returns>
         [HttpPost("{clientId}")]
         public async Task<ActionResult<UserStateFilterDto>> Create(
             [FromRoute] int clientId, [FromBody] UserStateFilterDto stateDto)
@@ -40,6 +46,11 @@ namespace PbxHubApi.Controllers
             return state != null ? Ok(new Response<UserStateFilterDto>(state, "New UserState was Created Successfully.")) : BadRequest();
         }
 
+        /// <summary>
+        /// Get the UserState by ID
+        /// </summary>
+        /// <param name="stateId"></param>
+        /// <returns></returns>
         [HttpGet("{stateId}")]
         public async Task<ActionResult<UserStateFilterDto>> Get(
             [FromRoute] int stateId)
@@ -48,6 +59,12 @@ namespace PbxHubApi.Controllers
             return state != null ? Ok(new Response<UserStateFilterDto>(state)) : NotFound();
         }
 
+        /// <summary>
+        /// Update the UserState
+        /// </summary>
+        /// <param name="stateId"></param>
+        /// <param name="stateDto"></param>
+        /// <returns></returns>
         [HttpPut("{stateId}")]
         public async Task<ActionResult<UserStateFilterDto>> Update(
             [FromRoute] int stateId, [FromBody] UserStateFilterDto stateDto)
@@ -67,6 +84,11 @@ namespace PbxHubApi.Controllers
             return state != null ? Ok(new Response<UserStateFilterDto>(state, "UserState was Updated Successfully.")) : BadRequest();
         }
 
+        /// <summary>
+        /// Delete the UserState
+        /// </summary>
+        /// <param name="stateId"></param>
+        /// <returns></returns>
         [HttpDelete("{stateId}")]
         public async Task<IActionResult> Delete(
             [FromRoute] int stateId)

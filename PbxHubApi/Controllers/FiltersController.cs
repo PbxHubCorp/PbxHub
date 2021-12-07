@@ -26,6 +26,12 @@ namespace PbxHubApi.Controllers
             _cs = cs;
         }
 
+        /// <summary>
+        /// Create the new Filter with Client ID
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="filterDto"></param>
+        /// <returns></returns>
         [HttpPost("{clientId}")]
         public async Task<ActionResult<FilterDto>> Create(
             [FromRoute] int clientId, [FromBody] FilterDto filterDto)
@@ -40,6 +46,11 @@ namespace PbxHubApi.Controllers
             return filter != null ? Ok(new Response<FilterDto>(filter, "New Filter was Created Successfully.")) : BadRequest();
         }
 
+        /// <summary>
+        /// Get the Filter by ID
+        /// </summary>
+        /// <param name="filterId"></param>
+        /// <returns></returns>
         [HttpGet("{filterId}")]
         public async Task<ActionResult<FilterDto>> Get(
             [FromRoute] int filterId)
@@ -48,6 +59,12 @@ namespace PbxHubApi.Controllers
             return filter != null ? Ok(new Response<FilterDto>(filter)) : NotFound();
         }
 
+
+        /// <summary>
+        /// Delete the Filter with ID
+        /// </summary>
+        /// <param name="filterId"></param>
+        /// <returns></returns>
         [HttpDelete("{filterId}")]
         public async Task<IActionResult> Delete(
             [FromRoute] int filterId)

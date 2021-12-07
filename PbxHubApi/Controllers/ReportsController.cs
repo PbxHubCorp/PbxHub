@@ -26,6 +26,12 @@ namespace PbxHubApi.Controllers
             _cs = cs;
         }
 
+        /// <summary>
+        /// Create the Report with Client ID
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="reportDto"></param>
+        /// <returns></returns>
         [HttpPost("{clientId}")]
         public async Task<ActionResult<ReportDto>> Create(
             [FromRoute] int clientId, [FromBody] ReportDto reportDto)
@@ -40,6 +46,11 @@ namespace PbxHubApi.Controllers
             return report != null ? Ok(new Response<ReportDto>(report, "New Report war Created Successfully.")) : BadRequest();
         }
 
+        /// <summary>
+        /// Get the Report by ID
+        /// </summary>
+        /// <param name="reportId"></param>
+        /// <returns></returns>
         [HttpGet("{reportId}")]
         public async Task<ActionResult<ReportDto>> Get(
             [FromRoute] int reportId)
@@ -48,6 +59,12 @@ namespace PbxHubApi.Controllers
             return report != null ? Ok(new Response<ReportDto>(report)) : NotFound();
         }
 
+        /// <summary>
+        /// Update the Report by ID
+        /// </summary>
+        /// <param name="reportId"></param>
+        /// <param name="reportDto"></param>
+        /// <returns></returns>
         [HttpPut("{reportId}")]
         public async Task<ActionResult<ReportDto>> Update(
             [FromRoute] int reportId, [FromBody] ReportDto reportDto)
@@ -67,6 +84,11 @@ namespace PbxHubApi.Controllers
             return report != null ? Ok(new Response<ReportDto>(report, "Report was Updated Successfully.")) : BadRequest();
         }
 
+        /// <summary>
+        /// Delete the Report
+        /// </summary>
+        /// <param name="reportId"></param>
+        /// <returns></returns>
         [HttpDelete("{reportId}")]
         public async Task<IActionResult> Delete(
             [FromRoute] int reportId)
