@@ -65,6 +65,8 @@ namespace PbxHubApi.Services.Reporting
             {
                 var filter = FilterDto.FromDto(filterDto);
 
+                filter.ClientId = clientId;
+
                 _context.Filters.Add(filter);
 
                 await _context.SaveChangesAsync();

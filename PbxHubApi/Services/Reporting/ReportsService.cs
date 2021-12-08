@@ -67,6 +67,8 @@ namespace PbxHubApi.Services.Reporting
             {
                 var report = ReportDto.FromDto(reportDto);
 
+                report.ClientId = clientId;
+
                 _context.Reports.Add(report);
 
                 await _context.SaveChangesAsync();

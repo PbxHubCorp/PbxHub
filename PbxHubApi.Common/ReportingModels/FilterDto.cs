@@ -1,5 +1,4 @@
-﻿using System;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.ReportingModels
@@ -20,7 +19,6 @@ namespace PbxHubApi.Common.ReportingModels
         public FilterType Type { get; set; }
         [Required]
         public int StateId { get; set; }
-        [Required]
         public int ClientId { get; set; }
 
         public static FilterDto ToDto(Filter _filter) =>

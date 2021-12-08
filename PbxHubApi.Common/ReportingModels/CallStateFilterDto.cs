@@ -57,31 +57,18 @@ namespace PbxHubApi.Common.ReportingModels
         public int StateId { get; set; }
         [Required]
         public CallDirectionType CallDirection { get; set; }
-        [Required]
         public List<int> UserIds { get; set; }
-        [Required]
         public List<int> QueueIds { get; set; }        
-        [Required]
         public List<int> CallFlowIds { get; set; }
-        [Required]
         public List<int> NumberIds { get; set; }
-        [Required]
         public List<int> CallerIds { get; set; }
-        [Required]
         public string TimeSpan { get; set; }
-        [Required]
         public CallResultType CallResult { get; set; }
-        [Required]
         public int MinLength { get; set; }
-        [Required]
         public int MaxLength { get; set; }
-        [Required]
-        public List<FieldType> Fileds { get; set; }
-        [Required]
+        public List<FieldType> Fields { get; set; }
         public IncludeSegmentType IncludeSegment { get; set; }
-        [Required]
         public List<SegmentFieldType> SegmentFields { get; set; }
-        [Required]
         public int ClientId { get; set; }
 
         public static CallStateFilterDto ToDto(CallStateFilter _state) =>
@@ -98,8 +85,8 @@ namespace PbxHubApi.Common.ReportingModels
                 CallResult = (CallResultType)_state.CallResult,
                 MinLength = _state.MinLength,
                 MaxLength = _state.MaxLength,
-                Fileds = ConvertHelper.ConvertStringToFieldList(_state.Fields),
-                IncludeSegment = (IncludeSegmentType)Enum.Parse(typeof(IncludeSegmentType), _state.IncludeSegment),
+                Fields = ConvertHelper.ConvertStringToFieldList(_state.Fields),
+                IncludeSegment = (IncludeSegmentType)Enum.Parse(typeof(IncludeSegmentType), _state.IncludeSegemnt),
                 SegmentFields = ConvertHelper.ConvertStringToSegmentFieldList(_state.SegmentFields),
                 ClientId = _state.ClientId
             };
@@ -118,8 +105,8 @@ namespace PbxHubApi.Common.ReportingModels
                 CallResult = ((int)_stateDto.CallResult),
                 MinLength = _stateDto.MinLength,
                 MaxLength = _stateDto.MaxLength,
-                Fields = ConvertHelper.ConvertFieldListToString(_stateDto.Fileds),
-                IncludeSegment = _stateDto.IncludeSegment.ToString(),
+                Fields = ConvertHelper.ConvertFieldListToString(_stateDto.Fields),
+                IncludeSegemnt = _stateDto.IncludeSegment.ToString(),
                 SegmentFields = ConvertHelper.ConvertSegmentFieldListToString(_stateDto.SegmentFields),
                 ClientId = _stateDto.ClientId
             };
@@ -137,8 +124,8 @@ namespace PbxHubApi.Common.ReportingModels
             state.CallResult = ((int)stateDto.CallResult);
             state.MinLength = stateDto.MinLength;
             state.MaxLength = stateDto.MaxLength;
-            state.Fields = ConvertHelper.ConvertFieldListToString(stateDto.Fileds);
-            state.IncludeSegment = stateDto.IncludeSegment.ToString();
+            state.Fields = ConvertHelper.ConvertFieldListToString(stateDto.Fields);
+            state.IncludeSegemnt = stateDto.IncludeSegment.ToString();
             state.SegmentFields = ConvertHelper.ConvertSegmentFieldListToString(stateDto.SegmentFields);
             state.ClientId = stateDto.ClientId;
         }

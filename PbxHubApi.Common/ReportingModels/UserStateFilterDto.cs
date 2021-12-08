@@ -43,25 +43,15 @@ namespace PbxHubApi.Common.ReportingModels
     public class UserStateFilterDto
     {
         public int StateId { get; set; }
-        [Required]
         public FilterMode FilterMode { get; set; }
-        [Required]
         public StateFilter States { get; set; }
-        [Required]
         public CallCountFilter CallCounts { get; set; } 
-        [Required]
         public CallCountState MissedCallCount { get; set; }
-        [Required]
         public CallCountState AnsweredCallCount { get; set; }
-        [Required]
         public List<int> UserIds { get; set; }
-        [Required]
         public List<int> QueueIds { get; set; }
-        [Required]
         public List<int> NumberIds { get; set; }
-        [Required]
         public List<int> CallerIds { get; set; }
-        [Required]
         public int ClientId { get; set; }
 
         public static UserStateFilterDto ToDto(UserStateFilter _state) =>

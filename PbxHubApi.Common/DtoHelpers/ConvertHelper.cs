@@ -12,6 +12,11 @@ namespace PbxHubApi.Common.DtoHelpers
     {
         public static List<int> ConvertStringToIntList(string str)
         {
+            if (string.IsNullOrEmpty(str))
+            {
+                return null;
+            }
+
             var ret = new List<int>();
             var values = str.Split(',');
 
@@ -25,6 +30,11 @@ namespace PbxHubApi.Common.DtoHelpers
 
         public static string ConvertIntListToString(List<int> values)
         {
+            if (values == null)
+            {
+                return string.Empty;
+            }
+
             string str = string.Empty;
 
             foreach (var v in values)
@@ -32,11 +42,16 @@ namespace PbxHubApi.Common.DtoHelpers
                 str += v.ToString() + ",";
             }
 
-            return str;
+            return str.Remove(str.Length - 1, 1);
         }
 
         public static List<FieldType> ConvertStringToFieldList(string str)
         {
+            if (string.IsNullOrEmpty(str))
+            {
+                return null;
+            }
+
             var ret = new List<FieldType>();
             var values = str.Split(',');
 
@@ -51,18 +66,29 @@ namespace PbxHubApi.Common.DtoHelpers
 
         public static string ConvertFieldListToString(List<FieldType> fields)
         {
+            if (fields == null)
+            {
+                return string.Empty;
+            }
+
             string str = string.Empty;
 
             foreach (var f in fields)
             {
-                str += f.ToString() + ",";
+                
+                str += ((int)f).ToString() + ",";
             }
 
-            return str;
+            return str.Remove(str.Length - 1, 1);
         }
 
         public static List<SegmentFieldType> ConvertStringToSegmentFieldList(string str)
         {
+            if (string.IsNullOrEmpty(str))
+            {
+                return null;
+            }
+
             var ret = new List<SegmentFieldType>();
             var values = str.Split(',');
 
@@ -77,14 +103,19 @@ namespace PbxHubApi.Common.DtoHelpers
 
         public static string ConvertSegmentFieldListToString(List<SegmentFieldType> fields)
         {
+            if (fields == null)
+            {
+                return string.Empty;
+            }
+
             string str = string.Empty;
 
             foreach (var f in fields)
             {
-                str += f.ToString() + ",";
+                str += ((int)f).ToString() + ",";
             }
 
-            return str;
+            return str.Remove(str.Length - 1, 1);
         }
 
         public static FilterMode ConvertStringToFilterMode(string str)

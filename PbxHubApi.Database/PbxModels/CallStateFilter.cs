@@ -26,7 +26,7 @@ namespace PbxHubApi.Database.PbxModels
         public int MinLength { get; set; }
         public int MaxLength { get; set; }
         public string Fields { get; set; }
-        public string IncludeSegment { get; set; }
+        public string IncludeSegemnt { get; set; }
         public string SegmentFields { get; set; }
         [Column(TypeName = "bit")]
         public bool IsDeleted { get; set; }

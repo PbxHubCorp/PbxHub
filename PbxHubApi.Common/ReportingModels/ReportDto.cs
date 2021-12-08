@@ -44,7 +44,6 @@ namespace PbxHubApi.Common.ReportingModels
         [StringLength(50)]
         public string FilterName { get; set; }
         public DateTime Time { get; set; }
-        [Required]
         public int ClientId { get; set; }
 
         public static ReportDto ToDto(Report _report) =>

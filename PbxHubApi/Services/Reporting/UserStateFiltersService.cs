@@ -32,6 +32,8 @@ namespace PbxHubApi.Services.Reporting
             {
                 var state = UserStateFilterDto.FromDto(stateDto);
 
+                state.ClientId = clientId;
+
                 _context.UserStateFilters.Add(state);
 
                 await _context.SaveChangesAsync();
