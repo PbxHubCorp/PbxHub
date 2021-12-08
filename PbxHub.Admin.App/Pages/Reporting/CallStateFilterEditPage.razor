@@ -5,6 +5,7 @@
 @using PbxHub.Common.Queues
 @using PbxHub.Common.CallFlows
 @using PbxHub.Common.NumberRoutes
+@using PbxHub.Common.CallerIdPools
 
 @page "/{ClientId:int}/callstates/{Id:int}"
 @page "/{ClientId:int}/callstates/new/{FilterName}"
@@ -14,18 +15,23 @@
 @inject IReportingService ReportingService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
+@inject NavigationManager Nav
 
 <MudGrid>
-    <MudItem xs="12">
-        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Left">FilterName - @FilterName</MudText>
-    </MudItem>
+    @if (FilterName != null)
+    {
+        <MudItem xs="12">
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Left">FilterName: @FilterName</MudText>
+        </MudItem>
+    }
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
         <CallStateFilterEdit CallStateModel="@CallStateModel" OnSelectUsers="SelectUsers" OnSelectQueues="SelectQueues" OnSelectCallFlows="SelectCallFlows"
-                             OnSelectNumbers="SelectNumbers" OnSelectFields="SelectFields" OnSelectSegmentFields="SelectSegmentFields" />
+                             OnSelectNumbers="SelectNumbers" OnSelectFields="SelectFields" OnSelectSegmentFields="SelectSegmentFields" OnSelectCallerIds="SelectCallerIds"
+                             OnSaveCallStateFilter="SaveCallState" />
     </MudItem>
 </MudGrid>
 
@@ -208,6 +214,39 @@
         StateHasChanged();
     }
 
+    private async Task SelectCallerIds()
+    {
+        List<int> CallerIds = CallStateModel.callerIds == null ? new List<int>() : CallStateModel.callerIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<CallerIdPool> callerIdPools = (List<CallerIdPool>)result.Data;
+
+        if (CallStateModel.callerIds == null)
+        {
+            CallStateModel.callerIds = new List<int>();
+        }
+        else
+        {
+            CallStateModel.callerIds.Clear();
+        }
+
+        foreach (var pool in callerIdPools)
+        {
+            CallStateModel.callerIds.Add(pool.poolId);
+        }
+
+        StateHasChanged();
+    }
+
     private async Task SelectFields()
     {
         List<FieldType> Fields = CallStateModel.fields == null ? new List<FieldType>() : CallStateModel.fields;
@@ -272,5 +311,39 @@
         }
 
         StateHasChanged();
+    }
+
+    private async Task SaveCallState(CallStateFilter callState)
+    {
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+
+            }
+            else
+            {
+                var (_callState, _message) = await ReportingService.CreateCallStateFilter(ClientId, callState);
+                await Layout.AddNotification(_message, NotificationType.Success);
+
+                var filter = new Filter
+                {
+                    filterName = FilterName,
+                    type = FilterType.CallState,
+                    stateId = _callState.stateId,
+                    clientId = ClientId
+                };
+                var (_filter, __message) = await ReportingService.CreateFilter(ClientId, filter);
+                await Layout.AddNotification(__message, NotificationType.Success);
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callstates/{_callState.stateId}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the CallState.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
     }
 }

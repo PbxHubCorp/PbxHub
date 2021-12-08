@@ -15,9 +15,18 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/{ClientId}/filters/{context.filterId}")" Underline="Underline.None" Color="Color.Info">
-                @context.filterName
-            </MudLink>
+            @if (context.type == FilterType.CallState)
+            {
+                <MudLink Href="@($"/{ClientId}/callstates/{context.stateId}")" Underline="Underline.None" Color="Color.Info">
+                    @context.filterName
+                </MudLink>
+            }
+            else
+            {
+                <MudLink Href="@($"/{ClientId}/userstates/{context.stateId}")" Underline="Underline.None" Color="Color.Info">
+                    @context.filterName
+                </MudLink>
+            }
         </MudTd>
         <MudTd DataLabel="Type">@context.typeStr</MudTd>
         <MudTd Class="action">

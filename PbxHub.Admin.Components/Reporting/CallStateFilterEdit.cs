@@ -34,6 +34,9 @@ namespace PbxHub.Admin.Components.Reporting
         public EventCallback OnSelectNumbers { get; set; }
 
         [Parameter]
+        public EventCallback OnSelectCallerIds { get; set; }
+
+        [Parameter]
         public EventCallback OnSelectFields { get; set; }
 
         [Parameter]
@@ -96,6 +99,11 @@ namespace PbxHub.Admin.Components.Reporting
         private async Task OnSelectNumbersHandler()
         {
             await OnSelectNumbers.InvokeAsync();
+        }
+
+        private async Task OnSelectCallerIdsHandler()
+        {
+            await OnSelectCallerIds.InvokeAsync();
         }
 
         private async Task OnSelectFieldsHandler()

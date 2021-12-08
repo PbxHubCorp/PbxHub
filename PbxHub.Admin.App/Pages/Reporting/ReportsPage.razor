@@ -40,6 +40,7 @@
             </MudItem>
             <MudItem xs="12" Class="sub-content">
                 <FilterList ClientId="@ClientId" Filters="@Filters" TotalItems="@TotalFilters" ToolTips="@ToolTips"
+                            OnEditFilter="EditFilter" OnDeleteFilter="DeleteFilter"
                             OnReloadTable="@((args) => ReloadFilterTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
@@ -73,6 +74,11 @@
         base.OnParametersSet();
     }
 
+    private void GotoNewReportURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/new/");
+    }
+
     private async Task ReloadReportTable(int pageNumber, int pageSize, string searchText)
     {
         IsProcessing = true;
@@ -88,11 +94,6 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
-    }
-
-    private void GotoNewReportURL()
-    {
-        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/new/");
     }
 
     private async Task GotoNewFilterURL()
@@ -135,6 +136,41 @@
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditFilter(Filter filter)
+    {
+        if (filter.type == FilterType.CallState)
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callstates/{filter.stateId}");
+        }
+        else
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/userstates/{filter.stateId}");
+        }
+    }
+
+    private async Task DeleteFilter(Filter filter)
+    {
+        MessageText = $"Are you sure you want to remove this Filter \"{filter.filterName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await ReportingService.DeleteFilter(filter.filterId);
+            await Layout.AddNotification("The user was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the user.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

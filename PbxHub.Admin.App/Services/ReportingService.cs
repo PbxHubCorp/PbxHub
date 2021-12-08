@@ -24,13 +24,16 @@ namespace PbxHub.Admin.App.Services
 
         #region ReportFilter
 
-        Task<(IEnumerable<Filter>, int)> GetFilters(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<(IEnumerable<Filter>, int)> GetFilters(int clientId, int pageNumber, int pageSize, string searchText);        
         Task<IEnumerable<Filter>> GetFilters(int clientId);
+        Task<(Filter, string)> CreateFilter(int clientId, Filter filter);
+        Task DeleteFilter(int filterId);
 
         #endregion
 
         #region CallStateFilter
 
+        Task<(CallStateFilter, string)> CreateCallStateFilter(int clientId, CallStateFilter callState);
         Task<CallStateFilter> GetCallStateFilter(int stateId);
 
         #endregion
@@ -152,9 +155,49 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
+        public async Task<(Filter, string)> CreateFilter(int clientId, Filter filter)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.PostJsonAsync<Response<Filter>>(
+                $"/api/Filters/{clientId}",
+                filter);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
+        }
+
+        public async Task DeleteFilter(int filterId)
+        {
+            await TryRefreshToken();
+
+            await _httpClient.DeleteAsync(
+                $"/api/Filters/{filterId}");
+        }
+
         #endregion
 
         #region CallStateFilter
+
+        public async Task<(CallStateFilter, string)> CreateCallStateFilter(int clientId, CallStateFilter callState)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.PostJsonAsync<Response<CallStateFilter>>(
+                $"/api/CallStateFilters/{clientId}",
+                callState);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
+        }
 
         public async Task<CallStateFilter> GetCallStateFilter(int stateId)
         {

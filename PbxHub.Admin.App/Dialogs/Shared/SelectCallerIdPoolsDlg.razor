@@ -4,24 +4,16 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">CallerIdPool List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">CallerIdPool List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleCallerIdPoolList CallerIdPools="@CallerIdPools" SelectedCallerIdPool="@SelectedCallerIdPool" TotalItems="@TotalItems"
-                                          OnSelectedCallerIdPool="SelectCallerIdPool" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleCallerIdPoolList CallerIdPools="@CallerIdPools" SelectedCallerIdPools="@SelectedCallerIds" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                                  OnSelectedCallerIdPools="SelectCallerIdPools" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -38,19 +30,29 @@
     public int ClientId { get; set; }
 
     [Parameter]
-    public CallerIdPool CurrentCallerIdPool { get; set; }
+    public List<int> CallerIds { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
     private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
     private int TotalItems { get; set; }
-    private CallerIdPool SelectedCallerIdPool { get; set; }
+    private HashSet<CallerIdPool> SelectedCallerIds { get; set; }
     private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        MudDialog.Close(DialogResult.Ok<CallerIdPool>(SelectedCallerIdPool));
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<CallerIdPool>>(SelectedCallerIds.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<CallerIdPool>(SelectedCallerIds.First()));
+        }
     }
 
     private void OnCancelHandler()
@@ -67,9 +69,10 @@
             CallerIdPools = callerIdPools.ToList();
             TotalItems = totalItems;
 
-            if (CurrentCallerIdPool != null)
+            foreach (var id in CallerIds)
             {
-                SelectedCallerIdPool = CallerIdPools.Find(x => x.poolId == CurrentCallerIdPool.poolId);
+                var callerId = CallerIdPools.Find(x => x.poolId == id);
+                SelectedCallerIds.Add(callerId);
             }
         }
         catch (Exception)
@@ -78,8 +81,8 @@
         IsProcessing = false;
     }
 
-    private void SelectCallerIdPool(CallerIdPool callerIdPool)
+    private void SelectCallerIdPools(HashSet<CallerIdPool> callerIdPools)
     {
-        SelectedCallerIdPool = callerIdPool;
+        SelectedCallerIds = callerIdPools;
     }
 }

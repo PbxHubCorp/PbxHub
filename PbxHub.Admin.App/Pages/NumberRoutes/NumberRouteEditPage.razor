@@ -106,8 +106,15 @@
 
     private async Task SelectCallerIdPool()
     {
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallerIdPool"] = NumberRoute.callerIdPool };
-        var dialog = DialogService.Show<SelectCallerIdPoolDlg>(null, parameters);
+        List<int> CallerIdPoolIds = new List<int>();
+
+        if (NumberRoute.callerIdPool != null)
+        {
+            CallerIdPoolIds.Add(NumberRoute.callerIdPool.poolId);
+        }
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIdPoolIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
