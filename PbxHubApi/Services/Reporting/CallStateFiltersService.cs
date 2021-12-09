@@ -59,6 +59,11 @@ namespace PbxHubApi.Services.Reporting
                 .Where(x => (x.Id == stateId && x.IsDeleted != true))
                 .FirstOrDefaultAsync();
 
+            if (state == null)
+            {
+                return null;
+            }
+
             stateDto = CallStateFilterDto.ToDto(state);
 
             return stateDto;

@@ -34,7 +34,7 @@ namespace PbxHubApi.Common.ReportingModels
     {
         public bool Queue { get; set; }
         public bool Direct { get; set; }
-        public bool Internal { get; set; }
+        public bool InternalState { get; set; }
         public bool Dialer { get; set; }
         public bool OverallTotal { get; set; }
         public bool IncludedTotal { get; set; }

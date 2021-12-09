@@ -92,6 +92,11 @@ namespace PbxHubApi.Services.Reporting
                 .Where(x => (x.FilterId == filterId) && (x.IsDeleted != true))
                 .FirstOrDefaultAsync();
 
+            if (filter == null)
+            {
+                return null;
+            }
+
             filterDto = FilterDto.ToDto(filter);
 
             return filterDto;

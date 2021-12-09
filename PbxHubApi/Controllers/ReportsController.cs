@@ -55,6 +55,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<ReportDto>> Get(
             [FromRoute] int reportId)
         {
+            if (!await _rs.ReportExistsById(reportId))
+            {
+                return NotFound();
+            }
+
             var report = await _rs.GetReportById(reportId);
             return report != null ? Ok(new Response<ReportDto>(report)) : NotFound();
         }

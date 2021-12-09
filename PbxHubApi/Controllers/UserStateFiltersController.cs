@@ -55,6 +55,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<UserStateFilterDto>> Get(
             [FromRoute] int stateId)
         {
+            if (!await _usfs.UserStateFilterExistsById(stateId))
+            {
+                return NotFound();
+            }
+
             var state = await _usfs.GetUserStateFilterById(stateId);
             return state != null ? Ok(new Response<UserStateFilterDto>(state)) : NotFound();
         }

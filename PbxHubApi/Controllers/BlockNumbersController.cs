@@ -7,6 +7,9 @@ using PbxHubApi.Common.CallBlockingModels;
 
 namespace PbxHubApi.Controllers
 {
+    /// <summary>
+    /// Enables the user to create change and delete BlockNumbers
+    /// </summary>
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]

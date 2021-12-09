@@ -55,6 +55,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<FilterDto>> Get(
             [FromRoute] int filterId)
         {
+            if (!await _fs.FilterExistsById(filterId))
+            {
+                return NotFound();
+            }
+
             var filter = await _fs.GetFilterById(filterId);
             return filter != null ? Ok(new Response<FilterDto>(filter)) : NotFound();
         }

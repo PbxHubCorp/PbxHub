@@ -218,7 +218,7 @@ namespace PbxHubApi.Common.DtoHelpers
             {
                 callCountState.Queue = bitArray[0];
                 callCountState.Direct = bitArray[1];
-                callCountState.Internal = bitArray[2];
+                callCountState.InternalState = bitArray[2];
                 callCountState.Dialer = bitArray[3];
                 callCountState.OverallTotal = bitArray[4];
                 callCountState.IncludedTotal = bitArray[5];
@@ -231,12 +231,12 @@ namespace PbxHubApi.Common.DtoHelpers
         {
             if (callCountState == null)
             {
-                return "000";
+                return "000000";
             }
 
             var queue = callCountState.Queue == true ? "1" : "0";
             var direct = callCountState.Direct == true ? "1" : "0";
-            var internalStr = callCountState.Internal == true ? "1" : "0";
+            var internalStr = callCountState.InternalState == true ? "1" : "0";
             var dialer = callCountState.Dialer == true ? "1" : "0";
             var overallTotal = callCountState.OverallTotal == true ? "1" : "0";
             var includedTotal = callCountState.IncludedTotal == true ? "1" : "0";
