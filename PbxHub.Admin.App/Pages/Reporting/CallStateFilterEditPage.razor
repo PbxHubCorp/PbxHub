@@ -31,7 +31,7 @@
         }
         <CallStateFilterEdit CallStateModel="@CallStateModel" OnSelectUsers="SelectUsers" OnSelectQueues="SelectQueues" OnSelectCallFlows="SelectCallFlows"
                              OnSelectNumbers="SelectNumbers" OnSelectFields="SelectFields" OnSelectSegmentFields="SelectSegmentFields" OnSelectCallerIds="SelectCallerIds"
-                             OnSaveCallStateFilter="SaveCallState" />
+                             OnSaveCallStateFilter="SaveCallState" OnDiscardCallStateFilter="DiscardCallState" />
     </MudItem>
 </MudGrid>
 
@@ -320,7 +320,8 @@
         {
             if (IsEditPage)
             {
-
+                var (_callState, _message) = await ReportingService.UpdateCallStateFilter(Id, callState);
+                await Layout.AddNotification(_message, NotificationType.Success);
             }
             else
             {
@@ -345,5 +346,10 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task DiscardCallState()
+    {
+        await InitCallStateModel();
     }
 }

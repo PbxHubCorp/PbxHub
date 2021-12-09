@@ -33,8 +33,19 @@ namespace PbxHub.Admin.App.Services
 
         #region CallStateFilter
 
-        Task<(CallStateFilter, string)> CreateCallStateFilter(int clientId, CallStateFilter callState);
+        Task<(CallStateFilter, string)> CreateCallStateFilter(int clientId, CallStateFilter callState);        
         Task<CallStateFilter> GetCallStateFilter(int stateId);
+        Task<(CallStateFilter, string)> UpdateCallStateFilter(int stateId, CallStateFilter callState);
+        Task DeleteCallStateFilter(int stateId);
+
+        #endregion
+
+        #region UserStateFilter
+
+        Task<(UserStateFilter, string)> CreateUserStateFilter(int clientId, UserStateFilter callState);        
+        Task<UserStateFilter> GetUserStateFilter(int stateId);
+        Task<(UserStateFilter, string)> UpdateUserStateFilter(int stateId, UserStateFilter userState);
+        Task DeleteUserStateFilter(int stateId);
 
         #endregion
 
@@ -212,6 +223,89 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
+        }
+
+        public async Task<(CallStateFilter, string)> UpdateCallStateFilter(int stateId, CallStateFilter callState)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.PutJsonAsync<Response<CallStateFilter>>(
+                $"/api/CallStateFilters/{stateId}",
+                callState);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
+        }
+
+        public async Task DeleteCallStateFilter(int stateId)
+        {
+            await TryRefreshToken();
+
+            await _httpClient.DeleteAsync(
+                $"/api/CallStateFilters/{stateId}");
+        }
+
+        #endregion
+
+        #region UserStateFilter
+
+        public async Task<(UserStateFilter, string)> CreateUserStateFilter(int clientId, UserStateFilter userState)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.PostJsonAsync<Response<UserStateFilter>>(
+                $"/api/UserStateFilters/{clientId}",
+                userState);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
+        }
+
+        public async Task<UserStateFilter> GetUserStateFilter(int stateId)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.GetJsonAsync<Response<UserStateFilter>>(
+                $"/api/UserStateFilters/{stateId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(UserStateFilter, string)> UpdateUserStateFilter(int stateId, UserStateFilter userState)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.PutJsonAsync<Response<UserStateFilter>>(
+                $"/api/UserStateFilters/{stateId}",
+                userState);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
+        }
+
+        public async Task DeleteUserStateFilter(int stateId)
+        {
+            await TryRefreshToken();
+
+            await _httpClient.DeleteAsync(
+                $"/api/UserStateFilters/{stateId}");
         }
 
         #endregion
