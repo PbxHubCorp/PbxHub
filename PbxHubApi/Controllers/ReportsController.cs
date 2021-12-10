@@ -43,7 +43,7 @@ namespace PbxHubApi.Controllers
 
             var report = await _rs.CreateReport(clientId, reportDto);
 
-            return report != null ? Ok(new Response<ReportDto>(report, "New Report war Created Successfully.")) : BadRequest();
+            return report != null ? Ok(new Response<ReportDto>(report, "New Report was Created Successfully.")) : BadRequest();
         }
 
         /// <summary>

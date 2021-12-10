@@ -634,6 +634,8 @@ namespace PbxHubApi.Database.Contexts.SqlServer
             modelBuilder.Entity<Report>(entity =>
             {
                 entity.Property(e => e.Name).IsUnicode(false);
+
+                entity.Property(e => e.Time).HasDefaultValueSql("(getutcdate())");
             });
 
             modelBuilder.Entity<Filter>(entity =>
