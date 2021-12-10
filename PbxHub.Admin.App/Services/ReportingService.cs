@@ -19,6 +19,10 @@ namespace PbxHub.Admin.App.Services
 
         Task<(IEnumerable<Report>, int)> GetReports(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Report>> GetReports(int clientId);
+        Task<(Report, string)> CreateReport(int clientId, Report report);
+        Task<Report> GetReport(int reportId);
+        Task<(Report, string)> UpdateReport(int reportId, Report report);
+        Task DeleteReport(int reportId);
 
         #endregion
 
@@ -130,6 +134,61 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
+        }
+
+        public async Task<(Report, string)> CreateReport(int clientId, Report report)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.PostJsonAsync<Response<Report>>(
+                $"/api/Reports/{clientId}",
+                report);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
+        }
+
+        public async Task<Report> GetReport(int reportId)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.GetJsonAsync<Response<Report>>(
+                $"/api/Reports/{reportId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
+        public async Task<(Report, string)> UpdateReport(int reportId, Report report)
+        {
+            await TryRefreshToken();
+
+            var response = await _httpClient.PutJsonAsync<Response<Report>>(
+                $"/api/Reports/{reportId}",
+                report);
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.Message);
+        }
+
+        public async Task DeleteReport(int reportId)
+        {
+            await TryRefreshToken();
+
+            await _httpClient.DeleteAsync(
+                $"/api/Reports/{reportId}");
         }
 
         #endregion

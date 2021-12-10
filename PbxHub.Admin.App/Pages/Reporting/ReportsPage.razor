@@ -26,6 +26,7 @@
             </MudItem>
             <MudItem xs="12" Class="sub-content">
                 <ReportList ClientId="@ClientId" Reports="@Reports" TotalItems="@TotalReports" ToolTips="@ToolTips"
+                            OnEditReport="EditReport" OnDeleteReport="DeleteReport"
                             OnReloadTable="@((args) => ReloadReportTable(args.Item1, args.Item2, args.Item3))" />
             </MudItem>
         </MudGrid>
@@ -91,6 +92,34 @@
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditReport(Report report)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/{report.reportId}");
+    }
+
+    private async Task DeleteReport(Report report)
+    {
+        MessageText = $"Are you sure you want to remove this Report \"{report.reportName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await ReportingService.DeleteReport(report.reportId);
+            await Layout.AddNotification("The Report was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the filter.", NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

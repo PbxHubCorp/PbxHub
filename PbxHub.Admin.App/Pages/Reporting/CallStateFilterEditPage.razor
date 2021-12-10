@@ -18,6 +18,9 @@
 @inject NavigationManager Nav
 
 <MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+    </MudItem>
     @if (FilterName != null)
     {
         <MudItem xs="12">
@@ -80,6 +83,11 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/reporting");
     }
 
     private async Task SelectUsers()

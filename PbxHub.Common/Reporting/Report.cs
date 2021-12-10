@@ -46,6 +46,10 @@ namespace PbxHub.Common.Reporting
             {
                 return Enum.GetName<Delivery>(delivery);
             }
+            set
+            {
+                delivery = Enum.Parse<Delivery>(value);
+            }
         }
 
         public string typeStr
@@ -54,6 +58,10 @@ namespace PbxHub.Common.Reporting
             {
                 return Enum.GetName<ReportType>(type);
             }
+            set
+            {
+                type = Enum.Parse<ReportType>(value);
+            }
         }
 
         public string scheduleStr
@@ -61,6 +69,10 @@ namespace PbxHub.Common.Reporting
             get
             {
                 return Enum.GetName<Schedule>(schedule);
+            }
+            set
+            {
+                schedule = Enum.Parse<Schedule>(value);
             }
         }
     }
