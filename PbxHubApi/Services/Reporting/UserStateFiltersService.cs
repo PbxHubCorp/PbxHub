@@ -50,10 +50,6 @@ namespace PbxHubApi.Services.Reporting
 
         public async Task<UserStateFilterDto> GetUserStateFilterById(int stateId)
         {
-            var stateDto = new UserStateFilterDto();
-
-            stateDto.StateId = stateId;
-
             var state = await _context.UserStateFilters
                 .AsNoTracking()
                 .Where(x => (x.IsDeleted != true && x.Id == stateId))
@@ -64,9 +60,7 @@ namespace PbxHubApi.Services.Reporting
                 return null;
             }
 
-            stateDto = UserStateFilterDto.ToDto(state);
-
-            return stateDto;
+            return UserStateFilterDto.ToDto(state);
         }
 
         public async Task<UserStateFilterDto> UpdateUserStateFilter(int stateId, UserStateFilterDto stateDto)

@@ -87,6 +87,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<NumberRoute>> Get(
             [FromRoute] int numberRouteId)
         {
+            if (!await _nrs.NumberRouteExistsById(numberRouteId))
+            {
+                return NotFound();
+            }
+
             var nr = await _nrs.GetNumberRouteById(numberRouteId);
             return nr != null ? Ok(new Response<NumberRoute>(nr)) : NotFound();
         }

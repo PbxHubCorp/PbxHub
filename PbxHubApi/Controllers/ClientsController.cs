@@ -129,6 +129,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<ClientDto>> Get(
             [FromRoute] int clientId)
         {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return NotFound();
+            }
+
             var client = await _cs.GetClientById(clientId);
             return client != null ? Ok(new Response<ClientDto>(client)) : NotFound();
         }

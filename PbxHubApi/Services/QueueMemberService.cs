@@ -43,6 +43,12 @@ namespace PbxHubApi.Services
         public async Task<QueueMemberDto> GetQueueMemberById(int memberId)
         {
             var pbxQueueMember = await _context.PbxqueueMembers.FindAsync(memberId);
+
+            if (pbxQueueMember == null)
+            {
+                return null;
+            }
+
             return QueueMemberDto.ToDto(pbxQueueMember);
         }
 

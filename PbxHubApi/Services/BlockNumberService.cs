@@ -111,6 +111,11 @@ namespace PbxHubApi.Services
                 .Where(x => x.Id == blockNumberId)
                 .FirstOrDefaultAsync();
 
+            if (abuse == null)
+            {
+                return null;
+            }
+
             BN.EntryDate = abuse.EntryDate;
 
             if (abuse.Inbound == true)

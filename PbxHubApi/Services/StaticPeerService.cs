@@ -76,9 +76,12 @@ namespace PbxHubApi.Services
             var pbxPeer = await _context.PbxStaticPeers
                 .FirstAsync(x => x.StaticPeerId == staticPeerId);
 
-            var ret = StaticPeerDto.ToDto(pbxPeer);
+            if (pbxPeer == null)
+            {
+                return null;
+            }
 
-            return ret;
+            return StaticPeerDto.ToDto(pbxPeer);
         }
 
         public async Task<StaticPeerDto> UpdateStaticPeer(int staticPeerId, StaticPeerDto staticPeer)

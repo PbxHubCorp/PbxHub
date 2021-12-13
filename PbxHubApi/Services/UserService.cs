@@ -166,6 +166,12 @@ namespace PbxHubApi.Services
         public async Task<UserDto> GetPhoneUserById(int userId)
         {
             var phoneUser = await _context.PhoneUsers.FindAsync(userId);
+
+            if (phoneUser == null)
+            {
+                return null;
+            }
+
             var ret = UserDto.ToDto(phoneUser);
             var pi = await _context.LoginUsers
                 .AsNoTracking()

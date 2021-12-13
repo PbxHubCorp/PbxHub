@@ -113,6 +113,12 @@ namespace PbxHubApi.Services
         public async Task<ClientDto> GetClientById(int clientId)
         {
             var client = await _context.Clients.FindAsync(clientId);
+
+            if (client == null)
+            {
+                return null;
+            }
+
             return ClientDto.ToDto(client);
         }
 

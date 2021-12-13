@@ -92,6 +92,12 @@ namespace PbxHubApi.Services
         public async Task<QueueDto> GetQueueById(int queueId)
         {
             var queue = await _context.Pbxqueues.FindAsync(queueId);
+
+            if (queue == null)
+            {
+                return null;
+            }
+
             var ret = QueueDto.ToDto(queue);
             var queueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
             ret.QueueType = QueueTypeDto.ToDto(queueType);

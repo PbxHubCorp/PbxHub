@@ -67,6 +67,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<CallFlow>> Get(
             [FromRoute] int callFlowId)
         {
+            if (!await _cfs.CallFlowExistsById(callFlowId))
+            {
+                return NotFound();
+            }
+
             var callFlow = await _cfs.GetCallFlowById(callFlowId);
             return callFlow != null ? Ok(new Response<CallFlow>(callFlow)) : NotFound();
         }

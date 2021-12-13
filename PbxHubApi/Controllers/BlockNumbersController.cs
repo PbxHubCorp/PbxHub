@@ -59,6 +59,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<BlockNumber>> Get(
             [FromRoute] int blockNumberId)
         {
+            if (!await _bns.BlockNumberExistsById(blockNumberId))
+            {
+                return NotFound();
+            }
+
             var blockNumber = await _bns.GetBlockNumberById(blockNumberId);
             return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber)) : NotFound();
         }

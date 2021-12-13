@@ -76,6 +76,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<StaticPeerDto>> Get(
             [FromRoute] int staticPeerId)
         {
+            if (!await _sps.StaticPeerExistsById(staticPeerId))
+            {
+                return NotFound();
+            }
+
             var staticPeer = await _sps.GetStaticPeerById(staticPeerId);
             return staticPeer != null ? Ok(new Response<StaticPeerDto>(staticPeer)) : NotFound();
         }

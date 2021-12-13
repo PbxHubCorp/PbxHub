@@ -205,7 +205,7 @@ namespace PbxHubApi.Controllers
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:ValidIssuer"],
                 audience: _config["Jwt:ValidAudience"],
-                expires: DateTime.UtcNow.AddHours(1),
+                expires: DateTime.UtcNow.AddHours(12),
                 claims: claims,
                 signingCredentials: credentials);
 
@@ -218,7 +218,7 @@ namespace PbxHubApi.Controllers
                 IsUsed = false,
                 UserId = userDto.UserId,
                 AddedDate = DateTime.UtcNow,
-                ExpiryDate = DateTime.UtcNow.AddHours(1),
+                ExpiryDate = DateTime.UtcNow.AddHours(12),
                 IsRevoked = false,
                 Token = RandomString(25) + Guid.NewGuid()
             };

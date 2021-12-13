@@ -76,6 +76,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<MonitorStorageLocationDto>> Get(
             [FromRoute] int monitorStorageLocationId)
         {
+            if (!await _msls.MonitorStorageLocationExistsById(monitorStorageLocationId))
+            {
+                return NotFound();
+            }
+
             var monitorStorageLocation = await _msls.GetMonitorStorageLocationById(monitorStorageLocationId);
             return monitorStorageLocation != null ? Ok(new Response<MonitorStorageLocationDto>(monitorStorageLocation)) : NotFound();
         }

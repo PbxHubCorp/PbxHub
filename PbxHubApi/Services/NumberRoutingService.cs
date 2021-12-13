@@ -178,6 +178,11 @@ namespace PbxHubApi.Services
                 .Where(x => x.NumberPoolId == routeId)
                 .FirstOrDefaultAsync();
 
+            if (np == null)
+            {
+                return null;
+            }
+
             return await ToNumberRoute(np);
         }
 

@@ -76,9 +76,12 @@ namespace PbxHubApi.Services
             var monitorStorageLocation = await _context.MonitorStorageLocations
                 .FirstAsync(x => x.MonitorStorageLocationId == monitorStorageLocationId);
 
-            var ret = MonitorStorageLocationDto.ToDto(monitorStorageLocation);
+            if (monitorStorageLocation == null)
+            {
+                return null;
+            }
 
-            return ret;
+            return MonitorStorageLocationDto.ToDto(monitorStorageLocation);
         }
 
         public async Task<MonitorStorageLocationDto> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocationDto monitorStorageLocationDto)

@@ -63,6 +63,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<QueueDto>> Get(
             [FromRoute] int queueId)
         {
+            if (!await _qs.QueueExistsById(queueId))
+            {
+                return NotFound();
+            }
+
             var queue = await _qs.GetQueueById(queueId);
             return queue != null ? Ok(new Response<QueueDto>(queue)) : NotFound() ;
         }

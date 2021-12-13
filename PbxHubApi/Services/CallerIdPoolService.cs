@@ -142,6 +142,11 @@ namespace PbxHubApi.Services
                 .Where(x => x.NumberPoolNameId == poolId)
                 .FirstOrDefaultAsync();
 
+            if (np == null)
+            {
+                return null;
+            }
+
             cp.PoolId = np.NumberPoolNameId;
             cp.PoolName = np.NumberPoolName1;
             cp.ClientId = np.ClientId;
