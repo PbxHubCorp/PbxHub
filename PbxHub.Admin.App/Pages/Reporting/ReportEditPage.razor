@@ -46,6 +46,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
         await InitReportModel();
     }
 

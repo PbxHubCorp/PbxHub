@@ -27,10 +27,10 @@
         <MudTd DataLabel="FilterName">@context.filterName</MudTd>
         <MudTd DataLabel="Schedule">@context.scheduleStr</MudTd>
         <MudTd Class="action">
-            <MudTooltip Text="@GetToolTip("Edit Queue")">
+            <MudTooltip Text="@GetToolTip("Edit Report")">
                 <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
             </MudTooltip>
-            <MudTooltip Text="@GetToolTip("Delete Queue")">
+            <MudTooltip Text="@GetToolTip("Delete Report")">
                 <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
             </MudTooltip>
         </MudTd>

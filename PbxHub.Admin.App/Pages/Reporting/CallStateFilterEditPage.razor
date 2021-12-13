@@ -32,7 +32,7 @@
         {
             <DataLoading />
         }
-        <CallStateFilterEdit CallStateModel="@CallStateModel" OnSelectUsers="SelectUsers" OnSelectQueues="SelectQueues" OnSelectCallFlows="SelectCallFlows"
+        <CallStateFilterEdit CallStateModel="@CallStateModel" ToolTips="@ToolTips" OnSelectUsers="SelectUsers" OnSelectQueues="SelectQueues" OnSelectCallFlows="SelectCallFlows"
                              OnSelectNumbers="SelectNumbers" OnSelectFields="SelectFields" OnSelectSegmentFields="SelectSegmentFields" OnSelectCallerIds="SelectCallerIds"
                              OnSaveCallStateFilter="SaveCallState" OnDiscardCallStateFilter="DiscardCallState" />
     </MudItem>
@@ -55,11 +55,13 @@
     public string FilterName { get; set; }
 
     private CallStateFilter CallStateModel { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
     private bool IsProcessing { get; set; }
     private bool IsEditPage { get => Id > 0; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
         await InitCallStateModel();
     }
 

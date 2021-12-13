@@ -30,10 +30,10 @@
         </MudTd>
         <MudTd DataLabel="Type">@context.typeStr</MudTd>
         <MudTd Class="action">
-            <MudTooltip Text="@GetToolTip("Edit Queue")">
+            <MudTooltip Text="@GetToolTip("Edit Filter")">
                 <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
             </MudTooltip>
-            <MudTooltip Text="@GetToolTip("Delete Queue")">
+            <MudTooltip Text="@GetToolTip("Delete Filter")">
                 <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
             </MudTooltip>
         </MudTd>

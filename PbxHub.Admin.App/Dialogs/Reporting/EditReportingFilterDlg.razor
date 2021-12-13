@@ -39,6 +39,7 @@
 
     protected override void OnParametersSet()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
         base.OnParametersSet();
     }
 
