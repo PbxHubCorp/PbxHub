@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Linq;
 using MudBlazor;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.Shared;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
@@ -33,6 +35,9 @@ namespace PbxHub.Admin.Components.CallFlows
         [Inject]
         public IDialogService DialogService { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private List<Step> Steps { get; set; }
         private List<Extension> Extensions { get; set; }
 
@@ -40,10 +45,57 @@ namespace PbxHub.Admin.Components.CallFlows
         {
             if (CallFlowModel != null)
             {
-                Steps = CallFlowModel.steps;
-                Extensions = CallFlowModel.extensions;
+                Arranges(CallFlowModel.steps, CallFlowModel.extensions);
             }
             base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
+        protected void Arranges(List<Step> steps, List<Extension> extensions)
+        {
+            Steps = new List<Step>();
+            Extensions = new List<Extension>();
+
+            extensions = (extensions.OrderByDirection(SortDirection.Ascending, e => e.name)).ToList();
+            var extension = extensions.Find(e => e.name.ToLower() == "start");
+            Extensions.Add(extension);
+
+            foreach(var ex in extensions)
+            {
+                if (ex.name.ToLower() == "start")
+                {
+                    continue;
+                }
+                Extensions.Add(ex);
+            }
+
+            foreach(var ex in Extensions)
+            {
+                var exSteps = steps
+                .FindAll(s => s.stepExtensionName.ToLower() == ex.name)
+                .OrderByDirection(SortDirection.Ascending, st => st.stepNumber)
+                .ToList();
+
+                Steps.AddRange(exSteps);
+            }
         }
 
         private async Task OnEditStepHandler(Step step)

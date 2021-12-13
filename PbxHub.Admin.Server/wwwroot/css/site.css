@@ -39,6 +39,11 @@ app {
     background-color: #2196f3;
 }
 
+.internal-line {
+    height: 1px;
+    background-color: #27272f;
+}
+
 .sub-content {
     min-height: 600px;
     position: relative;
@@ -233,4 +238,12 @@ app {
     td.mud-table-cell.action:before {
         content: normal;
     }
+}
+
+.mud-tooltip-root {
+    width: 100%;
+}
+
+.mud-table-cell.action {
+    display: flex;
 }

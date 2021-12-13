@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System.Collections.Generic;
+using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
@@ -8,19 +10,39 @@ namespace PbxHub.Admin.Components.CallFlows
         [Parameter]
         public string ExtensionName { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        public string OnSubmit()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
+            return ValidSuccess;
+        }
+
+        public string OnSubmit()
+        {
+            return ExtensionName;
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
             {
-                return ExtensionName;
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
             }
             else
             {
-                return null;
+                return tooltip.description;
             }
         }
 

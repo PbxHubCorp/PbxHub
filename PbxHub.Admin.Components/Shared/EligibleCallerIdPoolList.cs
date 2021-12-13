@@ -16,15 +16,17 @@ namespace PbxHub.Admin.Components.Shared
         public int TotalItems { get; set; }
 
         [Parameter]
-        public CallerIdPool SelectedCallerIdPool { get; set; }
+        public bool IsMultiple { get; set; }
+
+        [Parameter]
+        public HashSet<CallerIdPool> SelectedCallerIdPools { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<CallerIdPool> OnSelectedCallerIdPool { get; set; }
+        public EventCallback<HashSet<CallerIdPool>> OnSelectedCallerIdPools { get; set; }
 
-        private HashSet<CallerIdPool> SelectedCallerIdPools { get; set; }
         private MudTable<CallerIdPool> table;
         private string SearchText = null;
 
@@ -33,12 +35,6 @@ namespace PbxHub.Admin.Components.Shared
             if (SelectedCallerIdPools == null)
             {
                 SelectedCallerIdPools = new HashSet<CallerIdPool>();
-            }
-
-            if (SelectedCallerIdPool != null)
-            {
-                SelectedCallerIdPools.Clear();
-                SelectedCallerIdPools.Add(SelectedCallerIdPool);
             }
 
             base.OnParametersSet();
@@ -69,19 +65,26 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task OnSelectedItemsChanged(HashSet<CallerIdPool> selectedCallerIdPools)
         {
-            if (selectedCallerIdPools.Count > 0)
+            if (IsMultiple == false)
             {
-                SelectedCallerIdPool = selectedCallerIdPools.Last();
-                SelectedCallerIdPools.Clear();
-                SelectedCallerIdPools.Add(SelectedCallerIdPool);
+                if (selectedCallerIdPools.Count > 0)
+                {
+                    var callerIdPool = selectedCallerIdPools.Last();
+                    SelectedCallerIdPools.Clear();
+                    SelectedCallerIdPools.Add(callerIdPool);
+                }
+                else
+                {
+                    SelectedCallerIdPools.Clear();
+                }
             }
             else
             {
-                SelectedCallerIdPools.Clear();
-                SelectedCallerIdPool = null;
+                SelectedCallerIdPools = selectedCallerIdPools;
             }
+            
 
-            await OnSelectedCallerIdPool.InvokeAsync(SelectedCallerIdPool);
+            await OnSelectedCallerIdPools.InvokeAsync(SelectedCallerIdPools);
         }
     }
 }

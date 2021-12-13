@@ -1,5 +1,7 @@
 ﻿@using PbxHub.Admin.Components.Users
 
+@inject IToolTipService ToolTipService
+
 <MudDialog>
     <TitleContent>
         <MudGrid>
@@ -7,18 +9,19 @@
                 <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Setting the Ring Time</MudText>
             </MudItem>
         </MudGrid>
-        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EditRingTime @ref="EditRingTime" RingTime="@RingTime" />
+        <EditRingTime @ref="EditRingTime" RingTime="@RingTime" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
-            Submit Changes
+            Submit
         </MudButton>
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
             Cancel
@@ -33,13 +36,23 @@
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+
     private EditRingTime EditRingTime { get; set; }
     private bool IsProcessing { get; set; }
 
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
+    }
+
     private void OnSubmitHandler()
     {
-        int ringTime = EditRingTime.OnSubmit();
-        MudDialog.Close(DialogResult.Ok<int>(ringTime));
+        if (EditRingTime.Validate() == true)
+        {
+            int ringTime = EditRingTime.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<int>(ringTime));
+        }
     }
 
     private void OnCancelHandler()

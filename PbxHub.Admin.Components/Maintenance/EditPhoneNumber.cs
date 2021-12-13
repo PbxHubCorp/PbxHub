@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Clients;
 using PbxHub.Common.NumberRoutes;
-
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
@@ -19,6 +19,9 @@ namespace PbxHub.Admin.Components.Maintenance
 
         [Parameter]
         public List<Client> Clients { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private long PhoneNumber { get; set; } = 11111111111;
         private int ClientId { get; set; }
@@ -41,31 +44,51 @@ namespace PbxHub.Admin.Components.Maintenance
             return base.OnParametersSetAsync();
         }
 
-        public PhoneNumber OnSubmit()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
+            return ValidSuccess;
+        }
+
+        public PhoneNumber OnSubmit()
+        {
+            Client client = Clients.Find(x => x.clientName == ClientName);
+
+            if (IsEdit)
             {
-                Client client = Clients.Find(x => x.clientName == ClientName);
-
-                if (IsEdit)
-                {
-                    RootPhoneNumber.phoneNumber.clientId = client.clientId;
-                    return RootPhoneNumber.phoneNumber;
-                }
-                else
-                {
-                    PhoneNumber phoneNumber = new PhoneNumber
-                    {
-                        clientId = client.clientId,
-                        phoneNumber1 = PhoneNumber,
-                        entryDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
-                    };
-
-                    return phoneNumber;
-                }
+                RootPhoneNumber.phoneNumber.clientId = client.clientId;
+                return RootPhoneNumber.phoneNumber;
             }
-            return null;
+            else
+            {
+                PhoneNumber phoneNumber = new PhoneNumber
+                {
+                    clientId = client.clientId,
+                    phoneNumber1 = PhoneNumber,
+                    entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+                };
+
+                return phoneNumber;
+            }
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
         }
 
         private string ValidatePhoneNumber(long phoneNumber)

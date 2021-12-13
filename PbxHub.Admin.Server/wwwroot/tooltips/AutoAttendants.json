@@ -1,0 +1,182 @@
+[
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Name",
+    "description": "Input the name of AutoAttendant"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Time Zone",
+    "description": "Select the Time Zone with Edit Button"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Open Hours 1",
+    "description": "Edit the Open Hours"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Open Hours 2",
+    "description": "Edit the Open Hours"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Open Hours 3",
+    "description": "Edit the Open Hours"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "DID",
+    "description": "Show the DID list"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Open Greeting",
+    "description": "Input Greeting text for Opening"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Closed Greeting",
+    "description": "Input Greeting text for Closing"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Open Greeting Music",
+    "description": "Upload the Greeting Music for Opening"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Closed Greeting Music",
+    "description": "Upload the Greeting Music for Opening"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Select Music",
+    "description": "Select Music File"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Upload Music",
+    "description": "Upload Music File"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "TTS For Greeting",
+    "description": "Change the TTS Type"
+  },
+  {
+    "type": "Button",
+    "category": "AutoAttendants",
+    "name": "Submit Changes",
+    "description": "Save the AutoAttendant"
+  },
+  {
+    "type": "Button",
+    "category": "AutoAttendants",
+    "name": "Discard Changes",
+    "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Edit AutoAttendant",
+    "description": "Edit AutoAttendant"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Delete AutoAttendant",
+    "description": "Delete AutoAttendant"
+  },
+  {
+    "type": "DateTimePicker",
+    "category": "AutoAttendants",
+    "name": "Open Time",
+    "description": "Select the Open Time"
+  },
+  {
+    "type": "DateTimePicker",
+    "category": "AutoAttendants",
+    "name": "Close Time",
+    "description": "Select the Close Time"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Sun",
+    "description": "Select Sunday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Mon",
+    "description": "Select Monday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Tue",
+    "description": "Select Tuesday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Wed",
+    "description": "Select Wednesday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Thu",
+    "description": "Select Thursday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Fri",
+    "description": "Select Friday"
+  },
+  {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Sat",
+    "description": "Select Saturday"
+  },
+  {
+    "type": "IconButton",
+    "category": "AutoAttendants",
+    "name": "Edit Routing",
+    "description": "Edit Routing"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Destination Type",
+    "description": "Select the Type of Destination"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "Destination",
+    "description": "Select the Destination"
+  },
+  {
+    "type": "InputField",
+    "category": "AutoAttendants",
+    "name": "TransferMessage",
+    "description": "Input the TransferMessage"
+  }
+]

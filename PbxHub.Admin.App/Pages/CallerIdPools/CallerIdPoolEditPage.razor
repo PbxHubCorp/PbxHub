@@ -7,6 +7,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,7 +19,7 @@
         {
             <DataLoading />
         }
-        <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool" PoolTypes="@PoolTypes" OnSaveCallerIdPool="SaveCallerIdPool" OnDiscardCallerIdPool="DiscardCallerIdPool" />
+        <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool" PoolTypes="@PoolTypes" ToolTips="@ToolTips" OnSaveCallerIdPool="SaveCallerIdPool" OnDiscardCallerIdPool="DiscardCallerIdPool" />
     </MudItem>
 </MudGrid>
 
@@ -40,9 +41,11 @@
     private CallerIdPool CallerIdPool { get; set; }
     private List<PoolType> PoolTypes { get; set; } = new List<PoolType>();
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallerIdPools")).ToList();
         await InitCallerIdPoolModel();
     }
 

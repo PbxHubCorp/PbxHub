@@ -16,15 +16,17 @@ namespace PbxHub.Admin.Components.Shared
         public int TotalItems { get; set; }
 
         [Parameter]
-        public User SelectedUser { get; set; }
+        public bool IsMultiple { get; set; }
+
+        [Parameter]
+        public HashSet<User> SelectedUsers { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<User> OnSelectedUser { get; set; }
-
-        private HashSet<User> SelectedUsers { get; set; }
+        public EventCallback<HashSet<User>> OnSelectedUsers { get; set; }
+                
         private MudTable<User> table;
         private string SearchText = null;
 
@@ -33,12 +35,6 @@ namespace PbxHub.Admin.Components.Shared
             if (SelectedUsers == null)
             {
                 SelectedUsers = new HashSet<User>();
-            }
-
-            if (SelectedUser != null)
-            {
-                SelectedUsers.Clear();
-                SelectedUsers.Add(SelectedUser);
             }
 
             base.OnParametersSet();
@@ -66,19 +62,25 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task OnSelectedItemsChanged(HashSet<User> selectedUsers)
         {
-            if (selectedUsers.Count > 0)
+            if (IsMultiple == false)
             {
-                SelectedUser = selectedUsers.Last();
-                SelectedUsers.Clear();
-                SelectedUsers.Add(SelectedUser);
+                if (selectedUsers.Count > 0)
+                {
+                    var user = selectedUsers.Last();
+                    SelectedUsers.Clear();
+                    SelectedUsers.Add(user);
+                }
+                else
+                {
+                    SelectedUsers.Clear();
+                }
             }
             else
             {
-                SelectedUsers.Clear();
-                SelectedUser = null;
+                SelectedUsers = selectedUsers;
             }
-
-            await OnSelectedUser.InvokeAsync(SelectedUser);
+            
+            await OnSelectedUsers.InvokeAsync(SelectedUsers);
         }
     }
 }

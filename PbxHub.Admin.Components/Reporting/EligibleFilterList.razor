@@ -1,0 +1,19 @@
+﻿@using PbxHub.Common.Reporting
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedFilters"
+          MultiSelection="true" SelectedItemsChanged="@((HashSet<Filter> selectedFilters) => OnSelectedItemsChanged(selectedFilters))"
+          ServerData="@(new Func<TableState, Task<TableData<Filter>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="filter_name" T="Filter">Name</MudTableSortLabel></MudTh>
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">@context.filterName</MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+    </PagerContent>
+</MudTable>

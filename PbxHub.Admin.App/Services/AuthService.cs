@@ -62,8 +62,6 @@ namespace PbxHub.Admin.App.Services
 
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, authResult.token);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, authResult.refreshToken);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, authResult.expiration);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, authResult.darkMode);
 
             (_authStateProvider as AuthStateProvider).MakeUserAsAuthenticated();
 
@@ -96,8 +94,6 @@ namespace PbxHub.Admin.App.Services
 
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, result.token);
             await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_EXPIRATION, result.expiration);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, result.darkMode);
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", result.token);
 
@@ -108,9 +104,7 @@ namespace PbxHub.Admin.App.Services
         {
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_REFRESHTOKEN);
-            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_EXPIRATION);
             await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
-            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_DARKMODE);
 
             (_authStateProvider as AuthStateProvider).MakeUserAsLoggedOut();
             _httpClient.DefaultRequestHeaders.Authorization = null;
@@ -122,12 +116,26 @@ namespace PbxHub.Admin.App.Services
                 $"/api/Auth/ChangeTheme/{userId}?darkMode={darkMode}",
                 null);
 
-            if (response.IsSuccessStatusCode)
+            if (!response.IsSuccessStatusCode)
             {
-                await _localStorageService.SetItem(Constant.STORAGE_ITEM_DARKMODE, darkMode);
+                return false;
             }
 
-            return response.IsSuccessStatusCode;
+            var result = JsonSerializer.Deserialize<AuthToken>(
+                await response.Content.ReadAsStringAsync(),
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (!result.success)
+            {
+                return false;
+            }
+
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, result.token);
+            await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
+
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", result.token);
+
+            return true;
         }
 
         public async Task<bool> ChangePassword(LoginInfo loginInfo)

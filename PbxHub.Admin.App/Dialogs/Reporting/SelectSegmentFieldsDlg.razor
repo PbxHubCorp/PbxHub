@@ -1,0 +1,87 @@
+﻿@using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Reporting
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">SegmentField List</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+    <DialogContent>
+        <EligibleFiledList FieldValues="@FieldValues" TotalItems="@TotalItems" IsMultiple="@IsMultiple" SelectedFields="@SelectedFields"
+                           OnSelectedFields="SelectFields" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog> 
+
+@code {
+    [Parameter]
+    public List<SegmentFieldType> Fields { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private List<string> FieldValues { get; set; } = new List<string>();
+    private HashSet<string> SelectedFields { get; set; }
+    private int TotalItems { get; set; }
+
+    private void OnAssignHandler()
+    {
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<string>>(SelectedFields.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<string>(SelectedFields.First()));
+        }
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    {
+        try
+        {
+            FieldValues = Enum.GetNames<SegmentFieldType>().ToList();
+
+            if (string.IsNullOrEmpty(searchText) == false)
+            {
+                FieldValues = FieldValues
+                    .FindAll(x => x.ToLower().Contains(searchText.ToLower()));
+            }
+
+            TotalItems = FieldValues.Count;
+
+            FieldValues = FieldValues
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            foreach (var field in Fields)
+            {
+                SelectedFields.Add(Enum.GetName<SegmentFieldType>(field));
+            }
+        }
+        catch (Exception)
+        {
+        }
+    }
+
+    private void SelectFields(HashSet<string> fields)
+    {
+        SelectedFields = fields;
+    }
+}

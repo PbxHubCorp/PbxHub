@@ -1,7 +1,7 @@
-﻿using System;
-using System.Threading.Tasks;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
+using System;
+using System.Threading.Tasks;
 using MudBlazor;
 using MudBlazor.Extensions;
 using MudBlazor.Utilities;
@@ -30,24 +30,14 @@ namespace PbxHub.Admin.Components.Custom
 
         [Parameter] public EventCallback<MouseEventArgs> OnAdornmentEndClick { get; set; }
 
-        [Parameter] public string Placeholder { get; set; }
-
-        [Parameter] public int? Counter { get; set; }
-
-        [Parameter] public int MaxLength { get; set; } = 524288;
-
-        [Parameter] public string Label { get; set; }
-
-        [Parameter] public bool TextUpdateSuppression { get; set; } = true;
-
-        [Parameter] public virtual string Pattern { get; set; }
+        [Parameter] public InputType InputType { get; set; }
 
         [Parameter] public EventCallback<WheelEventArgs> OnMouseWheel { get; set; }
 
         public string Standalone { get; set; }
 
         private ElementReference _elementReference;
-        protected string InputTypeString => InputType.ToDescriptionString();
+        protected string InputTypeString => Enum.GetName<InputType>(InputType);
         private string _internalText;
 
         protected string ControlClassname =>

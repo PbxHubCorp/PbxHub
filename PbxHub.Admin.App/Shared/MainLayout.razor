@@ -25,7 +25,7 @@
             <MudAppBar Elevation="1">
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
-                <MudAppBarSpacer />
+                <MudSpacer />
                 <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
                 <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
                 <MudBadge Content="@Notifications.Count" Color="Color.Info" Overlap="true" Class="mx-4 my-4">
@@ -144,8 +144,7 @@
                 Clients = (await ApiService.GetClients(ClientId)).ToList();
             }
 
-            var darkMode = await StorageService.GetItem<bool>(Constant.STORAGE_ITEM_DARKMODE);
-            if (darkMode == true)
+            if (user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString)
             {
                 ThemeIcon = Icons.Material.Filled.Brightness5;
                 CurrentTheme = DarkTheme;

@@ -7,6 +7,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,7 +19,7 @@
         {
             <DataLoading />
         }
-        <PbxServerEdit ServerModel="@Server" OnSaveServer="SaveServer" OnDiscardServer="DiscardServer" />
+        <PbxServerEdit ServerModel="@Server" ToolTips="@ToolTips" OnSaveServer="SaveServer" OnDiscardServer="DiscardServer" />
     </MudItem>
 </MudGrid>
 
@@ -35,10 +36,12 @@
     private PbxServer Server { get; set; }
     private bool IsEditPage { get => MachineName != null; }
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("PbxServers")).ToList();
         try
         {
             if (IsEditPage)

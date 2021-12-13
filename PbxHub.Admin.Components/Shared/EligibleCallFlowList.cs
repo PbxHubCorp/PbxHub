@@ -16,15 +16,17 @@ namespace PbxHub.Admin.Components.Shared
         public int TotalItems { get; set; }
 
         [Parameter]
-        public CallFlow SelectedCallFlow { get; set; }
+        public bool IsMultiple { get; set; }
+
+        [Parameter]
+        public HashSet<CallFlow> SelectedCallFlows { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<CallFlow> OnSelectedCallFlow { get; set; }
+        public EventCallback<HashSet<CallFlow>> OnSelectedCallFlows { get; set; }
 
-        private HashSet<CallFlow> SelectedCallFlows { get; set; }
         private MudTable<CallFlow> table;
         private string SearchText = null;
 
@@ -33,12 +35,6 @@ namespace PbxHub.Admin.Components.Shared
             if (SelectedCallFlows == null)
             {
                 SelectedCallFlows = new HashSet<CallFlow>();
-            }
-
-            if (SelectedCallFlow != null)
-            {
-                SelectedCallFlows.Clear();
-                SelectedCallFlows.Add(SelectedCallFlow);
             }
 
             base.OnParametersSet();
@@ -66,19 +62,25 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task OnSelectedItemsChanged(HashSet<CallFlow> selectedCallFlows)
         {
-            if (selectedCallFlows.Count > 0)
+            if (IsMultiple == false)
             {
-                SelectedCallFlow = selectedCallFlows.Last();
-                SelectedCallFlows.Clear();
-                SelectedCallFlows.Add(SelectedCallFlow);
+                if (selectedCallFlows.Count > 0)
+                {
+                    var callFlow = selectedCallFlows.Last();
+                    SelectedCallFlows.Clear();
+                    SelectedCallFlows.Add(callFlow);
+                }
+                else
+                {
+                    SelectedCallFlows.Clear();
+                }
             }
             else
             {
-                SelectedCallFlows.Clear();
-                SelectedCallFlow = null;
+                SelectedCallFlows = selectedCallFlows;
             }
-
-            await OnSelectedCallFlow.InvokeAsync(SelectedCallFlow);
+            
+            await OnSelectedCallFlows.InvokeAsync(SelectedCallFlows);
         }
     }
 }

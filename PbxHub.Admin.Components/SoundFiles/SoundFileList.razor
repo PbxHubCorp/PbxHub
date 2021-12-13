@@ -17,19 +17,25 @@
         <MudTd DataLabel="ID">@context.soundId</MudTd>
         <MudTd DataLabel="Name">@context.soundFile</MudTd>
         <MudTd Class="action">
-            <MudLink Href="@($"{ClientId}/soundfiles/{context.id}")" Underline="Underline.None" Color="Color.Info" Class="mr-2">
-                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-            </MudLink>
+            <MudTooltip Text="@GetToolTip("Edit SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" Class="mr-2" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
             @if (!context.playStatus)
             {
-                <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+                <MudTooltip Text="@GetToolTip("Play SoundFile")">
+                    <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+                </MudTooltip>
             }
             else
             {
-                <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+                <MudTooltip Text="@GetToolTip("Stop SoundFile")">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+                </MudTooltip>
             }
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-        </MudTd>
+            <MudTooltip Text="@GetToolTip("Delete SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+            </MudTd>
     </RowTemplate>
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />

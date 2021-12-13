@@ -46,6 +46,8 @@ namespace PbxHub.Admin.Server
 
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IApiService, ApiService>();
+            services.AddScoped<IReportingService, ReportingService>();
+            services.AddScoped<IToolTipService, ToolTipService>();
 
             services.AddScoped<ILocalStorageService, LocalStorageService>();
             services.AddAuthorizationCore();

@@ -12,6 +12,7 @@
 
 @inject IAuthService AuthService
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -24,7 +25,7 @@
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels"
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" ToolTips="@ToolTips"
                   OnShowDids="ShowDids" OnEditSipPassword="EditSipPassword" OnSelectCallerId="SelectCallerId"
                   OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword" OnSaveUser="SaveUser"
                   OnDiscardUser="DiscardUser" />
@@ -50,10 +51,12 @@
     private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
             LicenseTypes = (await ApiService.GetLicenseTypes()).ToList();
@@ -126,8 +129,15 @@
 
     private async Task SelectCallerIdPool()
     {
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallerIdPool"] = User.callerIdPool };
-        var dialog = DialogService.Show<SelectCallerIdPoolDlg>(null, parameters);
+        List<int> CallerIdPoolIds = new List<int>();
+
+        if (User.callerIdPool != null)
+        {
+            CallerIdPoolIds.Add(User.callerIdPool.poolId);
+        }
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIdPoolIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)

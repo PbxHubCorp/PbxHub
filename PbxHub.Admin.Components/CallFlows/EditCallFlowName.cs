@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.Shared;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
@@ -14,21 +15,41 @@ namespace PbxHub.Admin.Components.CallFlows
         [Parameter]
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
-        public CallFlow OnSubmitHandler()
+        public bool Validate()
         {
             form.Validate();
-            if (ValidSuccess)
+            return ValidSuccess;
+        }
+
+        public CallFlow OnSubmitHandler()
+        {
+            PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == CallFlowModel.timeZoneName);
+            CallFlowModel.timeZone = timeZone;
+            return CallFlowModel;
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
             {
-                PbxTimeZone timeZone = PbxTimeZones.Find(x => x.standardName == CallFlowModel.timeZoneName);
-                CallFlowModel.timeZone = timeZone;
-                return CallFlowModel;
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
             }
             else
             {
-                return null;
+                return tooltip.description;
             }
         }
     }

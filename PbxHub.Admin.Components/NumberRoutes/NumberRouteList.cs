@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.NumberRoutes;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.NumberRoutes
 {
@@ -19,10 +20,16 @@ namespace PbxHub.Admin.Components.NumberRoutes
         public int TotalItems { get; set; }
 
         [Parameter]
+        public EventCallback<NumberRoute> OnEditNumberRoute { get; set; }
+
+        [Parameter]
         public EventCallback<NumberRoute> OnDeleteNumberRoute { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<NumberRoute> table;
         private string SearchText = null;
@@ -42,6 +49,30 @@ namespace PbxHub.Admin.Components.NumberRoutes
                 _ = table.ReloadServerData();
             }
             base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
+        private async Task OnEditHandler(NumberRoute numberRoute)
+        {
+            await OnEditNumberRoute.InvokeAsync(numberRoute);
         }
 
         private async Task OnDeleteHandler(NumberRoute numberRoute)

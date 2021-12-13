@@ -7,6 +7,7 @@ using PbxHub.Common.CallFlows;
 using PbxHub.Common.Queues;
 using PbxHub.Common.Shared;
 using PbxHub.Common.Users;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
@@ -14,6 +15,9 @@ namespace PbxHub.Admin.Components.CallFlows
     {
         [Parameter]
         public Step StepModel { get; set; }
+
+        [Parameter]
+        public List<Step> Steps { get; set; } = new List<Step>();
 
         [Parameter]
         public List<Extension> Extensions { get; set; } = new List<Extension>();
@@ -33,6 +37,12 @@ namespace PbxHub.Admin.Components.CallFlows
         [Parameter]
         public List<Queue> Queues { get; set; } = new List<Queue>();
 
+        [Parameter]
+        public bool IsEdit { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
 
@@ -41,9 +51,18 @@ namespace PbxHub.Admin.Components.CallFlows
         private DayOfWeek EndDay { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
         private TimeSpan? endTimeSpan { get; set; }
+        private int StepCount { get; set; }
 
         protected override void OnParametersSet()
         {
+            var steps = Steps.FindAll(x => x.stepExtensionName == StepModel.stepExtensionName);
+            StepCount = IsEdit == true ? steps.Count : steps.Count+1;
+
+            if (IsEdit == false)
+            {
+                StepModel.stepNumber = StepCount;
+            }
+
             if (StepModel.timeCheckHours == null)
             {
                 StepModel.timeCheckHours = new OpenHours();
@@ -51,18 +70,18 @@ namespace PbxHub.Admin.Components.CallFlows
             startTimeSpan = GetTimeSpan(StepModel.timeCheckHours.startTime);
             endTimeSpan = GetTimeSpan(StepModel.timeCheckHours.endTime);
             StartDay = StepModel.timeCheckHours.startDay;
-            EndDay = StepModel.timeCheckHours.endDay;
+            EndDay = StepModel.timeCheckHours.endDay;            
             InitDayChecked();
+        }
+
+        public bool Validate()
+        {
+            form.Validate();
+            return ValidSuccess;
         }
 
         public Step OnSubmitHandler()
         {
-            form.Validate();
-            if (ValidSuccess == false)
-            {
-                return null;
-            }
-
             if (StepModel.applicationName == CallFlowApplication.NoOp.ToString())
             {
                 StepModel.application = CallFlowApplication.NoOp;
@@ -125,22 +144,72 @@ namespace PbxHub.Admin.Components.CallFlows
             return StepModel;
         }
 
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
+        private void OnExtensionChangedHandler(string value)
+        {
+            StepModel.stepExtensionName = value;
+            var steps = Steps.FindAll(x => x.stepExtensionName == StepModel.stepExtensionName);
+            StepCount = IsEdit == true ? steps.Count : steps.Count + 1;
+            if (IsEdit == false)
+            {
+                StepModel.stepNumber = StepCount;
+            }
+        }
+
         private string ValidateStepNumber(int stepNumber)
         {
             if (stepNumber < 1)
             {
                 return "The step number cannot be zero.";
             }
+            if (stepNumber > StepCount)
+            {
+                return $"The step number cannot be exceeded {StepCount}";
+            }
             return null;
         }
 
         private string ValidateTimeCheckExtension(string timeCheckExtensioinName)
         {
+            if (string.IsNullOrEmpty(timeCheckExtensioinName))
+            {
+                return "The time check extension must be set.";
+            }
             if (StepModel.stepExtensionName == timeCheckExtensioinName)
             {
                 return "The time check extension can't be same with step extension";
             }
             return null;
+        }
+
+        private void OnStartTimeChangedHandler(TimeSpan? startTime)
+        {
+            startTimeSpan = startTime;
+            StepModel.timeCheckHours.startTime = GetDateTimeFromTimespan(startTime.Value);
+        }
+
+        private void OnEndTimeChangedHandler(TimeSpan? endTime)
+        {
+            endTimeSpan = endTime;
+            StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTime.Value);
         }
 
         private void InitDayChecked(bool bClear = false)
@@ -194,6 +263,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     StartDay = day;
                 }
+                StepModel.timeCheckHours.startDay = StartDay;
                 InitDayChecked();
                 return;
             }
@@ -208,6 +278,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     EndDay = day;
                 }
+                StepModel.timeCheckHours.endDay = EndDay;
                 InitDayChecked();
                 return;
             }
@@ -222,6 +293,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     StartDay = day;
                 }
+                StepModel.timeCheckHours.startDay = StartDay;
             }
             else
             {
@@ -233,6 +305,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 {
                     EndDay = day;
                 }
+                StepModel.timeCheckHours.endDay = EndDay;
             }
             InitDayChecked();
         }

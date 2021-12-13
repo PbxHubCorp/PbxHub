@@ -7,6 +7,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,7 +19,7 @@
         {
             <DataLoading />
         }
-        <BlockNumberEdit BlockNumberModel="@BlockNumber" IsEdit="@IsEditPage" OnSaveBlockNumber="SaveBlockNumber" OnDiscardBlockNumber="DiscardBlockNumber" />
+        <BlockNumberEdit BlockNumberModel="@BlockNumber" ToolTips="@ToolTips" IsEdit="@IsEditPage" OnSaveBlockNumber="SaveBlockNumber" OnDiscardBlockNumber="DiscardBlockNumber" />
     </MudItem>
 </MudGrid>
 
@@ -39,9 +40,11 @@
     private BlockNumber BlockNumber { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
         await InitBlockNumberModel();
     }
 
@@ -99,7 +102,6 @@
             {
                 BlockNumber = new BlockNumber();
                 BlockNumber.direction = BlockDirection.Inbound;
-                BlockNumber.entryDate = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss");
             }
         }
         catch (Exception ex)

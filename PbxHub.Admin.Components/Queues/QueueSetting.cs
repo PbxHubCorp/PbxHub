@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Queues;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Queues
 {
@@ -21,11 +22,30 @@ namespace PbxHub.Admin.Components.Queues
         [Parameter]
         public EventCallback<Queue> OnSaveQueue { get; set; }
 
-        [Inject]
-        public IDialogService DialogService { get; set; }
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
 
         private void SetQueueType()
         {
@@ -43,7 +63,7 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task OnSaveHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 if (QueueModel.queueId < 1)

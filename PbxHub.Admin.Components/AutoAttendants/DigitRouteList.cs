@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
@@ -21,7 +22,29 @@ namespace PbxHub.Admin.Components.AutoAttendants
         [Parameter]
         public EventCallback<DigitRoute> OnEditRouting { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private MudTable<DigitRoute> table;
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
 
         private async Task<TableData<DigitRoute>> Reload(TableState state)
         {

@@ -1,0 +1,98 @@
+[
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Name",
+    "description": "Input the name of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Key",
+    "description": "Input the Key of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Address",
+    "description": "Input the Address of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Port",
+    "description": "Input the Port of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Default Routes",
+    "description": "Select the Default Routes of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Max Channels",
+    "description": "Input the Max Channels of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Bind Server",
+    "description": "Input the Bind Server of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Default DialPlan",
+    "description": "Input the Default DialPlan of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Ring Time",
+    "description": "Input the Ring Time of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Rate DeckId",
+    "description": "Input the Rate DeckId of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Enabled",
+    "description": "Select the Enabled of StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "StaticPeers",
+    "name": "Provider",
+    "description": "Input the Provider of StaticPeer"
+  },
+  {
+    "type": "Button",
+    "category": "StaticPeers",
+    "name": "Submit Changes",
+    "description": "Save the StaticPeer"
+  },
+  {
+    "type": "Button",
+    "category": "StaticPeers",
+    "name": "Discard Changes",
+    "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "StaticPeers",
+    "name": "Edit StaticPeer",
+    "description": "Edit StaticPeer"
+  },
+  {
+    "type": "IconButton",
+    "category": "StaticPeers",
+    "name": "Delete StaticPeer",
+    "description": "Delete StaticPeer"
+  }
+]

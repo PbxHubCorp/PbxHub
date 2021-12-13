@@ -25,13 +25,15 @@
         <MudTd DataLabel="ServerIP">@context.monitorServerIp</MudTd>
         <MudTd DataLabel="HeartBeat ServerIP">@context.heartBeatServerIp</MudTd>
         <MudTd DataLabel="UncLocation">@context.unclocation</MudTd>
-        <MudTd DataLabel="Entry Date">@context.entryDate.ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
+        <MudTd DataLabel="Entry Date">@context.entryDate.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
         <MudTd DataLabel="Enabled">@context.enabled</MudTd>
         <MudTd Class="action">
-            <MudLink Href="@($"/locations/{context.monitorStorageLocationId}")" Underline="Underline.None" Color="Color.Info">
-                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-            </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            <MudTooltip Text="@GetToolTip("Edit MonitorStorage")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete MonitorStorage")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
         </MudTd>
     </RowTemplate>
     <PagerContent>

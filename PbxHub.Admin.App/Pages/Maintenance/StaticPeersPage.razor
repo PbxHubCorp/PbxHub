@@ -6,6 +6,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -14,15 +15,15 @@
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New StaticPeer</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <StaticPeerList StaticPeers="@StaticPeers" TotalItems="@TotalItems"
-                        OnDeleteStaticPeer="DeleteStaticPeer"
+        <StaticPeerList StaticPeers="@StaticPeers" TotalItems="@TotalItems" ToolTips="@ToolTips"
+                        OnEditStaticPeer="EditStaticPeer" OnDeleteStaticPeer="DeleteStaticPeer"
                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
@@ -41,6 +42,13 @@
     private bool IsProcessing { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("StaticPeers")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -62,6 +70,11 @@
     private void GotoNewURL()
     {
         Nav.NavigateTo($"{Nav.BaseUri}staticpeers/new");
+    }
+
+    private async Task EditStaticPeer(StaticPeer staticPeer)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}staticpeers/{staticPeer.staticPeerId}");
     }
 
     private async Task DeleteStaticPeer(StaticPeer staticPeer)

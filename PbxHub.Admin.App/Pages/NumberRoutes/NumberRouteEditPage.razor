@@ -12,6 +12,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -24,7 +25,7 @@
         {
             <DataLoading />
         }
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes"
+        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" ToolTips="@ToolTips"
                          OnSelectNumber="SelectNumber" OnSelectCallerIdPool="SelectCallerIdPool" OnSelectFirstUser="SelectFirstUser"
                          OnSelectUser="SelectUser" OnSelectAutoAttendant="SelectAutoAttendant" OnSelectCallFlow="SelectCallFlow"
                          OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
@@ -48,9 +49,11 @@
     private NumberRoute NumberRoute { get; set; }
     private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("NumberRoutes")).ToList();
         await InitNumberRouteModel();
     }
 
@@ -103,8 +106,15 @@
 
     private async Task SelectCallerIdPool()
     {
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallerIdPool"] = NumberRoute.callerIdPool };
-        var dialog = DialogService.Show<SelectCallerIdPoolDlg>(null, parameters);
+        List<int> CallerIdPoolIds = new List<int>();
+
+        if (NumberRoute.callerIdPool != null)
+        {
+            CallerIdPoolIds.Add(NumberRoute.callerIdPool.poolId);
+        }
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIdPoolIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -152,8 +162,11 @@
             userId = NumberRoute.destination.id;
         }
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserId"] = userId };
-        var dialog = DialogService.Show<SelectUserDlg>(null, parameters);
+        List<int> UserIds = new List<int>();
+        UserIds.Add(userId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -202,8 +215,8 @@
             callFlowId = NumberRoute.destination.id;
         }
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowId"] = callFlowId };
-        var dialog = DialogService.Show<SelectCallFlowDlg>(null, parameters);
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowId"] = callFlowId, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)

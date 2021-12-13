@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.CallFlows;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
 {
@@ -19,10 +20,16 @@ namespace PbxHub.Admin.Components.CallFlows
         public int TotalItems { get; set; }
 
         [Parameter]
+        public EventCallback<CallFlow> OnEditCallFlow { get; set; }
+
+        [Parameter]
         public EventCallback<CallFlow> OnDeleteCallFlow { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<CallFlow> table;
         private string SearchText = null;
@@ -42,6 +49,30 @@ namespace PbxHub.Admin.Components.CallFlows
                 _ = table.ReloadServerData();
             }
             base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
+        private async Task OnEditHandler(CallFlow callFlow)
+        {
+            await OnEditCallFlow.InvokeAsync(callFlow);
         }
 
         private async Task OnDeleteHandler(CallFlow callFlow)

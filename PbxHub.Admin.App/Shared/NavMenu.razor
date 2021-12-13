@@ -6,13 +6,13 @@
 
 <CascadingValue Value="this">
     <MudNavMenu Style="margin-top:30px;">
-        <AuthorizeView Roles="@(UserRole.User.ToString())">
+        <AuthorizeView Roles="@($"{UserRole.User.ToString()}")">
             <MudNavLink Href="/profile" Icon="@Icons.Material.Outlined.PeopleAlt">Profile</MudNavLink>
         </AuthorizeView>
-        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+        <AuthorizeView Roles="@($"{UserRole.Administrator.ToString()}")">
             <MudNavLink Href="/dashboard" Icon="@Icons.Material.Outlined.Dashboard">Dashboard</MudNavLink>
         </AuthorizeView>
-        <AuthorizeView Roles="@(UserRole.Administrator.ToString() + ", " + UserRole.CustomerService.ToString() + ", " + UserRole.CustomerAdmin.ToString())">
+        <AuthorizeView Roles="@($"{UserRole.Administrator.ToString()}, {UserRole.CustomerService.ToString()}, {UserRole.CustomerAdmin.ToString()}")">
             <MudNavGroup Title="Clients" Icon="@Icons.Material.Outlined.Business" @bind-Expanded="IsClientExpands[0]" @onclick=@(() => GotoClients())>
                 @if (Clients != null && Clients.Count > 0)
                 {
@@ -27,19 +27,24 @@
                             <MudNavLink Href="@("/client/" + client.clientId + "/calleridpools")" Icon="@Icons.Material.Outlined.CallMerge">Caller ID Pools</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
                             <MudNavLink Href="@($"/client/{client.clientId}/blocknumbers")" Icon="@Icons.Material.Outlined.Block">Call Blocking</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.clientId + "/reportings")" Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/reporting")" Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/soundfiles")" Icon="@Icons.Material.Outlined.MusicNote">Sound Files</MudNavLink>
                         </MudNavGroup>
                     }
                 }
             </MudNavGroup>
         </AuthorizeView>
-        <AuthorizeView Roles="@(UserRole.Administrator.ToString() + ", " + UserRole.CustomerService.ToString())">
+        <AuthorizeView Roles="@($"{UserRole.Administrator.ToString()}, {UserRole.CustomerService.ToString()}")">
             <MudNavGroup Title="Maintenance" Icon="@Icons.Material.Outlined.Settings">
                 <MudNavLink Href="/maintenance/phonenumbers" Icon="@Icons.Material.Outlined.Contacts">Phone Numbers</MudNavLink>
                 <MudNavLink Href="/maintenance/pbxservers" Icon="@Icons.Material.Outlined.Cloud">Servers</MudNavLink>
                 <MudNavLink Href="/maintenance/staticpeers" Icon="@Icons.Material.Outlined.CompassCalibration">Static Peers</MudNavLink>
                 <MudNavLink Href="/maintenance/locations" Icon="@Icons.Material.Outlined.Storage">MonitorStorageLocations</MudNavLink>
+            </MudNavGroup>
+        </AuthorizeView>
+        <AuthorizeView Roles="@($"{UserRole.Administrator.ToString()}")">
+            <MudNavGroup Title="Admin Manager" Icon="@Icons.Material.Outlined.ManageAccounts">
+                <MudNavLink Href="/manage/tooltips" Icon="@Icons.Material.Outlined.PinInvoke">ToolTips</MudNavLink>
             </MudNavGroup>
         </AuthorizeView>
     </MudNavMenu>

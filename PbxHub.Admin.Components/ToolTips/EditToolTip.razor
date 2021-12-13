@@ -1,0 +1,16 @@
+﻿<MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+    <MudGrid>
+        <MudItem xs="12">
+            <MudTextField @bind-Value="@ToolTip.type" Label="Type" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
+        </MudItem>
+        <MudItem xs="12">
+            <MudTextField @bind-Value="@ToolTip.category" Label="Category" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
+        </MudItem>
+        <MudItem xs="12">
+            <MudTextField @bind-Value="@ToolTip.name" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true" />
+        </MudItem>
+        <MudItem xs="12">
+            <MudTextField @bind-Value="@ToolTip.description" Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" />
+        </MudItem>
+    </MudGrid>
+</MudForm>

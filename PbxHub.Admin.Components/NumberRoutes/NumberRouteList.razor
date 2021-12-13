@@ -28,10 +28,12 @@
         <MudTd DataLabel="Destination">@context.destinationName</MudTd>
         <MudTd DataLabel="Caller ID Pool">@context.callerIdPoolName</MudTd>
         <MudTd Class="action">
-            <MudLink Href="@($"{ClientId}/numberroutes/{context.numberRouteId}")" Underline="Underline.None" Color="Color.Info">
-                <MudIcon Icon="@Icons.Material.Outlined.Edit" />
-            </MudLink>
-            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            <MudTooltip Text="@GetToolTip("Edit NumberRoute")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete NumberRoute")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
         </MudTd>
     </RowTemplate>
     <PagerContent>

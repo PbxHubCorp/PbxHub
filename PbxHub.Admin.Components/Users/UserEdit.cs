@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Auth;
 using PbxHub.Common.Users;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Users
 {
@@ -42,11 +43,33 @@ namespace PbxHub.Admin.Components.Users
         [Inject]
         public IDialogService DialogService { get; set; }
 
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
+
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
 
         private void OnShowPassword()
         {
@@ -92,7 +115,7 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnSaveHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 SetLicenseType();

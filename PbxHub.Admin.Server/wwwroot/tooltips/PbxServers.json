@@ -1,0 +1,98 @@
+[
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "Server Name",
+    "description": "Input the Server Name"
+  },
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "IP Address",
+    "description": "Input the IP Address of Server"
+  },
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "Max Sessions",
+    "description": "Input the Max Sessions"
+  },
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "Max Dial Sessions",
+    "description": "Input the Max Dial Sessions"
+  },
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "Cdr Server",
+    "description": "Input the Cdr Server"
+  },
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "Log Server",
+    "description": "Input the Log Server"
+  },
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "Preferred StaticPeer",
+    "description": "Input the Preferred StaticPeer"
+  },
+  {
+    "type": "InputField",
+    "category": "PbxServers",
+    "name": "Last Start DateTime",
+    "description": "Input the Last Start DateTime"
+  },
+  {
+    "type": "CheckField",
+    "category": "PbxServers",
+    "name": "Active",
+    "description": "Change the Active"
+  },
+  {
+    "type": "CheckField",
+    "category": "PbxServers",
+    "name": "Registration",
+    "description": "Change the Registration"
+  },
+  {
+    "type": "CheckField",
+    "category": "PbxServers",
+    "name": "OuboundDialPlan",
+    "description": "Change the OuboundDialPlan"
+  },
+  {
+    "type": "CheckField",
+    "category": "PbxServers",
+    "name": "RecHeartBeatServer",
+    "description": "Change the RecHeartBeatServer"
+  },
+  {
+    "type": "Button",
+    "category": "PbxServers",
+    "name": "Submit Changes",
+    "description": "Save the PbxServer"
+  },
+  {
+    "type": "Button",
+    "category": "PbxServers",
+    "name": "Discard Changes",
+    "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "PbxServers",
+    "name": "Edit PbxServer",
+    "description": "Edit PbxServer"
+  },
+  {
+    "type": "IconButton",
+    "category": "PbxServers",
+    "name": "Delete PbxServer",
+    "description": "Delete PbxServer"
+  }
+]

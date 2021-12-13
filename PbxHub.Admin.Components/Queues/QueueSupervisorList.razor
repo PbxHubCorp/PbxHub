@@ -3,7 +3,7 @@
 <MudGrid Justify="Justify.Center">
     <MudItem xs="12">
         <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
-        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
     </MudItem>
     <MudItem xs="12">
         <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
@@ -17,7 +17,9 @@
                 <MudTd DataLabel="Name">@context.fullName</MudTd>
                 <MudTd DataLabel="Extension">@context.extension</MudTd>
                 <MudTd>
-                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+                    <MudTooltip Text="@GetToolTip("DeleteSupervisor")">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+                    </MudTooltip>
                 </MudTd>
             </RowTemplate>
             <PagerContent>
@@ -26,8 +28,10 @@
         </MudTable>
     </MudItem>
     <MudItem>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
-            Add Supervisor
-        </MudButton>
+        <MudTooltip Text="@GetToolTip("Add Supervisor")">
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
+                Add Supervisor
+            </MudButton>
+        </MudTooltip>
     </MudItem>
 </MudGrid>

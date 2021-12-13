@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.Shared;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.NumberRoutes
 {
@@ -39,11 +40,30 @@ namespace PbxHub.Admin.Components.NumberRoutes
         [Parameter]
         public EventCallback OnDiscardNumberRoute { get; set; }
         
-        [Inject]
-        public IDialogService DialogService { get; set; }
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
 
         private async Task OnSelectNumberHandler()
         {
@@ -78,7 +98,7 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private async Task OnSaveHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 await OnSaveNumberRoute.InvokeAsync(NumberRouteModel);

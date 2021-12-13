@@ -7,6 +7,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService 
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -18,8 +19,8 @@
         {
             <DataLoading />
         }
-        <MonitorStorageLocationEdit MonitorStorageLocationModel="@MonitorStorageLocation" OnSaveMonitorStorageLocation="SaveMonitorStorageLocation"
-                                    OnDiscardMonitorStorageLocation="DiscardMonitorStorageLocation" />
+        <MonitorStorageLocationEdit MonitorStorageLocationModel="@MonitorStorageLocation" ToolTips="@ToolTips"
+                                    OnSaveMonitorStorageLocation="SaveMonitorStorageLocation" OnDiscardMonitorStorageLocation="DiscardMonitorStorageLocation" />
     </MudItem>
 </MudGrid>
 
@@ -36,10 +37,12 @@
     private MonitorStorageLocation MonitorStorageLocation { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("MonitorStorages")).ToList();
         try
         {
             if (IsEditPage)

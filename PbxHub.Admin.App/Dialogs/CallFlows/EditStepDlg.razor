@@ -6,6 +6,7 @@
 @using PbxHub.Common.Users
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 
 <MudDialog>
     <TitleContent>
@@ -14,15 +15,16 @@
                 <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@Title</MudText>
             </MudItem>
         </MudGrid>
-        <MudDivider DividerType="DividerType.Middle" Class="mt-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EditStep @ref="@EditStep" StepModel="@StepModel" Extensions="@Extensions" DestinationTypes="@DestinationTypes"
-                  VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues" />
+        <EditStep @ref="@EditStep" StepModel="@StepModel" Steps="@Steps" Extensions="@Extensions" DestinationTypes="@DestinationTypes" IsEdit="@IsEdit"
+                  VoicemailUsers="@VoicemailUsers" AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" Queues="@Queues" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -42,7 +44,13 @@
     public Step StepModel { get; set; }
 
     [Parameter]
+    public List<Step> Steps { get; set; }
+
+    [Parameter]
     public List<Extension> Extensions { get; set; }
+
+    [Parameter]
+    public bool IsEdit { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
@@ -53,6 +61,7 @@
     private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
     private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private List<Queue> Queues { get; set; } = new List<Queue>();
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
     private string Title { get; set; }
     private bool IsProcessing { get; set; }
@@ -76,6 +85,8 @@
 
     protected override void OnParametersSet()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
+
         if (StepModel == null)
         {
             StepModel = new Step
@@ -83,7 +94,7 @@
                 application = CallFlowApplication.NoOp,
                 applicationName = CallFlowApplication.NoOp.ToString(),
                 stepNumber = 1,
-                stepExtension = Extensions.Find(x => x.name.ToLower() == "start"),
+                stepExtensionName = "start"
             };
             Title = $"New Step";
         }
@@ -95,8 +106,11 @@
 
     private void OnSubmitHandler()
     {
-        StepModel = EditStep.OnSubmitHandler();
-        MudDialog.Close(DialogResult.Ok<Step>(StepModel));
+        if (EditStep.Validate() == true)
+        {
+            StepModel = EditStep.OnSubmitHandler();
+            MudDialog.Close(DialogResult.Ok<Step>(StepModel));
+        }
     }
 
     private void OnCancelHandler()

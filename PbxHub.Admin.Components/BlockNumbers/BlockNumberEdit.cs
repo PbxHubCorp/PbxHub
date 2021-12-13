@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.BlockNumber;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.BlockNumbers
 {
@@ -19,6 +21,9 @@ namespace PbxHub.Admin.Components.BlockNumbers
 
         [Parameter]
         public EventCallback OnDiscardBlockNumber { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -42,9 +47,28 @@ namespace PbxHub.Admin.Components.BlockNumbers
             base.OnParametersSet();
         }
 
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
         private async Task OnSubmitHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 if (ExpirationDate != null)

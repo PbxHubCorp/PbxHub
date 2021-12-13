@@ -3,7 +3,7 @@
 <MudGrid Justify="Justify.Center">
     <MudItem xs="12">
         <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Routing</MudText>
-        <MudDivider DividerType="DividerType.Middle" Class="mt-3 mb-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
     </MudItem>
     <MudItem xs="12">
         <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
@@ -19,7 +19,9 @@
                 <MudTd DataLabel="Destination Type">@context.destinationType</MudTd>
                 <MudTd DataLabel="Destination">@context.destinationName</MudTd>
                 <MudTd>
-                    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRoutingHandler(context))" />
+                    <MudTooltip Text="@GetToolTip("Edit Routing")">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRoutingHandler(context))" />
+                    </MudTooltip>
                 </MudTd>
             </RowTemplate>
             <PagerContent>

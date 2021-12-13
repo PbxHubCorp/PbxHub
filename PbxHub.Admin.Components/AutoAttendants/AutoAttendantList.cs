@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
@@ -19,10 +20,16 @@ namespace PbxHub.Admin.Components.AutoAttendants
         public int TotalItems { get; set; }
 
         [Parameter]
+        public EventCallback<AutoAttendant> OnEditAttendant { get; set; }
+
+        [Parameter]
         public EventCallback<AutoAttendant> OnDeleteAttendant { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<AutoAttendant> table;
         private string SearchText = null;
@@ -42,6 +49,30 @@ namespace PbxHub.Admin.Components.AutoAttendants
                 _ = table.ReloadServerData();
             }
             base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
+        private async Task OnEditHandler(AutoAttendant attendant)
+        {
+            await OnEditAttendant.InvokeAsync(attendant);
         }
 
         private async Task OnDeleteHandler(AutoAttendant attendant)

@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Auth;
 using PbxHub.Common.Clients;
+using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Clients
 {
@@ -20,6 +22,9 @@ namespace PbxHub.Admin.Components.Clients
 
         [Parameter]
         public EventCallback OnDiscardClient { get; set; }
+
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -38,7 +43,7 @@ namespace PbxHub.Admin.Components.Clients
             {
                 if (ClientModel.entryDate == "0001-01-01T00:00:00" || ClientModel.entryDate == null)
                 {
-                    ClientEntryDate = DateTime.Now;
+                    ClientEntryDate = DateTime.UtcNow;
                 }
                 else
                 {
@@ -50,9 +55,28 @@ namespace PbxHub.Admin.Components.Clients
             base.OnParametersSet();
         }
 
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
         private async Task OnSubmitHandler()
         {
-            form.Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 ClientModel.entryDate = ClientEntryDate.ToString("yyyy-MM-ddTHH:mm:ss");

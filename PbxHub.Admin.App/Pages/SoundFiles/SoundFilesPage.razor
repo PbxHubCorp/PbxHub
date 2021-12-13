@@ -12,6 +12,7 @@
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
 <MudGrid>
@@ -20,15 +21,15 @@
         <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" for="uploadFile">Upload New Sound</MudButton>
     </MudItem>
     <MudItem xs="12">
-        <MudDivider DividerType="DividerType.Middle" Class="separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems"
-                       OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnDeleteSoundFile="DeleteSoundFile"
+        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems"  ToolTips="@ToolTips"
+                       OnEditSound="EditSound" OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnDeleteSoundFile="DeleteSoundFile"
                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
@@ -53,6 +54,13 @@
     private string SoundPath { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("SoundFiles")).ToList();
+        base.OnParametersSet();
+    }
 
     private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
     {
@@ -100,6 +108,11 @@
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+    }
+
+    private async Task EditSound(SoundFile soundFile)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/soundfiles/{soundFile.id}");
     }
 
     private async Task PlaySound(string soundId)

@@ -8,6 +8,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IApiService ApiService
+@inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
 
@@ -20,8 +21,8 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" OnEditCallFlowName="EditCallFlowName"
-                      OnEditStep="EditStep" OnDeleteStep="DeleteStep"
+        <CallFlowEdit CallFlowModel="@CallFlowModel" ToolTips="@ToolTips"
+                      OnEditCallFlowName="EditCallFlowName" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
                       OnEditExtension="EditExtension" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
@@ -47,9 +48,11 @@
     private CallFlow CallFlowModel { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
         await InitCallFlowModel();
     }
 
@@ -88,6 +91,7 @@
 
         if (result.Cancelled)
         {
+            await InitCallFlowModel();
             return;
         }
 
@@ -129,6 +133,7 @@
 
         if (result.Cancelled)
         {
+            await InitCallFlowModel();
             return;
         }
 
@@ -195,17 +200,27 @@
 
     private async Task EditStep(Step step)
     {
+        int stepCount = 0;
+        if (step != null)
+        {
+            var steps = CallFlowModel.steps.Where(x => x.stepExtensionName == step.stepExtensionName);
+            stepCount = steps.ToList().Count;
+        }
+
         var parameters = new DialogParameters
         {
             ["StepModel"] = step,
             ["ClientId"] = ClientId,
-            ["Extensions"] = CallFlowModel.extensions
+            ["Steps"] = CallFlowModel.steps,
+            ["Extensions"] = CallFlowModel.extensions,
+            ["IsEdit"] = step != null
         };
         var dialog = DialogService.Show<EditStepDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
         {
+            await InitCallFlowModel();
             return;
         }
 
@@ -232,6 +247,7 @@
         catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
+            await Layout.AddNotification(ex.Message, NotificationType.Error);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

@@ -1,0 +1,176 @@
+[
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "First Name",
+    "description": "Input the First Name of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Last Name",
+    "description": "Input the Last Name of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Voicemail Email",
+    "description": "Input the Voicemail Email"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Portal Email",
+    "description": "Input the Portal Email"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Follow Me#",
+    "description": "Show the Follows"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Ring Time",
+    "description": "Input the Ring Time"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "DID",
+    "description": "Show the DIDs"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Extension",
+    "description": "Input the Extension of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "License Type",
+    "description": "Select the License Type"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "SIP User Name",
+    "description": "Input the SIP Name of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Permission Level",
+    "description": "Select the Permission Level"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "SIP Password",
+    "description": "Input the SIP Password of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Caller ID",
+    "description": "Select the CallerId"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Caller ID Pool",
+    "description": "Select the Caller Id Pool"
+  },
+  {
+    "type": "CheckField",
+    "category": "Users",
+    "name": "VoiceMail",
+    "description": "Set the VoiceMail"
+  },
+  {
+    "type": "CheckField",
+    "category": "Users",
+    "name": "Portal Locked",
+    "description": "Set the Portal Locked"
+  },
+  {
+    "type": "CheckField",
+    "category": "Users",
+    "name": "Enabled",
+    "description": "Set the Enabled"
+  },
+  {
+    "type": "CheckField",
+    "category": "Users",
+    "name": "FollowMe",
+    "description": "Set the FollowMe"
+  },
+  {
+    "type": "CheckField",
+    "category": "Users",
+    "name": "DND Allowed",
+    "description": "Set the DND Allowed"
+  },
+  {
+    "type": "CheckField",
+    "category": "Users",
+    "name": "Record Calls",
+    "description": "Set the Record Calls"
+  },
+  {
+    "type": "Button",
+    "category": "Users",
+    "name": "Submit Changes",
+    "description": "Save the Changes"
+  },
+  {
+    "type": "Button",
+    "category": "Users",
+    "name": "Discard Changes",
+    "description": "Discard the Changes"
+  },
+  {
+    "type": "Button",
+    "category": "Users",
+    "name": "Set Password",
+    "description": "Set the Password of User"
+  },
+  {
+    "type": "Button",
+    "category": "Users",
+    "name": "Send Welcome Email",
+    "description": "Send the Welcome Email to User"
+  },
+  {
+    "type": "IconButton",
+    "category": "Users",
+    "name": "Edit User",
+    "description": "Edit User"
+  },
+  {
+    "type": "IconButton",
+    "category": "Users",
+    "name": "Delete User",
+    "description": "Delete User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "New Password",
+    "description": "Input the New Password of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Confirm Password",
+    "description": "Input the Confirm Password"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Email",
+    "description": "Input the Email of User"
+  }
+]

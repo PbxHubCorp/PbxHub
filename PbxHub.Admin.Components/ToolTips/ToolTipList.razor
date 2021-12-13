@@ -1,0 +1,36 @@
+﻿@using PbxHub.Common.ToolTip
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<ToolTip>>>(OnReloadTableHandler))" @ref="table">
+    <ToolBarContent>
+        <MudSpacer />
+        <MudSelect T="string" Label="Category" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" Class="mr-2"
+                   ValueChanged="@(v => OnCategoryChangedHandler(v))" Value="@Category">
+            @foreach (var cat in Categories)
+            {
+                <MudSelectItem Value="@cat">@cat</MudSelectItem>
+            }
+        </MudSelect>
+        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense"
+                      Immediate="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="type" T="ToolTip">Type</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="category" T="ToolTip">Category</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="name" T="ToolTip">Name</MudTableSortLabel></MudTh>
+        <MudTh>Description</MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Type">@context.type</MudTd>
+        <MudTd DataLabel="Category">@context.category</MudTd>
+        <MudTd DataLabel="Name">@context.name</MudTd>
+        <MudTd DataLabel="Description">@context.description</MudTd>
+        <MudTd Class="action">
+            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

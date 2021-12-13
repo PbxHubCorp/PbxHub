@@ -1,0 +1,41 @@
+﻿@using PbxHub.Common.Reporting
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<Report>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Reports</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="queue_name" T="Report">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="delivery" T="Report">Delivery</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="type" T="Report">Type</MudTableSortLabel></MudTh>
+        <MudTh>FilterName</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="schedule" T="Report">Schedule</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"/{ClientId}/reports/{context.reportId}")" Underline="Underline.None" Color="Color.Info">
+                @context.reportName
+            </MudLink>
+        </MudTd>
+        <MudTd DataLabel="Delivery">@context.deliveryStr</MudTd>
+        <MudTd DataLabel="Type">@context.typeStr</MudTd>
+        <MudTd DataLabel="FilterName">@context.filterName</MudTd>
+        <MudTd DataLabel="Schedule">@context.scheduleStr</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit Queue")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete Queue")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
