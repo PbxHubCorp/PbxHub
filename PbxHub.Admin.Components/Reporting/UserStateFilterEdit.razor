@@ -133,26 +133,30 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Users")">
-                            <MudTextField Value="@(UserStateModel.userIds == null ? 0 : UserStateModel.userIds.Count)" Label="Users" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectUsersHandler())" />
+                            <MudTextField Value="@(UserStateModel.userIds == null ? 0 : UserStateModel.userIds.Count)" Label="Users" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectUsersHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Queues")">
-                            <MudTextField Value="@(UserStateModel.queueIds == null ? 0 : UserStateModel.queueIds.Count)" Label="Queues" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectQueuesHandler())" />
+                            <MudTextField Value="@(UserStateModel.queueIds == null ? 0 : UserStateModel.queueIds.Count)" Label="Queues" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectQueuesHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Numbers")">
-                            <MudTextField Value="@(UserStateModel.numberIds == null ? 0 : UserStateModel.numberIds.Count)" Label="Number Routes" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectNumbersHandler())" />
+                            <MudTextField Value="@(UserStateModel.numberIds == null ? 0 : UserStateModel.numberIds.Count)" Label="Number Routes" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectNumbersHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("CallerID")">
-                            <MudTextField Value="@(UserStateModel.callerIds == null ? 0 : UserStateModel.callerIds.Count)" Label="Inbound CallerID" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallerIdsHandler())" />
+                            <MudTextField Value="@(UserStateModel.callerIds == null ? 0 : UserStateModel.callerIds.Count)" Label="Inbound CallerID" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallerIdsHandler())" />
                         </MudTooltip>
                     </MudItem>
                 </MudGrid>

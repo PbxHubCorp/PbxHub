@@ -19,7 +19,8 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Call Direction")">
-                            <MudSelect T="string" Label="Call Direction" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@CallStateModel.callDirectionStr">
+                            <MudSelect T="string" Label="Call Direction" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@CallStateModel.callDirectionStr">
                                 @foreach (var dir in Enum.GetValues(typeof(CallDirectionType)))
                                 {
                                     <MudSelectItem Value="@dir.ToString()">@dir.ToString()</MudSelectItem>
@@ -29,7 +30,8 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Call Result")">
-                            <MudSelect T="string" Label="Call Result" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@CallStateModel.callResultStr">
+                            <MudSelect T="string" Label="Call Result" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@CallStateModel.callResultStr">
                                 @foreach (var result in Enum.GetValues(typeof(CallResultType)))
                                 {
                                     <MudSelectItem Value="@result.ToString()">@result.ToString()</MudSelectItem>
@@ -39,8 +41,9 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Users")">
-                            <MudTextField Value="@(CallStateModel.userIds == null ? 0 : CallStateModel.userIds.Count)" Label="Users" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectUsersHandler())" />
+                            <MudTextField Value="@(CallStateModel.userIds == null ? 0 : CallStateModel.userIds.Count)" Label="Users" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectUsersHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
@@ -51,8 +54,9 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Queues")">
-                            <MudTextField Value="@(CallStateModel.queueIds == null ? 0 : CallStateModel.queueIds.Count)" Label="Queues" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectQueuesHandler())" />
+                            <MudTextField Value="@(CallStateModel.queueIds == null ? 0 : CallStateModel.queueIds.Count)" Label="Queues" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectQueuesHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
@@ -63,25 +67,29 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Call Flows")">
-                            <MudTextField Value="@(CallStateModel.callFlowIds == null ? 0: CallStateModel.callFlowIds.Count)" Label="Call Flows" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallFlowsHandler())" />
+                            <MudTextField Value="@(CallStateModel.callFlowIds == null ? 0: CallStateModel.callFlowIds.Count)" Label="Call Flows" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallFlowsHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Fields")">
-                            <MudTextField Value="@(CallStateModel.fields == null ? 0 : CallStateModel.fields.Count)" Label="Fields" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectFieldsHandler())" />
+                            <MudTextField Value="@(CallStateModel.fields == null ? 0 : CallStateModel.fields.Count)" Label="Fields" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectFieldsHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Numbers")">
-                            <MudTextField Value="@(CallStateModel.numberIds == null ? 0 : CallStateModel.numberIds.Count)" Label="Numbers" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectNumbersHandler())" />
+                            <MudTextField Value="@(CallStateModel.numberIds == null ? 0 : CallStateModel.numberIds.Count)" Label="Numbers" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectNumbersHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Include Segments")">
-                            <MudSelect T="string" Label="Include Segments" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@CallStateModel.includeSegmentStr">
+                            <MudSelect T="string" Label="Include Segments" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@CallStateModel.includeSegmentStr">
                                 @foreach (var seg in Enum.GetValues(typeof(IncludeSegmentType)))
                                 {
                                     <MudSelectItem Value="@seg.ToString()">@seg.ToString()</MudSelectItem>
@@ -91,14 +99,16 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("CallerID")">
-                            <MudTextField Value="@(CallStateModel.callerIds == null ? 0 : CallStateModel.callerIds.Count)" Label="CallerID" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallerIdsHandler())" />
+                            <MudTextField Value="@(CallStateModel.callerIds == null ? 0 : CallStateModel.callerIds.Count)" Label="CallerID" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallerIdsHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Segment Fields")">
-                            <MudTextField Value="@(CallStateModel.segmentFields == null ? 0 : CallStateModel.segmentFields.Count)" Label="Segment Fields" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectSegmentFieldsHandler())" />
+                            <MudTextField Value="@(CallStateModel.segmentFields == null ? 0 : CallStateModel.segmentFields.Count)" Label="Segment Fields" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectSegmentFieldsHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
