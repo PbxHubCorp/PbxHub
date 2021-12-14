@@ -66,6 +66,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<AutoAttendant>> Get(
             [FromRoute] int autoAttendantId)
         {
+            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
+            {
+                return NotFound();
+            }
+
             var autoAttendant = await _aas.GetAutoAttendantById(autoAttendantId);
             return autoAttendant != null ? Ok(new Response<AutoAttendant>(autoAttendant)) : NotFound();
         }

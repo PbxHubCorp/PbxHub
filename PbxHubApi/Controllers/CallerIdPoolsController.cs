@@ -80,6 +80,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<CallerIdPool>> Get(
             [FromRoute] int poolId)
         {
+            if (!await _cips.CallerIdPoolExistsById(poolId))
+            {
+                return NotFound();
+            }
+
             var callerIdPool = await _cips.GetCallerIdPoolById(poolId);
             return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool)) : NotFound();
         }

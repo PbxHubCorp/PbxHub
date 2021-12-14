@@ -16,7 +16,6 @@ namespace PbxHubApi.Services
     public interface IAutoAttendantService
     {
         Task<(List<AutoAttendant>, int)> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<int> GetAutoAttendantsCount(int clientId, string searchText);
         Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa);
         Task<AutoAttendant> GetAutoAttendantById(int dialplanId);        
         Task<AutoAttendant> UpdateAutoAttendant(int id, AutoAttendant naa);        
@@ -96,17 +95,6 @@ namespace PbxHubApi.Services
             return (ret, totalCount);
         }
 
-        public async Task<int> GetAutoAttendantsCount(int clientId, string searchText)
-        {
-            return await _context.DialPlans
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    x.Type == (int)DialplanType.AutoAttendant &&
-                    (string.IsNullOrEmpty(searchText) || x.PlanName.ToLower().Contains(searchText.ToLower())))
-                .CountAsync();
-        }
-
         public async Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa)
         {
             try
@@ -120,151 +108,9 @@ namespace PbxHubApi.Services
                 _context.DialPlans.Add(dp);
                 await _context.SaveChangesAsync();
 
-                var id = dp.DialPlanId;
-                var templateDialPlanId = _context.DialPlanTemplates
-                    .AsNoTracking()
-                    .Where(x => x.DialPlanTemplateId == 1 && x.DialPlanTypeId == (int)DialplanType.AutoAttendant)
-                    .Select(x => x.DialPlanId)
-                    .FirstOrDefault();
+                await SetPlanMembers(dp.DialPlanId, aa, true);
 
-                //THIS CODE IS A DUPLICATE OF WHATS IN EDIT
-                var memberlist = await _context.DialPlanMembers
-                    .AsNoTracking()
-                    .Where(x => x.DialPlanId == templateDialPlanId && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
-                    .ToListAsync();
-
-                foreach (var x in memberlist)
-                {
-                    if (x.DialPlanExtension == default)
-                    {
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1 && aa.OpenHours1 != null)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours1, aa.TimeZone, "open");
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.TimeCheck;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1)
-                        {
-                            x.ApplicationId = (int)Applications.Goto;
-                            x.SpecialArgs = "extension=open";
-                        }
-
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours2 && aa.OpenHours2 != null)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours2, aa.TimeZone, "open");
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.TimeCheck;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours2)
-                        {
-                            x.ApplicationId = (int)Applications.NoOp;
-                            x.SpecialArgs = default;
-                        }
-
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours3 && aa.OpenHours3 != null)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours3, aa.TimeZone, "open");
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.TimeCheck;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours3)
-                        {
-                            x.ApplicationId = (int)Applications.NoOp;
-                            x.SpecialArgs = default;
-                        }
-
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && aa.TtsForClosedGreeting)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), aa.ClosedGreetingText);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlayTTS;
-                                x.Note = "PlayTTS Closed";
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && aa.ClosedGreetingSoundFile != null)
-                        {
-                            //TODO Finish Sound File methods
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.ClosedGreetingSoundFile);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlaySound;
-                                x.Note = "PlaySound Closed";
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                    }
-                    else if (x.DialPlanExtension.ToLower().Trim() == "open")
-                    {
-                        if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && aa.TtsForOpenGreeting)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), aa.OpenGreetingText);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlayTTS;
-                                x.Note = "PlayTTS Open";
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && aa.OpenGreetingSoundFile != null)
-                        {
-                            //TODO Finish Sound File methods
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.OpenGreetingSoundFile);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlaySound;
-                                x.Note = "PlaySound Open";
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                    }
-
-                    x.PlanMemberId = default;
-                    x.DialPlanId = id;
-                    x.EntryDate = default;
-                }
-
-                await _context.DialPlanMembers.AddRangeAsync(memberlist);
-                await _context.SaveChangesAsync();
-                return await GetAutoAttendantById(id);
+                return await GetAutoAttendantById(dp.DialPlanId);
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -378,146 +224,8 @@ namespace PbxHubApi.Services
                 _context.Entry(dptoedit).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
 
-                //THIS CODE IS A DUPLICATE OF WHATS IN CREATE
-                var dpmstoedit = await _context.DialPlanMembers
-                    .Where(x => x.DialPlanId == id && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
-                    .ToListAsync();
-
-                foreach (var x in dpmstoedit)
-                {
-                    if (x.DialPlanExtension == default)
-                    {
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1 && naa.OpenHours1 != null)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), naa.OpenHours1, naa.TimeZone, "open");
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.TimeCheck;
-                                _context.Entry(x).State = EntityState.Modified;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1)
-                        {
-                            x.ApplicationId = (int)Applications.Goto;
-                            x.SpecialArgs = "extension=open";
-                            _context.Entry(x).State = EntityState.Modified;
-                        }
-
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours2 && naa.OpenHours2 != null)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), naa.OpenHours2, naa.TimeZone, "open");
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.TimeCheck;
-                                _context.Entry(x).State = EntityState.Modified;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours2)
-                        {
-                            x.ApplicationId = (int)Applications.NoOp;
-                            x.SpecialArgs = default;
-                            _context.Entry(x).State = EntityState.Modified;
-                        }
-
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours3 && naa.OpenHours3 != null)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), naa.OpenHours3, naa.TimeZone, "open");
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.TimeCheck;
-                                _context.Entry(x).State = EntityState.Modified;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours3)
-                        {
-                            x.ApplicationId = (int)Applications.NoOp;
-                            x.SpecialArgs = default;
-                            _context.Entry(x).State = EntityState.Modified;
-                        }
-
-                        if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && naa.TtsForClosedGreeting)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), naa.ClosedGreetingText);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlayTTS;
-                                x.Note = "PlayTTS Closed";
-                                _context.Entry(x).State = EntityState.Modified;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && naa.ClosedGreetingSoundFile != null)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.ClosedGreetingSoundFile);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlaySound;
-                                x.Note = "PlaySound Closed";
-                                _context.Entry(x).State = EntityState.Modified;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                    }
-                    else if (x.DialPlanExtension.ToLower().Trim() == "open")
-                    {
-                        if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && naa.TtsForOpenGreeting)
-                        {
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), naa.OpenGreetingText);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlayTTS;
-                                x.Note = "PlayTTS Open";
-                                _context.Entry(x).State = EntityState.Modified;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                        else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && naa.OpenGreetingSoundFile != null)
-                        {
-                            //FIXTHIS: Change to Sound File
-                            var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), naa.OpenGreetingSoundFile);
-                            if (!error)
-                            {
-                                x.SpecialArgs = specialargs;
-                                x.ApplicationId = (int)Applications.Sound_PlaySound;
-                                x.Note = "PlaySound Open";
-                                _context.Entry(x).State = EntityState.Modified;
-                            }
-                            else
-                            {
-                                //ADDLOG: Add Logging Debug.WriteLine(specialargs)
-                            }
-                        }
-                    }
-                    await _context.SaveChangesAsync();
-                }
-
+                await SetPlanMembers(id, naa, false);
+                
                 return await GetAutoAttendantById(id);
             }
             catch (DbUpdateConcurrencyException)
@@ -769,6 +477,173 @@ namespace PbxHubApi.Services
             catch (DbUpdateConcurrencyException)
             {
                 return false;
+            }
+        }
+
+        private async Task SetPlanMembers(int dialPlanId, AutoAttendant aa, bool isCreate)
+        {
+            List<DialPlanMember> memberlist;
+            if (isCreate == true)
+            {
+                var templateDialPlanId = _context.DialPlanTemplates
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanTemplateId == 1 && x.DialPlanTypeId == (int)DialplanType.AutoAttendant)
+                    .Select(x => x.DialPlanId)
+                    .FirstOrDefault();
+
+                memberlist = await _context.DialPlanMembers
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanId == templateDialPlanId && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
+                    .ToListAsync();
+            }
+            else
+            {
+                memberlist = await _context.DialPlanMembers
+                    .Where(x => x.DialPlanId == dialPlanId && (x.DialPlanExtension == default || x.DialPlanExtension == "open"))
+                    .ToListAsync();
+            }
+
+            foreach (var x in memberlist)
+            {
+                if (x.DialPlanExtension == default)
+                {
+                    if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1 && aa.OpenHours1 != null)
+                    {
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours1, aa.TimeZone, "open");
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.TimeCheck;
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1)
+                    {
+                        x.ApplicationId = (int)Applications.Goto;
+                        x.SpecialArgs = "extension=open";
+                    }
+
+                    if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours2 && aa.OpenHours2 != null)
+                    {
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours2, aa.TimeZone, "open");
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.TimeCheck;
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours2)
+                    {
+                        x.ApplicationId = (int)Applications.NoOp;
+                        x.SpecialArgs = default;
+                    }
+
+                    if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours3 && aa.OpenHours3 != null)
+                    {
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours3, aa.TimeZone, "open");
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.TimeCheck;
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours3)
+                    {
+                        x.ApplicationId = (int)Applications.NoOp;
+                        x.SpecialArgs = default;
+                    }
+
+                    if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && aa.TtsForClosedGreeting)
+                    {
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), aa.ClosedGreetingText);
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.Sound_PlayTTS;
+                            x.Note = "PlayTTS Closed";
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                    else if (x.ExtensionLineNum == (int)DefaultLineNumbers.ClosedGreeting && aa.ClosedGreetingSoundFile != null)
+                    {
+                        //TODO Finish Sound File methods
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.ClosedGreetingSoundFile);
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Closed";
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                }
+                else if (x.DialPlanExtension.ToLower().Trim() == "open")
+                {
+                    if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && aa.TtsForOpenGreeting)
+                    {
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), aa.OpenGreetingText);
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.Sound_PlayTTS;
+                            x.Note = "PlayTTS Open";
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                    else if (x.ExtensionLineNum == (int)OpenLineNumbers.OpenGreeting && aa.OpenGreetingSoundFile != null)
+                    {
+                        //TODO Finish Sound File methods
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), aa.OpenGreetingSoundFile);
+                        if (!error)
+                        {
+                            x.SpecialArgs = specialargs;
+                            x.ApplicationId = (int)Applications.Sound_PlaySound;
+                            x.Note = "PlaySound Open";
+                        }
+                        else
+                        {
+                            //ADDLOG: Add Logging Debug.WriteLine(specialargs)
+                        }
+                    }
+                }
+
+                if (isCreate == true)
+                {
+                    x.PlanMemberId = default;
+                    x.DialPlanId = dialPlanId;
+                    x.EntryDate = default;
+                }
+                else
+                {
+                    _context.Entry(x).State = EntityState.Modified;
+                    await _context.SaveChangesAsync();
+                }
+            }
+
+            if (isCreate == true)
+            {
+                await _context.DialPlanMembers.AddRangeAsync(memberlist);
+                await _context.SaveChangesAsync();
             }
         }
 

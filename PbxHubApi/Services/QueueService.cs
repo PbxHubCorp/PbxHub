@@ -13,7 +13,6 @@ namespace PbxHubApi.Services
     public interface IQueueService
     {
         Task<(List<QueueDto>, int)> GetQueuesByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<int> GetQueuesCount(int clientId, string searchText);
         Task<QueueDto> CreateQueue(int clientId, QueueDto queueDto);
         Task<QueueDto> GetQueueById(int queueId);
         Task<QueueDto> UpdateQueue(int queueId, QueueDto queueDto);
@@ -72,16 +71,6 @@ namespace PbxHubApi.Services
             return (ret, totalCount);
         }
 
-        public async Task<int> GetQueuesCount(int clientId, string searchText)
-        {
-            return await _context.Pbxqueues
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    (string.IsNullOrEmpty(searchText) || x.QueueName.ToLower().Contains(searchText.ToLower())))
-                .CountAsync();
-        }
-
         public async Task<QueueDto> CreateQueue(int clientId, QueueDto queueDto)
         {
             try
@@ -103,6 +92,12 @@ namespace PbxHubApi.Services
         public async Task<QueueDto> GetQueueById(int queueId)
         {
             var queue = await _context.Pbxqueues.FindAsync(queueId);
+
+            if (queue == null)
+            {
+                return null;
+            }
+
             var ret = QueueDto.ToDto(queue);
             var queueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
             ret.QueueType = QueueTypeDto.ToDto(queueType);

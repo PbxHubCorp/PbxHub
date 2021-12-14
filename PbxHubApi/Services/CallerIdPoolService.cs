@@ -13,7 +13,6 @@ namespace PbxHubApi.Services
     public interface ICallerIdPoolService
     {
         Task<(List<CallerIdPool>, int)> GetCallerIdPoolsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<int> GetCallerIdPoolsCount(int clientId, string searchText);
         Task<CallerIdPool> CreateCallerIdPool(CallerIdPool pool);
         Task<CallerIdPool> GetCallerIdPoolById(int poolId);
         Task<CallerIdPool> UpdateCallerIdPool(int poolId, CallerIdPool pool);
@@ -73,17 +72,6 @@ namespace PbxHubApi.Services
                 cp = null;
             }
             return (ret, totalCount);
-        }
-
-        public async Task<int> GetCallerIdPoolsCount(int clientId, string searchText)
-        {
-            return await _context.NumberPoolNames
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    x.DialPlanId != default &&
-                    (string.IsNullOrEmpty(searchText) || x.NumberPoolName1.ToLower().Contains(searchText.ToLower())))
-                .CountAsync();
         }
 
         public async Task<CallerIdPool> CreateCallerIdPool(CallerIdPool pool)
@@ -153,6 +141,11 @@ namespace PbxHubApi.Services
                 .AsNoTracking()
                 .Where(x => x.NumberPoolNameId == poolId)
                 .FirstOrDefaultAsync();
+
+            if (np == null)
+            {
+                return null;
+            }
 
             cp.PoolId = np.NumberPoolNameId;
             cp.PoolName = np.NumberPoolName1;

@@ -7,6 +7,9 @@ using PbxHubApi.Common.CallBlockingModels;
 
 namespace PbxHubApi.Controllers
 {
+    /// <summary>
+    /// Enables the user to create change and delete BlockNumbers
+    /// </summary>
     [Authorize]
     [Route("api/[controller]")]
     [ApiController]
@@ -56,6 +59,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<BlockNumber>> Get(
             [FromRoute] int blockNumberId)
         {
+            if (!await _bns.BlockNumberExistsById(blockNumberId))
+            {
+                return NotFound();
+            }
+
             var blockNumber = await _bns.GetBlockNumberById(blockNumberId);
             return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber)) : NotFound();
         }

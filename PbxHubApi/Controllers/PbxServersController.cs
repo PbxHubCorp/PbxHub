@@ -76,6 +76,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<PbxServerDto>> Get(
             [FromRoute] string machineName)
         {
+            if (!await _pss.PbxServerExistsByName(machineName))
+            {
+                return NotFound();
+            }
+
             var pbxServer = await _pss.GetPbxServerByName(machineName);
             return pbxServer != null ? Ok(new Response<PbxServerDto>(pbxServer)) : NotFound();
         }

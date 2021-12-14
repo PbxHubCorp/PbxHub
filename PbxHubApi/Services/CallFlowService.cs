@@ -15,7 +15,6 @@ namespace PbxHubApi.Services
     public interface ICallFlowService
     {
         Task<(List<CallFlow>, int)> GetCallFlowsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<int> GetCallFlowsCount(int clientId, string searchText);
         Task<CallFlow> CreateCallFlow(CallFlow ncf);
         Task<CallFlow> GetCallFlowById(int cfId);
         Task<CallFlow> UpdateCallFlow(int cfId, CallFlow cf);
@@ -72,17 +71,6 @@ namespace PbxHubApi.Services
                 }
             }
             return (ret, totalCount);
-        }
-
-        public async Task<int> GetCallFlowsCount(int clientId, string searchText)
-        {
-            return await _context.DialPlans
-                .AsNoTracking()
-                .Where(
-                    x => x.ClientId == clientId &&
-                    x.Type == (int)DialplanType.CallFlow &&
-                    (string.IsNullOrEmpty(searchText) || x.PlanName.ToLower().Contains(searchText.ToLower())))
-                .CountAsync();
         }
 
         public async Task<CallFlow> CreateCallFlow(CallFlow ncf)

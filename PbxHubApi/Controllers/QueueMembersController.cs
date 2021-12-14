@@ -48,6 +48,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<QueueMemberDto>> Get(
             [FromRoute] int memberId)
         {
+            if (!await _qms.QueueMemberExistsById(memberId))
+            {
+                return NotFound();
+            }
+
             var pbxQueueMember = await _qms.GetQueueMemberById(memberId);            
             return pbxQueueMember != null ? Ok(new Response<QueueMemberDto>(pbxQueueMember)) : NotFound();
         }

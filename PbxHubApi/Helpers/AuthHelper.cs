@@ -47,33 +47,5 @@ namespace PbxHubApi.Helpers
                 return false;
             }
         }
-
-        public static AuthInfo Login(string email)
-        {
-            return new AuthInfo
-            {
-                AuthToken = "token-" + email,
-                AuthExpire = DateTime.Now.AddDays(1)
-            };
-        }
-
-        public static AuthInfo RefreshToken(string email, string oldtoken)
-        {
-            if (oldtoken != "token-" + email)
-            {
-                return new AuthInfo
-                {
-                    ErrorMsg = "Invalid Token"
-                };
-            }
-            else
-            {
-                return new AuthInfo
-                {
-                    AuthToken = "token" + email,
-                    AuthExpire = DateTime.Now.AddDays(1)
-                };
-            }
-        }
     }
 }

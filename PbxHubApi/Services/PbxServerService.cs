@@ -74,8 +74,13 @@ namespace PbxHubApi.Services
         {
             var pbxSetting = await _context.PbxSettings
                 .FirstAsync(x => x.PbxmachineName == machineName);
-            var ret = PbxServerDto.ToDto(pbxSetting);
-            return ret;
+
+            if (pbxSetting == null)
+            {
+                return null;
+            }
+
+            return PbxServerDto.ToDto(pbxSetting);            
         }
 
         public async Task<PbxServerDto> UpdatePbxServer(string machineName, PbxServerDto pbxServer)
