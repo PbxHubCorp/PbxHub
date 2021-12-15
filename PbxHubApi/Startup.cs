@@ -32,13 +32,9 @@ namespace PbxHubApi
         {
 
 #if (DEBUG)
-            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalPBXConnection")));
-            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalSoundConnection")));
-            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("LocalPostgresConnection")));
-
-            //dev/dev connections
-            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
-            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
+            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
+            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
 #else
             //contractor specific database connections
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
