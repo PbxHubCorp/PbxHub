@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 namespace PbxHub.Common.Reporting
@@ -51,5 +52,63 @@ namespace PbxHub.Common.Reporting
         public List<int> numberIds { get; set; }
         public List<int> callerIds { get; set; }
         public int clientId { get; set; }
+        public TimespanType timeSpan { get; set; }
+
+        public string timeSpanStr
+        {
+            get
+            {
+                switch (timeSpan)
+                {
+                    case TimespanType.Today:
+                        return "Today";
+                    case TimespanType.Yesterday:
+                        return "Yesterday";
+                    case TimespanType.Last24Hours:
+                        return "Last 24 Hours";
+                    case TimespanType.Last8Hours:
+                        return "Last 8 Hours";
+                    case TimespanType.ThisWeek:
+                        return "This Week";
+                    case TimespanType.LastWeek:
+                        return "Last Week";
+                    case TimespanType.ThisMonth:
+                        return "This Month";
+                    case TimespanType.LastMonth:
+                        return "Last Month";
+                    default:
+                        return null;
+                }
+            }
+            set
+            {
+                timeSpan = Enum.Parse<TimespanType>(Regex.Replace(value, @"\s+", String.Empty));
+            }
+        }
+
+        public static string timeSpanString(TimespanType timeSpan)
+        {
+            switch (timeSpan)
+            {
+                case TimespanType.Today:
+                    return "Today";
+                case TimespanType.Yesterday:
+                    return "Yesterday";
+                case TimespanType.Last24Hours:
+                    return "Last 24 Hours";
+                case TimespanType.Last8Hours:
+                    return "Last 8 Hours";
+                case TimespanType.ThisWeek:
+                    return "This Week";
+                case TimespanType.LastWeek:
+                    return "Last Week";
+                case TimespanType.ThisMonth:
+                    return "This Month";
+                case TimespanType.LastMonth:
+                    return "Last Month";
+                default:
+                    return null;
+            }
+        }
     }
 }
