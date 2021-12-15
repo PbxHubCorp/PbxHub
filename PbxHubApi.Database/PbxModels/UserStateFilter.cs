@@ -25,5 +25,6 @@ namespace PbxHubApi.Database.PbxModels
         public string InboundCallerId { get; set; }
         [Column(TypeName = "bit")]
         public bool IsDeleted { get; set; }
+        public string TimeSpan { get; set; }
     }
 }

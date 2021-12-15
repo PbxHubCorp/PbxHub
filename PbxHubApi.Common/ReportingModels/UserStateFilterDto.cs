@@ -53,6 +53,7 @@ namespace PbxHubApi.Common.ReportingModels
         public List<int> NumberIds { get; set; }
         public List<int> CallerIds { get; set; }
         public int ClientId { get; set; }
+        public TimespanType TimeSpan { get; set; }
 
         public static UserStateFilterDto ToDto(UserStateFilter _state) =>
             new UserStateFilterDto
@@ -67,7 +68,8 @@ namespace PbxHubApi.Common.ReportingModels
                 QueueIds = ConvertHelper.ConvertStringToIntList(_state.Queues),
                 NumberIds = ConvertHelper.ConvertStringToIntList(_state.NumberRoutes),
                 CallerIds = ConvertHelper.ConvertStringToIntList(_state.InboundCallerId),
-                ClientId = _state.ClientId
+                ClientId = _state.ClientId,
+                TimeSpan = _state.TimeSpan == null ? TimespanType.Last24Hours : Enum.Parse<TimespanType>(_state.TimeSpan)
             };
 
         public static UserStateFilter FromDto(UserStateFilterDto _stateDto) =>
@@ -83,7 +85,8 @@ namespace PbxHubApi.Common.ReportingModels
                 Queues = ConvertHelper.ConvertIntListToString(_stateDto.QueueIds),
                 NumberRoutes = ConvertHelper.ConvertIntListToString(_stateDto.NumberIds),
                 InboundCallerId = ConvertHelper.ConvertIntListToString(_stateDto.CallerIds),
-                ClientId = _stateDto.ClientId
+                ClientId = _stateDto.ClientId,
+                TimeSpan = Enum.GetName<TimespanType>(_stateDto.TimeSpan),
             };
 
         public static void Merge(UserStateFilterDto stateDto, ref UserStateFilter state)
@@ -99,6 +102,7 @@ namespace PbxHubApi.Common.ReportingModels
             state.NumberRoutes = ConvertHelper.ConvertIntListToString(stateDto.NumberIds);
             state.InboundCallerId = ConvertHelper.ConvertIntListToString(stateDto.CallerIds);
             state.ClientId = stateDto.ClientId;
+            state.TimeSpan = Enum.GetName<TimespanType>(stateDto.TimeSpan);
         }
     }
 }

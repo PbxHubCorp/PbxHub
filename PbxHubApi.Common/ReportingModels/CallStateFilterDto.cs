@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 using PbxHubApi.Common.DtoHelpers;
 using PbxHubApi.Database.PbxModels;
 
@@ -52,6 +53,18 @@ namespace PbxHubApi.Common.ReportingModels
         Miscinfo
     }
 
+    public enum TimespanType
+    {
+        Today = 1,
+        Yesterday,
+        Last24Hours,
+        Last8Hours,
+        ThisWeek,
+        LastWeek,
+        ThisMonth,
+        LastMonth
+    }
+
     public class CallStateFilterDto
     {
         public int StateId { get; set; }
@@ -62,7 +75,7 @@ namespace PbxHubApi.Common.ReportingModels
         public List<int> CallFlowIds { get; set; }
         public List<int> NumberIds { get; set; }
         public List<int> CallerIds { get; set; }
-        public string TimeSpan { get; set; }
+        public TimespanType TimeSpan { get; set; }
         public CallResultType CallResult { get; set; }
         public int MinLength { get; set; }
         public int MaxLength { get; set; }
@@ -81,7 +94,7 @@ namespace PbxHubApi.Common.ReportingModels
                 CallFlowIds = ConvertHelper.ConvertStringToIntList(_state.CallFlows),
                 NumberIds = ConvertHelper.ConvertStringToIntList(_state.Numbers),
                 CallerIds = ConvertHelper.ConvertStringToIntList(_state.CallerIds),
-                TimeSpan = _state.TimeSpan,
+                TimeSpan = _state.TimeSpan == null ? TimespanType.Last24Hours : Enum.Parse<TimespanType>(_state.TimeSpan),
                 CallResult = (CallResultType)_state.CallResult,
                 MinLength = _state.MinLength,
                 MaxLength = _state.MaxLength,
@@ -101,7 +114,7 @@ namespace PbxHubApi.Common.ReportingModels
                 CallFlows = ConvertHelper.ConvertIntListToString(_stateDto.CallFlowIds),
                 Numbers = ConvertHelper.ConvertIntListToString(_stateDto.NumberIds),
                 CallerIds = ConvertHelper.ConvertIntListToString(_stateDto.CallerIds),
-                TimeSpan = _stateDto.TimeSpan,
+                TimeSpan = Enum.GetName<TimespanType>(_stateDto.TimeSpan),
                 CallResult = ((int)_stateDto.CallResult),
                 MinLength = _stateDto.MinLength,
                 MaxLength = _stateDto.MaxLength,
@@ -120,7 +133,7 @@ namespace PbxHubApi.Common.ReportingModels
             state.CallFlows = ConvertHelper.ConvertIntListToString(stateDto.CallFlowIds);
             state.Numbers = ConvertHelper.ConvertIntListToString(stateDto.NumberIds);
             state.CallerIds = ConvertHelper.ConvertIntListToString(stateDto.CallerIds);
-            state.TimeSpan = stateDto.TimeSpan;
+            state.TimeSpan = Enum.GetName<TimespanType>(stateDto.TimeSpan);
             state.CallResult = ((int)stateDto.CallResult);
             state.MinLength = stateDto.MinLength;
             state.MaxLength = stateDto.MaxLength;
