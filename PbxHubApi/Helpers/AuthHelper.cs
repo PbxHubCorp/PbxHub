@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Security.Cryptography;
-using PbxHubApi.Common.AuthModels;
 
 namespace PbxHubApi.Helpers
 {

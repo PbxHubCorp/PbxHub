@@ -1,6 +1,4 @@
-﻿using PbxHubApi.Database.PbxModels;
-
-namespace PbxHubApi.Common.NumberRouteModels
+﻿namespace PbxHubApi.Common.NumberRouteModels
 {
     public class RootPhoneNumber
     {
