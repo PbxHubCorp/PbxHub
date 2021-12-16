@@ -8,16 +8,12 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleQueueList Queues="@Queues" SelectedQueues="@SelectedQueues" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                                   OnSelectedQueues="SelectQueues" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleQueueList Queues="@Queues" SelectedQueues="@SelectedQueues" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                           OnSelectedQueues="SelectQueues" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">

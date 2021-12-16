@@ -4,24 +4,16 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">AutoAttendant List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6">AutoAttendant List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleAutoAttendantList AutoAttendants="@AutoAttendants" SelectedAutoAttendant="@SelectedAutoAttendant" TotalItems="@TotalItems"
-                                           OnSelectedAutoAttendant="SelectAutoAttendant" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleAutoAttendantList AutoAttendants="@AutoAttendants" SelectedAutoAttendants="@SelectedAutoAttendants" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                                   OnSelectedAutoAttendants="SelectAutoAttendants" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -38,19 +30,29 @@
     public int ClientId { get; set; }
 
     [Parameter]
-    public int AutoAttendantId { get; set; }
+    public List<int> AutoAttendantIds { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
     private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
     private int TotalItems { get; set; }
-    private AutoAttendant SelectedAutoAttendant { get; set; }
+    private HashSet<AutoAttendant> SelectedAutoAttendants { get; set; }
     private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        MudDialog.Close(DialogResult.Ok<AutoAttendant>(SelectedAutoAttendant));
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<AutoAttendant>>(SelectedAutoAttendants.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<AutoAttendant>(SelectedAutoAttendants.First()));
+        }
     }
 
     private void OnCancelHandler()
@@ -67,9 +69,10 @@
             AutoAttendants = autoAttendants.ToList();
             TotalItems = totalItems;
 
-            if (AutoAttendantId > 0)
+            foreach(var id in AutoAttendantIds)
             {
-                SelectedAutoAttendant = AutoAttendants.Find(x => x.id == AutoAttendantId);
+                var autoAttendant = AutoAttendants.Find(x => x.id == id);
+                SelectedAutoAttendants.Add(autoAttendant);
             }
         }
         catch (Exception)
@@ -78,8 +81,8 @@
         IsProcessing = false;
     }
 
-    private void SelectAutoAttendant(AutoAttendant autoAttendant)
+    private void SelectAutoAttendants(HashSet<AutoAttendant> autoAttendants)
     {
-        SelectedAutoAttendant = autoAttendant;
+        SelectedAutoAttendants = autoAttendants;
     }
 }

@@ -79,10 +79,10 @@
 
     private async Task SelectAutoAttendant()
     {
-        int autoAttendantId = 0;
+        List<int> autoAttendantIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantId"] = autoAttendantId };
-        var dialog = DialogService.Show<SelectAutoAttendantDlg>(null, parameters);
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)

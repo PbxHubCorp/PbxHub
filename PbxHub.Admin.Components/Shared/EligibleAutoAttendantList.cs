@@ -16,15 +16,17 @@ namespace PbxHub.Admin.Components.Shared
         public int TotalItems { get; set; }
 
         [Parameter]
-        public AutoAttendant SelectedAutoAttendant { get; set; }
+        public bool IsMultiple { get; set; }
+
+        [Parameter]
+        public HashSet<AutoAttendant> SelectedAutoAttendants { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<AutoAttendant> OnSelectedAutoAttendant { get; set; }
+        public EventCallback<HashSet<AutoAttendant>> OnSelectedAutoAttendants { get; set; }
 
-        private HashSet<AutoAttendant> SelectedAutoAttendants { get; set; }
         private MudTable<AutoAttendant> table;
         private string SearchText = null;
 
@@ -33,12 +35,6 @@ namespace PbxHub.Admin.Components.Shared
             if (SelectedAutoAttendants == null)
             {
                 SelectedAutoAttendants = new HashSet<AutoAttendant>();
-            }
-
-            if (SelectedAutoAttendant != null)
-            {
-                SelectedAutoAttendants.Clear();
-                SelectedAutoAttendants.Add(SelectedAutoAttendant);
             }
 
             base.OnParametersSet();
@@ -66,19 +62,25 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task OnSelectedItemsChanged(HashSet<AutoAttendant> selectedAutoAttendants)
         {
-            if (selectedAutoAttendants.Count > 0)
+            if (IsMultiple == false)
             {
-                SelectedAutoAttendant = selectedAutoAttendants.Last();
-                SelectedAutoAttendants.Clear();
-                SelectedAutoAttendants.Add(SelectedAutoAttendant);
+                if (selectedAutoAttendants.Count > 0)
+                {
+                    var autoAttendant = selectedAutoAttendants.Last();
+                    SelectedAutoAttendants.Clear();
+                    SelectedAutoAttendants.Add(autoAttendant);
+                }
+                else
+                {
+                    SelectedAutoAttendants.Clear();
+                }
             }
             else
             {
-                SelectedAutoAttendants.Clear();
-                SelectedAutoAttendant = null;
+                SelectedAutoAttendants = selectedAutoAttendants;
             }
 
-            await OnSelectedAutoAttendant.InvokeAsync(SelectedAutoAttendant);
+            await OnSelectedAutoAttendants.InvokeAsync(SelectedAutoAttendants);
         }
     }
 }

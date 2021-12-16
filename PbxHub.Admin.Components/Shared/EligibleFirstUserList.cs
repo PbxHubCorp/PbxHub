@@ -16,15 +16,17 @@ namespace PbxHub.Admin.Components.Shared
         public int TotalItems { get; set; }
 
         [Parameter]
-        public UserLite SelectedUserLite { get; set; }        
+        public bool IsMultiple { get; set; }
+
+        [Parameter]
+        public HashSet<UserLite> SelectedUserLites { get; set; }        
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
         [Parameter]
-        public EventCallback<UserLite> OnSelectedUserLite { get; set; }
+        public EventCallback<HashSet<UserLite>> OnSelectedUserLites { get; set; }
 
-        private HashSet<UserLite> SelectedUserLites { get; set; }
         private MudTable<UserLite> table;
         private string SearchText = null;
 
@@ -33,12 +35,6 @@ namespace PbxHub.Admin.Components.Shared
             if (SelectedUserLites == null)
             {
                 SelectedUserLites = new HashSet<UserLite>();
-            }
-
-            if (SelectedUserLite != null)
-            {
-                SelectedUserLites.Clear();
-                SelectedUserLites.Add(SelectedUserLite);
             }
 
             base.OnParametersSet();
@@ -66,19 +62,26 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task OnSelectedItemsChanged(HashSet<UserLite> selectedUserLites)
         {
-            if (selectedUserLites.Count > 0)
+            if (IsMultiple == false)
             {
-                SelectedUserLite = selectedUserLites.Last();
-                SelectedUserLites.Clear();
-                SelectedUserLites.Add(SelectedUserLite);
+                if (selectedUserLites.Count > 0)
+                {
+                    var user = selectedUserLites.Last();
+                    SelectedUserLites.Clear();
+                    SelectedUserLites.Add(user);
+                }
+                else
+                {
+                    SelectedUserLites.Clear();
+                }
             }
             else
             {
-                SelectedUserLites.Clear();
-                SelectedUserLite = null;
+                SelectedUserLites = selectedUserLites;
             }
+            
 
-            await OnSelectedUserLite.InvokeAsync(SelectedUserLite);
+            await OnSelectedUserLites.InvokeAsync(SelectedUserLites);
         }
     }
 }

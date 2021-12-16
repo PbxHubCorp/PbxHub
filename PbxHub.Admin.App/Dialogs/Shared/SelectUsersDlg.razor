@@ -69,10 +69,9 @@
             Users = users.ToList();
             TotalItems = totalItems;
 
-            foreach(var id in UserIds)
+            foreach (var id in UserIds)
             {
-                var user = Users.Find(x => x.userId == id);
-                SelectedUsers.Add(user);
+                SelectedUsers.Add(Users.Find(x => x.userId == id));
             }
         }
         catch (Exception)

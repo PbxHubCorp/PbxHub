@@ -4,24 +4,16 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">PbxTimeZone List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6">PbxTimeZone List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <PbxTimeZoneList PbxTimeZones="@PbxTimeZones" TotalItems="@TotalItems" SelectedPbxTimeZone="@SelectedTimeZone"
-                                 OnSelectedPbxTimeZone="SelectTimeZone" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <PbxTimeZoneList PbxTimeZones="@PbxTimeZones" TotalItems="@TotalItems" SelectedPbxTimeZone="@SelectedTimeZone"
+                         OnSelectedPbxTimeZone="SelectTimeZone" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">

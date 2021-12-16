@@ -167,8 +167,8 @@
 
     private async Task AddQueueMembers()
     {
-        var parameters = new DialogParameters { ["QueueId"] = Id };
-        var dialog = DialogService.Show<SelectQueueMemberDlg>(null, parameters);
+        var parameters = new DialogParameters { ["QueueId"] = Id, ["IsMultiple"] = true };
+        var dialog = DialogService.Show<SelectQueueMembersDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -265,8 +265,8 @@
 
     private async Task AddQueueSupervisors()
     {
-        var parameters = new DialogParameters { ["QueueId"] = Id };
-        var dialog = DialogService.Show<SelectQueueSupervisorDlg>(null, parameters);
+        var parameters = new DialogParameters { ["QueueId"] = Id, ["IsMultiple"] = true };
+        var dialog = DialogService.Show<SelectQueueSupervisorsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -284,7 +284,7 @@
         }
         catch (Exception ex)
         {
-            await Layout.AddNotification("Failed to add the queue supervisors.", NotificationType.Error);
+            await Layout.AddNotification("Failed to add the queue supervisors.", NotificationType.Success);
             Error.ProcessError(ex);
         }
         IsProcessing = false;

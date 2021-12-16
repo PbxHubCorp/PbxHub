@@ -4,24 +4,16 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">FirstUser List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6">FirstUser List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleFirstUserList UserLites="@UserLites" SelectedUserLite="@SelectedUserLite" TotalItems="@TotalItems"
-                                       OnSelectedUserLite="SelectUserLite" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleFirstUserList UserLites="@UserLites" SelectedUserLites="@SelectedUserLites" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                               OnSelectedUserLites="SelectUserLites" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -38,19 +30,29 @@
     public int ClientId { get; set; }
 
     [Parameter]
-    public int UserId { get; set; }
+    public List<int> UserIds { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
     private List<UserLite> UserLites { get; set; } = new List<UserLite>();
     private int TotalItems { get; set; }
-    private UserLite SelectedUserLite { get; set; }
+    private HashSet<UserLite> SelectedUserLites { get; set; }
     private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        MudDialog.Close(DialogResult.Ok<UserLite>(SelectedUserLite));
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<UserLite>>(SelectedUserLites.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<UserLite>(SelectedUserLites.First()));
+        }
     }
 
     private void OnCancelHandler()
@@ -66,7 +68,11 @@
             var (users, totalItems) = await ApiService.GetEligibleFirstUsers(pageNumber, pageSize, searchText);
             UserLites = users.ToList();
             TotalItems = totalItems;
-            SelectedUserLite = UserLites.Find(x => x.id == UserId);
+
+            foreach (var id in UserIds)
+            {
+                SelectedUserLites.Add(UserLites.Find(x => x.id == id));
+            }
         }
         catch (Exception)
         {
@@ -74,8 +80,8 @@
         IsProcessing = false;
     }
 
-    private void SelectUserLite(UserLite userLite)
+    private void SelectUserLites(HashSet<UserLite> userLites)
     {
-        SelectedUserLite = userLite;
+        SelectedUserLites = userLites;
     }
 }
