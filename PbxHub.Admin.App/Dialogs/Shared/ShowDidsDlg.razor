@@ -9,6 +9,7 @@
     </TitleContent>
     <DialogContent>
         <DidList @ref="@DidList" Dids="@Dids" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Check" OnClick="@(() => OnCloseHandler())">
@@ -17,7 +18,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public List<Did> Dids { get; set; }
 

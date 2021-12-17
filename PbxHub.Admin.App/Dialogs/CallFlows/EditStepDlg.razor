@@ -10,7 +10,7 @@
 
 <MudDialog>
     <TitleContent>
-        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@Title</MudText>
+        <MudText Typo="Typo.h6" Align="Align.Center">@Title</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -32,7 +32,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int ClientId { get; set; }
 

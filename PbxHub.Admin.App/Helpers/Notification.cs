@@ -9,7 +9,7 @@ namespace PbxHub.Admin.App.Helpers
         Error
     }
 
-    public class Notification
+    public struct Notification
     {
         public string Message { get; set; }
         public DateTime NotifyTime { get; set; }

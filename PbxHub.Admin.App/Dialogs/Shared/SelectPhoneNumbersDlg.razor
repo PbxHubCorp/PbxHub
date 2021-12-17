@@ -4,7 +4,7 @@
 
 <MudDialog>
     <TitleContent>
-        <MudText Typo="Typo.h6">PhoneNumber List</MudText>
+        <MudText Typo="Typo.h6" Align="Align.Center">PhoneNumber List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -13,7 +13,8 @@
             <DataLoading />
         }
         <EligibleNumberList PhoneNumbers="@PhoneNumbers" SelectedNumbers="@SelectedNumbers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                            OnSelectedPhoneNumbers ="SelectPhoneNumbers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                            OnSelectedPhoneNumbers="SelectPhoneNumbers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">

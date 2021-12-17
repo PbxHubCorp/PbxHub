@@ -15,6 +15,7 @@
         }
         <EligibleFilterList Filters="@Filters" SelectedFilters="@SelectedFilters" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
                             OnSelectedFilters="SelectFilters" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -26,7 +27,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int ClientId { get; set; }
 

@@ -31,11 +31,10 @@
         }
         <MudGrid Justify="Justify.Center">
             <MudItem xs="12" sm="12" md="8">
-                <AutoAttendantEdit AttendantModel="@AutoAttendant" ToolTips="@ToolTips" OnSelectPbxTimeZone="SelectPbxTimeZone"
-                                   OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))" OnShowDids="ShowDids"
-                                   OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant"
-                                   OnSetGreetingSound="SetGreetingSound" OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile"
-                                   OnPlaySound="PlaySound" OnPauseSound="PauseSound" />
+                <AutoAttendantEdit AttendantModel="@AutoAttendant" ToolTips="@ToolTips" OnSelectPbxTimeZone="SelectPbxTimeZone" OnShowDids="ShowDids"
+                                   OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))" OnSetGreetingSound="SetGreetingSound"
+                                   OnUploadOpenFile="UploadOpenFile" OnUploadCloseFile="UploadCloseFile" OnPlaySound="PlaySound" OnPauseSound="PauseSound"
+                                   OnSaveAutoAttendant="SaveAutoAttendant" OnDiscardAutoAttendant="DiscardAutoAttendant" />
             </MudItem>
             <MudItem xs="12" sm="12" md="4">
                 <DigitRouteList DigitRoutes="@DigitRoutes" TotalItems="@TotalItems" ToolTips="@ToolTips" OnEditRouting="EditRouting"
@@ -47,7 +46,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
