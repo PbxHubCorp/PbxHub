@@ -1,4 +1,6 @@
-﻿@if (UserStateModel != null && UserStateModel.stateId > 0)
+﻿@using PbxHub.Common.Reporting
+
+@if (UserStateModel != null && UserStateModel.stateId > 0)
 {
     <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Edit UserState Filter</MudText>
 }
@@ -19,132 +21,158 @@ else
                         <MudText Typo="Typo.h6" Color="Color.Info" Align="Align.Start">Filter Mode</MudText>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudGrid Spacing="3" Justify="Justify.FlexStart">
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.filterMode.userSelect" Label="User Select:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.filterMode.queueSelect" Label="Queue Select:" Color="Color.Info" />
-                            </MudItem>
-                        </MudGrid>
-                        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        <MudTooltip Text="@GetToolTip("Filter Mode")">
+                            <MudGrid Spacing="3" Justify="Justify.FlexStart">
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.filterMode.userSelect" Label="User Select:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.filterMode.queueSelect" Label="Queue Select:" Color="Color.Info" />
+                                </MudItem>
+                            </MudGrid>
+                            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="12">
                         <MudText Typo="Typo.h6" Color="Color.Info" Align="Align.Start">State to Include</MudText>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudGrid Spacing="3" Justify="Justify.FlexStart">
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.states.dndTime" Label="DND Time:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.states.talkTime" Label="Talk Time:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.states.idleTime" Label="Idle Time:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.states.wrapTime" Label="Wrap Time:" Color="Color.Info" />
-                            </MudItem>
-                        </MudGrid>
-                        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        <MudTooltip Text="@GetToolTip("State to Include")">
+                            <MudGrid Spacing="3" Justify="Justify.FlexStart">
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.states.dndTime" Label="DND Time:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.states.talkTime" Label="Talk Time:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.states.idleTime" Label="Idle Time:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.states.wrapTime" Label="Wrap Time:" Color="Color.Info" />
+                                </MudItem>
+                            </MudGrid>
+                            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="12">
                         <MudText Typo="Typo.h6" Color="Color.Info" Align="Align.Start">Call Counts to Include</MudText>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudGrid Spacing="3" Justify="Justify.FlexStart">
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.callCounts.missed" Label="Missed:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.callCounts.answered" Label="Answered:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.callCounts.dialed" Label="Dialed:" Color="Color.Info" />
-                            </MudItem>
-                        </MudGrid>
-                        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        <MudTooltip Text="@GetToolTip("Call Counts to Include")">
+                            <MudGrid Spacing="3" Justify="Justify.FlexStart">
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.callCounts.missed" Label="Missed:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.callCounts.answered" Label="Answered:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.callCounts.dialed" Label="Dialed:" Color="Color.Info" />
+                                </MudItem>
+                            </MudGrid>
+                            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="12">
                         <MudText Typo="Typo.h6" Color="Color.Info" Align="Align.Start">Missed Call Counts to Include</MudText>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudGrid Spacing="3" Justify="Justify.FlexStart">
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.queue" Label="Queue:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.direct" Label="Direct:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.internalState" Label="Internal:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.dialer" Label="Dialer:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.overallTotal" Label="Overall Total:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.includedTotal" Label="Included Total:" Color="Color.Info" />
-                            </MudItem>
-                        </MudGrid>
-                        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        <MudTooltip Text="@GetToolTip("Missed Call Counts to Include")">
+                            <MudGrid Spacing="3" Justify="Justify.FlexStart">
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.queue" Label="Queue:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.direct" Label="Direct:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.internalState" Label="Internal:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.dialer" Label="Dialer:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.overallTotal" Label="Overall Total:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.missedCallCount.includedTotal" Label="Included Total:" Color="Color.Info" />
+                                </MudItem>
+                            </MudGrid>
+                            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="12">
                         <MudText Typo="Typo.h6" Color="Color.Info" Align="Align.Start">Answered Call Counts to Include</MudText>
                     </MudItem>
                     <MudItem xs="12">
-                        <MudGrid Spacing="3" Justify="Justify.FlexStart">
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.queue" Label="Queue:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.direct" Label="Direct:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.internalState" Label="Internal:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.dialer" Label="Dialer:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.overallTotal" Label="Overall Total:" Color="Color.Info" />
-                            </MudItem>
-                            <MudItem>
-                                <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.includedTotal" Label="Included Total:" Color="Color.Info" />
-                            </MudItem>
-                        </MudGrid>
-                        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        <MudTooltip Text="@GetToolTip("Answered Call Counts to Include")">
+                            <MudGrid Spacing="3" Justify="Justify.FlexStart">
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.queue" Label="Queue:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.direct" Label="Direct:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.internalState" Label="Internal:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.dialer" Label="Dialer:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.overallTotal" Label="Overall Total:" Color="Color.Info" />
+                                </MudItem>
+                                <MudItem>
+                                    <MudCheckBox @bind-Checked="@UserStateModel.answeredCallCount.includedTotal" Label="Included Total:" Color="Color.Info" />
+                                </MudItem>
+                            </MudGrid>
+                            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 internal-line" />
+                        </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="12" md="12">
                         <MudText Typo="Typo.h6" Color="Color.Info" Align="Align.Start">Objects to Include in Counts</MudText>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Users")">
-                            <MudTextField Value="@(UserStateModel.userIds == null ? 0 : UserStateModel.userIds.Count)" Label="Users" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectUsersHandler())" />
+                            <MudTextField Value="@(UserStateModel.userIds == null ? 0 : UserStateModel.userIds.Count)" Label="Users" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectUsersHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
                         <MudTooltip Text="@GetToolTip("Queues")">
-                            <MudTextField Value="@(UserStateModel.queueIds == null ? 0 : UserStateModel.queueIds.Count)" Label="Queues" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectQueuesHandler())" />
+                            <MudTextField Value="@(UserStateModel.queueIds == null ? 0 : UserStateModel.queueIds.Count)" Label="Queues" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectQueuesHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTooltip Text="@GetToolTip("Number Routes")">
-                            <MudTextField Value="@(UserStateModel.numberIds == null ? 0 : UserStateModel.numberIds.Count)" Label="Number Routes" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectNumbersHandler())" />
+                        <MudTooltip Text="@GetToolTip("Numbers")">
+                            <MudTextField Value="@(UserStateModel.numberIds == null ? 0 : UserStateModel.numberIds.Count)" Label="Number Routes" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectNumbersHandler())" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="6" md="6">
-                        <MudTooltip Text="@GetToolTip("Inbound CallerID")">
-                            <MudTextField Value="@(UserStateModel.callerIds == null ? 0 : UserStateModel.callerIds.Count)" Label="Inbound CallerID" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallerIdsHandler())" />
+                        <MudTooltip Text="@GetToolTip("CallerID")">
+                            <MudTextField Value="@(UserStateModel.callerIds == null ? 0 : UserStateModel.callerIds.Count)" Label="Inbound CallerID" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallerIdsHandler())" />
                         </MudTooltip>
                     </MudItem>
+                    <MudItem xs="12" sm="6" md="6">
+                        <MudTooltip Text="@GetToolTip("Time Span")">
+                            <MudSelect T="string" Label="Time Span" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@UserStateModel.timeSpanStr">
+                                @foreach (var time in Enum.GetValues(typeof(TimespanType)))
+                                {
+                                    <MudSelectItem Value="@time.ToString()">@(UserStateFilter.timeSpanString((TimespanType)time))</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="6" md="6" />
                 </MudGrid>
             </MudForm>
         </MudCardContent>

@@ -19,13 +19,14 @@ else
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12" sm="8">
                         <MudTooltip Text="@GetToolTip("Report Name")">
-                            <MudTextField @bind-Value="@ReportModel.reportName" Label="Report Name" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Required="true" RequiredError="Report name is required!" />
+                            <MudTextField @bind-Value="@ReportModel.reportName" Label="Report Name" Margin="Margin.Dense"
+                                          Variant="Variant.Outlined" Required="true" RequiredError="Report name is required!" />
                         </MudTooltip>
                     </MudItem>
                     <MudItem xs="12" sm="8">
                         <MudTooltip Text="@GetToolTip("Delivery")">
-                            <MudSelect T="string" Label="Delivery" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.deliveryStr">
+                            <MudSelect T="string" Label="Delivery" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@ReportModel.deliveryStr">
                                 @foreach (var delivery in Enum.GetNames(typeof(Delivery)))
                                 {
                                     <MudSelectItem Value="@delivery">@delivery</MudSelectItem>
@@ -35,7 +36,8 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="8">
                         <MudTooltip Text="@GetToolTip("Report Type")">
-                            <MudSelect T="string" Label="Report Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.typeStr">
+                            <MudSelect T="string" Label="Report Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@ReportModel.typeStr">
                                 @foreach (var type in Enum.GetNames(typeof(ReportType)))
                                 {
                                     <MudSelectItem Value="@type">@type</MudSelectItem>
@@ -52,7 +54,8 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="8">
                         <MudTooltip Text="@GetToolTip("Schedule")">
-                            <MudSelect T="string" Label="Schedule" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.scheduleStr">
+                            <MudSelect T="string" Label="Schedule" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                       @bind-Value="@ReportModel.scheduleStr">
                                 @foreach (var schedule in Enum.GetNames(typeof(Schedule)))
                                 {
                                     <MudSelectItem Value="@schedule">@schedule</MudSelectItem>
@@ -62,8 +65,8 @@ else
                     </MudItem>
                     <MudItem xs="12" sm="8">
                         <MudTooltip Text="@GetToolTip("DateTime")">
-                            <MudDatePicker PickerVariant="PickerVariant.Inline" Label="DateTime" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
-                                           Date="@ReportModel.time.ToLocalTime()" />
+                            <MudDatePicker PickerVariant="PickerVariant.Inline" Label="DateTime" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined"
+                                           Margin="Margin.Dense" Date="@ReportModel.time.ToLocalTime()" />
                         </MudTooltip>
                     </MudItem>
                 </MudGrid>

@@ -16,15 +16,17 @@ namespace PbxHub.Admin.Components.Shared
         public int TotalItems { get; set; }
 
         [Parameter]
-        public PhoneNumber SelectedNumber { get; set; }
+        public bool IsMultiple { get; set; }
 
         [Parameter]
-        public EventCallback<PhoneNumber> OnSelectedPhoneNumber { get; set; }
+        public HashSet<PhoneNumber> SelectedNumbers { get; set; }
+
+        [Parameter]
+        public EventCallback<HashSet<PhoneNumber>> OnSelectedPhoneNumbers { get; set; }
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
         
-        private HashSet<PhoneNumber> SelectedNumbers { get; set; }        
         private MudTable<PhoneNumber> table;
         private string SearchText = null;
 
@@ -35,11 +37,6 @@ namespace PbxHub.Admin.Components.Shared
                 SelectedNumbers = new HashSet<PhoneNumber>();
             }
 
-            if (SelectedNumber != null)
-            {
-                SelectedNumbers.Clear();
-                SelectedNumbers.Add(SelectedNumber);
-            }
             base.OnParametersSet();
         }
 
@@ -68,19 +65,25 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task OnSelectedItemsChanged(HashSet<PhoneNumber> selectedNumbers)
         {
-            if (selectedNumbers.Count > 0)
+            if (IsMultiple == false)
             {
-                SelectedNumber = selectedNumbers.Last();
-                SelectedNumbers.Clear();
-                SelectedNumbers.Add(SelectedNumber);
+                if (selectedNumbers.Count > 0)
+                {
+                    var number = selectedNumbers.Last();
+                    SelectedNumbers.Clear();
+                    SelectedNumbers.Add(number);
+                }
+                else
+                {
+                    SelectedNumbers.Clear();
+                }
             }
             else
             {
-                SelectedNumbers.Clear();
-                SelectedNumber = null;
+                SelectedNumbers = selectedNumbers;
             }
 
-            await OnSelectedPhoneNumber.InvokeAsync(SelectedNumber);
+            await OnSelectedPhoneNumbers.InvokeAsync(SelectedNumbers);
         }
     }
 }

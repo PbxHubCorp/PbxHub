@@ -4,24 +4,17 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">Members List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">Members List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleQueueUserList QueueEligibleUsers="@Members" TotalItems="@TotalItems" SelectedUsers="@SelectedMembers"
-                                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleQueueUserList QueueEligibleUsers="@Members" TotalItems="@TotalItems" SelectedUsers="@SelectedMembers" IsMultiple="@IsMultiple"
+                               OnSelectedUsers="SelectUsers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -33,9 +26,13 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int QueueId { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
@@ -47,7 +44,14 @@
 
     private void OnAssignHandler()
     {
-        MudDialog.Close(DialogResult.Ok<List<User>>(SelectedMembers.ToList()));
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<User>>(SelectedMembers.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<User>(SelectedMembers.First()));
+        }
     }
 
     private void OnCancelHandler()
@@ -68,5 +72,10 @@
         {
         }
         IsProcessing = false;
+    }
+
+    private void SelectUsers(HashSet<User> users)
+    {
+        SelectedMembers = users;
     }
 }

@@ -1,9 +1,7 @@
-﻿@using PbxHub.Admin.App.Dialogs.Reporting
-@using PbxHub.Admin.Components.Reporting
+﻿@using PbxHub.Admin.Components.Reporting
 @using PbxHub.Common.Reporting
 @using PbxHub.Common.Users
 @using PbxHub.Common.Queues
-@using PbxHub.Common.CallFlows
 @using PbxHub.Common.NumberRoutes
 @using PbxHub.Common.CallerIdPools
 
@@ -32,12 +30,13 @@
         {
             <DataLoading />
         }
-        <UserStateFilterEdit UserStateModel="@UserStateModel" OnSelectUsers="SelectUsers" OnSelectQueues="SelectQueues" OnSelectNumbers="SelectNumbers"
+        <UserStateFilterEdit UserStateModel="@UserStateModel" ToolTips="@ToolTips" OnSelectUsers="SelectUsers" OnSelectQueues="SelectQueues" OnSelectNumbers="SelectNumbers"
                              OnSelectCallerIds="SelectCallerIds" OnSaveUserStateFilter="SaveUserState" OnDiscardUserStateFilter="DiscardUserState" />
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -54,11 +53,13 @@
     public string FilterName { get; set; }
 
     private UserStateFilter UserStateModel { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
     private bool IsProcessing { get; set; }
     private bool IsEditPage { get => Id > 0; }
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
         await InitUserStateModel();
     }
 

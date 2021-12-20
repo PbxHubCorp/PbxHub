@@ -23,13 +23,15 @@
             <DataLoading />
         }
         <MonitorStorageLocationList MonitorStorageLocations="@MonitorStorageLocations" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                                    OnEditLocation="EditLocation" OnDeleteLocation="DeleteLocation" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                                    OnEditLocation="EditLocation" OnDeleteLocation="DeleteLocation"
+                                    OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

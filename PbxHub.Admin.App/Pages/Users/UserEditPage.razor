@@ -110,8 +110,11 @@
 
     private async Task SelectCallerId()
     {
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumber"] = User.callerId };
-        var dialog = DialogService.Show<SelectPhoneNumberDlg>(null, parameters);
+        List<long> numbers = new List<long>();
+        numbers.Add(User.callerId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumbers"] = numbers, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectPhoneNumbersDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)

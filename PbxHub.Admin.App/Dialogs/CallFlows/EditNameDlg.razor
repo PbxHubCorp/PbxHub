@@ -7,11 +7,7 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid>
-            <MudItem xs="12">
-                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">CallFlow Edit</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">CallFlow Edit</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -32,7 +28,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public CallFlow CallFlowModel { get; set; }
 

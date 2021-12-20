@@ -1,0 +1,196 @@
+[
+  {
+    "type": "IconButton",
+    "category": "Reporting",
+    "name": "Edit Report",
+    "description": "Edit Report"
+  },
+  {
+    "type": "IconButton",
+    "category": "Reporting",
+    "name": "Delete Report",
+    "description": "Delete Report"
+  },
+  {
+    "type": "IconButton",
+    "category": "Reporting",
+    "name": "Edit Filter",
+    "description": "Edit Filter"
+  },
+  {
+    "type": "IconButton",
+    "category": "Reporting",
+    "name": "Delete Filter",
+    "description": "Delete Filter"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Report Name",
+    "description": "Input the Name of Report"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Delivery",
+    "description": "Select the Delivery Type"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Report Type",
+    "description": "Select the Type of Report"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Filter Name",
+    "description": "Select the Name of Filter"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Schedule",
+    "description": "Select the Type of Schedule"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "DateTime",
+    "description": "Input the DateTime of Report"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "FilterName",
+    "description": "Input the Name of Filter"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "FilterType",
+    "description": "Selete the Type of Filter"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Call Direction",
+    "description": "Selete the Call Direction"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Call Result",
+    "description": "Selete the Call Result"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Users",
+    "description": "Selete the Users"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Min Length",
+    "description": "Input the Min Length of Call"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Queues",
+    "description": "Selete the Queues"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Max Length",
+    "description": "Input the Max Lenght of Call"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Call Flows",
+    "description": "Selete the CallFlows"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Fields",
+    "description": "Selete the Fields of Report"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Numbers",
+    "description": "Selete the NumberRoutes"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Include Segments",
+    "description": "Select the Segments to Include"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "CallerID",
+    "description": "Select the CallerIDs"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Segment Fields",
+    "description": "Select the Segment Fields"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Time Span",
+    "description": "Input the TimeSpan"
+  },
+
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Filter Mode",
+    "description": "Select the Filter Mode"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "State to Include",
+    "description": "Select the State to Include"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Call Counts to Include",
+    "description": "Select the Call Counts to Include"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Missed Call Counts to Include",
+    "description": "Select the Missed Call Counts to Include"
+  },
+  {
+    "type": "InputField",
+    "category": "Reporting",
+    "name": "Answered Call Counts to Include",
+    "description": "Select the Answered Call Counts to Include"
+  },
+
+  {
+    "type": "Button",
+    "category": "Reporting",
+    "name": "Submit Changes",
+    "description": "Save the Chagnes"
+  },
+  {
+    "type": "Button",
+    "category": "Reporting",
+    "name": "Discard Changes",
+    "description": "Discard Changes"
+  }
+]

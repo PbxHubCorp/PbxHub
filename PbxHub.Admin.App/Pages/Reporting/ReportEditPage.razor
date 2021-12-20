@@ -26,7 +26,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -46,6 +47,7 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
         await InitReportModel();
     }
 
@@ -131,6 +133,6 @@
 
     private async Task DiscardReport()
     {
-        InitReportModel();
+        await InitReportModel();
     }
 }

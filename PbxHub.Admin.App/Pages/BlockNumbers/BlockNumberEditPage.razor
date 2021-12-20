@@ -68,6 +68,7 @@
             }
             else
             {
+                blockNumber.entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss");
                 var (_blockNumber, _message) = await ApiService.CreateBlockNumber(ClientId, blockNumber);
                 BlockNumber = _blockNumber;
                 message = _message;
