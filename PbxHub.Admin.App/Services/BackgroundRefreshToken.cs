@@ -25,15 +25,14 @@ namespace PbxHub.Admin.App.Services
 
         public RefreshToken(
             ILogger<RefreshToken> logger,
-            ILocalStorageService localStorageService)
-            //AuthenticationStateProvider authProvider
-            /*ILocalStorageService localStorageService,
-            IAuthService authService)*/
+            AuthenticationStateProvider authProvider,
+            ILocalStorageService localStorageService,
+            IAuthService authService)
         {
             _logger = logger;
-            //_authProvider = authProvider;
+            _authProvider = authProvider;
             _localStorageService = localStorageService;
-            //_authService = authService;*/
+            _authService = authService;
         }
 
         public async Task DoWork(CancellationToken cancellationToken)
@@ -43,7 +42,7 @@ namespace PbxHub.Admin.App.Services
                 Interlocked.Increment(ref number);
                 _logger.LogInformation($"Worker printing number {number}");
 
-                /*var authState = await _authProvider.GetAuthenticationStateAsync();
+                var authState = await _authProvider.GetAuthenticationStateAsync();
                 var user = authState.User;
 
                 var exp = user.FindFirst(c => c.Type.Equals("exp"));
@@ -68,7 +67,7 @@ namespace PbxHub.Admin.App.Services
                         refreshToken = refreshToken
                     };
                     await _authService.RefreshToken(tokenRequest);
-                }*/
+                }
 
                 await Task.Delay(1000 * 5);
             }
