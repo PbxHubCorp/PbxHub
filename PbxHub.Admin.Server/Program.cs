@@ -17,7 +17,10 @@ namespace PbxHub.Admin.Server
                 .ConfigureWebHostDefaults(webBuilder =>
                 {
                     webBuilder.UseStartup<Startup>();
-                }).ConfigureServices(services => 
-                    services.AddHostedService<BackgroundRefreshToken>());
+                });
+                /*.ConfigureServices(services =>
+                {
+                    services.AddHostedService<BackgroundRefreshToken>();
+                });*/
     }
 }

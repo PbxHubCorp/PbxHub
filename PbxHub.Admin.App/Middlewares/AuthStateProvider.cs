@@ -7,8 +7,8 @@ using System.Linq;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Blazored.LocalStorage;
 using PbxHub.Admin.App.Helpers;
-using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Middlewares
 {
@@ -25,7 +25,7 @@ namespace PbxHub.Admin.App.Middlewares
 
         public override async Task<AuthenticationState> GetAuthenticationStateAsync()
         {
-            var token = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
+            var token = await _localStorageService.GetItemAsync<string>(Constant.STORAGE_ITEM_TOKEN);
 
             if (string.IsNullOrWhiteSpace(token))
             {

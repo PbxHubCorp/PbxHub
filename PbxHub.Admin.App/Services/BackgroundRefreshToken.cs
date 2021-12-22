@@ -1,11 +1,13 @@
 ﻿using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using PbxHub.Admin.App.Helpers;
-using PbxHub.Common.Auth;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Blazored.LocalStorage;
+using PbxHub.Admin.App.Helpers;
+using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -39,8 +41,7 @@ namespace PbxHub.Admin.App.Services
         {
             while (!cancellationToken.IsCancellationRequested)
             {
-                Interlocked.Increment(ref number);
-                _logger.LogInformation($"Worker printing number {number}");
+                await Task.Delay(1000 * 10);
 
                 var authState = await _authProvider.GetAuthenticationStateAsync();
                 var user = authState.User;
@@ -59,8 +60,8 @@ namespace PbxHub.Admin.App.Services
                 var diff = expTime - timeUTC;
                 if (diff.TotalMinutes <= 10)
                 {
-                    var token = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-                    var refreshToken = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_REFRESHTOKEN);
+                    var token = await _localStorageService.GetItemAsync<string>(Constant.STORAGE_ITEM_TOKEN);
+                    var refreshToken = await _localStorageService.GetItemAsync<string>(Constant.STORAGE_ITEM_REFRESHTOKEN);
                     TokenRequest tokenRequest = new TokenRequest
                     {
                         token = token,
@@ -69,29 +70,37 @@ namespace PbxHub.Admin.App.Services
                     await _authService.RefreshToken(tokenRequest);
                 }
 
-                await Task.Delay(1000 * 5);
+                Interlocked.Increment(ref number);
+                _logger.LogInformation($"Worker printing number {number}");
             }
         }
     }
 
-    public class BackgroundRefreshToken : IHostedService
+    public class BackgroundRefreshToken : BackgroundService
     {
-        private readonly IRefreshToken _refreshToken;
+        public IServiceProvider Services { get; }
 
         public BackgroundRefreshToken(
-            IRefreshToken refreshToken)
+            IServiceProvider services)
         {
-            _refreshToken = refreshToken;
+            Services = services;
         }
 
-        public async Task StartAsync(CancellationToken cancellationToken)
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            await _refreshToken.DoWork(cancellationToken);
+            using(var scope = Services.CreateScope())
+            {
+                var scopedProcessingService =
+                scope.ServiceProvider
+                    .GetRequiredService<IRefreshToken>();
+
+                await scopedProcessingService.DoWork(stoppingToken);
+            }
         }
 
-        public Task StopAsync(CancellationToken cancellationToken)
+        public override async Task StopAsync(CancellationToken stoppingToken)
         {
-            return Task.CompletedTask;
+            await base.StopAsync(stoppingToken);
         }
     }
 }
