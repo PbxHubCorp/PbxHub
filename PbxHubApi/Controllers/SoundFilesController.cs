@@ -5,6 +5,8 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.IO;
+using System.Net;
+using System.Net.Http;
 using System.Net.Http.Headers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
@@ -168,6 +170,32 @@ namespace PbxHubApi.Controllers
             }
 
             return await _sfs.DeleteSoundFile(soundId) ? NoContent() : BadRequest();
+        }
+
+        /// <summary>
+        /// Download the Sound File
+        /// </summary>
+        /// <param name="soundId"></param>
+        /// <returns></returns>
+        [HttpGet("Download/{soundId}")]
+        public async Task<IActionResult> Download(
+            [FromRoute] Guid soundId)
+        {
+            HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
+
+            var soundFile = await _sfs.GetSoundFileBySoundId(soundId);
+            if (soundFile == null)
+            {
+                return NotFound();
+            }
+
+            var soundData = await _sfs.GetSoundData(soundId);
+            if (soundData == null)
+            {
+                return BadRequest();                
+            }
+
+            return File(soundData.Data, "audio/wav", soundFile.SoundFile);
         }
     }
 }
