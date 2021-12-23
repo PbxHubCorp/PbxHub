@@ -171,9 +171,10 @@ namespace PbxHub.Admin.App.Services
         
         Task<(SoundFile, string)> UploadSoundFile(int clientId, MultipartFormDataContent content);
         Task<SoundFile> GetSoundFile(int id);
-        Task<SoundData> GetSoundData(string soundId);
+        Task<SoundData> GetSoundData(string soundId);        
         Task GetSoundFileData(string soundId);
         Task DeleteSoundFile(string soundId);
+        Task<HttpResponseMessage> DownloadSoundFile(string soundId);
 
         #endregion
 
@@ -1694,6 +1695,14 @@ namespace PbxHub.Admin.App.Services
 
             await _httpClient.DeleteAsync(
                 $"/api/SoundFiles/{soundId}");
+        }
+
+        public async Task<HttpResponseMessage> DownloadSoundFile(string soundId)
+        {
+            var response = await _httpClient.GetAsync(
+                $"/api/SoundFiles/Download/{soundId}");
+
+            return response;
         }
 
         #endregion

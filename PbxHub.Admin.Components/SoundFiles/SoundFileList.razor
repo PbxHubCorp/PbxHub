@@ -32,10 +32,20 @@
                     <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
                 </MudTooltip>
             }
+            <MudTooltip Text="@GetToolTip("Download SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Download" Color="Color.Info" Class="mr-2" OnClick="@(() => OnDownloadHandler(context))" />
+                @*<a id="exportCsv" class="btn" href="@($"https://conapi.pbxhub.net/api/SoundFiles/Download/{context.soundId}")" download="@(context.soundFile)"
+                   role="button" target="=_top">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Download" Color="Color.Info" Class="mr-2" />
+                </a>*@
+                @*<MudLink Href="@($"https://conapi.pbxhub.net/api/SoundFiles/Download/{context.soundId}")" Underline="Underline.None" Color="Color.Info">
+                    
+                </MudLink>*@
+            </MudTooltip>
             <MudTooltip Text="@GetToolTip("Delete SoundFile")">
                 <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
             </MudTooltip>
-            </MudTd>
+        </MudTd>
     </RowTemplate>
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
