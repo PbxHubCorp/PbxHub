@@ -211,58 +211,17 @@ namespace PbxHub.Admin.App.Services
     public class ApiService : IApiService
     {
         private readonly HttpClient _httpClient;
-        private readonly AuthenticationStateProvider _authProvider;
-        private readonly ILocalStorageService _localStorageService;
-        private readonly IAuthService _authService;
 
         public ApiService(
-            HttpClient httpClient,
-            AuthenticationStateProvider authProvider,
-            ILocalStorageService localStorageService,
-            IAuthService authService)
+            HttpClient httpClient)
         {
             _httpClient = httpClient;
-            _authProvider = authProvider;
-            _localStorageService = localStorageService;
-            _authService = authService;
-        }
-
-        private async Task TryRefreshToken()
-        {
-            var authState = await _authProvider.GetAuthenticationStateAsync();
-            var user = authState.User;
-
-            var exp = user.FindFirst(c => c.Type.Equals("exp"));
-
-            if (exp == null)
-            {
-                return;
-            }
-
-            var expTime = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(exp.Value));
-
-            var timeUTC = DateTime.UtcNow;
-
-            var diff = expTime - timeUTC;
-            if (diff.TotalMinutes <= 2)
-            {
-                var token = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_TOKEN);
-                var refreshToken = await _localStorageService.GetItem<string>(Constant.STORAGE_ITEM_REFRESHTOKEN);
-                TokenRequest tokenRequest = new TokenRequest
-                {
-                    token = token,
-                    refreshToken = refreshToken
-                };
-                await _authService.RefreshToken(tokenRequest);
-            }
         }
 
         #region Client
 
         public async Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Client>>>(
                 $"/api/Clients?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -276,8 +235,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<Client>> GetClients()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<Client>>>(
                 $"/api/Clients");
 
@@ -291,8 +248,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<Client>, int)> GetClients(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Client>>>(
                 $"/api/Clients/Clients/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -306,8 +261,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<Client>> GetClients(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<Client>>>(
                 $"/api/Clients/Clients/{clientId}");
 
@@ -321,8 +274,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(Client, string)> CreateClient(Client client)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<Client>>(
                 $"/api/Clients",
                 client);
@@ -337,8 +288,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<Client> GetClient(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<Client>>(
                 $"/api/Clients/{clientId}");
 
@@ -352,8 +301,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(Client, string)> UpdateClient(int clientId, Client client)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<Client>>(
                 $"/api/Clients/{clientId}",
                 client);
@@ -367,8 +314,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteClient(int clientId)
         {
-            await TryRefreshToken();
-
             var message = await _httpClient.DeleteAsync(
                 $"/api/Clients/{clientId}");
 
@@ -377,8 +322,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(bool, string)> GetPermission(string email, string password)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<bool>>(
                 $"/api/Clients/Permission?Email={email}&Password={password}");
 
@@ -392,8 +335,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<AutoAttendant>, int)> GetAutoAttendants(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<AutoAttendant>>>(
                 $"/api/Clients/AutoAttendants/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -407,8 +348,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<AutoAttendant>> GetAutoAttendants(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<AutoAttendant>>>(
                 $"/api/Clients/AutoAttendants/{clientId}");
 
@@ -422,8 +361,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<BlockNumber>, int)> GetBlockNumbers(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<BlockNumber>>>(
                 $"/api/Clients/BlockNumbers/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -437,8 +374,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<BlockNumber>> GetBlockNumbers(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<BlockNumber>>>(
                 $"/api/Clients/BlockNumbers/{clientId}");
 
@@ -452,8 +387,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<CallerIdPool>, int)> GetCallerIdPools(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<CallerIdPool>>>(
                 $"/api/Clients/CallerIdPools/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -467,8 +400,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<CallerIdPool>> GetCallerIdPools(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<CallerIdPool>>>(
                 $"/api/Clients/CallerIdPools/{clientId}");
 
@@ -482,8 +413,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<CallFlow>, int)> GetCallFlows(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<CallFlow>>>(
                 $"/api/Clients/CallFlows/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -497,8 +426,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<CallFlow>> GetCallFlows(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<CallFlow>>>(
                 $"/api/Clients/CallFlows/{clientId}");
 
@@ -512,8 +439,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<NumberRoute>, int)> GetNumberRoutes(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<NumberRoute>>>(
                 $"/api/Clients/NumberRoutes/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -527,8 +452,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<NumberRoute>> GetNumberRoutes(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<NumberRoute>>>(
                 $"/api/Clients/NumberRoutes/{clientId}");
 
@@ -542,8 +465,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<Queue>, int)> GetQueues(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Queue>>>(
                 $"/api/Clients/Queues/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -557,8 +478,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<Queue>> GetQueues(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<Queue>>>(
                 $"/api/Clients/Queues/{clientId}");
 
@@ -572,8 +491,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<User>, int)> GetUsers(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>(
                 $"/api/Clients/Users/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -586,8 +503,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<User>> GetUsers(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<User>>>(
                 $"/api/Clients/Users/{clientId}");
 
@@ -600,8 +515,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<SoundFile>, int)> GetSoundFiles(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<SoundFile>>>(
                 $"/api/Clients/SoundFiles/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -615,8 +528,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<User>> GetVoicemailUsers(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<User>>>(
                 $"/api/Clients/VoicemailUsers/{clientId}");
 
@@ -629,8 +540,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<DestinationType>> GetDestinationTypes()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>(
                 $"/api/Clients/DestinationTypes");
 
@@ -643,8 +552,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<PbxTimeZone>, int)> GetTimeZones(int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PbxTimeZone>>>(
                 $"/api/Clients/PbxTimeZones?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -657,8 +564,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<PbxTimeZone>> GetTimeZones()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<PbxTimeZone>>>(
                 $"/api/Clients/PbxTimeZones");
 
@@ -676,8 +581,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(AutoAttendant, string)> CreateAutoAttendant(int clientId, AutoAttendant autoAttendant)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/{clientId}",
                 autoAttendant);
@@ -692,8 +595,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<AutoAttendant> GetAutoAttendant(int autoAttendantId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/{autoAttendantId}");
 
@@ -707,8 +608,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(AutoAttendant, string)> UpdateAutoAttendant(int autoAttendantId, AutoAttendant autoAttendant)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/{autoAttendantId}",
                 autoAttendant);
@@ -723,16 +622,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteAutoAttendant(int autoAttendantId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/AutoAttendants/{autoAttendantId}");
         }
 
         public async Task<AutoAttendant> GetTemplateAutoAttendant(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<AutoAttendant>>(
                 $"/api/AutoAttendants/Template/{clientId}");
 
@@ -746,8 +641,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<GreetingSound> AssignSound(int autoAttendantId, GreetingType type, SoundFile soundFile)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<GreetingSound>>(
                 $"/api/AutoAttendants/AssignSound/{autoAttendantId}?type={type}", soundFile);
 
@@ -761,8 +654,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<DigitRoute>, int)> GetDigitRoutes(int autoAttendantId, int pageNumber, int pageSize)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<DigitRoute>>>(
                 $"/api/AutoAttendants/DigitRoutes/{autoAttendantId}?PageNumber={pageNumber}&PageSize={pageSize}");
 
@@ -776,8 +667,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<DigitRoute>>>(
                 $"/api/AutoAttendants/TemplateDigitRoutes?PageNumber={pageNumber}&PageSize={pageSize}");
 
@@ -791,8 +680,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<DigitRoute>, string)> UpdateDigitRoutes(int autoAttendantId, List<DigitRoute> routes)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<List<DigitRoute>>>(
                 $"/api/AutoAttendants/UpdateDigitRoutes/{autoAttendantId}",
                 routes);
@@ -811,8 +698,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(User, string)> CreateUser(int clientId, User user)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<User>>(
                 $"/api/Users/{clientId}",
                 user);
@@ -827,8 +712,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<User> GetUser(int userId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<User>>(
                 $"/api/Users/{userId}");
 
@@ -842,8 +725,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(User, string)> UpdateUser(int userId, User user)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<User>>(
                 $"/api/Users/{userId}",
                 user);
@@ -857,16 +738,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteUser(int userId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/Users/{userId}");
         }
 
         public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<WebPhoneInfo>>(
                 $"/api/Users/WebPhoneInfo/{userId}");
 
@@ -880,8 +757,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<LicenseType>> GetLicenseTypes()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<LicenseType>>>(
                 $"/api/Users/LicenseTypes");
 
@@ -899,8 +774,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(Queue, string)> CreateQueue(int clientId, Queue queue)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<Queue>>(
                 $"/api/Queues/{clientId}",
                 queue);
@@ -915,8 +788,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<Queue> GetQueue(int queueId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<Queue>>(
                 $"/api/Queues/{queueId}");
 
@@ -930,8 +801,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(Queue, string)> UpdateQueue(int queueId, Queue queue)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<Queue>>(
                 $"/api/Queues/{queueId}",
                 queue);
@@ -946,16 +815,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteQueue(int queueId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/Queues/{queueId}");
         }
 
         public async Task<IEnumerable<QueueType>> GetQueueTypes()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<QueueType>>>(
                 $"/api/Queues/QueueTypes");
 
@@ -969,8 +834,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<QueueMember>, int)> GetQueueMembers(int queueId, int pageNumber, int pageSize)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<QueueMember>>>(
                 $"/api/Queues/Members/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}");
 
@@ -984,8 +847,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<QueueMember>> GetQueueMembers(int queueId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<QueueMember>>>(
                 $"/api/Queues/Members/{queueId}");
 
@@ -998,8 +859,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<QueueMember>, string)> AddQueueMembers(int queueId, User[] users)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<IEnumerable<QueueMember>>>(
                 $"/api/Queues/Members/{queueId}", users);
 
@@ -1012,8 +871,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<User>> GetEligibleQueueMembers(int queueId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<User>>>(
                 $"/api/Queues/EligibleMembers/{queueId}");
 
@@ -1027,8 +884,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<User>, int)> GetEligibleQueueMembers(int queueId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>(
                 $"/api/Queues/EligibleMembers/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1042,8 +897,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(QueueMember, string)> UpdateQueueMember(int memberId, QueueMember queueMember)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<QueueMember>>(
                 $"/api/QueueMembers/{memberId}",
                 queueMember);
@@ -1058,16 +911,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteQueueMember(int memberId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/Queues/Members/{memberId}");
         }
 
         public async Task<(IEnumerable<QueueSupervisor>, int)> GetQueueSupervisors(int queueId, int pageNumber, int pageSize)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<QueueSupervisor>>>(
                 $"/api/Queues/Supervisors/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}");
 
@@ -1081,8 +930,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<QueueSupervisor>> GetQueueSupervisors(int queueId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<QueueSupervisor>>>(
                 $"/api/Queues/Supervisors/{queueId}");
 
@@ -1096,8 +943,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<QueueSupervisor>, string)> AddQueueSupervisors(int queueId, User[] users)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<IEnumerable<QueueSupervisor>>>(
                 $"/api/Queues/Supervisors/{queueId}", users);
 
@@ -1110,8 +955,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<User>> GetEligibleQueueSupervisors(int queueId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<User>>>(
                 $"/api/Queues/EligibleSupervisors/{queueId}");
 
@@ -1124,8 +967,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<User>, int)> GetEligibleQueueSupervisors(int queueId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>(
                 $"/api/Queues/EligibleSupervisors/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1139,8 +980,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteQueueSupervisor(int supervisorId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/Queues/Supervisors/{supervisorId}");
         }
@@ -1151,8 +990,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(CallerIdPool, string)> CreateCallerIdPool(int clientId, CallerIdPool callerIdPool)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<CallerIdPool>>(
                 $"/api/CallerIdPools/{clientId}",
                 callerIdPool);
@@ -1167,8 +1004,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<CallerIdPool> GetCallerIdPool(int poolId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<CallerIdPool>>(
                 $"/api/CallerIdPools/{poolId}");
 
@@ -1182,8 +1017,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(CallerIdPool, string)> UpdateCallerIdPool(int poolId, CallerIdPool callerIdPool)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<CallerIdPool>>(
                 $"/api/CallerIdPools/{poolId}",
                 callerIdPool);
@@ -1198,16 +1031,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteCallerIdPool(int poolId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/CallerIdPools/{poolId}");
         }
 
         public async Task<IEnumerable<PoolType>> GetCallerIdPoolTypes()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<PoolType>>>(
                 $"/api/CallerIdPools/CallerIdPoolTypes");
 
@@ -1225,8 +1054,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(CallFlow, string)> CreateCallFlow(int clientId, CallFlow callFlow)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/{clientId}",
                 callFlow);
@@ -1241,8 +1068,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<CallFlow> GetCallFlow(int callFlowId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/{callFlowId}");
 
@@ -1256,8 +1081,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(CallFlow, string)> UpdateCallFlow(int callFlowId, CallFlow callFlow)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/{callFlowId}",
                 callFlow);
@@ -1272,16 +1095,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteCallFlow(int callFlowId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/CallFlows/{callFlowId}");
         }
 
         public async Task<(CallFlow, string)> CreateExtension(int callFlowId, Extension extension)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Extensions/{callFlowId}",
                 extension);
@@ -1296,8 +1115,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(CallFlow, string)> UpdateExtensions(int callFlowId, List<Extension> extensions)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Extensions/{callFlowId}",
                 extensions);
@@ -1312,16 +1129,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteExtension(int callFlowId, string extensionName)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/CallFlows/Extensions/{callFlowId}/{extensionName}");
         }
 
         public async Task<(CallFlow, string)> CreateStep(int callFlowId, Step step)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Steps/{callFlowId}",
                 step);
@@ -1335,8 +1148,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(CallFlow, string)> UpdateStep(int callFlowId, Step step)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Steps/{callFlowId}",
                 step);
@@ -1350,16 +1161,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteStep(int callFlowId, int stepId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/CallFlows/Steps/{callFlowId}/{stepId}");
         }
 
         public async Task<CallFlow> GetTemplateCallFlow(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<CallFlow>>(
                 $"/api/CallFlows/Template/{clientId}");
 
@@ -1373,8 +1180,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<DestinationType>> GetCallFlowDestinationTypes()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>(
                 $"/api/CallFlows/DestinationTypes");
 
@@ -1392,8 +1197,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(NumberRoute, string)> CreateNumberRoute(int clientId, NumberRoute numberRoute)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<NumberRoute>>(
                 $"/api/NumberRoutes/{clientId}",
                 numberRoute);
@@ -1408,8 +1211,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<NumberRoute> GetNumberRoute(int numberRouteId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<NumberRoute>>(
                 $"/api/NumberRoutes/{numberRouteId}");
 
@@ -1423,8 +1224,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(NumberRoute, string)> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<NumberRoute>>(
                 $"/api/NumberRoutes/{numberRouteId}",
                 numberRoute);
@@ -1438,16 +1237,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteNumberRoute(int numberRouteId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/NumberRoutes/{numberRouteId}");
         }
 
         public async Task<(IEnumerable<PhoneNumber>, int)> GetEligiblePhoneNumbers(int clientId, int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PhoneNumber>>>(
                 $"/api/NumberRoutes/EligiblePhoneNumbers/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1461,8 +1256,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<PhoneNumber>>>(
                 $"/api/NumberRoutes/EligiblePhoneNumbers/{clientId}");
 
@@ -1476,8 +1269,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<UserLite>>>(
                 $"/api/NumberRoutes/EligibleFirstUsers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1490,8 +1281,6 @@ namespace PbxHub.Admin.App.Services
         }
         public async Task<IEnumerable<UserLite>> GetEligibleFirstUsers()
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<IEnumerable<UserLite>>>(
                 $"/api/NumberRoutes/EligibleFirstUsers");
 
@@ -1509,8 +1298,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(BlockNumber, string)> CreateBlockNumber(int clientId, BlockNumber blockNumber)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<BlockNumber>>(
                 $"/api/BlockNumbers/{clientId}",
                 blockNumber);
@@ -1525,8 +1312,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<BlockNumber> GetBlockNumber(int blockNumberId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<BlockNumber>>(
                 $"/api/BlockNumbers/{blockNumberId}");
 
@@ -1540,8 +1325,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(BlockNumber, string)> UpdateBlockNumber(int blockNumberId, BlockNumber blockNumber)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<BlockNumber>>(
                 $"/api/BlockNumbers/{blockNumberId}",
                 blockNumber);
@@ -1556,8 +1339,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteBlockNumber(int blockNumberId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/BlockNumbers/{blockNumberId}");
         }
@@ -1568,8 +1349,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<RootPhoneNumber>>>(
                 $"/api/RootPhoneNumbers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1583,8 +1362,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(RootPhoneNumber, string)> CreateRootPhoneNumber(PhoneNumber phoneNumber)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<RootPhoneNumber>>(
                 $"/api/RootPhoneNumbers",
                 phoneNumber);
@@ -1599,8 +1376,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(RootPhoneNumber, string)> UpdateRootPhoneNumber(PhoneNumber phoneNumber)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<RootPhoneNumber>>(
                 $"/api/RootPhoneNumbers",
                 phoneNumber);
@@ -1615,8 +1390,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteRootPhoneNumber(int id)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/RootPhoneNumbers/{id}");
         }
@@ -1627,8 +1400,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(SoundFile, string)> UploadSoundFile(int clientId, MultipartFormDataContent content)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostAsync(
                 $"/api/SoundFiles/Upload/{clientId}",
                 content);
@@ -1653,8 +1424,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<SoundFile> GetSoundFile(int id)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<SoundFile>>(
                 $"/api/SoundFiles/{id}");
 
@@ -1668,8 +1437,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<SoundData> GetSoundData(string soundId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<SoundData>>(
                 $"/api/SoundFiles/SoundData/{soundId}");
 
@@ -1683,16 +1450,12 @@ namespace PbxHub.Admin.App.Services
 
         public async Task GetSoundFileData(string soundId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetAsync(
                 $"/api/SoundFiles/SoundFile/{soundId}");
         }
 
         public async Task DeleteSoundFile(string soundId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/SoundFiles/{soundId}");
         }
@@ -1711,8 +1474,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PbxServer>>>(
                 $"/api/PbxServers?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1726,8 +1487,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(PbxServer, string)> CreatePbxServer(PbxServer server)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<PbxServer>>(
                 $"/api/PbxServers",
                 server);
@@ -1742,8 +1501,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<PbxServer> GetPbxServer(string machineName)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<PbxServer>>(
                 $"/api/PbxServers/{machineName}");
 
@@ -1757,8 +1514,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(PbxServer, string)> UpdatePbxServer(string machineName, PbxServer server)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<PbxServer>>(
                 $"/api/PbxServers/{machineName}",
                 server);
@@ -1773,8 +1528,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeletePbxServer(string machineName)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/PbxServers/{machineName}");
         }
@@ -1785,8 +1538,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<StaticPeer>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<StaticPeer>>>(
                 $"/api/StaticPeers?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1800,8 +1551,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(StaticPeer, string)> CreateStaticPeer(StaticPeer staticPeer)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<StaticPeer>>(
                 $"/api/StaticPeers",
                 staticPeer);
@@ -1816,8 +1565,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<StaticPeer> GetStaticPeer(int staticPeerId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<StaticPeer>>(
                 $"/api/StaticPeers/{staticPeerId}");
 
@@ -1831,8 +1578,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(StaticPeer, string)> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<StaticPeer>>(
                 $"/api/StaticPeers/{staticPeerId}",
                 staticPeer);
@@ -1847,8 +1592,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteStaticPeer(int staticPeerId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/StaticPeers/{staticPeerId}");
         }
@@ -1859,8 +1602,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<MonitorStorageLocation>>>(
                 $"/api/MonitorStorageLocaions?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
@@ -1874,8 +1615,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(MonitorStorageLocation, string)> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PostJsonAsync<Response<MonitorStorageLocation>>(
                 $"/api/MonitorStorageLocaions",
                 monitorStorageLocation);
@@ -1890,8 +1629,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<MonitorStorageLocation> GetMonitorStorageLocation(int monitorStorageLocationId)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.GetJsonAsync<Response<MonitorStorageLocation>>(
                 $"/api/MonitorStorageLocaions/{monitorStorageLocationId}");
 
@@ -1905,8 +1642,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<(MonitorStorageLocation, string)> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation)
         {
-            await TryRefreshToken();
-
             var response = await _httpClient.PutJsonAsync<Response<MonitorStorageLocation>>(
                 $"/api/MonitorStorageLocaions/{monitorStorageLocationId}",
                 monitorStorageLocation);
@@ -1921,8 +1656,6 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteMonitorStorageLocation(int monitorStorageLocationId)
         {
-            await TryRefreshToken();
-
             await _httpClient.DeleteAsync(
                 $"/api/MonitorStorageLocaions/{monitorStorageLocationId}");
         }

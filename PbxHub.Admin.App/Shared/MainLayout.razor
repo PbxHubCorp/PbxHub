@@ -1,4 +1,5 @@
 ﻿@using Microsoft.JSInterop
+@using Blazored.LocalStorage
 @using PbxHub.Common.Clients
 @using PbxHub.Common.Users
 
@@ -155,7 +156,7 @@
                 CurrentTheme = DefaultTheme;
             }
 
-            Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
+            Notifications = await StorageService.GetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
             if (Notifications == null)
             {
                 Notifications = new List<Notification>();
@@ -170,7 +171,7 @@
 
     private async Task ShowPhoneDlg()
     {
-        var phoneInfo = await StorageService.GetItem<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO);
+        var phoneInfo = await StorageService.GetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO);
 
         if (phoneInfo == null)
         {
@@ -181,7 +182,7 @@
             phoneInfo = await ApiService.GetWebPhoneInfo(userId);
             if (phoneInfo != null)
             {
-                await StorageService.SetItem<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);
+                await StorageService.SetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);
             }
         }
 
@@ -252,20 +253,20 @@
         };
 
         Notifications.Add(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
         StateHasChanged();
     }
 
     public async Task DeleteNotification(Notification notification)
     {
         Notifications.Remove(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ClearNotifications()
     {
         Notifications.Clear();
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ReloadClients()

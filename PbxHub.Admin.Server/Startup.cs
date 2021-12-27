@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System;
 using System.Net.Http;
+using Blazored.LocalStorage;
 using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
@@ -49,9 +50,12 @@ namespace PbxHub.Admin.Server
             services.AddScoped<IReportingService, ReportingService>();
             services.AddScoped<IToolTipService, ToolTipService>();
 
-            services.AddScoped<ILocalStorageService, LocalStorageService>();
+            services.AddBlazoredLocalStorage();
             services.AddAuthorizationCore();
             services.AddScoped<AuthenticationStateProvider, AuthStateProvider>();
+
+            services.AddScoped<IRefreshToken, RefreshToken>();
+            services.AddHostedService<BackgroundRefreshToken>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
