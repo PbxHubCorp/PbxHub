@@ -483,6 +483,8 @@ namespace PbxHubApi.Services
         private async Task SetPlanMembers(int dialPlanId, AutoAttendant aa, bool isCreate)
         {
             List<DialPlanMember> memberlist;
+            var timeZone = PbxTimeZoneDto.FromDto(aa.TimeZone);
+
             if (isCreate == true)
             {
                 var templateDialPlanId = _context.DialPlanTemplates
@@ -509,7 +511,7 @@ namespace PbxHubApi.Services
                 {
                     if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours1 && aa.OpenHours1 != null)
                     {
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours1, aa.TimeZone, "open");
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours1, timeZone, "open");
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
@@ -528,7 +530,7 @@ namespace PbxHubApi.Services
 
                     if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours2 && aa.OpenHours2 != null)
                     {
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours2, aa.TimeZone, "open");
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours2, timeZone, "open");
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
@@ -547,7 +549,7 @@ namespace PbxHubApi.Services
 
                     if (x.ExtensionLineNum == (int)DefaultLineNumbers.OpenHours3 && aa.OpenHours3 != null)
                     {
-                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours3, aa.TimeZone, "open");
+                        var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.TimeCheck.ToString(), aa.OpenHours3, timeZone, "open");
                         if (!error)
                         {
                             x.SpecialArgs = specialargs;
