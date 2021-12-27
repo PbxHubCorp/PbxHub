@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.CallFlows
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
@@ -67,7 +67,7 @@
         IsProcessing = true;
         try
         {
-            var (callFlows, totalItems) = await ApiService.GetCallFlows(ClientId, pageNumber, pageSize, searchText);
+            var (callFlows, totalItems) = await ClientsService.GetCallFlows(ClientId, pageNumber, pageSize, searchText);
             CallFlows = callFlows.ToList();
             TotalItems = totalItems;
 

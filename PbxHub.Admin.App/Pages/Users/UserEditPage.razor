@@ -11,7 +11,7 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 @inject IAuthService AuthService
-@inject IApiService ApiService
+@inject IUsersService UsersService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -59,11 +59,11 @@
         ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
-            LicenseTypes = (await ApiService.GetLicenseTypes()).ToList();
+            LicenseTypes = (await UsersService.GetLicenseTypes()).ToList();
             AuthLevels = (await AuthService.GetAuthLevels()).ToList();
             if (IsEditPage)
             {
-                User = await ApiService.GetUser(Id);
+                User = await UsersService.GetUser(Id);
             }
             else
             {
@@ -186,14 +186,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_user, _message) = await ApiService.UpdateUser(Id, user);
+                var (_user, _message) = await UsersService.UpdateUser(Id, user);
                 User = _user;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_user, _message) = await ApiService.CreateUser(ClientId, user);
+                var (_user, _message) = await UsersService.CreateUser(ClientId, user);
                 User = _user;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
@@ -215,7 +215,7 @@
         {
             if (IsEditPage)
             {
-                User = await ApiService.GetUser(Id);
+                User = await UsersService.GetUser(Id);
             }
             else
             {

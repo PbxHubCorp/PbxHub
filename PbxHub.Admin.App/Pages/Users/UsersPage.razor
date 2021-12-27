@@ -5,7 +5,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject IUsersService UsersService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -57,7 +58,7 @@
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await ApiService.GetUsers(ClientId, pageNumber, pageSize, searchText);
+            var (users, totalItems) = await ClientsService.GetUsers(ClientId, pageNumber, pageSize, searchText);
             Users = users.ToList();
             TotalItems = totalItems;
         }
@@ -91,7 +92,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteUser(user.userId);
+            await UsersService.DeleteUser(user.userId);
             await Layout.AddNotification("The user was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

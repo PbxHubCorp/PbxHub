@@ -11,7 +11,8 @@
 
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject ISoundFilesService SoundFilesService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -67,7 +68,7 @@
         IsProcessing = true;
         try
         {
-            var (soundfiles, totalItems) = await ApiService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
+            var (soundfiles, totalItems) = await ClientsService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
             SoundFiles = soundfiles.ToList();
             TotalItems = totalItems;
         }
@@ -99,7 +100,7 @@
 
         try
         {
-            var (openFile, message) = await ApiService.UploadSoundFile(ClientId, content);
+            var (openFile, message) = await SoundFilesService.UploadSoundFile(ClientId, content);
             StateHasChanged();
             await Layout.AddNotification(message, NotificationType.Success);
         }
@@ -134,7 +135,7 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await ApiService.GetSoundData(soundId);
+                var soundData = await SoundFilesService.GetSoundData(soundId);
                 using (var stream = new FileStream(inputPath, FileMode.Create))
                 {
                     stream.Write(soundData.data);
@@ -161,27 +162,20 @@
     private async Task DownloadSound(SoundFile soundFile)
     {
         IsProcessing = true;
-        var soundData = await ApiService.GetSoundData(soundFile.soundId);
-        byte[] file = soundData.data;
-        string fileName = soundFile.soundFile;
-        string contentType = "audio/wav";
-
-        await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", fileName, contentType, file);
-        @*try
+        try
         {
-            var soundData = await ApiService.GetSoundData(soundFile.soundId);
+            var soundData = await SoundFilesService.GetSoundData(soundFile.soundId);
             byte[] file = soundData.data;
             string fileName = soundFile.soundFile;
             string contentType = "audio/wav";
 
             await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", fileName, contentType, file);
-
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
-        }*@
+        }
         IsProcessing = false;
     }
 
@@ -197,7 +191,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteSoundFile(soundFile.soundId);
+            await SoundFilesService.DeleteSoundFile(soundFile.soundId);
             await Layout.AddNotification("The SoundFile was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

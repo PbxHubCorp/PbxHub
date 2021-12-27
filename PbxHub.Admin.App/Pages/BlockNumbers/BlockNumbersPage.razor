@@ -5,7 +5,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject IBlockNumbersService BlockNumbersService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -58,7 +59,7 @@
         IsProcessing = true;
         try
         {
-            var (blockNumbers, totalItems) = await ApiService.GetBlockNumbers(ClientId, pageNumber, pageSize, searchText);
+            var (blockNumbers, totalItems) = await ClientsService.GetBlockNumbers(ClientId, pageNumber, pageSize, searchText);
             BlockNumbers = blockNumbers.ToList();
             TotalItems = totalItems;
         }
@@ -92,7 +93,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteBlockNumber(blockNumber.id);
+            await BlockNumbersService.DeleteBlockNumber(blockNumber.id);
             await Layout.AddNotification("The block number was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

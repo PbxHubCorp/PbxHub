@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.Shared
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
@@ -57,7 +57,7 @@
         IsProcessing = true;
         try
         {
-            var (pbxTimezones, totalItems) = await ApiService.GetTimeZones(pageNumber, pageSize, searchText);
+            var (pbxTimezones, totalItems) = await ClientsService.GetTimeZones(pageNumber, pageSize, searchText);
             PbxTimeZones = pbxTimezones.ToList();
             TotalItems = totalItems;
             SelectedTimeZone = PbxTimeZones.Find(x => x.pbxTimeZoneId == CurrentTimeZone.pbxTimeZoneId);

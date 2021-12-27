@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -55,7 +55,7 @@
         {
             if (IsEditPage)
             {
-                Client = await ApiService.GetClient(Id);
+                Client = await ClientsService.GetClient(Id);
             }
             else
             {
@@ -85,14 +85,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_client, _message) = await ApiService.UpdateClient(Id, client);
+                var (_client, _message) = await ClientsService.UpdateClient(Id, client);
                 Client = _client;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_client, _message) = await ApiService.CreateClient(client);
+                var (_client, _message) = await ClientsService.CreateClient(client);
                 Client = _client;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
@@ -115,7 +115,7 @@
         {
             if (IsEditPage)
             {
-                Client = await ApiService.GetClient(Id);
+                Client = await ClientsService.GetClient(Id);
             }
             else
             {

@@ -5,7 +5,8 @@
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject ICallFlowsService CallFlowsService
 @inject IToolTipService ToolTipService
 
 <MudDialog>
@@ -68,11 +69,11 @@
         IsProcessing = true;
         try
         {
-            DestinationTypes = (await ApiService.GetCallFlowDestinationTypes()).ToList();
-            VoicemailUsers = (await ApiService.GetVoicemailUsers(ClientId)).ToList();
-            AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
-            Queues = (await ApiService.GetQueues(ClientId)).ToList();
-            CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
+            DestinationTypes = (await CallFlowsService.GetCallFlowDestinationTypes()).ToList();
+            VoicemailUsers = (await ClientsService.GetVoicemailUsers(ClientId)).ToList();
+            AutoAttendants = (await ClientsService.GetAutoAttendants(ClientId)).ToList();
+            Queues = (await ClientsService.GetQueues(ClientId)).ToList();
+            CallFlows = (await ClientsService.GetCallFlows(ClientId)).ToList();
         }
         catch (Exception)
         {

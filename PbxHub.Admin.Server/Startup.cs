@@ -46,8 +46,17 @@ namespace PbxHub.Admin.Server
             });
 
             services.AddScoped<IAuthService, AuthService>();
-            services.AddScoped<IApiService, ApiService>();
+            services.AddScoped<IClientsService, ClientsService>();
+            services.AddScoped<IAutoAttendantsService, AutoAttendantsService>();
+            services.AddScoped<IUsersService, UsersService>();
+            services.AddScoped<IQueuesService, QueuesService>();
+            services.AddScoped<ICallerIdPoolsService, CallerIdPoolsService>();
+            services.AddScoped<ICallFlowsService, CallFlowsService>();
+            services.AddScoped<INumberRoutesService, NumberRoutesService>();
+            services.AddScoped<IBlockNumbersService, BlockNumbersService>();
+            services.AddScoped<ISoundFilesService, SoundFilesService>();            
             services.AddScoped<IReportingService, ReportingService>();
+            services.AddScoped<IMaintenanceService, MaintenanceService>();
             services.AddScoped<IToolTipService, ToolTipService>();
 
             services.AddBlazoredLocalStorage();

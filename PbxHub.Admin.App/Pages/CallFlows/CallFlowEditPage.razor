@@ -7,7 +7,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject ICallFlowsService CallFlowsService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -62,11 +62,11 @@
         {
             if (IsEditPage)
             {
-                CallFlowModel = await ApiService.GetCallFlow(Id);
+                CallFlowModel = await CallFlowsService.GetCallFlow(Id);
             }
             else
             {
-                CallFlowModel = await ApiService.GetTemplateCallFlow(ClientId);
+                CallFlowModel = await CallFlowsService.GetTemplateCallFlow(ClientId);
             }
         }
         catch (Exception ex)
@@ -102,14 +102,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_callFlow, _message) = await ApiService.UpdateCallFlow(Id, CallFlowModel);
+                var (_callFlow, _message) = await CallFlowsService.UpdateCallFlow(Id, CallFlowModel);
                 CallFlowModel = _callFlow;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_callFlow, _message) = await ApiService.CreateCallFlow(ClientId, CallFlowModel);
+                var (_callFlow, _message) = await CallFlowsService.CreateCallFlow(ClientId, CallFlowModel);
                 CallFlowModel = _callFlow;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
@@ -152,13 +152,13 @@
                 extensions.Add(extension);
                 extensions.Add(newExtesnion);
 
-                var (_callFlow, _message) = await ApiService.UpdateExtensions(Id, extensions);
+                var (_callFlow, _message) = await CallFlowsService.UpdateExtensions(Id, extensions);
                 CallFlowModel = _callFlow;
                 message = _message;
             }
             else
             {
-                var (_callFlow, _message) = await ApiService.CreateExtension(Id, newExtesnion);
+                var (_callFlow, _message) = await CallFlowsService.CreateExtension(Id, newExtesnion);
                 CallFlowModel = _callFlow;
                 message = _message;
             }
@@ -185,7 +185,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteExtension(Id, extension.name);
+            await CallFlowsService.DeleteExtension(Id, extension.name);
             await InitCallFlowModel();
             StateHasChanged();
         }
@@ -230,13 +230,13 @@
             Step newStep = (Step)result.Data;
             if (step == null)
             {
-                var (_callFlow, _message) = await ApiService.CreateStep(Id, newStep);
+                var (_callFlow, _message) = await CallFlowsService.CreateStep(Id, newStep);
                 CallFlowModel = _callFlow;
                 message = _message;
             }
             else
             {
-                var (_callFlow, _message) = await ApiService.UpdateStep(Id, newStep);
+                var (_callFlow, _message) = await CallFlowsService.UpdateStep(Id, newStep);
                 CallFlowModel = _callFlow;
                 message = _message;
             }
@@ -264,7 +264,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteStep(Id, step.id);
+            await CallFlowsService.DeleteStep(Id, step.id);
             await InitCallFlowModel();
             StateHasChanged();
         }

@@ -15,7 +15,8 @@
 
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
-@inject IApiService ApiService
+@inject IAutoAttendantsService AutoAttendantsService
+@inject ISoundFilesService SoundFilesService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -158,16 +159,16 @@
         {
             if (IsEditPage)
             {
-                var (_autoAttendant, _message) = await ApiService.UpdateAutoAttendant(Id, attendant);
+                var (_autoAttendant, _message) = await AutoAttendantsService.UpdateAutoAttendant(Id, attendant);
                 AutoAttendant = _autoAttendant;
                 StateHasChanged();
                 await Layout.AddNotification(_message, NotificationType.Success);
             }
             else
             {
-                var (_autoAttendant, _message) = await ApiService.CreateAutoAttendant(ClientId, attendant);
+                var (_autoAttendant, _message) = await AutoAttendantsService.CreateAutoAttendant(ClientId, attendant);
                 AutoAttendant = _autoAttendant;
-                var (_digitRoutes, _message1) = await ApiService.UpdateDigitRoutes(AutoAttendant.id, DigitRoutes);
+                var (_digitRoutes, _message1) = await AutoAttendantsService.UpdateDigitRoutes(AutoAttendant.id, DigitRoutes);
 
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
 
@@ -196,11 +197,11 @@
         {
             if (IsEditPage)
             {
-                AutoAttendant = await ApiService.GetAutoAttendant(Id);
+                AutoAttendant = await AutoAttendantsService.GetAutoAttendant(Id);
             }
             else
             {
-                AutoAttendant = await ApiService.GetTemplateAutoAttendant(ClientId);
+                AutoAttendant = await AutoAttendantsService.GetTemplateAutoAttendant(ClientId);
             }
         }
         catch (Exception ex)
@@ -241,7 +242,7 @@
         IsProcessing = true;
         try
         {
-            var (openFile, message) = await ApiService.UploadSoundFile(ClientId, content);
+            var (openFile, message) = await SoundFilesService.UploadSoundFile(ClientId, content);
             if (openFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
@@ -267,7 +268,7 @@
         IsProcessing = true;
         try
         {
-            var (closeFile, message) = await ApiService.UploadSoundFile(ClientId, content);
+            var (closeFile, message) = await SoundFilesService.UploadSoundFile(ClientId, content);
             if (closeFile != null)
             {
                 AutoAttendant.ttsForGreeting = false;
@@ -307,7 +308,7 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await ApiService.GetSoundData(soundId);
+                var soundData = await SoundFilesService.GetSoundData(soundId);
                 using (var stream = new FileStream(inputPath, FileMode.Create))
                 {
                     stream.Write(soundData.data);
@@ -338,13 +339,13 @@
         {
             if (IsEditPage == true)
             {
-                var (digitRoutes, totalItems) = await ApiService.GetDigitRoutes(Id, pageNumber, pageSize);
+                var (digitRoutes, totalItems) = await AutoAttendantsService.GetDigitRoutes(Id, pageNumber, pageSize);
                 DigitRoutes = digitRoutes.ToList();
                 TotalItems = totalItems;
             }
             else
             {
-                var (digitRoutes, totalItems) = await ApiService.GetTemplateDigitRoutes(pageNumber, pageSize);
+                var (digitRoutes, totalItems) = await AutoAttendantsService.GetTemplateDigitRoutes(pageNumber, pageSize);
                 DigitRoutes = digitRoutes.ToList();
                 TotalItems = totalItems;
             }
@@ -378,7 +379,7 @@
         {
             if (IsEditPage)
             {
-                var (_digitRoutes, _message) = await ApiService.UpdateDigitRoutes(Id, DigitRoutes);
+                var (_digitRoutes, _message) = await AutoAttendantsService.UpdateDigitRoutes(Id, DigitRoutes);
                 StateHasChanged();
                 await Layout.AddNotification(_message, NotificationType.Success);
             }
