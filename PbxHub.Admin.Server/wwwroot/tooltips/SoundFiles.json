@@ -44,6 +44,12 @@
   {
     "type": "IconButton",
     "category": "SoundFiles",
+    "name": "Download SoundFile",
+    "description": "Download SoundFile"
+  },
+  {
+    "type": "IconButton",
+    "category": "SoundFiles",
     "name": "Stop SoundFile",
     "description": "Stop SoundFile"
   },
