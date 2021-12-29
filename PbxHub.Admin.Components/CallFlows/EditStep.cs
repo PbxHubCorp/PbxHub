@@ -1,12 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using MudBlazor;
-using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.CallFlows;
-using PbxHub.Common.Queues;
 using PbxHub.Common.Shared;
-using PbxHub.Common.Users;
 using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.CallFlows
@@ -26,19 +24,16 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
 
         [Parameter]
-        public List<User> VoicemailUsers { get; set; } = new List<User>();
-
-        [Parameter]
-        public List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
-
-        [Parameter]
-        public List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
-
-        [Parameter]
-        public List<Queue> Queues { get; set; } = new List<Queue>();
-
-        [Parameter]
         public bool IsEdit { get; set; }
+
+        [Parameter]
+        public EventCallback<string> OnSelectDestination { get; set; }
+
+        [Parameter]
+        public EventCallback<Step> OnSaveStep { get; set; }
+
+        [Parameter]
+        public EventCallback OnDiscardStep { get; set; }
 
         [Parameter]
         public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
@@ -55,23 +50,26 @@ namespace PbxHub.Admin.Components.CallFlows
 
         protected override void OnParametersSet()
         {
-            var steps = Steps.FindAll(x => x.stepExtensionName == StepModel.stepExtensionName);
-            StepCount = IsEdit == true ? steps.Count : steps.Count+1;
-
-            if (IsEdit == false)
+            if (StepModel != null)
             {
-                StepModel.stepNumber = StepCount;
-            }
+                var steps = Steps.FindAll(x => x.stepExtensionName == StepModel.stepExtensionName);
+                StepCount = IsEdit == true ? steps.Count : steps.Count + 1;
 
-            if (StepModel.timeCheckHours == null)
-            {
-                StepModel.timeCheckHours = new OpenHours();
+                if (IsEdit == false)
+                {
+                    StepModel.stepNumber = StepCount;
+                }
+
+                if (StepModel.timeCheckHours == null)
+                {
+                    StepModel.timeCheckHours = new OpenHours();
+                }
+                startTimeSpan = GetTimeSpan(StepModel.timeCheckHours.startTime);
+                endTimeSpan = GetTimeSpan(StepModel.timeCheckHours.endTime);
+                StartDay = StepModel.timeCheckHours.startDay;
+                EndDay = StepModel.timeCheckHours.endDay;
+                InitDayChecked();
             }
-            startTimeSpan = GetTimeSpan(StepModel.timeCheckHours.startTime);
-            endTimeSpan = GetTimeSpan(StepModel.timeCheckHours.endTime);
-            StartDay = StepModel.timeCheckHours.startDay;
-            EndDay = StepModel.timeCheckHours.endDay;            
-            InitDayChecked();
         }
 
         public bool Validate()
@@ -80,8 +78,20 @@ namespace PbxHub.Admin.Components.CallFlows
             return ValidSuccess;
         }
 
-        public Step OnSubmitHandler()
+        private async Task OnSelectDestinationHandler(string destinationTypeName)
         {
+            await OnSelectDestination.InvokeAsync(destinationTypeName);
+        }
+
+        private async Task OnSaveHandler()
+        {
+            await form.Validate();
+
+            if (!ValidSuccess)
+            {
+                return;
+            }
+
             if (StepModel.applicationName == CallFlowApplication.NoOp.ToString())
             {
                 StepModel.application = CallFlowApplication.NoOp;
@@ -97,31 +107,6 @@ namespace PbxHub.Admin.Components.CallFlows
                 }
 
                 StepModel.destination.type = DestinationTypes.Find(type => type.name == StepModel.destinationTypeName);
-
-                if (StepModel.destinationTypeName.ToLower() == "user" || StepModel.destinationTypeName.ToLower() == "voicemail")
-                {
-                    User user = VoicemailUsers.Find(x => x.fullName == StepModel.destinationName);
-                    StepModel.destination.id = user.userId;
-                    StepModel.destination.name = user.fullName;
-                }
-                if (StepModel.destinationTypeName.ToLower() == "autoattendant")
-                {
-                    AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == StepModel.destinationName);
-                    StepModel.destination.id = autoAttendant.id;
-                    StepModel.destination.name = autoAttendant.planName;
-                }
-                if (StepModel.destinationTypeName.ToLower() == "callflow")
-                {
-                    CallFlow callFlow = CallFlows.Find(x => x.name == StepModel.destinationName);
-                    StepModel.destination.id = callFlow.id;
-                    StepModel.destination.name = callFlow.name;
-                }
-                if (StepModel.destinationTypeName.ToLower() == "queue")
-                {
-                    Queue queue = Queues.Find(x => x.queueName == StepModel.destinationName);
-                    StepModel.destination.id = queue.queueId;
-                    StepModel.destination.name = queue.queueName;
-                }
             }
 
             if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString())
@@ -141,7 +126,12 @@ namespace PbxHub.Admin.Components.CallFlows
                 StepModel.timeCheckHours.endTime = GetDateTimeFromTimespan(endTimeSpan.Value);
             }
 
-            return StepModel;
+            await OnSaveStep.InvokeAsync(StepModel);
+        }
+
+        private async Task OnDiscardHandler()
+        {
+            await OnDiscardStep.InvokeAsync();
         }
 
         private string GetToolTip(string name)

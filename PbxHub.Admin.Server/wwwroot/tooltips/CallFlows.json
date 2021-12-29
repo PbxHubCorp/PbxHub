@@ -26,20 +26,20 @@
   {
     "type": "IconButton",
     "category": "CallFlows",
-    "name": "EditExtension",
-    "description": "Edit the Extension"
+    "name": "EditFlow",
+    "description": "Edit the Flow"
   },
   {
     "type": "IconButton",
     "category": "CallFlows",
-    "name": "DeleteExtenstion",
-    "description": "Delete the Extension"
+    "name": "DeleteFlow",
+    "description": "Delete the Flow"
   },
   {
     "type": "Button",
     "category": "CallFlows",
-    "name": "NewExtension",
-    "description": "Create the new Extension"
+    "name": "NewFlow",
+    "description": "Create the new Flow"
   },
   {
     "type": "IconButton",
