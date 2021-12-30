@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.Sounds
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
@@ -61,7 +61,7 @@
         IsProcessing = true;
         try
         {
-            var (soundFiles, totalItems) = await ApiService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
+            var (soundFiles, totalItems) = await ClientsService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
             SoundFiles = soundFiles.ToList();
             TotalItems = totalItems;
             if (CurrentSound != null)

@@ -9,7 +9,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IQueuesService QueuesService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -90,10 +90,10 @@
         IsProcessing = true;
         try
         {
-            QueueTypes = (await ApiService.GetQueueTypes()).ToList();
+            QueueTypes = (await QueuesService.GetQueueTypes()).ToList();
             if (IsEditPage)
             {
-                Queue = await ApiService.GetQueue(Id);
+                Queue = await QueuesService.GetQueue(Id);
             }
             else
             {
@@ -122,14 +122,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_queue, _message) = await ApiService.UpdateQueue(Id, queue);
+                var (_queue, _message) = await QueuesService.UpdateQueue(Id, queue);
                 Queue = _queue;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_queue, _message) = await ApiService.CreateQueue(ClientId, queue);
+                var (_queue, _message) = await QueuesService.CreateQueue(ClientId, queue);
                 Queue = _queue;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{Queue.queueId}");
@@ -153,7 +153,7 @@
         IsProcessing = true;
         try
         {
-            var (queueMembers, totalItems) = await ApiService.GetQueueMembers(Id, pageNumber, pageSize);
+            var (queueMembers, totalItems) = await QueuesService.GetQueueMembers(Id, pageNumber, pageSize);
             QueueMembers = queueMembers.ToList();
             TotalMembers = totalItems;
         }
@@ -181,7 +181,7 @@
         IsProcessing = true;
         try
         {
-            var (_members, _message) = await ApiService.AddQueueMembers(Id, members.ToArray<User>());
+            var (_members, _message) = await QueuesService.AddQueueMembers(Id, members.ToArray<User>());
             await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
@@ -209,7 +209,7 @@
         IsProcessing = true;
         try
         {
-            var (_member, _message) = await ApiService.UpdateQueueMember(member.queueMemberId, member);
+            var (_member, _message) = await QueuesService.UpdateQueueMember(member.queueMemberId, member);
             await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
@@ -232,7 +232,7 @@
 
         try
         {
-            await ApiService.DeleteQueueMember(member.queueMemberId);
+            await QueuesService.DeleteQueueMember(member.queueMemberId);
             await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)
@@ -251,7 +251,7 @@
         IsProcessing = true;
         try
         {
-            var (queueSupervisors, totalItems) = await ApiService.GetQueueSupervisors(Id, pageNumber, pageSize);
+            var (queueSupervisors, totalItems) = await QueuesService.GetQueueSupervisors(Id, pageNumber, pageSize);
             QueueSupervisors = queueSupervisors.ToList();
             TotalSupervisors = totalItems;
         }
@@ -279,7 +279,7 @@
         IsProcessing = true;
         try
         {
-            var (_supervisors, _message) = await ApiService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
+            var (_supervisors, _message) = await QueuesService.AddQueueSupervisors(Id, supervisors.ToArray<User>());
             await Layout.AddNotification(_message, NotificationType.Error);
         }
         catch (Exception ex)
@@ -302,7 +302,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteQueueSupervisor(supervisor.queueSupervisorId);
+            await QueuesService.DeleteQueueSupervisor(supervisor.queueSupervisorId);
             await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

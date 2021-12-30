@@ -6,6 +6,7 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Blazored.LocalStorage;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Middlewares;
 using PbxHub.Common.Auth;
@@ -60,8 +61,8 @@ namespace PbxHub.Admin.App.Services
                 return false;
             }
 
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, authResult.token);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, authResult.refreshToken);
+            await _localStorageService.SetItemAsync<string>(Constant.STORAGE_ITEM_TOKEN, authResult.token);
+            await _localStorageService.SetItemAsync<string>(Constant.STORAGE_ITEM_REFRESHTOKEN, authResult.refreshToken);
 
             (_authStateProvider as AuthStateProvider).MakeUserAsAuthenticated();
 
@@ -92,8 +93,8 @@ namespace PbxHub.Admin.App.Services
                 return string.Empty;
             }
 
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, result.token);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
+            await _localStorageService.SetItemAsync<string>(Constant.STORAGE_ITEM_TOKEN, result.token);
+            await _localStorageService.SetItemAsync<string>(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", result.token);
 
@@ -102,9 +103,9 @@ namespace PbxHub.Admin.App.Services
 
         public async Task Logout()
         {
-            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
-            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_REFRESHTOKEN);
-            await _localStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
+            await _localStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_TOKEN);
+            await _localStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_REFRESHTOKEN);
+            await _localStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_WEBPHONEINFO);
 
             (_authStateProvider as AuthStateProvider).MakeUserAsLoggedOut();
             _httpClient.DefaultRequestHeaders.Authorization = null;
@@ -130,8 +131,8 @@ namespace PbxHub.Admin.App.Services
                 return false;
             }
 
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_TOKEN, result.token);
-            await _localStorageService.SetItem(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
+            await _localStorageService.SetItemAsync<string>(Constant.STORAGE_ITEM_TOKEN, result.token);
+            await _localStorageService.SetItemAsync<string>(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", result.token);
 

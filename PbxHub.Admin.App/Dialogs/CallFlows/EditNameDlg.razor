@@ -2,7 +2,7 @@
 @using PbxHub.Common.CallFlows
 @using PbxHub.Common.Shared
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 @inject IToolTipService ToolTipService
 
 <MudDialog>
@@ -52,7 +52,7 @@
         IsProcessing = true;
         try
         {
-            PbxTimeZones = (await ApiService.GetTimeZones()).ToList();
+            PbxTimeZones = (await ClientsService.GetTimeZones()).ToList();
         }
         catch (Exception)
         {

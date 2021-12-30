@@ -11,7 +11,8 @@
 
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject ISoundFilesService SoundFilesService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -29,8 +30,8 @@
             <DataLoading />
         }
         <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems"  ToolTips="@ToolTips"
-                       OnEditSound="EditSound" OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnDeleteSoundFile="DeleteSoundFile"
-                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                       OnEditSound="EditSound" OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnDownloadSound="DownloadSound"
+                       OnDeleteSoundFile="DeleteSoundFile" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
     </MudItem>
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
 </MudGrid>
@@ -67,7 +68,7 @@
         IsProcessing = true;
         try
         {
-            var (soundfiles, totalItems) = await ApiService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
+            var (soundfiles, totalItems) = await ClientsService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
             SoundFiles = soundfiles.ToList();
             TotalItems = totalItems;
         }
@@ -99,7 +100,7 @@
 
         try
         {
-            var (openFile, message) = await ApiService.UploadSoundFile(ClientId, content);
+            var (openFile, message) = await SoundFilesService.UploadSoundFile(ClientId, content);
             StateHasChanged();
             await Layout.AddNotification(message, NotificationType.Success);
         }
@@ -134,7 +135,7 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await ApiService.GetSoundData(soundId);
+                var soundData = await SoundFilesService.GetSoundData(soundId);
                 using (var stream = new FileStream(inputPath, FileMode.Create))
                 {
                     stream.Write(soundData.data);
@@ -158,6 +159,26 @@
         await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
     }
 
+    private async Task DownloadSound(SoundFile soundFile)
+    {
+        IsProcessing = true;
+        try
+        {
+            var soundData = await SoundFilesService.GetSoundData(soundFile.soundId);
+            byte[] file = soundData.data;
+            string fileName = soundFile.soundFile;
+            string contentType = "audio/wav";
+
+            await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", fileName, contentType, file);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
     private async Task DeleteSoundFile(SoundFile soundFile)
     {
         MessageText = $"Are you sure you want to remove this SoundFile \"{soundFile.soundId}\"?";
@@ -170,7 +191,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteSoundFile(soundFile.soundId);
+            await SoundFilesService.DeleteSoundFile(soundFile.soundId);
             await Layout.AddNotification("The SoundFile was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

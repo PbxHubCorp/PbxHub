@@ -32,6 +32,9 @@ namespace PbxHub.Admin.Components.SoundFiles
         public EventCallback OnPauseSound { get; set; }
 
         [Parameter]
+        public EventCallback<SoundFile> OnDownloadSound { get; set; }
+
+        [Parameter]
         public EventCallback<SoundFile> OnDeleteSoundFile { get; set; }
 
         [Parameter]
@@ -112,6 +115,11 @@ namespace PbxHub.Admin.Components.SoundFiles
             {
                 await OnPauseSound.InvokeAsync();
             }
+        }
+
+        private async Task OnDownloadHandler(SoundFile soundFile)
+        {
+            await OnDownloadSound.InvokeAsync(soundFile);
         }
 
         private async Task OnDeleteHandler(SoundFile soundFile)

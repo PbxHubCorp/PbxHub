@@ -12,7 +12,8 @@
 
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
-@inject IApiService ApiService
+@inject IAutoAttendantsService AutoAttendantsService
+@inject ISoundFilesService SoundFilesService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -63,7 +64,7 @@
         IsProcessing = true;
         try
         {
-            SoundFile = await ApiService.GetSoundFile(Id);
+            SoundFile = await SoundFilesService.GetSoundFile(Id);
         }
         catch (Exception ex)
         {
@@ -100,7 +101,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.AssignSound(autoAttendantId, type, SoundFile);
+            await AutoAttendantsService.AssignSound(autoAttendantId, type, SoundFile);
         }
         catch (Exception ex)
         {
@@ -129,7 +130,7 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await ApiService.GetSoundData(soundId);
+                var soundData = await SoundFilesService.GetSoundData(soundId);
                 using (var stream = new FileStream(inputPath, FileMode.Create))
                 {
                     stream.Write(soundData.data);

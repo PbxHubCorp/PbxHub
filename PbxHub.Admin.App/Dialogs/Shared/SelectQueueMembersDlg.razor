@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.Users
 
-@inject IApiService ApiService
+@inject IQueuesService QueuesService
 
 <MudDialog>
     <TitleContent>
@@ -64,7 +64,7 @@
         IsProcessing = true;
         try
         {
-            var (members, totalItems) = await ApiService.GetEligibleQueueMembers(QueueId, pageNumber, pageSize, searchText);
+            var (members, totalItems) = await QueuesService.GetEligibleQueueMembers(QueueId, pageNumber, pageSize, searchText);
             Members = members.ToList();
             TotalItems = totalItems;
         }

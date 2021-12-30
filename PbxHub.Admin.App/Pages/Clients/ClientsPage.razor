@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -72,13 +72,13 @@
             if (user.IsInRole(UserRole.Administrator.ToString()) ||
                 user.IsInRole(UserRole.CustomerService.ToString()))
             {
-                var (clients, totalItems) = (await ApiService.GetClients(pageNumber, pageSize, searchText));
+                var (clients, totalItems) = (await ClientsService.GetClients(pageNumber, pageSize, searchText));
                 Clients = clients.ToList();
                 TotalItems = totalItems;
             }
             else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
             {
-                var (clients, totalItems) = (await ApiService.GetClients(clientId, pageNumber, pageSize, searchText));
+                var (clients, totalItems) = (await ClientsService.GetClients(clientId, pageNumber, pageSize, searchText));
                 Clients = clients.ToList();
                 TotalItems = totalItems;
             }
@@ -116,11 +116,11 @@
         try
         {
             LoginInfo loginInfo = (LoginInfo)result.Data;
-            var (ret, message) = await ApiService.GetPermission(loginInfo.email, loginInfo.password);
+            var (ret, message) = await ClientsService.GetPermission(loginInfo.email, loginInfo.password);
 
             if (ret == true)
             {
-                await ApiService.DeleteClient(clientId);
+                await ClientsService.DeleteClient(clientId);
                 await Layout.ReloadClients();
                 await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
                 StateHasChanged();

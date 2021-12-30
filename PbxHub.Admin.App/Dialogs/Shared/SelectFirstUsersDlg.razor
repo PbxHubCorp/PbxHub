@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.Users
 
-@inject IApiService ApiService
+@inject INumberRoutesService NumberRoutesService
 
 <MudDialog>
     <TitleContent>
@@ -67,7 +67,7 @@
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await ApiService.GetEligibleFirstUsers(pageNumber, pageSize, searchText);
+            var (users, totalItems) = await NumberRoutesService.GetEligibleFirstUsers(pageNumber, pageSize, searchText);
             UserLites = users.ToList();
             TotalItems = totalItems;
 

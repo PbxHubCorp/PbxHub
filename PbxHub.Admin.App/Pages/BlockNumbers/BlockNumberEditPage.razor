@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IBlockNumbersService BlockNumbersService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -61,7 +61,7 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_blockNumber, _message) = await ApiService.UpdateBlockNumber(Id, blockNumber);
+                var (_blockNumber, _message) = await BlockNumbersService.UpdateBlockNumber(Id, blockNumber);
                 BlockNumber = _blockNumber;
                 message = _message;
                 StateHasChanged();
@@ -69,7 +69,7 @@
             else
             {
                 blockNumber.entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss");
-                var (_blockNumber, _message) = await ApiService.CreateBlockNumber(ClientId, blockNumber);
+                var (_blockNumber, _message) = await BlockNumbersService.CreateBlockNumber(ClientId, blockNumber);
                 BlockNumber = _blockNumber;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{BlockNumber.id}");
@@ -97,7 +97,7 @@
         {
             if (IsEditPage)
             {
-                BlockNumber = await ApiService.GetBlockNumber(Id);
+                BlockNumber = await BlockNumbersService.GetBlockNumber(Id);
             }
             else
             {

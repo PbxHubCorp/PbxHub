@@ -1,0 +1,251 @@
+﻿@using PbxHub.Admin.Components.CallFlows
+@using PbxHub.Common.AutoAttendant
+@using PbxHub.Common.CallFlows
+@using PbxHub.Common.Queues
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Users
+
+@page "/{ClientId:int}/steps/{CallFlowId:int}/{Id:int}"
+@page "/{ClientId:int}/steps/{CallFlowId:int}/{ExtensionName}/new"
+
+@inject IClientsService ClientsService
+@inject ICallFlowsService CallFlowsService
+@inject IToolTipService ToolTipService
+@inject IDialogService DialogService
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoBack())">List</MudButton>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EditStep StepModel="@StepModel" Steps="@Steps" Extensions="@Extensions" DestinationTypes="@DestinationTypes" IsEdit="@IsEditPage" ToolTips="@ToolTips"
+                  OnSelectDestination="SelectDestination" OnSaveStep="SaveStep" OnDiscardStep="DiscardStep" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    [Parameter]
+    public int CallFlowId { get; set; }
+
+    [Parameter]
+    public int Id { get; set; }
+
+    [Parameter]
+    public string ExtensionName { get; set; }
+
+    private bool IsEditPage { get => Id > 0; }
+    private CallFlow CallFlowModel { get; set; }
+    private Step StepModel { get; set; }
+    private List<Step> Steps { get; set; }
+    private List<Extension> Extensions { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
+        await InitStepModel();
+    }
+
+    private async Task InitStepModel()
+    {
+        IsProcessing = true;
+        try
+        {
+            DestinationTypes = (await CallFlowsService.GetCallFlowDestinationTypes()).ToList();
+
+            CallFlowModel = await CallFlowsService.GetCallFlow(CallFlowId);
+            Steps = CallFlowModel.steps;
+            Extensions = CallFlowModel.extensions;
+
+            if (IsEditPage)
+            {
+                StepModel = CallFlowModel.steps.Find(x => x.id == Id);
+            }
+            else
+            {
+                StepModel = new Step
+                {
+                    application = CallFlowApplication.NoOp,
+                    applicationName = CallFlowApplication.NoOp.ToString(),
+                    stepExtensionName = ExtensionName
+                };
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoBack()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowId}");
+    }
+
+    private async Task SelectDestination(string typeName)
+    {
+        if (typeName.ToLower() == "user" || typeName.ToLower() == "voicemail")
+        {
+            await SelectUser();
+        }
+        else if (typeName.ToLower() == "autoattendant")
+        {
+            await SelectAutoAttendant();
+        }
+        else if (typeName.ToLower() == "callflow")
+        {
+            await SelectCallFlow();
+        }
+        else if (StepModel.destinationTypeName.ToLower() == "queue")
+        {
+            await SelectQueue();
+        }
+    }
+
+    private async Task SelectUser()
+    {
+        List<int> UserIds = new List<int>();
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        if (StepModel.destination == null)
+        {
+            StepModel.destination = new Destination();
+        }
+
+        User user = (User)result.Data;
+        StepModel.destination.id = user.userId;
+        StepModel.destination.name = user.fullName;
+        StateHasChanged();
+    }
+
+    private async Task SelectAutoAttendant()
+    {
+        List<int> autoAttendantIds = new List<int>();
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        if (StepModel.destination == null)
+        {
+            StepModel.destination = new Destination();
+        }
+
+        AutoAttendant attendant = (AutoAttendant)result.Data;
+        StepModel.destination.id = attendant.id;
+        StepModel.destination.name = attendant.planName;
+        StateHasChanged();
+    }
+
+    private async Task SelectCallFlow()
+    {
+        List<int> callFlowIds = new List<int>();
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowIds"] = callFlowIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        if (StepModel.destination == null)
+        {
+            StepModel.destination = new Destination();
+        }
+
+        CallFlow callFlow = (CallFlow)result.Data;
+        StepModel.destination.id = callFlow.id;
+        StepModel.destination.name = callFlow.name;
+        StateHasChanged();
+    }
+
+    private async Task SelectQueue()
+    {
+        List<int> QueueIds = new List<int>();
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["QueueIds"] = QueueIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectQueuesDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        if (StepModel.destination == null)
+        {
+            StepModel.destination = new Destination();
+        }
+
+        Queue queue = (Queue)result.Data;
+        StepModel.destination.id = queue.queueId;
+        StepModel.destination.name = queue.queueName;
+        StateHasChanged();
+    }
+
+    private async Task SaveStep(Step step)
+    {
+        IsProcessing = true;
+        try
+        {
+            string message = string.Empty;
+            if (IsEditPage)
+            {
+                var (_callFlow, _message) = await CallFlowsService.UpdateStep(CallFlowId, step);
+                CallFlowModel = _callFlow;
+                message = _message;
+            }
+            else
+            {
+                var (_callFlow, _message) = await CallFlowsService.CreateStep(CallFlowId, step);
+                CallFlowModel = _callFlow;
+                message = _message;
+            }
+
+            StateHasChanged();
+            await Layout.AddNotification(message, NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private async Task DiscardStep()
+    {
+        InitStepModel();
+    }
+}

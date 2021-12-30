@@ -18,7 +18,7 @@
                 {
                     @foreach (var client in Clients)
                     {
-                        <MudNavGroup Title="@client.clientName" @bind-Expanded="@IsClientExpands[client.clientId]" Icon="@Icons.Material.Outlined.BusinessCenter"
+                        <MudNavGroup Title="@client.clientName" @bind-Expanded="@IsClientExpands[client.clientId]" Icon="@Icons.Material.Outlined.Api"
                                      @onclick=@(() => GotoClient(client.clientId))>
                             <MudNavLink Href="@("/client/" + client.clientId + "/users")" Icon="@Icons.Material.Outlined.Group">Users</MudNavLink>
                             <MudNavLink Href="@("/client/" + client.clientId + "/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
@@ -36,7 +36,7 @@
         </AuthorizeView>
         <AuthorizeView Roles="@($"{UserRole.Administrator.ToString()}, {UserRole.CustomerService.ToString()}")">
             <MudNavGroup Title="Maintenance" Icon="@Icons.Material.Outlined.Settings">
-                <MudNavLink Href="/maintenance/phonenumbers" Icon="@Icons.Material.Outlined.Contacts">Phone Numbers</MudNavLink>
+                <MudNavLink Href="/maintenance/phonenumbers" Icon="@Icons.Material.Outlined.PhoneAndroid">Phone Numbers</MudNavLink>
                 <MudNavLink Href="/maintenance/pbxservers" Icon="@Icons.Material.Outlined.Cloud">Servers</MudNavLink>
                 <MudNavLink Href="/maintenance/staticpeers" Icon="@Icons.Material.Outlined.CompassCalibration">Static Peers</MudNavLink>
                 <MudNavLink Href="/maintenance/locations" Icon="@Icons.Material.Outlined.Storage">MonitorStorageLocations</MudNavLink>

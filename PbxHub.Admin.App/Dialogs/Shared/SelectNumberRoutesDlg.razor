@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.NumberRoutes
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
@@ -67,7 +67,7 @@
         IsProcessing = true;
         try
         {
-            var (numbers, totalItems) = await ApiService.GetNumberRoutes(ClientId, pageNumber, pageSize, searchText);
+            var (numbers, totalItems) = await ClientsService.GetNumberRoutes(ClientId, pageNumber, pageSize, searchText);
             NumberRoutes = numbers.ToList();
             TotalItems = totalItems;
 
