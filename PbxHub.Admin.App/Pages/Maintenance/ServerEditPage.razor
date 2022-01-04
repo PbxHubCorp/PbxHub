@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IMaintenanceService MaintenanceService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -23,7 +23,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -46,7 +47,7 @@
         {
             if (IsEditPage)
             {
-                Server = await ApiService.GetPbxServer(MachineName);
+                Server = await MaintenanceService.GetPbxServer(MachineName);
             }
             else
             {
@@ -74,14 +75,14 @@
             string messge = string.Empty;
             if (IsEditPage)
             {
-                var (_server, _message) = await ApiService.UpdatePbxServer(MachineName, server);
+                var (_server, _message) = await MaintenanceService.UpdatePbxServer(MachineName, server);
                 Server = _server;
                 messge = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_server, _message) = await ApiService.CreatePbxServer(server);
+                var (_server, _message) = await MaintenanceService.CreatePbxServer(server);
                 Server = _server;
                 messge = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}pbxservers/{Server.hostName}");
@@ -103,7 +104,7 @@
         {
             if (IsEditPage)
             {
-                Server = await ApiService.GetPbxServer(MachineName);
+                Server = await MaintenanceService.GetPbxServer(MachineName);
             }
             else
             {

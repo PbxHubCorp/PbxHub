@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.Users
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
@@ -14,6 +14,7 @@
         }
         <EligibleUserList Users="@Users" SelectedUsers="@SelectedUsers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
                           OnSelectedUsers="SelectUsers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -25,7 +26,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int ClientId { get; set; }
 
@@ -65,14 +67,13 @@
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await ApiService.GetUsers(ClientId, pageNumber, pageSize, searchText);
+            var (users, totalItems) = await ClientsService.GetUsers(ClientId, pageNumber, pageSize, searchText);
             Users = users.ToList();
             TotalItems = totalItems;
 
-            foreach(var id in UserIds)
+            foreach (var id in UserIds)
             {
-                var user = Users.Find(x => x.userId == id);
-                SelectedUsers.Add(user);
+                SelectedUsers.Add(Users.Find(x => x.userId == id));
             }
         }
         catch (Exception)

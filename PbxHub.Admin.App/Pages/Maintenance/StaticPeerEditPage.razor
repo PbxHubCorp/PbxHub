@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IMaintenanceService MaintenanceService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -23,7 +23,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -46,7 +47,7 @@
         {
             if (IsEditPage)
             {
-                StaticPeer = await ApiService.GetStaticPeer(Id);
+                StaticPeer = await MaintenanceService.GetStaticPeer(Id);
             }
             else
             {
@@ -75,14 +76,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_staticPeer, _message) = await ApiService.UpdateStaticPeer(Id, staticPeer);
+                var (_staticPeer, _message) = await MaintenanceService.UpdateStaticPeer(Id, staticPeer);
                 StaticPeer = _staticPeer;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_staticPeer, _message) = await ApiService.CreateStaticPeer(staticPeer);
+                var (_staticPeer, _message) = await MaintenanceService.CreateStaticPeer(staticPeer);
                 StaticPeer = _staticPeer;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}staticpeers/{StaticPeer.staticPeerId}");
@@ -104,7 +105,7 @@
         {
             if (IsEditPage)
             {
-                StaticPeer = await ApiService.GetStaticPeer(Id);
+                StaticPeer = await MaintenanceService.GetStaticPeer(Id);
             }
             else
             {

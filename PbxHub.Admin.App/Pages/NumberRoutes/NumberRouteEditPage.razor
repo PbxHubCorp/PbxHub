@@ -11,7 +11,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject INumberRoutesService NumberRoutesService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -32,7 +33,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -62,10 +64,10 @@
         IsProcessing = true;
         try
         {
-            DestinationTypes = (await ApiService.GetDestinationTypes()).ToList();
+            DestinationTypes = (await ClientsService.GetDestinationTypes()).ToList();
             if (IsEditPage)
             {
-                NumberRoute = await ApiService.GetNumberRoute(Id);
+                NumberRoute = await NumberRoutesService.GetNumberRoute(Id);
             }
             else
             {
@@ -87,8 +89,11 @@
 
     private async Task SelectNumber()
     {
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumber"] = NumberRoute.phoneNumber };
-        var dialog = DialogService.Show<SelectPhoneNumberDlg>(null, parameters);
+        List<long> numbers = new List<long>();
+        numbers.Add(NumberRoute.phoneNumber);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumbers"] = numbers, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectPhoneNumbersDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -128,8 +133,13 @@
 
     private async Task SelectFirstUser()
     {
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserId"] = NumberRoute.userFirst != null ? NumberRoute.userFirst.id : 0 };
-        var dialog = DialogService.Show<SelectFirstUserDlg>(null, parameters);
+        int userId = NumberRoute.userFirst != null ? NumberRoute.userFirst.id : 0;
+
+        List<int> userIds = new List<int>();
+        userIds.Add(userId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = userIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectFirstUsersDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -190,8 +200,11 @@
             autoAttendantId = NumberRoute.destination.id;
         }
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantId"] = autoAttendantId };
-        var dialog = DialogService.Show<SelectAutoAttendantDlg>(null, parameters);
+        List<int> autoAttendantIds = new List<int>();
+        autoAttendantIds.Add(autoAttendantId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -215,7 +228,10 @@
             callFlowId = NumberRoute.destination.id;
         }
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowId"] = callFlowId, ["IsMultiple"] = false };
+        List<int> callFlowIds = new List<int>();
+        callFlowIds.Add(callFlowId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowIds"] = callFlowIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -239,14 +255,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_numberRoute, _message) = await ApiService.UpdateNumberRoute(Id, numberRoute);
+                var (_numberRoute, _message) = await NumberRoutesService.UpdateNumberRoute(Id, numberRoute);
                 NumberRoute = _numberRoute;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_numberRoute, _message) = await ApiService.CreateNumberRoute(ClientId, numberRoute);
+                var (_numberRoute, _message) = await NumberRoutesService.CreateNumberRoute(ClientId, numberRoute);
                 NumberRoute = _numberRoute;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{NumberRoute.numberRouteId}");

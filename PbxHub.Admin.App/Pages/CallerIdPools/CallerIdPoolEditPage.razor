@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject ICallerIdPoolsService CallerIdPoolsService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -19,7 +19,8 @@
         {
             <DataLoading />
         }
-        <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool" PoolTypes="@PoolTypes" ToolTips="@ToolTips" OnSaveCallerIdPool="SaveCallerIdPool" OnDiscardCallerIdPool="DiscardCallerIdPool" />
+        <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool" PoolTypes="@PoolTypes" ToolTips="@ToolTips"
+                          OnSaveCallerIdPool="SaveCallerIdPool" OnDiscardCallerIdPool="DiscardCallerIdPool" />
     </MudItem>
 </MudGrid>
 
@@ -54,10 +55,10 @@
         IsProcessing = true;
         try
         {
-            PoolTypes = (await ApiService.GetCallerIdPoolTypes()).ToList();
+            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).ToList();
             if (IsEditPage)
             {
-                CallerIdPool = await ApiService.GetCallerIdPool(Id);
+                CallerIdPool = await CallerIdPoolsService.GetCallerIdPool(Id);
             }
             else
             {
@@ -85,14 +86,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_callerIdPool, _message) = await ApiService.UpdateCallerIdPool(Id, callerIdPool);
+                var (_callerIdPool, _message) = await CallerIdPoolsService.UpdateCallerIdPool(Id, callerIdPool);
                 CallerIdPool = _callerIdPool;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_callerIdPool, _message) = await ApiService.CreateCallerIdPool(ClientId, callerIdPool);
+                var (_callerIdPool, _message) = await CallerIdPoolsService.CreateCallerIdPool(ClientId, callerIdPool);
                 CallerIdPool = _callerIdPool;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{CallerIdPool.poolId}");

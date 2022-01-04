@@ -1,27 +1,20 @@
 ﻿@using PbxHub.Common.NumberRoutes
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">NumberRoute List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">NumberRoute List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleNumberRouteList NumberRoutes="@NumberRoutes" SelectedNumbers="@SelectedNumbers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                                         OnSelectedNumbers="SelectNumbers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleNumberRouteList NumberRoutes="@NumberRoutes" SelectedNumbers="@SelectedNumbers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                                 OnSelectedNumbers="SelectNumbers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -33,7 +26,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int ClientId { get; set; }
 
@@ -73,7 +67,7 @@
         IsProcessing = true;
         try
         {
-            var (numbers, totalItems) = await ApiService.GetNumberRoutes(ClientId, pageNumber, pageSize, searchText);
+            var (numbers, totalItems) = await ClientsService.GetNumberRoutes(ClientId, pageNumber, pageSize, searchText);
             NumberRoutes = numbers.ToList();
             TotalItems = totalItems;
 

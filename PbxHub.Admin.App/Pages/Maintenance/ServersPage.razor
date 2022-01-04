@@ -5,7 +5,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IApiService ApiService
+@inject IMaintenanceService MaintenanceService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -30,7 +30,8 @@
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -55,7 +56,7 @@
         IsProcessing = true;
         try
         {
-            var (pbxServers, totalItems) = await ApiService.GetPbxServers(pageNumber, pageSize, searchText);
+            var (pbxServers, totalItems) = await MaintenanceService.GetPbxServers(pageNumber, pageSize, searchText);
             PbxServers = pbxServers.ToList();
             TotalItems = totalItems;
         }
@@ -89,7 +90,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeletePbxServer(server.hostName);
+            await MaintenanceService.DeletePbxServer(server.hostName);
             await Layout.AddNotification("The PbxServer was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

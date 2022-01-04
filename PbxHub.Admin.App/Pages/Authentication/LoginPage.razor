@@ -1,4 +1,5 @@
-﻿@using PbxHub.Admin.Components.Auth
+﻿@using Blazored.LocalStorage
+@using PbxHub.Admin.Components.Auth
 
 @layout AuthLayout
 
@@ -37,9 +38,9 @@
             {
                 if (user.FindFirst("ChangePassword").Value == bool.TrueString)
                 {
-                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_TOKEN);
-                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_REFRESHTOKEN);
-                    await LocalStorageService.RemoveItem(Constant.STORAGE_ITEM_WEBPHONEINFO);
+                    await LocalStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_TOKEN);
+                    await LocalStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_REFRESHTOKEN);
+                    await LocalStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_WEBPHONEINFO);
                     Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{true}/{model.email}/{model.password}");
                 }
                 else

@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IMaintenanceService MaintenanceService
 @inject IToolTipService ToolTipService 
 @inject NavigationManager Nav
 
@@ -24,7 +24,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -47,7 +48,7 @@
         {
             if (IsEditPage)
             {
-                MonitorStorageLocation = await ApiService.GetMonitorStorageLocation(Id);
+                MonitorStorageLocation = await MaintenanceService.GetMonitorStorageLocation(Id);
             }
             else
             {
@@ -76,14 +77,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_monitorStorageLocation, _message) = await ApiService.UpdateMonitorStorageLocation(Id, monitorStorageLocation);
+                var (_monitorStorageLocation, _message) = await MaintenanceService.UpdateMonitorStorageLocation(Id, monitorStorageLocation);
                 MonitorStorageLocation = _monitorStorageLocation;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_monitorStorageLocation, _message) = await ApiService.CreateMonitorStorageLocation(monitorStorageLocation);
+                var (_monitorStorageLocation, _message) = await MaintenanceService.CreateMonitorStorageLocation(monitorStorageLocation);
                 MonitorStorageLocation = _monitorStorageLocation;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}locations/{MonitorStorageLocation.monitorStorageLocationId}");
@@ -105,7 +106,7 @@
         {
             if (IsEditPage)
             {
-                MonitorStorageLocation = await ApiService.GetMonitorStorageLocation(Id);
+                MonitorStorageLocation = await MaintenanceService.GetMonitorStorageLocation(Id);
             }
             else
             {

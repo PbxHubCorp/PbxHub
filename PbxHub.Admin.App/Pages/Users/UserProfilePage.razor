@@ -7,7 +7,7 @@
 
 @attribute [Authorize(Roles = "User")]
 
-@inject IApiService ApiService
+@inject IUsersService UsersService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -46,7 +46,7 @@
         ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
-            User = await ApiService.GetUser(UserId);
+            User = await UsersService.GetUser(UserId);
 
             if (User.licenseType == null)
             {
@@ -87,7 +87,7 @@
         IsProcessing = true;
         try
         {
-            var (_user, _message) = await ApiService.UpdateUser(UserId, user);
+            var (_user, _message) = await UsersService.UpdateUser(UserId, user);
             User = _user;
             StateHasChanged();
             await Layout.AddNotification(_message, NotificationType.Success);
@@ -105,7 +105,7 @@
         IsProcessing = true;
         try
         {
-            User = await ApiService.GetUser(UserId);
+            User = await UsersService.GetUser(UserId);
             StateHasChanged();
         }
         catch (Exception ex)

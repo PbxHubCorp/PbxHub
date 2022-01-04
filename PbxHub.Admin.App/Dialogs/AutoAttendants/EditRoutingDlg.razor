@@ -4,16 +4,12 @@
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 @inject IToolTipService ToolTipService
 
 <MudDialog>
     <TitleContent>
-        <MudGrid>
-            <MudItem xs="12">
-                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Digit @RoutingModel.digit Routing</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">Digit @RoutingModel.digit Routing</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -31,7 +27,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public DigitRoute RoutingModel { get; set; }
 
@@ -58,10 +55,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        DestinationTypes = (await ApiService.GetDestinationTypes()).ToList();
-        Users = (await ApiService.GetUsers(ClientId)).ToList();
-        AutoAttendants = (await ApiService.GetAutoAttendants(ClientId)).ToList();
-        CallFlows = (await ApiService.GetCallFlows(ClientId)).ToList();
+        DestinationTypes = (await ClientsService.GetDestinationTypes()).ToList();
+        Users = (await ClientsService.GetUsers(ClientId)).ToList();
+        AutoAttendants = (await ClientsService.GetAutoAttendants(ClientId)).ToList();
+        CallFlows = (await ClientsService.GetCallFlows(ClientId)).ToList();
     }
 
     private void OnSubmitHandler()

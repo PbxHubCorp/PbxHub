@@ -1,4 +1,5 @@
 ﻿@using Microsoft.JSInterop
+@using Blazored.LocalStorage
 @using PbxHub.Common.Clients
 @using PbxHub.Common.Users
 
@@ -8,7 +9,8 @@
 
 @inject IJSRuntime JSRuntime
 @inject ILocalStorageService StorageService
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject IUsersService UsersService
 @inject IAuthService AuthService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
@@ -137,11 +139,11 @@
             if (user.IsInRole(UserRole.Administrator.ToString()) ||
                 user.IsInRole(UserRole.CustomerService.ToString()))
             {
-                Clients = (await ApiService.GetClients()).ToList();
+                Clients = (await ClientsService.GetClients()).ToList();
             }
             else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
             {
-                Clients = (await ApiService.GetClients(ClientId)).ToList();
+                Clients = (await ClientsService.GetClients(ClientId)).ToList();
             }
 
             if (user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString)
@@ -155,7 +157,7 @@
                 CurrentTheme = DefaultTheme;
             }
 
-            Notifications = await StorageService.GetItem<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
+            Notifications = await StorageService.GetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
             if (Notifications == null)
             {
                 Notifications = new List<Notification>();
@@ -170,7 +172,7 @@
 
     private async Task ShowPhoneDlg()
     {
-        var phoneInfo = await StorageService.GetItem<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO);
+        var phoneInfo = await StorageService.GetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO);
 
         if (phoneInfo == null)
         {
@@ -178,10 +180,10 @@
             var user = authState.User;
             var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
-            phoneInfo = await ApiService.GetWebPhoneInfo(userId);
+            phoneInfo = await UsersService.GetWebPhoneInfo(userId);
             if (phoneInfo != null)
             {
-                await StorageService.SetItem<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);
+                await StorageService.SetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);
             }
         }
 
@@ -252,25 +254,25 @@
         };
 
         Notifications.Add(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
         StateHasChanged();
     }
 
     public async Task DeleteNotification(Notification notification)
     {
         Notifications.Remove(notification);
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ClearNotifications()
     {
         Notifications.Clear();
-        await StorageService.SetItem(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ReloadClients()
     {
-        Clients = (await ApiService.GetClients()).ToList();
+        Clients = (await ClientsService.GetClients()).ToList();
         StateHasChanged();
     }
 }

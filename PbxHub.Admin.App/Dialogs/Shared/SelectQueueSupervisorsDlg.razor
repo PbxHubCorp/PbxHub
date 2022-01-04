@@ -1,27 +1,20 @@
 ﻿@using PbxHub.Common.Users
 
-@inject IApiService ApiService
+@inject IQueuesService QueuesService
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">Supervisors List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">Supervisors List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleQueueUserList QueueEligibleUsers="@Supervisors" TotalItems="@TotalItems" SelectedUsers="@SelectedSupervisors"
-                                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleQueueUserList QueueEligibleUsers="@Supervisors" TotalItems="@TotalItems" SelectedUsers="@SelectedSupervisors" IsMultiple="@IsMultiple"
+                               OnSelectedUsers="SelectUsers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -33,9 +26,13 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int QueueId { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
@@ -47,7 +44,15 @@
 
     private void OnAssignHandler()
     {
-        MudDialog.Close(DialogResult.Ok<List<User>>(SelectedSupervisors.ToList()));
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<User>>(SelectedSupervisors.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<User>(SelectedSupervisors.First()));
+        }
+
     }
 
     private void OnCancelHandler()
@@ -60,7 +65,7 @@
         IsProcessing = true;
         try
         {
-            var (supervisors, totalItems) = await ApiService.GetEligibleQueueSupervisors(QueueId, pageNumber, pageSize, searchText);
+            var (supervisors, totalItems) = await QueuesService.GetEligibleQueueSupervisors(QueueId, pageNumber, pageSize, searchText);
             Supervisors = supervisors.ToList();
             TotalItems = totalItems;
         }
@@ -68,5 +73,10 @@
         {
         }
         IsProcessing = false;
+    }
+
+    private void SelectUsers(HashSet<User> users)
+    {
+        SelectedSupervisors = users;
     }
 }

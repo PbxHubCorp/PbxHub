@@ -2,17 +2,14 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem xs="6">
-                <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"
-                              TextChanged="@(() => OnSearchHandler())" />
-            </MudItem>
-        </MudGrid>
+        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"
+                        TextChanged="@(() => OnSearchHandler())" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
         <DidList @ref="@DidList" Dids="@Dids" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Check" OnClick="@(() => OnCloseHandler())">
@@ -21,7 +18,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public List<Did> Dids { get; set; }
 

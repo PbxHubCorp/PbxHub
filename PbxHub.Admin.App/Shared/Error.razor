@@ -15,23 +15,6 @@
     public void ProcessError(Exception ex)
     {
         Nav.NavigateTo($"{Nav.BaseUri}error/500");
-        @*using (WebResponse response = ex.Response)
-        {
-            HttpWebResponse httpResponse = (HttpWebResponse)response;
-            if (httpResponse.StatusCode == HttpStatusCode.NotFound)
-            {
-                Nav.NavigateTo($"{Nav.BaseUri}error/404");
-            }
-            else if (httpResponse.StatusCode == HttpStatusCode.Unauthorized)
-            {
-                Nav.NavigateTo($"{Nav.BaseUri}error/401");
-            }
-            else
-            {
-                Nav.NavigateTo($"{Nav.BaseUri}error/500");
-            }
-        }*@
-
         Logger.LogError("Error:ProcessError - Type: {Type} Message: {Message}", ex.GetType(), ex.Message);
     }
 }

@@ -18,6 +18,9 @@ namespace PbxHub.Admin.Components.CallFlows
         public List<PbxTimeZone> PbxTimeZones { get; set; }
 
         [Parameter]
+        public EventCallback<string> OnNewStep { get; set; }
+
+        [Parameter]
         public EventCallback<Step> OnEditStep { get; set; }
 
         [Parameter]
@@ -38,7 +41,7 @@ namespace PbxHub.Admin.Components.CallFlows
         [Parameter]
         public List<ToolTip> ToolTips { get; set; }
 
-        private List<Step> Steps { get; set; }
+        private Dictionary<string, List<Step>> Steps { get; set; }
         private List<Extension> Extensions { get; set; }
 
         protected override void OnParametersSet()
@@ -71,7 +74,7 @@ namespace PbxHub.Admin.Components.CallFlows
 
         protected void Arranges(List<Step> steps, List<Extension> extensions)
         {
-            Steps = new List<Step>();
+            Steps = new Dictionary<string, List<Step>>();
             Extensions = new List<Extension>();
 
             extensions = (extensions.OrderByDirection(SortDirection.Ascending, e => e.name)).ToList();
@@ -90,12 +93,17 @@ namespace PbxHub.Admin.Components.CallFlows
             foreach(var ex in Extensions)
             {
                 var exSteps = steps
-                .FindAll(s => s.stepExtensionName.ToLower() == ex.name)
-                .OrderByDirection(SortDirection.Ascending, st => st.stepNumber)
-                .ToList();
+                    .FindAll(s => s.stepExtensionName.ToLower() == ex.name)
+                    .OrderByDirection(SortDirection.Ascending, st => st.stepNumber)
+                    .ToList();
 
-                Steps.AddRange(exSteps);
+                Steps[ex.name] = exSteps;
             }
+        }
+
+        private async Task OnNewStepHandler(string extensionName)
+        {
+            await OnNewStep.InvokeAsync(extensionName);
         }
 
         private async Task OnEditStepHandler(Step step)

@@ -1,27 +1,20 @@
 ﻿@using PbxHub.Common.Shared
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">PbxTimeZone List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">PbxTimeZone List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <PbxTimeZoneList PbxTimeZones="@PbxTimeZones" TotalItems="@TotalItems" SelectedPbxTimeZone="@SelectedTimeZone"
-                                 OnSelectedPbxTimeZone="SelectTimeZone" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <PbxTimeZoneList PbxTimeZones="@PbxTimeZones" TotalItems="@TotalItems" SelectedPbxTimeZone="@SelectedTimeZone"
+                         OnSelectedPbxTimeZone="SelectTimeZone" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -33,7 +26,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int ClientId { get; set; }
 
@@ -63,7 +57,7 @@
         IsProcessing = true;
         try
         {
-            var (pbxTimezones, totalItems) = await ApiService.GetTimeZones(pageNumber, pageSize, searchText);
+            var (pbxTimezones, totalItems) = await ClientsService.GetTimeZones(pageNumber, pageSize, searchText);
             PbxTimeZones = pbxTimezones.ToList();
             TotalItems = totalItems;
             SelectedTimeZone = PbxTimeZones.Find(x => x.pbxTimeZoneId == CurrentTimeZone.pbxTimeZoneId);

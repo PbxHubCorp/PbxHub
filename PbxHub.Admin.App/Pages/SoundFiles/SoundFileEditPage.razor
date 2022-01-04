@@ -12,7 +12,8 @@
 
 @inject IWebHostEnvironment WebHostEnvironment
 @inject IJSRuntime JSRuntime
-@inject IApiService ApiService
+@inject IAutoAttendantsService AutoAttendantsService
+@inject ISoundFilesService SoundFilesService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -32,7 +33,8 @@
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -62,7 +64,7 @@
         IsProcessing = true;
         try
         {
-            SoundFile = await ApiService.GetSoundFile(Id);
+            SoundFile = await SoundFilesService.GetSoundFile(Id);
         }
         catch (Exception ex)
         {
@@ -79,10 +81,10 @@
 
     private async Task SelectAutoAttendant()
     {
-        int autoAttendantId = 0;
+        List<int> autoAttendantIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantId"] = autoAttendantId };
-        var dialog = DialogService.Show<SelectAutoAttendantDlg>(null, parameters);
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
         var result = await dialog.Result;
 
         if (result.Cancelled)
@@ -99,7 +101,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.AssignSound(autoAttendantId, type, SoundFile);
+            await AutoAttendantsService.AssignSound(autoAttendantId, type, SoundFile);
         }
         catch (Exception ex)
         {
@@ -128,7 +130,7 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await ApiService.GetSoundData(soundId);
+                var soundData = await SoundFilesService.GetSoundData(soundId);
                 using (var stream = new FileStream(inputPath, FileMode.Create))
                 {
                     stream.Write(soundData.data);

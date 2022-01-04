@@ -5,7 +5,8 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
+@inject INumberRoutesService NumberRoutesService
 @inject IToolTipService ToolTipService
 @inject NavigationManager Nav
 
@@ -58,7 +59,7 @@
         IsProcessing = true;
         try
         {
-            var (numberRoutes, totalItems) = await ApiService.GetNumberRoutes(ClientId, pageNumber, pageSize, searchText);
+            var (numberRoutes, totalItems) = await ClientsService.GetNumberRoutes(ClientId, pageNumber, pageSize, searchText);
             NumberRoutes = numberRoutes.ToList();
             TotalItems = totalItems;
         }
@@ -92,7 +93,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteNumberRoute(numberRoute.numberRouteId);
+            await NumberRoutesService.DeleteNumberRoute(numberRoute.numberRouteId);
             await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

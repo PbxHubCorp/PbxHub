@@ -2,11 +2,7 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid>
-            <MudItem xs="12">
-                <MudText Typo="Typo.h5" Align="Align.Center">Edit ToolTip</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">Edit ToolTip</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -15,6 +11,7 @@
             <DataLoading />
         }
         <EditToolTip @ref="@EditToolTip" ToolTip="@ToolTip" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
@@ -26,7 +23,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public ToolTip ToolTip { get; set; }
 

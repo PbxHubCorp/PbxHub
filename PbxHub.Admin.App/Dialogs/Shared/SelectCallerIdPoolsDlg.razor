@@ -1,6 +1,6 @@
 ﻿@using PbxHub.Common.CallerIdPools
 
-@inject IApiService ApiService
+@inject IClientsService ClientsService
 
 <MudDialog>
     <TitleContent>
@@ -14,6 +14,7 @@
         }
         <EligibleCallerIdPoolList CallerIdPools="@CallerIdPools" SelectedCallerIdPools="@SelectedCallerIds" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
                                   OnSelectedCallerIdPools="SelectCallerIdPools" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -25,7 +26,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public int ClientId { get; set; }
 
@@ -65,7 +67,7 @@
         IsProcessing = true;
         try
         {
-            var (callerIdPools, totalItems) = await ApiService.GetCallerIdPools(ClientId, pageNumber, pageSize, searchText);
+            var (callerIdPools, totalItems) = await ClientsService.GetCallerIdPools(ClientId, pageNumber, pageSize, searchText);
             CallerIdPools = callerIdPools.ToList();
             TotalItems = totalItems;
 

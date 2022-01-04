@@ -7,7 +7,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IApiService ApiService
+@inject ICallFlowsService CallFlowsService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -21,9 +21,8 @@
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" ToolTips="@ToolTips"
-                      OnEditCallFlowName="EditCallFlowName" OnEditStep="EditStep" OnDeleteStep="DeleteStep"
-                      OnEditExtension="EditExtension" OnDeleteExtension="DeleteExtension" />
+        <CallFlowEdit CallFlowModel="@CallFlowModel" ToolTips="@ToolTips" OnEditCallFlowName="EditCallFlowName" OnNewStep="NewStep"
+                      OnEditStep="EditStep" OnDeleteStep="DeleteStep" OnEditExtension="EditExtension" OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
 
@@ -63,11 +62,11 @@
         {
             if (IsEditPage)
             {
-                CallFlowModel = await ApiService.GetCallFlow(Id);
+                CallFlowModel = await CallFlowsService.GetCallFlow(Id);
             }
             else
             {
-                CallFlowModel = await ApiService.GetTemplateCallFlow(ClientId);
+                CallFlowModel = await CallFlowsService.GetTemplateCallFlow(ClientId);
             }
         }
         catch (Exception ex)
@@ -103,14 +102,14 @@
             string message = string.Empty;
             if (IsEditPage)
             {
-                var (_callFlow, _message) = await ApiService.UpdateCallFlow(Id, CallFlowModel);
+                var (_callFlow, _message) = await CallFlowsService.UpdateCallFlow(Id, CallFlowModel);
                 CallFlowModel = _callFlow;
                 message = _message;
                 StateHasChanged();
             }
             else
             {
-                var (_callFlow, _message) = await ApiService.CreateCallFlow(ClientId, CallFlowModel);
+                var (_callFlow, _message) = await CallFlowsService.CreateCallFlow(ClientId, CallFlowModel);
                 CallFlowModel = _callFlow;
                 message = _message;
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
@@ -153,13 +152,13 @@
                 extensions.Add(extension);
                 extensions.Add(newExtesnion);
 
-                var (_callFlow, _message) = await ApiService.UpdateExtensions(Id, extensions);
+                var (_callFlow, _message) = await CallFlowsService.UpdateExtensions(Id, extensions);
                 CallFlowModel = _callFlow;
                 message = _message;
             }
             else
             {
-                var (_callFlow, _message) = await ApiService.CreateExtension(Id, newExtesnion);
+                var (_callFlow, _message) = await CallFlowsService.CreateExtension(Id, newExtesnion);
                 CallFlowModel = _callFlow;
                 message = _message;
             }
@@ -186,7 +185,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteExtension(Id, extension.name);
+            await CallFlowsService.DeleteExtension(Id, extension.name);
             await InitCallFlowModel();
             StateHasChanged();
         }
@@ -198,59 +197,14 @@
         IsProcessing = false;
     }
 
+    private async Task NewStep(string extensionName)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{extensionName}/new");
+    }
+
     private async Task EditStep(Step step)
     {
-        int stepCount = 0;
-        if (step != null)
-        {
-            var steps = CallFlowModel.steps.Where(x => x.stepExtensionName == step.stepExtensionName);
-            stepCount = steps.ToList().Count;
-        }
-
-        var parameters = new DialogParameters
-        {
-            ["StepModel"] = step,
-            ["ClientId"] = ClientId,
-            ["Steps"] = CallFlowModel.steps,
-            ["Extensions"] = CallFlowModel.extensions,
-            ["IsEdit"] = step != null
-        };
-        var dialog = DialogService.Show<EditStepDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            await InitCallFlowModel();
-            return;
-        }
-
-        IsProcessing = true;
-        try
-        {
-            string message = string.Empty;
-            Step newStep = (Step)result.Data;
-            if (step == null)
-            {
-                var (_callFlow, _message) = await ApiService.CreateStep(Id, newStep);
-                CallFlowModel = _callFlow;
-                message = _message;
-            }
-            else
-            {
-                var (_callFlow, _message) = await ApiService.UpdateStep(Id, newStep);
-                CallFlowModel = _callFlow;
-                message = _message;
-            }
-            StateHasChanged();
-            await Layout.AddNotification(message, NotificationType.Success);
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
-            await Layout.AddNotification(ex.Message, NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{step.id}");
     }
 
     private async Task DeleteStep(Step step)
@@ -265,7 +219,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteStep(Id, step.id);
+            await CallFlowsService.DeleteStep(Id, step.id);
             await InitCallFlowModel();
             StateHasChanged();
         }

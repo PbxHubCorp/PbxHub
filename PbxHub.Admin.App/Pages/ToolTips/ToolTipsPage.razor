@@ -11,8 +11,8 @@
 
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudText Typo="Typo.h6">ToolTips</MudText>
-    </MudItem>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New ToolTip</MudButton>
+    </MudItem>    
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
@@ -26,7 +26,8 @@
     </MudItem>
 </MudGrid>
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -41,9 +42,10 @@
     private List<string> Categories { get; set; } = new List<string>();
     private bool IsProcessing { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         Categories = (ToolTipService.GetCategories()).ToList();
+        base.OnInitialized();
     }
 
     private async Task ReloadTable(string category, int pageNumber, int pageSize, string searchText)

@@ -16,10 +16,16 @@ namespace PbxHub.Admin.Components.Shared
         public int TotalItems { get; set; }
 
         [Parameter]
+        public bool IsMultiple { get; set; }
+
+        [Parameter]
         public HashSet<User> SelectedUsers { get; set; } = new HashSet<User>();
 
         [Parameter]
         public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+
+        [Parameter]
+        public EventCallback<HashSet<User>> OnSelectedUsers { get; set; }
                 
         
         private MudTable<User> table;
@@ -46,6 +52,29 @@ namespace PbxHub.Admin.Components.Shared
         {
             SearchText = text;
             table.ReloadServerData();
+        }
+
+        private async Task OnSelectedItemsChanged(HashSet<User> selectedUsers)
+        {
+            if (IsMultiple == false)
+            {
+                if (selectedUsers.Count > 0)
+                {
+                    var user = selectedUsers.Last();
+                    SelectedUsers.Clear();
+                    SelectedUsers.Add(user);
+                }
+                else
+                {
+                    SelectedUsers.Clear();
+                }
+            }
+            else
+            {
+                SelectedUsers = selectedUsers;
+            }
+
+            await OnSelectedUsers.InvokeAsync(SelectedUsers);
         }
     }
 }

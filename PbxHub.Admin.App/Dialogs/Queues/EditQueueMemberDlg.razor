@@ -4,11 +4,7 @@
 
 <MudDialog>
     <TitleContent>
-        <MudGrid>
-            <MudItem xs="12">
-                <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@MemberName</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">@MemberName</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -25,7 +21,8 @@
     </DialogActions>
 </MudDialog>
 
-@code {
+@code
+{
     [Parameter]
     public string MemberName { get; set; }
 

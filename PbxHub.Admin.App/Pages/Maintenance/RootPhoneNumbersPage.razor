@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IApiService ApiService
+@inject IMaintenanceService MaintenanceService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -31,7 +31,8 @@
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code {
+@code
+{
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 
@@ -56,7 +57,7 @@
         IsProcessing = true;
         try
         {
-            var (rootPhoneNumbers, totalItems) = await ApiService.GetRootPhoneNumbers(pageNumber, pageSize, searchText);
+            var (rootPhoneNumbers, totalItems) = await MaintenanceService.GetRootPhoneNumbers(pageNumber, pageSize, searchText);
             RootPhoneNumbers = rootPhoneNumbers.ToList();
             TotalItems = totalItems;
         }
@@ -88,7 +89,7 @@
         try
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
-            var (_rootPhoneNumber, _message) = await ApiService.UpdateRootPhoneNumber(phoneNumber);
+            var (_rootPhoneNumber, _message) = await MaintenanceService.UpdateRootPhoneNumber(phoneNumber);
             await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
@@ -113,7 +114,7 @@
         IsProcessing = true;
         try
         {
-            await ApiService.DeleteRootPhoneNumber(number.phoneNumber.id);
+            await MaintenanceService.DeleteRootPhoneNumber(number.phoneNumber.id);
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)
@@ -145,7 +146,7 @@
         try
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
-            var (_rootPhoneNumber, _message) = await ApiService.CreateRootPhoneNumber(phoneNumber);
+            var (_rootPhoneNumber, _message) = await MaintenanceService.CreateRootPhoneNumber(phoneNumber);
             await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)

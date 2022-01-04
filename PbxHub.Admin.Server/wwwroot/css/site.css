@@ -247,3 +247,13 @@ app {
 .mud-table-cell.action {
     display: flex;
 }
+
+.mud-table-cell div {
+    justify-content: center;
+}
+
+::-webkit-scrollbar {
+    width: 0px !important;
+    height: 8px;
+    z-index: 1;
+}

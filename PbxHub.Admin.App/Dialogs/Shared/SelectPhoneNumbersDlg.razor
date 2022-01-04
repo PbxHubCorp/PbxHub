@@ -1,27 +1,20 @@
 ﻿@using PbxHub.Common.NumberRoutes
 
-@inject IApiService ApiService
+@inject INumberRoutesService NumberRoutesService
 
 <MudDialog>
     <TitleContent>
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Typo="Typo.h6">PhoneNumber List</MudText>
-            </MudItem>
-        </MudGrid>
+        <MudText Typo="Typo.h6" Align="Align.Center">PhoneNumber List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <MudGrid>
-            @if (IsProcessing)
-            {
-                <DataLoading />
-            }
-            <MudItem xs="12">
-                <EligibleNumberList PhoneNumbers="@PhoneNumbers" SelectedNumber="@SelectedNumber" TotalItems="@TotalItems"
-                                    OnSelectedPhoneNumber ="SelectPhoneNumber" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-            </MudItem>
-        </MudGrid>
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <EligibleNumberList PhoneNumbers="@PhoneNumbers" SelectedNumbers="@SelectedNumbers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                            OnSelectedPhoneNumbers="SelectPhoneNumbers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
@@ -39,19 +32,29 @@
     public int ClientId { get; set; }
 
     [Parameter]
-    public long CurrentNumber { get; set; }
+    public List<long> CurrentNumbers { get; set; }
+
+    [Parameter]
+    public bool IsMultiple { get; set; }
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
     private List<PhoneNumber> PhoneNumbers { get; set; } = new List<PhoneNumber>();
     private int TotalItems { get; set; }
-    private PhoneNumber SelectedNumber { get; set; }
+    private HashSet<PhoneNumber> SelectedNumbers { get; set; }
     private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        MudDialog.Close(DialogResult.Ok<PhoneNumber>(SelectedNumber));
+        if (IsMultiple == true)
+        {
+            MudDialog.Close(DialogResult.Ok<List<PhoneNumber>>(SelectedNumbers.ToList()));
+        }
+        else
+        {
+            MudDialog.Close(DialogResult.Ok<PhoneNumber>(SelectedNumbers.Last()));
+        }
     }
 
     private void OnCancelHandler()
@@ -64,10 +67,14 @@
         IsProcessing = true;
         try
         {
-            var (phoneNumbers, totalItems) = await ApiService.GetEligiblePhoneNumbers(ClientId, pageNumber, pageSize, searchText);
+            var (phoneNumbers, totalItems) = await NumberRoutesService.GetEligiblePhoneNumbers(ClientId, pageNumber, pageSize, searchText);
             PhoneNumbers = phoneNumbers.ToList();
             TotalItems = totalItems;
-            SelectedNumber = PhoneNumbers.Find(x => x.phoneNumber1 == CurrentNumber);
+
+            foreach (var number in CurrentNumbers)
+            {
+                SelectedNumbers.Add(PhoneNumbers.Find(x => x.phoneNumber1 == number));
+            }
         }
         catch (Exception)
         {
@@ -75,8 +82,8 @@
         IsProcessing = false;
     }
 
-    private void SelectPhoneNumber(PhoneNumber phoneNumber)
+    private void SelectPhoneNumbers(HashSet<PhoneNumber> phoneNumbers)
     {
-        SelectedNumber = phoneNumber;
+        SelectedNumbers = phoneNumbers;
     }
 }
