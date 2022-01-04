@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.CallFlowModels
 {
