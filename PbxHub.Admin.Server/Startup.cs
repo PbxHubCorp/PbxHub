@@ -11,6 +11,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Middlewares;
+using Fluxor;
 
 namespace PbxHub.Admin.Server
 {
@@ -27,6 +28,9 @@ namespace PbxHub.Admin.Server
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
+
+            // Add Fluxor
+            services.AddFluxor(options => options.ScanAssemblies(typeof(App.App).Assembly));
 
             services.AddMudServices(config =>
             {
