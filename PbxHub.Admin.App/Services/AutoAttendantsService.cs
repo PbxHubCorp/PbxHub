@@ -19,7 +19,9 @@ namespace PbxHub.Admin.App.Services
         Task<AutoAttendant> GetTemplateAutoAttendant(int clientId);
         Task<GreetingSound> AssignSound(int autoAttendantId, GreetingType type, SoundFile soundFile);
         Task<(IEnumerable<DigitRoute>, int)> GetDigitRoutes(int autoAttendantId, int pageNumber, int pageSize);
+        Task<IEnumerable<DigitRoute>> GetDigitRoutes(int autoAttendantId);
         Task<(IEnumerable<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize);
+        Task<IEnumerable<DigitRoute>> GetTemplateDigitRoutes();
         Task<(IEnumerable<DigitRoute>, string)> UpdateDigitRoutes(int autoAttendantId, List<DigitRoute> routes);
     }
 
@@ -119,6 +121,19 @@ namespace PbxHub.Admin.App.Services
             return (response.Data, response.TotalRecords);
         }
 
+        public async Task<IEnumerable<DigitRoute>> GetDigitRoutes(int autoAttendantId)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<DigitRoute>>>(
+                $"/api/AutoAttendants/DigitRoutes/{autoAttendantId}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
+
         public async Task<(IEnumerable<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize)
         {
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<DigitRoute>>>(
@@ -130,6 +145,19 @@ namespace PbxHub.Admin.App.Services
             }
 
             return (response.Data, response.TotalRecords);
+        }
+
+        public async Task<IEnumerable<DigitRoute>> GetTemplateDigitRoutes()
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<DigitRoute>>>(
+                $"/api/AutoAttendants/TemplateDigitRoutes");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
         }
 
         public async Task<(IEnumerable<DigitRoute>, string)> UpdateDigitRoutes(int autoAttendantId, List<DigitRoute> routes)
