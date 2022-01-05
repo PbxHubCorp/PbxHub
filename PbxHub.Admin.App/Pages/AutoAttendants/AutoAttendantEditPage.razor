@@ -339,15 +339,15 @@
         {
             if (IsEditPage == true)
             {
-                var (digitRoutes, totalItems) = await AutoAttendantsService.GetDigitRoutes(Id, pageNumber, pageSize);
+                var digitRoutes = await AutoAttendantsService.GetDigitRoutes(Id);
                 DigitRoutes = digitRoutes.ToList();
-                TotalItems = totalItems;
+                TotalItems = digitRoutes.Count();
             }
             else
             {
-                var (digitRoutes, totalItems) = await AutoAttendantsService.GetTemplateDigitRoutes(pageNumber, pageSize);
+                var digitRoutes = await AutoAttendantsService.GetTemplateDigitRoutes();
                 DigitRoutes = digitRoutes.ToList();
-                TotalItems = totalItems;
+                TotalItems = digitRoutes.Count();
             }
 
         }
