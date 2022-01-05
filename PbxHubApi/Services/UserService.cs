@@ -413,9 +413,11 @@ namespace PbxHubApi.Services
             var ret = new WebPhoneInfo()
             {
                 SipUserName = phoneUser.UserKey,
-                sippassword = phoneUser.SipPassword,
-                SipServer = "orfpbx3.cdyne.com",
-                PhoneApi = "https://orfpbx3.cdyne.net",
+                SipPassword = phoneUser.SipPassword,
+                SipServer = "orfpbx3.cdyne.net",
+                SipPort = "1443",
+                UserAgent = "Cdyne/WebRTC",
+                PhoneApi = "https://orfpbx3.cdyne.net/pbxcontrol.svc/REST",
                 AllowRegistration = phoneUser.Online ? false : true,
                 RegisteredIp = phoneUser.PhoneIp == default ? "255.255.255.255" : UtilityHelper.IntToIPString(phoneUser.PhoneIp),
                 FirstName = phoneUser.FirstName,
