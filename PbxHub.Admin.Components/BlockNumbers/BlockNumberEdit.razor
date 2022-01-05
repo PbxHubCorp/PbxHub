@@ -2,68 +2,68 @@
 
 @if (BlockNumberModel != null && BlockNumberModel.id > 0)
 {
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@BlockNumberModel.phoneNumber</MudText>
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@BlockNumberModel.phoneNumber</MudText>
 }
 else
 {
-    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Add BlockNumber</MudText>
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Add BlockNumber</MudText>
 }
 
 <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
 
 @if (BlockNumberModel != null)
 {
-    <MudCard Style="width:100%">
-        <MudCardContent>
-            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="8">
-                        <MudTooltip Text="@GetToolTip("Phone Number")">
-                            <MudTextField @bind-Value="@BlockNumberModel.phoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+0 (000) 000-0000"
-                                          Required="true" RequiredError="Phone Number is required!" ReadOnly="@IsEdit" />
-                        </MudTooltip>
-                    </MudItem>
-                    <MudItem xs="12" sm="12" md="8">
-                        <MudTooltip Text="@GetToolTip("Direction")">
-                            <MudSelect T="string" Label="Direction" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@BlockNumberModel.directionName">
-                                @foreach (var direction in Enum.GetValues(typeof(BlockDirection)))
-                                {
-                                    <MudSelectItem Value="@direction.ToString()">@direction.ToString()</MudSelectItem>
-                                }
-                            </MudSelect>
-                        </MudTooltip>
-                    </MudItem>
-                    <MudItem xs="12" sm="12" md="8">
-                        <MudTooltip Text="@GetToolTip("Description")">
-                            <MudTextField Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@BlockNumberModel.description" />
-                        </MudTooltip>
-                    </MudItem>
-                    <MudItem xs="12" sm="12" md="8">
-                        <MudTooltip Text="@GetToolTip("Expiration Date")">
-                            <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Expiration Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined"
-                                           Margin="Margin.Dense" @bind-Date="@ExpirationDate" />
-                        </MudTooltip>
-                    </MudItem>
-                </MudGrid>
-            </MudForm>
-        </MudCardContent>
-        <MudCardActions>
-            <MudGrid Justify="Justify.Center" Spacing="6">
-                <MudItem>
-                    <MudTooltip Text="@GetToolTip("Submit Changes")">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
-                            Submit Changes
-                        </MudButton>
+<MudCard Style="width:100%">
+    <MudCardContent>
+        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Phone Number")">
+                        <MudTextField @bind-Value="@BlockNumberModel.phoneNumber" Label="Phone Number" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                      Format="+0 (000) 000-0000" Required="true" RequiredError="Phone Number is required!" ReadOnly="@IsEdit" />
                     </MudTooltip>
                 </MudItem>
-                <MudItem>
-                    <MudTooltip Text="@GetToolTip("Discard Changes")">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
-                            Discard Changes
-                        </MudButton>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Direction")">
+                        <MudSelect T="string" Label="Direction" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@BlockNumberModel.directionName">
+                        @foreach (var direction in Enum.GetValues(typeof(BlockDirection)))
+                        {
+                            <MudSelectItem Value="@direction.ToString()">@direction.ToString()</MudSelectItem>
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Description")">
+                        <MudTextField Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@BlockNumberModel.description" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Expiration Date")">
+                        <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Expiration Date" DateFormat="yyyy-MM-dd"
+                                       InputVariant="Variant.Outlined" Margin="Margin.Dense" @bind-Date="@ExpirationDate" />
                     </MudTooltip>
                 </MudItem>
             </MudGrid>
-        </MudCardActions>
-    </MudCard>
+        </MudForm>
+    </MudCardContent>
+    <MudCardActions>
+        <MudGrid Justify="Justify.Center" Spacing="6">
+            <MudItem>
+                <MudTooltip Text="@GetToolTip("Submit Changes")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                        Submit Changes
+                    </MudButton>
+                </MudTooltip>
+            </MudItem>
+            <MudItem>
+                <MudTooltip Text="@GetToolTip("Discard Changes")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                        Discard Changes
+                    </MudButton>
+                </MudTooltip>
+            </MudItem>
+        </MudGrid>
+    </MudCardActions>
+</MudCard>
 }

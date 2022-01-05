@@ -15,9 +15,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Pool Name">
-            <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">
-                @context.poolName
-            </MudLink>
+            <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">@context.poolName</MudLink>
         </MudTd>
         <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>        
         <MudTd Class="action">

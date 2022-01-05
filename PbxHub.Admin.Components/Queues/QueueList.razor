@@ -19,9 +19,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">
-                @context.queueName
-            </MudLink>
+            <MudLink Href="@($"/{ClientId}/queues/{context.queueId}")" Underline="Underline.None" Color="Color.Info">@context.queueName</MudLink>
         </MudTd>
         <MudTd DataLabel="CallerID">@context.appendCallerIdnameWith</MudTd>
         <MudTd DataLabel="DID">@context.DidListStr</MudTd>

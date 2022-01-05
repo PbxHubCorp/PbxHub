@@ -18,9 +18,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/{ClientId}/reports/{context.reportId}")" Underline="Underline.None" Color="Color.Info">
-                @context.reportName
-            </MudLink>
+            <MudLink Href="@($"/{ClientId}/reports/{context.reportId}")" Underline="Underline.None" Color="Color.Info">@context.reportName</MudLink>
         </MudTd>
         <MudTd DataLabel="Delivery">@context.deliveryStr</MudTd>
         <MudTd DataLabel="Type">@context.typeStr</MudTd>

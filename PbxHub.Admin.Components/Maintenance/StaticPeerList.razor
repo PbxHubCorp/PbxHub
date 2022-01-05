@@ -18,9 +18,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/staticpeers/{context.staticPeerId}")" Underline="Underline.None" Color="Color.Info">
-                @context.staticPeerName
-            </MudLink>
+            <MudLink Href="@($"/staticpeers/{context.staticPeerId}")" Underline="Underline.None" Color="Color.Info">@context.staticPeerName</MudLink>
         </MudTd>
         <MudTd DataLabel="Address">@context.address</MudTd>
         <MudTd DataLabel="Port">@context.port</MudTd>

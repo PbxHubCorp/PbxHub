@@ -6,10 +6,6 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
         <EditToolTip @ref="@EditToolTip" ToolTip="@ToolTip" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -32,7 +28,6 @@
     public MudDialogInstance MudDialog { get; set; }
 
     private EditToolTip EditToolTip { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnSubmitHandler()
     {
