@@ -417,9 +417,6 @@ function PopupPhoneComponent_app_message_panel_11_Template(rf, ctx) { if (rf & 1
     const ctx_r0 = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵnextContext"]();
     _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("messageContacts", ctx_r0.messageContacts)("phoneContacts", ctx_r0.phoneContacts)("extensionsForReceived", ctx_r0.extensionsForReceived)("selectedExtension", ctx_r0.selectedExtension);
 } }
-const webSocketServer = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].socketServer;
-const hostURL = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].hostURL;
-const userAgent = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].userAgent;
 const monitorTarget = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].monitorTarget;
 const ringAudio = new Audio(`assets/sound/ring.mp3`);
 const constraints = {
@@ -472,6 +469,9 @@ class PopupPhoneComponent {
         this.remoteSoundMeter = undefined;
         this.audioContext = undefined;
         this.phoneUserSubscribe = null;
+        this.webSocketServer = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].socketServer;
+        this.hostURL = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].hostURL;
+        this.userAgent = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].userAgent;
     }
     get phoneUser() {
         return this._phoneUser;
@@ -488,8 +488,16 @@ class PopupPhoneComponent {
     ngOnInit() {
         this.phoneInfo = JSON.parse(localStorage.getItem(`WebPhone`));
         if (this.phoneInfo) {
+            this.webSocketServer = `wss://${this.phoneInfo.sipServer}:${this.phoneInfo.sipPort}`;
+            this.hostURL = this.phoneInfo.sipServer;
+            this.userAgent = this.phoneInfo.userAgent;
             localStorage.setItem(`user_name`, this.phoneInfo.sipUserName);
             this.connect();
+        }
+        else {
+            this.webSocketServer = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].socketServer;
+            this.hostURL = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].hostURL;
+            this.userAgent = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].userAgent;
         }
     }
     // EndUser Callback functions
@@ -760,15 +768,15 @@ class PopupPhoneComponent {
                 }
             },
             userAgentOptions: {
-                authorizationPassword: this.phoneInfo.sippassword,
+                authorizationPassword: this.phoneInfo.sipPassword,
                 authorizationUsername: this.phoneInfo.sipUserName,
                 forceRport: true,
                 contactName: `${this.phoneInfo.firstName} ${this.phoneInfo.lastName}`,
-                userAgentString: userAgent,
+                userAgentString: this.userAgent,
             },
-            aor: `sip:${this.phoneInfo.extension.toString()}@${hostURL}`
+            aor: `sip:${this.phoneInfo.extension.toString()}@${this.hostURL}`
         };
-        this.endUser = new _utilities_platform_web_end_user__WEBPACK_IMPORTED_MODULE_3__["EndUser"](webSocketServer, endUserOptions);
+        this.endUser = new _utilities_platform_web_end_user__WEBPACK_IMPORTED_MODULE_3__["EndUser"](this.webSocketServer, endUserOptions);
         const delegate = {
             onCallCreated: this.makeCallCreatedCallback(),
             onCallAnswered: this.makeCallAnsweredCallback(),
@@ -902,7 +910,7 @@ class PopupPhoneComponent {
             });
         }
         else {
-            const target = `sip:${this.targetNum}@${hostURL}`;
+            const target = `sip:${this.targetNum}@${this.hostURL}`;
             if (this.transferState === true) {
                 this.endUser
                     .makeTransfer(target, undefined, {
@@ -1034,7 +1042,7 @@ class PopupPhoneComponent {
         if (this.endUser === null) {
             return;
         }
-        const target = `sip:${monitorTarget}@${hostURL}`;
+        const target = `sip:${monitorTarget}@${this.hostURL}`;
         this.endUser
             .call(target, undefined, {
             requestDelegate: {
@@ -1087,7 +1095,7 @@ class PopupPhoneComponent {
         if (this.endUser === null) {
             return;
         }
-        const target = `sip:${extensionNum}@${hostURL}`;
+        const target = `sip:${extensionNum}@${this.hostURL}`;
         this.endUser
             .message(target, messageStr)
             .catch((error) => {
@@ -5793,11 +5801,15 @@ var DndState;
     DndState["Disabled"] = "DND Disabled";
     DndState["NotAllowed"] = "DND Not Allowed";
 })(DndState || (DndState = {}));
-const baseURL = _environments_environment__WEBPACK_IMPORTED_MODULE_8__["environment"].pbxServiceBaseURL;
+let baseURL = _environments_environment__WEBPACK_IMPORTED_MODULE_8__["environment"].pbxServiceBaseURL;
 class PbxControlService {
     constructor(store, http) {
         this.store = store;
         this.http = http;
+        const phoneInfo = JSON.parse(localStorage.getItem(`WebPhone`));
+        if (phoneInfo) {
+            baseURL = phoneInfo.phoneApi;
+        }
     }
     loadPhoneState(extension) {
         this.store.dispatch(new _actions_phonestate_actions__WEBPACK_IMPORTED_MODULE_6__["LoadPhoneStateBegin"]({ extension: extension }));
