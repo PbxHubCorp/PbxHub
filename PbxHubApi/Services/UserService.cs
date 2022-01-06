@@ -14,6 +14,7 @@ namespace PbxHubApi.Services
 {
     public interface IUserService
     {
+        Task<(List<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText);
         Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserdto);
         Task<UserDto> GetPhoneUserById(int userId);
@@ -32,6 +33,52 @@ namespace PbxHubApi.Services
         public UserService(SCdynePBXContext context)
         {
             _context = context;
+        }
+
+        public async Task<(List<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText)
+        {
+            List<UserLite> users = new List<UserLite>();
+
+            var pUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.Archive == false)
+                .ToListAsync();
+
+            foreach (var pUser in pUsers)
+            {
+                var luser = await _context.LoginUsers
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.UserId == pUser.UserId);
+
+                var client = await _context.Clients
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.ClientId == pUser.ClientId);
+
+                var user = UserLite.ToDto(pUser);
+                user.PortalEmail = luser != null ? luser.Email : string.Empty;
+                user.ClientName = client != null ? client.ClientName : string.Empty;
+
+                users.Add(user);
+            }
+
+            users = users
+                .Where(x => string.IsNullOrEmpty(searchText) ||
+                    x.FirstName.ToLower().Contains(searchText.ToLower()) ||
+                    x.LastName.ToLower().Contains(searchText.ToLower()) ||
+                    x.PortalEmail.ToLower().Contains(searchText.ToLower()))
+                .ToList();
+
+            int totalCount = users.Count;
+
+            if (pageSize > 0)
+            {
+                users = users
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (users, totalCount);
         }
 
         public async Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText)

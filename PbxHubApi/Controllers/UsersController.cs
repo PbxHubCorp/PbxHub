@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.UserModels;
@@ -18,15 +20,29 @@ namespace PbxHubApi.Controllers
     {
         private readonly IUserService _us;
         private readonly IClientService _cs;
+        private readonly IUriService _uris;
 
         /// <summary>
         /// Allows the user to adjust user settings as well as add/remove users
         /// </summary>
         public UsersController(
-            IUserService us, IClientService cs)
+            IUserService us, IClientService cs, IUriService uris)
         {
             _us = us;
             _cs = cs;
+            _uris = uris;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<UserLite>> GetList(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _us.GetUsers(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<UserLite>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>
