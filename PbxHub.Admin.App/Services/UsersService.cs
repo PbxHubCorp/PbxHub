@@ -10,6 +10,7 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IUsersService
     {
+        Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText);
         Task<(User, string)> CreateUser(int clientId, User user);
         Task<User> GetUser(int userId);
         Task<(User, string)> UpdateUser(int userId, User user);
@@ -26,6 +27,19 @@ namespace PbxHub.Admin.App.Services
             HttpClient httpClient)
         {
             _httpClient = httpClient;
+        }
+
+        public async Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<UserLite>>>(
+                $"/api/Users?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
 
         public async Task<(User, string)> CreateUser(int clientId, User user)

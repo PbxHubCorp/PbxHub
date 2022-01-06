@@ -1,0 +1,32 @@
+﻿@using PbxHub.Common.Users
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<UserLite>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">User List</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="user_name" T="UserLite">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="portal_email" T="UserLite">Email</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="client_name" T="UserLite">Client</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"/{context.clientId}/users/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.fullName</MudLink>
+        </MudTd>
+        <MudTd DataLabel="Email">@context.portalEmail</MudTd>
+        <MudTd DataLabel="Client">@context.clientName</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit User")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
