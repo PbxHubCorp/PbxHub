@@ -63,6 +63,8 @@ namespace PbxHub.Admin.Server
             services.AddScoped<IMaintenanceService, MaintenanceService>();
             services.AddScoped<IToolTipService, ToolTipService>();
 
+            services.AddHttpClientServices();
+
             services.AddBlazoredLocalStorage();
             services.AddAuthorizationCore();
             services.AddScoped<AuthenticationStateProvider, AuthStateProvider>();
@@ -96,6 +98,17 @@ namespace PbxHub.Admin.Server
                 endpoints.MapBlazorHub();
                 endpoints.MapFallbackToPage("/_Host");
             });
+        }
+    }
+
+    public static class Installer
+    {
+        public static IServiceCollection AddHttpClientServices(this IServiceCollection serviceCollection)
+        {
+            serviceCollection
+                .AddScoped<IDialPlanCampaignService, MockDialPlanCampaignService>();
+
+            return serviceCollection;
         }
     }
 }

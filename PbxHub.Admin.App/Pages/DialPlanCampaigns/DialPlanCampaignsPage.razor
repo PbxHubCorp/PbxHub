@@ -1,0 +1,21 @@
+﻿@page "/client/{ClientId:int}/dialplan-campaign"
+@inherits DialPlanCampaignBase
+
+
+<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+
+@if (@State.Value.IsLoading)
+{
+    <MudText>Loading...</MudText>
+}else{
+    <h3>CampaignDesignComponent</h3>
+    <MudText>Dial Plan Campaigns for Client: @State.Value.ClientId</MudText>
+    @if (@State.Value.DialPlanCampaigns.Any())
+    {
+      @foreach (var campaign in @State.Value.DialPlanCampaigns)
+      {
+           <MudText>DialPlan: @campaign.DialPlanId</MudText>
+      }  
+    }
+    
+}
