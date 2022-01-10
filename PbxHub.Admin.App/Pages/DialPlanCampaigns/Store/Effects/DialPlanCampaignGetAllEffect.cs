@@ -19,7 +19,7 @@ namespace PbxHub.Admin.App.Pages.DialPlanCampaigns.Store.Effects
         {
             try
             {
-                var response = await _dialPlanCampaignService.GetDialPlanCampaigns(action.ClientId);                
+                var response = await _dialPlanCampaignService.GetDialPlanCampaigns(action.ClientId);
                 dispatcher.Dispatch(new DialPlanCampaignGetAllSuccessAction(response.UnWrap()));
             }
             catch (Exception e)

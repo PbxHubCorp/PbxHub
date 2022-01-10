@@ -1,21 +1,56 @@
 ﻿@page "/client/{ClientId:int}/dialplan-campaign"
+@using PbxHub.Common.DialPlanCampaigns
 @inherits DialPlanCampaignBase
 
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Dial Plan Campaign</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (@State.Value.IsLoading)
+        {
+            <DataLoading/>
+        }
+        else
+        {
+            <MudText>Dial Plan Campaigns for Client: @State.Value.ClientId</MudText>
+            @foreach (var campaign in @State.Value.DialPlanCampaigns)
+            {
+                <MudText>DialPlan: @campaign.DialPlanId</MudText>
+            }
+            //TODO: create a table component
+            <MudTable ServerData="@(new Func<TableState,Task<TableData<DialPlanCampaign>>>(ServerReload))">
+                
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6">Dial Plan Campaigns</MudText>
+                    <MudSpacer />
+                    
+                    @*TODO: Add Search *@
+                    
+                </ToolBarContent>
+                
+                <HeaderContent>
+                    <MudTh>DialPlanId</MudTh> @*temp header *@
+                </HeaderContent>
 
-<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+                <RowTemplate>
+                    <MudTd DataLabel="DialPlanId">@context.DialPlanId</MudTd>
+                </RowTemplate>
+                
+                <NoRecordsContent>
+                    <MudText>No matching records found</MudText>
+                </NoRecordsContent>
+                <LoadingContent>
+                    <MudText>Loading...</MudText>
+                </LoadingContent>
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+        }
 
-@if (@State.Value.IsLoading)
-{
-    <MudText>Loading...</MudText>
-}else{
-    <h3>CampaignDesignComponent</h3>
-    <MudText>Dial Plan Campaigns for Client: @State.Value.ClientId</MudText>
-    @if (@State.Value.DialPlanCampaigns.Any())
-    {
-      @foreach (var campaign in @State.Value.DialPlanCampaigns)
-      {
-           <MudText>DialPlan: @campaign.DialPlanId</MudText>
-      }  
-    }
-    
-}
+    </MudItem>
+</MudGrid>
