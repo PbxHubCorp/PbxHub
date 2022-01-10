@@ -1,4 +1,5 @@
 ﻿@using PbxHub.Admin.Components.Users
+@using PbxHub.Common.Clients
 @using PbxHub.Common.Users
 
 @page "/maintenance/users"
@@ -63,9 +64,21 @@
         IsProcessing = false;
     }
 
-    private void GotoNewURL()
+    private async Task GotoNewURL()
     {
-        Nav.NavigateTo($"{Nav.BaseUri}/users/new/");
+        int ClientId = 0;
+        List<int> ClientIds = new List<int>();
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["ClientIds"] = ClientIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectClientsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        Client client = (Client)result.Data;
+        Nav.NavigateTo($"{Nav.BaseUri}{client.clientId}/users/new/");
     }
 
     private async Task EditUser(UserLite user)
