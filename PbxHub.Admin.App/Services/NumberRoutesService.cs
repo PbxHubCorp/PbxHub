@@ -17,7 +17,7 @@ namespace PbxHub.Admin.App.Services
         Task DeleteNumberRoute(int numberRouteId);
         Task<(IEnumerable<PhoneNumber>, int)> GetEligiblePhoneNumbers(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<PhoneNumber>> GetEligiblePhoneNumbers(int clientId);
-        Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int pageNumber, int pageSize, string searchText);
+        Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<UserLite>> GetEligibleFirstUsers();
     }
 
@@ -103,10 +103,10 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int pageNumber, int pageSize, string searchText)
+        public async Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int clientId, int pageNumber, int pageSize, string searchText)
         {
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<UserLite>>>(
-                $"/api/NumberRoutes/EligibleFirstUsers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+                $"/api/NumberRoutes/EligibleFirstUsers/{clientId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
             if (!response.Succeeded)
             {

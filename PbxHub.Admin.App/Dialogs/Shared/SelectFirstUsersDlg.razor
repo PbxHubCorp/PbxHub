@@ -67,7 +67,7 @@
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await NumberRoutesService.GetEligibleFirstUsers(pageNumber, pageSize, searchText);
+            var (users, totalItems) = await NumberRoutesService.GetEligibleFirstUsers(ClientId, pageNumber, pageSize, searchText);
             UserLites = users.ToList();
             TotalItems = totalItems;
 
