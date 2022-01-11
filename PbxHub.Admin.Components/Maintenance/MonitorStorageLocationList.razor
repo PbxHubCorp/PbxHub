@@ -18,9 +18,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/locations/{context.monitorStorageLocationId}")" Underline="Underline.None" Color="Color.Info">
-                @context.monitorStorageLocationName
-            </MudLink>
+            <MudLink Href="@($"/locations/{context.monitorStorageLocationId}")" Underline="Underline.None" Color="Color.Info">@context.monitorStorageLocationName</MudLink>
         </MudTd>
         <MudTd DataLabel="ServerIP">@context.monitorServerIp</MudTd>
         <MudTd DataLabel="HeartBeat ServerIP">@context.heartBeatServerIp</MudTd>

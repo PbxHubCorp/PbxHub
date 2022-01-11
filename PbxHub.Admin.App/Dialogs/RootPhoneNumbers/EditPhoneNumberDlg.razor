@@ -10,10 +10,6 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
         <EditPhoneNumber @ref="@EditPhoneNumber" RootPhoneNumber="@RootPhoneNumber" Clients="@Clients" IsEdit="@IsEdit" ToolTips="@ToolTips" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -42,9 +38,7 @@
     public MudDialogInstance MudDialog { get; set; }
 
     private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
-
     private EditPhoneNumber EditPhoneNumber { get; set; }
-    private bool IsProcessing { get; set; }
 
     protected override void OnParametersSet()
     {

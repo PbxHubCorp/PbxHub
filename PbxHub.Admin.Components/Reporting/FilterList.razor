@@ -5,8 +5,8 @@
     <ToolBarContent>
         <MudText Typo="Typo.h6">Filters</MudText>
         <MudSpacer />
-        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense"
+                      Immediate="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="queue_name" T="Filter">Name</MudTableSortLabel></MudTh>
@@ -15,18 +15,14 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            @if (context.type == FilterType.CallState)
-            {
-                <MudLink Href="@($"/{ClientId}/callstates/{context.stateId}")" Underline="Underline.None" Color="Color.Info">
-                    @context.filterName
-                </MudLink>
-            }
-            else
-            {
-                <MudLink Href="@($"/{ClientId}/userstates/{context.stateId}")" Underline="Underline.None" Color="Color.Info">
-                    @context.filterName
-                </MudLink>
-            }
+        @if (context.type == FilterType.CallState)
+        {
+            <MudLink Href="@($"/{ClientId}/callstates/{context.stateId}")" Underline="Underline.None" Color="Color.Info"> @context.filterName</MudLink>
+        }
+        else
+        {
+            <MudLink Href="@($"/{ClientId}/userstates/{context.stateId}")" Underline="Underline.None" Color="Color.Info">@context.filterName</MudLink>
+        }
         </MudTd>
         <MudTd DataLabel="Type">@context.typeStr</MudTd>
         <MudTd Class="action">

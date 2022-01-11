@@ -32,9 +32,9 @@
             </MudTooltip>
             @if (IsDeletePermission == true)
             {
-                <MudTooltip Text="@GetToolTip("Delete Client")">
-                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context.clientId))" />
-                </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete Client")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context.clientId))" />
+            </MudTooltip>
             }
             </MudTd>
     </RowTemplate>

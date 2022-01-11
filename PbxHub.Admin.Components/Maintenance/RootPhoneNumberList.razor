@@ -16,9 +16,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Phone Number">
-            <MudLink Underline="Underline.None" Color="Color.Info" @onclick="@(() => OnEditHandler(context))">
-                @context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")
-            </MudLink>
+            <MudLink Underline="Underline.None" Color="Color.Info" @onclick="@(() => OnEditHandler(context))">@context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")</MudLink>
         </MudTd>
         <MudTd DataLabel="Phone Number">@context.clientName</MudTd>
         <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>

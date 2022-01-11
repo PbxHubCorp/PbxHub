@@ -8,12 +8,11 @@
         </MudItem>
         <MudItem xs="12">
             <MudTooltip Text="@GetToolTip("Client")">
-                <MudSelect T="string" Label="Client" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ClientName"
-                           Disabled="@(IsEdit && ClientId != 1)">
-                    @foreach (var client in Clients)
-                    {
-                        <MudSelectItem Value="@client.clientName">@client.clientName</MudSelectItem>
-                    }
+                <MudSelect T="string" Label="Client" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ClientName" Disabled="@(IsEdit && ClientId != 1)">
+                @foreach (var client in Clients)
+                {
+                    <MudSelectItem Value="@client.clientName">@client.clientName</MudSelectItem>
+                }
                 </MudSelect>
             </MudTooltip>
         </MudItem>

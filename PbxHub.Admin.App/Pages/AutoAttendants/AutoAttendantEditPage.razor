@@ -113,7 +113,7 @@
             };
         }
 
-        var parameters = new DialogParameters { ["Title"] = $"Opne Hours {index}", ["OpenHoursModel"] = newOpenHours };
+        var parameters = new DialogParameters { ["Title"] = $"Open Hours {index}", ["OpenHoursModel"] = newOpenHours };
         var dialog = DialogService.Show<EditOpenHoursDlg>(null, parameters);
         var result = await dialog.Result;
 
