@@ -7,6 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
@@ -14,6 +15,7 @@ namespace PbxHubApi.Services
 {
     public interface IUserService
     {
+        Task<(List<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText);
         Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserdto);
         Task<UserDto> GetPhoneUserById(int userId);
@@ -24,14 +26,62 @@ namespace PbxHubApi.Services
         Task<List<UserDto>> GetVoicemailUsers(int clientId);
         Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
         Task<bool> CreateWebServiceLogins(int clientId);
+        Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
     }
 
     public class UserService : IUserService
     {
         private readonly SCdynePBXContext _context;
+
         public UserService(SCdynePBXContext context)
         {
             _context = context;
+        }
+
+        public async Task<(List<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText)
+        {
+            List<UserLite> users = new List<UserLite>();
+
+            var pUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.Archive == false)
+                .ToListAsync();
+
+            foreach (var pUser in pUsers)
+            {
+                var luser = await _context.LoginUsers
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.UserId == pUser.UserId);
+
+                var client = await _context.Clients
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.ClientId == pUser.ClientId);
+
+                var user = UserLite.ToDto(pUser);
+                user.PortalEmail = luser != null ? luser.Email : string.Empty;
+                user.ClientName = client != null ? client.ClientName : string.Empty;
+
+                users.Add(user);
+            }
+
+            users = users
+                .Where(x => string.IsNullOrEmpty(searchText) ||
+                    x.FirstName.ToLower().Contains(searchText.ToLower()) ||
+                    x.LastName.ToLower().Contains(searchText.ToLower()) ||
+                    x.PortalEmail.ToLower().Contains(searchText.ToLower()))
+                .ToList();
+
+            int totalCount = users.Count;
+
+            if (pageSize > 0)
+            {
+                users = users
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (users, totalCount);
         }
 
         public async Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -413,9 +463,11 @@ namespace PbxHubApi.Services
             var ret = new WebPhoneInfo()
             {
                 SipUserName = phoneUser.UserKey,
-                sippassword = phoneUser.SipPassword,
-                SipServer = "orfpbx3.cdyne.com",
-                PhoneApi = "https://orfpbx3.cdyne.net",
+                SipPassword = phoneUser.SipPassword,
+                SipServer = "orfpbx3.cdyne.net",
+                SipPort = "1443",
+                UserAgent = "Cdyne/WebRTC",
+                PhoneApi = "https://orfpbx3.cdyne.net/pbxcontrol.svc/REST",
                 AllowRegistration = phoneUser.Online ? false : true,
                 RegisteredIp = phoneUser.PhoneIp == default ? "255.255.255.255" : UtilityHelper.IntToIPString(phoneUser.PhoneIp),
                 FirstName = phoneUser.FirstName,
@@ -492,6 +544,46 @@ namespace PbxHubApi.Services
             {
                 return false;
             }
+        }
+
+        public async Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText)
+        {
+            var queues = new List<QueueDto>();
+
+            var queueIds = await _context.PbxqueueMembers
+                .AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .Select(x => x.QueueId)
+                .ToListAsync();
+
+            foreach (var id in queueIds)
+            {
+                var queue = await _context.Pbxqueues.FindAsync(id);
+
+                if (queue != null)
+                {
+                    var ret = QueueDto.ToDto(queue);
+                    var queueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
+                    ret.QueueType = QueueTypeDto.ToDto(queueType);
+                    queues.Add(ret);
+                }
+            }
+
+            queues = queues
+                .Where(x => string.IsNullOrEmpty(searchText) || x.QueueName.ToLower().Contains(searchText.ToLower()))
+                .ToList();
+
+            int totalCount = queues.Count;
+
+            if (pageSize > 0)
+            {
+                queues = queues
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (queues, totalCount);
         }
 
         private LicenseType GetLicenseType(int id)
