@@ -11,16 +11,15 @@ namespace PbxHub.Admin.App.Pages.DialPlanCampaigns
 {
     public class DialPlanCampaignBase : FluxorComponent, IDisposable
     {
-        [Inject]
-        public IDispatcher Dispatcher { get; set; }
+        [Inject] public IDispatcher Dispatcher { get; set; }
 
-        [Inject]
-        public IState<DialPlanCampaignState> State { get; set; } = null!;
+        [Inject] public IState<DialPlanCampaignState> State { get; set; } = null!;
 
-        [Parameter]
-        public int ClientId { get; set; }
-        
+        [Parameter] public int ClientId { get; set; }
+
         protected string SearchString = null;
+        protected bool? ShowCompleted;
+        protected bool? ShowArchived;
 
         protected override Task OnAfterRenderAsync(bool firstRender)
         {
@@ -29,31 +28,52 @@ namespace PbxHub.Admin.App.Pages.DialPlanCampaigns
                 State.StateChanged += OnStateChanged;
                 InitPage();
             }
+
             return base.OnAfterRenderAsync(firstRender);
         }
-        
-        protected async Task<TableData<DialPlanCampaign>> ServerReload(TableState tableState)
-        {
-            await Task.CompletedTask;
-            Dispatcher.Dispatch(new DialPlanCampaignGetAllAction(ClientId));
-            return GetTableData();
-        }
+
         public void Dispose()
         {
             State.StateChanged -= OnStateChanged;
         }
-        
+
         private void OnStateChanged(object? sender, DialPlanCampaignState state)
             => InvokeAsync(StateHasChanged);
 
         private void InitPage()
         {
+            Dispatcher.Dispatch(new DialPlanCampaignGetAllAction(ClientId));
         }
-        
-        private TableData<DialPlanCampaign> GetTableData()
+
+        protected bool FilterFunc(DialPlanCampaignVm dialPlanCampaign) =>
+            OnFilter(dialPlanCampaign, SearchString, ShowCompleted, ShowArchived);
+
+        private bool OnFilter(DialPlanCampaignVm dialPlanCampaign, string searchString, bool? showCompleted,
+            bool? showArchived)
         {
-            var currentState = State.Value.DialPlanCampaigns;
-            return new TableData<DialPlanCampaign> { TotalItems = currentState.Count, Items = currentState };
+            var name = dialPlanCampaign.CampaignName ?? string.Empty;
+            var searchResult = string.IsNullOrEmpty(searchString) || name.Contains(searchString, StringComparison.OrdinalIgnoreCase);
+            var completed = !showCompleted.HasValue || dialPlanCampaign.IsComplete == showCompleted;
+            var archived = !showArchived.HasValue || dialPlanCampaign.Archived == showArchived;
+            return searchResult && completed && archived;
+        }
+
+        protected void OnResetFilters()
+        {
+            SearchString = null;
+            ShowCompleted = null;
+            ShowArchived = null;
+        }
+
+
+        protected void OnEditHandler(DialPlanCampaignVm context)
+        {
+            throw new NotImplementedException();
+        }
+
+        protected void OnDeleteHandler(DialPlanCampaignVm context)
+        {
+            throw new NotImplementedException();
         }
     }
 }

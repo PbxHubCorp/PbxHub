@@ -9,7 +9,7 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IDialPlanCampaignService
     {
-        public Task<Response<List<DialPlanCampaign>>> GetDialPlanCampaigns(int clientId);
+        public Task<Response<List<DialPlanCampaignVm>>> GetDialPlanCampaigns(int clientId);
     }
 
     public class DialPlanCampaignService : IDialPlanCampaignService
@@ -21,9 +21,8 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
-
-        public async Task<Response<List<DialPlanCampaign>>> GetDialPlanCampaigns(int clientId)
-            => await _httpClient.GetJsonAsync<Response<List<DialPlanCampaign>>>($"{DialPlanCampaignApiUrlBase}/{clientId}");
+        public async Task<Response<List<DialPlanCampaignVm>>> GetDialPlanCampaigns(int clientId)
+            => await _httpClient.GetJsonAsync<Response<List<DialPlanCampaignVm>>>($"{DialPlanCampaignApiUrlBase}/{clientId}");
     }
 
     #region MockService
@@ -31,16 +30,16 @@ namespace PbxHub.Admin.App.Services
     {
         public MockDialPlanCampaignService() { }
 
-        public async Task<Response<List<DialPlanCampaign>>> GetDialPlanCampaigns(int clientId)
+        public async Task<Response<List<DialPlanCampaignVm>>> GetDialPlanCampaigns(int clientId)
         {
             await Task.Delay(1500);
-            var mockCampaigns = new List<DialPlanCampaign>()
+            var mockCampaigns = new List<DialPlanCampaignVm>()
             {
-                new DialPlanCampaign() {ClientId = clientId, DialPlanId = 56 },
-                new DialPlanCampaign() {ClientId = clientId, DialPlanId = 103 },
+                new DialPlanCampaignVm() {ClientId = clientId, DialPlanId = 56 },
+                new DialPlanCampaignVm() {ClientId = clientId, DialPlanId = 103 },
             };
 
-            return new Response<List<DialPlanCampaign>>() { Data = mockCampaigns, Succeeded = true, Message = "It works!" };
+            return new Response<List<DialPlanCampaignVm>>() { Data = mockCampaigns, Succeeded = true, Message = "It works!" };
         }
     }
     #endregion

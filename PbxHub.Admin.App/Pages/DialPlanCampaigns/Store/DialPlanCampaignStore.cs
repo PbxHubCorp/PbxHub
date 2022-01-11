@@ -7,7 +7,7 @@ namespace PbxHub.Admin.App.Pages.DialPlanCampaigns.Store
 {
     public record DialPlanCampaignState(
         int ClientId,
-        List<DialPlanCampaign> DialPlanCampaigns,
+        List<DialPlanCampaignVm> DialPlanCampaigns,
         bool IsLoading = false,
         string? CurrentErrorMessage = null
     ) : RootState(IsLoading, CurrentErrorMessage);
@@ -22,7 +22,7 @@ namespace PbxHub.Admin.App.Pages.DialPlanCampaigns.Store
     #region Actions
     public record DialPlanCampaignGetAllAction(int ClientId);
 
-    public record DialPlanCampaignGetAllSuccessAction(List<DialPlanCampaign> DialPlanCampaigns);
+    public record DialPlanCampaignGetAllSuccessAction(List<DialPlanCampaignVm> DialPlanCampaigns);
 
     public record DialPlanCampaignGetAllFailureAction(string ErrorMessage) : FailureAction(ErrorMessage);
 

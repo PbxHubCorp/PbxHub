@@ -16,41 +16,70 @@
         }
         else
         {
-            <MudText>Dial Plan Campaigns for Client: @State.Value.ClientId</MudText>
-            @foreach (var campaign in @State.Value.DialPlanCampaigns)
-            {
-                <MudText>DialPlan: @campaign.DialPlanId</MudText>
-            }
-            //TODO: create a table component
-            <MudTable ServerData="@(new Func<TableState,Task<TableData<DialPlanCampaign>>>(ServerReload))">
-                
+            <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
+                      Virtualize="true" Style="width:100%;"
+                      Items="@State.Value.DialPlanCampaigns"
+                      Filter="new Func<DialPlanCampaignVm, bool>(FilterFunc)">
+
                 <ToolBarContent>
                     <MudText Typo="Typo.h6">Dial Plan Campaigns</MudText>
-                    <MudSpacer />
-                    
-                    @*TODO: Add Search *@
-                    
+                    <MudSpacer/>
+
+                    <MudTextField T="string" @bind-Value="@SearchString" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                                  DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"/>
+
+                    <MudSpacer/>
+                    <MudCheckBox @bind-Checked="@ShowCompleted" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
+                    <MudCheckBox @bind-Checked="@ShowArchived" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
+                    <MudSpacer/>
+                    <MudButton OnClick="@(OnResetFilters)">Reset Filters</MudButton>
+
                 </ToolBarContent>
-                
+
                 <HeaderContent>
-                    <MudTh>DialPlanId</MudTh> @*temp header *@
+                    <MudTh>Name</MudTh>
+                    <MudTh>ID</MudTh>
+                    <MudTh>Complete</MudTh>
+                    <MudTh>Default CallerID</MudTh>
+                    <MudTh>Start Time (UTC)</MudTh>
+                    <MudTh>Archived</MudTh>
+                    <MudTh>Has Run</MudTh>
                 </HeaderContent>
 
                 <RowTemplate>
-                    <MudTd DataLabel="DialPlanId">@context.DialPlanId</MudTd>
+                    <MudTd DataLabel="Name">@(context.CampaignName ?? "Empty Name")</MudTd>
+                    <MudTd DataLabel="ID">@context.DialPlanId</MudTd>
+                    <MudTd DataLabel="Complete">@(ToYesNo(context.IsComplete))</MudTd>
+                    <MudTd DataLabel="Default CallerID">@context.CallerId</MudTd>
+                    <MudTd DataLabel="Start Time (UTC)">@context.StartDialDate</MudTd>
+                    <MudTd DataLabel="Archived">@(ToYesNo(context.Archived))</MudTd>
+                    <MudTd DataLabel="Has Run">@(ToYesNo(context.HasRun))</MudTd>
+                    <MudTd Class="action">
+                        <MudTooltip Text="@("Edit CallFlow")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))"/>
+                        </MudTooltip>
+                        <MudTooltip Text="@("Delete CallFlow")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))"/>
+                        </MudTooltip>
+                    </MudTd>
                 </RowTemplate>
-                
+
                 <NoRecordsContent>
-                    <MudText>No matching records found</MudText>
+                    <MudText>No campaigns found</MudText>
                 </NoRecordsContent>
                 <LoadingContent>
                     <MudText>Loading...</MudText>
                 </LoadingContent>
                 <PagerContent>
-                    <MudTablePager />
+                    <MudTablePager/>
                 </PagerContent>
             </MudTable>
         }
 
     </MudItem>
 </MudGrid>
+
+@code
+{
+    private static string ToYesNo(bool value) => value ? "YES" : "NO";
+}
