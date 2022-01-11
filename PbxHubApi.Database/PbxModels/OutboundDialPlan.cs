@@ -16,7 +16,7 @@ namespace PbxHubApi.Database.PbxModels
         [Column("OutboundDialPlanID")]
         public int OutboundDialPlanId { get; set; }
         [Required]
-        public bool? Complete { get; set; }
+        public bool Complete { get; set; }
         [Column(TypeName = "datetime")]
         public DateTime EntryDate { get; set; }
         [Column("ClientID")]

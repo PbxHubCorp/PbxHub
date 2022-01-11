@@ -124,6 +124,7 @@ namespace PbxHubApi
             services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
 
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
+            services.AddApiServices();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -150,6 +151,14 @@ namespace PbxHubApi
             {
                 endpoints.MapControllers();
             });
+        }
+    }
+
+    internal static class Installer
+    {
+        internal static IServiceCollection AddApiServices(this IServiceCollection serviceCollection)
+        {
+            return serviceCollection.AddScoped<IDialPlanCampaignsService, DialPlanCampaignsService>();
         }
     }
 }
