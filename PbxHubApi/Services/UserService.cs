@@ -7,6 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 
@@ -25,11 +26,13 @@ namespace PbxHubApi.Services
         Task<List<UserDto>> GetVoicemailUsers(int clientId);
         Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
         Task<bool> CreateWebServiceLogins(int clientId);
+        Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
     }
 
     public class UserService : IUserService
     {
         private readonly SCdynePBXContext _context;
+
         public UserService(SCdynePBXContext context)
         {
             _context = context;
@@ -541,6 +544,46 @@ namespace PbxHubApi.Services
             {
                 return false;
             }
+        }
+
+        public async Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText)
+        {
+            var queues = new List<QueueDto>();
+
+            var queueIds = await _context.PbxqueueMembers
+                .AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .Select(x => x.QueueId)
+                .ToListAsync();
+
+            foreach (var id in queueIds)
+            {
+                var queue = await _context.Pbxqueues.FindAsync(id);
+
+                if (queue != null)
+                {
+                    var ret = QueueDto.ToDto(queue);
+                    var queueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
+                    ret.QueueType = QueueTypeDto.ToDto(queueType);
+                    queues.Add(ret);
+                }
+            }
+
+            queues = queues
+                .Where(x => string.IsNullOrEmpty(searchText) || x.QueueName.ToLower().Contains(searchText.ToLower()))
+                .ToList();
+
+            int totalCount = queues.Count;
+
+            if (pageSize > 0)
+            {
+                queues = queues
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (queues, totalCount);
         }
 
         private LicenseType GetLicenseType(int id)

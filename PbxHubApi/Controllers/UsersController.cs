@@ -7,6 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.QueueModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -34,7 +35,7 @@ namespace PbxHubApi.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<UserLite>> GetList(
+        public async Task<ActionResult<IEnumerable<UserLite>>> GetList(
             [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
@@ -182,6 +183,18 @@ namespace PbxHubApi.Controllers
         {
             var licenseTypes = await _us.GetLicenseTypes();
             return Ok(new Response<IEnumerable<LicenseType>>(licenseTypes));
+        }
+
+        [HttpGet("Queues/{userId}")]
+        public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(
+            [FromRoute] int userId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _us.GetQueues(userId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<QueueDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
     }
 }
