@@ -185,6 +185,13 @@ namespace PbxHubApi.Controllers
             return Ok(new Response<IEnumerable<LicenseType>>(licenseTypes));
         }
 
+        /// <summary>
+        /// Gets Queues that the user is in
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
+        /// <returns></returns>
         [HttpGet("Queues/{userId}")]
         public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(
             [FromRoute] int userId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
