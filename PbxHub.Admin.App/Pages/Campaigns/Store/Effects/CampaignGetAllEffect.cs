@@ -20,12 +20,12 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
             try
             {
                 var response = await _campaignService.GetCampaignsForClientAsync(action.ClientId);
-                dispatcher.Dispatch(new CampaignGetAllSuccessAction(response.UnWrap()));
+                dispatcher.Dispatch(new CampaignGetAllAction.Success(response.UnWrap()));
             }
             catch (Exception e)
             {
                 //TODO: add pub/sub for layout notification see Main.Layout.AddNotification
-                dispatcher.Dispatch(new CampaignGetAllFailureAction(e.Message));
+                dispatcher.Dispatch(new CampaignGetAllAction.Failure(e.Message));
             }
         }
 

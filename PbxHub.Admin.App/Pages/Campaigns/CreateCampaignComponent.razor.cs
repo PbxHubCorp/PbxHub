@@ -12,13 +12,26 @@ namespace PbxHub.Admin.App.Pages.Campaigns
     {
         [CascadingParameter]
         private MudDialogInstance? MudDialog { get; set; }
+
+        [Inject] private IDispatcher Dispatcher { get; set; } = null!;
+        
         [Parameter] public int ClientId { get; set; }
         
-        protected CreateCampaignRequest Model = new();
+        protected CreateCampaignModel Model = new();
 
         protected void OnValidSubmit(EditContext context)
         {
             StateHasChanged();
+        }
+
+        protected void OnSaveHandler()
+        {
+            Dispatcher.Dispatch(new CampaignCreateAction(Model));
+        }
+
+        protected void OnCancelHandler()
+        {
+            MudDialog?.Close();
         }
         
     }

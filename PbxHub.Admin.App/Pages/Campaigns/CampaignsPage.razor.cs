@@ -3,17 +3,19 @@ using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
 using System;
 using System.Threading.Tasks;
+using MudBlazor;
 using PbxHub.Admin.App.Pages.Campaigns.Store;
 using PbxHub.Common.Campaigns;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
-    public class CampaignBase : FluxorComponent, IDisposable
+    public class CampaignBase : FluxorComponent
     {
-        [Inject] protected IDispatcher Dispatcher { get; set; }
+        [Inject] private IDispatcher Dispatcher { get; set; }
 
         [Inject] protected IState<CampaignState> State { get; set; } = null!;
-        [Inject] protected NavigationManager Nav { get; init; } = null!;
+        [Inject] private IDialogService DialogService { get; set; }
+        [Inject] private NavigationManager Nav { get; init; } = null!;
         [Parameter] public int ClientId { get; set; }
 
         protected string SearchString = null;
@@ -31,9 +33,10 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             return base.OnAfterRenderAsync(firstRender);
         }
 
-        protected void Dispose()
+        protected new void Dispose()
         {
             State.StateChanged -= OnStateChanged;
+            base.Dispose();
         }
         
         protected void OnResetFilters()
@@ -45,7 +48,9 @@ namespace PbxHub.Admin.App.Pages.Campaigns
 
         protected void OnCreate()
         {
-            Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/new");
+            // Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/new");
+            DialogService.Show<CreateCampaignDialog>();
+            StateHasChanged();
         }
         
         protected async Task OnEditHandler(CampaignVm context)
