@@ -17,9 +17,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"{ClientId}/autoattendants/{context.id}")" Underline="Underline.None" Color="Color.Info">
-                @context.planName
-            </MudLink>
+            <MudLink Href="@($"{ClientId}/autoattendants/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.planName</MudLink>
         </MudTd>
         <MudTd DataLabel="TTS Open Type">@context.ttsOpenGreetingType</MudTd>
         <MudTd DataLabel="TTS Closed Type">@context.ttsClosedGreetingType</MudTd>

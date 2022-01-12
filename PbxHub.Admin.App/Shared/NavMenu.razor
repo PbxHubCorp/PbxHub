@@ -36,6 +36,7 @@
         </AuthorizeView>
         <AuthorizeView Roles="@($"{UserRole.Administrator.ToString()}, {UserRole.CustomerService.ToString()}")">
             <MudNavGroup Title="Maintenance" Icon="@Icons.Material.Outlined.Settings">
+                <MudNavLink Href="/maintenance/users" Icon="@Icons.Material.Outlined.People">Users</MudNavLink>
                 <MudNavLink Href="/maintenance/phonenumbers" Icon="@Icons.Material.Outlined.PhoneAndroid">Phone Numbers</MudNavLink>
                 <MudNavLink Href="/maintenance/pbxservers" Icon="@Icons.Material.Outlined.Cloud">Servers</MudNavLink>
                 <MudNavLink Href="/maintenance/staticpeers" Icon="@Icons.Material.Outlined.CompassCalibration">Static Peers</MudNavLink>

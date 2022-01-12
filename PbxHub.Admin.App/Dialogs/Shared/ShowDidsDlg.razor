@@ -2,9 +2,7 @@
 
 <MudDialog>
     <TitleContent>
-        <MudTextField @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                        Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"
-                        TextChanged="@(() => OnSearchHandler())" />
+        <MudText Typo="Typo.h6" Align="Align.Center">DID List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
@@ -28,11 +26,6 @@
 
     private DidList DidList { get; set; }
     private string SearchText { get; set; }
-
-    private void OnSearchHandler()
-    {
-        DidList.OnSearch(SearchText);
-    }
 
     private void OnCloseHandler()
     {

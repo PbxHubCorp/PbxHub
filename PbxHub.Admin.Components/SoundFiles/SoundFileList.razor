@@ -22,15 +22,15 @@
             </MudTooltip>
             @if (!context.playStatus)
             {
-                <MudTooltip Text="@GetToolTip("Play SoundFile")">
-                    <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
-                </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Play SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+            </MudTooltip>
             }
             else
             {
-                <MudTooltip Text="@GetToolTip("Stop SoundFile")">
-                    <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
-                </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Stop SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+            </MudTooltip>
             }
             <MudTooltip Text="@GetToolTip("Download SoundFile")">
                 <MudIconButton Icon="@Icons.Material.Outlined.Download" Color="Color.Info" Class="mr-2" OnClick="@(() => OnDownloadHandler(context))" />

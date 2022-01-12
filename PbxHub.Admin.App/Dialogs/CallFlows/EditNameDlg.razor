@@ -38,7 +38,6 @@
 
     private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
     private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
-
     private bool IsProcessing { get; set; }
     private EditCallFlowName EditCallFlowName;
 
@@ -56,6 +55,7 @@
         }
         catch (Exception)
         {
+
         }
         IsProcessing = false;
     }
