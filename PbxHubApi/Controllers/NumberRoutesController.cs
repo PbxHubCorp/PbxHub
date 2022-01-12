@@ -189,17 +189,18 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Get the available users for setting as the first user
         /// </summary>
+        /// <param name="clientId"></param>
         /// <param name="pageFilter"></param>
         /// <param name="searchFilter"></param>
         /// <returns></returns>
-        [HttpGet("EligibleFirstUsers")]
+        [HttpGet("EligibleFirstUsers/{clientId}")]
         public async Task<ActionResult<IEnumerable<UserLite>>> GetFirstUsers(
-            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var (pagedData, totalRecords) = await _nrs.GetFirstUsersByClientId(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _nrs.GetFirstUsersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<UserLite>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }

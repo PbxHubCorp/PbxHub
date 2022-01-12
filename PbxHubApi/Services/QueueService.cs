@@ -23,6 +23,7 @@ namespace PbxHubApi.Services
         Task<(List<UserDto>, int)> GetEligibleMembers(int queueId, int pageNumber, int pageSize, string searchText);
         Task<List<QueueMemberDto>> AddMembers(int queueId, List<UserDto> Users);
         Task<bool> DeleteMember(int memberId);
+        Task<bool> DeleteMember(int queueId, int userId);
         Task<bool> QueueMemberExistsById(int memberId);
         Task<(List<QueueSupervisorDto>, int)> GetSupervisors(int queueId, int pageNumber, int pageSize);
         Task<(List<UserDto>, int)> GetEligibleSupervisors(int queueId, int pageNumber, int pageSize, string searchText );
@@ -294,6 +295,21 @@ namespace PbxHubApi.Services
             catch (DbUpdateConcurrencyException)
             {
                 return false; //ADDLOG
+            }
+        }
+
+        public async Task<bool> DeleteMember(int queueId, int userId)
+        {
+            try
+            {
+                var member = await _context.PbxqueueMembers
+                    .FirstOrDefaultAsync(x => x.QueueId == queueId && x.UserId == userId);
+
+                return await DeleteMember(member.PbxqueueMemberId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false;
             }
         }
 
