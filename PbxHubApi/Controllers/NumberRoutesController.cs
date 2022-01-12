@@ -189,6 +189,7 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Get the available users for setting as the first user
         /// </summary>
+        /// <param name="clientId"></param>
         /// <param name="pageFilter"></param>
         /// <param name="searchFilter"></param>
         /// <returns></returns>
