@@ -2,6 +2,7 @@
 using System.Threading.Tasks;
 using Fluxor;
 using PbxHub.Admin.App.Extensions;
+using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
@@ -22,10 +23,10 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
                 var response = await _campaignService.GetCampaignsForClientAsync(action.ClientId);
                 dispatcher.Dispatch(new CampaignGetAllAction.Success(response.UnWrap()));
             }
-            catch (Exception e)
+            catch (Exception ex)
             {
-                //TODO: add pub/sub for layout notification see Main.Layout.AddNotification
-                dispatcher.Dispatch(new CampaignGetAllAction.Failure(e.Message));
+                dispatcher.Dispatch(new NotificationsAction.Add(ex.Message, NotificationType.Error));
+                dispatcher.Dispatch(new CampaignGetAllAction.Failure(ex.Message));
             }
         }
 

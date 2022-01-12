@@ -1,7 +1,6 @@
 ﻿using System.Collections.Generic;
 using Fluxor;
 using PbxHub.Admin.App.Pages.Campaigns.Models;
-using PbxHub.Admin.Components.Common.StateManagement;
 using PbxHub.Common.Campaigns;
 
 namespace PbxHub.Admin.App.Pages.Campaigns.Store
@@ -9,9 +8,8 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
     public record CampaignState(
         int ClientId,
         List<CampaignVm> Campaigns,
-        bool IsLoading = false,
-        string? CurrentErrorMessage = null
-    ) : RootState(IsLoading, CurrentErrorMessage);
+        bool IsLoading = false
+    );
 
     public class CampaignFeature : Feature<CampaignState>
     {
@@ -25,14 +23,14 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
     public record CampaignGetAllAction(int ClientId)
     {
         public record Success(List<CampaignVm> Campaigns);
-        public record Failure(string ErrorMessage) : FailureAction(ErrorMessage);
+        public record Failure(string ErrorMessage);
     }
 
     public record CampaignCreateAction(CreateCampaignModel Model)
     {
         public record Success();
 
-        public record Failure(string ErrorMessage) : FailureAction(ErrorMessage);
+        public record Failure(string ErrorMessage);
     }
 
     #endregion
@@ -57,7 +55,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
         public static CampaignState OnGetCampaignsFailure(
             CampaignState state,
             CampaignGetAllAction.Failure action
-        ) => state with { IsLoading = false, CurrentErrorMessage = action.ErrorMessage };
+        ) => state with { IsLoading = false };
 
         #endregion
 
