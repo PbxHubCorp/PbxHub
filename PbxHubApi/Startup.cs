@@ -158,7 +158,7 @@ namespace PbxHubApi
     {
         internal static IServiceCollection AddApiServices(this IServiceCollection serviceCollection)
         {
-            return serviceCollection.AddScoped<IDialPlanCampaignsService, DialPlanCampaignsService>();
+            return serviceCollection.AddScoped<ICampaignsService, CampaignsService>();
         }
     }
 }

@@ -3,27 +3,27 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using PbxHubApi.Common.DialPlanCampaignsModels;
+using PbxHubApi.Common.CampaignsModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Wrappers;
 
 namespace PbxHubApi.Services
 {
-    public interface IDialPlanCampaignsService
+    public interface ICampaignsService
     {
-        Task<Response<List<DialPlanCampaign>>> GetDialPlanCampaigns(int clientId);
+        Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId);
     }
 
-    public class DialPlanCampaignsService : IDialPlanCampaignsService
+    public class CampaignsService : ICampaignsService
     {
         private readonly SCdynePBXContext _pbxDbContext;
 
-        public DialPlanCampaignsService(SCdynePBXContext pbxDbContext)
+        public CampaignsService(SCdynePBXContext pbxDbContext)
         {
             _pbxDbContext = pbxDbContext;
         }
 
-        public async Task<Response<List<DialPlanCampaign>>> GetDialPlanCampaigns(int clientId)
+        public async Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId)
         {
             try
             {
@@ -32,25 +32,25 @@ namespace PbxHubApi.Services
                     throw new ArgumentOutOfRangeException(nameof(clientId), clientId, $"Client cannot be default");
                 }
 
-                var dialPlanCampaigns = await GetDialPlanCampaignsFromContext(clientId);
-                return new Response<List<DialPlanCampaign>>(dialPlanCampaigns);
+                var dialPlanCampaigns = await GetCampaignsFromContextAsync(clientId);
+                return new Response<List<Campaign>>(dialPlanCampaigns);
             }
             catch (Exception e)
             {
                 // TODO: add logging
-                return Response<List<DialPlanCampaign>>.Failed(e.Message);
+                return Response<List<Campaign>>.Failed(e.Message);
             }
         }
 
         #region DataAccess
 
-        private async Task<List<DialPlanCampaign>> GetDialPlanCampaignsFromContext(int clientId)
+        private async Task<List<Campaign>> GetCampaignsFromContextAsync(int clientId)
         {
             var dialPlanCampaigns = await _pbxDbContext
                 .OutboundDialPlans
                 .AsNoTracking()
                 .Where(ob => ob.ClientId == clientId)
-                .Select(db => new DialPlanCampaign(db.ClientId, db.RestrictionCheckUrl, db.DialPlanId, db.CallerId,
+                .Select(db => new Campaign(db.ClientId, db.RestrictionCheckUrl, db.DialPlanId, db.CallerId,
                     db.StartDialDate, db.Complete, false, false))
                 .ToListAsync();
 
