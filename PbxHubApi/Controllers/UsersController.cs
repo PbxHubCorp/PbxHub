@@ -2,9 +2,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.QueueModels;
 
 namespace PbxHubApi.Controllers
 {
@@ -18,15 +21,29 @@ namespace PbxHubApi.Controllers
     {
         private readonly IUserService _us;
         private readonly IClientService _cs;
+        private readonly IUriService _uris;
 
         /// <summary>
         /// Allows the user to adjust user settings as well as add/remove users
         /// </summary>
         public UsersController(
-            IUserService us, IClientService cs)
+            IUserService us, IClientService cs, IUriService uris)
         {
             _us = us;
             _cs = cs;
+            _uris = uris;
+        }
+
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<UserLite>>> GetList(
+            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _us.GetUsers(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<UserLite>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
 
         /// <summary>
@@ -166,6 +183,25 @@ namespace PbxHubApi.Controllers
         {
             var licenseTypes = await _us.GetLicenseTypes();
             return Ok(new Response<IEnumerable<LicenseType>>(licenseTypes));
+        }
+
+        /// <summary>
+        /// Gets Queues that the user is in
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="pageFilter"></param>
+        /// <param name="searchFilter"></param>
+        /// <returns></returns>
+        [HttpGet("Queues/{userId}")]
+        public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(
+            [FromRoute] int userId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+        {
+            var route = Request.Path.Value;
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+            var validSearchFilter = new SearchFilter(searchFilter.SearchText);
+            var (pagedData, totalRecords) = await _us.GetQueues(userId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var pagedResponse = PaginationHelper.CreatePagedReponse<QueueDto>(pagedData, validPageFilter, totalRecords, _uris, route);
+            return Ok(pagedResponse);
         }
     }
 }
