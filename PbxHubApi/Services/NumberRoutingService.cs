@@ -21,7 +21,7 @@ namespace PbxHubApi.Services
         Task<bool> DeleteNumberRoute(int routeId);
         Task<bool> NumberRouteExistsById(int routeId);
         Task<(List<PhoneNumberDto>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<(List<UserLite>, int)> GetFirstUsersByClientId(int pageNumber, int pageSize, string searchText);
+        Task<(List<UserLite>, int)> GetFirstUsersByClientId(int clientid, int pageNumber, int pageSize, string searchText);
         Task<int> GetFirstUsersCount(int clientId, string searchText);
     }
 
@@ -142,11 +142,24 @@ namespace PbxHubApi.Services
                         toadd.NumberPoolNameId = nr.CallerIdPool.PoolId;
                     }
 
-                    var uservartoadd = new UserVariable();
-                    uservartoadd.UserId = nr.UserFirst.id;
-                    uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
-                    uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                    await _context.NumberPools.AddAsync(toadd);
+                    //A user cant have 2 user first entry's with different destinations unless we decide to append the string with dial plan id or something, Its not a huge issue but we need to check for an existing one here first...  also changing one will change them all
+                    var uservartoadd = await _context.UserVariables
+                        .Where(x => x.UserId == nr.UserFirst.id && x.VariableName == "userfirstdestination")
+                        .FirstOrDefaultAsync();
+
+                    if (uservartoadd == null)
+                    {
+                        uservartoadd = new UserVariable();
+                        uservartoadd.UserId = nr.UserFirst.id;
+                        uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
+                        uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
+                        _context.UserVariables.AddAsync(uservartoadd);
+                    }
+                    else
+                    {
+                        uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
+                        _context.Entry(uservartoadd).State = EntityState.Modified;
+                    }
                 }
                 else
                 {
@@ -291,7 +304,7 @@ namespace PbxHubApi.Services
                         _context.Entry(toedit).State = EntityState.Modified;
                     }
                 }
-                else if (nr.UserFirst != null && nr.UserFirst.id != 0 && nr.Destination != null)
+                else if (nr.UserFirst != default && nr.UserFirst.id != 0 && nr.Destination != default)
                 {
                     if (toedit.UserId != nr.UserFirst.id)
                     {
@@ -329,11 +342,14 @@ namespace PbxHubApi.Services
                         uservartoadd.UserId = nr.UserFirst.id;
                         uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
+                        _context.UserVariables.AddAsync(uservartoadd);
                     }
                     else
                     {
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
+                        _context.Entry(uservartoadd).State = EntityState.Modified;
                     }
+
                     var userfirstdialplan = await _context.DialPlans
                         .AsNoTracking()
                         .Where(x => x.DialPlanKey == Guid.Parse("D859D98D-7CD3-4516-ABF7-EFD02433442D"))
@@ -343,10 +359,12 @@ namespace PbxHubApi.Services
                     {
                         return null;
                     }
-                    else if (userfirstdialplan.Type != (int)DialplanType.System)
+
+                    if (userfirstdialplan.Type != (int)DialplanType.System)
                     {
                         return null;
                     }
+
                     toedit.DialPlanId = userfirstdialplan.DialPlanId;
                     _context.Entry(toedit).State = EntityState.Modified;
                 }
@@ -404,7 +422,7 @@ namespace PbxHubApi.Services
                 .ToListAsync();
 
             int totalCount = ret.Count;
-            
+
             if (phoneNumbers.Count < 1)
             {
                 phoneNumbers = await _context.PhoneNumbers
@@ -427,28 +445,30 @@ namespace PbxHubApi.Services
                     .ToList();
             }
 
-            foreach(var p in phoneNumbers)
+            foreach (var p in phoneNumbers)
             {
                 ret.Add(PhoneNumberDto.ToDto(p));
-            }    
+            }
 
             return (ret, totalCount);
         }
 
-        public async Task<(List<UserLite>, int)> GetFirstUsersByClientId(int pageNumber, int pageSize, string searchText)
+        public async Task<(List<UserLite>, int)> GetFirstUsersByClientId(int clientid, int pageNumber, int pageSize, string searchText)
         {
             var firstUsers = new List<UserLite>();
 
-            var userVariables = await _context.UserVariables
-                .Where(x => x.VariableName == "userfirstdestination")
+
+            var phoneUsers = await _context.PhoneUsers
+                .Where(x => x.ClientId == clientid && x.Archive == false)
                 .ToListAsync();
 
-            foreach(var x in userVariables)
+            foreach (var user in phoneUsers)
             {
-                var phoneUser = await _context.PhoneUsers.FindAsync(x.UserId);
-                var ret = UserLite.ToDto(phoneUser);
+                var ret = UserLite.ToDto(user);
                 firstUsers.Add(ret);
             }
+
+
 
             firstUsers = firstUsers
                 .FindAll(x => (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())));
