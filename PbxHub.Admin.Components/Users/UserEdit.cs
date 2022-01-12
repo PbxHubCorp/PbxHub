@@ -40,6 +40,9 @@ namespace PbxHub.Admin.Components.Users
         [Parameter]
         public EventCallback OnDiscardUser { get; set; }
 
+        [Parameter]
+        public EventCallback OnViewQueues { get; set; }
+
         [Inject]
         public IDialogService DialogService { get; set; }
 
@@ -126,6 +129,11 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnDiscardHandler()
         {
             await OnDiscardUser.InvokeAsync();
+        }
+
+        private async Task OnViewQueuesHandler()
+        {
+            await OnViewQueues.InvokeAsync();
         }
 
         private async Task OnEditUserPwdHandler()

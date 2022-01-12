@@ -4,6 +4,7 @@
 @using PbxHub.Common.NumberRoutes
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
+@using PbxHub.Common.Queues
 
 @page "/{ClientId:int}/users/{Id:int}"
 @page "/{ClientId:int}/users/new"
@@ -26,7 +27,8 @@
             <DataLoading />
         }
         <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" ToolTips="@ToolTips" OnShowDids="ShowDids" OnEditSipPassword="EditSipPassword"
-                  OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
+                  OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser"
+                  OnViewQueues="ViewQueues"/>
     </MudItem>
 </MudGrid>
 
@@ -227,5 +229,20 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task ViewQueues()
+    {
+        var parameters = new DialogParameters { ["UserId"] = User.userId };
+        var dialog = DialogService.Show<ViewQueuesDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        var queue = (Queue)result.Data;
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{queue.queueId}");
     }
 }

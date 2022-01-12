@@ -5,6 +5,7 @@ using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common.Users;
+using PbxHub.Common.Queues;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -17,6 +18,7 @@ namespace PbxHub.Admin.App.Services
         Task DeleteUser(int userId);
         Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
         Task<IEnumerable<LicenseType>> GetLicenseTypes();
+        Task<(IEnumerable<Queue>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
     }
 
     public class UsersService : IUsersService
@@ -112,6 +114,19 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
+        }
+
+        public async Task<(IEnumerable<Queue>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText)
+        {
+            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Queue>>>(
+                $"/api/Users/Queues/{userId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return (response.Data, response.TotalRecords);
         }
     }
 }

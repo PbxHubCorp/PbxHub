@@ -122,6 +122,12 @@
   {
     "type": "Button",
     "category": "Users",
+    "name": "View Queues",
+    "description": "View the Queues that user is in"
+  },
+  {
+    "type": "Button",
+    "category": "Users",
     "name": "Submit Changes",
     "description": "Save the Changes"
   },
