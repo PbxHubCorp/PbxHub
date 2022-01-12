@@ -1,0 +1,22 @@
+﻿@page "/client/{ClientId:int}/campaigns/new"
+@inherits CreateCampaignBase
+
+<MudCard>
+    <EditForm Model="@Model" OnValidSubmit="OnValidSubmit">
+        <DataAnnotationsValidator/>
+        
+        <MudCardHeader>
+            <MudText Typo="Typo.h5" Align="Align.Left" Color="Color.Info">New Dialer Campaign</MudText>
+        </MudCardHeader>
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
+        <MudCardContent>
+            <MudTextField @bind-Value="Model.Name"
+                          For="@(() => Model.Name)"
+                          Immediate="true"
+                          Label="Name"/>
+        </MudCardContent>
+    </EditForm>
+    <MudCardActions>
+        <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto">Create</MudButton>
+    </MudCardActions>
+</MudCard>

@@ -1,8 +1,8 @@
 ﻿using System;
 
-namespace PbxHub.Common.DialPlanCampaigns
+namespace PbxHub.Common.Campaigns
 {
-    public class DialPlanCampaignVm
+    public class CampaignVm
     {
         public int ClientId { get; set; }
         public string CampaignName { get; set; }

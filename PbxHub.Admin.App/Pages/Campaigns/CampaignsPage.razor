@@ -1,10 +1,10 @@
-﻿@page "/client/{ClientId:int}/dialplan-campaign"
-@using PbxHub.Common.DialPlanCampaigns
-@inherits DialPlanCampaignBase
+﻿@page "/client/{ClientId:int}/campaigns"
+@using PbxHub.Common.Campaigns
+@inherits CampaignBase
 
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Dial Plan Campaign</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnCreate)">New Dialer Campaign</MudButton>
     </MudItem>
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
@@ -18,11 +18,11 @@
         {
             <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
                       Virtualize="true" Style="width:100%;"
-                      Items="@State.Value.DialPlanCampaigns"
-                      Filter="new Func<DialPlanCampaignVm, bool>(FilterFunc)">
+                      Items="@State.Value.Campaigns"
+                      Filter="new Func<CampaignVm, bool>(FilterFunc)">
 
                 <ToolBarContent>
-                    <MudText Typo="Typo.h6">Dial Plan Campaigns</MudText>
+                    <MudText Typo="Typo.h6">Dialer Campaigns</MudText>
                     <MudSpacer/>
 
                     <MudTextField T="string" @bind-Value="@SearchString" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"

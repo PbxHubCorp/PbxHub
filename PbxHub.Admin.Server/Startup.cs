@@ -106,7 +106,7 @@ namespace PbxHub.Admin.Server
         public static IServiceCollection AddHttpClientServices(this IServiceCollection serviceCollection)
         {
             serviceCollection
-                .AddScoped<IDialPlanCampaignService, DialPlanCampaignService>();
+                .AddScoped<ICampaignService, CampaignService>();
 
             return serviceCollection;
         }
