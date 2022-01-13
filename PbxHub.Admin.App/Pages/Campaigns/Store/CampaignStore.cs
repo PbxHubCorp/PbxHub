@@ -1,6 +1,5 @@
 ﻿using System.Collections.Generic;
 using Fluxor;
-using PbxHub.Admin.App.Pages.Campaigns.Models;
 using PbxHub.Common.Campaigns;
 
 namespace PbxHub.Admin.App.Pages.Campaigns.Store
@@ -26,7 +25,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
         public record Failure(string ErrorMessage);
     }
 
-    public record CampaignCreateAction(CreateCampaignModel Model)
+    public record CampaignAddEditAction(AddEditCampaignCommand Model)
     {
         public record Success();
 
@@ -62,19 +61,19 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
         #region CreateCampaign
 
         [ReducerMethod]
-        public static CampaignState OnCreateCampaign(
+        public static CampaignState OnAddEditCampaign(
             CampaignState state,
-            CampaignCreateAction _
+            CampaignAddEditAction _
         ) => state with { IsLoading = true };
 
-        public static CampaignState OnCreateCampaign(
+        public static CampaignState OnAddEditCampaignSuccess(
             CampaignState state,
-            CampaignCreateAction.Success _
+            CampaignAddEditAction.Success _
         ) => state with { IsLoading = false };
 
-        public static CampaignState OnCreateCampaign(
+        public static CampaignState OnAddEditCampaignFailure(
             CampaignState state,
-            CampaignCreateAction.Failure _
+            CampaignAddEditAction.Failure _
         ) => state with { IsLoading = false };
 
         #endregion

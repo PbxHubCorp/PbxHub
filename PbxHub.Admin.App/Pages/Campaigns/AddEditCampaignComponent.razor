@@ -1,14 +1,13 @@
-﻿@page "/client/{ClientId:int}/campaigns/new"
-@using PbxHub.Common.Campaigns
+﻿@using PbxHub.Common.Campaigns
 @using MudBlazor.Extensions
-@inherits CreateCampaignBase
+@inherits AddEditCampaignBase
 
 <EditForm Model="@Model" OnValidSubmit="OnValidSubmit">
     <DataAnnotationsValidator/>
 
     <MudCard>
         <MudCardHeader>
-            <MudText Typo="Typo.h5" Align="Align.Left" Color="Color.Info">New Dialer Campaign</MudText>
+            <MudText Typo="Typo.h5" Align="Align.Left" Color="Color.Info">Dialer Campaign</MudText>
         </MudCardHeader>
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
         <MudCardContent>

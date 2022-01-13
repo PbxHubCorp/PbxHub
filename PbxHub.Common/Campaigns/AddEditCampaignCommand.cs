@@ -1,10 +1,9 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
-using PbxHub.Common.Campaigns;
 
-namespace PbxHub.Admin.App.Pages.Campaigns.Models
+namespace PbxHub.Common.Campaigns
 {
-    public class CreateCampaignModel
+    public class AddEditCampaignCommand
     {
         [Required]
         [StringLength(200, ErrorMessage = "Name length can't be more than 200 characters.")]
@@ -16,7 +15,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Models
         public AgentSelectionType AgentSelectionType { get; set; }
         public string PostbackUrl { get; set; }
         //queue
-        public long CallerId { get; set; }
+        public string CallerId { get; set; }
         //callerIdPool
         
     }

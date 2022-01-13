@@ -33,10 +33,10 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             return base.OnAfterRenderAsync(firstRender);
         }
 
-        protected new void Dispose()
+        protected override void Dispose(bool disposing)
         {
             State.StateChanged -= OnStateChanged;
-            base.Dispose();
+            base.Dispose(disposing);
         }
         
         protected void OnResetFilters()
@@ -46,18 +46,17 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             ShowArchived = null;
         }
 
-        protected void OnCreate()
+        protected void OnAddCampaign()
         {
-            // Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/new");
-            DialogService.Show<CreateCampaignDialog>();
+            DialogService.Show<AddEditCampaignDialog>();
             StateHasChanged();
         }
         
-        protected async Task OnEditHandler(CampaignVm context)
+        protected async Task OnEditCampaign(CampaignVm context)
         {
         }
 
-        protected async Task OnDeleteHandler(CampaignVm context)
+        protected async Task OnDeleteCampaign(CampaignVm context)
         {
         }
         protected bool FilterFunc(CampaignVm campaign) =>

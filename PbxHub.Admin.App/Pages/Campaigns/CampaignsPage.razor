@@ -4,7 +4,7 @@
 
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnCreate)">New Dialer Campaign</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnAddCampaign)">New Dialer Campaign</MudButton>
     </MudItem>
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
@@ -56,10 +56,10 @@
                     <MudTd DataLabel="Has Run">@(ToYesNo(context.HasRun))</MudTd>
                     <MudTd Class="action">
                         <MudTooltip Text="@("Edit CallFlow")">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))"/>
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))"/>
                         </MudTooltip>
                         <MudTooltip Text="@("Delete CallFlow")">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))"/>
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteCampaign(context))"/>
                         </MudTooltip>
                     </MudTd>
                 </RowTemplate>
