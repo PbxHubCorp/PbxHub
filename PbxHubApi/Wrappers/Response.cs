@@ -18,7 +18,9 @@
             Error = string.Empty;
             Data = data;
         }
-        
+
+        public static Response<T> Success(T data, string message = null) => new(data, message);
+
         public static Response<T> Failed(string error) => new()
         {
             Data = default,

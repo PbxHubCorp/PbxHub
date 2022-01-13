@@ -1,15 +1,13 @@
-﻿using System;
-using Microsoft.AspNetCore.Mvc;
-using PbxHubApi.Wrappers;
+﻿using Microsoft.AspNetCore.Mvc;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 using PbxHubApi.Common.CampaignsModels;
 using PbxHubApi.Services;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-
 namespace PbxHubApi.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class CampaignsController : ControllerBase
@@ -26,10 +24,14 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<List<Campaign>>> Get([FromRoute] int clientId)
         {
             var response = await _campaignsService.GetCampaignsForClientAsync(clientId);
+            return Ok(response);
+        }
 
-            return response.Succeeded
-                ? Ok(response)
-                : BadRequest(response.Error);
+        [HttpPost]
+        public async Task<ActionResult<int>> Post([FromRoute] int clientId, AddEditCampaign model)
+        {
+            var response = await _campaignsService.SaveAsync(clientId, model);
+            return Ok(response);
         }
     }
 }
