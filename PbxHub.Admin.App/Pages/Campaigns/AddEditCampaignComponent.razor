@@ -3,9 +3,7 @@
 @using PbxHub.Common.Campaigns.Enums
 @inherits AddEditCampaignBase
 
-<EditForm Model="@Model" OnValidSubmit="OnValidSubmit">
-    <DataAnnotationsValidator/>
-
+<MudForm Model="@Model" @ref="@Form">
     <MudCard>
         <MudCardHeader>
             <MudText Typo="Typo.h5" Align="Align.Left" Color="Color.Info">Dialer Campaign</MudText>
@@ -14,17 +12,20 @@
         <MudCardContent>
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="Model.Name"
+                    <MudTextField @bind-Value="Model.Name" Label="Name"
                                   For="@(() => Model.Name)"
+                                  Validation="@(AddEditCampaignValidator.ValidateValue)"
                                   Immediate="true"
-                                  Label="Name"
                                   Variant="Variant.Outlined"/>
                 </MudItem>
                 <MudItem xs="12">
                     @* <MudDatePicker @bind-Value="Model.StartDateTime" PickerVariant="PickerVariant.Inline" Label="Start Time" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"/> *@
                 </MudItem>
                 <MudItem xs="12">
-                    <MudSelect Label="Campaign Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="Model.CampaignType">
+                    <MudSelect Label="Campaign Type" @bind-Value="Model.CampaignType"
+                               Validation="@(AddEditCampaignValidator.ValidateValue)"
+                               Immediate="true"
+                               Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined">
                         @foreach (var campaignType in Enum.GetValues(typeof(CampaignType)).Cast<CampaignType>())
                         {
                             <MudSelectItem Value="@campaignType">@campaignType.ToDescriptionString()</MudSelectItem>
@@ -38,7 +39,11 @@
                             <MudText>Agent Selection Types</MudText>
                         </MudItem>
                         <MudItem xs="7">
-                            <MudRadioGroup @bind-SelectedOption="Model.AgentSelectionType" For="() => Model.AgentSelectionType">
+                            <MudRadioGroup @bind-SelectedOption="Model.AgentSelectionType"
+                                           For="() => Model.AgentSelectionType"
+                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
+                                           Immediate="true">
+
                                 <MudRadio Option="@(AgentSelectionType.Queue)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Queue.ToString()</MudRadio>
                                 <MudRadio Option="@(AgentSelectionType.Postback)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Postback.ToString()</MudRadio>
                             </MudRadioGroup>
@@ -47,7 +52,12 @@
                 </MudItem>
 
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="Model.CallerId" Label="CallerId #" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+# (###) ###-####"/>
+                    <MudTextField @bind-Value="Model.CallerId" Label="CallerId #"
+                                  For="() => Model.CallerId"
+                                  Format="+# (###) ###-####"
+                                  Validation="@(AddEditCampaignValidator.ValidateValue)"
+                                  Immediate="true"
+                                  Margin="Margin.Dense" Variant="Variant.Outlined"/>
                 </MudItem>
             </MudGrid>
         </MudCardContent>
@@ -55,13 +65,16 @@
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning">
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning"
+                               OnClick="@(async () => await Submit())">
                         Create Campaign
                     </MudButton>
                 </MudItem>
                 <MudItem>
-                    <MudButton ButtonType="ButtonType.Submit" Variant="Variant.Outlined" StartIcon="@Icons.Filled.Clear" Color="Color.Info"
-                               OnClick="@(() => OnCancelHandler())">Cancel</MudButton>
+                    <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Filled.Clear" Color="Color.Info"
+                               OnClick="@(OnCancelHandler)">
+                        Cancel
+                    </MudButton>
                 </MudItem>
 
             </MudGrid>
@@ -69,4 +82,4 @@
         </MudCardActions>
     </MudCard>
 
-</EditForm>
+</MudForm>

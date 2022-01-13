@@ -19,6 +19,9 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         
         [Parameter] public int ClientId { get; set; }
         
+        protected MudForm Form { get; set; }
+        protected readonly AddEditCampaignValidator AddEditCampaignValidator = new();
+        
         protected AddEditCampaignCommand Model = new();
 
         protected override Task OnAfterRenderAsync(bool firstRender)
@@ -39,9 +42,14 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             base.Dispose(disposing);
         }
 
-        protected void OnValidSubmit(EditContext context)
+        protected async Task Submit()
         {
-            Dispatcher.Dispatch(new CampaignAddEditAction(Model));
+            await Form.Validate();
+
+            if (Form.IsValid)
+            {
+                Dispatcher.Dispatch(new CampaignAddEditAction(Model));
+            }
         }
 
         protected void OnCancelHandler()
