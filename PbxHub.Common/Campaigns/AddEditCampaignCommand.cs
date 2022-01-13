@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using PbxHub.Common.Campaigns.Enums;
 
 namespace PbxHub.Common.Campaigns
 {

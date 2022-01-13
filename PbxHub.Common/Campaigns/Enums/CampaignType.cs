@@ -1,6 +1,6 @@
 using System.ComponentModel;
 
-namespace PbxHub.Common.Campaigns
+namespace PbxHub.Common.Campaigns.Enums
 {
     public enum CampaignType
     {

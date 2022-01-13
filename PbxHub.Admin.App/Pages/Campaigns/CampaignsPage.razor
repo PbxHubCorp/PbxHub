@@ -1,7 +1,7 @@
 ﻿@page "/client/{ClientId:int}/campaigns"
 @using PbxHub.Common.Campaigns
 @inherits CampaignBase
-
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 <MudGrid>
     <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnAddCampaign)">New Dialer Campaign</MudButton>
