@@ -97,10 +97,8 @@ namespace PbxHub.Admin.App.Helpers
             _snackbar = snackbar;
         }
 
-        public override async Task HandleAsync(NotificationsAction.Add action, IDispatcher dispatcher)
+        public override Task HandleAsync(NotificationsAction.Add action, IDispatcher dispatcher)
         {
-            await Task.CompletedTask;
-
             var (message, notificationType) = action;
 
             _snackbar.Add(message, GetSeverity(notificationType));
@@ -113,6 +111,7 @@ namespace PbxHub.Admin.App.Helpers
             };
 
             dispatcher.Dispatch(new NotificationsAction.Cache(notification));
+            return Task.CompletedTask;
         }
 
         private static Severity GetSeverity(NotificationType notificationType)
@@ -128,28 +127,28 @@ namespace PbxHub.Admin.App.Helpers
 
     public class CacheEffect : Effect<NotificationsAction.Cache>
     {
-        public override async Task HandleAsync(NotificationsAction.Cache action, IDispatcher dispatcher)
+        public override Task HandleAsync(NotificationsAction.Cache action, IDispatcher dispatcher)
         {
-            await Task.CompletedTask;
             dispatcher.Dispatch(new NotificationsAction.UpdateLocalStorage());
+            return Task.CompletedTask;
         }
     }
 
     public class ClearEffect : Effect<NotificationsAction.Clear>
     {
-        public override async Task HandleAsync(NotificationsAction.Clear action, IDispatcher dispatcher)
+        public override Task HandleAsync(NotificationsAction.Clear action, IDispatcher dispatcher)
         {
-            await Task.CompletedTask;
             dispatcher.Dispatch(new NotificationsAction.UpdateLocalStorage());
+            return Task.CompletedTask;
         }
     }
 
     public class DeleteEffect : Effect<NotificationsAction.Delete>
     {
-        public override async Task HandleAsync(NotificationsAction.Delete action, IDispatcher dispatcher)
+        public override Task HandleAsync(NotificationsAction.Delete action, IDispatcher dispatcher)
         {
-            await Task.CompletedTask;
             dispatcher.Dispatch(new NotificationsAction.UpdateLocalStorage());
+            return Task.CompletedTask;
         }
     }
 
