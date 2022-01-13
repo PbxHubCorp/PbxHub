@@ -244,22 +244,22 @@
         await AuthService.Logout();
     }
 
-    public Task AddNotification(string message, NotificationType notificationType)
+    public async Task AddNotification(string message, NotificationType notificationType)
     {
         Dispatcher.Dispatch(new NotificationsAction.Add(message, notificationType));
-        return Task.CompletedTask;
+        await Task.CompletedTask;
     }
 
-    public Task DeleteNotification(Notification notification)
+    public async Task DeleteNotification(Notification notification)
     {
         Dispatcher.Dispatch(new NotificationsAction.Delete(notification));
-        return Task.CompletedTask;
+        await Task.CompletedTask;
     }
 
-    public Task ClearNotifications()
+    public async Task ClearNotifications()
     {
         Dispatcher.Dispatch(new NotificationsAction.Clear());
-        return Task.CompletedTask;
+        await Task.CompletedTask;
     }
 
     public async Task ReloadClients()
