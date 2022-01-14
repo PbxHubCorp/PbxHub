@@ -31,7 +31,7 @@ namespace PbxHubApi
         public void ConfigureServices(IServiceCollection services)
         {
 
-#if (!DEBUG)
+#if (DEBUG)
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalPBXConnection")));
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalSoundConnection")));
             services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("LocalPostgresConnection")));
