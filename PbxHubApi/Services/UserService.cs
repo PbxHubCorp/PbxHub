@@ -133,14 +133,21 @@ namespace PbxHubApi.Services
                 if (!string.IsNullOrEmpty(phoneUserDto.PortalEmail))
                 {
                     var lu = await _context.LoginUsers
-                        .Where(x => x.Email == phoneUserDto.PortalEmail && !x.Archive)
+                        .Where(x => x.Email == phoneUserDto.PortalEmail)
                         .FirstOrDefaultAsync();
 
                     if (lu != null)
                     {
-                        phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
-                        startlocked = true;
-                        //ADDLOG //loginEmail already exists
+                        if (lu.Archive)
+                        {
+                            lu.Email += Guid.NewGuid();
+                        }
+                        else
+                        {
+                            phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                            startlocked = true;
+                            //ADDLOG //loginEmail already exists
+                        }
                     }
                 }
                 else if (string.IsNullOrEmpty(phoneUserDto.PortalEmail))
@@ -282,7 +289,7 @@ namespace PbxHubApi.Services
                 var lusertoupdate = await _context.LoginUsers
                     .Where(x => x.UserId == userId)
                     .FirstOrDefaultAsync();
-                // by referance because the entity obj is tracked
+                // by reference because the entity obj is tracked
                 if (UserDto.Merge(phoneUserdto, ref utoupdate))
                 {
                     if (phoneUserdto.Enabled == true && phoneUserdto.LicenseType.id == 0)
@@ -291,8 +298,26 @@ namespace PbxHubApi.Services
                     }
                     if (lusertoupdate.Email != phoneUserdto.PortalEmail.ToLower())
                     {
-                        lusertoupdate.Email = phoneUserdto.PortalEmail;
-                        updateluser = true;
+                        var lu = await _context.LoginUsers
+                            .Where(x => x.Email == phoneUserdto.PortalEmail)
+                            .FirstOrDefaultAsync();
+
+                        if (lu != null)
+                        {
+                            if (lu.Archive)
+                            {
+                                //Archived user with duplicate email we can safely randomize email here to avoid conflicts.
+                                lu.Email += Guid.NewGuid();
+                                _context.Entry(lu).State = EntityState.Modified;
+                                await _context.SaveChangesAsync();
+                            }
+                        }
+                        else
+                        {
+                            lusertoupdate.Email = phoneUserdto.PortalEmail;
+                            updateluser = true;
+                        }
+                       
                     }
                     if (lusertoupdate.AuthLevel != phoneUserdto.AuthLevel) //AUTH need to make sure the user submitting the changes has the authority to do this
                     {
@@ -409,6 +434,11 @@ namespace PbxHubApi.Services
                     .FirstOrDefaultAsync();
 
                 luser.Archive = true;
+                luser.Locked = true;
+                luser.Hash = AuthHelper.GeneratePasswordHash(Guid.NewGuid().ToString(), out var passSalt);
+                luser.Salt = passSalt;
+                //we have to make these unique in case they ever try to re-add someone with the same email. Mine as well use the timestamp for reference.
+                luser.Email += ";" + DateTime.UtcNow.ToString().Replace(" ", null);
                 phoneUser.Archive = true;
                 phoneUser.Enabled = false;
                 phoneUser.SipPassword = "U&3rD!&@bL3D";
