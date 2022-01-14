@@ -177,6 +177,7 @@ namespace PbxHubApi.Services
 
                 var phoneUser = UserDto.NewUser(phoneUserDto);
                 phoneUser.ClientId = clientId;
+                
                 phoneUser.CallerId = phoneUserDto.CallerId == 0 ? default : phoneUserDto.CallerId.ToString();
                 if (phoneUserDto.CallerIdPool != null)
                 {
@@ -187,8 +188,21 @@ namespace PbxHubApi.Services
                         phoneUser.DefaultDialPlan = dp.DialPlanKey;
                     }
                 }
+
                 _context.PhoneUsers.Add(phoneUser);
                 await _context.SaveChangesAsync();
+
+                if (phoneUserDto.FollowMes != null)
+                {
+                    foreach (var followMeDto in phoneUserDto.FollowMes)
+                    {
+                        var followMe = FollowMeDto.FromDto(followMeDto);
+                        followMe.UserId = phoneUser.UserId;
+                        _context.FollowMes.Add(followMe);
+                    }
+
+                    await _context.SaveChangesAsync();
+                }
 
                 //AUTH: Check if auth user has permission to update the auth level this high
                 var loginuser = new LoginUser();
@@ -332,6 +346,37 @@ namespace PbxHubApi.Services
                     }
 
                     _context.Entry(utoupdate).State = EntityState.Modified;
+
+                    if (phoneUserdto.FollowMes != null)
+                    {
+                        var followMes = await _context.FollowMes
+                            .AsNoTracking()
+                            .Where(x => x.UserId == userId)
+                            .ToListAsync();
+
+                        foreach(var followMeDto in phoneUserdto.FollowMes)
+                        {
+                            var followMe = FollowMeDto.FromDto(followMeDto);
+
+                            if (followMes.Find(x => x.DialString == followMe.DialString) == null)
+                            {
+                                followMe.UserId = userId;
+                                _context.FollowMes.Add(followMe);
+                            }
+                        }
+
+                        foreach(var fm in followMes)
+                        {
+                            var fmDto = phoneUserdto.FollowMes.Find(x => x.DialString == fm.DialString);
+
+                            if (fmDto == null)
+                            {
+                                _context.FollowMes.Remove(fm);
+                            }
+                        }
+
+                        await _context.SaveChangesAsync();
+                    }
                 }
                 else
                 {
