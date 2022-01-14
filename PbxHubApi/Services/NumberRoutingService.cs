@@ -153,7 +153,7 @@ namespace PbxHubApi.Services
                         uservartoadd.UserId = nr.UserFirst.id;
                         uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                        _context.UserVariables.AddAsync(uservartoadd);
+                        await _context.UserVariables.AddAsync(uservartoadd);
                     }
                     else
                     {
@@ -342,7 +342,7 @@ namespace PbxHubApi.Services
                         uservartoadd.UserId = nr.UserFirst.id;
                         uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                        _context.UserVariables.AddAsync(uservartoadd);
+                        await _context.UserVariables.AddAsync(uservartoadd);
                     }
                     else
                     {
