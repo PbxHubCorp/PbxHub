@@ -27,8 +27,8 @@ namespace PbxHubApi.Controllers
             return Ok(response);
         }
 
-        [HttpPost]
-        public async Task<ActionResult<int>> Post([FromRoute] int clientId, AddEditCampaign model)
+        [HttpPost("{clientId}")]
+        public async Task<ActionResult<int>> Post([FromRoute] int clientId, [FromBody] AddEditCampaign model)
         {
             var response = await _campaignsService.SaveAsync(clientId, model);
             return Ok(response);

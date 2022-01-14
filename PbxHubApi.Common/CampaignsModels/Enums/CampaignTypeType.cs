@@ -2,7 +2,7 @@ using System.ComponentModel;
 
 namespace PbxHubApi.Common.CampaignsModels.Enums
 {
-    public enum CampaignType
+    public enum CampaignTypeType
     {
         [Description("None")] None,
 

@@ -13,7 +13,19 @@ namespace PbxHubApi.Services
 {
     public interface ICampaignsService
     {
+        /// <summary>
+        /// Gets all campaigns for given Client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <returns></returns>
         Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId);
+        
+        /// <summary>
+        /// Adds or Updates New Campaign for Client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="model"></param>
+        /// <returns></returns>
         Task<Response<int>> SaveAsync(int clientId, AddEditCampaign model);
     }
 
@@ -51,11 +63,21 @@ namespace PbxHubApi.Services
                 //check if it is a new campaign
                 if (model.Id == 0)
                 {
-                    var newCampaignId = await AddAsync(model);
+                    var assignedDialPlanId = await GetDialPlanIdForType(model.CampaignType, model.AgentSelectionType);
+
+                    if (model.CampaignType == CampaignTypeType.MachineDetectionLeaveAutomatedMessage &&
+                        model.AgentSelectionType == AgentSelectionType.Queue && model.SoundFile != null)
+                    {
+                        await AddSoundFileVariableAsync(model);
+                    }
+
+                    var addModelWithDialPlan = AddEditCampaignWithDialPlan.Create(assignedDialPlanId, addEditCampaign: model);
+                    var newCampaignId = await AddToContextAsync(addModelWithDialPlan);
+                    
                     return Response<int>.Success(newCampaignId);
                 }
-                
-                //doing an update - make sure model exists
+
+                //Update - make sure model exists
                 var dto = await GetCampaignByIdAsync(model.Id);
                 if (dto == null) return Response<int>.Failed("Campaign Not Found!");
 
@@ -68,19 +90,6 @@ namespace PbxHubApi.Services
                 // TODO: add logging
                 return Response<int>.Failed("An error occured on the server. Unable to update campaign.");
             }
-        }
-
-        private async Task<int> AddAsync(AddEditCampaign model)
-        {
-            var assignedDialPlanId = await GetDialPlanIdForType(model.CampaignType, model.AgentSelectionType);
-
-            if (model.CampaignType == CampaignType.MachineDetectionLeaveAutomatedMessage &&
-                model.AgentSelectionType == AgentSelectionType.Queue && model.SoundFile != null)
-            {
-                await AddSoundFileVariableAsync(model);
-            }
-
-            return await AddToContextAsync(AddEditCampaignWithDialPlan.Create(assignedDialPlanId, model));
         }
 
         /// <summary>
@@ -98,11 +107,10 @@ namespace PbxHubApi.Services
 
         #region Persistence
 
-        // todo: create repo? add dto and conversion from entity : dto : business model
         private static Campaign FromEntity(OutboundDialPlan entity)
             => new(entity.OutboundDialPlanId, entity.ClientId, entity.RestrictionCheckUrl, entity.DialPlanId,
                 entity.CallerId, entity.StartDialDate, entity.Complete, false, false);
-        
+
         private async Task<List<Campaign>> GetCampaignsFromContextAsync(int clientId)
         {
             var dialPlanCampaigns = await _pbxDbContext
@@ -126,7 +134,7 @@ namespace PbxHubApi.Services
                 // RemoteIp = 
                 StartDialDate = model.StartDateTime, // todo: check if this needs to be converted to UTC
             };
-            
+
             var entityEntry = await _pbxDbContext.OutboundDialPlans.AddAsync(newCampaign);
             await _pbxDbContext.SaveChangesAsync();
 
@@ -141,8 +149,9 @@ namespace PbxHubApi.Services
         private async Task<Campaign> GetCampaignByIdAsync(int id)
         {
             var entity = await _pbxDbContext.OutboundDialPlans
-                .FirstAsync(x => x.OutboundDialPlanId == id);
-            
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.OutboundDialPlanId == id);
+
             return FromEntity(entity);
         }
 
@@ -157,25 +166,30 @@ namespace PbxHubApi.Services
             await _pbxDbContext.OutboundDialPlanVariables.AddAsync(campaignVariable);
         }
 
-        private async Task<int> GetDialPlanIdForType(CampaignType campaignType, AgentSelectionType agentSelectionType)
+        private async Task<int> GetDialPlanIdForType(CampaignTypeType campaignType,
+            AgentSelectionType agentSelectionType)
         {
-            throw new NotImplementedException(); // todo
-            // var isPostback = agentSelectionType == AgentSelectionType.Postback;
-            //
-            // var dpId = await _pbxDbContext.CampaignType
-            //     .Where(x => x.Postback == isPostback && x.Type == (int)campaignType)
-            //     .Select(x => x.Dialplanid);
-            //
-            // if (dpId == null)
-            // {
-            //     throw new DialPlanNotFoundException();
-            // }
-            //
-            // return dpId;
+            var isPostback = agentSelectionType == AgentSelectionType.Postback;
+            int? dpId;
+            
+            dpId = await _pbxDbContext.CampaignTypeDialPlans
+                .AsNoTracking()
+                .Where(x => x.IsPostback == isPostback && x.CampaignTypeId == (int)campaignType)
+                .Select(x => x.DialPlanId)
+                .FirstOrDefaultAsync();
+
+            if (!dpId.HasValue)
+            {
+                throw new DialPlanNotFoundException(
+                    $"Dial Plan Not Found for Campaign type: {campaignType.ToString()}, Agent SelectionType: {agentSelectionType.ToString()}");
+            }
+
+            return dpId.Value;
         }
 
         #endregion
     }
+
 
     public class DialPlanNotFoundException : Exception
     {

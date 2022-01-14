@@ -13,7 +13,7 @@ namespace PbxHubApi.Common.CampaignsModels
         public DateTime StartDateTime { get; set; }
         //priority
         
-        public CampaignType CampaignType { get; set; }
+        public CampaignTypeType CampaignType { get; set; }
         
         public SoundFileDto SoundFile { get; set; }
         
@@ -34,7 +34,7 @@ namespace PbxHubApi.Common.CampaignsModels
         public DateTime StartDateTime { get; set; }
         //priority
         
-        public CampaignType CampaignType { get; set; }
+        public CampaignTypeType CampaignType { get; set; }
         
         public SoundFileDto SoundFile { get; set; }
         
