@@ -81,7 +81,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}{client.clientId}/users/new/");
     }
 
-    private async Task EditUser(UserLite user)
+    private void EditUser(UserLite user)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{user.clientId}/users/{user.id}");
     }

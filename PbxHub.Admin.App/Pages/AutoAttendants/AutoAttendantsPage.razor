@@ -76,7 +76,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/new/");
     }
 
-    private async Task EditAttendant(AutoAttendant attendant)
+    private void EditAttendant(AutoAttendant attendant)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{attendant.id}");
     }

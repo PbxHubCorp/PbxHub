@@ -18,7 +18,7 @@ namespace PbxHub.Admin.Components.Shared
             base.OnParametersSet();
         }
 
-        public void OnSearchHandler(string searchText)
+        private void OnSearchHandler(string searchText)
         {
             if (searchText != null && searchText.Length > 0)
             {

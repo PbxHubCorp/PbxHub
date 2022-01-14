@@ -6,7 +6,7 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        <DidList @ref="@DidList" Dids="@Dids" />
+        <DidList Dids="@Dids" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
@@ -24,7 +24,6 @@
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
 
-    private DidList DidList { get; set; }
     private string SearchText { get; set; }
 
     private void OnCloseHandler()

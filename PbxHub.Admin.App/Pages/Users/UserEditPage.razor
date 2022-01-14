@@ -26,9 +26,9 @@
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" ToolTips="@ToolTips" OnShowDids="ShowDids" OnEditSipPassword="EditSipPassword"
-                  OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser"
-                  OnViewQueues="ViewQueues"/>
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" ToolTips="@ToolTips" OnEditFollowMes="EditFollowMes" OnShowDids="ShowDids"
+                  OnEditSipPassword="EditSipPassword" OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword"
+                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnViewQueues="ViewQueues"/>
     </MudItem>
 </MudGrid>
 
@@ -86,6 +86,21 @@
     private void GotoList()
     {
         Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
+    }
+
+    private async Task EditFollowMes()
+    {
+        var parameters = new DialogParameters { ["FollowMes"] = User.followMes == null ? new List<FollowMe>() : User.followMes };
+        var dialog = DialogService.Show<EditFollowMesDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        User.followMes = (List<FollowMe>)result.Data;
+        StateHasChanged();
     }
 
     private void ShowDids()

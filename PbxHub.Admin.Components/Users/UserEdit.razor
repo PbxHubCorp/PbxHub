@@ -43,7 +43,8 @@ else
                 </MudItem>
                 <MudItem xs="12" sm="6" md="6">
                     <MudTooltip Text="@GetToolTip("Follow Me#")">
-                        <MudTextField Value="@UserModel.followMesStr" Label="Follow Me#" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        <MudTextField Value="@UserModel.followMesStr" Label="Follow Me#" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                      AdornmentColor="Color.Info" AdornmentIcon="@Icons.Material.Outlined.ViewList" OnAdornmentClick="@(() => OnEditFollowMeListHandler())"/>
                     </MudTooltip>
                 </MudItem>
                 <MudItem xs="12" sm="6" md="6">

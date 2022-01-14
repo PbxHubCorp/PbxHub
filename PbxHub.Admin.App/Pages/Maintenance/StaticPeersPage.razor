@@ -73,7 +73,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}staticpeers/new");
     }
 
-    private async Task EditStaticPeer(StaticPeer staticPeer)
+    private void EditStaticPeer(StaticPeer staticPeer)
     {
         Nav.NavigateTo($"{Nav.BaseUri}staticpeers/{staticPeer.staticPeerId}");
     }

@@ -20,6 +20,9 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
+        public EventCallback OnEditFollowMes { get; set; }
+
+        [Parameter]
         public EventCallback OnShowDids { get; set; }
 
         [Parameter]
@@ -88,6 +91,11 @@ namespace PbxHub.Admin.Components.Users
                 PasswordInputIcon = Icons.Material.Outlined.Visibility;
                 PasswordInput = InputType.Text;
             }
+        }
+
+        private async Task OnEditFollowMeListHandler()
+        {
+            await OnEditFollowMes.InvokeAsync();
         }
 
         private async Task OnShowDidListHandler()

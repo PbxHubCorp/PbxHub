@@ -76,7 +76,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/new/");
     }
 
-    private async Task EditBlockNumber(BlockNumber blockNumber)
+    private void EditBlockNumber(BlockNumber blockNumber)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{blockNumber.id}");
     }
