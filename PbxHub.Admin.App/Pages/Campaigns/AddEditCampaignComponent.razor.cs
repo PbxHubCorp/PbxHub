@@ -23,15 +23,15 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         
         
 
-        // protected override Task OnParametersSetAsync()
-        // {
-        //     if (AddEditModel?.Id == 0)
-        //     {
-        //         AddEditModel = new AddEditCampaignCommand();    
-        //     }
-        //
-        //     return base.OnParametersSetAsync();
-        // }
+        protected override Task OnParametersSetAsync()
+        {
+            if (AddEditModel?.Id == 0)
+            {
+                AddEditModel.ClientId = ClientId;
+            }
+        
+            return base.OnParametersSetAsync();
+        }
         
         protected async Task OnSubmitHandler()
         {

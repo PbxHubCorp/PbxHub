@@ -23,10 +23,10 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
                 var response = await _campaignService.GetCampaignsForClientAsync(action.ClientId);
                 dispatcher.Dispatch(new CampaignGetAllAction.Success(response.UnWrap()));
             }
-            catch (Exception ex)
+            catch (Exception e)
             {
-                dispatcher.Dispatch(new NotificationsAction.Add(ex.Message, NotificationType.Error));
-                dispatcher.Dispatch(new CampaignGetAllAction.Failure(ex.Message));
+                dispatcher.Dispatch(new NotificationsAction.Add(e.Message, NotificationType.Error));
+                dispatcher.Dispatch(new CampaignGetAllAction.Failure(e.Message));
             }
         }
 

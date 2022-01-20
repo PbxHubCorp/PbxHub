@@ -58,7 +58,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
 
         #endregion
 
-        #region CreateCampaign
+        #region AddEditCampaign
 
         [ReducerMethod]
         public static CampaignState OnAddEditCampaign(
@@ -66,11 +66,13 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
             CampaignAddEditAction _
         ) => state with { IsLoading = true };
 
+        [ReducerMethod]
         public static CampaignState OnAddEditCampaignSuccess(
             CampaignState state,
             CampaignAddEditAction.Success _
         ) => state with { IsLoading = false };
 
+        [ReducerMethod]
         public static CampaignState OnAddEditCampaignFailure(
             CampaignState state,
             CampaignAddEditAction.Failure _

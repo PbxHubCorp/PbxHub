@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Fluxor;
+using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
@@ -28,6 +29,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
             }
             catch (Exception e)
             {
+                dispatcher.Dispatch(new NotificationsAction.Add(e.Message, NotificationType.Error));
                 dispatcher.Dispatch(new CampaignAddEditAction.Failure(e.Message));
             }
         }
@@ -43,7 +45,17 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
         }
         public override Task HandleAsync(CampaignAddEditAction.Success action, IDispatcher dispatcher)
         {
+            dispatcher.Dispatch(new NotificationsAction.Add("Campaign saved successfully!", NotificationType.Success));
             dispatcher.Dispatch(new CampaignGetAllAction(_state.Value.ClientId));
+            return Task.CompletedTask;
+        }
+    }
+
+    public class CampaignAddEditFailureEffect : Effect<CampaignAddEditAction.Failure>
+    {
+        public override Task HandleAsync(CampaignAddEditAction.Failure failure, IDispatcher dispatcher)
+        {
+            dispatcher.Dispatch(new NotificationsAction.Add(failure.ErrorMessage, NotificationType.Error));
             return Task.CompletedTask;
         }
     }
