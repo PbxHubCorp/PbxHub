@@ -120,7 +120,7 @@ namespace PbxHubApi.Repositories
             {
                 ClientId = model.ClientId,
                 DialPlanId = model.DialPlanId,
-                RestrictionCheckUrl = model.Name,
+                Name = model.Name,
                 CallerId = model.CallerId,
                 StartDialDate = model.StartDateTime
             };

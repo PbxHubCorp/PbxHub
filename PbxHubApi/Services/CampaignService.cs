@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.CampaignsModels;
 using PbxHubApi.Common.CampaignsModels.Enums;
-using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Repositories;
 using PbxHubApi.Wrappers;
 
