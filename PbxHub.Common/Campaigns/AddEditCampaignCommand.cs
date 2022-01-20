@@ -7,6 +7,8 @@ namespace PbxHub.Common.Campaigns
 {
     public class AddEditCampaignCommand
     {
+        public int Id { get; set; }
+        public int ClientId { get; set; }
         public string Name { get; set; }
         public DateTime StartDateTime { get; set; }
         //priority
@@ -17,15 +19,17 @@ namespace PbxHub.Common.Campaigns
         public AgentSelectionType AgentSelectionType { get; set; }
         public string PostbackUrl { get; set; }
         //queue
-        public string CallerId { get; set; }
+        public long CallerId { get; set; }
         //callerIdPool
-        
     }
 
     public class AddEditCampaignValidator : BaseValidator<AddEditCampaignCommand>
     {
         public AddEditCampaignValidator()
         {
+            RuleFor(x => x.ClientId)
+                .NotEmpty();
+            
             RuleFor(x => x.Name)
                 .NotEmpty()
                 .Length(3, 200);

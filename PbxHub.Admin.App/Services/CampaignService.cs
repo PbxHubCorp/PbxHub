@@ -10,7 +10,7 @@ namespace PbxHub.Admin.App.Services
 {
     public interface ICampaignService
     {
-        public Task<Response<List<CampaignVm>>> GetCampaignsForClientAsync(int clientId);
+        public Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId);
         public Task<Response<int>> SaveAsync(int clientId, AddEditCampaignCommand model);
     }
 
@@ -23,8 +23,8 @@ namespace PbxHub.Admin.App.Services
             _httpClient = httpClient;
         }
 
-        public async Task<Response<List<CampaignVm>>> GetCampaignsForClientAsync(int clientId)
-            => await _httpClient.GetJsonAsync<Response<List<CampaignVm>>>(CampaignsEndpoints.GetAll(clientId));
+        public async Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId)
+            => await _httpClient.GetJsonAsync<Response<List<Campaign>>>(CampaignsEndpoints.GetAll(clientId));
 
         public async Task<Response<int>> SaveAsync(int clientId, AddEditCampaignCommand model)
             => await _httpClient.PostJsonAsync<Response<int>>(CampaignsEndpoints.Save(clientId), model);
@@ -38,16 +38,16 @@ namespace PbxHub.Admin.App.Services
         {
         }
 
-        public async Task<Response<List<CampaignVm>>> GetCampaignsForClientAsync(int clientId)
+        public async Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId)
         {
             await Task.Delay(1500);
-            var mockCampaigns = new List<CampaignVm>()
+            var mockCampaigns = new List<Campaign>()
             {
-                new CampaignVm() { ClientId = clientId, DialPlanId = 56 },
-                new CampaignVm() { ClientId = clientId, DialPlanId = 103 },
+                new Campaign() { ClientId = clientId, DialPlanId = 56 },
+                new Campaign() { ClientId = clientId, DialPlanId = 103 },
             };
 
-            return new Response<List<CampaignVm>>() { Data = mockCampaigns, Succeeded = true, Message = "It works!" };
+            return new Response<List<Campaign>>() { Data = mockCampaigns, Succeeded = true, Message = "It works!" };
         }
 
         public Task<Response<int>> SaveAsync(int clientId, AddEditCampaignCommand model)

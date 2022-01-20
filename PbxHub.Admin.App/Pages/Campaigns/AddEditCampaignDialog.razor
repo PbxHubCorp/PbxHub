@@ -1,10 +1,29 @@
-﻿<MudDialog>
+﻿@using PbxHub.Common.Campaigns
+<MudDialog>
     <DialogContent>
-        <AddEditCampaignComponent />
+        <AddEditCampaignComponent ClientId="ClientId" AddEditModel="AddEditModel" OnSubmit="OnSubmitHandler" OnCancel="OnCancelHandler"/>
     </DialogContent>
 </MudDialog>
 
 @code {
+
     [CascadingParameter]
-    private MudDialogInstance? MudDialog { get; set; }
+    private MudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    [Parameter]
+    public AddEditCampaignCommand AddEditModel { get; set; } = new();
+
+    private void OnSubmitHandler(AddEditCampaignCommand model)
+    {
+        MudDialog.Close(DialogResult.Ok(model));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
 }

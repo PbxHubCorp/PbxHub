@@ -15,7 +15,6 @@ namespace PbxHub.Admin.App.Pages.Campaigns
 
         [Inject] protected IState<CampaignState> State { get; set; } = null!;
         [Inject] private IDialogService DialogService { get; set; }
-        [Inject] private NavigationManager Nav { get; init; } = null!;
         [Parameter] public int ClientId { get; set; }
 
         protected string SearchString = null;
@@ -46,26 +45,57 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             ShowArchived = null;
         }
 
-        protected void OnAddCampaign()
+        protected async Task OnAddCampaign()
         {
-            DialogService.Show<AddEditCampaignDialog>();
-            StateHasChanged();
+            var parameters = new DialogParameters { ["ClientId"] = ClientId };
+            var dialog = DialogService.Show<AddEditCampaignDialog>(null, parameters);
+            var result = await dialog.Result;
+            
+            if (result.Data is AddEditCampaignCommand addCampaign)
+            {
+                Dispatcher.Dispatch(new CampaignAddEditAction(addCampaign));
+            }
         }
         
-        protected async Task OnEditCampaign(CampaignVm context)
+        protected async Task OnEditCampaign(Campaign context)
         {
+            var parameters = new DialogParameters { ["ClientId"] = ClientId};
+
+            var editModel = new AddEditCampaignCommand()
+            {
+                Id = context.Id,
+                Name = context.Name,
+                ClientId = context.ClientId,
+                CallerId = context.CallerId,
+                // CampaignType = context,
+                // PostbackUrl = context.P
+                // AgentSelectionType
+                StartDateTime = context.StartDialDate
+            };
+            
+            parameters.Add("AddEditModel", editModel);
+            
+            var dialog = DialogService.Show<AddEditCampaignDialog>(null, parameters);
+            var result = await dialog.Result;
+            
+            if (result.Data is AddEditCampaignCommand editCampaign)
+            {
+                Dispatcher.Dispatch(new CampaignAddEditAction(editCampaign));
+            }
         }
 
-        protected async Task OnDeleteCampaign(CampaignVm context)
+        protected async Task OnDeleteCampaign(Campaign context)
         {
+            throw new NotImplementedException();
         }
-        protected bool FilterFunc(CampaignVm campaign) =>
+        
+        protected bool FilterFunc(Campaign campaign) =>
             OnFilter(campaign, SearchString, ShowCompleted, ShowArchived);
 
-        private bool OnFilter(CampaignVm campaign, string searchString, bool? showCompleted,
+        private bool OnFilter(Campaign campaign, string searchString, bool? showCompleted,
             bool? showArchived)
         {
-            var name = campaign.CampaignName ?? string.Empty;
+            var name = campaign.Name ?? string.Empty;
             var searchResult = string.IsNullOrEmpty(searchString) || name.Contains(searchString, StringComparison.OrdinalIgnoreCase);
             var completed = !showCompleted.HasValue || campaign.IsComplete == showCompleted;
             var archived = !showArchived.HasValue || campaign.Archived == showArchived;

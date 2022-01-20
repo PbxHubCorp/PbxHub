@@ -3,7 +3,7 @@
 @using PbxHub.Common.Campaigns.Enums
 @inherits AddEditCampaignBase
 
-<MudForm Model="@Model" @ref="@Form">
+<MudForm Model="@AddEditModel" @ref="@Form">
     <MudCard>
         <MudCardHeader>
             <MudText Typo="Typo.h5" Align="Align.Left" Color="Color.Info">Dialer Campaign</MudText>
@@ -12,8 +12,8 @@
         <MudCardContent>
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="Model.Name" Label="Name"
-                                  For="@(() => Model.Name)"
+                    <MudTextField @bind-Value="AddEditModel.Name" Label="Name"
+                                  For="@(() => AddEditModel.Name)"
                                   Validation="@(AddEditCampaignValidator.ValidateValue)"
                                   Immediate="true"
                                   Variant="Variant.Outlined"/>
@@ -22,7 +22,8 @@
                     @* <MudDatePicker @bind-Value="Model.StartDateTime" PickerVariant="PickerVariant.Inline" Label="Start Time" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"/> *@
                 </MudItem>
                 <MudItem xs="12">
-                    <MudSelect Label="Campaign Type" @bind-Value="Model.CampaignType"
+                    <MudSelect Label="Campaign Type" @bind-Value="AddEditModel.CampaignType"
+                               For="@(() => AddEditModel.CampaignType)"
                                Validation="@(AddEditCampaignValidator.ValidateValue)"
                                Immediate="true"
                                Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined">
@@ -39,8 +40,8 @@
                             <MudText>Agent Selection Types</MudText>
                         </MudItem>
                         <MudItem xs="7">
-                            <MudRadioGroup @bind-SelectedOption="Model.AgentSelectionType"
-                                           For="() => Model.AgentSelectionType"
+                            <MudRadioGroup @bind-SelectedOption="AddEditModel.AgentSelectionType"
+                                           For="() => AddEditModel.AgentSelectionType"
                                            Validation="@(AddEditCampaignValidator.ValidateValue)"
                                            Immediate="true">
 
@@ -52,8 +53,8 @@
                 </MudItem>
 
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="Model.CallerId" Label="CallerId #"
-                                  For="() => Model.CallerId"
+                    <MudTextField @bind-Value="AddEditModel.CallerId" Label="CallerId #"
+                                  For="() => AddEditModel.CallerId"
                                   Format="+# (###) ###-####"
                                   Validation="@(AddEditCampaignValidator.ValidateValue)"
                                   Immediate="true"
@@ -66,8 +67,8 @@
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
                     <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning"
-                               OnClick="@(async () => await Submit())">
-                        Create Campaign
+                               OnClick="@(async () => await OnSubmitHandler())">
+                        Save Campaign
                     </MudButton>
                 </MudItem>
                 <MudItem>
