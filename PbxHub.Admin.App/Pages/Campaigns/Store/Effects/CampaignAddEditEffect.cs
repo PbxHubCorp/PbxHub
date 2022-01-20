@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Fluxor;
-using Microsoft.AspNetCore.Components;
 using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
@@ -11,22 +10,41 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
         private readonly IState<CampaignState> _state;
         private readonly ICampaignService _campaignService;
 
-        public CampaignAddEditEffect(IState<CampaignState> state , ICampaignService campaignService)
+        public CampaignAddEditEffect(IState<CampaignState> state, ICampaignService campaignService)
         {
             _state = state;
             _campaignService = campaignService;
         }
-        
+
         public override async Task HandleAsync(CampaignAddEditAction action, IDispatcher dispatcher)
         {
             try
             {
-                await _campaignService.SaveAsync(_state.Value.ClientId, action.Model);
+                var response = await _campaignService.SaveAsync(_state.Value.ClientId, action.Model);
+
+                dispatcher.Dispatch(response.Succeeded
+                    ? new CampaignAddEditAction.Success()
+                    : new CampaignAddEditAction.Failure(response.Error));
             }
             catch (Exception e)
             {
                 dispatcher.Dispatch(new CampaignAddEditAction.Failure(e.Message));
             }
+        }
+    }
+
+    public class CampaignAddEditSuccessEffect : Effect<CampaignAddEditAction.Success>
+    {
+        private readonly IState<CampaignState> _state;
+
+        public CampaignAddEditSuccessEffect(IState<CampaignState> state)
+        {
+            _state = state;
+        }
+        public override Task HandleAsync(CampaignAddEditAction.Success action, IDispatcher dispatcher)
+        {
+            dispatcher.Dispatch(new CampaignGetAllAction(_state.Value.ClientId));
+            return Task.CompletedTask;
         }
     }
 }

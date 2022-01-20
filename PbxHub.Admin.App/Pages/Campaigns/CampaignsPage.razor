@@ -19,7 +19,7 @@
             <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
                       Virtualize="true" Style="width:100%;"
                       Items="@State.Value.Campaigns"
-                      Filter="new Func<CampaignVm, bool>(FilterFunc)">
+                      Filter="new Func<Campaign, bool>(FilterFunc)">
 
                 <ToolBarContent>
                     <MudText Typo="Typo.h6">Dialer Campaigns</MudText>
@@ -47,7 +47,7 @@
                 </HeaderContent>
 
                 <RowTemplate>
-                    <MudTd DataLabel="Name">@(context.CampaignName ?? "Empty Name")</MudTd>
+                    <MudTd DataLabel="Name">@(context.Name ?? "Not Available")</MudTd>
                     <MudTd DataLabel="ID">@context.DialPlanId</MudTd>
                     <MudTd DataLabel="Complete">@(ToYesNo(context.IsComplete))</MudTd>
                     <MudTd DataLabel="Default CallerID">@context.CallerId</MudTd>
@@ -55,10 +55,10 @@
                     <MudTd DataLabel="Archived">@(ToYesNo(context.Archived))</MudTd>
                     <MudTd DataLabel="Has Run">@(ToYesNo(context.HasRun))</MudTd>
                     <MudTd Class="action">
-                        <MudTooltip Text="@("Edit CallFlow")">
+                        <MudTooltip Text="@("Edit Campaign")">
                             <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))"/>
                         </MudTooltip>
-                        <MudTooltip Text="@("Delete CallFlow")">
+                        <MudTooltip Text="@("Delete Campaign")">
                             <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteCampaign(context))"/>
                         </MudTooltip>
                     </MudTd>

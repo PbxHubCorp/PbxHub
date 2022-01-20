@@ -6,7 +6,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
 {
     public record CampaignState(
         int ClientId,
-        List<CampaignVm> Campaigns,
+        List<Campaign> Campaigns,
         bool IsLoading = false
     );
 
@@ -21,7 +21,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
 
     public record CampaignGetAllAction(int ClientId)
     {
-        public record Success(List<CampaignVm> Campaigns);
+        public record Success(List<Campaign> Campaigns);
         public record Failure(string ErrorMessage);
     }
 
