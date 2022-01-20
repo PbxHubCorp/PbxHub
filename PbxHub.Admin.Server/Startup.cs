@@ -11,6 +11,7 @@ using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Middlewares;
+using Fluxor;
 
 namespace PbxHub.Admin.Server
 {
@@ -27,6 +28,9 @@ namespace PbxHub.Admin.Server
         {
             services.AddRazorPages();
             services.AddServerSideBlazor();
+
+            // Add Fluxor
+            services.AddFluxor(options => options.ScanAssemblies(typeof(App.App).Assembly));
 
             services.AddMudServices(config =>
             {
@@ -58,6 +62,8 @@ namespace PbxHub.Admin.Server
             services.AddScoped<IReportingService, ReportingService>();
             services.AddScoped<IMaintenanceService, MaintenanceService>();
             services.AddScoped<IToolTipService, ToolTipService>();
+
+            services.AddHttpClientServices();
 
             services.AddBlazoredLocalStorage();
             services.AddAuthorizationCore();
@@ -92,6 +98,17 @@ namespace PbxHub.Admin.Server
                 endpoints.MapBlazorHub();
                 endpoints.MapFallbackToPage("/_Host");
             });
+        }
+    }
+
+    public static class Installer
+    {
+        public static IServiceCollection AddHttpClientServices(this IServiceCollection serviceCollection)
+        {
+            serviceCollection
+                .AddScoped<ICampaignService, CampaignService>();
+
+            return serviceCollection;
         }
     }
 }

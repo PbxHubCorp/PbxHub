@@ -1,0 +1,10 @@
+﻿<MudDialog>
+    <DialogContent>
+        <AddEditCampaignComponent />
+    </DialogContent>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    private MudDialogInstance? MudDialog { get; set; }
+}
