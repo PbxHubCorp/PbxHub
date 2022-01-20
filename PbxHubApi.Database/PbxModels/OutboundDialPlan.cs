@@ -48,5 +48,6 @@ namespace PbxHubApi.Database.PbxModels
         public string RestrictionCheckUrl { get; set; }
         public bool WrapEnabled { get; set; }
         public short WrapLength { get; set; }
+        public string Name { get; set; }
     }
 }

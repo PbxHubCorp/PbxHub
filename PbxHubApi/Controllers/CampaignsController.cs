@@ -12,25 +12,26 @@ namespace PbxHubApi.Controllers
     [ApiController]
     public class CampaignsController : ControllerBase
     {
-        private readonly ICampaignsService _campaignsService;
+        private readonly ICampaignService _campaignService;
 
-        public CampaignsController(ICampaignsService campaignsService)
+        public CampaignsController(ICampaignService campaignService)
         {
-            _campaignsService = campaignsService;
+            _campaignService = campaignService;
         }
 
-        // GET: api/<DialPlanCampaignsController>
         [HttpGet("{clientId}")]
         public async Task<ActionResult<List<Campaign>>> Get([FromRoute] int clientId)
         {
-            var response = await _campaignsService.GetCampaignsForClientAsync(clientId);
+            var response = await _campaignService.GetCampaignsForClientAsync(clientId);
             return Ok(response);
         }
 
         [HttpPost("{clientId}")]
         public async Task<ActionResult<int>> Post([FromRoute] int clientId, [FromBody] AddEditCampaign model)
         {
-            var response = await _campaignsService.SaveAsync(clientId, model);
+            if (clientId != model.ClientId) return BadRequest("Campaign ClientId does not match route ClientId");
+            
+            var response = await _campaignService.SaveAsync(model);
             return Ok(response);
         }
     }
