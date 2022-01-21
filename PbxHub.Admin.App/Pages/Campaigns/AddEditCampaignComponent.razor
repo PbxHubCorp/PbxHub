@@ -18,9 +18,34 @@
                                   Immediate="true"
                                   Variant="Variant.Outlined"/>
                 </MudItem>
-                <MudItem xs="12">
-                    @* <MudDatePicker @bind-Value="Model.StartDateTime" PickerVariant="PickerVariant.Inline" Label="Start Time" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"/> *@
+                <MudItem xs="6">
+                    <MudDatePicker @bind-Date="AddEditModel.StartDate" Label="Start Date"
+                                   For="@(() => AddEditModel.StartDate)"
+                                   Validation="@(AddEditCampaignValidator.ValidateValue)"
+                                   MinDate="DateTime.Today"
+                                   PickerVariant="PickerVariant.Inline"
+                                   DateFormat="yyyy-MM-dd"
+                                   InputVariant="Variant.Outlined" Margin="Margin.Dense"/>
                 </MudItem>
+
+                <MudItem xs="6">
+
+                    <MudTimePicker
+                        @bind-Time="AddEditModel.StartTime" Label="Start Time"
+                        For="@(() => AddEditModel.StartTime)"
+                        Validation="@(AddEditCampaignValidator.ValidateValue)"
+                        TimeFormat="hh:mm tt"
+                        InputVariant="Variant.Outlined" Margin="Margin.Dense"/>
+                </MudItem>
+
+                @* <MudItem xs="12"> *@
+                @*     <MudTextField @bind-Value="AddEditModel.Priority" Label="Name" *@
+                @*                   For="@(() => AddEditModel.Priority)" *@
+                @*                   Validation="@(AddEditCampaignValidator.ValidateValue)" *@
+                @*                   Immediate="true" *@
+                @*                   Variant="Variant.Outlined"/> *@
+                @* </MudItem> *@
+
                 <MudItem xs="12">
                     <MudSelect Label="Campaign Type" @bind-Value="AddEditModel.CampaignType"
                                For="@(() => AddEditModel.CampaignType)"
@@ -33,31 +58,24 @@
                         }
                     </MudSelect>
                 </MudItem>
-
-                <MudItem xs="12">
-                    <MudGrid >
-                        <MudItem xs="5">
-                            <MudText>Agent Selection Types</MudText>
-                        </MudItem>
-                        <MudItem xs="7">
-                            <MudRadioGroup @bind-SelectedOption="AddEditModel.AgentSelectionType"
-                                           For="() => AddEditModel.AgentSelectionType"
-                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
-                                           Immediate="true">
-
-                                <MudRadio Option="@(AgentSelectionType.Queue)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Queue.ToString()</MudRadio>
-                                <MudRadio Option="@(AgentSelectionType.Postback)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Postback.ToString()</MudRadio>
-                            </MudRadioGroup>
-                        </MudItem>
-                    </MudGrid>
+                
+                <MudItem xs="12" >
+                    <MudText>Agent Selection Type:</MudText>
+                    <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+                    <MudRadioGroup @bind-SelectedOption="AddEditModel.AgentSelectionType"
+                                   For="@(() => AddEditModel.AgentSelectionType)"
+                                   Validation="@(AddEditCampaignValidator.ValidateValue)">
+                        <MudRadio Option="@(AgentSelectionType.Queue)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Queue.ToString()</MudRadio>
+                        <MudRadio Option="@(AgentSelectionType.Postback)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Postback.ToString()</MudRadio>
+                    </MudRadioGroup>
                 </MudItem>
 
                 <MudItem xs="12">
                     <MudTextField @bind-Value="AddEditModel.CallerId" Label="CallerId #"
-                                  For="() => AddEditModel.CallerId"
-                                  Format="+# (###) ###-####"
+                                  For="@(() => AddEditModel.CallerId)"
                                   Validation="@(AddEditCampaignValidator.ValidateValue)"
                                   Immediate="true"
+                                  Format="+# (###) ###-####"
                                   Margin="Margin.Dense" Variant="Variant.Outlined"/>
                 </MudItem>
             </MudGrid>
