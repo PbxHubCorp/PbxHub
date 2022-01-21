@@ -29,8 +29,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
             }
             catch (Exception e)
             {
-                dispatcher.Dispatch(new NotificationsAction.Add(e.Message, NotificationType.Error));
-                dispatcher.Dispatch(new CampaignAddEditAction.Failure(e.Message));
+                dispatcher.Dispatch(new CampaignAddEditAction.Failure("A server error occurred. Unable to get save campaign!"));
             }
         }
     }

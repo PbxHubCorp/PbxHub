@@ -28,7 +28,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
             }
             catch (Exception e)
             {
-                dispatcher.Dispatch(new CampaignDeleteAction.Failure("Failed to remove Campaign!"));
+                dispatcher.Dispatch(new CampaignDeleteAction.Failure("A server error occurred. Failed to remove Campaign!"));
             }
         }
     }
