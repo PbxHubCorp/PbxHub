@@ -22,6 +22,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
     public record CampaignGetAllAction(int ClientId)
     {
         public record Success(List<Campaign> Campaigns);
+
         public record Failure(string ErrorMessage);
     }
 
@@ -32,6 +33,13 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
         public record Failure(string ErrorMessage);
     }
 
+    public record CampaignDeleteAction(Campaign Campaign)
+    {
+        public record Success();
+
+        public record Failure(string ErrorMessage);
+    }
+    
     #endregion
 
     public static class CampaignsReducers
@@ -77,6 +85,29 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
             CampaignState state,
             CampaignAddEditAction.Failure _
         ) => state with { IsLoading = false };
+
+        #endregion
+
+        #region Delete
+
+        [ReducerMethod]
+        public static CampaignState OnDeleteCampaignAction(
+            CampaignState state,
+            CampaignDeleteAction _
+        ) => state with { IsLoading = true };
+        
+        [ReducerMethod]
+        public static CampaignState OnDeleteCampaignAction(
+            CampaignState state,
+            CampaignDeleteAction.Success _
+        ) => state with { IsLoading = false };
+
+        [ReducerMethod]
+        public static CampaignState OnDeleteCampaignAction(
+            CampaignState state,
+            CampaignDeleteAction.Failure _
+        ) => state with { IsLoading = false };
+
 
         #endregion
     }
