@@ -1,8 +1,10 @@
-﻿@using PbxHub.Admin.App.Dialogs.Clients
+﻿@page "/clients"
+
+@using PbxHub.Admin.App.Dialogs.Clients
 @using PbxHub.Admin.Components.Clients
 @using PbxHub.Common.Clients
 
-@page "/clients"
+@inherits ClientsBase
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
@@ -14,18 +16,75 @@
 <MudGrid>
     <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
         <MudItem xs="12" sm="6">
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Client</MudButton>
         </MudItem>
         <MudItem xs="12">
             <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
         </MudItem>
     </AuthorizeView>
     <MudItem xs="12" Class="sub-content">
-        @if (IsProcessing)
+        @if (@State.Value.IsLoading)
         {
             <DataLoading />
         }
-        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+        else
+        {
+            <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
+                      Virtualize="true" Style="width:100%;"
+                      Items="@State.Value.Clients">
+
+                <ToolBarContent>
+                    <MudText Typo="Typo.h6">Clients</MudText>
+                    <MudSpacer />
+
+                    <MudTextField T="string" @bind-Value="@SearchString" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                                  DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+
+                </ToolBarContent>
+
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel SortLabel="client_name" T="Client">Name</MudTableSortLabel></MudTh>
+                    <MudTh>Key Status</MudTh>
+                    <MudTh><MudTableSortLabel SortLabel="admin_email" T="Client">Admin Email</MudTableSortLabel></MudTh>
+                    <MudTh>Dedicated PBX</MudTh>
+                    <MudTh>Call History</MudTh>
+                    <MudTh>Call Recording</MudTh>
+                    <MudTh />
+                </HeaderContent>
+
+                <RowTemplate>
+                    <MudTd DataLabel="Name">
+                        <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">@context.clientName</MudLink>
+                    </MudTd>
+                    <MudTd DataLabel="Key Status">@context.keyEnabled</MudTd>
+                    <MudTd DataLabel="Admin Email">@context.administratorEmail</MudTd>
+                    <MudTd DataLabel="Dedicated PBX">@context.dedicatedPbx</MudTd>
+                    <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
+                    <MudTd DataLabel="Call Recording">@(context.callRecording? "Yes" : "No")</MudTd>
+                    <MudTd Class="action">
+                        <MudTooltip Text="@("Edit Client")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                        </MudTooltip>
+                        <MudTooltip Text="@("Delete Client")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
+                        </MudTooltip>
+                    </MudTd>
+                </RowTemplate>
+
+                <NoRecordsContent>
+                    <MudText>No Clients Found</MudText>
+                </NoRecordsContent>
+
+                <LoadingContent>
+                    <MudText>Loading...</MudText>
+                </LoadingContent>
+
+                <PagerContent>
+                    <MudTablePager />
+                </PagerContent>
+            </MudTable>
+        }
+        @*<AuthorizeView Roles="@(UserRole.Administrator.ToString())">
             <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="true" ToolTips="@ToolTips"
                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
                         OnEditClient="EditClient" OnDeleteClient="DeleteClient" />
@@ -33,13 +92,13 @@
         <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString() + ", " + UserRole.CustomerService.ToString())">
             <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="false" ToolTips="@ToolTips"
                         OnEditClient="EditClient" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-        </AuthorizeView>
+        </AuthorizeView>*@
     </MudItem>
 </MudGrid>
 
 @code
 {
-    [CascadingParameter]
+    @*[CascadingParameter]
     public Task<AuthenticationState> AuthenticationState { get; set; }
 
     [CascadingParameter]
@@ -136,5 +195,5 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
-    }
+    }*@
 }
