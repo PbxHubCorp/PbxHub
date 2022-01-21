@@ -56,11 +56,12 @@ namespace PbxHubApi.Repositories
         Task UpdateAsync(AddEditCampaign model);
         
         /// <summary>
-        /// Archives campaign
+        /// Archives campaign for client
         /// </summary>
-        /// <param name="model"></param>
+        /// <param name="clientId"></param>
+        /// <param name="campaignId"></param>
         /// <returns></returns>
-        Task DeleteAsync(Campaign model);
+        Task DeleteAsync(int clientId, int campaignId);
     }
 
     public class CampaignRepository : ICampaignRepository
@@ -153,9 +154,17 @@ namespace PbxHubApi.Repositories
         }
 
 
-        public Task DeleteAsync(Campaign model)
+        public async Task DeleteAsync(int clientId, int campaignId)
         {
-            throw new NotImplementedException();
+            var entity = await _pbxDbContext.OutboundDialPlans.FindAsync(campaignId);
+            
+            if (entity.Archived) return;
+            
+            entity.Archived = true;
+            entity.ArchivedDate = DateTime.UtcNow;
+            
+            _pbxDbContext.Entry(entity).CurrentValues.SetValues(entity);
+            await _pbxDbContext.SaveChangesAsync();
         }
 
         private static Campaign FromEntity(OutboundDialPlan entity)
@@ -168,6 +177,7 @@ namespace PbxHubApi.Repositories
                 CallerId = entity.CallerId,
                 StartDialDate = entity.StartDialDate.ToLocalTime(),
                 IsComplete = entity.Complete,
+                Archived = entity.Archived
             };
     }
 }

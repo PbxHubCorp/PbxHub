@@ -381,6 +381,8 @@ namespace PbxHubApi.Database.Contexts.SqlServer
                 entity.Property(e => e.RingTime).HasDefaultValueSql("((41))");
 
                 entity.Property(e => e.StartDialDate).HasDefaultValueSql("(getutcdate())");
+
+                entity.Property(e => e.Archived).HasDefaultValueSql("((0))");
             });
 
             modelBuilder.Entity<OutboundDialPlanVariable>(entity =>

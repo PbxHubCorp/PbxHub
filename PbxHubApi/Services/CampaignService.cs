@@ -23,6 +23,14 @@ namespace PbxHubApi.Services
         /// <param name="model"></param>
         /// <returns></returns>
         Task<Response<int>> SaveAsync(AddEditCampaign model);
+
+        /// <summary>
+        /// Archives a campaign for Client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="campaignId"></param>
+        /// <returns></returns>
+        Task<Response> DeleteAsync(int clientId, int campaignId);
     }
 
     public class CampaignService : ICampaignService
@@ -46,7 +54,7 @@ namespace PbxHubApi.Services
             catch (Exception e)
             {
                 // TODO: add logging
-                return Response<List<Campaign>>.Failed(e.Message);
+                return Response<List<Campaign>>.Failed("An error occured on the server. Unable to get Campaigns.");
             }
         }
 
@@ -86,6 +94,19 @@ namespace PbxHubApi.Services
             {
                 // TODO: add logging
                 return Response<int>.Failed("An error occured on the server. Unable to update campaign.");
+            }
+        }
+
+        public async Task<Response> DeleteAsync(int clientId, int campaignId)
+        {
+            try
+            {
+                await _campaignRepo.DeleteAsync(clientId, campaignId);
+                return Response.Success("Campaign removed successfully!");
+            }
+            catch (Exception e)
+            {
+                return Response.Failed("Unable to archive campaign.");
             }
         }
 

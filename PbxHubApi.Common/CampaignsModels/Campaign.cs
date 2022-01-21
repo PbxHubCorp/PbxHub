@@ -11,7 +11,7 @@ namespace PbxHubApi.Common.CampaignsModels
         public long CallerId { get; set; }
         public DateTime StartDialDate { get; set; }
         public bool IsComplete { get; set; }
-        public bool IsArchived { get; set; } = false;
+        public bool Archived { get; set; }
         public bool HasRun { get; set; } = false;
     }
 }
