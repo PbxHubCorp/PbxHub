@@ -21,11 +21,13 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IClientsService
     {
+        public Task<Response<List<Client>>> GetClientsAsync(int clientId);
+        public Task<Response<int>> CreateClientAsync(AddEditClientCommand model);
+
         Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Client>> GetClients();
         Task<(IEnumerable<Client>, int)> GetClients(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Client>> GetClients(int clientId);
-        public Task<Response<List<Client>>> GetClientsAsync(int clientId);
         Task<(Client, string)> CreateClient(Client client);
         Task<Client> GetClient(int clientId);
         Task<(Client, string)> UpdateClient(int clientId, Client client);
@@ -61,6 +63,28 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
+
+        public async Task<Response<List<Client>>> GetClientsAsync(int clientId)
+        {
+            if (clientId == 0)
+            {
+                return await _httpClient.GetJsonAsync<Response<List<Client>>>(ClientsEndpoints.GetList());
+            }
+            else
+            {
+                return await _httpClient.GetJsonAsync<Response<List<Client>>>(ClientsEndpoints.GetList(clientId));
+            }
+        }
+
+        public async Task<Response<int>> CreateClientAsync(AddEditClientCommand model)
+            => await _httpClient.PostJsonAsync<Response<int>>(ClientsEndpoints.Create(), model);
+        
+
+
+
+
+
+
 
         public async Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText)
         {
@@ -112,18 +136,6 @@ namespace PbxHub.Admin.App.Services
             }
 
             return response.Data;
-        }
-
-        public async Task<Response<List<Client>>> GetClientsAsync(int clientId)
-        {
-            if (clientId == 0)
-            {
-                return await _httpClient.GetJsonAsync<Response<List<Client>>>(ClientsEndpoints.GetList());
-            }
-            else
-            {
-                return await _httpClient.GetJsonAsync<Response<List<Client>>>(ClientsEndpoints.GetList(clientId));
-            }
         }
 
         public async Task<(Client, string)> CreateClient(Client client)

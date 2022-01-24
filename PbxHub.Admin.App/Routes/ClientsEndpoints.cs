@@ -5,5 +5,6 @@
         public const string ClientsApiUrlBase = @"/api/Clients";
         public static string GetList() => $"{ClientsApiUrlBase}";
         public static string GetList(int clientId) => $"{ClientsApiUrlBase}/{clientId}";
+        public static string Create() => $"{ClientsApiUrlBase}/";
     }
 }

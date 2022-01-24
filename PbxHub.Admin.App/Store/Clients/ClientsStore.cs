@@ -25,7 +25,7 @@ namespace PbxHub.Admin.App.Store.Clients
         public record Failure(string ErrorMessage);
     }
 
-    public record ClientAddEditAction(Client Model)
+    public record ClientAddEditAction(AddEditClientCommand Model)
     {
         public record Success();
         public record Failure(string ErrorMessage);
