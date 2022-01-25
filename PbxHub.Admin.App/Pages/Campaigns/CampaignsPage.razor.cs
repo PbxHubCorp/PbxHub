@@ -63,24 +63,14 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected async Task OnEditCampaign(Campaign context)
         {
             var parameters = new DialogParameters { ["ClientId"] = ClientId };
-
-            var editModel = new AddEditCampaignCommand()
-            {
-                Id = context.Id,
-                Name = context.Name,
-                ClientId = context.ClientId,
-                CallerId = context.CallerId,
-                // CampaignType = context,
-                // PostbackUrl = context.P
-                // AgentSelectionType
-                StartDateTime = context.StartDialDate
-            };
-
+            
+            var editModel = AddEditCampaignCommand.FromModel(context);
+            
             parameters.Add("AddEditModel", editModel);
-
+            
             var dialog = DialogService.Show<AddEditCampaignDialog>(null, parameters);
             var result = await dialog.Result;
-
+            
             if (result.Data is AddEditCampaignCommand editCampaign)
             {
                 Dispatcher.Dispatch(new CampaignAddEditAction(editCampaign));

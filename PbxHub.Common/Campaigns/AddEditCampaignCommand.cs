@@ -2,6 +2,7 @@ using System;
 using FluentValidation;
 using PbxHub.Common.Campaigns.Enums;
 using PbxHub.Common.Shared.Validation;
+using PbxHub.Common.Sounds;
 
 namespace PbxHub.Common.Campaigns
 {
@@ -13,17 +14,19 @@ namespace PbxHub.Common.Campaigns
 
         private DateTime? _startDateTime;
 
-        public DateTime StartDateTime
+        public DateTime StartDialDate
         {
             get => _startDateTime ?? StartDate.GetValueOrDefault() + StartTime.GetValueOrDefault();
             set => _startDateTime = value;
         }
 
-        public DateTime? StartDate { get; set; } = default;
+        public SoundFile SoundFile { get; set; }
+        public DateTime? StartDate { get; set; }
 
-        public TimeSpan? StartTime { get; set; } = default;
+        public TimeSpan? StartTime { get; set; }
         //priority
 
+        public int DialPlanId { get; set; }
         public CampaignType CampaignType { get; set; }
         //soundfile
 
@@ -34,6 +37,23 @@ namespace PbxHub.Common.Campaigns
         //queue
         public long CallerId { get; set; }
         //callerIdPool
+
+        public static AddEditCampaignCommand FromModel(Campaign model)
+            => new()
+            {
+                Id = model.Id,
+                Name = model.Name,
+                ClientId = model.ClientId,
+                CallerId = model.CallerId,
+                DialPlanId = model.DialPlanId,
+                // CampaignType = context,
+                // AgentSelectionType
+                PostbackUrl = model.PostbackUrl,
+                SoundFile = model.SoundFile,
+                StartDialDate = model.StartDialDate, 
+                StartDate = model.StartDialDate.Date,
+                StartTime = model.StartDialDate.TimeOfDay
+            };
     }
 
     public class AddEditCampaignValidator : BaseValidator<AddEditCampaignCommand>
@@ -45,22 +65,22 @@ namespace PbxHub.Common.Campaigns
 
             RuleFor(x => x.Name)
                 .NotEmpty()
-                .Length(3, 200);
+                .Length(3, 150);
 
-            RuleFor(x => x.StartDateTime)
-                .GreaterThan(_ => DateTime.Now);
+            // RuleFor(x => x.StartDateTime)
+            //     .GreaterThan(_ => DateTime.Now);
 
-            RuleFor(x => x.StartDate)
-                .NotEmpty()
-                .GreaterThanOrEqualTo(_ => DateTime.Today);
-
-            When(x => x.StartDate.HasValue && x.StartDate.Value.Date.Equals(DateTime.Today),
-                () =>
-                {
-                    RuleFor(x => x.StartTime)
-                        .NotEmpty()
-                        .GreaterThan(_ => DateTime.Now.TimeOfDay);
-                });
+            // RuleFor(x => x.StartDate)
+            //     .NotEmpty()
+            //     .GreaterThanOrEqualTo(_ => DateTime.Today);
+            //
+            // When(x => x.StartDate.HasValue && x.StartDate.Value.Date.Equals(DateTime.Today),
+            //     () =>
+            //     {
+            //         RuleFor(x => x.StartTime)
+            //             .NotEmpty()
+            //             .GreaterThan(_ => DateTime.Now.TimeOfDay);
+            //     });
 
             RuleFor(x => x.CampaignType)
                 .NotEmpty()
