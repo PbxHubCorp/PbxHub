@@ -4,6 +4,7 @@ using PbxHub.Admin.App.Wrapped;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
+using PbxHub.Admin.App.Extensions;
 using PbxHub.Admin.App.Routes;
 
 namespace PbxHub.Admin.App.Services
@@ -12,22 +13,25 @@ namespace PbxHub.Admin.App.Services
     {
         public Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId);
         public Task<Response<int>> SaveAsync(int clientId, AddEditCampaignCommand model);
+        public Task<Response> DeleteAsync(Campaign campaign);
     }
 
     public class CampaignService : ICampaignService
     {
         private readonly HttpClient _httpClient;
 
-        public CampaignService(HttpClient httpClient)
-        {
-            _httpClient = httpClient;
-        }
+        public CampaignService(HttpClient httpClient) => _httpClient = httpClient;
 
         public async Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId)
             => await _httpClient.GetJsonAsync<Response<List<Campaign>>>(CampaignsEndpoints.GetAll(clientId));
 
         public async Task<Response<int>> SaveAsync(int clientId, AddEditCampaignCommand model)
             => await _httpClient.PostJsonAsync<Response<int>>(CampaignsEndpoints.Save(clientId), model);
+
+        public async Task<Response> DeleteAsync(Campaign campaign)
+            => await _httpClient
+                .DeleteAsync(CampaignsEndpoints.Delete(campaign.ClientId, campaign.Id))
+                .ToResponse();
     }
 
     #region MockService
@@ -54,6 +58,12 @@ namespace PbxHub.Admin.App.Services
         {
             throw new System.NotImplementedException();
         }
+
+        public Task<Response> DeleteAsync(Campaign campaign)
+        {
+            throw new System.NotImplementedException();
+        }
     }
+
     #endregion
 }
