@@ -68,16 +68,16 @@ namespace PbxHubApi.Services
                 if (model.Id == 0)
                 {
                     var assignedDialPlanId = await _campaignRepo.GetDialPlanIdForTypeAsync(model.CampaignType, model.AgentSelectionType);
-
-                    if (model.CampaignType == CampaignTypeType.MachineDetectionLeaveAutomatedMessage &&
-                        model.AgentSelectionType == AgentSelectionType.Queue && model.SoundFile != null)
-                    {
-                        await _campaignRepo.AddSoundFileVariableAsync(model);
-                    }
-
+                    
                     var addModelWithDialPlan =
                         AddEditCampaignWithDialPlan.Create(assignedDialPlanId, addEditCampaign: model);
+                    
                     var newCampaignId = await _campaignRepo.AddAsync(addModelWithDialPlan);
+                    
+                    if (model.HasAmdSoundFile())
+                    {
+                        await _campaignRepo.AddSoundFileToCampaignAsync(model, newCampaignId);
+                    }
 
                     return Response<int>.Success(newCampaignId);
                 }
@@ -87,6 +87,7 @@ namespace PbxHubApi.Services
                 if (dto == null) return Response<int>.Failed("Campaign Not Found!");
 
                 await _campaignRepo.UpdateAsync(model);
+                
 
                 return Response<int>.Success(model.Id, "Campaign Updated");
             }

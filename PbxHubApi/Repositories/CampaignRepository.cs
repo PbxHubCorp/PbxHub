@@ -3,10 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Internal;
 using PbxHubApi.Common.CampaignsModels;
 using PbxHubApi.Common.CampaignsModels.Enums;
+using PbxHubApi.Common.SoundModels;
+using PbxHubApi.Database.Contexts.Postgresql;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
+using PbxHubApi.Services;
 
 namespace PbxHubApi.Repositories
 {
@@ -18,14 +22,14 @@ namespace PbxHubApi.Repositories
         /// <param name="clientId"></param>
         /// <returns></returns>
         Task<List<Campaign>> GetAllAsync(int clientId);
-        
+
         /// <summary>
         /// Gets campaign by Id
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
         Task<Campaign> GetByIdAsync(int id);
-        
+
         /// <summary>
         /// Gets dialplan based on campaign type and agent selection
         /// </summary>
@@ -33,28 +37,29 @@ namespace PbxHubApi.Repositories
         /// <param name="agentSelectionType"></param>
         /// <returns></returns>
         Task<int> GetDialPlanIdForTypeAsync(CampaignTypeType campaignType, AgentSelectionType agentSelectionType);
-        
+
         /// <summary>
         /// Saves new campaign for client
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
         Task<int> AddAsync(AddEditCampaignWithDialPlan model);
-        
+
         /// <summary>
         /// Saves sound file for campaign
         /// </summary>
         /// <param name="model"></param>
+        /// <param name="campaignId"></param>
         /// <returns></returns>
-        Task AddSoundFileVariableAsync(AddEditCampaign model);
-        
+        Task AddSoundFileToCampaignAsync(AddEditCampaign model, int campaignId);
+
         /// <summary>
         /// Updates campaign for client
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
         Task UpdateAsync(AddEditCampaign model);
-        
+
         /// <summary>
         /// Archives campaign for client
         /// </summary>
@@ -62,27 +67,71 @@ namespace PbxHubApi.Repositories
         /// <param name="campaignId"></param>
         /// <returns></returns>
         Task DeleteAsync(int clientId, int campaignId);
+
+        /// <summary>
+        /// Update Campaign's variable for AMDSoundID
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
+        Task UpsertSoundFileForCampaignAsync(AddEditCampaign model);
     }
 
     public class CampaignRepository : ICampaignRepository
     {
         private readonly SCdynePBXContext _pbxDbContext;
+        private readonly PCdynePBXSoundContext _soundDbContext;
+        private readonly ISoundFileService _soundFileService;
 
-        public CampaignRepository(SCdynePBXContext pbxDbContext)
+        public CampaignRepository(SCdynePBXContext pbxDbContext, PCdynePBXSoundContext soundDbContext,
+            ISoundFileService soundFileService)
         {
             _pbxDbContext = pbxDbContext;
+            _soundDbContext = soundDbContext;
+            _soundFileService = soundFileService;
         }
 
         public async Task<List<Campaign>> GetAllAsync(int clientId)
         {
-            var dialPlanCampaigns = await _pbxDbContext
-                .OutboundDialPlans
+            var dialPlanCampaigns = await _pbxDbContext.OutboundDialPlans
                 .AsNoTracking()
                 .Where(ob => ob.ClientId == clientId)
-                .Select(entity => FromEntity(entity))
+                .GroupJoin(
+                    _pbxDbContext.OutboundDialPlanVariables
+                        .AsNoTracking()
+                        .Where(x => x.Name == Campaign.AutomaticMachineDetectionVariableId),
+                    c => c.OutboundDialPlanId,
+                    dpVar => dpVar.OutboundDialPlanId,
+                    (campaign, campaignVars) => new { campaign, campaignVars })
+                .SelectMany(x => x.campaignVars.DefaultIfEmpty(),
+                    (campaign, campaignVars) => new
+                    {
+                        Campaign = campaign.campaign,
+                        SoundFileId = campaignVars.Value
+                    })
                 .ToListAsync();
 
-            return dialPlanCampaigns;
+            var soundIdGuids = dialPlanCampaigns
+                .Where(dpc => Guid.TryParse(dpc.SoundFileId, out _))
+                .Select(dpc => Guid.Parse(dpc.SoundFileId))
+                .ToList();
+
+            var soundFileDtos = await _soundDbContext.SoundFiles
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientId && soundIdGuids.Contains(x.SoundId))
+                .Select(x => SoundFileDto.ToDto(x))
+                .ToListAsync();
+
+            var campaigns = dialPlanCampaigns
+                .GroupJoin(
+                    soundFileDtos,
+                    dpc => dpc.SoundFileId,
+                    s => s.SoundId.ToString(),
+                    (dpc, soundFiles) => new { dpc, soundFiles })
+                .SelectMany(x => x.soundFiles.DefaultIfEmpty(), 
+                    (dpc, sf) => FromEntity(dpc.dpc.Campaign, sf))
+                .ToList();
+
+            return campaigns;
         }
 
         public async Task<Campaign> GetByIdAsync(int id)
@@ -91,7 +140,7 @@ namespace PbxHubApi.Repositories
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x => x.OutboundDialPlanId == id);
 
-            return FromEntity(entity);
+            return FromEntity(entity, null); //todo
         }
 
         public async Task<int> GetDialPlanIdForTypeAsync(CampaignTypeType campaignType,
@@ -132,11 +181,12 @@ namespace PbxHubApi.Repositories
             return entityEntry.Entity.OutboundDialPlanId;
         }
 
-        public async Task AddSoundFileVariableAsync(AddEditCampaign model)
+        public async Task AddSoundFileToCampaignAsync(AddEditCampaign model, int campaignId)
         {
             var campaignVariable = new OutboundDialPlanVariable
             {
-                Name = "AmdSoundId",
+                OutboundDialPlanId = campaignId,
+                Name = Campaign.AutomaticMachineDetectionVariableId,
                 Value = model.SoundFile.SoundId.ToString()
             };
 
@@ -148,26 +198,53 @@ namespace PbxHubApi.Repositories
             var entity = await _pbxDbContext.OutboundDialPlans
                 .FindAsync(model.Id);
 
+            // await UpsertSoundFileForCampaignAsync(model);
+
             _pbxDbContext.Entry(entity).CurrentValues.SetValues(model);
 
             await _pbxDbContext.SaveChangesAsync();
+        }
+
+        public async Task UpsertSoundFileForCampaignAsync(AddEditCampaign model)
+        {
+            var entity = await _pbxDbContext.OutboundDialPlanVariables
+                .Where(x => x.OutboundDialPlanId == model.Id && x.Name == Campaign.AutomaticMachineDetectionVariableId)
+                .FirstAsync();
+
+            if (entity == null)
+            {
+                if (model.HasAmdSoundFile())
+                {
+                    await AddSoundFileToCampaignAsync(model, model.Id);    
+                }
+                
+                return;
+            }
+
+            //else update the sound file
+            if (Guid.TryParse(entity.Value, out var soundFileGuid) && soundFileGuid != model.SoundFile.SoundId)
+            {
+                entity.Value = model.SoundFile.SoundId.ToString();
+                _pbxDbContext.Entry(entity).State = EntityState.Modified;
+                await _pbxDbContext.SaveChangesAsync();
+            }
         }
 
 
         public async Task DeleteAsync(int clientId, int campaignId)
         {
             var entity = await _pbxDbContext.OutboundDialPlans.FindAsync(campaignId);
-            
+
             if (entity.Archived) return;
-            
+
             entity.Archived = true;
             entity.ArchivedDate = DateTime.UtcNow;
-            
+
             _pbxDbContext.Entry(entity).CurrentValues.SetValues(entity);
             await _pbxDbContext.SaveChangesAsync();
         }
 
-        private static Campaign FromEntity(OutboundDialPlan entity)
+        private static Campaign FromEntity(OutboundDialPlan entity, SoundFileDto soundFileDto)
             => new()
             {
                 Id = entity.OutboundDialPlanId,
@@ -177,7 +254,8 @@ namespace PbxHubApi.Repositories
                 CallerId = entity.CallerId,
                 StartDialDate = entity.StartDialDate.ToLocalTime(),
                 IsComplete = entity.Complete,
-                Archived = entity.Archived
+                Archived = entity.Archived,
+                SoundFile = soundFileDto
             };
     }
 }

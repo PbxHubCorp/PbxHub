@@ -1,4 +1,5 @@
 ﻿using System;
+using PbxHubApi.Common.SoundModels;
 
 namespace PbxHubApi.Common.CampaignsModels
 {
@@ -10,8 +11,11 @@ namespace PbxHubApi.Common.CampaignsModels
         public int DialPlanId { get; set; }
         public long CallerId { get; set; }
         public DateTime StartDialDate { get; set; }
+        public SoundFileDto SoundFile { get; set; }
         public bool IsComplete { get; set; }
         public bool Archived { get; set; }
         public bool HasRun { get; set; } = false;
+
+        public const string AutomaticMachineDetectionVariableId = "AmdSoundId";
     }
 }

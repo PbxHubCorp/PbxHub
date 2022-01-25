@@ -7,7 +7,7 @@ using PbxHubApi.Services;
 
 namespace PbxHubApi.Controllers
 {
-    // [Authorize]
+    [Authorize]
     [Route("api/[controller]/{clientId}")]
     [ApiController]
     public class CampaignsController : ControllerBase

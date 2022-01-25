@@ -1,7 +1,6 @@
 ﻿using System;
 using PbxHubApi.Common.CampaignsModels.Enums;
 using PbxHubApi.Common.SoundModels;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.CampaignsModels
 {
@@ -26,6 +25,9 @@ namespace PbxHubApi.Common.CampaignsModels
         //queue
         public long CallerId { get; set; }
         //callerIdPool
+
+        public bool HasAmdSoundFile() => CampaignType == CampaignTypeType.MachineDetectionLeaveAutomatedMessage &&
+                                         AgentSelectionType == AgentSelectionType.Queue && SoundFile != null;
     }
 
     public class AddEditCampaignWithDialPlan
