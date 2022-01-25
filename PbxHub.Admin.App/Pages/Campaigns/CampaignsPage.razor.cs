@@ -20,7 +20,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected DeleteMessageBox MessageBox { get; set; }
         protected string MessageText { get; set; }
 
-        protected string SearchString = null;
+        protected string SearchString;
         protected bool? ShowCompleted;
         protected bool? ShowArchived;
 
@@ -50,35 +50,16 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         
         protected static string ToYesNo(bool value) => value ? "YES" : "NO";
 
-        protected async Task OnAddCampaign()
+        protected Task OnAddCampaign()
         {
             Dispatcher.Dispatch(new CampaignAddEditAction.Add());
-            // var parameters = new DialogParameters { ["ClientId"] = ClientId };
-            // var dialog = DialogService.Show<AddEditCampaignDialog>(null, parameters);
-            // var result = await dialog.Result;
-            //
-            // if (result.Data is AddEditCampaignCommand addCampaign)
-            // {
-                // Dispatcher.Dispatch(new CampaignAddEditAction(addCampaign));
-            // }
+            return Task.CompletedTask;
         }
 
-        protected async Task OnEditCampaign(Campaign context)
+        protected Task OnEditCampaign(Campaign context)
         {
             Dispatcher.Dispatch(new CampaignAddEditAction.Edit(context));
-            // var parameters = new DialogParameters { ["ClientId"] = ClientId };
-            //
-            // var editModel = AddEditCampaignCommand.FromModel(context);
-            //
-            // parameters.Add("AddEditModel", editModel);
-            //
-            // var dialog = DialogService.Show<AddEditCampaignDialog>(null, parameters);
-            // var result = await dialog.Result;
-            //
-            // if (result.Data is AddEditCampaignCommand editCampaign)
-            // {
-            //     Dispatcher.Dispatch(new CampaignAddEditAction(editCampaign));
-            // }
+            return Task.CompletedTask;
         }
 
         protected async Task OnDeleteCampaign(Campaign context)

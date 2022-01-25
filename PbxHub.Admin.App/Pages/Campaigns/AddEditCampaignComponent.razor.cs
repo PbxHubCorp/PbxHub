@@ -2,12 +2,16 @@
 using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
+using PbxHub.Admin.App.Dialogs.Shared;
 using PbxHub.Common.Campaigns;
+using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
     public class AddEditCampaignBase : FluxorComponent
     {
+        [Inject] protected IDialogService DialogService { get; set; }
+        
         [Parameter]
         public EventCallback<AddEditCampaignCommand> OnSubmit { get; set; }
         
@@ -15,7 +19,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         public EventCallback OnCancel { get; set; }
 
         [Parameter] public AddEditCampaignCommand AddEditModel { get; set; } = new();
-        
+
         protected MudForm Form { get; set; }
         protected readonly AddEditCampaignValidator AddEditCampaignValidator = new();
 
@@ -28,8 +32,6 @@ namespace PbxHub.Admin.App.Pages.Campaigns
 
         private void Init()
         {
-            // AddEditModel = State.Value.AddEditModel ?? new();
-            //TODO: Get SoundFiles
         }
         
         protected async Task OnSubmitHandler()
@@ -45,6 +47,21 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected async Task OnCancelHandler()
         {
             await OnCancel.InvokeAsync();
+        }
+        
+        protected async Task OnSetSoundFile()
+        {
+            var dialogOptions = new DialogOptions() { MaxWidth = MaxWidth.Medium, FullWidth = true };
+            var parameters = new DialogParameters { ["ClientId"] = AddEditModel.ClientId, ["CurrentSound"] = AddEditModel.SoundFile};
+            var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters, dialogOptions);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            AddEditModel.SoundFile = (GreetingSound)result.Data;
         }
         
     }

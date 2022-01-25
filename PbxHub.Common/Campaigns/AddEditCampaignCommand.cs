@@ -20,7 +20,7 @@ namespace PbxHub.Common.Campaigns
             set => _startDateTime = value;
         }
 
-        public SoundFile SoundFile { get; set; }
+        public GreetingSound SoundFile { get; set; }
         public DateTime? StartDate { get; set; }
 
         public TimeSpan? StartTime { get; set; }
@@ -54,7 +54,7 @@ namespace PbxHub.Common.Campaigns
                 // CampaignType = context,
                 // AgentSelectionType
                 PostbackUrl = model.PostbackUrl,
-                SoundFile = model.SoundFile,
+                SoundFile = model.SoundFile == null ? null : GreetingSound.FromSoundFile(model.SoundFile),
                 StartDialDate = model.StartDialDate, 
                 StartDate = model.StartDialDate.Date,
                 StartTime = model.StartDialDate.TimeOfDay
@@ -98,11 +98,11 @@ namespace PbxHub.Common.Campaigns
             RuleFor(x => x.CallerId)
                 .NotEmpty();
 
-            // When(x => x.CampaignType == CampaignType.MachineDetectionLeaveAutomatedMessage, () =>
-            // {
-            //     RuleFor(x => x.SoundFile)
-            //         .NotEmpty();
-            // });
+            When(x => x.CampaignType == CampaignType.MachineDetectionLeaveAutomatedMessage, () =>
+            {
+                RuleFor(x => x.SoundFile.soundId)
+                    .NotEmpty();
+            });
 
             // When(x => x.AgentSelectionType == AgentSelectionType.Postback,
             //     () => { RuleFor(x => x.PostbackUrl).NotEmpty(); });

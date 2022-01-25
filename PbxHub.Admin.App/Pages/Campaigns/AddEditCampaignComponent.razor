@@ -64,10 +64,12 @@
                 <MudItem xs="12">
                     <MudTextField @bind-Value="AddEditModel.SoundFile" Label="Sound File"
                                   ReadOnly="true"
+                                  Text="@(AddEditModel.SoundFile?.soundFile ?? string.Empty)"
                                   For="@(() => AddEditModel.SoundFile)"
                                   Variant="Variant.Outlined" 
                                   Adornment="Adornment.End"
                                   AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                  OnAdornmentClick="@(OnSetSoundFile)"
                                   AdornmentColor="Color.Info"/>
                 </MudItem>
 
