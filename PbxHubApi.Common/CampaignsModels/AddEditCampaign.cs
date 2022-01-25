@@ -16,7 +16,7 @@ namespace PbxHubApi.Common.CampaignsModels
 
         public CampaignTypeType CampaignType { get; set; }
 
-        public SoundFileDto SoundFile { get; set; }
+        public GreetingSound SoundFile { get; set; }
 
         public AgentSelectionType AgentSelectionType { get; set; }
 
@@ -42,7 +42,7 @@ namespace PbxHubApi.Common.CampaignsModels
 
         public CampaignTypeType CampaignType { get; }
 
-        public SoundFileDto SoundFile { get; }
+        public GreetingSound SoundFile { get; }
 
         public AgentSelectionType AgentSelectionType { get; }
 
@@ -54,7 +54,7 @@ namespace PbxHubApi.Common.CampaignsModels
         //callerIdPool
         public AddEditCampaignWithDialPlan(int dialPlanId, int clientId, string name, DateTime startDateTime,
             CampaignTypeType campaignType, AgentSelectionType agentSelectionType, long callerId,
-            string postbackUrl = null, SoundFileDto soundFile = null)
+            string postbackUrl, GreetingSound soundFile)
         {
             DialPlanId = dialPlanId;
             ClientId = clientId;

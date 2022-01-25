@@ -127,7 +127,7 @@ namespace PbxHubApi.Repositories
                     dpc => dpc.SoundFileId,
                     s => s.SoundId.ToString(),
                     (dpc, soundFiles) => new { dpc, soundFiles })
-                .SelectMany(x => x.soundFiles.DefaultIfEmpty(), 
+                .SelectMany(x => x.soundFiles.DefaultIfEmpty(),
                     (dpc, sf) => FromEntity(dpc.dpc.Campaign, sf))
                 .ToList();
 
@@ -138,9 +138,26 @@ namespace PbxHubApi.Repositories
         {
             var entity = await _pbxDbContext.OutboundDialPlans
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.OutboundDialPlanId == id);
+                .FirstOrDefaultAsync(ob => ob.OutboundDialPlanId == id);
 
-            return FromEntity(entity, null); //todo
+            if (entity == null) return null;
+            
+            var amdSoundVariable = await _pbxDbContext.OutboundDialPlanVariables
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.OutboundDialPlanId == entity.OutboundDialPlanId && x.Name == Campaign.AutomaticMachineDetectionVariableId);
+
+            if (amdSoundVariable != null && Guid.TryParse(amdSoundVariable.Value, out var soundIdGuid))
+            {
+                var soundFileDto = await _soundDbContext.SoundFiles
+                    .AsNoTracking()
+                    .Where(x => x.SoundId == soundIdGuid)
+                    .Select(x => SoundFileDto.ToDto(x))
+                    .FirstOrDefaultAsync();
+                
+                return FromEntity(entity, soundFileDto); 
+            }
+
+            return FromEntity(entity, null);
         }
 
         public async Task<int> GetDialPlanIdForTypeAsync(CampaignTypeType campaignType,
@@ -198,10 +215,12 @@ namespace PbxHubApi.Repositories
             var entity = await _pbxDbContext.OutboundDialPlans
                 .FindAsync(model.Id);
 
-            // await UpsertSoundFileForCampaignAsync(model);
+            if (model.HasAmdSoundFile())
+            {
+                await UpsertSoundFileForCampaignAsync(model);    
+            }
 
             _pbxDbContext.Entry(entity).CurrentValues.SetValues(model);
-
             await _pbxDbContext.SaveChangesAsync();
         }
 
@@ -209,19 +228,20 @@ namespace PbxHubApi.Repositories
         {
             var entity = await _pbxDbContext.OutboundDialPlanVariables
                 .Where(x => x.OutboundDialPlanId == model.Id && x.Name == Campaign.AutomaticMachineDetectionVariableId)
-                .FirstAsync();
+                .FirstOrDefaultAsync();
 
-            if (entity == null)
+            var amdVariableExists = entity != null;
+            
+            if (!amdVariableExists)
             {
                 if (model.HasAmdSoundFile())
                 {
-                    await AddSoundFileToCampaignAsync(model, model.Id);    
+                    await AddSoundFileToCampaignAsync(model, model.Id);       
                 }
-                
                 return;
             }
 
-            //else update the sound file
+            //else update the sound file if it's different
             if (Guid.TryParse(entity.Value, out var soundFileGuid) && soundFileGuid != model.SoundFile.SoundId)
             {
                 entity.Value = model.SoundFile.SoundId.ToString();
