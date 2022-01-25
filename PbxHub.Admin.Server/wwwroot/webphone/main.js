@@ -888,6 +888,17 @@ class PopupPhoneComponent {
                 console.error(err);
             });
         }
+        else if (this.confState === true) {
+            this.endUser
+                .terminateConference()
+                .then(() => {
+                this.confState = false;
+            })
+                .catch((err) => {
+                console.error(`Failed to terminate conference call`);
+                console.error(err);
+            });
+        }
         else {
             this.endUser.hangup().catch((err) => {
                 console.error(`Failed to hangup call`);
@@ -911,68 +922,24 @@ class PopupPhoneComponent {
         }
         else {
             const target = `sip:${this.targetNum}@${this.hostURL}`;
-            if (this.transferState === true) {
-                this.endUser
-                    .makeTransfer(target, undefined, {
-                    requestDelegate: {
-                        onReject: (response) => {
-                            console.warn(`[${this.endUser.id}] INVITE rejected`);
-                            let message = `Session invitation to "${this.targetNum}" rejected.\n`;
-                            message += `Reason: ${response.message.reasonPhrase}\n`;
-                            message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
-                            message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
-                            console.warn(message);
-                            this.transferState = false;
-                        }
+            this.endUser
+                .call(target, undefined, {
+                requestDelegate: {
+                    onReject: (response) => {
+                        console.warn(`[${this.endUser.id}] INVITE rejected`);
+                        let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                        message += `Reason: ${response.message.reasonPhrase}\n`;
+                        message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                        message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                        console.warn(message);
                     }
-                })
-                    .catch((error) => {
-                    console.error(`[${this.endUser.id}] failed to transfer call`);
-                    console.error(error);
-                    return;
-                });
-            }
-            else if (this.confState === true) {
-                this.endUser
-                    .makeConference(target, undefined, {
-                    requestDelegate: {
-                        onReject: (response) => {
-                            console.warn(`[${this.endUser.id}] INVITE rejected`);
-                            let message = `Session invitation to "${this.targetNum}" rejected.\n`;
-                            message += `Reason: ${response.message.reasonPhrase}\n`;
-                            message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
-                            message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
-                            console.warn(message);
-                            this.confState = false;
-                        }
-                    }
-                })
-                    .catch((error) => {
-                    console.error(`[${this.endUser.id}] failed to conference call`);
-                    console.error(error);
-                    return;
-                });
-            }
-            else {
-                this.endUser
-                    .call(target, undefined, {
-                    requestDelegate: {
-                        onReject: (response) => {
-                            console.warn(`[${this.endUser.id}] INVITE rejected`);
-                            let message = `Session invitation to "${this.targetNum}" rejected.\n`;
-                            message += `Reason: ${response.message.reasonPhrase}\n`;
-                            message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
-                            message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
-                            console.warn(message);
-                        }
-                    }
-                })
-                    .catch((err) => {
-                    console.error(`Failed to place call`);
-                    console.error(err);
-                    return;
-                });
-            }
+                }
+            })
+                .catch((err) => {
+                console.error(`Failed to place call`);
+                console.error(err);
+                return;
+            });
         }
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1011,7 +978,18 @@ class PopupPhoneComponent {
             const changeLineNumber = this.selectLine === `1` ? 1 : 0;
             this.selectLine = this.selectLine === `1` ? `2` : `1`;
             this.endUser
-                .initConference(changeLineNumber)
+                .initConference(changeLineNumber, undefined, {
+                requestDelegate: {
+                    onReject: (response) => {
+                        console.warn(`[${this.endUser.id}] INVITE rejected`);
+                        let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                        message += `Reason: ${response.message.reasonPhrase}\n`;
+                        message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                        message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                        console.warn(message);
+                    }
+                }
+            })
                 .then(() => {
                 this.confState = true;
                 return;
@@ -1023,15 +1001,25 @@ class PopupPhoneComponent {
             });
         }
         else {
-            const changeLineNumber = this.selectLine === `1` ? 1 : 0;
-            this.selectLine = this.selectLine === `1` ? `2` : `1`;
             this.endUser
-                .completeConference(changeLineNumber)
+                .completeConference(undefined, {
+                requestDelegate: {
+                    onReject: (response) => {
+                        console.warn(`[${this.endUser.id}] INVITE rejected`);
+                        let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                        message += `Reason: ${response.message.reasonPhrase}\n`;
+                        message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                        message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                        console.warn(message);
+                    }
+                }
+            })
                 .then(() => {
                 this.confState = false;
                 return;
             })
                 .catch((error) => {
+                this.confState = false;
                 console.error(`[${this.endUser.id}] failed to complete transfer call`);
                 console.error(error);
             });
@@ -4596,13 +4584,16 @@ class EndUser {
         this.connectRequested = false;
         this.registerer = undefined;
         this.registerRequested = false;
-        this.transferTarget = undefined;
         this.confTarget = undefined;
         this.lineSessions = [
-            { session: undefined, held: false, muted: false },
-            { session: undefined, held: false, muted: false }
+            { target: undefined, session: undefined, held: false, muted: false },
+            { target: undefined, session: undefined, held: false, muted: false },
+            { target: undefined, session: undefined, held: false, muted: false },
+            { target: undefined, session: undefined, held: false, muted: false }
         ];
         this._curLineNumber = 0;
+        this._firstLineNumber = 0;
+        this._secondLineNumber = 0;
         this.confTarget = sip_js__WEBPACK_IMPORTED_MODULE_1__["UserAgent"].makeURI(`sip:PBXHUBCONF@orfpbx3.cdyne.com`);
         // Delegate
         this.delegate = options.delegate;
@@ -4914,6 +4905,8 @@ class EndUser {
         if (!target) {
             return Promise.reject(new Error(`Failed to create a valid URI from "${destination}"`));
         }
+        let line = this.getLine(this.curLineNumber);
+        line.target = target;
         // Use our configured constraints as InviterOptions if none provided
         if (!inviterOptions) {
             inviterOptions = {};
@@ -5251,6 +5244,11 @@ class EndUser {
                     if (this.delegate && this.delegate.onCallAnswered) {
                         this.delegate.onCallAnswered();
                     }
+                    if (this.curLineNumber > 1) {
+                        const line = this.getLine(this.curLineNumber === 2 ? this.firstLineNumber : this.secondLineNumber);
+                        line.session.refer(this.confTarget);
+                        this.curLineNumber = this.curLineNumber === 2 ? this.secondLineNumber : this.firstLineNumber;
+                    }
                     break;
                 case sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Terminating:
                 // fall through
@@ -5479,26 +5477,6 @@ class EndUser {
             return Promise.resolve();
         });
     }
-    makeTransfer(destination, inviterOptions, inviterInviteOptions) {
-        this.logger.log(`[${this.id}] Beginning Transfer...`);
-        this.transferTarget = sip_js__WEBPACK_IMPORTED_MODULE_1__["UserAgent"].makeURI(destination);
-        if (!this.transferTarget) {
-            return Promise.reject(new Error(`Failed to create a valid URI from "${destination}"`));
-        }
-        if (!inviterOptions) {
-            inviterOptions = {};
-        }
-        if (!inviterOptions.sessionDescriptionHandlerOptions) {
-            inviterOptions.sessionDescriptionHandlerOptions = {};
-        }
-        if (!inviterOptions.sessionDescriptionHandlerOptions.constraints) {
-            inviterOptions.sessionDescriptionHandlerOptions.constraints = this.constraints;
-        }
-        const transferInviter = new sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"](this.userAgent, this.transferTarget, inviterOptions);
-        return this.sendInvite(transferInviter, inviterOptions, inviterInviteOptions).then(() => {
-            return;
-        });
-    }
     completeTransfer() {
         this.logger.log(`[${this.id}] Completing Transfer...`);
         if (!this.session && this.session.state !== sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Established) {
@@ -5509,7 +5487,11 @@ class EndUser {
         if (!oldSession) {
             return Promise.reject(new Error(`Old Session does not exists.`));
         }
-        return oldSession.refer(this.transferTarget);
+        const curLine = this.getLine(this.curLineNumber);
+        if (!curLine.session) {
+            return Promise.reject(new Error(`Current session does not exists.`));
+        }
+        return oldSession.refer(curLine.target);
     }
     initConference(lineNumber, inviterOptions, inviterInviteOptions) {
         return Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__awaiter"])(this, void 0, void 0, function* () {
@@ -5517,7 +5499,9 @@ class EndUser {
             if (lineNumber === this.curLineNumber) {
                 return Promise.resolve();
             }
-            this.curLineNumber = lineNumber;
+            this.firstLineNumber = this.curLineNumber;
+            this.secondLineNumber = lineNumber;
+            this.curLineNumber = 2;
             if (this.delegate && this.delegate.onLineChanged) {
                 this.delegate.onLineChanged();
             }
@@ -5530,71 +5514,82 @@ class EndUser {
             if (!inviterOptions.sessionDescriptionHandlerOptions.constraints) {
                 inviterOptions.sessionDescriptionHandlerOptions.constraints = this.constraints;
             }
-            const confInviter1 = new sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"](this.userAgent, this.confTarget, inviterOptions);
-            this.sendInvite(confInviter1, inviterOptions, inviterInviteOptions).then(() => {
+            const newInviter = new sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"](this.userAgent, this.confTarget, inviterOptions);
+            this.sendInvite(newInviter, inviterOptions, inviterInviteOptions).then(() => {
                 return;
             });
         });
     }
-    makeConference(destination, inviterOptions, inviterInviteOptions) {
-        this.logger.log(`[${this.id}] Beginning Conference...`);
-        const target = sip_js__WEBPACK_IMPORTED_MODULE_1__["UserAgent"].makeURI(destination);
-        if (!target) {
-            return Promise.reject(new Error(`Failed to create a valid URI from "${destination}"`));
-        }
-        if (!inviterOptions) {
-            inviterOptions = {};
-        }
-        if (!inviterOptions.sessionDescriptionHandlerOptions) {
-            inviterOptions.sessionDescriptionHandlerOptions = {};
-        }
-        if (!inviterOptions.sessionDescriptionHandlerOptions.constraints) {
-            inviterOptions.sessionDescriptionHandlerOptions.constraints = this.constraints;
-        }
-        const newInviter = new sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"](this.userAgent, target, inviterOptions);
-        const oneLine = this.getLine(this.curLineNumber === 0 ? 1 : 0);
-        const oneSession = oneLine.session;
-        if (!oneSession) {
-            return Promise.reject(new Error(`Old Session does not exists.`));
-        }
-        oneSession.refer(this.confTarget);
-        this.sendInvite(newInviter, inviterOptions, inviterInviteOptions);
-        const confInviter2 = new sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"](this.userAgent, this.confTarget, inviterOptions);
-        this.sendInvite(confInviter2, inviterOptions, inviterInviteOptions).then(() => {
-            return;
+    completeConference(inviterOptions, inviterInviteOptions) {
+        return Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__awaiter"])(this, void 0, void 0, function* () {
+            this.logger.log(`[${this.id}] Completing Transfer...`);
+            this.curLineNumber = 3;
+            const twoLine = this.getLine(this.secondLineNumber);
+            const twoSession = twoLine.session;
+            if (!twoSession) {
+                return Promise.reject(new Error(`Old Session does not exists.`));
+            }
+            if (!inviterOptions) {
+                inviterOptions = {};
+            }
+            if (!inviterOptions.sessionDescriptionHandlerOptions) {
+                inviterOptions.sessionDescriptionHandlerOptions = {};
+            }
+            if (!inviterOptions.sessionDescriptionHandlerOptions.constraints) {
+                inviterOptions.sessionDescriptionHandlerOptions.constraints = this.constraints;
+            }
+            const newInviter = new sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"](this.userAgent, this.confTarget, inviterOptions);
+            this.sendInvite(newInviter, inviterOptions, inviterInviteOptions).then(() => {
+                return;
+            });
         });
     }
-    completeConference(lineNumber, inviterOptions, inviterInviteOptions) {
-        this.logger.log(`[${this.id}] Completing Transfer...`);
-        if (lineNumber === this.curLineNumber) {
-            return Promise.resolve();
-        }
-        this.curLineNumber = lineNumber;
-        if (this.delegate && this.delegate.onLineChanged) {
-            this.delegate.onLineChanged();
-        }
-        if (!this.confTarget) {
-            return Promise.reject(new Error(`Failed to create a valid conference target`));
-        }
-        if (!inviterOptions) {
-            inviterOptions = {};
-        }
-        if (!inviterOptions.sessionDescriptionHandlerOptions) {
-            inviterOptions.sessionDescriptionHandlerOptions = {};
-        }
-        if (!inviterOptions.sessionDescriptionHandlerOptions.constraints) {
-            inviterOptions.sessionDescriptionHandlerOptions.constraints = this.constraints;
-        }
-        const twoLine = this.getLine(this.curLineNumber === 0 ? 1 : 0);
-        const twoSession = twoLine.session;
-        if (!twoSession) {
-            return Promise.reject(new Error(`Old Session does not exists.`));
-        }
-        twoSession.refer(this.confTarget);
-        const newConfInviter = new sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"](this.userAgent, this.confTarget, inviterOptions);
-        return this.sendInvite(newConfInviter, inviterOptions, inviterInviteOptions).then(() => {
-            return;
+    terminateConference() {
+        this.lineSessions.forEach(line => {
+            if (line.session) {
+                switch (line.session.state) {
+                    case sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Initial:
+                        if (line.session instanceof sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"]) {
+                            return line.session.cancel().then(() => {
+                                this.logger.log(`[${this.id}] Inviter never sent INVITE (canceled)`);
+                            });
+                        }
+                        else if (line.session instanceof sip_js__WEBPACK_IMPORTED_MODULE_1__["Invitation"]) {
+                            return line.session.reject().then(() => {
+                                this.logger.log(`[${this.id}] Invitation rejected (sent 480)`);
+                            });
+                        }
+                        else {
+                            throw new Error(`Unknown session type.`);
+                        }
+                    case sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Establishing:
+                        if (line.session instanceof sip_js__WEBPACK_IMPORTED_MODULE_1__["Inviter"]) {
+                            return line.session.cancel().then(() => {
+                                this.logger.log(`[${this.id}] Inviter canceled (sent CANCEL)`);
+                            });
+                        }
+                        else if (line.session instanceof sip_js__WEBPACK_IMPORTED_MODULE_1__["Invitation"]) {
+                            return line.session.reject().then(() => {
+                                this.logger.log(`[${this.id}] Invitation rejected (sent 480)`);
+                            });
+                        }
+                        else {
+                            throw new Error(`Unknown session type.`);
+                        }
+                    case sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Established:
+                        return line.session.bye().then(() => {
+                            this.logger.log(`[${this.id}] Session ended (sent BYE)`);
+                        });
+                    case sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Terminating:
+                        break;
+                    case sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Terminated:
+                        break;
+                    default:
+                        throw new Error(`Unknown state`);
+                }
+            }
         });
+        return Promise.resolve();
     }
     changeLine(lineNumber) {
         return Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__awaiter"])(this, void 0, void 0, function* () {
@@ -5624,6 +5619,18 @@ class EndUser {
     }
     set curLineNumber(value) {
         this._curLineNumber = value;
+    }
+    get firstLineNumber() {
+        return this._firstLineNumber;
+    }
+    set firstLineNumber(value) {
+        this._firstLineNumber = value;
+    }
+    get secondLineNumber() {
+        return this._secondLineNumber;
+    }
+    set secondLineNumber(value) {
+        this._secondLineNumber = value;
     }
     get session() {
         if (this.curLineNumber > 1 || this.curLineNumber < 0) {
