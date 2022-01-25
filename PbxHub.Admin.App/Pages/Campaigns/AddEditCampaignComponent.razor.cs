@@ -8,29 +8,28 @@ namespace PbxHub.Admin.App.Pages.Campaigns
 {
     public class AddEditCampaignBase : FluxorComponent
     {
-        
         [Parameter]
         public EventCallback<AddEditCampaignCommand> OnSubmit { get; set; }
         
         [Parameter]
         public EventCallback OnCancel { get; set; }
-        
-        [Parameter] public int ClientId { get; set; }
 
         [Parameter] public AddEditCampaignCommand AddEditModel { get; set; } = new();
+        
         protected MudForm Form { get; set; }
         protected readonly AddEditCampaignValidator AddEditCampaignValidator = new();
-        
-        
 
-        protected override Task OnParametersSetAsync()
+        protected override Task OnAfterRenderAsync(bool firstRender)
         {
-            if (AddEditModel?.Id == 0)
-            {
-                AddEditModel.ClientId = ClientId;
-            }
-        
-            return base.OnParametersSetAsync();
+            Init();
+
+            return base.OnAfterRenderAsync(firstRender);
+        }
+
+        private void Init()
+        {
+            // AddEditModel = State.Value.AddEditModel ?? new();
+            //TODO: Get SoundFiles
         }
         
         protected async Task OnSubmitHandler()

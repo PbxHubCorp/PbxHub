@@ -38,6 +38,11 @@ namespace PbxHub.Common.Campaigns
         public long CallerId { get; set; }
         //callerIdPool
 
+        public static AddEditCampaignCommand Create(int clientId) 
+            => new() 
+            {
+                ClientId = clientId,
+            };
         public static AddEditCampaignCommand FromModel(Campaign model)
             => new()
             {

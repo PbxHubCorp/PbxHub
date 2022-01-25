@@ -7,14 +7,22 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
     public record CampaignState(
         int ClientId,
         List<Campaign> Campaigns,
-        bool IsLoading = false
+        AddEditCampaignCommand AddEditModel,
+        CampaignViewStatus Status = CampaignViewStatus.IsLoading 
     );
+
+    public enum CampaignViewStatus
+    {
+        IsLoading,
+        IsInitialized,
+        IsEditing
+    }
 
     public class CampaignFeature : Feature<CampaignState>
     {
         public override string GetName() => "Dial Plan Campaigns";
 
-        protected override CampaignState GetInitialState() => new(default, new());
+        protected override CampaignState GetInitialState() => new(default, new(), null);
     }
 
     #region Actions
@@ -26,8 +34,14 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
         public record Failure(string ErrorMessage);
     }
 
-    public record CampaignAddEditAction(AddEditCampaignCommand Model)
+    public abstract record CampaignAddEditAction()
     {
+        public record Add();
+        public record Edit(Campaign context);
+
+        public record Save(AddEditCampaignCommand Model);
+
+        public record Cancel();
         public record Success();
 
         public record Failure(string ErrorMessage);
@@ -50,41 +64,59 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
         public static CampaignState OnGetCampaigns(
             CampaignState state,
             CampaignGetAllAction action
-        ) => state with { IsLoading = true, ClientId = action.ClientId };
+        ) => state with { Status = CampaignViewStatus.IsLoading, ClientId = action.ClientId };
 
         [ReducerMethod]
         public static CampaignState OnGetCampaignsSuccess(
             CampaignState state,
             CampaignGetAllAction.Success action
-        ) => state with { IsLoading = false, Campaigns = action.Campaigns };
+        ) => state with { Status = CampaignViewStatus.IsInitialized, Campaigns = action.Campaigns };
 
         [ReducerMethod]
         public static CampaignState OnGetCampaignsFailure(
             CampaignState state,
             CampaignGetAllAction.Failure action
-        ) => state with { IsLoading = false };
+        ) => state with { Status = CampaignViewStatus.IsInitialized };
 
         #endregion
 
         #region AddEditCampaign
-
+        
         [ReducerMethod]
-        public static CampaignState OnAddEditCampaign(
+        public static CampaignState OnAddEditCampaignAdd(
             CampaignState state,
-            CampaignAddEditAction _
-        ) => state with { IsLoading = true };
+            CampaignAddEditAction.Add _
+        ) => state with { Status = CampaignViewStatus.IsEditing, AddEditModel = AddEditCampaignCommand.Create(state.ClientId) };
+        
+        [ReducerMethod]
+        public static CampaignState OnAddEditCampaignEdit(
+            CampaignState state,
+            CampaignAddEditAction.Edit action
+        ) => state with { Status = CampaignViewStatus.IsEditing, AddEditModel = AddEditCampaignCommand.FromModel(action.context)};
+        
+        [ReducerMethod]
+        public static CampaignState OnAddEditCampaignSave(
+            CampaignState state,
+            CampaignAddEditAction.Save _
+        ) => state with { Status = CampaignViewStatus.IsEditing };
+        
+        [ReducerMethod]
+        public static CampaignState OnAddEditCampaignCancel(
+            CampaignState state,
+            CampaignAddEditAction.Cancel _
+        ) => state with { Status = CampaignViewStatus.IsInitialized, AddEditModel = null };
 
         [ReducerMethod]
         public static CampaignState OnAddEditCampaignSuccess(
             CampaignState state,
             CampaignAddEditAction.Success _
-        ) => state with { IsLoading = false };
+        ) => state with { Status = CampaignViewStatus.IsInitialized, AddEditModel = null};
 
         [ReducerMethod]
         public static CampaignState OnAddEditCampaignFailure(
             CampaignState state,
             CampaignAddEditAction.Failure _
-        ) => state with { IsLoading = false };
+        ) => state with { Status = CampaignViewStatus.IsInitialized, AddEditModel = null };
 
         #endregion
 
@@ -94,19 +126,19 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store
         public static CampaignState OnDeleteCampaignAction(
             CampaignState state,
             CampaignDeleteAction _
-        ) => state with { IsLoading = true };
+        ) => state with { Status = CampaignViewStatus.IsLoading};
         
         [ReducerMethod]
         public static CampaignState OnDeleteCampaignAction(
             CampaignState state,
             CampaignDeleteAction.Success _
-        ) => state with { IsLoading = false };
+        ) => state with { Status = CampaignViewStatus.IsInitialized };
 
         [ReducerMethod]
         public static CampaignState OnDeleteCampaignAction(
             CampaignState state,
             CampaignDeleteAction.Failure _
-        ) => state with { IsLoading = false };
+        ) => state with { Status = CampaignViewStatus.IsInitialized };
 
 
         #endregion

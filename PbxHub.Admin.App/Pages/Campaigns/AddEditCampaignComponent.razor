@@ -1,5 +1,4 @@
-﻿@using PbxHub.Common.Campaigns
-@using MudBlazor.Extensions
+﻿@using MudBlazor.Extensions
 @using PbxHub.Common.Campaigns.Enums
 @inherits AddEditCampaignBase
 
@@ -65,7 +64,6 @@
                 <MudItem xs="12">
                     <MudTextField @bind-Value="AddEditModel.SoundFile" Label="Sound File"
                                   ReadOnly="true"
-                                  Text="@AddEditModel.SoundFile.soundFile"
                                   For="@(() => AddEditModel.SoundFile)"
                                   Variant="Variant.Outlined" 
                                   Adornment="Adornment.End"
