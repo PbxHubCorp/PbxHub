@@ -1,34 +1,33 @@
-﻿@using PbxHub.Admin.Components.Clients
+﻿@page "/clients/{ClientId:int}"
+@page "/clients/new"
+
+@using PbxHub.Admin.Components.Clients
 @using PbxHub.Common.Clients
 
 @inherits ClientEditPageBase
 
-@page "/clients/{Id:int}"
-@page "/clients/new"
-
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
-
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
-        @if (State.Value.IsLoading)
+        @if (@State.Value.IsLoading)
         {
             <DataLoading />
         }
         @*<AuthorizeView Roles="@(UserRole.Administrator.ToString())">
-            <ClientEdit ClientModel="@ClientModel" Permission="@UserRole.Administrator" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-        <AuthorizeView Roles="@(UserRole.CustomerService.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerService" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-        <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerAdmin" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
-        </AuthorizeView>*@
-        <ClientEdit ClientModel="@ClientModel" OnSubmit="@SaveClient" OnCancel="@DiscardClient" />
+                <ClientEdit ClientModel="@ClientModel" Permission="@UserRole.Administrator" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            </AuthorizeView>
+            <AuthorizeView Roles="@(UserRole.CustomerService.ToString())">
+                <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerService" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            </AuthorizeView>
+            <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString())">
+                <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerAdmin" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            </AuthorizeView>*@
+        <ClientEdit ClientModel="@State.Value.CurClient"
+                    OnSubmit="@((client) => SaveClient(client))"
+                    OnCancel="@(() => DiscardClient())" />
     </MudItem>
 </MudGrid>

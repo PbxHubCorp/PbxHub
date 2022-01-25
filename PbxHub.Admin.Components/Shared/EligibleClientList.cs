@@ -53,7 +53,7 @@ namespace PbxHub.Admin.Components.Shared
             switch (state.SortLabel)
             {
                 case "name":
-                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.clientName)).ToList();
+                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.ClientName)).ToList();
                     break;
             }
 

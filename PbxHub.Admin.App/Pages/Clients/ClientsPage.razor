@@ -1,22 +1,15 @@
 ﻿@page "/clients"
 
-@using PbxHub.Admin.App.Dialogs.Clients
-@using PbxHub.Admin.Components.Clients
 @using PbxHub.Common.Clients
 
 @inherits ClientsBase
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IClientsService ClientsService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
         <MudItem xs="12" sm="6">
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add">New Client</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
         </MudItem>
         <MudItem xs="12">
             <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
@@ -37,8 +30,9 @@
                     <MudText Typo="Typo.h6">Clients</MudText>
                     <MudSpacer />
 
-                    <MudTextField T="string" @bind-Value="@SearchString" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                                  DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+                    <MudTextField T="string" @bind-Value="@SearchString" Placeholder="Search..." Variant="Variant.Outlined"
+                                  Margin="Margin.Dense" Immediate="true" DebounceInterval="500" Clearable="true"
+                                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
 
                 </ToolBarContent>
 
@@ -54,20 +48,26 @@
 
                 <RowTemplate>
                     <MudTd DataLabel="Name">
-                        <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">@context.clientName</MudLink>
+                        <MudLink Href="@($"/clients/{context.ClientId}")" Underline="Underline.None" Color="Color.Info">
+                            @context.ClientName
+                        </MudLink>
                     </MudTd>
-                    <MudTd DataLabel="Key Status">@context.keyEnabled</MudTd>
-                    <MudTd DataLabel="Admin Email">@context.administratorEmail</MudTd>
-                    <MudTd DataLabel="Dedicated PBX">@context.dedicatedPbx</MudTd>
-                    <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
-                    <MudTd DataLabel="Call Recording">@(context.callRecording? "Yes" : "No")</MudTd>
+                    <MudTd DataLabel="Key Status">@context.KeyEnabled</MudTd>
+                    <MudTd DataLabel="Admin Email">@context.AdministratorEmail</MudTd>
+                    <MudTd DataLabel="Dedicated PBX">@context.DedicatedPbx</MudTd>
+                    <MudTd DataLabel="Call History">@context.CallRecordingHistory</MudTd>
+                    <MudTd DataLabel="Call Recording">@(context.CallRecording? "Yes" : "No")</MudTd>
                     <MudTd Class="action">
                         <MudTooltip Text="@("Edit Client")">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" />
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => EditClient(context.ClientId))" />
                         </MudTooltip>
-                        <MudTooltip Text="@("Delete Client")">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" />
-                        </MudTooltip>
+                        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+                            <ChildContent Context="authContext">
+                                <MudTooltip Text="@("Delete Client")">
+                                    <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => DeleteClient(context.ClientId))" />
+                                </MudTooltip>
+                            </ChildContent>
+                        </AuthorizeView>
                     </MudTd>
                 </RowTemplate>
 
@@ -84,116 +84,8 @@
                 </PagerContent>
             </MudTable>
         }
-        @*<AuthorizeView Roles="@(UserRole.Administrator.ToString())">
-            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="true" ToolTips="@ToolTips"
-                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
-                        OnEditClient="EditClient" OnDeleteClient="DeleteClient" />
-        </AuthorizeView>
-        <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString() + ", " + UserRole.CustomerService.ToString())">
-            <ClientList Clients="@Clients" TotalItems="@TotalItems" IsDeletePermission="false" ToolTips="@ToolTips"
-                        OnEditClient="EditClient" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
-        </AuthorizeView>*@
-    </MudItem>
+</MudItem>
 </MudGrid>
 
-@code
-{
-    @*[CascadingParameter]
-    public Task<AuthenticationState> AuthenticationState { get; set; }
-
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
-
-    [CascadingParameter]
-    public Error Error { get; set; }
-
-    private List<Client> Clients { get; set; } = new List<Client>();
-    private int TotalItems { get; set; }
-    private bool IsProcessing { get; set; }
-    private List<ToolTip> ToolTips { get; set; }
-
-    protected override void OnParametersSet()
-    {
-        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
-        base.OnParametersSet();
-    }
-
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
-    {
-        IsProcessing = true;
-        try
-        {
-            var AuthState = await AuthenticationState;
-            var user = AuthState.User;
-
-            var clientId = Int32.Parse(user.FindFirst("ClientId").Value);
-
-            if (user.IsInRole(UserRole.Administrator.ToString()) ||
-                user.IsInRole(UserRole.CustomerService.ToString()))
-            {
-                var (clients, totalItems) = (await ClientsService.GetClients(pageNumber, pageSize, searchText));
-                Clients = clients.ToList();
-                TotalItems = totalItems;
-            }
-            else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
-            {
-                var (clients, totalItems) = (await ClientsService.GetClients(clientId, pageNumber, pageSize, searchText));
-                Clients = clients.ToList();
-                TotalItems = totalItems;
-            }
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-
-    private void GotoNewURL()
-    {
-        Nav.NavigateTo($"{Nav.BaseUri}clients/new");
-    }
-
-    private void EditClient(Client client)
-    {
-        Nav.NavigateTo($"{Nav.BaseUri}clients/{client.clientId}");
-    }
-
-    private async Task DeleteClient(int clientId)
-    {
-        var dialog = DialogService.Show<ConfirmPasswordDlg>(null);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        IsProcessing = true;
-        try
-        {
-            LoginInfo loginInfo = (LoginInfo)result.Data;
-            var (ret, message) = await ClientsService.GetPermission(loginInfo.email, loginInfo.password);
-
-            if (ret == true)
-            {
-                await ClientsService.DeleteClient(clientId);
-                await Layout.ReloadClients();
-                await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
-                StateHasChanged();
-            }
-            else
-            {
-                await Layout.AddNotification(message, NotificationType.Error);
-            }
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to delete the client.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }*@
+@code {
 }

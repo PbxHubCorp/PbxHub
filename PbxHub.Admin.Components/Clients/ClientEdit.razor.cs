@@ -13,9 +13,9 @@ namespace PbxHub.Admin.Components.Clients
 {
     public class ClientEditBase : FluxorComponent
     {
-        [Parameter] public AddEditClientCommand ClientModel { get; set; } = new();
+        [Parameter] public Client ClientModel { get; set; } = new();
 
-        [Parameter] public EventCallback<AddEditClientCommand> OnSubmit { get; set; }
+        [Parameter] public EventCallback<Client> OnSubmit { get; set; }
 
         [Parameter] public EventCallback OnCancel { get; set; }
 
@@ -23,7 +23,7 @@ namespace PbxHub.Admin.Components.Clients
 
         protected MudForm Form { get; set; }
 
-        protected readonly AddEditClientValidator AddEditClientValidator = new();
+        protected readonly ClientValidator ClientValidator = new();
 
         protected string GetToolTip(string name)
         {

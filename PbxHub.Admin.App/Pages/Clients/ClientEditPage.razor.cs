@@ -9,6 +9,7 @@ using Fluxor.Blazor.Web.Components;
 using MudBlazor;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Store.Clients;
+using PbxHub.Admin.App.Store.Clients.Actions;
 using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.App.Pages.Clients
@@ -17,44 +18,40 @@ namespace PbxHub.Admin.App.Pages.Clients
     {
         [Inject] private IDispatcher Dispatcher { get; set; }
         [Inject] protected IState<ClientsState> State { get; set; } = null!;
-        [Inject] private IDialogService DialogService { get; set; }
-        [Inject] private IClientsService ClientsService { get; set; }
         [Inject] private NavigationManager Nav { get; set; }
 
-        [Parameter] public int Id { get; set; }
+        [Parameter] public int ClientId { get; set; }
 
-        public AddEditClientCommand ClientModel { get; set; }
-        private bool IsEditPage { get => Id > 0; }
+        private bool IsEditPage { get => ClientId > 0; }
 
-        protected override async Task OnParametersSetAsync()
+        protected override Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                State.StateChanged += OnStateChanged;
+                InitPage();
+            }
+
+            return base.OnAfterRenderAsync(firstRender);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            State.StateChanged -= OnStateChanged;
+            base.Dispose(disposing);
+        }
+
+        private void OnStateChanged(object? sender, ClientsState state)
+            => InvokeAsync(StateHasChanged);
+
+        private void InitPage()
         {
             if (IsEditPage)
             {
-                var client = await ClientsService.GetClient(Id);
-                ClientModel = AddEditClientCommand.FromClient(client);
+                Dispatcher.Dispatch(new ClientGetAction(ClientId));
             }
-            else
-            {
-                ClientModel = new AddEditClientCommand();
-            }
-            /*try
-            {
-                if (IsEditPage)
-                {
-                    var client = await ClientsService.GetClient(Id);
-                    ClientModel = AddEditClientCommand.FromClient(client);
-                }
-                else
-                {
-                    ClientModel = new AddEditClientCommand();
-                }
 
-            }
-            catch (Exception ex)
-            {
-                await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-                Error.ProcessError(ex);
-            }*/
+            return;
         }
 
         public void GotoList()
@@ -62,49 +59,57 @@ namespace PbxHub.Admin.App.Pages.Clients
             Nav.NavigateTo($"{Nav.BaseUri}clients");
         }
 
-        public async Task SaveClient(AddEditClientCommand client)
+        public void SaveClient(Client client)
         {
-            try
+            if (IsEditPage)
+            {
+                Dispatcher.Dispatch(new ClientEditAction(ClientId, client));
+            }
+            else
+            {
+                Dispatcher.Dispatch(new ClientCreateAction(client));
+            }    
+            /*try
             {
                 string message = string.Empty;
                 if (IsEditPage)
                 {
-                    /*var(_client, _message) = await ClientsService.UpdateClient(Id, client);
+                    *//*var(_client, _message) = await ClientsService.UpdateClient(Id, client);
                     Client = _client;
-                    message = _message;*/
+                    message = _message;*//*
                     Dispatcher.Dispatch(new ClientAddEditAction(client));
                     StateHasChanged();
                 }
                 else
                 {
-                    /*var(_client, _message) = await ClientsService.CreateClient(client);
+                    *//*var(_client, _message) = await ClientsService.CreateClient(client);
                     Client = _client;
-                    message = _message;*/
+                    message = _message;*//*
                     Dispatcher.Dispatch(new ClientAddEditAction(client));
-                    /*Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
-                    await Layout.ReloadClients();*/
+                    *//*Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
+                    await Layout.ReloadClients();*//*
                 }
-                /*await Layout.AddNotification(message, NotificationType.Success);*/
+                *//*await Layout.AddNotification(message, NotificationType.Success);*//*
             }
             catch (Exception ex)
             {
-                /*await Layout.AddNotification("Failed to save the client.", NotificationType.Error);
-                Error.ProcessError(ex);*/
-            }
+                *//*await Layout.AddNotification("Failed to save the client.", NotificationType.Error);
+                Error.ProcessError(ex);*//*
+            }*/
             /*IsProcessing = false;*/
         }
 
         public async Task DiscardClient()
         {
-            if (IsEditPage)
+            /*if (IsEditPage)
             {
-                var client = await ClientsService.GetClient(Id);
+                var client = await ClientsService.GetClient(ClientId);
                 ClientModel = AddEditClientCommand.FromClient(client);
             }
             else
             {
                 ClientModel = new AddEditClientCommand();
-            }
+            }*/
             /*try
             {
                 if (IsEditPage)

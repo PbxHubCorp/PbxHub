@@ -19,13 +19,13 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">@context.clientName</MudLink>
+            <MudLink Href="@($"/clients/{context.ClientId}")" Underline="Underline.None" Color="Color.Info">@context.ClientName</MudLink>
         </MudTd>
-        <MudTd DataLabel="Key Status">@context.keyEnabled</MudTd>
-        <MudTd DataLabel="Admin Email">@context.administratorEmail</MudTd>
-        <MudTd DataLabel="Dedicated PBX">@context.dedicatedPbx</MudTd>
-        <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
-        <MudTd DataLabel="Call Recording">@(context.callRecording? "Yes" : "No")</MudTd>
+        <MudTd DataLabel="Key Status">@context.KeyEnabled</MudTd>
+        <MudTd DataLabel="Admin Email">@context.AdministratorEmail</MudTd>
+        <MudTd DataLabel="Dedicated PBX">@context.DedicatedPbx</MudTd>
+        <MudTd DataLabel="Call History">@context.CallRecordingHistory</MudTd>
+        <MudTd DataLabel="Call Recording">@(context.CallRecording? "Yes" : "No")</MudTd>
         <MudTd Class="action">
             <MudTooltip Text="@GetToolTip("Edit Client")">
                 <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
@@ -33,7 +33,7 @@
             @if (IsDeletePermission == true)
             {
             <MudTooltip Text="@GetToolTip("Delete Client")">
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context.clientId))" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context.ClientId))" />
             </MudTooltip>
             }
             </MudTd>

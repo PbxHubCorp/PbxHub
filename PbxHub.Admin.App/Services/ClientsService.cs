@@ -22,7 +22,10 @@ namespace PbxHub.Admin.App.Services
     public interface IClientsService
     {
         public Task<Response<List<Client>>> GetClientsAsync(int clientId);
-        public Task<Response<int>> CreateClientAsync(AddEditClientCommand model);
+        public Task<Response<Client>> CreateClientAsync(Client model);
+        public Task<Response<Client>> GetClientAsync(int clientId);
+        public Task<Response<Client>> UpdateClientAsync(int clientId, Client model);
+        public Task DeleteClientAsync(int clientId);
 
         Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Client>> GetClients();
@@ -76,14 +79,17 @@ namespace PbxHub.Admin.App.Services
             }
         }
 
-        public async Task<Response<int>> CreateClientAsync(AddEditClientCommand model)
-            => await _httpClient.PostJsonAsync<Response<int>>(ClientsEndpoints.Create(), model);
-        
+        public async Task<Response<Client>> CreateClientAsync(Client model)
+            => await _httpClient.PostJsonAsync<Response<Client>>(ClientsEndpoints.Create(), model);
 
+        public async Task<Response<Client>> GetClientAsync(int clientId)
+            => await _httpClient.GetJsonAsync<Response<Client>>(ClientsEndpoints.Get(clientId));
 
+        public async Task<Response<Client>> UpdateClientAsync(int clientId, Client model)
+            => await _httpClient.PutJsonAsync<Response<Client>>(ClientsEndpoints.Get(clientId), model);
 
-
-
+        public async Task DeleteClientAsync(int clientId)
+            => await _httpClient.DeleteAsync(ClientsEndpoints.Get(clientId));
 
 
         public async Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText)

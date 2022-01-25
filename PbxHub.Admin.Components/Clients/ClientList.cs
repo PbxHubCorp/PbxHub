@@ -77,10 +77,10 @@ namespace PbxHub.Admin.Components.Clients
             switch (state.SortLabel)
             {
                 case "client_name":
-                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.clientName)).ToList();
+                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.ClientName)).ToList();
                     break;
                 case "admin_email":
-                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.administratorEmail)).ToList();
+                    Clients = (Clients.OrderByDirection(state.SortDirection, o => o.AdministratorEmail)).ToList();
                     break;
             }
 

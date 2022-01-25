@@ -4,8 +4,11 @@ using Microsoft.AspNetCore.Components;
 using System;
 using System.Threading.Tasks;
 using MudBlazor;
+using PbxHub.Admin.App.Dialogs.Clients;
+using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Store.Clients;
-using PbxHub.Common.Clients;
+using PbxHub.Admin.App.Store.Clients.Actions;
+using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.App.Pages.Clients
 {
@@ -13,6 +16,8 @@ namespace PbxHub.Admin.App.Pages.Clients
     {
         [Inject] private IDispatcher Dispatcher { get; set; }
         [Inject] protected IState<ClientsState> State { get; set; } = null!;
+        [Inject] private NavigationManager Nav { get; set; }
+        [Inject] private IClientsService ClientsService { get; set; }
         [Inject] private IDialogService DialogService { get; set; }
         [Parameter] public int ClientId { get; set; }
 
@@ -45,9 +50,36 @@ namespace PbxHub.Admin.App.Pages.Clients
 
         private void InitPage()
         {
-            Dispatcher.Dispatch(new ClientsGetListAction(ClientId));
+            Dispatcher.Dispatch(new ClientGetListAction(ClientId));
         }
 
+        public void GotoNewURL()
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}clients/new");
+        }
 
+        public void EditClient(int clientId)
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}clients/{clientId}");
+        }
+
+        public async Task DeleteClient(int clientId)
+        {
+            var dialog = DialogService.Show<ConfirmPasswordDlg>(null);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            LoginInfo loginInfo = (LoginInfo)result.Data;
+            var (ret, message) = await ClientsService.GetPermission(loginInfo.email, loginInfo.password);
+
+            if (ret == true)
+            {
+                Dispatcher.Dispatch(new ClientDeleteAction(clientId));
+            }
+        }
     }
 }
