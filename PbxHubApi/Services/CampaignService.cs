@@ -69,10 +69,7 @@ namespace PbxHubApi.Services
                 {
                     var assignedDialPlanId = await _campaignRepo.GetDialPlanIdForTypeAsync(model.CampaignType, model.AgentSelectionType);
                     
-                    var addModelWithDialPlan =
-                        AddEditCampaignWithDialPlan.Create(assignedDialPlanId, addEditCampaign: model);
-                    
-                    var newCampaignId = await _campaignRepo.AddAsync(addModelWithDialPlan);
+                    var newCampaignId = await _campaignRepo.AddAsync(model, assignedDialPlanId);
                     
                     if (model.HasAmdSoundFile())
                     {

@@ -49,6 +49,7 @@ namespace PbxHubApi.Database.PbxModels
         public bool WrapEnabled { get; set; }
         public short WrapLength { get; set; }
         public string Name { get; set; }
+        public int? AgentSelectionType { get; set; }
         public bool Archived { get; set; }
         public DateTime? ArchivedDate { get; set; }
         

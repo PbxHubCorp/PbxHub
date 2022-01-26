@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Internal;
 using PbxHubApi.Common.CampaignsModels;
 using PbxHubApi.Common.CampaignsModels.Enums;
+using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.Contexts.Postgresql;
 using PbxHubApi.Database.Contexts.SqlServer;
@@ -43,7 +43,7 @@ namespace PbxHubApi.Repositories
         /// </summary>
         /// <param name="model"></param>
         /// <returns></returns>
-        Task<int> AddAsync(AddEditCampaignWithDialPlan model);
+        Task<int> AddAsync(AddEditCampaign model, int dialPlanId);
 
         /// <summary>
         /// Saves sound file for campaign
@@ -108,7 +108,48 @@ namespace PbxHubApi.Repositories
                         Campaign = campaign.campaign,
                         SoundFileId = campaignVars.Value
                     })
+                .GroupJoin(
+                    _pbxDbContext.NumberPoolNames.AsNoTracking(),
+                    x => x.Campaign.CallerIdnumberPoolId,
+                    np => np.NumberPoolNameId,
+                    (x, numberPoolNames) => new { x, numberPoolNames }
+                )
+                .SelectMany(x => x.numberPoolNames.DefaultIfEmpty(),
+                    (x, numberPoolName) => new { x.x.Campaign, x.x.SoundFileId, NumberPoolName = numberPoolName })
                 .ToListAsync();
+
+            //TODO: get CampaignType
+            // var campaignsWithType = from dpc in dialPlanCampaigns
+            //     join ct in _pbxDbContext.CampaignTypeDialPlans
+            //         on dpc.Campaign.DialPlanId equals ct.DialPlanId into grouping
+            //     from g in grouping.DefaultIfEmpty()
+            //     where g.IsPostback == (dpc.Campaign.AgentSelectionType == (int)AgentSelectionType.Postback)
+            //     select new { dpc.Campaign, dpc.SoundFileId, dpc.NumberPoolName };
+
+
+            if (dialPlanCampaigns == null) return new List<Campaign>();
+
+            var withCallerIdPools = dialPlanCampaigns
+                .GroupJoin(
+                    _pbxDbContext.NumberPoolTypes.AsNoTracking(),
+                    e => e.NumberPoolName?.DefaultNumberPoolTypeId ?? 0,
+                    npt => npt.NumberPoolTypeId,
+                    (e, npt) => new { e, npt })
+                .SelectMany(x => x.npt.DefaultIfEmpty(),
+                    (x, npt) => new
+                    {
+                        x.e.Campaign,
+                        x.e.SoundFileId,
+                        CallerIdPool = x.e.NumberPoolName == null
+                            ? null
+                            : new CallerIdPool
+                            {
+                                ClientId = x.e.NumberPoolName.ClientId,
+                                PoolId = x.e.NumberPoolName.NumberPoolNameId,
+                                PoolName = x.e.NumberPoolName.NumberPoolName1,
+                                PoolType = new PoolType { Id = npt.NumberPoolTypeId, Name = npt.NumberPoolTypeName }
+                            }
+                    });
 
             var soundIdGuids = dialPlanCampaigns
                 .Where(dpc => Guid.TryParse(dpc.SoundFileId, out _))
@@ -121,14 +162,14 @@ namespace PbxHubApi.Repositories
                 .Select(x => SoundFileDto.ToDto(x))
                 .ToListAsync();
 
-            var campaigns = dialPlanCampaigns
+            var campaigns = withCallerIdPools
                 .GroupJoin(
                     soundFileDtos,
                     dpc => dpc.SoundFileId,
                     s => s.SoundId.ToString(),
                     (dpc, soundFiles) => new { dpc, soundFiles })
                 .SelectMany(x => x.soundFiles.DefaultIfEmpty(),
-                    (dpc, sf) => FromEntity(dpc.dpc.Campaign, sf))
+                    (dpc, sf) => FromEntity(dpc.dpc.Campaign, sf, dpc.dpc.CallerIdPool))
                 .ToList();
 
             return campaigns;
@@ -141,10 +182,27 @@ namespace PbxHubApi.Repositories
                 .FirstOrDefaultAsync(ob => ob.OutboundDialPlanId == id);
 
             if (entity == null) return null;
-            
+
             var amdSoundVariable = await _pbxDbContext.OutboundDialPlanVariables
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.OutboundDialPlanId == entity.OutboundDialPlanId && x.Name == Campaign.AutomaticMachineDetectionVariableId);
+                .FirstOrDefaultAsync(x =>
+                    x.OutboundDialPlanId == entity.OutboundDialPlanId &&
+                    x.Name == Campaign.AutomaticMachineDetectionVariableId);
+
+
+            var callerIdPool = await _pbxDbContext.NumberPoolNames
+                .AsNoTracking()
+                .Join(
+                    _pbxDbContext.NumberPoolTypes.AsNoTracking(),
+                    numberPoolName => numberPoolName.DefaultNumberPoolTypeId,
+                    npt => npt.NumberPoolTypeId,
+                    (numberPoolName, npt) => new CallerIdPool()
+                    {
+                        ClientId = numberPoolName.ClientId, PoolId = numberPoolName.NumberPoolNameId,
+                        PoolName = numberPoolName.NumberPoolName1,
+                        PoolType = new PoolType() { Id = npt.NumberPoolTypeId, Name = npt.NumberPoolTypeName }
+                    }
+                ).FirstOrDefaultAsync(x => x.PoolId == entity.CallerIdnumberPoolId);
 
             if (amdSoundVariable != null && Guid.TryParse(amdSoundVariable.Value, out var soundIdGuid))
             {
@@ -153,11 +211,11 @@ namespace PbxHubApi.Repositories
                     .Where(x => x.SoundId == soundIdGuid)
                     .Select(x => SoundFileDto.ToDto(x))
                     .FirstOrDefaultAsync();
-                
-                return FromEntity(entity, soundFileDto); 
+
+                return FromEntity(entity, soundFileDto, callerIdPool);
             }
 
-            return FromEntity(entity, null);
+            return FromEntity(entity, null, callerIdPool);
         }
 
         public async Task<int> GetDialPlanIdForTypeAsync(CampaignTypeType campaignType,
@@ -171,7 +229,7 @@ namespace PbxHubApi.Repositories
                 .Select(x => x.DialPlanId)
                 .FirstOrDefaultAsync();
 
-            if (!dpId.HasValue)
+            if (!dpId.HasValue) // TODO: Is this check needed? Or is null acceptable for certain criteria
             {
                 throw new ArgumentNullException(
                     $"Dial Plan Not Found for Campaign type: {campaignType.ToString()}, Agent SelectionType: {agentSelectionType.ToString()}");
@@ -180,13 +238,13 @@ namespace PbxHubApi.Repositories
             return dpId.Value;
         }
 
-        public async Task<int> AddAsync(AddEditCampaignWithDialPlan model)
+        public async Task<int> AddAsync(AddEditCampaign model, int dialPlanId)
         {
             //create entity
             var newCampaign = new OutboundDialPlan()
             {
                 ClientId = model.ClientId,
-                DialPlanId = model.DialPlanId,
+                DialPlanId = dialPlanId,
                 Name = model.Name,
                 CallerId = model.CallerId,
                 StartDialDate = model.StartDateTime
@@ -217,7 +275,7 @@ namespace PbxHubApi.Repositories
 
             if (model.HasAmdSoundFile())
             {
-                await UpsertSoundFileForCampaignAsync(model);    
+                await UpsertSoundFileForCampaignAsync(model);
             }
 
             _pbxDbContext.Entry(entity).CurrentValues.SetValues(model);
@@ -231,13 +289,14 @@ namespace PbxHubApi.Repositories
                 .FirstOrDefaultAsync();
 
             var amdVariableExists = entity != null;
-            
+
             if (!amdVariableExists)
             {
                 if (model.HasAmdSoundFile())
                 {
-                    await AddSoundFileToCampaignAsync(model, model.Id);       
+                    await AddSoundFileToCampaignAsync(model, model.Id);
                 }
+
                 return;
             }
 
@@ -264,15 +323,20 @@ namespace PbxHubApi.Repositories
             await _pbxDbContext.SaveChangesAsync();
         }
 
-        private static Campaign FromEntity(OutboundDialPlan entity, SoundFileDto soundFileDto)
+        private static Campaign FromEntity(OutboundDialPlan entity, SoundFileDto soundFileDto,
+            CallerIdPool callerIdPool)
             => new()
             {
                 Id = entity.OutboundDialPlanId,
                 Name = entity.Name,
+                AgentSelectionType = entity.AgentSelectionType.HasValue
+                    ? (AgentSelectionType)entity.AgentSelectionType
+                    : AgentSelectionType.None,
                 ClientId = entity.ClientId,
                 DialPlanId = entity.DialPlanId,
                 CallerId = entity.CallerId,
-                StartDialDate = entity.StartDialDate.ToLocalTime(),
+                CallerIdPool = callerIdPool,
+                StartDialDate = entity.StartDialDate,
                 IsComplete = entity.Complete,
                 Archived = entity.Archived,
                 SoundFile = soundFileDto
