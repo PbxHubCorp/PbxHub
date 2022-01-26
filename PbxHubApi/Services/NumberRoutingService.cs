@@ -421,7 +421,7 @@ namespace PbxHubApi.Services
                     (string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower())))
                 .ToListAsync();
 
-            int totalCount = ret.Count;
+            int totalCount = phoneNumbers.Count;
 
             if (phoneNumbers.Count < 1)
             {
