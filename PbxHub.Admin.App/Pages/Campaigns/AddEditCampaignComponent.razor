@@ -51,30 +51,34 @@
                 </MudItem>
 
                 <MudItem xs="12">
-                    <MudText>Agent Selection Type:</MudText>
-                    <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
-                    <MudRadioGroup @bind-SelectedOption="AddEditModel.AgentSelectionType"
-                                   For="@(() => AddEditModel.AgentSelectionType)"
-                                   Validation="@(AddEditCampaignValidator.ValidateValue)">
-                        <MudRadio Option="@(AgentSelectionType.Queue)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Queue.ToString()</MudRadio>
-                        <MudRadio Option="@(AgentSelectionType.Postback)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Postback.ToString()</MudRadio>
-                    </MudRadioGroup>
+                    <MudField Label="Agent Selection Type" Variant="Variant.Outlined" InnerPadding="false">
+                        <MudRadioGroup @bind-SelectedOption="AddEditModel.AgentSelectionType"
+                                       For="@(() => AddEditModel.AgentSelectionType)"
+                                       Validation="@(AddEditCampaignValidator.ValidateValue)">
+                            <MudRadio Option="@(AgentSelectionType.Queue)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Queue.ToString()</MudRadio>
+                            <MudRadio Option="@(AgentSelectionType.Postback)" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Postback.ToString()</MudRadio>
+                        </MudRadioGroup>
+                    </MudField>
                 </MudItem>
-                
+
+
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="AddEditModel.SoundFile" Label="Sound File"
+                    <MudTextField @bind-Value="@(AddEditModel.SoundFile.soundFile)" Label="Sound File"
                                   ReadOnly="true"
-                                  Text="@(AddEditModel.SoundFile?.soundFile ?? string.Empty)"
-                                  For="@(() => AddEditModel.SoundFile)"
-                                  Variant="Variant.Outlined" 
+                                  Disabled="@(AddEditModel.CampaignType != CampaignType.MachineDetectionLeaveAutomatedMessage)"
+                                  For="@(() => AddEditModel.SoundFile.soundFile)"
+                                  Validation="@(AddEditCampaignValidator.ValidateValue)"
+                                  Immediate="true"
+                                  Variant="Variant.Outlined"
                                   Adornment="Adornment.End"
                                   AdornmentIcon="@Icons.Material.Outlined.Edit"
                                   OnAdornmentClick="@(OnSetSoundFile)"
-                                  AdornmentColor="Color.Info"/>
+                                  AdornmentColor="Color.Info" />
                 </MudItem>
 
+
                 <MudItem xs="12">
-                    <MudTextField @bind-Value="AddEditModel.PostbackUrl" Label="Name"
+                    <MudTextField @bind-Value="AddEditModel.PostbackUrl" Label="Postback Url"
                                   For="@(() => AddEditModel.PostbackUrl)"
                                   Validation="@(AddEditCampaignValidator.ValidateValue)"
                                   Immediate="true"
@@ -90,7 +94,7 @@
                                   Margin="Margin.Dense" Variant="Variant.Outlined"/>
                 </MudItem>
             </MudGrid>
-            
+
         </MudCardContent>
 
         <MudCardActions>
@@ -114,4 +118,3 @@
     </MudCard>
 
 </MudForm>
-

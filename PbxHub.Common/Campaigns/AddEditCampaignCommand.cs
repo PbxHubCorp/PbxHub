@@ -42,6 +42,7 @@ namespace PbxHub.Common.Campaigns
             => new() 
             {
                 ClientId = clientId,
+                SoundFile = new()
             };
         public static AddEditCampaignCommand FromModel(Campaign model)
             => new()
