@@ -1,4 +1,5 @@
 ﻿using System;
+using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Sounds;
 
 namespace PbxHub.Common.Campaigns
@@ -10,6 +11,7 @@ namespace PbxHub.Common.Campaigns
         public string Name { get; set; }
         public int DialPlanId { get; set; }
         public long CallerId { get; set; }
+        public CallerIdPool CallerIdPool { get; set; }
         public DateTime StartDialDate { get; set; }
         public string PostbackUrl { get; set; }
         public SoundFile SoundFile { get; set; }

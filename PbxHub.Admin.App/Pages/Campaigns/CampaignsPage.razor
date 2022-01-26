@@ -6,21 +6,21 @@
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 <MudGrid>
-    <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnAddCampaign)">New Dialer Campaign</MudButton>
-    </MudItem>
-    <MudItem xs="12">
-        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
-    </MudItem>
-    <MudItem xs="12" Class="sub-content">
-        @if (@State.Value.Status == CampaignViewStatus.IsLoading)
+    @if (@State.Value.Status == CampaignViewStatus.IsLoading)
+    {
+        <DataLoading/>
+    }
+    else
+    {
+        @if (@State.Value.Status == CampaignViewStatus.IsInitialized)
         {
-            <DataLoading/>
-        }
-        else
-        {
-            @if (@State.Value.Status == CampaignViewStatus.IsInitialized)
-            {
+            <MudItem xs="12" sm="6">
+                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnAddCampaign)">New Dialer Campaign</MudButton>
+            </MudItem>
+            <MudItem xs="12">
+                <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
+            </MudItem>
+            <MudItem xs="12" Class="sub-content">
                 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
                           Virtualize="true" Style="width:100%;"
                           Items="@State.Value.Campaigns"
@@ -81,11 +81,12 @@
                 </MudTable>
 
                 <DeleteMessageBox @ref="@MessageBox" MessageText="@MessageText"/>
-            }
-            @if (@State.Value.Status == CampaignViewStatus.IsEditing && @State.Value.AddEditModel != null)
-            {
-                 <AddEditCampaignComponent  AddEditModel="@State.Value.AddEditModel" OnSubmit="OnAddEditSubmitHandler" OnCancel="OnAddEditCancelHandler"/>
-            }
+            </MudItem>
         }
-    </MudItem>
+        @if (@State.Value.Status == CampaignViewStatus.IsEditing && @State.Value.AddEditModel != null)
+        {
+            <AddEditCampaignComponent AddEditModel="@State.Value.AddEditModel" OnSubmit="OnAddEditSubmitHandler" OnCancel="OnAddEditCancelHandler"/>
+        }
+    }
+
 </MudGrid>

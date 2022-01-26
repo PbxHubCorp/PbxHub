@@ -1,5 +1,6 @@
 using System;
 using FluentValidation;
+using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Campaigns.Enums;
 using PbxHub.Common.Shared.Validation;
 using PbxHub.Common.Sounds;
@@ -24,25 +25,28 @@ namespace PbxHub.Common.Campaigns
         public DateTime? StartDate { get; set; }
 
         public TimeSpan? StartTime { get; set; }
+        
         //priority
 
         public int DialPlanId { get; set; }
         public CampaignType CampaignType { get; set; }
-        //soundfile
 
         public AgentSelectionType AgentSelectionType { get; set; }
 
         public string PostbackUrl { get; set; }
 
-        //queue
+        public string Queue { get; set; }
+
         public long CallerId { get; set; }
-        //callerIdPool
+        public CallerIdPool CallerIdPool { get; set; }
+        
+        public string SoundFileName => SoundFile?.soundFile ?? string.Empty;
+        public string CallerIdPoolName => CallerIdPool?.poolName ?? string.Empty;
 
         public static AddEditCampaignCommand Create(int clientId) 
             => new() 
             {
                 ClientId = clientId,
-                SoundFile = new()
             };
         public static AddEditCampaignCommand FromModel(Campaign model)
             => new()
@@ -51,6 +55,7 @@ namespace PbxHub.Common.Campaigns
                 Name = model.Name,
                 ClientId = model.ClientId,
                 CallerId = model.CallerId,
+                CallerIdPool = model.CallerIdPool,
                 DialPlanId = model.DialPlanId,
                 // CampaignType = context,
                 // AgentSelectionType
@@ -76,6 +81,9 @@ namespace PbxHub.Common.Campaigns
             // RuleFor(x => x.StartDateTime)
             //     .GreaterThan(_ => DateTime.Now);
 
+            // Currently bug with FluentValidation on MudBlazor DatePicker. It calls validation before initialization of property causing null ref
+            // https://github.com/MudBlazor/MudBlazor/issues/3616
+            
             // RuleFor(x => x.StartDate)
             //     .NotEmpty()
             //     .GreaterThanOrEqualTo(_ => DateTime.Today);
@@ -98,18 +106,30 @@ namespace PbxHub.Common.Campaigns
 
             RuleFor(x => x.CallerId)
                 .NotEmpty();
-
+            
             When(x => x.CampaignType == CampaignType.MachineDetectionLeaveAutomatedMessage, () =>
             {
-                RuleFor(x => x.SoundFile.soundId)
-                    .NotEmpty();
+                RuleFor(x => x.SoundFileName)
+                    .NotEmpty()
+                    .WithMessage("Sound File can not be empty when Campaign Type:'Machine Detection Leave Automated Message' is selected");
             });
 
-            // When(x => x.AgentSelectionType == AgentSelectionType.Postback,
-            //     () => { RuleFor(x => x.PostbackUrl).NotEmpty(); });
-            //
-            // When(x => x.AgentSelectionType == AgentSelectionType.Queue, 
-            //     () => { RuleFor(x => x.Queue).NotEmpty(); });
+            When(x => x.AgentSelectionType == AgentSelectionType.Postback,
+                () =>
+                {
+                    RuleFor(x => x.PostbackUrl)
+                        .NotEmpty()
+                        .WithMessage("{PropertyName} must not be empty when Agent Selection is Postback");
+                });
+            
+            When(x => x.AgentSelectionType == AgentSelectionType.Queue,
+                () =>
+                {
+                    RuleFor(x => x.Queue)
+                        .NotEmpty()
+                        .WithMessage("{PropertyName} must not be empty when Agent Selection is Queue");
+                });
+            
         }
     }
 }
