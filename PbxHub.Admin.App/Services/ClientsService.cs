@@ -27,6 +27,8 @@ namespace PbxHub.Admin.App.Services
         public Task<Response<Client>> UpdateClientAsync(int clientId, Client model);
         public Task DeleteClientAsync(int clientId);
 
+        public Task<Response<List<User>>> GetUsersAsync(int clientId);
+
         Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<Client>> GetClients();
         Task<(IEnumerable<Client>, int)> GetClients(int clientId, int pageNumber, int pageSize, string searchText);
@@ -90,6 +92,9 @@ namespace PbxHub.Admin.App.Services
 
         public async Task DeleteClientAsync(int clientId)
             => await _httpClient.DeleteAsync(ClientsEndpoints.Get(clientId));
+
+        public async Task<Response<List<User>>> GetUsersAsync(int clientId)
+            => await _httpClient.GetJsonAsync<Response<List<User>>>(ClientsEndpoints.GetUsers(clientId));
 
 
         public async Task<(IEnumerable<Client>, int)> GetClients(int pageNumber, int pageSize, string searchText)

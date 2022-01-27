@@ -1,8 +1,8 @@
-﻿using Fluxor;
-using Fluxor.Blazor.Web.Components;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using System;
 using System.Threading.Tasks;
+using Fluxor;
+using Fluxor.Blazor.Web.Components;
 using MudBlazor;
 using PbxHub.Admin.App.Dialogs.Clients;
 using PbxHub.Admin.App.Services;
@@ -12,13 +12,13 @@ using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.App.Pages.Clients
 {
-    public class ClientsBase : FluxorComponent
+    public class ClientsPageBase : FluxorComponent
     {
         [Inject] private IDispatcher Dispatcher { get; set; }
         [Inject] protected IState<ClientsState> State { get; set; } = null!;
         [Inject] private NavigationManager Nav { get; set; }
-        [Inject] private IClientsService ClientsService { get; set; }
         [Inject] private IDialogService DialogService { get; set; }
+        [Inject] private IClientsService ClientsService { get; set; }        
         [Parameter] public int ClientId { get; set; }
 
         protected string SearchString = null;

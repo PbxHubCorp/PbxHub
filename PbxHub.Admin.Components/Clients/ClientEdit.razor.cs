@@ -4,14 +4,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using Fluxor.Blazor.Web.Components;
 using MudBlazor;
 using PbxHub.Common.Clients;
 using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Clients
 {
-    public class ClientEditBase : FluxorComponent
+    public partial class ClientEdit
     {
         [Parameter] public Client ClientModel { get; set; } = new();
 

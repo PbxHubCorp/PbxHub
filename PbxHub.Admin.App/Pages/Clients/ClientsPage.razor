@@ -1,8 +1,8 @@
-﻿@page "/clients"
+﻿@using PbxHub.Common.Clients
 
-@using PbxHub.Common.Clients
+@page "/clients"
 
-@inherits ClientsBase
+@inherits ClientsPageBase
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
@@ -33,7 +33,6 @@
                     <MudTextField T="string" @bind-Value="@SearchString" Placeholder="Search..." Variant="Variant.Outlined"
                                   Margin="Margin.Dense" Immediate="true" DebounceInterval="500" Clearable="true"
                                   Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
-
                 </ToolBarContent>
 
                 <HeaderContent>
@@ -84,7 +83,7 @@
                 </PagerContent>
             </MudTable>
         }
-</MudItem>
+    </MudItem>
 </MudGrid>
 
 @code {

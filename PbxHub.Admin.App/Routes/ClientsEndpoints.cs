@@ -6,6 +6,7 @@
         public static string GetList() => $"{ClientsApiUrlBase}";
         public static string GetList(int clientId) => $"{ClientsApiUrlBase}/Clients/{clientId}";
         public static string Create() => $"{ClientsApiUrlBase}/";
-        public static string Get(int clientId) => $"{ClientsApiUrlBase}/{clientId}";        
+        public static string Get(int clientId) => $"{ClientsApiUrlBase}/{clientId}";
+        public static string GetUsers(int clientId) => $"{ClientsApiUrlBase}/Users/{clientId}";
     }
 }

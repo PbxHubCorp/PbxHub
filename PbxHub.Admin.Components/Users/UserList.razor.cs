@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System.Linq;
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Users;
@@ -10,26 +12,17 @@ namespace PbxHub.Admin.Components.Users
 {
     public partial class UserList
     {
-        [Parameter]
-        public int ClientId { get; set; }
+        [Parameter] public int ClientId { get; set; }
 
-        [Parameter]
-        public List<User> Users { get; set; }
+        [Parameter] public List<User> Users { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public EventCallback<User> OnEditUser { get; set; }
 
-        [Parameter]
-        public EventCallback<User> OnEditUser { get; set; }
+        [Parameter] public EventCallback<User> OnDeleteUser { get; set; }
 
-        [Parameter]
-        public EventCallback<User> OnDeleteUser { get; set; }
+        [Parameter] public EventCallback<(int, int, string)> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
-
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<User> table;
         private string SearchText = null;
@@ -85,29 +78,6 @@ namespace PbxHub.Admin.Components.Users
         {
             SearchText = text;
             table.ReloadServerData();
-        }
-
-        private async Task<TableData<User>> Reload(TableState state)
-        {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
-
-            switch (state.SortLabel)
-            {
-                case "user_name":
-                    Users = (Users.OrderByDirection(state.SortDirection, o => o.fullName)).ToList();
-                    break;
-                case "license_name":
-                    Users = (Users.OrderByDirection(state.SortDirection, o => o.licenseTypeName)).ToList();
-                    break;
-                case "user_email":
-                    Users = (Users.OrderByDirection(state.SortDirection, o => o.voiceMailEmail)).ToList();
-                    break;
-                case "extension":
-                    Users = (Users.OrderByDirection(state.SortDirection, o => o.extension)).ToList();
-                    break;
-            }
-
-            return new TableData<User> { TotalItems = TotalItems, Items = Users };
         }
     }
 }
