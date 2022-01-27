@@ -19,7 +19,7 @@ namespace PbxHubApi.Database.PbxModels
         public bool IsPostback { get; set; }
         
         [Column("DialPlanID")]
-        public int? DialPlanId { get; set; }
+        public int DialPlanId { get; set; }
         
     }
 }

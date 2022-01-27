@@ -9,6 +9,7 @@ namespace PbxHubApi.Common.CampaignsModels
     {
         public int Id { get; set; }
         public string Name { get; set; }
+        public CampaignTypeType CampaignType { get; set; }
         public AgentSelectionType AgentSelectionType { get; set; }
         public int ClientId { get; set; }
         public int DialPlanId { get; set; }
@@ -16,10 +17,9 @@ namespace PbxHubApi.Common.CampaignsModels
         public CallerIdPool CallerIdPool { get; set; }
         public DateTime StartDialDate { get; set; }
         public SoundFileDto SoundFile { get; set; }
+        public string PostbackUrl { get; set; }
         public bool IsComplete { get; set; }
         public bool Archived { get; set; }
         public bool HasRun { get; set; } = false;
-
-        public const string AutomaticMachineDetectionVariableId = "AmdSoundId";
     }
 }

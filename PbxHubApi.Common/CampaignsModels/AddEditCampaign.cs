@@ -1,5 +1,6 @@
 ﻿using System;
 using PbxHubApi.Common.CampaignsModels.Enums;
+using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.SoundModels;
 
 namespace PbxHubApi.Common.CampaignsModels
@@ -24,54 +25,54 @@ namespace PbxHubApi.Common.CampaignsModels
 
         //queue
         public long CallerId { get; set; }
-        //callerIdPool
+        public CallerIdPool CallerIdPool { get; set; }
 
         public bool HasAmdSoundFile() => CampaignType == CampaignTypeType.MachineDetectionLeaveAutomatedMessage &&
                                          AgentSelectionType == AgentSelectionType.Queue && SoundFile != null;
     }
 
-    public class AddEditCampaignWithDialPlan
-    {
-        public int DialPlanId { get; }
-        public int ClientId { get; }
-
-        public string Name { get; }
-
-        public DateTime StartDateTime { get; }
-        //priority
-
-        public CampaignTypeType CampaignType { get; }
-
-        public GreetingSound SoundFile { get; }
-
-        public AgentSelectionType AgentSelectionType { get; }
-
-        public string PostbackUrl { get; }
-
-        //queue
-        public long CallerId { get; }
-
-        //callerIdPool
-        public AddEditCampaignWithDialPlan(int dialPlanId, int clientId, string name, DateTime startDateTime,
-            CampaignTypeType campaignType, AgentSelectionType agentSelectionType, long callerId,
-            string postbackUrl, GreetingSound soundFile)
-        {
-            DialPlanId = dialPlanId;
-            ClientId = clientId;
-            Name = name;
-            StartDateTime = startDateTime;
-            CampaignType = campaignType;
-            AgentSelectionType = agentSelectionType;
-            CallerId = callerId;
-            PostbackUrl = postbackUrl;
-            SoundFile = soundFile;
-        }
-
-        public static AddEditCampaignWithDialPlan Create(int dialPlanId, AddEditCampaign addEditCampaign)
-        {
-            return new AddEditCampaignWithDialPlan(dialPlanId, addEditCampaign.ClientId, addEditCampaign.Name,
-                addEditCampaign.StartDateTime, addEditCampaign.CampaignType, addEditCampaign.AgentSelectionType,
-                addEditCampaign.CallerId, addEditCampaign.PostbackUrl, addEditCampaign.SoundFile);
-        }
-    }
+    // public class AddEditCampaignWithDialPlan
+    // {
+    //     public int DialPlanId { get; }
+    //     public int ClientId { get; }
+    //
+    //     public string Name { get; }
+    //
+    //     public DateTime StartDateTime { get; }
+    //     //priority
+    //
+    //     public CampaignTypeType CampaignType { get; }
+    //
+    //     public GreetingSound SoundFile { get; }
+    //
+    //     public AgentSelectionType AgentSelectionType { get; }
+    //
+    //     public string PostbackUrl { get; }
+    //
+    //     //queue
+    //     public long CallerId { get; }
+    //
+    //     //callerIdPool
+    //     public AddEditCampaignWithDialPlan(int dialPlanId, int clientId, string name, DateTime startDateTime,
+    //         CampaignTypeType campaignType, AgentSelectionType agentSelectionType, long callerId,
+    //         string postbackUrl, GreetingSound soundFile)
+    //     {
+    //         DialPlanId = dialPlanId;
+    //         ClientId = clientId;
+    //         Name = name;
+    //         StartDateTime = startDateTime;
+    //         CampaignType = campaignType;
+    //         AgentSelectionType = agentSelectionType;
+    //         CallerId = callerId;
+    //         PostbackUrl = postbackUrl;
+    //         SoundFile = soundFile;
+    //     }
+    //
+    //     public static AddEditCampaignWithDialPlan Create(int dialPlanId, AddEditCampaign addEditCampaign)
+    //     {
+    //         return new AddEditCampaignWithDialPlan(dialPlanId, addEditCampaign.ClientId, addEditCampaign.Name,
+    //             addEditCampaign.StartDateTime, addEditCampaign.CampaignType, addEditCampaign.AgentSelectionType,
+    //             addEditCampaign.CallerId, addEditCampaign.PostbackUrl, addEditCampaign.SoundFile);
+    //     }
+    // }
 }

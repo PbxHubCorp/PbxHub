@@ -70,11 +70,6 @@ namespace PbxHubApi.Services
                     var assignedDialPlanId = await _campaignRepo.GetDialPlanIdForTypeAsync(model.CampaignType, model.AgentSelectionType);
                     
                     var newCampaignId = await _campaignRepo.AddAsync(model, assignedDialPlanId);
-                    
-                    if (model.HasAmdSoundFile())
-                    {
-                        await _campaignRepo.AddSoundFileToCampaignAsync(model, newCampaignId);
-                    }
 
                     return Response<int>.Success(newCampaignId);
                 }
