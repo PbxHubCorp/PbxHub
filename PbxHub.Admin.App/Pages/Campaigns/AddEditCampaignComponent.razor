@@ -55,22 +55,21 @@
                             </MudSelect>
                         </MudItem>
                         <MudItem xs="12">
-                            <MudField Label="Agent Selection Type" Variant="Variant.Outlined" InnerPadding="false" Margin="Margin.Dense" 
-                                      Error="@(Form.IsTouched && AddEditModel.AgentSelectionType == AgentSelectionType.None)" 
+                            <MudField Label="Agent Selection Type" Variant="Variant.Outlined" InnerPadding="false" Margin="Margin.Dense"
+                                      Error="@(Form.IsTouched && AddEditModel.AgentSelectionType == AgentSelectionType.None)"
                                       ErrorText="Agent Selection must be selected">
                                 <MudRadioGroup @bind-SelectedOption="AddEditModel.AgentSelectionType"
                                                For="@(() => AddEditModel.AgentSelectionType)"
                                                Validation="@(AddEditCampaignValidator.ValidateValue)">
-                                    <MudRadio Option="@(AgentSelectionType.Queue)" Dense="true" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Queue.ToString()</MudRadio>
                                     <MudRadio Option="@(AgentSelectionType.Postback)" Dense="true" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Postback.ToString()</MudRadio>
+                                    <MudRadio Option="@(AgentSelectionType.Queue)" Dense="true" Placement="Placement.Left" Color="Color.Primary">@AgentSelectionType.Queue.ToString()</MudRadio>
                                 </MudRadioGroup>
                             </MudField>
-                            
+
                         </MudItem>
                         <MudItem xs="12">
                             <MudTextField Value="@(AddEditModel.SoundFileName)" Label="Sound File"
-                                          ReadOnly="true"
-                                          Disabled="@(AddEditModel.CampaignType != CampaignType.MachineDetectionLeaveAutomatedMessage)"
+                                          Disabled="@(!(AddEditModel.CampaignType == CampaignType.MachineDetectionLeaveAutomatedMessage && AddEditModel.AgentSelectionType == AgentSelectionType.Queue))"
                                           For="@(() => AddEditModel.SoundFileName)"
                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
                                           Immediate="true"
@@ -79,7 +78,8 @@
                                           AdornmentIcon="@Icons.Material.Outlined.Edit"
                                           OnAdornmentClick="@(OnSelectSoundFile)"
                                           AdornmentColor="Color.Info"
-                                          Margin="Margin.Dense"/>
+                                          Margin="Margin.Dense">
+                            </MudTextField>
                         </MudItem>
                         <MudItem xs="12">
                             <MudTextField @bind-Value="AddEditModel.PostbackUrl" Label="Postback Url"

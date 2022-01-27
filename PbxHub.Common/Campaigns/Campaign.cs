@@ -1,5 +1,6 @@
 ﻿using System;
 using PbxHub.Common.CallerIdPools;
+using PbxHub.Common.Campaigns.Enums;
 using PbxHub.Common.Sounds;
 
 namespace PbxHub.Common.Campaigns
@@ -10,6 +11,8 @@ namespace PbxHub.Common.Campaigns
         public int ClientId { get; set; }
         public string Name { get; set; }
         public int DialPlanId { get; set; }
+        public CampaignType CampaignType { get; set; }
+        public AgentSelectionType AgentSelectionType { get; set; }
         public long CallerId { get; set; }
         public CallerIdPool CallerIdPool { get; set; }
         public DateTime StartDialDate { get; set; }
