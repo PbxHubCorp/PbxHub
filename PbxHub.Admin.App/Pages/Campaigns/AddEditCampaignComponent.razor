@@ -73,12 +73,12 @@
                                           For="@(() => AddEditModel.SoundFileName)"
                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
                                           Immediate="true"
-                                          Variant="Variant.Outlined"
                                           Adornment="Adornment.End"
                                           AdornmentIcon="@Icons.Material.Outlined.Edit"
                                           OnAdornmentClick="@(OnSelectSoundFile)"
                                           AdornmentColor="Color.Info"
-                                          Margin="Margin.Dense">
+                                          Margin="Margin.Dense"
+                                          Variant="Variant.Outlined">
                             </MudTextField>
                         </MudItem>
                         <MudItem xs="12">
@@ -91,11 +91,15 @@
                                           Variant="Variant.Outlined"/>
                         </MudItem>
                         <MudItem xs="12">
-                            <MudTextField @bind-Value="AddEditModel.Queue" Label="Queue"
-                                          For="@(() => AddEditModel.Queue)"
+                            <MudTextField Value="AddEditModel.QueueName" Label="Queue"
+                                          Disabled="@(AddEditModel.AgentSelectionType != AgentSelectionType.Queue)"
+                                          For="@(() => AddEditModel.QueueName)"
                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
                                           Immediate="true"
-                                          Disabled="@(AddEditModel.AgentSelectionType != AgentSelectionType.Queue)"
+                                          Adornment="Adornment.End"
+                                          AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                          OnAdornmentClick="@(OnSelectQueue)"
+                                          AdornmentColor="Color.Info"
                                           Margin="Margin.Dense"
                                           Variant="Variant.Outlined"/>
                         </MudItem>

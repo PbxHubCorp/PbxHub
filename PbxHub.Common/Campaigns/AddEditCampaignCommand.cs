@@ -2,6 +2,7 @@ using System;
 using FluentValidation;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Campaigns.Enums;
+using PbxHub.Common.Queues;
 using PbxHub.Common.Shared.Validation;
 using PbxHub.Common.Sounds;
 
@@ -35,13 +36,14 @@ namespace PbxHub.Common.Campaigns
 
         public string PostbackUrl { get; set; }
 
-        public string Queue { get; set; }
+        public Queue Queue { get; set; }
 
         public long CallerId { get; set; }
         public CallerIdPool CallerIdPool { get; set; }
 
         public string SoundFileName => SoundFile?.soundFile ?? string.Empty;
         public string CallerIdPoolName => CallerIdPool?.poolName ?? string.Empty;
+        public string QueueName => Queue?.queueName;
 
         public static AddEditCampaignCommand Create(int clientId)
             => new()
@@ -62,6 +64,7 @@ namespace PbxHub.Common.Campaigns
                 AgentSelectionType = model.AgentSelectionType,
                 PostbackUrl = model.PostbackUrl,
                 SoundFile = model.SoundFile == null ? null : GreetingSound.FromSoundFile(model.SoundFile),
+                Queue = model.Queue,
                 StartDialDate = model.StartDialDate,
                 StartDate = model.StartDialDate.Date,
                 StartTime = model.StartDialDate.TimeOfDay
@@ -130,9 +133,9 @@ namespace PbxHub.Common.Campaigns
             When(x => x.AgentSelectionType == AgentSelectionType.Queue,
                 () =>
                 {
-                    RuleFor(x => x.Queue)
+                    RuleFor(x => x.QueueName)
                         .NotEmpty()
-                        .WithMessage("{PropertyName} must not be empty when Agent Selection is Queue");
+                        .WithMessage("Queue must not be empty when Agent Selection is Queue");
                 });
         }
     }
