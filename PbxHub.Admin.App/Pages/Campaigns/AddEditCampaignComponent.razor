@@ -13,7 +13,7 @@
             <MudCardContent>
                 <MudForm Model="@AddEditModel" @ref="@Form">
                     <MudGrid Justify="Justify.Center">
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudTextField @bind-Value="AddEditModel.Name" Label="Name"
                                           For="@(() => AddEditModel.Name)"
                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
@@ -21,7 +21,7 @@
                                           Margin="Margin.Dense"
                                           Variant="Variant.Outlined"/>
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudGrid>
                                 <MudItem xs="6">
                                     <MudDatePicker @bind-Date="AddEditModel.StartDate" Label="Start Date"
@@ -42,7 +42,7 @@
                                 </MudItem>
                             </MudGrid>
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudSelect Label="Campaign Type" @bind-Value="AddEditModel.CampaignType"
                                        For="@(() => AddEditModel.CampaignType)"
                                        Validation="@(AddEditCampaignValidator.ValidateValue)"
@@ -54,7 +54,7 @@
                                 }
                             </MudSelect>
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudField Label="Agent Selection Type" Variant="Variant.Outlined" InnerPadding="false" Margin="Margin.Dense"
                                       Error="@(Form.IsTouched && AddEditModel.AgentSelectionType == AgentSelectionType.None)"
                                       ErrorText="Agent Selection must be selected">
@@ -67,7 +67,7 @@
                             </MudField>
 
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudTextField Value="@(AddEditModel.SoundFileName)" Label="Sound File"
                                           Disabled="@(!(AddEditModel.CampaignType == CampaignType.MachineDetectionLeaveAutomatedMessage && AddEditModel.AgentSelectionType == AgentSelectionType.Queue))"
                                           For="@(() => AddEditModel.SoundFileName)"
@@ -81,7 +81,7 @@
                                           Variant="Variant.Outlined">
                             </MudTextField>
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudTextField @bind-Value="AddEditModel.PostbackUrl" Label="Postback Url"
                                           For="@(() => AddEditModel.PostbackUrl)"
                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
@@ -90,7 +90,7 @@
                                           Margin="Margin.Dense"
                                           Variant="Variant.Outlined"/>
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudTextField Value="AddEditModel.QueueName" Label="Queue"
                                           Disabled="@(AddEditModel.AgentSelectionType != AgentSelectionType.Queue)"
                                           For="@(() => AddEditModel.QueueName)"
@@ -103,7 +103,7 @@
                                           Margin="Margin.Dense"
                                           Variant="Variant.Outlined"/>
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudTextField @bind-Value="AddEditModel.CallerId" Label="CallerId #"
                                           For="@(() => AddEditModel.CallerId)"
                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
@@ -112,7 +112,7 @@
                                           Margin="Margin.Dense"
                                           Variant="Variant.Outlined"/>
                         </MudItem>
-                        <MudItem xs="12">
+                        <MudItem xs="12" md="8">
                             <MudTextField Value="@AddEditModel.CallerIdPoolName" Label="Caller ID Pool"
                                           ReadOnly="true"
                                           For="@(() => AddEditModel.CallerIdPoolName)"
