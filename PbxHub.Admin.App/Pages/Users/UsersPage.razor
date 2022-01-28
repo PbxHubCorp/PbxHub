@@ -1,5 +1,4 @@
 ﻿@using PbxHub.Admin.Components.Users
-@using PbxHub.Common.Users
 
 @page "/client/{ClientId:int}/users"
 
@@ -19,7 +18,13 @@
         {
             <DataLoading />
         }
-        <UserList ClientId="@ClientId" Users="@State.Value.Users" OnEditUser="EditUser" OnDeleteUser="DeleteUser" />
+        else
+        {
+            <UserList ClientId="@ClientId"
+                      Users="@State.Value.Users"
+                      OnEditUser="EditUser"
+                      OnDeleteUser="DeleteUser" />
+        }        
     </MudItem>
 </MudGrid>
 
