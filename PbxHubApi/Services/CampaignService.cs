@@ -75,8 +75,8 @@ namespace PbxHubApi.Services
                 }
 
                 //Update - make sure model exists
-                var dto = await _campaignRepo.GetByIdAsync(model.Id);
-                if (dto == null) return Response<int>.Failed("Campaign Not Found!");
+                var dtoExists = await _campaignRepo.DoesItemExist(model.Id);
+                if (!dtoExists) return Response<int>.Failed("Campaign Not Found!");
 
                 await _campaignRepo.UpdateAsync(model);
                 
