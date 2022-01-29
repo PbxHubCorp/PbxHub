@@ -132,6 +132,7 @@
                 <MudGrid Spacing="6" Justify="Justify.Center">
                     <MudItem>
                         <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning"
+                                   Disabled="AddEditModel.IsArchived"
                                    OnClick="@(async () => await OnSubmitHandler())">
                             Save Campaign
                         </MudButton>

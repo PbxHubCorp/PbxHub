@@ -23,6 +23,7 @@ namespace PbxHub.Common.Campaigns
         public int ClientId { get; set; }
         
         public int DialPlanId { get; set; }
+        public bool IsArchived { get; set; }
         
         public string Name { get; set; }
         
@@ -59,6 +60,7 @@ namespace PbxHub.Common.Campaigns
                 CallerIdPool = model.CallerIdPool,
                 DialPlanId = model.DialPlanId,
                 CampaignType = model.CampaignType,
+                IsArchived = model.Archived,
                 AgentSelectionType = model.AgentSelectionType,
                 PostbackUrl = model.PostbackUrl,
                 SoundFile = model.SoundFile == null ? null : GreetingSound.FromSoundFile(model.SoundFile),

@@ -66,7 +66,7 @@
                                 <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))"/>
                             </MudTooltip>
                             <MudTooltip Text="@("Delete Campaign")">
-                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteCampaign(context))"/>
+                                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Disabled="@context.Archived" OnClick="@(() => OnDeleteCampaign(context))"/>
                             </MudTooltip>
                         </MudTd>
                     </RowTemplate>
