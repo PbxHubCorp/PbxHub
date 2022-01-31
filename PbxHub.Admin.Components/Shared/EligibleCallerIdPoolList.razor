@@ -1,21 +1,39 @@
 ﻿@using PbxHub.Common.CallerIdPools
 
-<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
-          MultiSelection="true" SelectedItemsChanged="@((HashSet<CallerIdPool> selectedCallerIdPools) => OnSelectedItemsChanged(selectedCallerIdPools))"
-          ServerData="@(new Func<TableState, Task<TableData<CallerIdPool>>>(Reload))" @ref="table">
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true"
+          Style="width:100%;" Items="@CallerIdPools"
+          MultiSelection="true" SelectedItems="SelectedCallerIdPools"
+          SelectedItemsChanged="@((HashSet<CallerIdPool> selectedCallerIdPools) => OnSelectedItemsChanged(selectedCallerIdPools))">
+
     <ToolBarContent>
-        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined"
+                      Margin="Margin.Dense" Immediate="true" DebounceInterval="500" Clearable="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
+
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="pool_name" T="CallerIdPool">Pool Name</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="pool_type" T="CallerIdPool">Pool Type</MudTableSortLabel></MudTh>
     </HeaderContent>
+
     <RowTemplate>
         <MudTd DataLabel="Pool Name">@context.poolName</MudTd>
         <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>
     </RowTemplate>
+
+    <NoRecordsContent>
+        <MudText>No Users Found</MudText>
+    </NoRecordsContent>
+
+    <LoadingContent>
+        <MudText>Loading...</MudText>
+    </LoadingContent>
+
     <PagerContent>
-        <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
     </PagerContent>
 </MudTable>
+
+@code {
+
+}

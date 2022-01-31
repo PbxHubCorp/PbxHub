@@ -8,5 +8,6 @@
         public static string Create() => $"{ClientsApiUrlBase}/";
         public static string Get(int clientId) => $"{ClientsApiUrlBase}/{clientId}";
         public static string GetUsers(int clientId) => $"{ClientsApiUrlBase}/Users/{clientId}";
+        public static string GetCallerIdPools(int clientId) => $"{ClientsApiUrlBase}/CallerIdPools/{clientId}";
     }
 }

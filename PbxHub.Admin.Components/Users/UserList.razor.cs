@@ -24,7 +24,6 @@ namespace PbxHub.Admin.Components.Users
 
         [Parameter] public List<ToolTip> ToolTips { get; set; }
 
-        private MudTable<User> table;
         private string SearchText = null;
         private int _clientId;
 
@@ -39,7 +38,6 @@ namespace PbxHub.Admin.Components.Users
             if (_clientId != ClientId)
             {
                 _clientId = ClientId;
-                _ = table.ReloadServerData();
             }
             base.OnParametersSet();
         }
@@ -71,13 +69,11 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnDeleteHandler(User user)
         {
             await OnDeleteUser.InvokeAsync(user);
-            _ = table.ReloadServerData();
         }
 
         private void OnSearch(string text)
         {
             SearchText = text;
-            table.ReloadServerData();
         }
     }
 }

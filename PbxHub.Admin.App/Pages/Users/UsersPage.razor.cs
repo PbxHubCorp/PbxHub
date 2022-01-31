@@ -1,14 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Fluxor;
 using Fluxor.Blazor.Web.Components;
 using MudBlazor;
 using PbxHub.Admin.App.MessageBoxes;
-using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Store.Users;
 using PbxHub.Admin.App.Store.Users.Actions;
 using PbxHub.Common.Users;
@@ -21,8 +16,6 @@ namespace PbxHub.Admin.App.Pages.Users
         [Inject] protected IState<UsersState> State { get; set; } = null!;
         [Inject] private NavigationManager Nav { get; set; }
         [Inject] private IDialogService DialogService { get; set; }
-        [Inject] private IClientsService ClientsService { get; set; }
-        [Inject] private IUsersService UsersService { get; set; }
         [Parameter] public int ClientId { get; set; }
 
         public DeleteMessageBox MBox { get; set; }
