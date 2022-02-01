@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.CampaignsModels;
-using PbxHubApi.Common.CampaignsModels.Enums;
 using PbxHubApi.Repositories;
 using PbxHubApi.Wrappers;
 
@@ -86,7 +85,7 @@ namespace PbxHubApi.Services
             catch (Exception e)
             {
                 // TODO: add logging
-                return Response<int>.Failed("An error occured on the server. Unable to update campaign.");
+                return Response<int>.Failed("An error occured on the server. Unable to save campaign.");
             }
         }
 

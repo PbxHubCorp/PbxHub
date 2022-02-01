@@ -250,8 +250,11 @@ namespace PbxHubApi.Repositories
                 CallerId = model.CallerId,
                 StartDialDate = model.StartDialDate,
                 AgentSelectionType = (int)model.AgentSelectionType,
-                CallerIdnumberPoolId = model.CallerIdPool.PoolId,
-                CallerIdnumberPoolTypeId = (byte)model.CallerIdPool.PoolType.Id
+                CallerIdnumberPoolId = model.CallerIdPool?.PoolId,
+                CallerIdnumberPoolTypeId = model.CallerIdPool != null ? (byte)model.CallerIdPool.PoolType.Id : null,
+                RingTime = model.RingTime,
+                WrapEnabled = model.WrapEnabled,
+                WrapLength = model.WrapLength
             };
 
             var entityEntry = await _pbxDbContext.OutboundDialPlans.AddAsync(newCampaign);
@@ -273,13 +276,19 @@ namespace PbxHubApi.Repositories
             var entity = await _pbxDbContext.OutboundDialPlans
                 .FindAsync(model.Id);
 
+            var dialPlanId = await GetDialPlanIdForTypeAsync(model.CampaignType, model.AgentSelectionType);
+
             entity.ClientId = model.ClientId;
             entity.Name = model.Name;
+            entity.DialPlanId = dialPlanId;
             entity.CallerId = model.CallerId;
             entity.StartDialDate = model.StartDialDate;
             entity.AgentSelectionType = (int)model.AgentSelectionType;
-            entity.CallerIdnumberPoolId = model.CallerIdPool.PoolId;
-            entity.CallerIdnumberPoolTypeId = (byte)model.CallerIdPool.PoolType.Id;
+            entity.CallerIdnumberPoolId = model.CallerIdPool?.PoolId;
+            entity.CallerIdnumberPoolTypeId = model.CallerIdPool != null ? (byte)model.CallerIdPool.PoolType.Id : null;
+            entity.RingTime = model.RingTime;
+            entity.WrapEnabled = model.WrapEnabled;
+            entity.WrapLength = model.WrapLength;
             
             _pbxDbContext.Entry(entity).State = EntityState.Modified;
             
@@ -436,7 +445,7 @@ namespace PbxHubApi.Repositories
             }
 
             //update it because it exists
-            if (queueRecord.Value != queueKeyString)
+            if (!queueRecord.Value.Equals(queueKeyString, StringComparison.OrdinalIgnoreCase))
             {
                 queueRecord.Value = queueKeyString;
                 _pbxDbContext.Entry(queueRecord).State = EntityState.Modified;
@@ -460,8 +469,11 @@ namespace PbxHubApi.Repositories
                 IsComplete = entity.Complete,
                 Archived = entity.Archived,
                 PostbackUrl = postbackUrl,
+                RingTime = entity.RingTime ?? 0,
                 SoundFile = soundFileDto,
-                Queue = queueDto
+                Queue = queueDto,
+                WrapEnabled = entity.WrapEnabled,
+                WrapLength = entity.WrapLength
             };
     }
 }

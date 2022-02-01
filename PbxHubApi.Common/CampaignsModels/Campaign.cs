@@ -34,10 +34,15 @@ namespace PbxHubApi.Common.CampaignsModels
         
         public QueueDto Queue { get; set; }
         
+        public byte RingTime { get; set; }
+        
         public SoundFileDto SoundFile { get; set; }
         
         public DateTime StartDialDate { get; set; }
-        
+
+        public bool WrapEnabled { get; set; }
+
+        public short WrapLength { get; set; }
         
     }
 }

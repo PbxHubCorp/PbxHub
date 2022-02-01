@@ -27,9 +27,15 @@ namespace PbxHubApi.Common.CampaignsModels
         //priority
         public QueueDto Queue { get; set; }
         
+        public byte RingTime { get; set; }
+        
         public GreetingSound SoundFile { get; set; }
         
         public DateTime StartDialDate { get; set; }
+        
+        public bool WrapEnabled { get; set; }
+
+        public short WrapLength { get; set; }
 
         public bool HasAmdSoundFile() => CampaignType == CampaignTypeType.MachineDetectionLeaveAutomatedMessage &&
                                          AgentSelectionType == AgentSelectionType.Queue && SoundFile != null;
