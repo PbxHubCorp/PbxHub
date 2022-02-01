@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.ClientModels;
 using PbxHubApi.Common.AuthModels;
@@ -17,11 +18,10 @@ namespace PbxHubApi.Services
         Task<ClientDto> CreateClient(ClientDto clientDto);
         Task<ClientDto> GetClientById(int clientId);
         Task<ClientDto> UpdateClient(int clientId, ClientDto clientDto);
-        Task<bool> DeleteClient(int clientId);
         Task<bool> Archive(int cid);
         Task<(bool, string)> GetPermission(LoginInfo loginInfo);
         Task<bool> ClientExistsById(int clientId);
-        Task<List<DestinationType>> GetDetinationTypes();
+        Task<List<DestinationType>> GetDestinationTypes();
         Task<(List<PbxTimeZoneDto>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText);
     }
 
@@ -128,7 +128,7 @@ namespace PbxHubApi.Services
                 var client = ClientDto.FromDto(clientDto);
                 var clienttoupdate = _context.Clients.FindAsync(clientId).Result;
 
-                // by referance because the entity obj is tracked
+                // by reference because the entity obj is tracked
                 if (ClientDto.Merge(client, ref clienttoupdate))
                 {
                     _context.Entry(clienttoupdate).State = EntityState.Modified;
@@ -141,50 +141,7 @@ namespace PbxHubApi.Services
                 return null;
             }
         }
-
-        public async Task<bool> DeleteClient(int clientId)
-        {
-            try
-            {
-                if (clientId == 1)
-                {
-                    return false;
-                }
-
-                if (clientId <= 3)
-                {
-                    return false;
-                }
-
-                if (await ClientChildrenExist(clientId))
-                {
-                    return false;
-                }
-
-                var client = await _context.Clients
-                    .Where(x => !x.Archive)
-                    .FirstOrDefaultAsync();
-
-                if (client == null)
-                {
-                    return false;
-                }
-
-                if (client.ParentClient == 1)
-                {
-                    client.Archive = true;
-                    _context.Entry(client).State = EntityState.Modified;
-                    await _context.SaveChangesAsync();
-                }
-
-                return true;
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                return false;
-            }
-        }
-
+        
         public async Task<bool> Archive(int clientId)
         {
             try
@@ -193,6 +150,21 @@ namespace PbxHubApi.Services
                     .Where(x => x.ClientId == clientId)
                     .FirstOrDefaultAsync();
 
+                if (client.ParentClient == 1)
+                {
+                    //Check for Children
+                    var children = await _context.Clients
+                        .Where(x => x.ParentClient == clientId)
+                        .ToListAsync();
+
+                    if (children.Count > 0)
+                    {
+                        //Cant archive a client that has Children accounts
+                        return false;
+                    }
+
+                }
+                
                 client.Archive = true; //doing this first should prevent any other changes from being made to the client.
                 client.KeyEnabled = false;
                 _context.Entry(client).State = EntityState.Modified;
@@ -289,13 +261,13 @@ namespace PbxHubApi.Services
                 .AnyAsync(e => e.ClientId == clientId && !e.Archive);
         }
 
-        public async Task<List<DestinationType>> GetDetinationTypes()
+        public async Task<List<DestinationType>> GetDestinationTypes()
         {
             return await Task.Run(() =>
             {
                 var ret = new List<DestinationType>
                 {
-                    new DestinationType(DestinationTypes.Unnasigned),
+                    new DestinationType(DestinationTypes.Unassigned),
                     new DestinationType(DestinationTypes.User),
                     new DestinationType(DestinationTypes.AutoAttendant),
                     new DestinationType(DestinationTypes.CallFlow)

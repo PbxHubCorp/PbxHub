@@ -10,26 +10,13 @@ namespace PbxHubApi.Common.AuthModels
         public int UserId { get; set; }
         public string Email { get; set; }
         public int AuthLevel { get; set; }
-        public string AuthToken { get; set; }
-        public DateTime AuthExpire { get; set; }
         public int ClientId { get; set; }
         public bool Locked { get; set; }
         public bool DarkMode { get; set; }
         public bool PasswordChangeRequired { get; set; }
         public int AttemptsRemaining { get; set; }
 
-        public static LoginUserDto ToDto(PhoneUser p) =>
-            new LoginUserDto
-            {
-                FirstName = p.FirstName,
-                LastName = p.LastName,
-                Email = p.Email,
-                AuthLevel = p.AuthLevel,
-                AuthToken = p.AuthToken,
-                AuthExpire = (DateTime)p.AuthExpire,
-                ClientId = (int)p.ClientId
-            };
-
+      
         public static LoginUserDto ToDto(PhoneUser p, LoginUser u) =>
             new LoginUserDto
             {
@@ -38,8 +25,6 @@ namespace PbxHubApi.Common.AuthModels
                 UserId = u.UserId,
                 Email = p.Email,
                 AuthLevel = u.AuthLevel,
-                AuthToken = p.AuthToken,
-                AuthExpire = (DateTime)p.AuthExpire,
                 ClientId = (int)p.ClientId,
                 Locked = u.Locked,
                 DarkMode = u.Darkmode,
