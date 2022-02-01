@@ -11,6 +11,7 @@ namespace PbxHub.Admin.App.Store.Users
         List<User> Users,
         User CurUser,
         int ClientId = 0,
+        int CurUserId = 0,
         bool IsLoading = false
     );
 }

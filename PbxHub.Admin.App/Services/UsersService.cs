@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
+using PbxHub.Admin.App.Routes;
 using PbxHub.Common.Users;
 using PbxHub.Common.Queues;
 
@@ -11,6 +12,9 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IUsersService
     {
+        public Task<Response<User>> UpdateUserAsync(int userId, User user);
+
+
         Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText);
         Task<(User, string)> CreateUser(int clientId, User user);
         Task<User> GetUser(int userId);
@@ -30,6 +34,9 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
+
+        public async Task<Response<User>> UpdateUserAsync(int userId, User model)
+            => await _httpClient.PutJsonAsync<Response<User>>(UsersEndpoints.Get(userId), model);
 
         public async Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText)
         {
