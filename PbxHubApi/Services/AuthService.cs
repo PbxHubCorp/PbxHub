@@ -186,7 +186,7 @@ namespace PbxHubApi.Services
                 await _context.RefreshTokens.AddAsync(refreshToken);
                 await _context.SaveChangesAsync();
             }
-            catch(Exception ex)
+            catch(Exception)
             {
                 return;
             }

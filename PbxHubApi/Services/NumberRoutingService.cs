@@ -82,7 +82,7 @@ namespace PbxHubApi.Services
 
                     switch ((DestinationTypes)nr.Destination.Type.id)
                     {
-                        case DestinationTypes.Unnasigned:
+                        case DestinationTypes.Unassigned:
                             // nothing to assign just add what we have
                             break;
                         case DestinationTypes.AutoAttendant:
@@ -153,7 +153,7 @@ namespace PbxHubApi.Services
                         uservartoadd.UserId = nr.UserFirst.id;
                         uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                        _context.UserVariables.AddAsync(uservartoadd);
+                        await _context.UserVariables.AddAsync(uservartoadd);
                     }
                     else
                     {
@@ -247,7 +247,7 @@ namespace PbxHubApi.Services
                     {
                         switch ((DestinationTypes)nr.Destination.Type.id)
                         {
-                            case DestinationTypes.Unnasigned:
+                            case DestinationTypes.Unassigned:
                                 toedit.DialPlanId = default;
                                 toedit.UserId = default;
                                 break;
@@ -342,7 +342,7 @@ namespace PbxHubApi.Services
                         uservartoadd.UserId = nr.UserFirst.id;
                         uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                        _context.UserVariables.AddAsync(uservartoadd);
+                        await _context.UserVariables.AddAsync(uservartoadd);
                     }
                     else
                     {
@@ -421,7 +421,7 @@ namespace PbxHubApi.Services
                     (string.IsNullOrEmpty(searchText) || x.PhoneNumber1.ToString().ToLower().Contains(searchText.ToLower())))
                 .ToListAsync();
 
-            int totalCount = ret.Count;
+            int totalCount = phoneNumbers.Count;
 
             if (phoneNumbers.Count < 1)
             {
@@ -555,8 +555,8 @@ namespace PbxHubApi.Services
                 else
                 {
                     x.Destination = new Destination();
-                    x.Destination.Type = new DestinationType(DestinationTypes.Unnasigned);
-                    x.Destination.Name = DestinationTypes.Unnasigned.ToString();
+                    x.Destination.Type = new DestinationType(DestinationTypes.Unassigned);
+                    x.Destination.Name = DestinationTypes.Unassigned.ToString();
                 }
                 x.ClientId = np.ClientId;
                 return x;
@@ -594,7 +594,11 @@ namespace PbxHubApi.Services
 
                 d.id = dp.DialPlanId;
                 d.Name = dp.PlanName;
-                d.Type = new DestinationType((DestinationTypes)dp.Type);
+                d.Type = (DestinationTypes)dp.Type switch
+                {
+                    DestinationTypes.Queue => new DestinationType(DestinationTypes.Legacy),
+                    _ => new DestinationType((DestinationTypes)dp.Type),
+                };
             }
             return d;
         }
@@ -609,7 +613,11 @@ namespace PbxHubApi.Services
 
             d.id = dp.DialPlanId;
             d.Name = dp.PlanName;
-            d.Type = new DestinationType((DestinationTypes)dp.Type);
+            d.Type = (DestinationTypes)dp.Type switch
+            {
+                DestinationTypes.Queue => new DestinationType(DestinationTypes.Legacy),
+                _ => new DestinationType((DestinationTypes)dp.Type),
+            };
 
             return d;
         }

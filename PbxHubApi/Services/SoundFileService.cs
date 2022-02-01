@@ -236,8 +236,8 @@ namespace PbxHubApi.Services
                     ms.Position = 0;
                     sd.Data = ms.ToArray();
 
-                    ms.DisposeAsync();
-                    writer.DisposeAsync();
+                    await ms.DisposeAsync();
+                    await writer.DisposeAsync();
                     return sd;
                 }
             }

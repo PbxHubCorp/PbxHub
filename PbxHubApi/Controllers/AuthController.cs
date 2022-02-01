@@ -288,7 +288,7 @@ namespace PbxHubApi.Controllers
                 var userDto = await _auths.GetLoginUserById(storedRefreshToken.UserId);
                 return await GenerateJwtToken(userDto);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return null;
             }
