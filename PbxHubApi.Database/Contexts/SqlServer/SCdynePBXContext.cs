@@ -19,6 +19,8 @@ namespace PbxHubApi.Database.Contexts.SqlServer
         public virtual DbSet<AreaCodeDistance> AreaCodeDistances { get; set; }
         public virtual DbSet<AuthLevel> AuthLevels { get; set; }
         public virtual DbSet<CallRecord> CallRecords { get; set; }
+        public virtual DbSet<CampaignType> CampaignTypes { get; set; }
+        public virtual DbSet<CampaignTypeDialPlan> CampaignTypeDialPlans { get; set; }
         public virtual DbSet<CdrDetail> CdrDetails { get; set; }
         public virtual DbSet<Client> Clients { get; set; }
         public virtual DbSet<Conference> Conferences { get; set; }
@@ -131,6 +133,16 @@ namespace PbxHubApi.Database.Contexts.SqlServer
                 entity.Property(e => e.PbxIp).HasDefaultValueSql("((69083716))");
 
                 entity.Property(e => e.ToDial).IsUnicode(false);
+            });
+
+            modelBuilder.Entity<CampaignType>(entity =>
+            {
+                entity.Property(e => e.Name).IsUnicode(false);
+            });
+            
+            modelBuilder.Entity<CampaignTypeDialPlan>(entity =>
+            {
+                entity.Property(e => e.IsPostback).HasDefaultValueSql("((0))");
             });
 
             modelBuilder.Entity<CdrDetail>(entity =>
@@ -369,6 +381,8 @@ namespace PbxHubApi.Database.Contexts.SqlServer
                 entity.Property(e => e.RingTime).HasDefaultValueSql("((41))");
 
                 entity.Property(e => e.StartDialDate).HasDefaultValueSql("(getutcdate())");
+
+                entity.Property(e => e.Archived).HasDefaultValueSql("((0))");
             });
 
             modelBuilder.Entity<OutboundDialPlanVariable>(entity =>

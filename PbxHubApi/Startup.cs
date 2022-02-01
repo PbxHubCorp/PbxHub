@@ -15,6 +15,7 @@ using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
+using PbxHubApi.Repositories;
 
 namespace PbxHubApi
 {
@@ -124,6 +125,9 @@ namespace PbxHubApi
             services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
 
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
+            
+            services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
+            services.AddRepositories();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -150,6 +154,21 @@ namespace PbxHubApi
             {
                 endpoints.MapControllers();
             });
+        }
+    }
+
+    internal static class Installer
+    {
+        internal static IServiceCollection AddAppServices(this IServiceCollection services)
+        {
+            return services
+                .AddScoped<ICampaignService, CampaignService>();
+        }
+        
+        internal static IServiceCollection AddRepositories(this IServiceCollection services)
+        {
+            return services
+                .AddScoped<ICampaignRepository, CampaignRepository>();
         }
     }
 }
