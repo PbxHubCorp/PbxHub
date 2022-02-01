@@ -27,7 +27,6 @@ namespace PbxHub.Admin.Components.Users
 
         private MudTable<UserLite> table;
         private string SearchText = null;
-        private int _clientId;
 
         private string GetToolTip(string name)
         {

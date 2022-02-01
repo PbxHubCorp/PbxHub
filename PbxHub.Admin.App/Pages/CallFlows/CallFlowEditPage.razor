@@ -197,12 +197,12 @@
         IsProcessing = false;
     }
 
-    private async Task NewStep(string extensionName)
+    private void NewStep(string extensionName)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{extensionName}/new");
     }
 
-    private async Task EditStep(Step step)
+    private void EditStep(Step step)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{step.id}");
     }

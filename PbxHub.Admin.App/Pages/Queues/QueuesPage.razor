@@ -76,7 +76,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/new/");
     }
 
-    private async Task EditQueue(Queue queue)
+    private void EditQueue(Queue queue)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{queue.queueId}");
     }

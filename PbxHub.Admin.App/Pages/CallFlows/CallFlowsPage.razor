@@ -76,7 +76,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/new");
     }
 
-    private async Task EditCallFlow(CallFlow callFlow)
+    private void EditCallFlow(CallFlow callFlow)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{callFlow.id}");
     }

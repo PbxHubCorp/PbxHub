@@ -122,6 +122,12 @@
   {
     "type": "Button",
     "category": "Users",
+    "name": "View Queues",
+    "description": "View the Queues that user is in"
+  },
+  {
+    "type": "Button",
+    "category": "Users",
     "name": "Submit Changes",
     "description": "Save the Changes"
   },
@@ -172,5 +178,23 @@
     "category": "Users",
     "name": "Email",
     "description": "Input the Email of User"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Dial String",
+    "description": "Input Dial String for new FollowMe"
+  },
+  {
+    "type": "Button",
+    "category": "Users",
+    "name": "Add FollowMe",
+    "description": "Add FollowMe"
+  },
+  {
+    "type": "IconButton",
+    "category": "Users",
+    "name": "Delete FollowMe",
+    "description": "Delete FollowMe"
   }
 ]

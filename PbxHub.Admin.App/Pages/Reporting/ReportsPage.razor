@@ -98,7 +98,7 @@
         IsProcessing = false;
     }
 
-    private async Task EditReport(Report report)
+    private void EditReport(Report report)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/{report.reportId}");
     }
@@ -171,7 +171,7 @@
         IsProcessing = false;
     }
 
-    private async Task EditFilter(Filter filter)
+    private void EditFilter(Filter filter)
     {
         if (filter.type == FilterType.CallState)
         {

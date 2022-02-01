@@ -73,7 +73,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}locations/new");
     }
 
-    private async Task EditLocation(MonitorStorageLocation location)
+    private void EditLocation(MonitorStorageLocation location)
     {
         Nav.NavigateTo($"{Nav.BaseUri}locations/{location.monitorStorageLocationId}");
     }

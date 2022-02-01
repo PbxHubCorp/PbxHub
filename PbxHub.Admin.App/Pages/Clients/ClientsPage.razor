@@ -97,7 +97,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}clients/new");
     }
 
-    private async Task EditClient(Client client)
+    private void EditClient(Client client)
     {
         Nav.NavigateTo($"{Nav.BaseUri}clients/{client.clientId}");
     }

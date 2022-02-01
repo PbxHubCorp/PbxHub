@@ -76,7 +76,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/new");
     }
 
-    private async Task EditNumberRoute(NumberRoute numberRoute)
+    private void EditNumberRoute(NumberRoute numberRoute)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{numberRoute.numberRouteId}");
     }

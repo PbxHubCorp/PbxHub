@@ -30,6 +30,7 @@ namespace PbxHub.Admin.App.Services
         Task<(IEnumerable<User>, int)> GetEligibleQueueMembers(int queueId, int pageNumber, int pageSize, string searchText);
         Task<(QueueMember, string)> UpdateQueueMember(int memberId, QueueMember queueMember);
         Task DeleteQueueMember(int memberId);
+        Task DeleteQueueMember(int queueId, int userId);
 
         #endregion
 
@@ -202,6 +203,12 @@ namespace PbxHub.Admin.App.Services
         {
             await _httpClient.DeleteAsync(
                 $"/api/Queues/Members/{memberId}");
+        }
+
+        public async Task DeleteQueueMember(int queueId, int userId)
+        {
+            await _httpClient.DeleteAsync(
+                $"/api/Queues/Members/{queueId}/{userId}");
         }
 
         #endregion

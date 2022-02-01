@@ -2,7 +2,7 @@
 {
     public class Constant
     {
-        public static string APP_NAME = "Cdyne PBX";
+        public static string APP_NAME = "Pbx Hub";
         public static string JWT_AUTH_TYPE = "JWT";
         public static string STORAGE_ITEM_TOKEN = "Token";
         public static string STORAGE_ITEM_REFRESHTOKEN = "RefreshToken";

@@ -73,7 +73,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}pbxservers/new");
     }
 
-    private async Task EditServer(PbxServer server)
+    private void EditServer(PbxServer server)
     {
         Nav.NavigateTo($"{Nav.BaseUri}pbxservers/{server.hostName}");
     }

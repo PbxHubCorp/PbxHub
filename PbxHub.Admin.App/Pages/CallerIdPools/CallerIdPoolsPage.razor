@@ -77,7 +77,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/new");
     }
 
-    private async Task EditCallerIdPool(CallerIdPool pool)
+    private void EditCallerIdPool(CallerIdPool pool)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{pool.poolId}");
     }

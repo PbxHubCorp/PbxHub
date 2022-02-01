@@ -1,0 +1,29 @@
+﻿@using PbxHub.Common.Users
+
+<MudTable Class="dlg-table" Items="@FilteredFollowMes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+    <ToolBarContent>
+        <MudTooltip Text="@GetToolTip("Dial String")">
+            <MudTextField T="string" Placeholder="Dial String" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="@DialString" Class="mr-2" />
+        </MudTooltip>
+        <MudTooltip Text="@GetToolTip("Add FollowMe")">
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
+                Add
+            </MudButton>
+        </MudTooltip>
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel InitialDirection="SortDirection.Ascending" SortBy="@(new Func<FollowMe, object>(x => x.dialString))">Dial String</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Dial String">@context.dialString</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Delete FollowMe")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager />
+    </PagerContent>
+</MudTable>

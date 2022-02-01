@@ -119,7 +119,7 @@ namespace PbxHub.Admin.App.Services
         public async Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText)
         {
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PbxServer>>>(
-                $"/api/PbxServers?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+                $"/api/PbxServers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
             if (!response.Succeeded)
             {
@@ -183,7 +183,7 @@ namespace PbxHub.Admin.App.Services
         public async Task<(IEnumerable<StaticPeer>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText)
         {
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<StaticPeer>>>(
-                $"/api/StaticPeers?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+                $"/api/StaticPeers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
             if (!response.Succeeded)
             {
@@ -247,7 +247,7 @@ namespace PbxHub.Admin.App.Services
         public async Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText)
         {
             var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<MonitorStorageLocation>>>(
-                $"/api/MonitorStorageLocaions?PageNumber ={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+                $"/api/MonitorStorageLocaions?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
 
             if (!response.Succeeded)
             {

@@ -20,6 +20,9 @@ namespace PbxHub.Admin.Components.Users
         public List<AuthLevel> AuthLevels { get; set; }
 
         [Parameter]
+        public EventCallback OnEditFollowMes { get; set; }
+
+        [Parameter]
         public EventCallback OnShowDids { get; set; }
 
         [Parameter]
@@ -39,6 +42,9 @@ namespace PbxHub.Admin.Components.Users
 
         [Parameter]
         public EventCallback OnDiscardUser { get; set; }
+
+        [Parameter]
+        public EventCallback OnViewQueues { get; set; }
 
         [Inject]
         public IDialogService DialogService { get; set; }
@@ -87,6 +93,11 @@ namespace PbxHub.Admin.Components.Users
             }
         }
 
+        private async Task OnEditFollowMeListHandler()
+        {
+            await OnEditFollowMes.InvokeAsync();
+        }
+
         private async Task OnShowDidListHandler()
         {
             await OnShowDids.InvokeAsync();
@@ -126,6 +137,11 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnDiscardHandler()
         {
             await OnDiscardUser.InvokeAsync();
+        }
+
+        private async Task OnViewQueuesHandler()
+        {
+            await OnViewQueues.InvokeAsync();
         }
 
         private async Task OnEditUserPwdHandler()

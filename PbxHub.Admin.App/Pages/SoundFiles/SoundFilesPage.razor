@@ -111,7 +111,7 @@
         }
     }
 
-    private async Task EditSound(SoundFile soundFile)
+    private void EditSound(SoundFile soundFile)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/soundfiles/{soundFile.id}");
     }
