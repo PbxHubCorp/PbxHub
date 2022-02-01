@@ -21,7 +21,10 @@ namespace PbxHub.Common.Campaigns
         public string Name { get; set; }
         public string PostbackUrl { get; set; }
         public Queue Queue { get; set; }
+        public byte RingTime { get; set; }
         public SoundFile SoundFile { get; set; }
         public DateTime StartDialDate { get; set; }
+        public bool WrapEnabled { get; set; }
+        public short WrapLength { get; set; }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using FluentValidation;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Campaigns.Enums;
@@ -11,34 +12,40 @@ namespace PbxHub.Common.Campaigns
     public class AddEditCampaignCommand
     {
         public AgentSelectionType AgentSelectionType { get; set; }
-        
+
         public int Id { get; set; }
-        
+
         public long CallerId { get; set; }
-        
+
         public CallerIdPool CallerIdPool { get; set; }
-        
+
         public CampaignType CampaignType { get; set; }
-        
+
         public int ClientId { get; set; }
-        
+
         public int DialPlanId { get; set; }
         public bool IsArchived { get; set; }
-        
+
         public string Name { get; set; }
-        
+
         public string PostbackUrl { get; set; }
-        
+
         //priority
-        
+
         public Queue Queue { get; set; }
-        
+
+        public byte RingTime { get; set; }
+
         public GreetingSound SoundFile { get; set; }
 
         public DateTime? StartDialDate => (StartDate?.Date + StartTime)?.ToUniversalTime();
 
         public DateTime? StartDate { get; set; }
         public TimeSpan? StartTime { get; set; }
+
+        public bool WrapEnabled { get; set; }
+
+        public short WrapLength { get; set; }
 
         public string SoundFileName => SoundFile?.soundFile ?? string.Empty;
         public string CallerIdPoolName => CallerIdPool?.poolName ?? string.Empty;
@@ -65,8 +72,11 @@ namespace PbxHub.Common.Campaigns
                 PostbackUrl = model.PostbackUrl,
                 SoundFile = model.SoundFile == null ? null : GreetingSound.FromSoundFile(model.SoundFile),
                 Queue = model.Queue,
+                RingTime = model.RingTime,
                 StartDate = model.StartDialDate.ToLocalTime().Date,
-                StartTime = model.StartDialDate.ToLocalTime().TimeOfDay
+                StartTime = model.StartDialDate.ToLocalTime().TimeOfDay,
+                WrapEnabled = model.WrapEnabled,
+                WrapLength = model.WrapLength
             };
     }
 
@@ -110,6 +120,14 @@ namespace PbxHub.Common.Campaigns
             RuleFor(x => x.CallerId)
                 .NotEmpty();
 
+            When(x => x.CallerId > 0,
+                () =>
+                {
+                    RuleFor(x => x.CallerId)
+                        .Must(x => Regex.IsMatch(x.ToString(), @"^(1)?\d{3}\d{3}\d{4}$"))
+                        .WithMessage("Please provide a valid phone number starting with '1'");
+                });
+
             When(
                 x => x.CampaignType == CampaignType.MachineDetectionLeaveAutomatedMessage &&
                      x.AgentSelectionType == AgentSelectionType.Queue,
@@ -137,9 +155,17 @@ namespace PbxHub.Common.Campaigns
                         .WithMessage("Queue can not be empty when Agent Selection is Queue");
                 });
 
-            RuleFor(x => x.CallerIdPoolName)
-                .NotEmpty()
-                .WithMessage("CallerId Pool must be selected");
+            RuleFor(x => x.RingTime)
+                .GreaterThanOrEqualTo(_ => 15);
+
+            When(x => x.WrapEnabled,
+                () =>
+                {
+                    RuleFor(x => x.WrapLength)
+                        .NotNull()
+                        .Must(x => x is 0 or >= 5)
+                        .WithMessage("Value must be 0 for indefinite, or at least 5.");
+                });
         }
     }
 }

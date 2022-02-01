@@ -112,6 +112,7 @@
                                           For="@(() => AddEditModel.CallerId)"
                                           Validation="@(AddEditCampaignValidator.ValidateValue)"
                                           Immediate="true"
+                                          T="long"
                                           Format="+# (###) ###-####"
                                           Margin="Margin.Dense"
                                           Variant="Variant.Outlined"/>
@@ -128,6 +129,30 @@
                                           Margin="Margin.Dense"
                                           Variant="Variant.Outlined"/>
                         </MudItem>
+                        <MudItem xs="12" md="8">
+                            <MudTextField @bind-Value="@AddEditModel.RingTime" Label="Ring Time"
+                                          For="@(() => AddEditModel.RingTime)"
+                                          Validation="@(AddEditCampaignValidator.ValidateValue)"
+                                          Margin="Margin.Dense"
+                                          Variant="Variant.Outlined"/>
+
+                        </MudItem>
+
+
+                        <MudItem xs="12" md="8">
+                            <MudCheckBox @bind-Checked="@AddEditModel.WrapEnabled" Label="Wrap Enabled" Dense="true" Color="Color.Primary"/>
+                        </MudItem>
+                        
+                        <MudItem xs="12" md="8">
+                            <MudTextField @bind-Value="@AddEditModel.WrapLength" Label="Wrap Length"
+                                          Disabled="@(!AddEditModel.WrapEnabled)"
+                                          For="@(() => AddEditModel.WrapLength)"
+                                          Validation="@(AddEditCampaignValidator.ValidateValue)"
+                                          Margin="Margin.Dense"
+                                          Variant="Variant.Outlined"/>
+                        </MudItem>
+
+
                     </MudGrid>
                 </MudForm>
             </MudCardContent>
