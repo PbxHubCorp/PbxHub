@@ -4,5 +4,8 @@
     {
         public string soundId { get; set; }
         public string soundFile { get; set; }
+
+        public static GreetingSound FromSoundFile(SoundFile soundFile) => new GreetingSound()
+            { soundId = soundFile.soundId, soundFile = soundFile.soundFile };
     }
 }

@@ -6,7 +6,7 @@ using PbxHub.Admin.App.Services;
 
 namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
 {
-    public class CampaignAddEditEffect : Effect<CampaignAddEditAction>
+   public class CampaignAddEditEffect : Effect<CampaignAddEditAction.Save>
     {
         private readonly IState<CampaignState> _state;
         private readonly ICampaignService _campaignService;
@@ -17,7 +17,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
             _campaignService = campaignService;
         }
 
-        public override async Task HandleAsync(CampaignAddEditAction action, IDispatcher dispatcher)
+        public override async Task HandleAsync(CampaignAddEditAction.Save action, IDispatcher dispatcher)
         {
             try
             {

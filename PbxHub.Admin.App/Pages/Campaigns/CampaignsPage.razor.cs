@@ -20,7 +20,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected DeleteMessageBox MessageBox { get; set; }
         protected string MessageText { get; set; }
 
-        protected string SearchString = null;
+        protected string SearchString;
         protected bool? ShowCompleted;
         protected bool? ShowArchived;
 
@@ -47,44 +47,19 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             ShowCompleted = null;
             ShowArchived = null;
         }
+        
+        protected static string ToYesNo(bool value) => value ? "YES" : "NO";
 
-        protected async Task OnAddCampaign()
+        protected Task OnAddCampaign()
         {
-            var parameters = new DialogParameters { ["ClientId"] = ClientId };
-            var dialog = DialogService.Show<AddEditCampaignDialog>(null, parameters);
-            var result = await dialog.Result;
-
-            if (result.Data is AddEditCampaignCommand addCampaign)
-            {
-                Dispatcher.Dispatch(new CampaignAddEditAction(addCampaign));
-            }
+            Dispatcher.Dispatch(new CampaignAddEditAction.Add());
+            return Task.CompletedTask;
         }
 
-        protected async Task OnEditCampaign(Campaign context)
+        protected Task OnEditCampaign(Campaign context)
         {
-            var parameters = new DialogParameters { ["ClientId"] = ClientId };
-
-            var editModel = new AddEditCampaignCommand()
-            {
-                Id = context.Id,
-                Name = context.Name,
-                ClientId = context.ClientId,
-                CallerId = context.CallerId,
-                // CampaignType = context,
-                // PostbackUrl = context.P
-                // AgentSelectionType
-                StartDateTime = context.StartDialDate
-            };
-
-            parameters.Add("AddEditModel", editModel);
-
-            var dialog = DialogService.Show<AddEditCampaignDialog>(null, parameters);
-            var result = await dialog.Result;
-
-            if (result.Data is AddEditCampaignCommand editCampaign)
-            {
-                Dispatcher.Dispatch(new CampaignAddEditAction(editCampaign));
-            }
+            Dispatcher.Dispatch(new CampaignAddEditAction.Edit(context));
+            return Task.CompletedTask;
         }
 
         protected async Task OnDeleteCampaign(Campaign context)
@@ -117,6 +92,18 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         private void InitPage()
         {
             Dispatcher.Dispatch(new CampaignGetAllAction(ClientId));
+        }
+        
+        protected Task OnAddEditSubmitHandler(AddEditCampaignCommand context)
+        {
+            Dispatcher.Dispatch(new CampaignAddEditAction.Save(context));
+            return Task.CompletedTask;
+        }
+
+        protected Task OnAddEditCancelHandler()
+        {
+            Dispatcher.Dispatch(new CampaignAddEditAction.Cancel());
+            return Task.CompletedTask;
         }
     }
 }
