@@ -48,12 +48,12 @@ namespace PbxHub.Admin.App.Pages.Users
 
         public void GotoNewURL()
         {
-            Nav.NavigateTo($"{Nav.BaseUri}users/new");
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/new");
         }
 
         public void EditUser(User user)
         {
-            Nav.NavigateTo($"{Nav.BaseUri}users/{user.userId}");
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{user.userId}");
         }
 
         public async Task DeleteUser(User user)

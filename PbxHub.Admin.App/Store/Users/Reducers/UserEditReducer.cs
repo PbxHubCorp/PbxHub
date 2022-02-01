@@ -27,7 +27,7 @@ namespace PbxHub.Admin.App.Store.Users.Reducers
                 .Where(u => u.userId != action.user.userId)
                 .ToList();
 
-            return new UsersState(updatedList, action.user, state.ClientId, false);
+            return new UsersState(updatedList, action.user, state.ClientId, action.user.userId);
         }
 
         [ReducerMethod]

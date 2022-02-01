@@ -26,7 +26,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
                     ? new CampaignGetAllAction.Success(response.Data)
                     : new CampaignGetAllAction.Failure(response.Error));
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 dispatcher.Dispatch(new CampaignGetAllAction.Failure("A server error occurred. Unable to get campaigns!"));
             }

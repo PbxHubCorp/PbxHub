@@ -10,5 +10,6 @@ namespace PbxHub.Admin.App.Routes
     {
         public const string UsersApiUrlBase = @"/api/Users";
         public static string Get(int userId) => $"{UsersApiUrlBase}/{userId}";
+        public static string GetLicenseTypes() => $"{UsersApiUrlBase}/LicenseTypes";
     }
 }

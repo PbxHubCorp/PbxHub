@@ -1,9 +1,12 @@
 ﻿<MudForm Model="@ClientModel" @ref="@Form">
     <MudCard>
+
         <MudCardHeader>
-            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Client</MudText>
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@Title()</MudText>
         </MudCardHeader>
+
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+
         <MudCardContent>
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12" sm="12" md="6">
@@ -153,6 +156,7 @@
                 </MudItem>
             </MudGrid>
         </MudCardContent>
+
         <MudCardActions>
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
@@ -177,5 +181,6 @@
 </MudForm>
 
 @code {
-
+    private string Title()
+        => ClientModel is null ? "New Client" : ClientModel.ClientName;
 }

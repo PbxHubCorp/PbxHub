@@ -9,7 +9,7 @@ namespace PbxHub.Admin.App.Store.Users.Actions
 {
     public record UserEditAction(int UserId, User model)
     {
-        public record Success(User model);
+        public record Success(User user);
         public record Failure(string ErrorMessage);
     }
 }

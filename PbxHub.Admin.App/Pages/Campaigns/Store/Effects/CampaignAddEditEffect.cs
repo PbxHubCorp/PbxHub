@@ -27,7 +27,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns.Store.Effects
                     ? new CampaignAddEditAction.Success()
                     : new CampaignAddEditAction.Failure(response.Error));
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 dispatcher.Dispatch(new CampaignAddEditAction.Failure("A server error occurred. Unable to get save campaign!"));
             }
