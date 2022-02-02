@@ -31,7 +31,7 @@ namespace PbxHub.Admin.App.Store.Clients.Effects
             }
             catch (Exception)
             {
-                dispatcher.Dispatch(new ClientGetListAction.Failure("A server error occurred. Unable to create Client!"));
+                dispatcher.Dispatch(new ClientCreateAction.Failure("A server error occurred. Unable to create Client!"));
             }
         }
     }

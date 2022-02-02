@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Fluxor;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Store.Users.Actions;
+using PbxHub.Common.Users;
 
 namespace PbxHub.Admin.App.Store.Users.Effects
 {
@@ -22,10 +23,17 @@ namespace PbxHub.Admin.App.Store.Users.Effects
         {
             try
             {
-                var response = await _usersService.GetUserAsync(action.UserId);
-                dispatcher.Dispatch(response.Succeeded
-                    ? new UserGetAction.Success(response.Data)
-                    : new UserGetAction.Failure(response.Error));
+                if (action.UserId == 0)
+                {
+                    dispatcher.Dispatch(new UserGetAction.Success(new User()));
+                }
+                else
+                {
+                    var response = await _usersService.GetUserAsync(action.UserId);
+                    dispatcher.Dispatch(response.Succeeded
+                        ? new UserGetAction.Success(response.Data)
+                        : new UserGetAction.Failure(response.Error));
+                }                
             }
             catch (Exception)
             {

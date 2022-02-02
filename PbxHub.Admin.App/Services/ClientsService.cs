@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
+using PbxHub.Admin.App.Extensions;
 using PbxHub.Admin.App.Routes;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.BlockNumber;
@@ -25,7 +26,7 @@ namespace PbxHub.Admin.App.Services
         public Task<Response<Client>> CreateClientAsync(Client model);
         public Task<Response<Client>> GetClientAsync(int clientId);
         public Task<Response<Client>> UpdateClientAsync(int clientId, Client model);
-        public Task DeleteClientAsync(int clientId);
+        public Task<Response> DeleteClientAsync(int clientId);
 
         public Task<Response<List<User>>> GetUsersAsync(int clientId);
         public Task<Response<List<CallerIdPool>>> GetCallerIdPoolsAsync(int clientId);
@@ -91,8 +92,10 @@ namespace PbxHub.Admin.App.Services
         public async Task<Response<Client>> UpdateClientAsync(int clientId, Client model)
             => await _httpClient.PutJsonAsync<Response<Client>>(ClientsEndpoints.Get(clientId), model);
 
-        public async Task DeleteClientAsync(int clientId)
-            => await _httpClient.DeleteAsync(ClientsEndpoints.Get(clientId));
+        public async Task<Response> DeleteClientAsync(int clientId)
+            => await _httpClient
+                .DeleteAsync(ClientsEndpoints.Get(clientId))
+                .ToResponse();
 
         public async Task<Response<List<User>>> GetUsersAsync(int clientId)
             => await _httpClient.GetJsonAsync<Response<List<User>>>(ClientsEndpoints.GetUsers(clientId));

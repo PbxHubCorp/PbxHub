@@ -49,6 +49,11 @@ namespace PbxHub.Common.Users
             }
             set
             {
+                if (licenseType is null)
+                {
+                    licenseType = new LicenseType();
+                }
+
                 licenseType.name = value;
             }
         }

@@ -44,6 +44,10 @@ namespace PbxHub.Admin.App.Pages.Clients
             {
                 Dispatcher.Dispatch(new ClientGetAction(ClientId));
             }
+            else
+            {
+                Dispatcher.Dispatch(new ClientGetAction(0));
+            }
 
             return;
         }
@@ -63,65 +67,11 @@ namespace PbxHub.Admin.App.Pages.Clients
             {
                 Dispatcher.Dispatch(new ClientCreateAction(client));
             }    
-            /*try
-            {
-                string message = string.Empty;
-                if (IsEditPage)
-                {
-                    *//*var(_client, _message) = await ClientsService.UpdateClient(Id, client);
-                    Client = _client;
-                    message = _message;*//*
-                    Dispatcher.Dispatch(new ClientAddEditAction(client));
-                    StateHasChanged();
-                }
-                else
-                {
-                    *//*var(_client, _message) = await ClientsService.CreateClient(client);
-                    Client = _client;
-                    message = _message;*//*
-                    Dispatcher.Dispatch(new ClientAddEditAction(client));
-                    *//*Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
-                    await Layout.ReloadClients();*//*
-                }
-                *//*await Layout.AddNotification(message, NotificationType.Success);*//*
-            }
-            catch (Exception ex)
-            {
-                *//*await Layout.AddNotification("Failed to save the client.", NotificationType.Error);
-                Error.ProcessError(ex);*//*
-            }*/
-            /*IsProcessing = false;*/
         }
 
-        public async Task DiscardClient()
+        public void DiscardClient()
         {
-            /*if (IsEditPage)
-            {
-                var client = await ClientsService.GetClient(ClientId);
-                ClientModel = AddEditClientCommand.FromClient(client);
-            }
-            else
-            {
-                ClientModel = new AddEditClientCommand();
-            }*/
-            /*try
-            {
-                if (IsEditPage)
-                {
-                    Client = await ClientsService.GetClient(Id);
-                }
-                else
-                {
-                    Client = new Client();
-                }
-                StateHasChanged();
-            }
-            catch (Exception ex)
-            {
-                await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-                Error.ProcessError(ex);
-            }
-            IsProcessing = false;*/
+            InitPage();
         }
     }
 }

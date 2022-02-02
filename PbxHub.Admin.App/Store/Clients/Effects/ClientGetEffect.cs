@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Fluxor;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Store.Clients.Actions;
+using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.App.Store.Clients.Effects
 {
@@ -21,14 +22,22 @@ namespace PbxHub.Admin.App.Store.Clients.Effects
         {
             try
             {
-                var response = await _clientsService.GetClientAsync(action.ClientId);
-                dispatcher.Dispatch(response.Succeeded
-                    ? new ClientGetAction.Success(response.Data)
-                    : new ClientGetAction.Failure(response.Error));
+                if (action.ClientId == 0)
+                {
+                    dispatcher.Dispatch(new ClientGetAction.Success(new Client()));
+                }
+                else
+                {
+                    var response = await _clientsService.GetClientAsync(action.ClientId);
+                    dispatcher.Dispatch(response.Succeeded
+                        ? new ClientGetAction.Success(response.Data)
+                        : new ClientGetAction.Failure(response.Error));
+                }
+                
             }
             catch (Exception)
             {
-                dispatcher.Dispatch(new ClientGetListAction.Failure("A server error occurred. Unable to get Client with id!"));
+                dispatcher.Dispatch(new ClientGetAction.Failure("A server error occurred. Unable to get Client with id!"));
             }
         }
     }

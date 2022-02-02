@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Linq;
 using Fluxor;
 using PbxHub.Admin.App.Store.Clients.Actions;
-using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.App.Store.Clients.Reducers
 {
@@ -32,7 +27,7 @@ namespace PbxHub.Admin.App.Store.Clients.Reducers
         }
 
         [ReducerMethod]
-        public static ClientsState OnCreateClientFailure(ClientsState state, ClientDeleteAction.Failure _)
+        public static ClientsState OnDeleteClientFailure(ClientsState state, ClientDeleteAction.Failure _)
             => state with { IsLoading = false };
     }
 }

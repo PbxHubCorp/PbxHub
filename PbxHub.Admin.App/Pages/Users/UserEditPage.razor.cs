@@ -72,6 +72,10 @@ namespace PbxHub.Admin.App.Pages.Users
             {
                 Dispatcher.Dispatch(new UserGetAction(UserId));
             }
+            else
+            {
+                Dispatcher.Dispatch(new UserGetAction(0));
+            }
 
             return;
         }
@@ -189,7 +193,7 @@ namespace PbxHub.Admin.App.Pages.Users
             }
             else
             {
-
+                Dispatcher.Dispatch(new UserCreateAction(ClientId, user));
             }
         }
 

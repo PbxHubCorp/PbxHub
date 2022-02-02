@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Fluxor;
 using PbxHub.Admin.App.Services;
@@ -11,25 +8,25 @@ namespace PbxHub.Admin.App.Store.Clients.Effects
 {
     public class ClientDeleteEffect : Effect<ClientDeleteAction>
     {
-        private readonly IState<ClientsState> _state;
         private readonly IClientsService _clientService;
 
-        public ClientDeleteEffect(IState<ClientsState> state, IClientsService clientService)
+        public ClientDeleteEffect(IClientsService clientsService)
         {
-            _state = state;
-            _clientService = clientService;
+            _clientService = clientsService;
         }
 
         public override async Task HandleAsync(ClientDeleteAction action, IDispatcher dispatcher)
         {
             try
             {
-                await _clientService.DeleteClientAsync(action.ClientId);
-                dispatcher.Dispatch(new ClientDeleteAction.Success(action.ClientId));
+                var response = await _clientService.DeleteClientAsync(action.ClientId);
+                dispatcher.Dispatch(response.Succeeded
+                    ? new ClientDeleteAction.Success(action.ClientId)
+                    : new ClientDeleteAction.Failure(response.Error));
             }
             catch (Exception)
             {
-                dispatcher.Dispatch(new ClientGetListAction.Failure("A server error occurred. Unable to delete Client!"));
+                dispatcher.Dispatch(new ClientDeleteAction.Failure("A server error occurred. Unable to delete Client!"));
             }
         }
     }

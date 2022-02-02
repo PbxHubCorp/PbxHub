@@ -15,7 +15,6 @@ namespace PbxHub.Admin.App.Pages.Users
         [Inject] private IDispatcher Dispatcher { get; set; }
         [Inject] protected IState<UsersState> State { get; set; } = null!;
         [Inject] private NavigationManager Nav { get; set; }
-        [Inject] private IDialogService DialogService { get; set; }
         [Parameter] public int ClientId { get; set; }
 
         public DeleteMessageBox MBox { get; set; }
@@ -64,6 +63,8 @@ namespace PbxHub.Admin.App.Pages.Users
             {
                 return;
             }
+
+            Dispatcher.Dispatch(new UserDeleteAction(user.userId));
         }
     }
 }
