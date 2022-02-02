@@ -16,6 +16,7 @@ using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
 using PbxHubApi.Repositories;
+using Serilog;
 
 namespace PbxHubApi
 {
@@ -31,7 +32,7 @@ namespace PbxHubApi
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-
+            
 #if (DEBUG)
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
@@ -42,6 +43,7 @@ namespace PbxHubApi
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
             services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
 #endif
+            var logger = CreateLogger(Configuration);
 
             var tokenValidationParameters = new TokenValidationParameters()
             {
@@ -87,6 +89,8 @@ namespace PbxHubApi
                 var filePath = Path.Combine(AppContext.BaseDirectory, "PbxHubApi.xml");
                 c.IncludeXmlComments(filePath);
             });
+
+            services.AddTransient<ILogger>(_ => logger);
 
             services.AddScoped<IAuthService, AuthService>();
 
@@ -140,6 +144,7 @@ namespace PbxHubApi
                 app.UseSwaggerUI(c => { c.DefaultModelsExpandDepth(1); c.SwaggerEndpoint("/swagger/v1/swagger.json", "PbxHubApi v1"); });
             }
             app.UseDeveloperExceptionPage();
+            app.UseSerilogRequestLogging(); // add Request Logging middleware to condense http request logging
             app.UseSwagger();
             app.UseSwaggerUI(c => c.SwaggerEndpoint("./v1/swagger.json", "PbxHubApi v1"));
 
@@ -155,6 +160,13 @@ namespace PbxHubApi
                 endpoints.MapControllers();
             });
         }
+
+        private static ILogger CreateLogger(IConfiguration configuration)
+            => new LoggerConfiguration()
+                .ReadFrom.Configuration(configuration)
+                .Enrich.FromLogContext()
+                .CreateLogger();
+
     }
 
     internal static class Installer

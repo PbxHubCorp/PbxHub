@@ -1,0 +1,41 @@
+﻿{
+  "Serilog": {
+    "Using": [ 
+      "Serilog.Sinks.Debug", 
+      "Serilog.Sinks.Console",
+      "Serilog.Sinks.PostgreSQL.Configuration" 
+    ],
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft": "Warning",
+        "System": "Warning"
+      }
+    }
+  },
+  "WriteTo":[
+    {
+      "Name": "Debug"
+    },
+    {
+      "Name": "Console"
+    },
+    {
+      "Name": "PostgreSQL",
+      "Args": {
+        "connectionString": "LoggingConnection",
+        "tableName": "pbxhub",
+        "needAutoCreateTable": true
+      }
+    }
+  ],
+  "Enrich": [
+    "FromLogContext",
+    "WithMachineName",
+    "WithProcessId",
+    "WithThreadId"
+  ],
+  "Properties":{
+    "ApplicationName": "Serilog.WebApplication"
+  }
+}
