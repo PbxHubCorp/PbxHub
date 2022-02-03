@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using PbxHubApi.Services;
@@ -32,7 +33,7 @@ namespace PbxHubApi
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-            
+           
 #if (DEBUG)
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
@@ -162,10 +163,17 @@ namespace PbxHubApi
         }
 
         private static ILogger CreateLogger(IConfiguration configuration)
-            => new LoggerConfiguration()
+        {
+            Serilog.Debugging.SelfLog.Enable(msg => Debug.Write(msg));
+
+            Log.Logger = new LoggerConfiguration()
                 .ReadFrom.Configuration(configuration)
                 .Enrich.FromLogContext()
+                .WriteTo.Debug()
                 .CreateLogger();
+
+            return Log.Logger;
+        }
 
     }
 
