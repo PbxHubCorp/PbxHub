@@ -15,13 +15,22 @@ namespace PbxHubApi
 
         public static IHostBuilder CreateHostBuilder(string[] args) =>
             Host.CreateDefaultBuilder(args)
-                .ConfigureAppConfiguration((_, configBuilder) =>
-                    configBuilder
-                        .SetBasePath(Directory.GetCurrentDirectory())
-                        .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-                        .AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true)
-                        .AddJsonFile("serilog.json", optional: false, reloadOnChange: true)
-                ).UseSerilog()
+                .ConfigureAppConfiguration((context, builder) =>
+                    {
+                        builder
+                            .SetBasePath(Directory.GetCurrentDirectory())
+                            .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
+                            .AddJsonFile("appsettings.Development.json", optional: false, reloadOnChange: true)
+                            .AddJsonFile("serilog.json", optional: false, reloadOnChange: true);
+
+                        if (context.HostingEnvironment.IsDevelopment())
+                        {
+                            builder.AddUserSecrets<Startup>();
+                        }
+
+                        builder.Build();
+                    }
+                ).UseSerilog() // set serilog as log provider
                 .ConfigureWebHostDefaults(webBuilder => { webBuilder.UseStartup<Startup>(); });
     }
 }

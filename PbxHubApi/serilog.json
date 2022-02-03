@@ -1,9 +1,7 @@
 ﻿{
   "Serilog": {
-    "Using": [ 
-      "Serilog.Sinks.Debug", 
-      "Serilog.Sinks.Console",
-      "Serilog.Sinks.PostgreSQL.Configuration" 
+    "Using": [
+      "Serilog.Sinks.PostgreSQL.Configuration"
     ],
     "MinimumLevel": {
       "Default": "Information",
@@ -11,31 +9,46 @@
         "Microsoft": "Warning",
         "System": "Warning"
       }
-    }
+    },
+    "Enrich": [
+      "FromLogContext",
+      "WithMachineName",
+      "WithProcessId",
+      "WithThreadId"
+    ],
+    "WriteTo": [
+      {
+        "Name": "Console"
+      },
+      {
+        "Name": "PostgreSQL",
+        "Args": {
+          "connectionString": "LoggingConnection",
+          "tableName": "pbxapi_logs",
+          "needAutoCreateTable": true
+        }
+      }
+    ]
   },
-  "WriteTo":[
-    {
-      "Name": "Debug"
-    },
-    {
-      "Name": "Console"
-    },
-    {
-      "Name": "PostgreSQL",
+  "Columns": {
+    "message": "RenderedMessageColumnWriter",
+    "message_template": "MessageTemplateColumnWriter",
+    "level": {
+      "Name": "LevelColumnWriter",
       "Args": {
-        "connectionString": "LoggingConnection",
-        "tableName": "pbxhub",
-        "needAutoCreateTable": true
+        "renderAsText": true,
+        "dbType": "Varchar"
+      }
+    },
+    "raise_date": "TimestampColumnWriter",
+    "exception": "ExceptionColumnWriter",
+    "properties": "LogEventSerializedColumnWriter",
+    "machine_name": {
+      "Name": "SinglePropertyColumnWriter",
+      "Args": {
+        "propertyName": "MachineName",
+        "writeMethod": "Raw"
       }
     }
-  ],
-  "Enrich": [
-    "FromLogContext",
-    "WithMachineName",
-    "WithProcessId",
-    "WithThreadId"
-  ],
-  "Properties":{
-    "ApplicationName": "Serilog.WebApplication"
   }
 }
