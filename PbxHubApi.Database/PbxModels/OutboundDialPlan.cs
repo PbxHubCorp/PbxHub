@@ -16,7 +16,7 @@ namespace PbxHubApi.Database.PbxModels
         [Column("OutboundDialPlanID")]
         public int OutboundDialPlanId { get; set; }
         [Required]
-        public bool? Complete { get; set; }
+        public bool Complete { get; set; }
         [Column(TypeName = "datetime")]
         public DateTime EntryDate { get; set; }
         [Column("ClientID")]
@@ -48,5 +48,10 @@ namespace PbxHubApi.Database.PbxModels
         public string RestrictionCheckUrl { get; set; }
         public bool WrapEnabled { get; set; }
         public short WrapLength { get; set; }
+        public string Name { get; set; }
+        public int? AgentSelectionType { get; set; }
+        public bool Archived { get; set; }
+        public DateTime? ArchivedDate { get; set; }
+        
     }
 }
