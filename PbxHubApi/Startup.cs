@@ -145,7 +145,6 @@ namespace PbxHubApi
                 app.UseSwaggerUI(c => { c.DefaultModelsExpandDepth(1); c.SwaggerEndpoint("/swagger/v1/swagger.json", "PbxHubApi v1"); });
             }
             app.UseDeveloperExceptionPage();
-            app.UseSerilogRequestLogging(); // add Request Logging middleware to condense http request logging
             app.UseSwagger();
             app.UseSwaggerUI(c => c.SwaggerEndpoint("./v1/swagger.json", "PbxHubApi v1"));
 
@@ -164,14 +163,22 @@ namespace PbxHubApi
 
         private static ILogger CreateLogger(IConfiguration configuration)
         {
-            Serilog.Debugging.SelfLog.Enable(msg => Debug.Write(msg));
-
-            Log.Logger = new LoggerConfiguration()
+            Serilog.Debugging.SelfLog.Enable(msg =>
+            {
+                Debug.Print(msg);
+                Debugger.Break();
+            });
+     
+            var logConfig = new LoggerConfiguration()
                 .ReadFrom.Configuration(configuration)
-                .Enrich.FromLogContext()
-                .WriteTo.Debug()
-                .CreateLogger();
+                .WriteTo.Debug();
 
+            logConfig
+                .Enrich.FromLogContext()
+                .Enrich.WithMachineName()
+                .Enrich.WithThreadId();
+
+            Log.Logger = logConfig.CreateLogger();
             return Log.Logger;
         }
 
