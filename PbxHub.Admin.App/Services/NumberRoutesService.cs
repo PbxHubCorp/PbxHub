@@ -21,6 +21,7 @@ namespace PbxHub.Admin.App.Services
         Task<(IEnumerable<UserLite>, int)> GetEligibleFirstUsers(int clientId, int pageNumber, int pageSize, string searchText);
         Task<IEnumerable<UserLite>> GetEligibleFirstUsers();
         Task<Response> BulkAssignCallerIdPool(int clientId, List<int> numberRouteIds, int callerIdPoolId);
+        Task<Response> BulkAssignCallFlow(int clientId, List<int> numberRouteIds, int id);
     }
 
     public class NumberRoutesService : INumberRoutesService
@@ -133,5 +134,9 @@ namespace PbxHub.Admin.App.Services
         public async Task<Response> BulkAssignCallerIdPool(int clientId, List<int> numberRouteIds, int callerIdPoolId)
             => await _httpClient.PutJsonAsync<Response>(
                 NumberRoutesEndpoints.BulkAssignCallerIdPool(clientId, callerIdPoolId), numberRouteIds);
+
+        public async Task<Response> BulkAssignCallFlow(int clientId, List<int> numberRouteIds, int callFlowId)
+            => await _httpClient.PutJsonAsync<Response>(
+                NumberRoutesEndpoints.BulkAssignCallFlow(clientId, callFlowId), numberRouteIds);
     }
 }

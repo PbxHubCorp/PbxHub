@@ -9,6 +9,7 @@ using PbxHub.Admin.App.Dialogs.Shared;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
 using PbxHub.Common.CallerIdPools;
+using PbxHub.Common.CallFlows;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.ToolTip;
 
@@ -157,11 +158,10 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             if (_selectedNumberRoutes.Any(x => x.callerIdPool?.poolId != null))
             {
                 var messageBoxResult = await DialogService.ShowMessageBox(
-                    "Warning", 
-                    "Some of the numbers you selected are already assigned to a different Caller Id Pool. Are you sure you want to continue?", 
-                    yesText:"Assign Caller Id Pool", cancelText:"Cancel");
-                
-                //NoOp
+                    "Warning",
+                    "Some of the numbers you selected are already assigned to a different CallerId Pool. Are you sure you want to continue?",
+                    yesText: "Assign CallerId Pool", cancelText: "Cancel");
+            
                 if (messageBoxResult is null or false) return;
             }
             
@@ -176,15 +176,44 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             // }
             //
             // var foo = new NotificationsAction.Add(response.Message, NotificationType.Success);
-            
-            //clear and refresh
-            ClearMultiSelect();
-            _ = InvokeAsync(StateHasChanged);
-            
+
             //trigger reload
             _ = table.ReloadServerData();
             
         }
 
+        public async Task OnBulkAssignCallFlow()
+        {
+            // show selection dialog
+            var dialogOptions = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowIds"] = new List<int>(), ["IsMultiple"] = false };
+            var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters,dialogOptions);
+            var result = await dialog.Result;
+
+            if (result.Cancelled) return;
+
+            var selectedCallFlow = (CallFlow)result.Data;
+            
+            if (selectedCallFlow == null) return;
+            
+            // confirm bulk assign
+            if (_selectedNumberRoutes.Any(x => x.destination?.id != null))
+            {
+                var messageBoxResult = await DialogService.ShowMessageBox(
+                    "Warning",
+                    "Some of the numbers you selected are already assigned to a Call Flow. Are you sure you want to continue?",
+                    yesText: $"Assign Call Flow", cancelText: "Cancel");
+            
+                if (messageBoxResult is null or false) return;
+            }
+
+            var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
+            var response = await NumberRoutesService.BulkAssignCallFlow(ClientId, numberRouteIds, selectedCallFlow.id);
+            
+            // TODO: Handle response
+            
+            //trigger reload
+            _ = table.ReloadServerData();
+        }
     }
 }

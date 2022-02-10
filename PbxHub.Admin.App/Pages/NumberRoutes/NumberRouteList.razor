@@ -9,7 +9,7 @@
         <MudMenu Label="Multi-Select Actions" Dense="true" Disabled="@(!IsMultiSelect)">
             <MudMenuItem Disabled="true">Selected: @_selectedNumberRoutes.Count</MudMenuItem>
             <MudMenuItem OnClick="@(OnBulkAssignCallerIdPoolId)">Assign Caller Id Pool</MudMenuItem>
-            <MudMenuItem>Assign Call Flow</MudMenuItem>
+            <MudMenuItem OnClick="@(OnBulkAssignCallFlow)">Assign Call Flow</MudMenuItem>
         </MudMenu>
         <MudIconButton Icon="@Icons.Material.Filled.Clear" aria-label="Clear Selected" Size="Size.Small" Disabled="@(!IsMultiSelect)" OnClick="ClearMultiSelect"/>
         <MudSpacer/>
