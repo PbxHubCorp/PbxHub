@@ -9,6 +9,8 @@ using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
+using PbxHubApi.Wrappers;
+using Serilog;
 
 namespace PbxHubApi.Services
 {
@@ -23,17 +25,20 @@ namespace PbxHubApi.Services
         Task<(List<PhoneNumberDto>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<(List<UserLite>, int)> GetFirstUsersByClientId(int clientid, int pageNumber, int pageSize, string searchText);
         Task<int> GetFirstUsersCount(int clientId, string searchText);
+        Task<Response> BulkAssignCallerIdPoolId(int clientId, int callerIdPoolId, List<int> numberRouteIds);
     }
 
     public class NumberRoutingService : INumberRoutingService
     {
         private readonly SCdynePBXContext _context;
         private readonly ICallerIdPoolService _cips;
+        private readonly ILogger _logger;
 
-        public NumberRoutingService(SCdynePBXContext context, ICallerIdPoolService cips)
+        public NumberRoutingService(SCdynePBXContext context, ICallerIdPoolService cips, ILogger logger)
         {
             _context = context;
             _cips = cips;
+            _logger = logger.ForContext<NumberRoutingService>();
         }
 
         public async Task<(List<NumberRoute>, int)> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -561,6 +566,33 @@ namespace PbxHubApi.Services
                 x.ClientId = np.ClientId;
                 return x;
             });
+        }
+        
+        public async Task<Response> BulkAssignCallerIdPoolId(int clientId, int callerIdPoolId, List<int> numberRouteIds)
+        {
+            try
+            {
+                var numRoutesForEdit = await _context.NumberPools
+                    .Where(x => x.ClientId.HasValue && x.ClientId.Value == clientId
+                                                    && numberRouteIds.Contains(x.NumberPoolId))
+                    .ToListAsync();
+                
+                //verify poolId - throws ex if not found
+                var poolNameId = await _context.NumberPoolNames
+                    .Where(x => x.ClientId == clientId &&
+                                x.NumberPoolNameId == callerIdPoolId)
+                    .FirstAsync();
+                //todo: dont update any that are already assigned to that poolId
+                numRoutesForEdit.ForEach(x => x.NumberPoolNameId = poolNameId.NumberPoolNameId);
+                
+                await _context.SaveChangesAsync();
+                return Response.Success($"{numberRouteIds.Count} updated successfully!");
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to bulk assign callerIdPoolId {PoolId} to Number Routes for clientId: {ClientId}", callerIdPoolId, clientId);
+                return Response.Failed("Failed to bulk assign CallerId PoolId to Number Routes");
+            }
         }
 
         private async Task<Destination> GetUserOnlyDestination(int? userId)

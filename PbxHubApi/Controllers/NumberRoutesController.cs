@@ -204,5 +204,13 @@ namespace PbxHubApi.Controllers
             var pagedResponse = PaginationHelper.CreatePagedReponse<UserLite>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
+
+        [HttpPut("AssignCallerIdPool/{clientId}/{callerIdPoolId}")]
+        public async Task<ActionResult> BulkAssignCallerIdPoolId([FromRoute] int clientId, [FromRoute] int callerIdPoolId,
+            [FromBody] List<int> numberRouteIds)
+        {
+            var response = await _nrs.BulkAssignCallerIdPoolId(clientId, callerIdPoolId, numberRouteIds);
+            return Ok(response);
+        }
     }
 }
