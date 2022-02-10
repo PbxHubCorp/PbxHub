@@ -1,12 +1,20 @@
 ﻿@using PbxHub.Common.NumberRoutes
 
 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-          ServerData="@(new Func<TableState, Task<TableData<NumberRoute>>>(Reload))" @ref="table">
+          ServerData="@(new Func<TableState, Task<TableData<NumberRoute>>>(Reload))" @ref="table"
+          MultiSelection="true" @bind-SelectedItems="_selectedNumberRoutes">
     <ToolBarContent>
         <MudText Typo="Typo.h6">Phone NumberRoute List</MudText>
-        <MudSpacer />
+        <MudSpacer/>
+        <MudMenu Label="Multi-Select Actions" Dense="true" Disabled="@(!IsMultiSelect)">
+            <MudMenuItem Disabled="true">Selected: @_selectedNumberRoutes.Count</MudMenuItem>
+            <MudMenuItem OnClick="@(OnBulkAssignCallerIdPoolId)">Assign Caller Id Pool</MudMenuItem>
+            <MudMenuItem>Assign Call Flow</MudMenuItem>
+        </MudMenu>
+        <MudIconButton Icon="@Icons.Material.Filled.Clear" aria-label="Clear Selected" Size="Size.Small" Disabled="@(!IsMultiSelect)" OnClick="ClearMultiSelect"/>
+        <MudSpacer/>
         <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"/>
     </ToolBarContent>
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="phone_number" T="NumberRoute">Phone Number</MudTableSortLabel></MudTh>
@@ -15,7 +23,7 @@
         <MudTh><MudTableSortLabel SortLabel="destination_type_name" T="NumberRoute">Destination Type</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="destination_name" T="NumberRoute">Destination</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="pool_name" T="NumberRoute">Caller ID Pool</MudTableSortLabel></MudTh>
-        <MudTh />
+        <MudTh/>
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Phone Number">
@@ -28,14 +36,14 @@
         <MudTd DataLabel="Caller ID Pool">@context.callerIdPoolName</MudTd>
         <MudTd Class="action">
             <MudTooltip Text="@GetToolTip("Edit NumberRoute")">
-                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))"/>
             </MudTooltip>
             <MudTooltip Text="@GetToolTip("Delete NumberRoute")">
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))"/>
             </MudTooltip>
         </MudTd>
     </RowTemplate>
     <PagerContent>
-        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }"/>
     </PagerContent>
 </MudTable>
