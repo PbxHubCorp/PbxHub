@@ -205,11 +205,19 @@ namespace PbxHubApi.Controllers
             return Ok(pagedResponse);
         }
 
-        [HttpPut("AssignCallerIdPool/{clientId}/{callerIdPoolId}")]
+        [HttpPut("AssignCallerIdPool/{clientId:int}/{callerIdPoolId:int}")]
         public async Task<ActionResult> BulkAssignCallerIdPoolId([FromRoute] int clientId, [FromRoute] int callerIdPoolId,
             [FromBody] List<int> numberRouteIds)
         {
             var response = await _nrs.BulkAssignCallerIdPoolId(clientId, callerIdPoolId, numberRouteIds);
+            return Ok(response);
+        }
+        
+        [HttpPut("AssignCallFlow/{clientId:int}/{callFlowId:int}")]
+        public async Task<ActionResult> BulkAssignCallFlow([FromRoute] int clientId, [FromRoute] int callFlowId,
+            [FromBody] List<int> numberRouteIds)
+        {
+            var response = await _nrs.BulkAssignCallFlow(clientId, callFlowId, numberRouteIds);
             return Ok(response);
         }
     }
