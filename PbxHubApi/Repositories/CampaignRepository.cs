@@ -109,8 +109,10 @@ namespace PbxHubApi.Repositories
                             .NumberPoolTypeId into poolTypesTmp
                     from poolType in poolTypesTmp.DefaultIfEmpty()
                     where c.ClientId == clientId
-                        && (string.IsNullOrEmpty(parameters.SearchText) 
+                        && (string.IsNullOrEmpty(parameters.SearchText)
                             || c.Name.ToLower().Contains(parameters.SearchText.ToLower()))
+                        && (!parameters.ShowCompleted.HasValue || c.Complete == parameters.ShowCompleted)
+                        && (!parameters.ShowArchived.HasValue || c.Archived == parameters.ShowArchived)
                     select new
                     {
                         Campaign = c,

@@ -12,7 +12,7 @@
             set => _pageSize = (value > MaxPageSize) ? MaxPageSize : value;
         }
         public string SearchText { get; set; }
-        public bool? ShowArchived;
-        public bool? ShowCompleted;
+        public bool? ShowArchived { get; set; }
+        public bool? ShowCompleted { get; set; }
     }
 }
