@@ -1,11 +1,9 @@
 ﻿@using Microsoft.JSInterop
 @using Blazored.LocalStorage
-@using Fluxor
 @using PbxHub.Common.Clients
 @using PbxHub.Common.Users
 
 @inherits LayoutComponentBase
-@implements IDisposable
 
 @attribute [Authorize]
 
@@ -16,7 +14,6 @@
 @inject IAuthService AuthService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
-@inject IDispatcher Dispatcher;
 
 
 <MudThemeProvider Theme="@CurrentTheme" />
@@ -63,10 +60,7 @@
     [CascadingParameter]
     public Error Error { get; set; }
 
-    [Inject]
-    private IState<NotificationsState> NotificationsState { get; set; } = null!;
-
-    public List<Notification> Notifications => NotificationsState.Value.Notifications;
+    public List<Notification> Notifications { get; set; } = new List<Notification>();
     public List<Client> Clients { get; set; } = new List<Client>();
     public int UserId { get; set; }
     public int ClientId { get; set; }
@@ -163,7 +157,11 @@
                 CurrentTheme = DefaultTheme;
             }
 
-            Dispatcher.Dispatch(new NotificationsAction.Init());
+            Notifications = await StorageService.GetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
+            if (Notifications == null)
+            {
+                Notifications = new List<Notification>();
+            }
         }
         catch (Exception ex)
         {
@@ -172,21 +170,6 @@
         IsLoaded = true;
     }
     
-    protected override Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            NotificationsState.StateChanged += OnStateChanged;
-        }
-
-        return base.OnAfterRenderAsync(firstRender);
-    }
-    
-    private void OnStateChanged(object? sender, NotificationsState state)
-        => InvokeAsync(StateHasChanged);
-    
-    public void Dispose() => NotificationsState.StateChanged -= OnStateChanged;
-
     private async Task ShowPhoneDlg()
     {
         var phoneInfo = await StorageService.GetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO);
@@ -246,20 +229,46 @@
 
     public async Task AddNotification(string message, NotificationType notificationType)
     {
-        Dispatcher.Dispatch(new NotificationsAction.Add(message, notificationType));
-        await Task.CompletedTask;
+        MudBlazor.Severity severity;
+
+        if (notificationType == NotificationType.Success)
+        {
+            severity = Severity.Success;
+        }
+        else if (notificationType == NotificationType.Error)
+        {
+            severity = Severity.Error;
+        }
+        else
+        {
+            severity = Severity.Warning;
+        }
+
+        Snackbar.Add(message, severity);
+
+        Notification notification = new Notification
+        {
+            Message = message,
+            NotifyTime = DateTime.Now,
+            Type = notificationType
+        };
+
+        Notifications.Add(notification);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        StateHasChanged();
     }
+
 
     public async Task DeleteNotification(Notification notification)
     {
-        Dispatcher.Dispatch(new NotificationsAction.Delete(notification));
-        await Task.CompletedTask;
+        Notifications.Remove(notification);
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ClearNotifications()
     {
-        Dispatcher.Dispatch(new NotificationsAction.Clear());
-        await Task.CompletedTask;
+        Notifications.Clear();
+        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
     public async Task ReloadClients()
