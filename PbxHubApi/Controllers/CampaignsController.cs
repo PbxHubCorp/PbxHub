@@ -11,7 +11,7 @@ using PbxHubApi.Wrappers;
 
 namespace PbxHubApi.Controllers
 {
-    // [Authorize]
+    [Authorize]
     [Route("api/[controller]/{clientId}")]
     [ApiController]
     public class CampaignsController : ControllerBase
