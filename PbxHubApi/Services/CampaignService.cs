@@ -13,8 +13,9 @@ namespace PbxHubApi.Services
         /// Gets all campaigns for given Client
         /// </summary>
         /// <param name="clientId"></param>
+        /// <param name="parameters"></param>
         /// <returns></returns>
-        Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId);
+        Task<Response<(List<Campaign> Items, int TotalRecords)>> GetCampaignsForClientAsync(int clientId, CampaignListParameters parameters);
 
         /// <summary>
         /// Adds or Updates New Campaign for Client
@@ -41,19 +42,19 @@ namespace PbxHubApi.Services
             _campaignRepo = campaignRepo;
         }
 
-        public async Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId)
+        public async Task<Response<(List<Campaign> Items, int TotalRecords)>> GetCampaignsForClientAsync(int clientId, CampaignListParameters parameters)
         {
             try
             {
                 ValidateClientId(clientId);
 
-                var dialPlanCampaigns = await _campaignRepo.GetAllAsync(clientId);
-                return new Response<List<Campaign>>(dialPlanCampaigns);
+                var dialPlanCampaigns = await _campaignRepo.GetAllAsync(clientId, parameters);
+                return new Response<(List<Campaign> Items, int TotalRecords)>((dialPlanCampaigns, dialPlanCampaigns.Count));
             }
             catch (Exception e)
             {
                 // TODO: add logging
-                return Response<List<Campaign>>.Failed("An error occured on the server. Unable to get Campaigns.");
+                return Response<(List<Campaign> data, int totalRecords)>.Failed("An error occured on the server. Unable to get Campaigns.");
             }
         }
 

@@ -20,8 +20,9 @@ namespace PbxHubApi.Repositories
         /// Gets all campaigns for Client
         /// </summary>
         /// <param name="clientId"></param>
+        /// <param name="parameters"></param>
         /// <returns></returns>
-        Task<List<Campaign>> GetAllAsync(int clientId);
+        Task<List<Campaign>> GetAllAsync(int clientId, CampaignListParameters parameters);
 
         /// <summary>
         /// Returns true or false of entity exists in the db
@@ -87,7 +88,7 @@ namespace PbxHubApi.Repositories
             _soundDbContext = soundDbContext;
         }
 
-        public async Task<List<Campaign>> GetAllAsync(int clientId)
+        public async Task<List<Campaign>> GetAllAsync(int clientId, CampaignListParameters parameters)
         {
             var dialPlanCampaigns = (from c in _pbxDbContext.OutboundDialPlans
                     join np in _pbxDbContext.NumberPoolNames.AsNoTracking()
@@ -108,6 +109,8 @@ namespace PbxHubApi.Repositories
                             .NumberPoolTypeId into poolTypesTmp
                     from poolType in poolTypesTmp.DefaultIfEmpty()
                     where c.ClientId == clientId
+                        && (string.IsNullOrEmpty(parameters.SearchText) 
+                            || c.Name.ToLower().Contains(parameters.SearchText.ToLower()))
                     select new
                     {
                         Campaign = c,
@@ -211,6 +214,14 @@ namespace PbxHubApi.Repositories
                     select FromEntity(dc.Campaign, dc.CampaignTypeId, soundFile, dc.CallerIdPool, dc.Queue,
                         dc.PostbackUrl)
                 ).ToList();
+
+            if (parameters.PageSize > 0)
+            {
+                campaigns = campaigns
+                    .Skip((parameters.PageNumber - 1) * parameters.PageSize)
+                    .Take(parameters.PageSize)
+                    .ToList();
+            }
 
             return campaigns;
         }
