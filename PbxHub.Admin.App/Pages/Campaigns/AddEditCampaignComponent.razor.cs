@@ -22,7 +22,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         [CascadingParameter]
         public Error Error { get; set; }
         [Parameter] public int ClientId { get; set; }
-        [Parameter] public int CampaignId { get; set; }
+        [Parameter] public int CampaignId { get; set; } = 0;
         
         [Inject] private NavigationManager Nav { get; set; }
         [Inject] private IDialogService DialogService { get; set; }
@@ -43,23 +43,32 @@ namespace PbxHub.Admin.App.Pages.Campaigns
 
         private async Task GetModel()
         {
-            try
+            if (CampaignId > 0)
             {
-                var response = await CampaignService.GetByIdAsync(ClientId, CampaignId);
-                if (!response.Succeeded)
+                try
                 {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                    var response = await CampaignService.GetByIdAsync(ClientId, CampaignId);
+                    if (!response.Succeeded)
+                    {
+                        await Layout.AddNotification(response.Error, NotificationType.Error);
+                    }
 
-                AddEditModel = AddEditCampaignCommand.FromModel(response.Data);
+                    AddEditModel = AddEditCampaignCommand.FromModel(response.Data);
+                }
+                catch (Exception e)
+                {
+                    await Layout.AddNotification("A server error occurred. Unable to get campaign!",
+                        NotificationType.Error);
+                    Error.ProcessError(e);
+                }
             }
-            catch (Exception e)
+            else
             {
-                await Layout.AddNotification("A server error occurred. Unable to get campaign!", NotificationType.Error);
-                Error.ProcessError(e);
+                AddEditModel = AddEditCampaignCommand.Create(ClientId);
             }
 
             IsLoading = false;
+            _ = InvokeAsync(StateHasChanged);
         }
 
         protected async Task OnSubmitHandler()
@@ -76,8 +85,11 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 {
                     await Layout.AddNotification(response.Error, NotificationType.Error);
                 }
-
-                await Layout.AddNotification("Campaign saved successfully!", NotificationType.Success);
+                else
+                {
+                    await Layout.AddNotification("Campaign saved successfully!", NotificationType.Success);
+                    
+                }
             }
             catch (Exception e)
             {
@@ -86,11 +98,12 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             }
 
             IsLoading = false;
+            _ = InvokeAsync(StateHasChanged);
         }
 
         protected Task OnCancelHandler()
         {
-            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/campaigns/");
+            Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/");
             return Task.CompletedTask;
         }
 

@@ -22,6 +22,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         
         [Inject] private IDialogService DialogService { get; set; }
         [Inject] private ICampaignService CampaignService { get; set; } = null!;
+        [Inject] private NavigationManager Nav { get; set; }
 
         protected MudTable<Campaign> Table;
         protected readonly int[] PageSizeOptions = { 5, 10, 25, 50, 100 };
@@ -82,11 +83,13 @@ namespace PbxHub.Admin.App.Pages.Campaigns
 
         protected Task OnAddCampaign()
         {
+            Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/new");
             return Task.CompletedTask;
         }
         
         protected Task OnEditCampaign(Campaign context)
         {
+            Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/{context.Id}");
             return Task.CompletedTask;
         }
 
@@ -108,7 +111,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 else
                 {
                     await Layout.AddNotification("Campaign removed successfully!", NotificationType.Success);
-                    //add reload data call
+                    _ = Table.ReloadServerData();
                 }
             }
             catch (Exception e)
