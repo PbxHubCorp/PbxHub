@@ -51,6 +51,13 @@ namespace PbxHubApi.Controllers
             return Ok(errorResult);
         }
 
+        [HttpGet("{campaignId:int}")]
+        public async Task<ActionResult> GetById([FromRoute] int clientId, [FromRoute] int campaignId)
+        {
+            var response = await _campaignService.GetByIdAsync(clientId, campaignId);
+            return Ok(response);
+        }
+
         [HttpPost]
         public async Task<ActionResult<int>> Post([FromRoute] int clientId, [FromBody] AddEditCampaign model)
         {

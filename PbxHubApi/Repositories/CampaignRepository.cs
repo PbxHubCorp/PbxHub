@@ -24,6 +24,8 @@ namespace PbxHubApi.Repositories
         /// <returns></returns>
         Task<(List<Campaign> Items, int TotalRecords)> GetAllAsync(int clientId, CampaignListParameters parameters);
 
+        Task<Campaign> GetByIdAsync(int clientId, int campaignId);
+
         /// <summary>
         /// Returns true or false of entity exists in the db
         /// </summary>
@@ -230,6 +232,134 @@ namespace PbxHubApi.Repositories
             return (campaigns, TotalRecords: totalRecords);
         }
 
+
+        public async Task<Campaign> GetByIdAsync(int clientId, int campaignId)
+        {
+            var dialPlanCampaigns = (from c in _pbxDbContext.OutboundDialPlans
+                    join np in _pbxDbContext.NumberPoolNames.AsNoTracking()
+                        on c.CallerIdnumberPoolId ?? 0 equals np.NumberPoolNameId into numberPools
+                    from numberPoolName in numberPools.DefaultIfEmpty()
+                    join type in _pbxDbContext.CampaignTypeDialPlans.AsNoTracking()
+                        on new { c.DialPlanId, AgentSelectionType = (c.AgentSelectionType ?? 0) }
+                        equals new
+                        {
+                            type.DialPlanId,
+                            AgentSelectionType = type.IsPostback
+                                ? (int)AgentSelectionType.Postback
+                                : (int)AgentSelectionType.Queue
+                        } into campaignTypes
+                    from campaignType in campaignTypes.DefaultIfEmpty()
+                    join poolTypes in _pbxDbContext.NumberPoolTypes.AsNoTracking()
+                        on (numberPoolName == null ? 0 : numberPoolName.DefaultNumberPoolTypeId) equals poolTypes
+                            .NumberPoolTypeId into poolTypesTmp
+                    from poolType in poolTypesTmp.DefaultIfEmpty()
+                    where c.ClientId == clientId && c.OutboundDialPlanId == campaignId
+                    select new
+                    {
+                        Campaign = c,
+                        CampaignTypeId =
+                            campaignType == null ? (int)CampaignTypeType.None : campaignType.CampaignTypeId,
+                        CallerIdPool = numberPoolName == null
+                            ? null
+                            : new CallerIdPool()
+                            {
+                                ClientId = c.ClientId,
+                                PoolId = numberPoolName.NumberPoolNameId,
+                                PoolName = numberPoolName.NumberPoolName1,
+                                PoolType = new PoolType
+                                    { Id = poolType.NumberPoolTypeId, Name = poolType.NumberPoolTypeName }
+                            }
+                    }
+                )
+                .ToList();
+
+            #region GetVariables
+
+            var campaignVariables = (from dc in dialPlanCampaigns
+                    join variable in _pbxDbContext.OutboundDialPlanVariables.AsNoTracking()
+                        on dc.Campaign.OutboundDialPlanId equals variable.OutboundDialPlanId
+                    select new { campaignId = dc.Campaign.OutboundDialPlanId, variable }
+                )
+                .Where(item => item.variable.Name is
+                    CampaignVariable.Queue or
+                    CampaignVariable.AmdSound or
+                    CampaignVariable.PostbackUrl)
+                .ToList();
+
+            var withVariables = campaignVariables
+                .GroupBy(x => x.campaignId)
+                .Select(group => new { CampaignId = group.Key, Variables = group.ToList() })
+                .Select(obj => new
+                {
+                    obj.CampaignId,
+                    PostbackUrl = obj.Variables.FirstOrDefault(x => x.variable.Name == CampaignVariable.PostbackUrl)
+                        ?.variable.Value,
+                    SoundIdString = obj.Variables.FirstOrDefault(x => x.variable.Name == CampaignVariable.AmdSound)
+                        ?.variable.Value,
+                    QueueKey = obj.Variables.FirstOrDefault(x => x.variable.Name == CampaignVariable.Queue)
+                        ?.variable.Value,
+                })
+                .ToList();
+
+            #endregion
+
+            var queues = (from dc in dialPlanCampaigns
+                join v in withVariables on dc.Campaign.OutboundDialPlanId equals v.CampaignId into variablesTmp
+                from variable in variablesTmp.DefaultIfEmpty()
+                join q in _pbxDbContext.Pbxqueues.AsNoTracking()
+                    on new
+                    {
+                        QueueGuid = variable != null && variable.QueueKey != null &&
+                                    Guid.TryParse(variable.QueueKey, out var key)
+                            ? key
+                            : Guid.Empty
+                    } equals new { QueueGuid = q.QueueKey } into campaignQueues
+                from qk in campaignQueues.DefaultIfEmpty()
+                select new
+                {
+                    dc.Campaign,
+                    dc.CampaignTypeId,
+                    dc.CallerIdPool,
+                    PostbackUrl = variable != null ? variable.PostbackUrl : null,
+                    SoundIdString = variable != null ? variable.SoundIdString : null,
+                    Queue = qk != null ? QueueDto.ToDto(qk) : null
+                });
+
+            // left joins cause cartesian product - eliminate the dupes!
+            var withQueues = queues
+                .Where(x => x.Campaign != null)
+                .GroupBy(x => x.Campaign.OutboundDialPlanId)
+                .Select(x => x.First())
+                .ToList();
+
+            var soundIdGuids = withQueues
+                .Where(dpc => Guid.TryParse(dpc.SoundIdString, out _))
+                .Select(dpc => Guid.Parse(dpc.SoundIdString))
+                .ToList();
+
+            var soundFileDtos = await _soundDbContext.SoundFiles
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientId && soundIdGuids.Contains(x.SoundId))
+                .Select(x => SoundFileDto.ToDto(x))
+                .ToListAsync();
+
+            var campaigns = (from dc in withQueues
+                    join sf in soundFileDtos
+                        on new
+                        {
+                            dc.Campaign.ClientId,
+                            SoundId = dc.SoundIdString != null && Guid.TryParse(dc.SoundIdString, out var soundGuid)
+                                ? soundGuid
+                                : Guid.Empty,
+                        }
+                        equals new { ClientId = sf.ClientId ?? 0, sf.SoundId } into soundFilesTmp
+                    from soundFile in soundFilesTmp.DefaultIfEmpty()
+                    select FromEntity(dc.Campaign, dc.CampaignTypeId, soundFile, dc.CallerIdPool, dc.Queue,
+                        dc.PostbackUrl)
+                ).ToList();
+            
+            return campaigns.First();
+        }
         public async Task<bool> DoesItemExist(int id)
         {
             var entity = await _pbxDbContext.OutboundDialPlans
