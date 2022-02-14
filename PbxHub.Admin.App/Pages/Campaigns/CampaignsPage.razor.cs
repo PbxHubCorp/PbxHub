@@ -27,7 +27,6 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected MudTable<Campaign> Table;
         protected readonly int[] PageSizeOptions = { 5, 10, 25, 50, 100 };
         protected DeleteMessageBox MessageBox { get; set; }
-        protected bool IsLoading = true;
         protected string MessageText { get; set; }
         
         private string _searchString;
@@ -99,8 +98,6 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             var result = await MessageBox.Show();
             if (result == null) return;
             
-            IsLoading = true;
-
             try
             {
                 var response = await CampaignService.DeleteAsync(context);
@@ -120,8 +117,6 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                     NotificationType.Error);
                 Error.ProcessError(e);
             }
-
-            IsLoading = false;
         }
 
         protected void OnSearch(string searchText)
