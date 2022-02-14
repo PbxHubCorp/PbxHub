@@ -22,7 +22,7 @@ namespace PbxHubApi.Repositories
         /// <param name="clientId"></param>
         /// <param name="parameters"></param>
         /// <returns></returns>
-        Task<List<Campaign>> GetAllAsync(int clientId, CampaignListParameters parameters);
+        Task<(List<Campaign> Items, int TotalRecords)> GetAllAsync(int clientId, CampaignListParameters parameters);
 
         /// <summary>
         /// Returns true or false of entity exists in the db
@@ -88,7 +88,7 @@ namespace PbxHubApi.Repositories
             _soundDbContext = soundDbContext;
         }
 
-        public async Task<List<Campaign>> GetAllAsync(int clientId, CampaignListParameters parameters)
+        public async Task<(List<Campaign> Items, int TotalRecords)> GetAllAsync(int clientId, CampaignListParameters parameters)
         {
             var dialPlanCampaigns = (from c in _pbxDbContext.OutboundDialPlans
                     join np in _pbxDbContext.NumberPoolNames.AsNoTracking()
@@ -217,6 +217,8 @@ namespace PbxHubApi.Repositories
                         dc.PostbackUrl)
                 ).ToList();
 
+            var totalRecords = campaigns.Count;
+            
             if (parameters.PageSize > 0)
             {
                 campaigns = campaigns
@@ -225,7 +227,7 @@ namespace PbxHubApi.Repositories
                     .ToList();
             }
 
-            return campaigns;
+            return (campaigns, TotalRecords: totalRecords);
         }
 
         public async Task<bool> DoesItemExist(int id)

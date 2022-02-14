@@ -48,8 +48,8 @@ namespace PbxHubApi.Services
             {
                 ValidateClientId(clientId);
 
-                var dialPlanCampaigns = await _campaignRepo.GetAllAsync(clientId, parameters);
-                return new Response<(List<Campaign> Items, int TotalRecords)>((dialPlanCampaigns, dialPlanCampaigns.Count));
+                var obj = await _campaignRepo.GetAllAsync(clientId, parameters);
+                return new Response<(List<Campaign> Items, int TotalRecords)>((obj.Items, obj.TotalRecords));
             }
             catch (Exception e)
             {
