@@ -17,6 +17,7 @@ namespace PbxHub.Admin.App.Services
 
         public Task<Response<int>> SaveAsync(int clientId, AddEditCampaignCommand model);
         public Task<Response> DeleteAsync(Campaign campaign);
+        Task<Response<Campaign>> GetByIdAsync(int clientId, int campaignId);
     }
 
     public class CampaignService : ICampaignService
@@ -37,5 +38,8 @@ namespace PbxHub.Admin.App.Services
             => await _httpClient
                 .DeleteAsync(CampaignsEndpoints.Delete(campaign.ClientId, campaign.Id))
                 .ToResponse();
+
+        public async Task<Response<Campaign>> GetByIdAsync(int clientId, int campaignId)
+            => await _httpClient.GetJsonAsync<Response<Campaign>>(CampaignsEndpoints.GetById(clientId, campaignId));
     }
 }

@@ -1,6 +1,5 @@
 ﻿@page "/client/{ClientId:int}/campaigns"
 @using PbxHub.Common.Campaigns
-@using PbxHub.Admin.App.Pages.Campaigns.Store
 @inherits CampaignBase
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]

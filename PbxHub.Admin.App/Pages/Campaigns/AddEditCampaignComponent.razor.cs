@@ -1,9 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Fluxor.Blazor.Web.Components;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Admin.App.Dialogs.Shared;
+using PbxHub.Admin.App.Helpers;
+using PbxHub.Admin.App.Services;
+using PbxHub.Admin.App.Shared;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Campaigns;
 using PbxHub.Common.Queues;
@@ -11,44 +14,84 @@ using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
-    public class AddEditCampaignBase : FluxorComponent
+    public class AddEditCampaignBase : ComponentBase
     {
-        [Inject] protected IDialogService DialogService { get; set; }
+        [CascadingParameter]
+        public MainLayout Layout { get; set; }
+        
+        [CascadingParameter]
+        public Error Error { get; set; }
+        [Parameter] public int ClientId { get; set; }
+        [Parameter] public int CampaignId { get; set; }
+        
+        [Inject] private NavigationManager Nav { get; set; }
+        [Inject] private IDialogService DialogService { get; set; }
+        [Inject] private ICampaignService CampaignService { get; set; }
+        public AddEditCampaignCommand AddEditModel { get; set; } = new();
 
-        [Parameter] public EventCallback<AddEditCampaignCommand> OnSubmit { get; set; }
-
-        [Parameter] public EventCallback OnCancel { get; set; }
-
-        [Parameter] public AddEditCampaignCommand AddEditModel { get; set; } = new();
-
+        protected bool IsLoading = true;
         protected MudForm Form { get; set; }
         protected readonly AddEditCampaignValidator AddEditCampaignValidator = new();
         private static DialogOptions DefaultDialogOptions =>  new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
         
-        protected override Task OnAfterRenderAsync(bool firstRender)
+        protected override async Task OnAfterRenderAsync(bool firstRender)
         {
-            Init();
+            if (!firstRender) return;
 
-            return base.OnAfterRenderAsync(firstRender);
+            await GetModel();    
         }
 
-        private void Init()
+        private async Task GetModel()
         {
+            try
+            {
+                var response = await CampaignService.GetByIdAsync(ClientId, CampaignId);
+                if (!response.Succeeded)
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+
+                AddEditModel = AddEditCampaignCommand.FromModel(response.Data);
+            }
+            catch (Exception e)
+            {
+                await Layout.AddNotification("A server error occurred. Unable to get campaign!", NotificationType.Error);
+                Error.ProcessError(e);
+            }
+
+            IsLoading = false;
         }
 
         protected async Task OnSubmitHandler()
         {
             await Form.Validate();
+            if (!Form.IsValid) return;
 
-            if (Form.IsValid)
+            IsLoading = true;
+            
+            try
             {
-                await OnSubmit.InvokeAsync(AddEditModel);
+                var response = await CampaignService.SaveAsync(ClientId, AddEditModel);
+                if (!response.Succeeded)
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+
+                await Layout.AddNotification("Campaign saved successfully!", NotificationType.Success);
             }
+            catch (Exception e)
+            {
+                await Layout.AddNotification("A server error occurred. Unable to save campaign!", NotificationType.Error);
+                Error.ProcessError(e);
+            }
+
+            IsLoading = false;
         }
 
-        protected async Task OnCancelHandler()
+        protected Task OnCancelHandler()
         {
-            await OnCancel.InvokeAsync();
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/campaigns/");
+            return Task.CompletedTask;
         }
 
         protected async Task OnSelectSoundFile()
