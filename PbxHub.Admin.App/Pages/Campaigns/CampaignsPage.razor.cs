@@ -91,14 +91,36 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         {
             return Task.CompletedTask;
         }
-        
+
         protected async Task OnDeleteCampaign(Campaign context)
         {
             MessageText = $"Are you sure you want to archive this Campaign? \"{context.Name}\"?";
             var result = await MessageBox.Show();
-            // if (result != null)
-            // {
-            // }
+            if (result == null) return;
+            
+            IsLoading = true;
+
+            try
+            {
+                var response = await CampaignService.DeleteAsync(context);
+                if (!response.Succeeded)
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+                else
+                {
+                    await Layout.AddNotification("Campaign removed successfully!", NotificationType.Success);
+                    //add reload data call
+                }
+            }
+            catch (Exception e)
+            {
+                await Layout.AddNotification("A server error occurred. Unable to delete campaign!",
+                    NotificationType.Error);
+                Error.ProcessError(e);
+            }
+
+            IsLoading = false;
         }
 
         protected void OnSearch(string searchText)
@@ -106,29 +128,5 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             _searchString = searchText;
             Table.ReloadServerData();
         }
-
-        // private bool OnFilter(Campaign campaign, string searchString, bool? showCompleted,
-        //     bool? showArchived)
-        // {
-        //     var name = campaign.Name ?? string.Empty;
-        //     var searchResult = string.IsNullOrEmpty(searchString) ||
-        //                        name.Contains(searchString, StringComparison.OrdinalIgnoreCase);
-        //     var completed = !showCompleted.HasValue || campaign.IsComplete == showCompleted;
-        //     var archived = !showArchived.HasValue || campaign.Archived == showArchived;
-        //     return searchResult && completed && archived;
-        //     Table.ReloadServerData();
-        // }
-
-        // protected Task OnAddEditSubmitHandler(AddEditCampaignCommand context)
-        // {
-        //     Dispatcher.Dispatch(new CampaignAddEditAction.Save(context));
-        //     return Task.CompletedTask;
-        // }
-        //
-        // protected Task OnAddEditCancelHandler()
-        // {
-        //     Dispatcher.Dispatch(new CampaignAddEditAction.Cancel());
-        //     return Task.CompletedTask;
-        // }
     }
 }

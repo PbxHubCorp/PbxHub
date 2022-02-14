@@ -57,14 +57,14 @@
                     <MudTd DataLabel="Start Time (UTC)">@context.StartDialDate.ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
                     <MudTd DataLabel="Archived">@(ToYesNo(context.Archived))</MudTd>
                     <MudTd DataLabel="Has Run">@(ToYesNo(context.HasRun))</MudTd>
-                    @* <MudTd Class="action"> *@
-                    @*     <MudTooltip Text="@("Edit Campaign")"> *@
-                    @*         <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))"/> *@
-                    @*     </MudTooltip> *@
-                    @*     <MudTooltip Text="@("Delete Campaign")"> *@
-                    @*         <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Disabled="@context.Archived" OnClick="@(() => OnDeleteCampaign(context))"/> *@
-                    @*     </MudTooltip> *@
-                    @* </MudTd> *@
+                    <MudTd Class="action">
+                        <MudTooltip Text="@("Edit Campaign")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))"/>
+                        </MudTooltip>
+                        <MudTooltip Text="@("Delete Campaign")">
+                            <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Disabled="@context.Archived" OnClick="@(() => OnDeleteCampaign(context))"/>
+                        </MudTooltip>
+                    </MudTd>
                 </RowTemplate>
 
                 <NoRecordsContent>
