@@ -26,7 +26,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected MudTable<Campaign> Table;
         protected readonly int[] PageSizeOptions = { 5, 10, 25, 50, 100 };
         protected DeleteMessageBox MessageBox { get; set; }
-        protected bool IsLoading { get; set; } = true;
+        protected bool IsLoading = true;
         protected string MessageText { get; set; }
         
         private string _searchString;
@@ -35,7 +35,6 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         
         protected async Task<TableData<Campaign>> ServerReload(TableState state)
         {
-            IsLoading = false;
             int totalItems = default;
             var campaigns = new List<Campaign>();
             
@@ -60,9 +59,8 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 }
                 
                 campaigns = response.Data;
-                totalItems = campaigns.Count;
+                totalItems = response.TotalRecords;
             
-                IsLoading = false;
                 return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
             }
             catch (Exception e)
