@@ -1,109 +1,134 @@
-﻿using Fluxor;
-using Fluxor.Blazor.Web.Components;
-using Microsoft.AspNetCore.Components;
+﻿using Microsoft.AspNetCore.Components;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
+using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.MessageBoxes;
-using PbxHub.Admin.App.Pages.Campaigns.Store;
+using PbxHub.Admin.App.Services;
+using PbxHub.Admin.App.Shared;
 using PbxHub.Common.Campaigns;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
-    public class CampaignBase : FluxorComponent
+    public class CampaignBase : ComponentBase
     {
-        [Inject] private IDispatcher Dispatcher { get; set; }
-
-        [Inject] protected IState<CampaignState> State { get; set; } = null!;
-        [Inject] private IDialogService DialogService { get; set; }
+        [CascadingParameter]
+        public MainLayout Layout { get; set; }
+        
+        [CascadingParameter]
+        public Error Error { get; set; }
         [Parameter] public int ClientId { get; set; }
-        protected DeleteMessageBox MessageBox { get; set; }
-        protected string MessageText { get; set; }
+        
+        [Inject] private IDialogService DialogService { get; set; }
+        [Inject] private ICampaignService CampaignService { get; set; } = null!;
 
-        protected string SearchString;
+        protected MudTable<Campaign> Table;
+        protected readonly int[] PageSizeOptions = { 5, 10, 25, 50, 100 };
+        protected DeleteMessageBox MessageBox { get; set; }
+        protected bool IsLoading { get; set; } = true;
+        protected string MessageText { get; set; }
+        
+        private string _searchString;
         protected bool? ShowCompleted;
         protected bool? ShowArchived;
-
-        protected override Task OnAfterRenderAsync(bool firstRender)
+        
+        protected async Task<TableData<Campaign>> ServerReload(TableState state)
         {
-            if (firstRender)
+            IsLoading = false;
+            int totalItems = default;
+            var campaigns = new List<Campaign>();
+            
+            
+            var campaignListParameters = new CampaignListParameters
             {
-                State.StateChanged += OnStateChanged;
-                InitPage();
+                SearchTerm = _searchString,
+                PageNumber = state.Page + 1,
+                PageSize = state.PageSize,
+                ShowArchived = ShowArchived,
+                ShowCompleted = ShowCompleted
+            };
+            
+            try
+            {
+                var response = await CampaignService.GetCampaignsAsync(ClientId, campaignListParameters);
+                
+                if (!response.Succeeded)
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                    return new TableData<Campaign>();
+                }
+                
+                campaigns = response.Data;
+                totalItems = campaigns.Count;
+            
+                IsLoading = false;
+                return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
             }
-
-            return base.OnAfterRenderAsync(firstRender);
+            catch (Exception e)
+            {
+                await Layout.AddNotification("A server error occurred. Unable to get campaigns!", NotificationType.Error);
+                Error.ProcessError(e);
+                return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
+            }
         }
-
-        protected override void Dispose(bool disposing)
-        {
-            State.StateChanged -= OnStateChanged;
-            base.Dispose(disposing);
-        }
-
+        
         protected void OnResetFilters()
         {
-            SearchString = null;
+            _searchString = null;
             ShowCompleted = null;
             ShowArchived = null;
         }
-        
+
         protected static string ToYesNo(bool value) => value ? "YES" : "NO";
 
         protected Task OnAddCampaign()
         {
-            Dispatcher.Dispatch(new CampaignAddEditAction.Add());
             return Task.CompletedTask;
         }
-
+        
         protected Task OnEditCampaign(Campaign context)
         {
-            Dispatcher.Dispatch(new CampaignAddEditAction.Edit(context));
             return Task.CompletedTask;
         }
-
+        
         protected async Task OnDeleteCampaign(Campaign context)
         {
             MessageText = $"Are you sure you want to archive this Campaign? \"{context.Name}\"?";
             var result = await MessageBox.Show();
-            if (result != null)
-            {
-                Dispatcher.Dispatch(new CampaignDeleteAction(context));
-            }
+            // if (result != null)
+            // {
+            // }
         }
 
-        protected bool FilterFunc(Campaign campaign) =>
-            OnFilter(campaign, SearchString, ShowCompleted, ShowArchived);
-
-        private bool OnFilter(Campaign campaign, string searchString, bool? showCompleted,
-            bool? showArchived)
+        protected void OnSearch(string searchText)
         {
-            var name = campaign.Name ?? string.Empty;
-            var searchResult = string.IsNullOrEmpty(searchString) ||
-                               name.Contains(searchString, StringComparison.OrdinalIgnoreCase);
-            var completed = !showCompleted.HasValue || campaign.IsComplete == showCompleted;
-            var archived = !showArchived.HasValue || campaign.Archived == showArchived;
-            return searchResult && completed && archived;
+            _searchString = searchText;
+            Table.ReloadServerData();
         }
 
-        private void OnStateChanged(object? sender, CampaignState state)
-            => InvokeAsync(StateHasChanged);
+        // private bool OnFilter(Campaign campaign, string searchString, bool? showCompleted,
+        //     bool? showArchived)
+        // {
+        //     var name = campaign.Name ?? string.Empty;
+        //     var searchResult = string.IsNullOrEmpty(searchString) ||
+        //                        name.Contains(searchString, StringComparison.OrdinalIgnoreCase);
+        //     var completed = !showCompleted.HasValue || campaign.IsComplete == showCompleted;
+        //     var archived = !showArchived.HasValue || campaign.Archived == showArchived;
+        //     return searchResult && completed && archived;
+        //     Table.ReloadServerData();
+        // }
 
-        private void InitPage()
-        {
-            Dispatcher.Dispatch(new CampaignGetAllAction(ClientId));
-        }
-        
-        protected Task OnAddEditSubmitHandler(AddEditCampaignCommand context)
-        {
-            Dispatcher.Dispatch(new CampaignAddEditAction.Save(context));
-            return Task.CompletedTask;
-        }
-
-        protected Task OnAddEditCancelHandler()
-        {
-            Dispatcher.Dispatch(new CampaignAddEditAction.Cancel());
-            return Task.CompletedTask;
-        }
+        // protected Task OnAddEditSubmitHandler(AddEditCampaignCommand context)
+        // {
+        //     Dispatcher.Dispatch(new CampaignAddEditAction.Save(context));
+        //     return Task.CompletedTask;
+        // }
+        //
+        // protected Task OnAddEditCancelHandler()
+        // {
+        //     Dispatcher.Dispatch(new CampaignAddEditAction.Cancel());
+        //     return Task.CompletedTask;
+        // }
     }
 }
