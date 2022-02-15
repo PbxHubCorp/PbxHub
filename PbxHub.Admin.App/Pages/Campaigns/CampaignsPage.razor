@@ -25,8 +25,8 @@
                               DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"/>
 
                 <MudSpacer/>
-                <MudCheckBox @bind-Checked="@ShowCompleted" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
-                <MudCheckBox @bind-Checked="@ShowArchived" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
+                <MudCheckBox T="bool?" Checked="@ShowCompleted" CheckedChanged="@(HandleShowCompletedCheckedChanged)" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
+                <MudCheckBox T="bool?" Checked="@ShowArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
                 <MudSpacer/>
                 <MudButton OnClick="@(OnResetFilters)">Reset Filters</MudButton>
 

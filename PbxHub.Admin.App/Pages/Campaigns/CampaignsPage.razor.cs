@@ -76,6 +76,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             _searchString = null;
             ShowCompleted = null;
             ShowArchived = null;
+            Table.ReloadServerData();
         }
 
         protected static string ToYesNo(bool value) => value ? "YES" : "NO";
@@ -122,6 +123,18 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected void OnSearch(string searchText)
         {
             _searchString = searchText;
+            Table.ReloadServerData();
+        }
+        
+        protected void HandleShowCompletedCheckedChanged (bool? isChecked)
+        {
+            ShowCompleted = isChecked;
+            Table.ReloadServerData();
+        }
+        
+        protected void HandleShowArchivedCheckedChanged (bool? isChecked)
+        {
+            ShowArchived = isChecked;
             Table.ReloadServerData();
         }
     }
