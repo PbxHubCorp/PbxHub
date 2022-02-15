@@ -18,18 +18,18 @@
                 {
                     @foreach (var client in Clients)
                     {
-                        <MudNavGroup Title="@client.ClientName" @bind-Expanded="@IsClientExpands[client.ClientId]" Icon="@Icons.Material.Outlined.Api"
-                                     @onclick=@(() => GotoClient(client.ClientId))>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/users")" Icon="@Icons.Material.Outlined.Group">Users</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/autoattendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/calleridpools")" Icon="@Icons.Material.Outlined.CallMerge">Caller ID Pools</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
-                            <MudNavLink Href="@($"/client/{client.ClientId}/blocknumbers")" Icon="@Icons.Material.Outlined.Block">Call Blocking</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/reporting")" Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/soundfiles")" Icon="@Icons.Material.Outlined.MusicNote">Sound Files</MudNavLink>
-                            <MudNavLink Href="@("/client/" + client.ClientId + "/campaigns")" Icon="@Icons.Material.Outlined.Campaign">Dialer Campaigns</MudNavLink>
+                        <MudNavGroup Title="@client.clientName" @bind-Expanded="@IsClientExpands[client.clientId]" Icon="@Icons.Material.Outlined.Api"
+                                     @onclick=@(() => GotoClient(client.clientId))>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/users")" Icon="@Icons.Material.Outlined.Group">Users</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/queues")" Icon="@Icons.Material.Outlined.Queue">Queues</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/autoattendants")" Icon="@Icons.Material.Outlined.Assistant">Auto Attendants</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/numberroutes")" Icon="@Icons.Material.Outlined.AltRoute">PhoneNumber Routes</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/calleridpools")" Icon="@Icons.Material.Outlined.CallMerge">Caller ID Pools</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/callflows")" Icon="@Icons.Material.Outlined.SettingsPhone">Call Flows</MudNavLink>
+                            <MudNavLink Href="@($"/client/{client.clientId}/blocknumbers")" Icon="@Icons.Material.Outlined.Block">Call Blocking</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/reporting")" Icon="@Icons.Material.Outlined.BarChart">Reporting</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/soundfiles")" Icon="@Icons.Material.Outlined.MusicNote">Sound Files</MudNavLink>
+                            <MudNavLink Href="@("/client/" + client.clientId + "/campaigns")" Icon="@Icons.Material.Outlined.Campaign">Dialer Campaigns</MudNavLink>
                         </MudNavGroup>
                     }
                 }
@@ -74,13 +74,13 @@
         }
         foreach (var client in Clients)
         {
-            if (IsClientExpands.ContainsKey(client.ClientId) == false)
+            if (IsClientExpands.ContainsKey(client.clientId) == false)
             {
-                IsClientExpands.Add(client.ClientId, false);
+                IsClientExpands.Add(client.clientId, false);
             }
-            if (PrevClientExpands.ContainsKey(client.ClientId) == false)
+            if (PrevClientExpands.ContainsKey(client.clientId) == false)
             {
-                PrevClientExpands.Add(client.ClientId, false);
+                PrevClientExpands.Add(client.clientId, false);
             }
         }
         base.OnParametersSet();
