@@ -1,30 +1,60 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
+using System.Collections.Generic;
 using MudBlazor;
-using PbxHub.Common.Clients;
+using PbxHub.Common.Auth;
 using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Clients
 {
     public partial class ClientEdit
     {
-        [Parameter] public Client ClientModel { get; set; } = new();
+        [Parameter]
+        public Client ClientModel { get; set; }
 
-        [Parameter] public EventCallback<Client> OnSubmit { get; set; }
+        [Parameter]
+        public UserRole Permission { get; set; }
 
-        [Parameter] public EventCallback OnCancel { get; set; }
+        [Parameter]
+        public EventCallback<Client> OnSaveClient { get; set; }
 
-        [Parameter] public List<ToolTip> ToolTips { get; set; }
+        [Parameter]
+        public EventCallback OnDiscardClient { get; set; }
 
-        protected MudForm Form { get; set; }
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
-        protected readonly ClientValidator ClientValidator = new();
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+        private DateTime ClientEntryDate { get; set; }
 
-        protected string GetToolTip(string name)
+        private bool ReadOnly {
+            get
+            {
+                return Permission == UserRole.CustomerAdmin;
+            } 
+        }
+
+        protected override void OnParametersSet()
+        {
+            if (ClientModel != null)
+            {
+                if (ClientModel.entryDate == "0001-01-01T00:00:00" || ClientModel.entryDate == null)
+                {
+                    ClientEntryDate = DateTime.UtcNow;
+                }
+                else
+                {
+                    DateTime entryDate;
+                    DateTime.TryParse(ClientModel.entryDate, out entryDate);
+                    ClientEntryDate = entryDate;
+                }
+            }
+            base.OnParametersSet();
+        }
+
+        private string GetToolTip(string name)
         {
             if (ToolTips == null)
             {
@@ -43,19 +73,28 @@ namespace PbxHub.Admin.Components.Clients
             }
         }
 
-        protected async Task OnSubmitHandler()
+        private async Task OnSubmitHandler()
         {
-            await Form.Validate();
-
-            if (Form.IsValid)
+            await form.Validate();
+            if (ValidSuccess)
             {
-                await OnSubmit.InvokeAsync(ClientModel);
+                ClientModel.entryDate = ClientEntryDate.ToString("yyyy-MM-ddTHH:mm:ss");
+                await OnSaveClient.InvokeAsync(ClientModel);
             }
         }
 
-        protected async Task OnCancelHandler()
+        private async Task OnDiscardHandler()
         {
-            await OnCancel.InvokeAsync();
+            await OnDiscardClient.InvokeAsync();
+        }
+
+        private string ValidateHistories(int value)
+        {
+            if (value >= 0 && value <= 365)
+            {
+                return null;
+            }
+            return "The history is value of 0~365!";
         }
     }
 }

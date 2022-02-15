@@ -82,7 +82,7 @@
 
             foreach (var id in ClientIds)
             {
-                SelectedClients.Add(Clients.Find(x => x.ClientId == id));
+                SelectedClients.Add(Clients.Find(x => x.clientId == id));
             }
         }
         catch (Exception)
