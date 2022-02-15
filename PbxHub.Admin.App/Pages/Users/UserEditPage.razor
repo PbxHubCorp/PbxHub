@@ -60,7 +60,7 @@
         try
         {
             LicenseTypes = (await UsersService.GetLicenseTypes()).ToList();
-            AuthLevels = (await AuthService.GetAuthLevels()).ToList();
+            AuthLevels = (await AuthService. GetAuthLevels()).ToList();
             if (IsEditPage)
             {
                 User = await UsersService.GetUser(Id);
