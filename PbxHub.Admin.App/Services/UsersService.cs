@@ -4,8 +4,6 @@ using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
-using PbxHub.Admin.App.Extensions;
-using PbxHub.Admin.App.Routes;
 using PbxHub.Common.Users;
 using PbxHub.Common.Queues;
 
@@ -13,21 +11,13 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IUsersService
     {
-        public Task<Response<User>> CreateUserAsync(int clientId, User model);
-        public Task<Response<User>> GetUserAsync(int userId);
-        public Task<Response<User>> UpdateUserAsync(int userId, User user);
-        public Task<Response> DeleteUserAsync(int userId);
-        public Task<Response<List<LicenseType>>> GetLicenseTypesAsync();
-        
-
-
         Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText);
         Task<(User, string)> CreateUser(int clientId, User user);
         Task<User> GetUser(int userId);
         Task<(User, string)> UpdateUser(int userId, User user);
         Task DeleteUser(int userId);
         Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
-        
+        Task<IEnumerable<LicenseType>> GetLicenseTypes();
         Task<(IEnumerable<Queue>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
     }
 
@@ -40,20 +30,6 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
-
-        public async Task<Response<User>> CreateUserAsync(int clientId, User model)
-            => await _httpClient.PostJsonAsync<Response<User>>(UsersEndpoints.Create(clientId), model);
-
-        public async Task<Response<User>> GetUserAsync(int userId)
-            => await _httpClient.GetJsonAsync<Response<User>>(UsersEndpoints.Get(userId));
-
-        public async Task<Response<User>> UpdateUserAsync(int userId, User model)
-            => await _httpClient.PutJsonAsync<Response<User>>(UsersEndpoints.Get(userId), model);
-
-        public async Task<Response> DeleteUserAsync(int userId)
-            => await _httpClient
-                .DeleteAsync(UsersEndpoints.Get(userId))
-                .ToResponse();
 
         public async Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText)
         {
@@ -127,8 +103,18 @@ namespace PbxHub.Admin.App.Services
             return response.Data;
         }
 
-        public async Task<Response<List<LicenseType>>> GetLicenseTypesAsync()
-            => await _httpClient.GetJsonAsync<Response<List<LicenseType>>>(UsersEndpoints.GetLicenseTypes());
+        public async Task<IEnumerable<LicenseType>> GetLicenseTypes()
+        {
+            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<LicenseType>>>(
+                $"/api/Users/LicenseTypes");
+
+            if (!response.Succeeded)
+            {
+                throw new ResponseException(response.Error);
+            }
+
+            return response.Data;
+        }
 
         public async Task<(IEnumerable<Queue>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText)
         {
