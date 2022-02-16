@@ -7,10 +7,8 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Blazored.LocalStorage;
-using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Middlewares;
-using PbxHub.Admin.App.Routes;
 using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.App.Services
@@ -23,7 +21,7 @@ namespace PbxHub.Admin.App.Services
         Task<bool> ChangeTheme(int userId, bool darkMode);
         Task<bool> ChangePassword(LoginInfo loginInfo);
         Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
-        public Task<List<AuthLevel>> GetAuthLevelsAsync();
+        Task<IEnumerable<AuthLevel>> GetAuthLevels();
     }
 
     public class AuthService : IAuthService
@@ -163,7 +161,10 @@ namespace PbxHub.Admin.App.Services
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<List<AuthLevel>> GetAuthLevelsAsync()
-            => await _httpClient.GetJsonAsync<List<AuthLevel>>(AuthEndpoints.GetAuthLevels());
+        public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
+        {
+            return await _httpClient.GetJsonAsync<IEnumerable<AuthLevel>>(
+                $"api/Auth/AuthLevels");
+        }
     }
 }

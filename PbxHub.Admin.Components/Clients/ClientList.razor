@@ -1,18 +1,13 @@
 ﻿@using PbxHub.Common.Clients
 
-<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
-          Virtualize="true" Style="width:100%;"
-          Items="@Clients">
-
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<Client>>>(Reload))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">Clients</MudText>
         <MudSpacer />
-
-        <MudTextField T="string" @bind-Value="@SearchText" Placeholder="Search..." Variant="Variant.Outlined"
-                      Margin="Margin.Dense" Immediate="true" DebounceInterval="500" Clearable="true"
-                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
-
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="client_name" T="Client">Name</MudTableSortLabel></MudTh>
         <MudTh>Key Status</MudTh>
@@ -22,41 +17,28 @@
         <MudTh>Call Recording</MudTh>
         <MudTh />
     </HeaderContent>
-
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/clients/{context.ClientId}")" Underline="Underline.None" Color="Color.Info">
-                @context.ClientName
-            </MudLink>
+            <MudLink Href="@($"/clients/{context.clientId}")" Underline="Underline.None" Color="Color.Info">@context.clientName</MudLink>
         </MudTd>
-        <MudTd DataLabel="Key Status">@context.KeyEnabled</MudTd>
-        <MudTd DataLabel="Admin Email">@context.AdministratorEmail</MudTd>
-        <MudTd DataLabel="Dedicated PBX">@context.DedicatedPbx</MudTd>
-        <MudTd DataLabel="Call History">@context.CallRecordingHistory</MudTd>
-        <MudTd DataLabel="Call Recording">@(context.CallRecording? "Yes" : "No")</MudTd>
+        <MudTd DataLabel="Key Status">@context.keyEnabled</MudTd>
+        <MudTd DataLabel="Admin Email">@context.administratorEmail</MudTd>
+        <MudTd DataLabel="Dedicated PBX">@context.dedicatedPbx</MudTd>
+        <MudTd DataLabel="Call History">@context.callRecordingHistory</MudTd>
+        <MudTd DataLabel="Call Recording">@(context.callRecording? "Yes" : "No")</MudTd>
         <MudTd Class="action">
             <MudTooltip Text="@GetToolTip("Edit Client")">
-                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context.ClientId))" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
             </MudTooltip>
+            @if (IsDeletePermission == true)
+            {
             <MudTooltip Text="@GetToolTip("Delete Client")">
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context.ClientId))" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context.clientId))" />
             </MudTooltip>
-        </MudTd>
+            }
+            </MudTd>
     </RowTemplate>
-
-    <NoRecordsContent>
-        <MudText>No Clients Found</MudText>
-    </NoRecordsContent>
-
-    <LoadingContent>
-        <MudText>Loading...</MudText>
-    </LoadingContent>
-
     <PagerContent>
-        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+        <MudTablePager />
     </PagerContent>
 </MudTable>
-
-@code {
-
-}

@@ -52,18 +52,18 @@ namespace PbxHub.Admin.Components.Maintenance
 
         public PhoneNumber OnSubmit()
         {
-            Client client = Clients.Find(x => x.ClientName == ClientName);
+            Client client = Clients.Find(x => x.clientName == ClientName);
 
             if (IsEdit)
             {
-                RootPhoneNumber.phoneNumber.clientId = client.ClientId;
+                RootPhoneNumber.phoneNumber.clientId = client.clientId;
                 return RootPhoneNumber.phoneNumber;
             }
             else
             {
                 PhoneNumber phoneNumber = new PhoneNumber
                 {
-                    clientId = client.ClientId,
+                    clientId = client.clientId,
                     phoneNumber1 = PhoneNumber,
                     entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
                 };
