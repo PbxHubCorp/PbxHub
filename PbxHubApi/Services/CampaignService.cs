@@ -13,9 +13,18 @@ namespace PbxHubApi.Services
         /// Gets all campaigns for given Client
         /// </summary>
         /// <param name="clientId"></param>
+        /// <param name="parameters"></param>
         /// <returns></returns>
-        Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId);
+        Task<Response<(List<Campaign> Items, int TotalRecords)>> GetCampaignsForClientAsync(int clientId, CampaignListParameters parameters);
 
+        /// <summary>
+        /// Gets campaign by id
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="campaignId"></param>
+        /// <returns></returns>
+        Task<Response<Campaign>> GetByIdAsync(int clientId, int campaignId);
+        
         /// <summary>
         /// Adds or Updates New Campaign for Client
         /// </summary>
@@ -41,19 +50,33 @@ namespace PbxHubApi.Services
             _campaignRepo = campaignRepo;
         }
 
-        public async Task<Response<List<Campaign>>> GetCampaignsForClientAsync(int clientId)
+        public async Task<Response<(List<Campaign> Items, int TotalRecords)>> GetCampaignsForClientAsync(int clientId, CampaignListParameters parameters)
         {
             try
             {
                 ValidateClientId(clientId);
 
-                var dialPlanCampaigns = await _campaignRepo.GetAllAsync(clientId);
-                return new Response<List<Campaign>>(dialPlanCampaigns);
+                var obj = await _campaignRepo.GetAllAsync(clientId, parameters);
+                return new Response<(List<Campaign> Items, int TotalRecords)>((obj.Items, obj.TotalRecords));
             }
             catch (Exception e)
             {
                 // TODO: add logging
-                return Response<List<Campaign>>.Failed("An error occured on the server. Unable to get Campaigns.");
+                return Response<(List<Campaign> data, int totalRecords)>.Failed("An error occurred on the server. Unable to get Campaigns.");
+            }
+        }
+
+        public async Task<Response<Campaign>> GetByIdAsync(int clientId, int campaignId)
+        {
+            try
+            {
+                ValidateClientId(clientId);
+                var campaign = await _campaignRepo.GetByIdAsync(clientId, campaignId);
+                return new Response<Campaign>(campaign);
+            }
+            catch (Exception e)
+            {
+                return Response<Campaign>.Failed("An error occurred on the server. Unable to get Campaign.");
             }
         }
 
