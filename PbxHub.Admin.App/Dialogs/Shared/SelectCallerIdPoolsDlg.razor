@@ -1,6 +1,5 @@
 ﻿@using PbxHub.Common.CallerIdPools
-
-@inject IClientsService ClientsService
+@using PbxHub.Admin.App.Pages.CallerIdPools
 
 <MudDialog>
     <TitleContent>
@@ -8,19 +7,19 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleCallerIdPoolList CallerIdPools="@CallerIdPools" SelectedCallerIdPools="@SelectedCallerIds" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                                  OnSelectedCallerIdPools="SelectCallerIdPools" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <EligibleCallerIdPoolList
+                    ClientId="@ClientId"
+                    SelectedPoolIds="@CallerIds" 
+                    IsMultiple="@IsMultiple"
+                    OnSelectedCallerIdPools="SelectCallerIdPools" />
+        
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(OnAssignHandler)">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(OnCancelHandler)">
             Cancel
         </MudButton>
     </DialogActions>
@@ -39,51 +38,21 @@
 
     [CascadingParameter]
     public MudDialogInstance MudDialog { get; set; }
-
-    private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
-    private int TotalItems { get; set; }
+    
     private HashSet<CallerIdPool> SelectedCallerIds { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<CallerIdPool>>(SelectedCallerIds.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<CallerIdPool>(SelectedCallerIds.First()));
-        }
+        MudDialog.Close(IsMultiple 
+            ? DialogResult.Ok(SelectedCallerIds.ToList()) 
+            : DialogResult.Ok(SelectedCallerIds.First()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
     }
-
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
-    {
-        IsProcessing = true;
-        try
-        {
-            var (callerIdPools, totalItems) = await ClientsService.GetCallerIdPools(ClientId, pageNumber, pageSize, searchText);
-            CallerIdPools = callerIdPools.ToList();
-            TotalItems = totalItems;
-
-            foreach (var id in CallerIds)
-            {
-                var callerId = CallerIdPools.Find(x => x.poolId == id);
-                SelectedCallerIds.Add(callerId);
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
-    }
-
+    
     private void SelectCallerIdPools(HashSet<CallerIdPool> callerIdPools)
     {
         SelectedCallerIds = callerIdPools;
