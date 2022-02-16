@@ -4,40 +4,56 @@ using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Auth;
 using PbxHub.Common.Users;
-using PbxHub.Common.Shared;
 using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.Users
 {
     public partial class UserEdit
     {
-        [Parameter] public User UserModel { get; set; }
+        [Parameter]
+        public User UserModel { get; set; }
 
-        [Parameter] public List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
+        [Parameter]
+        public List<LicenseType> LicenseTypes { get; set; }
 
-        [Parameter] public List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
+        [Parameter]
+        public List<AuthLevel> AuthLevels { get; set; }
 
-        [Parameter] public EventCallback<User> OnEditFollowMes { get; set; }
+        [Parameter]
+        public EventCallback OnEditFollowMes { get; set; }
 
-        [Parameter] public EventCallback<List<Did>> OnShowDids { get; set; }
+        [Parameter]
+        public EventCallback OnShowDids { get; set; }
 
-        [Parameter] public EventCallback<User> OnSelectCallerId { get; set; }
+        [Parameter]
+        public EventCallback OnSelectCallerId { get; set; }
 
-        [Parameter] public EventCallback<User> OnSelectCallerIdPool { get; set; }
+        [Parameter]
+        public EventCallback OnSelectCallerIdPool { get; set; }
 
-        [Parameter] public EventCallback<User> OnEditUserPassword { get; set; }
+        [Parameter]
+        public EventCallback OnEditUserPassword { get; set; }
 
-        [Parameter] public EventCallback<User> OnEditSipPassword { get; set; }
+        [Parameter]
+        public EventCallback OnEditSipPassword { get; set; }
+        
+        [Parameter]
+        public EventCallback<User> OnSaveUser { get; set; }
 
-        [Parameter] public EventCallback<User> OnSaveUser { get; set; }
+        [Parameter]
+        public EventCallback OnDiscardUser { get; set; }
 
-        [Parameter] public EventCallback OnDiscardUser { get; set; }
+        [Parameter]
+        public EventCallback OnViewQueues { get; set; }
 
-        [Parameter] public EventCallback<User> OnViewQueues { get; set; }
+        [Inject]
+        public IDialogService DialogService { get; set; }
 
-        [Parameter] public List<ToolTip> ToolTips { get; set; }
+        [Parameter]
+        public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
@@ -79,27 +95,27 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnEditFollowMeListHandler()
         {
-            await OnEditFollowMes.InvokeAsync(UserModel);
+            await OnEditFollowMes.InvokeAsync();
         }
 
         private async Task OnShowDidListHandler()
         {
-            await OnShowDids.InvokeAsync(UserModel.didList);
+            await OnShowDids.InvokeAsync();
         }
 
         private async Task OnEditSipPwdHandler()
         {
-            await OnEditSipPassword.InvokeAsync(UserModel);
+            await OnEditSipPassword.InvokeAsync();            
         }
 
         private async Task OnSelectCallerIdHandler()
         {
-            await OnSelectCallerId.InvokeAsync(UserModel);
+            await OnSelectCallerId.InvokeAsync();
         }
 
         private async Task OnSelectCallerIdPoolHandler()
         {
-            await OnSelectCallerIdPool.InvokeAsync(UserModel);
+            await OnSelectCallerIdPool.InvokeAsync();
         }
 
         private void SetLicenseType()
@@ -111,11 +127,11 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnSaveHandler()
         {
             await form.Validate();
-            if (form.IsValid)
+            if (ValidSuccess)
             {
                 SetLicenseType();
                 await OnSaveUser.InvokeAsync(UserModel);
-            }
+            }            
         }
 
         private async Task OnDiscardHandler()
@@ -125,12 +141,12 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnViewQueuesHandler()
         {
-            await OnViewQueues.InvokeAsync(UserModel);
+            await OnViewQueues.InvokeAsync();
         }
 
         private async Task OnEditUserPwdHandler()
         {
-            await OnEditUserPassword.InvokeAsync(UserModel);
+            await OnEditUserPassword.InvokeAsync();            
         }
 
         private void OnSendMailHandler()
