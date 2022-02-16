@@ -9,7 +9,7 @@ using PbxHub.Common.CallerIdPools;
 
 namespace PbxHub.Admin.App.Pages.CallerIdPools
 {
-    public partial class EligibleCallerIdPoolList : ComponentBase
+    public partial class EligibleCallerIdPoolList
     {
         [Parameter] public int ClientId { get; set; }
         [Parameter] public List<int> SelectedPoolIds { get; set; }
