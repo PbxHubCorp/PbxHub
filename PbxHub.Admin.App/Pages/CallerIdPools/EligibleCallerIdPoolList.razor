@@ -2,6 +2,7 @@
 
 <MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<CallerIdPool> selectedCallerIdPools) => OnSelectedItemsChanged(selectedCallerIdPools))"
+          Loading="@_isLoading"
           ServerData="@(new Func<TableState, Task<TableData<CallerIdPool>>>(Reload))" @ref="table">
     <ToolBarContent>
         <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined"
@@ -19,13 +20,13 @@
         <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>
     </RowTemplate>
     
-    <NoRecordsContent>
-        <MudText>No Items Found</MudText>
-    </NoRecordsContent>
-
     <LoadingContent>
         <MudText>Loading...</MudText>
     </LoadingContent>
+    
+    <NoRecordsContent>
+        <MudText>No Items Found</MudText>
+    </NoRecordsContent>
 
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />

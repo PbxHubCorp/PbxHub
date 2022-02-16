@@ -22,5 +22,12 @@
     <Folder Include="Custom\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Remove="Shared\EligibleCallerIdPoolList.razor" />
+  </ItemGroup>
 
+  <ItemGroup>
+    <Compile Remove="Shared\EligibleCallerIdPoolList.razor.cs" />
+  </ItemGroup>
+  
 </Project>
