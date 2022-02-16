@@ -1,9 +1,9 @@
 ﻿@using PbxHub.Common.CallerIdPools
 
-<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedCallerIdPools"
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="_selectedCallerIdPools"
           MultiSelection="true" SelectedItemsChanged="@((HashSet<CallerIdPool> selectedCallerIdPools) => OnSelectedItemsChanged(selectedCallerIdPools))"
           Loading="@_isLoading"
-          ServerData="@(new Func<TableState, Task<TableData<CallerIdPool>>>(Reload))" @ref="table">
+          ServerData="@(new Func<TableState, Task<TableData<CallerIdPool>>>(Reload))" @ref="_table">
     <ToolBarContent>
         <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined"
                               Margin="Margin.Dense" Immediate="true" DebounceInterval="500" Clearable="true"

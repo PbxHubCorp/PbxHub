@@ -12,22 +12,20 @@ namespace PbxHub.Admin.App.Pages.CallerIdPools
     public partial class EligibleCallerIdPoolList : ComponentBase
     {
         [Parameter] public int ClientId { get; set; }
-
         [Parameter] public List<int> SelectedPoolIds { get; set; }
         [Parameter] public bool IsMultiple { get; set; }
         [Parameter] public EventCallback<HashSet<CallerIdPool>> OnSelectedCallerIdPools { get; set; }
-        
         [Inject] public IClientsService ClientsService { get; set; } = null!;
 
         private bool _isLoading = true;
-        private MudTable<CallerIdPool> table;
-        private string SearchText = null;
-        private HashSet<CallerIdPool> SelectedCallerIdPools { get; set; } = new();
+        private MudTable<CallerIdPool> _table;
+        private string _searchText = null;
+        private HashSet<CallerIdPool> _selectedCallerIdPools = new();
 
         private void OnSearchHandler(string text)
         {
-            SearchText = text;
-            table.ReloadServerData();
+            _searchText = text;
+            _table.ReloadServerData();
         }
         
         private async Task<TableData<CallerIdPool>> Reload(TableState state)
@@ -37,7 +35,7 @@ namespace PbxHub.Admin.App.Pages.CallerIdPools
             
             try
             {
-                var response = await ClientsService.GetCallerIdPools(ClientId, state.Page + 1, state.PageSize, SearchText);
+                var response = await ClientsService.GetCallerIdPools(ClientId, state.Page + 1, state.PageSize, _searchText);
                 callerIdPools = response.Item1.ToList();
                 totalItems = response.Item2;
                 
@@ -51,7 +49,7 @@ namespace PbxHub.Admin.App.Pages.CallerIdPools
                 foreach (var id in SelectedPoolIds)
                 {
                     var callerId = callerIdPools.Find(x => x.poolId == id);
-                    SelectedCallerIdPools.Add(callerId);
+                    _selectedCallerIdPools.Add(callerId);
                 }
             }
             catch (Exception _)
@@ -70,21 +68,21 @@ namespace PbxHub.Admin.App.Pages.CallerIdPools
                 if (selectedCallerIdPools.Count > 0)
                 {
                     var callerIdPool = selectedCallerIdPools.Last();
-                    SelectedCallerIdPools.Clear();
-                    SelectedCallerIdPools.Add(callerIdPool);
+                    _selectedCallerIdPools.Clear();
+                    _selectedCallerIdPools.Add(callerIdPool);
                 }
                 else
                 {
-                    SelectedCallerIdPools.Clear();
+                    _selectedCallerIdPools.Clear();
                 }
             }
             else
             {
-                SelectedCallerIdPools = selectedCallerIdPools;
+                _selectedCallerIdPools = selectedCallerIdPools;
             }
             
 
-            await OnSelectedCallerIdPools.InvokeAsync(SelectedCallerIdPools);
+            await OnSelectedCallerIdPools.InvokeAsync(_selectedCallerIdPools);
         }
     }
 }
