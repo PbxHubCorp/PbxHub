@@ -24,12 +24,6 @@ namespace PbxHub.Admin.App.Pages.CallerIdPools
         private string SearchText = null;
         private HashSet<CallerIdPool> SelectedCallerIdPools { get; set; } = new();
 
-        protected override void OnParametersSet()
-        {
-            SelectedCallerIdPools ??= new HashSet<CallerIdPool>();
-            base.OnParametersSet();
-        }
-
         private void OnSearchHandler(string text)
         {
             SearchText = text;
