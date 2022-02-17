@@ -10,31 +10,52 @@ namespace PbxHub.Admin.App.Services
 {
     public interface INotificationService
     {
+        /// <summary>
+        /// Total number of <see cref="Notifications"/>
+        /// </summary>
+        int Total { get; }
+        
+        List<Notification> Notifications { get; }
+        
+        /// <summary>
+        /// Event to signal changes to <see cref="Notifications"/>
+        /// </summary>
+        event EventHandler ? CollectionChanged;
+        
+        /// <summary>
+        /// Checks LocalStorage and populates collection with any cached notifications
+        /// </summary>
+        /// <returns></returns>
+        Task InitFromLocalStorage();
         Task AddNotification(string message, NotificationType notificationType);
         Task DeleteNotification(Notification notification);
         Task ClearNotifications();
-        void ToastSuccess(string message);
-        void ToastWarning(string message);
-        void ToastError(string error);
+        void ShowSuccess(string message);
+        void ShowWarning(string message);
+        void ShowError(string error);
         
     }
     public class NotificationService : INotificationService
     {
-        public List<Notification> Notifications { get; set; } = new();
+        private List<Notification> _notifications;
+        public int Total => Notifications.Count;
+        public List<Notification> Notifications => _notifications.ToList();
+        public event EventHandler? CollectionChanged;
+        
         private readonly ISnackbar _snackbar;
         private readonly ILocalStorageService _storageService;
 
         public NotificationService(ISnackbar snackbar, ILocalStorageService storageService)
         {
+            _notifications = new List<Notification>();
             _snackbar = snackbar;
             _storageService = storageService;
-            _ = Init();
         }
 
-        private async Task Init()
+        public async Task InitFromLocalStorage()
         {
             //try get from cache
-            Notifications = await _storageService.GetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY) 
+            _notifications = await _storageService.GetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY)  
                             ?? new List<Notification>();
         }
 
@@ -56,31 +77,31 @@ namespace PbxHub.Admin.App.Services
                 Type = notificationType
             };
 
-            Notifications.Add(notification);
+            _notifications.Add(notification);
+            CollectionChanged?.Invoke(this, EventArgs.Empty);
             await SetStorageKey();
         }
 
         public async Task DeleteNotification(Notification notification)
         {
-            Notifications.Remove(notification);
+            _notifications.Remove(notification);
+            CollectionChanged?.Invoke(this, EventArgs.Empty);
             await SetStorageKey();
         }
 
         public async Task ClearNotifications()
         {
-            Notifications.Clear();
+            _notifications.Clear();
+            CollectionChanged?.Invoke(this, EventArgs.Empty);
             await SetStorageKey();
         }
 
-        public void ToastSuccess(string message) => _ = AddNotification(message, NotificationType.Success);
+        public void ShowSuccess(string message) => _ = AddNotification(message, NotificationType.Success);
 
-        public void ToastWarning(string message) => _ = AddNotification(message, NotificationType.Warning);
+        public void ShowWarning(string message) => _ = AddNotification(message, NotificationType.Warning);
 
-        public void ToastError(string message) => _ = AddNotification(message, NotificationType.Error);
+        public void ShowError(string message) => _ = AddNotification(message, NotificationType.Error);
         
-        private async Task SetStorageKey()
-        {
-            await _storageService.SetItemAsync(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
-        }
+        private async Task SetStorageKey() => await _storageService.SetItemAsync(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 }
