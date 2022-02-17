@@ -6,6 +6,7 @@
 
 @inherits AddEditCampaignBase
 
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
 <MudGrid>
     <MudItem xs="12">
