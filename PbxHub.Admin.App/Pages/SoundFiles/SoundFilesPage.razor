@@ -21,18 +21,24 @@
         <InputFile id="uploadFile" OnChange="@((e) => OnUploadNewFileHandler(e))" hidden />
         <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" for="uploadFile">Upload New Sound</MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles" TotalItems="@TotalItems"  ToolTips="@ToolTips"
-                       OnEditSound="EditSound" OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnDownloadSound="DownloadSound"
-                       OnDeleteSoundFile="DeleteSoundFile" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles"
+                       TotalItems="@TotalItems"  ToolTips="@ToolTips"
+                       OnEditSound="EditSound" OnPlaySound="PlaySound"
+                       OnPauseSound="PauseSound" OnDownloadSound="DownloadSound"
+                       OnDeleteSoundFile="DeleteSoundFile"
+                       OnReloadTable="ReloadTable" />
     </MudItem>
+
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
 </MudGrid>
 
@@ -63,14 +69,18 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (soundfiles, totalItems) = await ClientsService.GetSoundFiles(ClientId, pageNumber, pageSize, searchText);
-            SoundFiles = soundfiles.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetSoundFilesAsync(ClientId, param);
+
+            if (response.Succeeded)
+            {
+                SoundFiles = response.Data;
+                TotalItems = response.TotalRecords;
+            }
         }
         catch (Exception ex)
         {

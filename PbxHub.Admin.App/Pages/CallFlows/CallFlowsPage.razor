@@ -14,17 +14,21 @@
     <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Call Flow</MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <CallFlowList ClientId="@ClientId" CallFlows="@CallFlows" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                      OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
-                      OnEditCallFlow="EditCallFlow" OnDeleteCallFlow="DeleteCallFlow" />
+        <CallFlowList ClientId="@ClientId" CallFlows="@CallFlows"
+                      TotalItems="@TotalItems" ToolTips="@ToolTips"
+                      OnReloadTable="ReloadTable"
+                      OnEditCallFlow="EditCallFlow"
+                      OnDeleteCallFlow="DeleteCallFlow" />
     </MudItem>
 </MudGrid>
 
@@ -54,14 +58,18 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (callFlows, totalItems) = await ClientsService.GetCallFlows(ClientId, pageNumber, pageSize, searchText);
-            CallFlows = callFlows.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetCallFlowsAsync(ClientId, param);
+
+            if (response.Succeeded)
+            {
+                CallFlows = response.Data;
+                TotalItems = response.TotalRecords;
+            }
         }
         catch (Exception ex)
         {

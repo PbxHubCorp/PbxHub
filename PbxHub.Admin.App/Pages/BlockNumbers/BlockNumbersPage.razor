@@ -22,9 +22,11 @@
         {
             <DataLoading />
         }
-        <BlockNumberList ClientId="@ClientId" BlockNumbers="@BlockNumbers" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
-                         OnEditBlockNumber="EditBlockNumber" OnDeleteBlockNumber="DeleteBlockNumber" />
+        <BlockNumberList ClientId="@ClientId" BlockNumbers="@BlockNumbers"
+                         TotalItems="@TotalItems" ToolTips="@ToolTips"
+                         OnReloadTable="ReloadTable"
+                         OnEditBlockNumber="EditBlockNumber"
+                         OnDeleteBlockNumber="DeleteBlockNumber" />
     </MudItem>
 </MudGrid>
 
@@ -54,14 +56,18 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (blockNumbers, totalItems) = await ClientsService.GetBlockNumbers(ClientId, pageNumber, pageSize, searchText);
-            BlockNumbers = blockNumbers.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetBlockNumbersAsync(ClientId, param);
+
+            if (response.Succeeded)
+            {
+                BlockNumbers = response.Data;
+                TotalItems = response.TotalRecords;
+            }
         }
         catch (Exception ex)
         {

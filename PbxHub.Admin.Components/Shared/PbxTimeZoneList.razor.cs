@@ -9,20 +9,15 @@ namespace PbxHub.Admin.Components.Shared
 {
     public partial class PbxTimeZoneList
     {
-        [Parameter]
-        public List<PbxTimeZone> PbxTimeZones { get; set; }
+        [Parameter] public List<PbxTimeZone> PbxTimeZones { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public PbxTimeZone SelectedPbxTimeZone { get; set; }
+        [Parameter] public PbxTimeZone SelectedPbxTimeZone { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<PbxTimeZone> OnSelectedPbxTimeZone { get; set; }
+        [Parameter] public EventCallback<PbxTimeZone> OnSelectedPbxTimeZone { get; set; }
 
         private HashSet<PbxTimeZone> SelectedPbxTimeZones { get; set; }
         private MudTable<PbxTimeZone> table;
@@ -52,7 +47,14 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task<TableData<PbxTimeZone>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

@@ -4,25 +4,21 @@ using System.Threading.Tasks;
 using System.Linq;
 using MudBlazor;
 using PbxHub.Common.Sounds;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Shared
 {
     public partial class EligibleSoundFileList
     {
-        [Parameter]
-        public List<SoundFile> SoundFiles { get; set; }
+        [Parameter] public List<SoundFile> SoundFiles { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public SoundFile SelectedSound { get; set; }
+        [Parameter] public SoundFile SelectedSound { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<SoundFile> OnSelectedSoundFile { get; set; }
+        [Parameter] public EventCallback<SoundFile> OnSelectedSoundFile { get; set; }
 
         private HashSet<SoundFile> SelectedSoundFiles { get; set; }
         private MudTable<SoundFile> table;
@@ -46,7 +42,14 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task<TableData<SoundFile>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

@@ -4,29 +4,24 @@ using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Users;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Shared
 {
     public partial class EligibleUserList
     {
-        [Parameter]
-        public List<User> Users { get; set; }
+        [Parameter] public List<User> Users { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public bool IsMultiple { get; set; }
+        [Parameter] public bool IsMultiple { get; set; }
 
-        [Parameter]
-        public HashSet<User> SelectedUsers { get; set; }
+        [Parameter] public HashSet<User> SelectedUsers { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<HashSet<User>> OnSelectedUsers { get; set; }
-                
+        [Parameter] public EventCallback<HashSet<User>> OnSelectedUsers { get; set; }
+
         private MudTable<User> table;
         private string SearchText = null;
 
@@ -48,7 +43,14 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task<TableData<User>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {
@@ -79,7 +81,7 @@ namespace PbxHub.Admin.Components.Shared
             {
                 SelectedUsers = selectedUsers;
             }
-            
+
             await OnSelectedUsers.InvokeAsync(SelectedUsers);
         }
     }

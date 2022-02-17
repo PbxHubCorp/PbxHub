@@ -50,25 +50,8 @@
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
-
-        try
-        {
-            if (IsEditPage)
-            {
-                Client = await ClientsService.GetClient(Id);
-            }
-            else
-            {
-                Client = new Client();
-            }
-
-            ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
+        await InitClient();
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
         IsProcessing = false;
     }
 
@@ -83,22 +66,21 @@
         try
         {
             string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await ClientsService.UpdateClientAsync(Id, client)
+                : await ClientsService.CreateClientAsync(client);
+
+            if (response.Succeeded)
             {
-                var (_client, _message) = await ClientsService.UpdateClient(Id, client);
-                Client = _client;
-                message = _message;
+                Client = response.Data;
                 StateHasChanged();
+                await Layout.LoadClients();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
             else
             {
-                var (_client, _message) = await ClientsService.CreateClient(client);
-                Client = _client;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
-                await Layout.ReloadClients();
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -108,26 +90,31 @@
         IsProcessing = false;
     }
 
-    private async Task DiscardClient()
+    private async Task InitClient()
     {
-        IsProcessing = true;
         try
         {
             if (IsEditPage)
             {
-                Client = await ClientsService.GetClient(Id);
+                var response = await ClientsService.GetClientAsync(Id);
+                Client = response.Succeeded ? response.Data : new Client();
             }
             else
             {
                 Client = new Client();
             }
-            StateHasChanged();
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+    }
+
+    private async Task DiscardClient()
+    {
+        IsProcessing = true;
+        await InitClient();
         IsProcessing = false;
     }
 }

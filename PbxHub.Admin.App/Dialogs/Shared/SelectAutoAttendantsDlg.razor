@@ -7,15 +7,21 @@
         <MudText Typo="Typo.h6" Align="Align.Center">AutoAttendant List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EligibleAutoAttendantList AutoAttendants="@AutoAttendants" SelectedAutoAttendants="@SelectedAutoAttendants" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                                   OnSelectedAutoAttendants="SelectAutoAttendants" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <EligibleAutoAttendantList AutoAttendants="@AutoAttendants"
+                                   SelectedAutoAttendants="@SelectedAutoAttendants"
+                                   TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                                   OnSelectedAutoAttendants="SelectAutoAttendants"
+                                   OnReloadTable="ReloadTable" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
             Assign Selected
@@ -62,19 +68,23 @@
         MudDialog.Cancel();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (autoAttendants, totalItems) = await ClientsService.GetAutoAttendants(ClientId, pageNumber, pageSize, searchText);
-            AutoAttendants = autoAttendants.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetAutoAttendantsAsync(ClientId, param);
 
-            foreach(var id in AutoAttendantIds)
+            if (response.Succeeded)
             {
-                var autoAttendant = AutoAttendants.Find(x => x.id == id);
-                SelectedAutoAttendants.Add(autoAttendant);
+                AutoAttendants = response.Data;
+                TotalItems = response.TotalRecords;
+
+                foreach (var id in AutoAttendantIds)
+                {
+                    var autoAttendant = AutoAttendants.Find(x => x.id == id);
+                    SelectedAutoAttendants.Add(autoAttendant);
+                }
             }
         }
         catch (Exception)

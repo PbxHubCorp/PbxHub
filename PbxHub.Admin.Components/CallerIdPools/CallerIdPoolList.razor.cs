@@ -5,31 +5,25 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.CallerIdPools
 {
     public partial class CallerIdPoolList
     {
-        [Parameter]
-        public int ClientId { get; set; }
+        [Parameter] public int ClientId { get; set; }
 
-        [Parameter]
-        public List<CallerIdPool> CallerIdPools { get; set; }
+        [Parameter] public List<CallerIdPool> CallerIdPools { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<CallerIdPool> OnEditCallerIdPool { get; set; }
+        [Parameter] public EventCallback<CallerIdPool> OnEditCallerIdPool { get; set; }
 
-        [Parameter]
-        public EventCallback<CallerIdPool> OnDeleteCallerIdPool { get; set; }
+        [Parameter] public EventCallback<CallerIdPool> OnDeleteCallerIdPool { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<CallerIdPool> table;
         private string SearchText = null;
@@ -89,7 +83,14 @@ namespace PbxHub.Admin.Components.CallerIdPools
 
         private async Task<TableData<CallerIdPool>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

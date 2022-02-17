@@ -5,31 +5,25 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Clients;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Clients
 {
     public partial class ClientList
     {
-        [Parameter]
-        public List<Client> Clients { get; set; }
+        [Parameter] public List<Client> Clients { get; set; }
 
-        [Parameter]
-        public bool IsDeletePermission { get; set; }
+        [Parameter] public bool IsDeletePermission { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<Client> OnEditClient { get; set; }
+        [Parameter] public EventCallback<Client> OnEditClient { get; set; }
 
-        [Parameter]
-        public EventCallback<int> OnDeleteClient { get; set; }
+        [Parameter] public EventCallback<int> OnDeleteClient { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<Client> table;
         private string SearchText;
@@ -72,7 +66,14 @@ namespace PbxHub.Admin.Components.Clients
 
         private async Task<TableData<Client>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

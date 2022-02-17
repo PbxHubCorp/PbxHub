@@ -5,31 +5,25 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.NumberRoutes
 {
     public partial class NumberRouteList
     {
-        [Parameter]
-        public int ClientId { get; set; }
+        [Parameter] public int ClientId { get; set; }
 
-        [Parameter]
-        public List<NumberRoute> NumberRoutes { get; set; }
+        [Parameter] public List<NumberRoute> NumberRoutes { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<NumberRoute> OnEditNumberRoute { get; set; }
+        [Parameter] public EventCallback<NumberRoute> OnEditNumberRoute { get; set; }
 
-        [Parameter]
-        public EventCallback<NumberRoute> OnDeleteNumberRoute { get; set; }
+        [Parameter] public EventCallback<NumberRoute> OnDeleteNumberRoute { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<NumberRoute> table;
         private string SearchText = null;
@@ -89,7 +83,14 @@ namespace PbxHub.Admin.Components.NumberRoutes
 
         private async Task<TableData<NumberRoute>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

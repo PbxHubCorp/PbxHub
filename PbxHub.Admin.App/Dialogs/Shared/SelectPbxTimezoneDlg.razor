@@ -7,15 +7,20 @@
         <MudText Typo="Typo.h6" Align="Align.Center">PbxTimeZone List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <PbxTimeZoneList PbxTimeZones="@PbxTimeZones" TotalItems="@TotalItems" SelectedPbxTimeZone="@SelectedTimeZone"
-                         OnSelectedPbxTimeZone="SelectTimeZone" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <PbxTimeZoneList PbxTimeZones="@PbxTimeZones" TotalItems="@TotalItems"
+                         SelectedPbxTimeZone="@SelectedTimeZone"
+                         OnSelectedPbxTimeZone="SelectTimeZone"
+                         OnReloadTable="ReloadTable" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
             Assign Selected
@@ -52,15 +57,18 @@
         MudDialog.Cancel();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (pbxTimezones, totalItems) = await ClientsService.GetTimeZones(pageNumber, pageSize, searchText);
-            PbxTimeZones = pbxTimezones.ToList();
-            TotalItems = totalItems;
-            SelectedTimeZone = PbxTimeZones.Find(x => x.pbxTimeZoneId == CurrentTimeZone.pbxTimeZoneId);
+            var response = await ClientsService.GetTimeZonesAsync(param);
+            if (response.Succeeded)
+            {
+                PbxTimeZones = response.Data;
+                TotalItems = response.TotalRecords;
+                SelectedTimeZone = PbxTimeZones.Find(x => x.pbxTimeZoneId == CurrentTimeZone.pbxTimeZoneId);
+            }
         }
         catch (Exception)
         {

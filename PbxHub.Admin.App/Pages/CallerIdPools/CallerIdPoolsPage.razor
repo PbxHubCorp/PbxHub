@@ -22,9 +22,11 @@
         {
             <DataLoading />
         }
-        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                          OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
-                          OnEditCallerIdPool="EditCallerIdPool" OnDeleteCallerIdPool="DeleteCallerIdPool" />
+        <CallerIdPoolList ClientId="@ClientId" CallerIdPools="@CallerIdPools"
+                          TotalItems="@TotalItems" ToolTips="@ToolTips"
+                          OnReloadTable="ReloadTable"
+                          OnEditCallerIdPool="EditCallerIdPool"
+                          OnDeleteCallerIdPool="DeleteCallerIdPool" />
     </MudItem>
 </MudGrid>
 
@@ -55,14 +57,18 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (callerIdPools, totalItems) = await ClientsService.GetCallerIdPools(ClientId, pageNumber, pageSize, searchText);
-            CallerIdPools = callerIdPools.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetCallerIdPoolsAsync(ClientId, param);
+
+            if (response.Succeeded)
+            {
+                CallerIdPools = response.Data;
+                TotalItems = response.TotalRecords;
+            }
         }
         catch (Exception ex)
         {

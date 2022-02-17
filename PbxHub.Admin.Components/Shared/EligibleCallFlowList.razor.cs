@@ -4,28 +4,23 @@ using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.CallFlows;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Shared
 {
     public partial class EligibleCallFlowList
     {
-        [Parameter]
-        public List<CallFlow> CallFlows { get; set; }
+        [Parameter] public List<CallFlow> CallFlows { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public bool IsMultiple { get; set; }
+        [Parameter] public bool IsMultiple { get; set; }
 
-        [Parameter]
-        public HashSet<CallFlow> SelectedCallFlows { get; set; }
+        [Parameter] public HashSet<CallFlow> SelectedCallFlows { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<HashSet<CallFlow>> OnSelectedCallFlows { get; set; }
+        [Parameter] public EventCallback<HashSet<CallFlow>> OnSelectedCallFlows { get; set; }
 
         private MudTable<CallFlow> table;
         private string SearchText = null;
@@ -48,7 +43,14 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task<TableData<CallFlow>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {
@@ -79,7 +81,7 @@ namespace PbxHub.Admin.Components.Shared
             {
                 SelectedCallFlows = selectedCallFlows;
             }
-            
+
             await OnSelectedCallFlows.InvokeAsync(SelectedCallFlows);
         }
     }

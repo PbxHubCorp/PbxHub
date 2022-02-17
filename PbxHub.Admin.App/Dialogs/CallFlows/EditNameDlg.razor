@@ -51,7 +51,12 @@
         IsProcessing = true;
         try
         {
-            PbxTimeZones = (await ClientsService.GetTimeZones()).ToList();
+            var res = (await ClientsService.GetTimeZonesAsync(new ListParameters()));
+
+            if (res.Succeeded)
+            {
+                PbxTimeZones = res.Data;
+            }
         }
         catch (Exception)
         {

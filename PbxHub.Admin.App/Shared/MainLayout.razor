@@ -128,23 +128,9 @@
         var authState = await AuthState;
         var user = authState.User;
 
-        if (user.Identity.IsAuthenticated)
-        {
-            ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
-            UserId = Int32.Parse(user.FindFirst("UserId").Value);
-        }
-
         try
         {
-            if (user.IsInRole(UserRole.Administrator.ToString()) ||
-                user.IsInRole(UserRole.CustomerService.ToString()))
-            {
-                Clients = (await ClientsService.GetClients()).ToList();
-            }
-            else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
-            {
-                Clients = (await ClientsService.GetClients(ClientId)).ToList();
-            }
+            await LoadClients();
 
             if (user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString)
             {
@@ -169,7 +155,7 @@
         }
         IsLoaded = true;
     }
-    
+
     private async Task ShowPhoneDlg()
     {
         var phoneInfo = await StorageService.GetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO);
@@ -271,9 +257,26 @@
         await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
 
-    public async Task ReloadClients()
+    public async Task LoadClients()
     {
-        Clients = (await ClientsService.GetClients()).ToList();
-        StateHasChanged();
+        var authState = await AuthState;
+        var user = authState.User;
+
+        if (user.Identity.IsAuthenticated)
+        {
+            ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
+            UserId = Int32.Parse(user.FindFirst("UserId").Value);
+        }
+
+        if (user.IsInRole(UserRole.Administrator.ToString()) ||
+                user.IsInRole(UserRole.CustomerService.ToString()))
+        {
+            ClientId = 0;
+        }
+
+        var response = await ClientsService.GetClientsAsync(ClientId, new ListParameters());
+        Clients = response.Succeeded ? response.Data : new List<Client>();
+
+        _ = InvokeAsync(StateHasChanged);
     }
 }

@@ -22,9 +22,11 @@
         {
             <DataLoading />
         }
-        <AutoAttendantList ClientId="@ClientId" Attendants="@AutoAttendants" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                           OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
-                           OnEditAttendant="EditAttendant" OnDeleteAttendant="DeleteAttendant" />
+        <AutoAttendantList ClientId="@ClientId" Attendants="@AutoAttendants"
+                           TotalItems="@TotalItems" ToolTips="@ToolTips"
+                           OnReloadTable="ReloadTable"
+                           OnEditAttendant="EditAttendant"
+                           OnDeleteAttendant="DeleteAttendant" />
     </MudItem>
 </MudGrid>
 
@@ -54,14 +56,23 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (autoAttendants, totalItems) = await ClientsService.GetAutoAttendants(ClientId, pageNumber, pageSize, searchText);
-            AutoAttendants = autoAttendants.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetAutoAttendantsAsync(ClientId, param);
+
+            if (response.Succeeded)
+            {
+                AutoAttendants = response.Data;
+                TotalItems = response.TotalRecords;
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {

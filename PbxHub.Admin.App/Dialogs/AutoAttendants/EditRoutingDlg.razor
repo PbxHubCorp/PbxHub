@@ -62,10 +62,10 @@
         IsProcessing = true;
         try
         {
-            DestinationTypes = (await ClientsService.GetDestinationTypes()).ToList();
-            Users = (await ClientsService.GetUsers(ClientId)).ToList();
-            AutoAttendants = (await ClientsService.GetAutoAttendants(ClientId)).ToList();
-            CallFlows = (await ClientsService.GetCallFlows(ClientId)).ToList();
+            DestinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data;
+            Users = (await ClientsService.GetUsersAsync(ClientId, new ListParameters())).Data;
+            AutoAttendants = (await ClientsService.GetAutoAttendantsAsync(ClientId, new ListParameters())).Data;
+            CallFlows = (await ClientsService.GetCallFlowsAsync(ClientId, new ListParameters())).Data;
         }
         catch (Exception)
         {

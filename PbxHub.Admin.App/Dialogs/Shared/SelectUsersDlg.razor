@@ -13,7 +13,7 @@
             <DataLoading />
         }
         <EligibleUserList Users="@Users" SelectedUsers="@SelectedUsers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                          OnSelectedUsers="SelectUsers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                          OnSelectedUsers="SelectUsers" OnReloadTable="ReloadTable" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
     <DialogActions>
@@ -62,18 +62,22 @@
         MudDialog.Cancel();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await ClientsService.GetUsers(ClientId, pageNumber, pageSize, searchText);
-            Users = users.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetUsersAsync(ClientId, param);
 
-            foreach (var id in UserIds)
+            if (response.Succeeded)
             {
-                SelectedUsers.Add(Users.Find(x => x.userId == id));
+                Users = response.Data;
+                TotalItems = response.TotalRecords;
+
+                foreach (var id in UserIds)
+                {
+                    SelectedUsers.Add(Users.Find(x => x.userId == id));
+                }
             }
         }
         catch (Exception)

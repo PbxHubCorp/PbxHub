@@ -23,7 +23,7 @@
             <DataLoading />
         }
         <UserList ClientId="@ClientId" Users="Users" TotalItems="@TotalItems" ToolTips="@ToolTips" OnEditUser="EditUser"
-                  OnDeleteUser="DeleteUser" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+                  OnDeleteUser="DeleteUser" OnReloadTable="@ReloadTable" />
     </MudItem>
 </MudGrid>
 
@@ -53,14 +53,18 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await ClientsService.GetUsers(ClientId, pageNumber, pageSize, searchText);
-            Users = users.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetUsersAsync(ClientId, param);
+
+            if (response.Succeeded)
+            {
+                Users = response.Data;
+                TotalItems = response.TotalRecords;
+            }
         }
         catch (Exception ex)
         {

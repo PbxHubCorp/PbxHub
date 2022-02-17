@@ -1,33 +1,26 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Queues;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Shared
 {
     public partial class EligibleQueueList
     {
-        [Parameter]
-        public List<Queue> Queues { get; set; }
+        [Parameter] public List<Queue> Queues { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public bool IsMultiple { get; set; }
+        [Parameter] public bool IsMultiple { get; set; }
 
-        [Parameter]
-        public HashSet<Queue> SelectedQueues { get; set; }
+        [Parameter] public HashSet<Queue> SelectedQueues { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<HashSet<Queue>> OnSelectedQueues { get; set; }
+        [Parameter] public EventCallback<HashSet<Queue>> OnSelectedQueues { get; set; }
 
         private MudTable<Queue> table;
         private string SearchText = null;
@@ -50,7 +43,14 @@ namespace PbxHub.Admin.Components.Shared
 
         private async Task<TableData<Queue>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

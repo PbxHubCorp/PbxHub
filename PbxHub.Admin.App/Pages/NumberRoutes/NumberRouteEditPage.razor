@@ -64,7 +64,7 @@
         IsProcessing = true;
         try
         {
-            DestinationTypes = (await ClientsService.GetDestinationTypes()).ToList();
+            DestinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data;
             if (IsEditPage)
             {
                 NumberRoute = await NumberRoutesService.GetNumberRoute(Id);

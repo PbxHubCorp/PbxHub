@@ -5,45 +5,36 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Sounds;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.SoundFiles
 {
     public partial class SoundFileList
     {
-        [Parameter]
-        public int ClientId { get; set; }
+        [Parameter] public int ClientId { get; set; }
 
-        [Parameter]
-        public List<SoundFile> SoundFiles { get; set; }
+        [Parameter] public List<SoundFile> SoundFiles { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<SoundFile> OnEditSound { get; set; }
+        [Parameter] public EventCallback<SoundFile> OnEditSound { get; set; }
 
-        [Parameter]
-        public EventCallback<string> OnPlaySound { get; set; }
+        [Parameter] public EventCallback<string> OnPlaySound { get; set; }
 
-        [Parameter]
-        public EventCallback OnPauseSound { get; set; }
+        [Parameter] public EventCallback OnPauseSound { get; set; }
 
-        [Parameter]
-        public EventCallback<SoundFile> OnDownloadSound { get; set; }
+        [Parameter] public EventCallback<SoundFile> OnDownloadSound { get; set; }
 
-        [Parameter]
-        public EventCallback<SoundFile> OnDeleteSoundFile { get; set; }
+        [Parameter] public EventCallback<SoundFile> OnDeleteSoundFile { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<SoundFile> table;
         private string SearchText = null;
         private int _clientId;
-        
+
         protected override void OnInitialized()
         {
             _clientId = ClientId;
@@ -81,7 +72,14 @@ namespace PbxHub.Admin.Components.SoundFiles
 
         private async Task<TableData<SoundFile>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {
