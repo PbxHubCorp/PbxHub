@@ -87,6 +87,7 @@ namespace PbxHub.Admin.Server
     {
         public static IServiceCollection AddHttpClientServices(this IServiceCollection serviceCollection)
         {
+            serviceCollection.AddScoped<INotificationService, NotificationService>();
             serviceCollection
                 .AddScoped<ICampaignService, CampaignService>();
 
