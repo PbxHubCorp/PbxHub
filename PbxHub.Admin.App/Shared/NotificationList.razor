@@ -6,7 +6,7 @@
 </MudDrawerHeader>
 <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
 <MudDrawerContainer Class="mt-2 pa-1">
-    @foreach (var notification in Layout.Notifications)
+    @foreach (var notification in Layout.NotificationService.Notifications)
     {
         <MudCard Outlined="true" Class="mb-1">
             <MudCardHeader Class="pa-1">
