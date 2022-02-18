@@ -50,28 +50,28 @@ namespace PbxHub.Admin.App.Services
         Task ClearNotifications();
         
         /// <summary>
-        /// Toasts a success message.
+        /// Opens a success snackbar.
         /// Fires <see cref="AddNotification"/>
         /// <seealso cref="AddNotification"/>
         /// </summary>
         /// <param name="message"></param>
-        void ShowSuccess(string message);
-        
+        Task OpenSuccessAsync(string message);
+
         /// <summary>
-        /// Toasts a warning message.
+        /// Opens a warning snackbar.
         /// Fires <see cref="AddNotification"/>
         /// <seealso cref="AddNotification"/>
         /// </summary>
         /// <param name="message"></param>
-        void ShowWarning(string message);
+        Task OpenWarningAsync(string message);
         
         /// <summary>
-        /// Toasts a error message.
+        /// Opens a error snackbar.
         /// Fires <see cref="AddNotification"/>
         /// <seealso cref="AddNotification"/>
         /// </summary>
         /// <param name="error"></param>
-        void ShowError(string error);
+        Task OpenErrorAsync(string error);
         
     }
     /// <summary>
@@ -138,11 +138,11 @@ namespace PbxHub.Admin.App.Services
             await SetStorageKey();
         }
 
-        public void ShowSuccess(string message) => _ = AddNotification(message, NotificationType.Success);
+        public Task OpenSuccessAsync(string message) => AddNotification(message, NotificationType.Success);
+        
+        public Task OpenWarningAsync(string message) => AddNotification(message, NotificationType.Warning);
 
-        public void ShowWarning(string message) => _ = AddNotification(message, NotificationType.Warning);
-
-        public void ShowError(string message) => _ = AddNotification(message, NotificationType.Error);
+        public Task OpenErrorAsync(string message) => AddNotification(message, NotificationType.Error);
         
         private async Task SetStorageKey() => await _storageService.SetItemAsync(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
     }
