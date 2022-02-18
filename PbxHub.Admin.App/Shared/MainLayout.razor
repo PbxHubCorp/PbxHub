@@ -14,6 +14,7 @@
 @inject IAuthService AuthService
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
+@implements IDisposable
 
 
 <MudThemeProvider Theme="@CurrentTheme" />
@@ -33,16 +34,10 @@
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
 
                 <MudSpacer />
-                
-                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone"
-                               Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
-                
-                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit"
-                               OnClick="@(() => ChangeTheme())" />
-                
-                <MudBadge Content="@Notifications.Count" Color="Color.Info" Overlap="true" Class="mx-4 my-4">
-                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications"
-                             Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
+                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
+                <MudBadge Content="@NotificationService.Total" Color="Color.Info" Overlap="true" Class="mx-4 my-4">
+                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
                 
                 <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout"
@@ -76,8 +71,10 @@
 
     [CascadingParameter]
     public Error Error { get; set; }
+    
+    [Inject] public INotificationService NotificationService { get; set; }
+    
 
-    public List<Notification> Notifications { get; set; } = new List<Notification>();
     public List<Client> Clients { get; set; } = new List<Client>();
     public int UserId { get; set; }
     public int ClientId { get; set; }
@@ -159,18 +156,23 @@
                 ThemeIcon = Icons.Material.Filled.Brightness4;
                 CurrentTheme = DefaultTheme;
             }
-
-            Notifications = await StorageService.GetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
-            if (Notifications == null)
-            {
-                Notifications = new List<Notification>();
-            }
+            
+            NotificationService.CollectionChanged += NotificationServiceOnCollectionChanged;
+            await NotificationService.InitFromLocalStorage();
         }
         catch (Exception ex)
         {
             Error.ProcessError(ex);
         }
         IsLoaded = true;
+    }
+    
+    private void NotificationServiceOnCollectionChanged(object? sender, EventArgs e)
+        => InvokeAsync(StateHasChanged);
+    
+    public void Dispose()
+    {
+        NotificationService.CollectionChanged -= NotificationServiceOnCollectionChanged;
     }
 
     private async Task ShowPhoneDlg()
@@ -232,46 +234,21 @@
 
     public async Task AddNotification(string message, NotificationType notificationType)
     {
-        MudBlazor.Severity severity;
-
-        if (notificationType == NotificationType.Success)
-        {
-            severity = Severity.Success;
-        }
-        else if (notificationType == NotificationType.Error)
-        {
-            severity = Severity.Error;
-        }
-        else
-        {
-            severity = Severity.Warning;
-        }
-
-        Snackbar.Add(message, severity);
-
-        Notification notification = new Notification
-        {
-            Message = message,
-            NotifyTime = DateTime.Now,
-            Type = notificationType
-        };
-
-        Notifications.Add(notification);
-        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
-        StateHasChanged();
+        await NotificationService.AddNotification(message, notificationType);
+        await InvokeAsync(StateHasChanged);
     }
 
 
     public async Task DeleteNotification(Notification notification)
     {
-        Notifications.Remove(notification);
-        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await NotificationService.DeleteNotification(notification);
+        await InvokeAsync(StateHasChanged);
     }
 
     public async Task ClearNotifications()
     {
-        Notifications.Clear();
-        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await NotificationService.ClearNotifications();
+        await InvokeAsync(StateHasChanged);
     }
 
     public async Task LoadClients()
