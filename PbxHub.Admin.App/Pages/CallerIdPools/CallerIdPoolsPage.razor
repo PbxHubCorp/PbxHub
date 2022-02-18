@@ -64,11 +64,13 @@
         {
             var response = await ClientsService.GetCallerIdPoolsAsync(ClientId, param);
 
-            if (response.Succeeded)
+            if (!response.Succeeded)
             {
-                CallerIdPools = response.Data;
-                TotalItems = response.TotalRecords;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
+
+            CallerIdPools = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {

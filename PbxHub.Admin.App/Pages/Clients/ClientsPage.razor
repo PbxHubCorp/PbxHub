@@ -81,11 +81,14 @@
 
             var response = await ClientsService.GetClientsAsync(clientId, param);
 
-            if (response.Succeeded)
+            if (!response.Succeeded)
             {
-                TotalItems = response.TotalRecords;
-                Clients = response.Data;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+
             }
+
+            TotalItems = response.TotalRecords;
+            Clients = response.Data;
         }
         catch (Exception ex)
         {

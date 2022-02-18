@@ -17,7 +17,9 @@
 
 
 <MudThemeProvider Theme="@CurrentTheme" />
-<MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
+<MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small"
+                   CloseButton="false" DisableBackdropClick="false"
+                   NoHeader="false" Position="DialogPosition.Center" />
 <MudSnackbarProvider />
 
 @if (IsLoaded)
@@ -25,24 +27,39 @@
     <CascadingValue Value="this">
         <MudLayout>
             <MudAppBar Elevation="1">
-                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit"
+                               Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
+                
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
+
                 <MudSpacer />
-                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
-                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
+                
+                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone"
+                               Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
+                
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit"
+                               OnClick="@(() => ChangeTheme())" />
+                
                 <MudBadge Content="@Notifications.Count" Color="Color.Info" Overlap="true" Class="mx-4 my-4">
-                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
+                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications"
+                             Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
-                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Inherit" OnClick="@(() => Logout())">
+                
+                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout"
+                           Color="Color.Inherit" OnClick="@(() => Logout())">
                     Logout
                 </MudButton>
             </MudAppBar>
+
             <MudDrawer @bind-Open="_navMenuOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
                 <NavMenu Clients="@Clients" />
             </MudDrawer>
-            <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="2" Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
+
+            <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="2"
+                       Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
                 <NotificationList />
             </MudDrawer>
+
             <MudMainContent>
                 <MudPaper Elevation="3" Class="content">
                     @Body
@@ -275,8 +292,13 @@
         }
 
         var response = await ClientsService.GetClientsAsync(ClientId, new ListParameters());
-        Clients = response.Succeeded ? response.Data : new List<Client>();
 
-        _ = InvokeAsync(StateHasChanged);
+        if (!response.Succeeded)
+        {
+            await AddNotification(response.Error, NotificationType.Error);
+            Clients = new List<Client>();
+        }
+
+        Clients = response.Data;
     }
 }
