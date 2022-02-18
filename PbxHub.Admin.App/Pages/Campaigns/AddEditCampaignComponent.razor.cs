@@ -68,7 +68,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             }
 
             IsLoading = false;
-            _ = InvokeAsync(StateHasChanged);
+            await InvokeAsync(StateHasChanged);
         }
 
         protected async Task OnSubmitHandler()
@@ -98,7 +98,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             }
 
             IsLoading = false;
-            _ = InvokeAsync(StateHasChanged);
+            await InvokeAsync(StateHasChanged);
         }
 
         protected Task OnCancelHandler()
