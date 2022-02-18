@@ -51,6 +51,7 @@ namespace PbxHub.Admin.App.Services
         
         /// <summary>
         /// Toasts a success message.
+        /// Fires <see cref="AddNotification"/>
         /// <seealso cref="AddNotification"/>
         /// </summary>
         /// <param name="message"></param>
@@ -58,6 +59,7 @@ namespace PbxHub.Admin.App.Services
         
         /// <summary>
         /// Toasts a warning message.
+        /// Fires <see cref="AddNotification"/>
         /// <seealso cref="AddNotification"/>
         /// </summary>
         /// <param name="message"></param>
@@ -65,6 +67,7 @@ namespace PbxHub.Admin.App.Services
         
         /// <summary>
         /// Toasts a error message.
+        /// Fires <see cref="AddNotification"/>
         /// <seealso cref="AddNotification"/>
         /// </summary>
         /// <param name="error"></param>
