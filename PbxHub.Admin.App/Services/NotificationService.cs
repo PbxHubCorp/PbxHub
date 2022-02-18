@@ -27,14 +27,53 @@ namespace PbxHub.Admin.App.Services
         /// </summary>
         /// <returns></returns>
         Task InitFromLocalStorage();
+        
+        /// <summary>
+        /// Toasts notification and adds to local storage
+        /// </summary>
+        /// <param name="message"></param>
+        /// <param name="notificationType"></param>
+        /// <returns></returns>
         Task AddNotification(string message, NotificationType notificationType);
+        
+        /// <summary>
+        /// Removes specified notification from collection and local storage
+        /// </summary>
+        /// <param name="notification"></param>
+        /// <returns></returns>
         Task DeleteNotification(Notification notification);
+        
+        /// <summary>
+        /// Clears all notifications from collection and local storage
+        /// </summary>
+        /// <returns></returns>
         Task ClearNotifications();
+        
+        /// <summary>
+        /// Toasts a success message.
+        /// <seealso cref="AddNotification"/>
+        /// </summary>
+        /// <param name="message"></param>
         void ShowSuccess(string message);
+        
+        /// <summary>
+        /// Toasts a warning message.
+        /// <seealso cref="AddNotification"/>
+        /// </summary>
+        /// <param name="message"></param>
         void ShowWarning(string message);
+        
+        /// <summary>
+        /// Toasts a error message.
+        /// <seealso cref="AddNotification"/>
+        /// </summary>
+        /// <param name="error"></param>
         void ShowError(string error);
         
     }
+    /// <summary>
+    /// <inheritdoc cref="INotificationService"/>
+    /// </summary>
     public class NotificationService : INotificationService
     {
         private List<Notification> _notifications;
