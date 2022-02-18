@@ -8,6 +8,7 @@ using MudBlazor;
 using PbxHub.Admin.App.Dialogs.Shared;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
+using PbxHub.Admin.App.Wrapped;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.NumberRoutes;
@@ -40,6 +41,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         [Inject] private IDialogService DialogService { get; set; }
         [Inject] private INumberRoutesService NumberRoutesService { get; set; }
+        [Inject] private INotificationService NotificationService { get; set; }
 
         private MudTable<NumberRoute> table;
         private string SearchText = null;
@@ -168,21 +170,12 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             //send it!
             var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
             var response = await NumberRoutesService.BulkAssignCallerIdPool(ClientId, numberRouteIds, selectedBulkCallerIdPoolId);
-            
-            // TODO: Handle response
-            // if (!response.Succeeded)
-            // {
-            //     var error = new NotificationsAction.Add(response.Error, NotificationType.Error);
-            // }
-            //
-            // var foo = new NotificationsAction.Add(response.Message, NotificationType.Success);
 
-            //trigger reload
-            _ = table.ReloadServerData();
-            
+            await HandleBulkAssignmentResponse(response, "Caller Id Pool assigned successfully!");
         }
 
-        public async Task OnBulkAssignCallFlow()
+
+        private async Task OnBulkAssignCallFlow()
         {
             // show selection dialog
             var dialogOptions = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
@@ -210,10 +203,22 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
             var response = await NumberRoutesService.BulkAssignCallFlow(ClientId, numberRouteIds, selectedCallFlow.id);
             
-            // TODO: Handle response
-            
+            await HandleBulkAssignmentResponse(response, "Call Flow assigned successfully!");
+        }
+
+        private async Task HandleBulkAssignmentResponse(Response response, string fallbackResponseMessage)
+        {
+            if (!response.Succeeded)
+            {
+                await NotificationService.OpenErrorAsync(response.Error);
+            }
+            else
+            {
+                await NotificationService.OpenSuccessAsync(response.Message ?? fallbackResponseMessage);
+            }
+
             //trigger reload
-            _ = table.ReloadServerData();
+            await table.ReloadServerData();
         }
     }
 }
