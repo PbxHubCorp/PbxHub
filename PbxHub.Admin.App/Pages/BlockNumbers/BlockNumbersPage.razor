@@ -63,11 +63,13 @@
         {
             var response = await ClientsService.GetBlockNumbersAsync(ClientId, param);
 
-            if (response.Succeeded)
+            if (!response.Succeeded)
             {
-                BlockNumbers = response.Data;
-                TotalItems = response.TotalRecords;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
+
+            BlockNumbers = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {

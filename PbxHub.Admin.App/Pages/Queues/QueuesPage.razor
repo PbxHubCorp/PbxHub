@@ -64,11 +64,13 @@
         try
         {
             var response = await ClientsService.GetQueuesAsync(ClientId, param);
-            if (response.Succeeded)
+            if (!response.Succeeded)
             {
-                Queues = response.Data;
-                TotalItems = response.TotalRecords;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
+
+            Queues = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {

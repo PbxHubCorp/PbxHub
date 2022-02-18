@@ -76,11 +76,13 @@
         {
             var response = await ClientsService.GetSoundFilesAsync(ClientId, param);
 
-            if (response.Succeeded)
+            if (!response.Succeeded)
             {
-                SoundFiles = response.Data;
-                TotalItems = response.TotalRecords;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
+
+            SoundFiles = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {

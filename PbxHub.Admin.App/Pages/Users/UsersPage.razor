@@ -22,8 +22,11 @@
         {
             <DataLoading />
         }
-        <UserList ClientId="@ClientId" Users="Users" TotalItems="@TotalItems" ToolTips="@ToolTips" OnEditUser="EditUser"
-                  OnDeleteUser="DeleteUser" OnReloadTable="@ReloadTable" />
+        <UserList ClientId="@ClientId" Users="Users"
+                  TotalItems="@TotalItems" ToolTips="@ToolTips"
+                  OnEditUser="EditUser"
+                  OnDeleteUser="DeleteUser"
+                  OnReloadTable="@ReloadTable" />
     </MudItem>
 </MudGrid>
 
@@ -60,11 +63,13 @@
         {
             var response = await ClientsService.GetUsersAsync(ClientId, param);
 
-            if (response.Succeeded)
+            if (!response.Succeeded)
             {
-                Users = response.Data;
-                TotalItems = response.TotalRecords;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
+
+            Users = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {

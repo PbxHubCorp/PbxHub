@@ -65,11 +65,13 @@
         {
             var response = await ClientsService.GetCallFlowsAsync(ClientId, param);
 
-            if (response.Succeeded)
+            if (!response.Succeeded)
             {
-                CallFlows = response.Data;
-                TotalItems = response.TotalRecords;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
+
+            CallFlows = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {
