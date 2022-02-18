@@ -4,25 +4,21 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Queues;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Users
 {
     public partial class ViewQueueList
     {
-        [Parameter]
-        public List<Queue> Queues { get; set; }
+        [Parameter] public List<Queue> Queues { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<Queue> OnEditQueue { get; set; }
+        [Parameter] public EventCallback<Queue> OnEditQueue { get; set; }
 
-        [Parameter]
-        public EventCallback<Queue> OnDeleteQueue { get; set; }
+        [Parameter] public EventCallback<Queue> OnDeleteQueue { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
         private MudTable<Queue> table;
         private string SearchText = null;
@@ -46,7 +42,14 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task<TableData<Queue>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

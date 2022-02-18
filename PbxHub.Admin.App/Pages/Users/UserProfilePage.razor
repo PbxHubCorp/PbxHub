@@ -18,7 +18,12 @@
         {
             <DataLoading />
         }
-        <UserProfile UserModel="@User" ToolTips="@ToolTips" OnShowDids="ShowDids" OnEditRingTime="EditRingTime" OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" />
+        <UserProfile UserModel="@User"
+                     ToolTips="@ToolTips"
+                     OnShowDids="ShowDids"
+                     OnEditRingTime="EditRingTime"
+                     OnSaveUser="SaveUser"
+                     OnDiscardUser="DiscardUser" />
     </MudItem>
 </MudGrid>
 
@@ -46,12 +51,7 @@
         ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
-            User = await UsersService.GetUser(UserId);
-
-            if (User.licenseType == null)
-            {
-                User.licenseType = new LicenseType();
-            }
+            await InitUser();
         }
         catch (Exception ex)
         {
@@ -59,6 +59,26 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task InitUser()
+    {
+        var response = await UsersService.GetUserAsync(UserId);
+
+        if (!response.Succeeded)
+        {
+            User = new User();
+            await Layout.AddNotification(response.Error, NotificationType.Error);
+        }
+        else
+        {
+            User = response.Data;
+        }
+
+        if (User.licenseType == null)
+        {
+            User.licenseType = new LicenseType();
+        }
     }
 
     private void ShowDids()
@@ -87,10 +107,19 @@
         IsProcessing = true;
         try
         {
-            var (_user, _message) = await UsersService.UpdateUser(UserId, user);
-            User = _user;
+            var response = await UsersService.UpdateUserAsync(UserId, user);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                User = response.Data;
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+            }
+
             StateHasChanged();
-            await Layout.AddNotification(_message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -105,7 +134,7 @@
         IsProcessing = true;
         try
         {
-            User = await UsersService.GetUser(UserId);
+            await InitUser();
             StateHasChanged();
         }
         catch (Exception ex)

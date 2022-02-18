@@ -6,7 +6,7 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IUsersService UserService
+@inject IUsersService UsersService
 @inject IToolTipService ToolTipService
 @inject IDialogService DialogService
 @inject NavigationManager Nav
@@ -23,8 +23,11 @@
         {
             <DataLoading />
         }
-        <UserLiteList Users="Users" TotalItems="@TotalItems" ToolTips="@ToolTips" OnEditUser="EditUser"
-                      OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <UserLiteList Users="Users"
+                      TotalItems="@TotalItems"
+                      ToolTips="@ToolTips"
+                      OnEditUser="EditUser"
+                      OnReloadTable="ReloadTable" />
     </MudItem>
 </MudGrid>
 
@@ -47,14 +50,20 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await UserService.GetUsers(pageNumber, pageSize, searchText);
-            Users = users.ToList();
-            TotalItems = totalItems;
+            var response = await UsersService.GetUsersAsync(param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+
+            Users = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {

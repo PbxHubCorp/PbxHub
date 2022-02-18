@@ -59,21 +59,9 @@
         ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
-            LicenseTypes = (await UsersService.GetLicenseTypes()).ToList();
+            LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
             AuthLevels = (await AuthService. GetAuthLevels()).ToList();
-            if (IsEditPage)
-            {
-                User = await UsersService.GetUser(Id);
-            }
-            else
-            {
-                User = new User();
-            }
-
-            if (User.licenseType == null)
-            {
-                User.licenseType = new LicenseType();
-            }
+            await InitUser();
         }
         catch (Exception ex)
         {
@@ -81,6 +69,34 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task InitUser()
+    {
+        if (!IsEditPage)
+        {
+            User = new User();
+            return;
+        }
+        else
+        {
+            var response = await UsersService.GetUserAsync(Id);
+            if (!response.Succeeded)
+            {
+                User = new User();
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+                return;
+            }
+            else
+            {
+                User = response.Data;
+            }
+        }
+
+        if (User.licenseType == null)
+        {
+            User.licenseType = new LicenseType();
+        }
     }
 
     private void GotoList()
@@ -199,21 +215,21 @@
         try
         {
             string message = string.Empty;
-            if (IsEditPage)
+
+            var response = IsEditPage
+                ? await UsersService.UpdateUserAsync(Id, user)
+                : await UsersService.CreateUserAsync(ClientId, user);
+
+            if (response.Succeeded)
             {
-                var (_user, _message) = await UsersService.UpdateUser(Id, user);
-                User = _user;
-                message = _message;
+                User = response.Data;
                 StateHasChanged();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
             else
             {
-                var (_user, _message) = await UsersService.CreateUser(ClientId, user);
-                User = _user;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -228,14 +244,7 @@
         IsProcessing = true;
         try
         {
-            if (IsEditPage)
-            {
-                User = await UsersService.GetUser(Id);
-            }
-            else
-            {
-                User = new User();
-            }
+            await InitUser();
             StateHasChanged();
         }
         catch (Exception ex)

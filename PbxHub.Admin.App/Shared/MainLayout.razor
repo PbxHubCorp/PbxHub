@@ -71,9 +71,9 @@
 
     [CascadingParameter]
     public Error Error { get; set; }
-    
+
     [Inject] public INotificationService NotificationService { get; set; }
-    
+
 
     public List<Client> Clients { get; set; } = new List<Client>();
     public int UserId { get; set; }
@@ -156,7 +156,7 @@
                 ThemeIcon = Icons.Material.Filled.Brightness4;
                 CurrentTheme = DefaultTheme;
             }
-            
+
             NotificationService.CollectionChanged += NotificationServiceOnCollectionChanged;
             await NotificationService.InitFromLocalStorage();
         }
@@ -166,10 +166,10 @@
         }
         IsLoaded = true;
     }
-    
+
     private void NotificationServiceOnCollectionChanged(object? sender, EventArgs e)
         => InvokeAsync(StateHasChanged);
-    
+
     public void Dispose()
     {
         NotificationService.CollectionChanged -= NotificationServiceOnCollectionChanged;
@@ -185,7 +185,17 @@
             var user = authState.User;
             var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
-            phoneInfo = await UsersService.GetWebPhoneInfo(userId);
+            var response = await UsersService.GetWebPhoneInfoAsync(userId);
+
+            if (!response.Succeeded)
+            {
+                await AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                phoneInfo = response.Data;
+            }
+
             if (phoneInfo != null)
             {
                 await StorageService.SetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);

@@ -9,26 +9,19 @@ namespace PbxHub.Admin.Components.Users
 {
     public partial class UserProfile
     {
-        [Parameter]
-        public User UserModel { get; set; }
+        [Parameter] public User UserModel { get; set; }
 
-        [Parameter]
-        public EventCallback OnShowDids { get; set; }
+        [Parameter] public EventCallback OnShowDids { get; set; }
 
-        [Parameter]
-        public EventCallback OnEditRingTime { get; set; }
+        [Parameter] public EventCallback OnEditRingTime { get; set; }
 
-        [Parameter]
-        public EventCallback<User> OnSaveUser { get; set; }
+        [Parameter] public EventCallback<User> OnSaveUser { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardUser { get; set; }
+        [Parameter] public EventCallback OnDiscardUser { get; set; }
 
-        [Inject]
-        public IDialogService DialogService { get; set; }
+        [Inject] public IDialogService DialogService { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private string GetToolTip(string name)
         {
