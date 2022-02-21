@@ -621,8 +621,15 @@ class PopupPhoneComponent {
     makeCallAnsweredCallback() {
         return () => {
             console.log(`[${this.endUser.id}] call answered`);
-            incomingRing.pause();
-            incomingRing.currentTime = 0;
+            const invitationState = this.invitationState;
+            if (invitationState === true) {
+                incomingRing.pause();
+                incomingRing.currentTime = 0;
+            }
+            else {
+                outgoingRing.pause();
+                outgoingRing.currentTime = 0;
+            }
             this.invitationState = false;
             this.callStatus = `Connected`;
             this.selectLine === `1` ? this.lineStatusOne = this.targetNum : this.lineStatusTwo = this.targetNum;
@@ -631,7 +638,7 @@ class PopupPhoneComponent {
             this.beginBtnDisabled = true;
             this.endBtnDisabled = false;
             this.xferBtnDisabled = false;
-            this.confBtnDisabled = false;
+            this.confBtnDisabled = invitationState;
             var AudioContext = window.AudioContext;
             this.audioContext = new AudioContext();
             if (this.endUser.localMediaStream !== undefined) {
@@ -661,7 +668,6 @@ class PopupPhoneComponent {
             }
             else {
                 incomingRing.loop = true;
-                incomingRing.autoplay = true;
                 incomingRing.play();
             }
         };
@@ -669,8 +675,16 @@ class PopupPhoneComponent {
     makeCallHangupCallback() {
         return () => {
             console.log(`[${this.endUser.id}] call hangup`);
-            incomingRing.pause();
-            incomingRing.currentTime = 0;
+            if (this.invitationState === true) {
+                incomingRing.pause();
+                incomingRing.currentTime = 0;
+            }
+            else {
+                outgoingRing.pause();
+                outgoingRing.currentTime = 0;
+            }
+            hangupRing.loop = false;
+            hangupRing.play();
             this.invitationState = false;
             this.selectLine === `1` ? this.lineStatusOne = `CallerID Info` : this.lineStatusTwo = `CallerID Info`;
             this.lineCount = this.lineCount - 1;
@@ -934,6 +948,8 @@ class PopupPhoneComponent {
         }
         else {
             const target = `sip:${this.targetNum}@${this.hostURL}`;
+            outgoingRing.loop = true;
+            outgoingRing.play();
             this.endUser
                 .call(target, undefined, {
                 requestDelegate: {
@@ -1365,6 +1381,7 @@ const webSocketServer = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["
 const hostURL = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].hostURL;
 const userAgent = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].userAgent;
 const monitorTarget = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].monitorTarget;
+const confTarget = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].confTarget;
 const incomingRing = new Audio(`assets/sound/incoming_ring.mp3`);
 const outgoingRing = new Audio(`assets/sound/outgoing_ring.mp3`);
 const hangupRing = new Audio(`assets/sound/hangup.mp3`);
@@ -1542,8 +1559,15 @@ class PhonePanelComponent {
     makeCallAnsweredCallback() {
         return () => {
             console.log(`[${this.endUser.id}] call answered`);
-            incomingRing.pause();
-            incomingRing.currentTime = 0;
+            const invitationState = this.invitationState;
+            if (invitationState === true) {
+                incomingRing.pause();
+                incomingRing.currentTime = 0;
+            }
+            else {
+                outgoingRing.pause();
+                outgoingRing.currentTime = 0;
+            }
             this.invitationState = false;
             this.callStatus = `Connected`;
             this.selectLine === `1` ? this.lineStatusOne = this.targetNum : this.lineStatusTwo = this.targetNum;
@@ -1552,7 +1576,7 @@ class PhonePanelComponent {
             this.beginBtnDisabled = true;
             this.endBtnDisabled = false;
             this.xferBtnDisabled = false;
-            this.confBtnDisabled = false;
+            this.confBtnDisabled = invitationState;
             var AudioContext = window.AudioContext;
             this.audioContext = new AudioContext();
             if (this.endUser.localMediaStream !== undefined) {
@@ -1582,7 +1606,6 @@ class PhonePanelComponent {
             }
             else {
                 incomingRing.loop = true;
-                incomingRing.autoplay = true;
                 incomingRing.play();
             }
         };
@@ -1590,8 +1613,16 @@ class PhonePanelComponent {
     makeCallHangupCallback() {
         return () => {
             console.log(`[${this.endUser.id}] call hangup`);
-            incomingRing.pause();
-            incomingRing.currentTime = 0;
+            if (this.invitationState === true) {
+                incomingRing.pause();
+                incomingRing.currentTime = 0;
+            }
+            else {
+                outgoingRing.pause();
+                outgoingRing.currentTime = 0;
+            }
+            hangupRing.loop = false;
+            hangupRing.play();
             this.invitationState = false;
             this.selectLine === `1` ? this.lineStatusOne = `CallerID Info` : this.lineStatusTwo = `CallerID Info`;
             this.lineCount = this.lineCount - 1;
@@ -1601,8 +1632,13 @@ class PhonePanelComponent {
                 if (this.transferState === true) {
                     this.transferState = false;
                 }
+                if (this.confState === true) {
+                    this.endBtnDisabled = false;
+                }
             }
             else {
+                this.selectLine = `1`;
+                this.changeLine(this.selectLine);
                 this.callerId = ``;
                 this.callStatus = `Call Ended`;
                 this.holdStatus = false;
@@ -1826,6 +1862,16 @@ class PhonePanelComponent {
                 console.error(err);
             });
         }
+        else if (this.confState === true) {
+            this.endUser.terminateConference()
+                .then(() => {
+                this.confState = false;
+            })
+                .catch((err) => {
+                console.error(`Failed to terminate conference call`);
+                console.error(err);
+            });
+        }
         else {
             this.endUser.hangup().catch((err) => {
                 console.error(`Failed to hangup call`);
@@ -1849,68 +1895,26 @@ class PhonePanelComponent {
         }
         else {
             const target = `sip:${this.targetNum}@${hostURL}`;
-            if (this.transferState === true) {
-                this.endUser
-                    .makeTransfer(target, undefined, {
-                    requestDelegate: {
-                        onReject: (response) => {
-                            console.warn(`[${this.endUser.id}] INVITE rejected`);
-                            let message = `Session invitation to "${this.targetNum}" rejected.\n`;
-                            message += `Reason: ${response.message.reasonPhrase}\n`;
-                            message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
-                            message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
-                            console.warn(message);
-                            this.transferState = false;
-                        }
+            outgoingRing.loop = true;
+            outgoingRing.play();
+            this.endUser
+                .call(target, undefined, {
+                requestDelegate: {
+                    onReject: (response) => {
+                        console.warn(`[${this.endUser.id}] INVITE rejected`);
+                        let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                        message += `Reason: ${response.message.reasonPhrase}\n`;
+                        message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                        message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                        console.warn(message);
                     }
-                })
-                    .catch((error) => {
-                    console.error(`[${this.endUser.id}] failed to transfer call`);
-                    console.error(error);
-                    return;
-                });
-            }
-            else if (this.confState === true) {
-                this.endUser
-                    .makeConference(target, undefined, {
-                    requestDelegate: {
-                        onReject: (response) => {
-                            console.warn(`[${this.endUser.id}] INVITE rejected`);
-                            let message = `Session invitation to "${this.targetNum}" rejected.\n`;
-                            message += `Reason: ${response.message.reasonPhrase}\n`;
-                            message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
-                            message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
-                            console.warn(message);
-                            this.confState = false;
-                        }
-                    }
-                })
-                    .catch((error) => {
-                    console.error(`[${this.endUser.id}] failed to conference call`);
-                    console.error(error);
-                    return;
-                });
-            }
-            else {
-                this.endUser
-                    .call(target, undefined, {
-                    requestDelegate: {
-                        onReject: (response) => {
-                            console.warn(`[${this.endUser.id}] INVITE rejected`);
-                            let message = `Session invitation to "${this.targetNum}" rejected.\n`;
-                            message += `Reason: ${response.message.reasonPhrase}\n`;
-                            message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
-                            message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
-                            console.warn(message);
-                        }
-                    }
-                })
-                    .catch((err) => {
-                    console.error(`Failed to place call`);
-                    console.error(err);
-                    return;
-                });
-            }
+                }
+            })
+                .catch((err) => {
+                console.error(`Failed to place call`);
+                console.error(err);
+                return;
+            });
         }
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1948,6 +1952,7 @@ class PhonePanelComponent {
         if (completed === false) {
             const changeLineNumber = this.selectLine === `1` ? 1 : 0;
             this.selectLine = this.selectLine === `1` ? `2` : `1`;
+            this.confState = true;
             this.endUser
                 .initConference(changeLineNumber)
                 .then(() => {
@@ -1955,19 +1960,32 @@ class PhonePanelComponent {
                 return;
             })
                 .catch((error) => {
-                this.transferState = false;
+                this.confState = false;
                 console.error(`[${this.endUser.id}] failed to change line`);
                 console.error(error);
             });
         }
         else {
-            this.confState = false;
+            this.confState = true;
             this.selectLine = this.selectLine === `1` ? `2` : `1`;
+            const target = `sip:${confTarget}@${hostURL}`;
             this.endUser
-                .completeConference()
-                .catch((error) => {
-                console.error(`[${this.endUser.id}] failed to complete transfer call`);
-                console.error(error);
+                .completeConference(target, undefined, {
+                requestDelegate: {
+                    onReject: (response) => {
+                        console.warn(`[${this.endUser.id}] INVITE rejected`);
+                        let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                        message += `Reason: ${response.message.reasonPhrase}\n`;
+                        message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                        message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                        console.warn(message);
+                    }
+                }
+            })
+                .catch((err) => {
+                this.confState = false;
+                console.error(`[${this.endUser.id}] failed to complete conference call`);
+                console.error(err);
             });
         }
         return;
@@ -1986,7 +2004,7 @@ class PhonePanelComponent {
                     message += `Reason: ${response.message.reasonPhrase}\n`;
                     message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
                     message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
-                    console.log(message);
+                    console.warn(message);
                 }
             }
         })
