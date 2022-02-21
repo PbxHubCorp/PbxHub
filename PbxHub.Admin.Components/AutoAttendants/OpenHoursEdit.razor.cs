@@ -9,11 +9,9 @@ namespace PbxHub.Admin.Components.AutoAttendants
 {
     public partial class OpenHoursEdit
     {
-        [Parameter]
-        public OpenHours OpenHoursModel { get; set; }
+        [Parameter] public OpenHours OpenHoursModel { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private Dictionary<int, bool> DayChecked { get; set; }
         private TimeSpan? startTimeSpan { get; set; }
@@ -34,7 +32,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
         {
             return OpenHoursModel;
         }
-        
+
         protected override void OnParametersSet()
         {
             startTimeSpan = GetTimeSpan(OpenHoursModel.startTime);

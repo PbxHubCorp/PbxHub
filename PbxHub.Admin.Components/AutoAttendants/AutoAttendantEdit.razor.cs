@@ -13,41 +13,29 @@ namespace PbxHub.Admin.Components.AutoAttendants
 {
     public partial class AutoAttendantEdit
     {
-        [Parameter]
-        public AutoAttendant AttendantModel { get; set; }
+        [Parameter] public AutoAttendant AttendantModel { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectPbxTimeZone { get; set; }
+        [Parameter] public EventCallback OnSelectPbxTimeZone { get; set; }
 
-        [Parameter]
-        public EventCallback<(OpenHours, int)> OnEditOpenHours { get; set; }
+        [Parameter] public EventCallback<(OpenHours, int)> OnEditOpenHours { get; set; }
 
-        [Parameter]
-        public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
+        [Parameter] public EventCallback<AutoAttendant> OnSaveAutoAttendant { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardAutoAttendant { get; set; }
+        [Parameter] public EventCallback OnDiscardAutoAttendant { get; set; }
 
-        [Parameter]
-        public EventCallback<GreetingType> OnSetGreetingSound { get; set; }
+        [Parameter] public EventCallback<GreetingType> OnSetGreetingSound { get; set; }
 
-        [Parameter]
-        public EventCallback<MultipartFormDataContent> OnUploadOpenFile { get; set; }
+        [Parameter] public EventCallback<MultipartFormDataContent> OnUploadOpenFile { get; set; }
 
-        [Parameter]
-        public EventCallback<MultipartFormDataContent> OnUploadCloseFile { get; set; }
+        [Parameter] public EventCallback<MultipartFormDataContent> OnUploadCloseFile { get; set; }
 
-        [Parameter]
-        public EventCallback OnShowDids { get; set; }
+        [Parameter] public EventCallback OnShowDids { get; set; }
 
-        [Parameter]
-        public EventCallback<string> OnPlaySound { get; set; }
+        [Parameter] public EventCallback<string> OnPlaySound { get; set; }
 
-        [Parameter]
-        public EventCallback OnPauseSound { get; set; }
+        [Parameter] public EventCallback OnPauseSound { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

@@ -101,7 +101,16 @@
         IsProcessing = true;
         try
         {
-            await AutoAttendantsService.AssignSound(autoAttendantId, type, SoundFile);
+            var response = await AutoAttendantsService.AssignSoundAsync(autoAttendantId, type, SoundFile);
+
+            if (response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {

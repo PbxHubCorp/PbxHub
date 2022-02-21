@@ -11,23 +11,17 @@ namespace PbxHub.Admin.Components.AutoAttendants
 {
     public partial class DigitRoutingEdit
     {
-        [Parameter]
-        public DigitRoute RoutingModel { get; set; }
+        [Parameter] public DigitRoute RoutingModel { get; set; }
 
-        [Parameter]
-        public List<DestinationType> DestinationTypes { get; set; }
+        [Parameter] public List<DestinationType> DestinationTypes { get; set; }
 
-        [Parameter]
-        public List<User> Users { get; set; }
+        [Parameter] public List<User> Users { get; set; }
 
-        [Parameter]
-        public List<AutoAttendant> AutoAttendants { get; set; }
+        [Parameter] public List<AutoAttendant> AutoAttendants { get; set; }
 
-        [Parameter]
-        public List<CallFlow> CallFlows { get; set; }
+        [Parameter] public List<CallFlow> CallFlows { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private string DestinationTypeName { get; set; }
         private string DestinationName { get; set; }

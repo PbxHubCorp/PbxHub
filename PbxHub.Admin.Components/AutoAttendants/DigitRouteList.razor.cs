@@ -5,25 +5,21 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
     public partial class DigitRouteList
     {
-        [Parameter]
-        public List<DigitRoute> DigitRoutes { get; set; }
+        [Parameter] public List<DigitRoute> DigitRoutes { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<DigitRoute> OnEditRouting { get; set; }
+        [Parameter] public EventCallback<DigitRoute> OnEditRouting { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<DigitRoute> table;
 
@@ -48,7 +44,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
 
         private async Task<TableData<DigitRoute>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize));
+            await OnReloadTable.InvokeAsync(new ListParameters());
 
             switch (state.SortLabel)
             {

@@ -67,7 +67,7 @@ namespace PbxHub.Admin.App.Services
                         token = token,
                         refreshToken = refreshToken
                     };
-                    await _authService.RefreshToken(tokenRequest);
+                    await _authService.RefreshTokenAsync(tokenRequest);
                 }
 
                 Interlocked.Increment(ref number);

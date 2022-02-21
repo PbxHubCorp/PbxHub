@@ -7,11 +7,9 @@ namespace PbxHub.Admin.Components.Users
 {
     public partial class EditRingTime
     {
-        [Parameter]
-        public int RingTime { get; set; }
+        [Parameter] public int RingTime { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+        [Parameter] public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

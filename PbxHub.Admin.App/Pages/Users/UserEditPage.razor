@@ -26,9 +26,17 @@
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" ToolTips="@ToolTips" OnEditFollowMes="EditFollowMes" OnShowDids="ShowDids"
-                  OnEditSipPassword="EditSipPassword" OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword"
-                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnViewQueues="ViewQueues"/>
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes"
+                  AuthLevels="@AuthLevels" ToolTips="@ToolTips"
+                  OnEditFollowMes="EditFollowMes"
+                  OnShowDids="ShowDids"
+                  OnEditSipPassword="EditSipPassword"
+                  OnSelectCallerId="SelectCallerId"
+                  OnSelectCallerIdPool="SelectCallerIdPool"
+                  OnEditUserPassword="EditUserPassword"
+                  OnSaveUser="SaveUser"
+                  OnDiscardUser="DiscardUser"
+                  OnViewQueues="ViewQueues"/>
     </MudItem>
 </MudGrid>
 
@@ -60,7 +68,7 @@
         try
         {
             LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
-            AuthLevels = (await AuthService. GetAuthLevels()).ToList();
+            AuthLevels = await AuthService. GetAuthLevelsAsync();
             await InitUser();
         }
         catch (Exception ex)
@@ -198,7 +206,7 @@
         try
         {
             LoginInfo loginInfo = (LoginInfo)result.Data;
-            await AuthService.SetUserPassword(Id, loginInfo);
+            await AuthService.SetUserPasswordAsync(Id, loginInfo);
             await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
         }
         catch (Exception ex)

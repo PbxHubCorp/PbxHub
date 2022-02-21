@@ -9,20 +9,15 @@ namespace PbxHub.Admin.Components.Auth
 {
     public partial class ResetPasswordForm : ComponentBase
     {
-        [Parameter]
-        public string LoginURL { get; set; }
+        [Parameter] public string LoginURL { get; set; }
 
-        [Parameter]
-        public bool Required { get; set; }
+        [Parameter] public bool Required { get; set; }
 
-        [Parameter]
-        public string Email { get; set; }
+        [Parameter] public string Email { get; set; }
 
-        [Parameter]
-        public string Password { get; set; }
+        [Parameter] public string Password { get; set; }
 
-        [Parameter]
-        public EventCallback<LoginInfo> OnResetPassword { get; set; }
+        [Parameter] public EventCallback<LoginInfo> OnResetPassword { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -43,7 +38,7 @@ namespace PbxHub.Admin.Components.Auth
             {
                 LoginModel.email = Email;
             }
-            
+
             if (!string.IsNullOrEmpty(Password))
             {
                 LoginModel.password = Password;

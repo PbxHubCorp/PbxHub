@@ -9,11 +9,9 @@ namespace PbxHub.Admin.Components.Users
 {
     public partial class EditUserPassword
     {
-        [Parameter]
-        public string UserEmail { get; set; }
+        [Parameter] public string UserEmail { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+        [Parameter] public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
         private LoginInfo LoginModel { get; set; } = new LoginInfo();
         private bool IsShowPassword { get; set; }

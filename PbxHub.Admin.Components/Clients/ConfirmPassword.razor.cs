@@ -1,23 +1,21 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
 using MudBlazor;
+using PbxHub.Common.Auth;
 using PbxHub.Common.ToolTip;
 
-namespace PbxHub.Admin.Components.Users
+namespace PbxHub.Admin.Components.Clients
 {
-    public partial class EditSipPassword
+    public partial class ConfirmPassword
     {
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+        [Parameter] public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
-        private string NewPassword { get; set; }
-        private string ConfirmPassword { get; set; }
+        private LoginInfo LoginInfo { get; set; } = new LoginInfo();
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
-        private MudForm form { get; set; }
-        private bool ValidSuccess { get; set; }
-        private MudTextField<string> NewPwdField { get; set; }
 
         public bool Validate()
         {
@@ -25,9 +23,9 @@ namespace PbxHub.Admin.Components.Users
             return ValidSuccess;
         }
 
-        public string OnSubmit()
+        public LoginInfo OnSubmit()
         {
-            return NewPassword;
+            return LoginInfo;
         }
 
         private string GetToolTip(string name)
@@ -63,21 +61,6 @@ namespace PbxHub.Admin.Components.Users
                 PasswordInputIcon = Icons.Material.Outlined.Visibility;
                 PasswordInput = InputType.Text;
             }
-        }
-
-        private string ValidateConfirmPassword(string confirmPassword)
-        {
-            if (string.IsNullOrWhiteSpace(confirmPassword))
-            {
-                return ("Confirm Password should not be empty");
-            }
-
-            if (NewPwdField.Value != confirmPassword)
-            {
-                return "Passwords don't match!";
-            }
-
-            return null;
         }
     }
 }

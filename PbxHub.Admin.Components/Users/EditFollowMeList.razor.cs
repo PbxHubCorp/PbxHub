@@ -9,17 +9,13 @@ namespace PbxHub.Admin.Components.Users
 {
     public partial class EditFollowMeList
     {
-        [Parameter]
-        public List<FollowMe> FollowMes { get; set; }
+        [Parameter] public List<FollowMe> FollowMes { get; set; }
 
-        [Parameter]
-        public EventCallback<FollowMe> OnAddFollowMe { get; set; }
+        [Parameter] public EventCallback<FollowMe> OnAddFollowMe { get; set; }
 
-        [Parameter]
-        public EventCallback<FollowMe> OnDeleteFollowMe { get; set; }
+        [Parameter] public EventCallback<FollowMe> OnDeleteFollowMe { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private List<FollowMe> FilteredFollowMes { get; set; }
         private string DialString { get; set; }

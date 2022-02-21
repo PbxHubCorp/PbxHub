@@ -7,15 +7,7 @@
 
 @attribute [Authorize]
 
-@inject IJSRuntime JSRuntime
-@inject ILocalStorageService StorageService
-@inject IClientsService ClientsService
-@inject IUsersService UsersService
-@inject IAuthService AuthService
-@inject IDialogService DialogService
-@inject ISnackbar Snackbar
 @implements IDisposable
-
 
 <MudThemeProvider Theme="@CurrentTheme" />
 <MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small"
@@ -30,16 +22,20 @@
             <MudAppBar Elevation="1">
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit"
                                Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
-                
+
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
 
                 <MudSpacer />
-                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
-                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
-                <MudBadge Content="@NotificationService.Total" Color="Color.Info" Overlap="true" Class="mx-4 my-4">
-                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
+                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone"
+                               Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon"
+                               Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
+                <MudBadge Content="@NotificationService.Total" Color="Color.Info"
+                          Overlap="true" Class="mx-4 my-4">
+                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications"
+                             Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
-                
+
                 <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout"
                            Color="Color.Inherit" OnClick="@(() => Logout())">
                     Logout
@@ -64,16 +60,26 @@
     </CascadingValue>
 }
 
-@code
-{
-    [CascadingParameter]
-    public Task<AuthenticationState> AuthState { get; set; }
+@code {
+    [CascadingParameter] public Task<AuthenticationState> AuthState { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Inject] public IJSRuntime JSRuntime { get; set; }
+
+    [Inject] public ILocalStorageService StorageService { get; set; }
+
+    [Inject] public IClientsService ClientsService { get; set; }
+
+    [Inject] public IUsersService UsersService { get; set; }
+
+    [Inject] public IAuthService AuthService { get; set; }
+
+    [Inject] public IDialogService DialogService { get; set; }
+
+    [Inject] public ISnackbar Snackbar { get; set; }
 
     [Inject] public INotificationService NotificationService { get; set; }
-
 
     public List<Client> Clients { get; set; } = new List<Client>();
     public int UserId { get; set; }
@@ -85,6 +91,7 @@
     private string ThemeIcon { get; set; }
 
     MudTheme CurrentTheme = new MudTheme();
+
     MudTheme DefaultTheme = new MudTheme()
     {
         Palette = new Palette()
@@ -110,6 +117,7 @@
             TextDisabled = "rgba(0, 0, 0, 0.2)"
         }
     };
+
     MudTheme DarkTheme = new MudTheme()
     {
         Palette = new Palette()
@@ -218,7 +226,7 @@
         bool darkMode = CurrentTheme == DefaultTheme;
         var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
-        var ret = await AuthService.ChangeTheme(userId, darkMode);
+        var ret = await AuthService.ChangeThemeAsync(userId, darkMode);
 
         if (ret == true)
         {
@@ -239,7 +247,7 @@
 
     private async Task Logout()
     {
-        await AuthService.Logout();
+        await AuthService.LogoutAsync();
     }
 
     public async Task AddNotification(string message, NotificationType notificationType)
