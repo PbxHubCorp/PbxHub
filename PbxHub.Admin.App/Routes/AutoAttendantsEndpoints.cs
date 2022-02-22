@@ -4,7 +4,7 @@ namespace PbxHub.Admin.App.Routes
 {
     public static class AutoAttendantsEndpoints
     {
-        public const string AutoAttendantsApiUrlBase = @"/api/AutoAttendants";
+        private const string AutoAttendantsApiUrlBase = @"/api/AutoAttendants";
 
         public static string Create(int clientId) =>
             $"{AutoAttendantsApiUrlBase}/{clientId}";

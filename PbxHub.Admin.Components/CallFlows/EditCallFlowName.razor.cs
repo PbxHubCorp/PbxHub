@@ -9,14 +9,11 @@ namespace PbxHub.Admin.Components.CallFlows
 {
     public partial class EditCallFlowName
     {
-        [Parameter]
-        public CallFlow CallFlowModel { get; set; }
+        [Parameter] public CallFlow CallFlowModel { get; set; }
 
-        [Parameter]
-        public List<PbxTimeZone> PbxTimeZones { get; set; }
+        [Parameter] public List<PbxTimeZone> PbxTimeZones { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

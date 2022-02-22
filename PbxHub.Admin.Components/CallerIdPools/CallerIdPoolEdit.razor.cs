@@ -9,20 +9,15 @@ namespace PbxHub.Admin.Components.CallerIdPools
 {
     public partial class CallerIdPoolEdit
     {
-        [Parameter]
-        public CallerIdPool CallerIdPoolModel { get; set; }
+        [Parameter] public CallerIdPool CallerIdPoolModel { get; set; }
 
-        [Parameter]
-        public List<PoolType> PoolTypes { get; set; }
+        [Parameter] public List<PoolType> PoolTypes { get; set; }
 
-        [Parameter]
-        public EventCallback<CallerIdPool> OnSaveCallerIdPool { get; set; }
+        [Parameter] public EventCallback<CallerIdPool> OnSaveCallerIdPool { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardCallerIdPool { get; set; }
+        [Parameter] public EventCallback OnDiscardCallerIdPool { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -48,7 +43,7 @@ namespace PbxHub.Admin.Components.CallerIdPools
 
         private async Task OnSaveHandler()
         {
-            await form .Validate();
+            await form.Validate();
             if (ValidSuccess)
             {
                 PoolType poolType = PoolTypes.Find(x => x.name == CallerIdPoolModel.poolTypeName);

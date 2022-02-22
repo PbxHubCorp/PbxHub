@@ -11,32 +11,23 @@ namespace PbxHub.Admin.Components.CallFlows
 {
     public partial class EditStep
     {
-        [Parameter]
-        public Step StepModel { get; set; }
+        [Parameter] public Step StepModel { get; set; }
 
-        [Parameter]
-        public List<Step> Steps { get; set; } = new List<Step>();
+        [Parameter] public List<Step> Steps { get; set; } = new List<Step>();
 
-        [Parameter]
-        public List<Extension> Extensions { get; set; } = new List<Extension>();
+        [Parameter] public List<Extension> Extensions { get; set; } = new List<Extension>();
 
-        [Parameter]
-        public List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+        [Parameter] public List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
 
-        [Parameter]
-        public bool IsEdit { get; set; }
+        [Parameter] public bool IsEdit { get; set; }
 
-        [Parameter]
-        public EventCallback<string> OnSelectDestination { get; set; }
+        [Parameter] public EventCallback<string> OnSelectDestination { get; set; }
 
-        [Parameter]
-        public EventCallback<Step> OnSaveStep { get; set; }
+        [Parameter] public EventCallback<Step> OnSaveStep { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardStep { get; set; }
+        [Parameter] public EventCallback OnDiscardStep { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+        [Parameter] public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

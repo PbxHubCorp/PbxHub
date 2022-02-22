@@ -11,35 +11,23 @@ namespace PbxHub.Admin.Components.CallFlows
 {
     public partial class CallFlowEdit
     {
-        [Parameter]
-        public CallFlow CallFlowModel { get; set; }
+        [Parameter] public CallFlow CallFlowModel { get; set; }
 
-        [Parameter]
-        public List<PbxTimeZone> PbxTimeZones { get; set; }
+        [Parameter] public List<PbxTimeZone> PbxTimeZones { get; set; }
 
-        [Parameter]
-        public EventCallback<string> OnNewStep { get; set; }
+        [Parameter] public EventCallback<string> OnNewStep { get; set; }
 
-        [Parameter]
-        public EventCallback<Step> OnEditStep { get; set; }
+        [Parameter] public EventCallback<Step> OnEditStep { get; set; }
 
-        [Parameter]
-        public EventCallback<Step> OnDeleteStep { get; set; }
-        
-        [Parameter]
-        public EventCallback<Extension> OnEditExtension { get; set; }
+        [Parameter] public EventCallback<Step> OnDeleteStep { get; set; }
 
-        [Parameter]
-        public EventCallback<Extension> OnDeleteExtension { get; set; }
+        [Parameter] public EventCallback<Extension> OnEditExtension { get; set; }
 
-        [Parameter]
-        public EventCallback OnEditCallFlowName { get; set; }
+        [Parameter] public EventCallback<Extension> OnDeleteExtension { get; set; }
 
-        [Inject]
-        public IDialogService DialogService { get; set; }
+        [Parameter] public EventCallback OnEditCallFlowName { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private Dictionary<string, List<Step>> Steps { get; set; }
         private List<Extension> Extensions { get; set; }
@@ -81,7 +69,7 @@ namespace PbxHub.Admin.Components.CallFlows
             var extension = extensions.Find(e => e.name.ToLower() == "start");
             Extensions.Add(extension);
 
-            foreach(var ex in extensions)
+            foreach (var ex in extensions)
             {
                 if (ex.name.ToLower() == "start")
                 {
@@ -90,7 +78,7 @@ namespace PbxHub.Admin.Components.CallFlows
                 Extensions.Add(ex);
             }
 
-            foreach(var ex in Extensions)
+            foreach (var ex in Extensions)
             {
                 var exSteps = steps
                     .FindAll(s => s.stepExtensionName.ToLower() == ex.name)

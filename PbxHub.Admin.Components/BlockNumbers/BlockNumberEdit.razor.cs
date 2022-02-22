@@ -10,20 +10,15 @@ namespace PbxHub.Admin.Components.BlockNumbers
 {
     public partial class BlockNumberEdit
     {
-        [Parameter]
-        public BlockNumber BlockNumberModel { get; set; }
+        [Parameter] public BlockNumber BlockNumberModel { get; set; }
 
-        [Parameter]
-        public bool IsEdit { get; set; }
+        [Parameter] public bool IsEdit { get; set; }
 
-        [Parameter]
-        public EventCallback<BlockNumber> OnSaveBlockNumber { get; set; }
+        [Parameter] public EventCallback<BlockNumber> OnSaveBlockNumber { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardBlockNumber { get; set; }
+        [Parameter] public EventCallback OnDiscardBlockNumber { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

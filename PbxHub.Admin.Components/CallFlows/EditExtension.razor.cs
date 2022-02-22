@@ -7,11 +7,9 @@ namespace PbxHub.Admin.Components.CallFlows
 {
     public partial class EditExtension
     {
-        [Parameter]
-        public string ExtensionName { get; set; }
+        [Parameter] public string ExtensionName { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

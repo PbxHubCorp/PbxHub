@@ -5,14 +5,14 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IClientsService ClientsService
-@inject ICallFlowsService CallFlowsService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Call Flow</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New Call Flow
+        </MudButton>
     </MudItem>
 
     <MudItem xs="12">
@@ -34,16 +34,20 @@
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private ICallFlowsService CallFlowsService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private int TotalItems { get; set; }
@@ -103,7 +107,7 @@
         IsProcessing = true;
         try
         {
-            await CallFlowsService.DeleteCallFlow(callFlow.id);
+            await CallFlowsService.DeleteCallFlowAsync(callFlow.id);
             await Layout.AddNotification("The call flow was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

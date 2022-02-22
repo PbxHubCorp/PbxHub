@@ -4,7 +4,7 @@ namespace PbxHub.Admin.App.Routes
 {
     public static class ClientsEndpoints
     {
-        public const string ClientsApiUrlBase = @"/api/Clients";
+        private const string ClientsApiUrlBase = @"/api/Clients";
 
         public static string GetList(ListParameters param) =>
             $"{ClientsApiUrlBase}" +

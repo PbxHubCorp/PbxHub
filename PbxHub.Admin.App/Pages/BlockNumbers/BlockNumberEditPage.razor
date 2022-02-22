@@ -6,36 +6,43 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IBlockNumbersService BlockNumbersService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <BlockNumberEdit BlockNumberModel="@BlockNumber" ToolTips="@ToolTips" IsEdit="@IsEditPage" OnSaveBlockNumber="SaveBlockNumber" OnDiscardBlockNumber="DiscardBlockNumber" />
+
+        <BlockNumberEdit BlockNumberModel="@BlockNumber"
+                         ToolTips="@ToolTips"
+                         IsEdit="@IsEditPage"
+                         OnSaveBlockNumber="SaveBlockNumber"
+                         OnDiscardBlockNumber="DiscardBlockNumber" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IBlockNumbersService BlockNumbersService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private BlockNumber BlockNumber { get; set; }
     private bool IsEditPage { get => Id > 0; }
@@ -44,8 +51,10 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
         await InitBlockNumberModel();
+        IsProcessing = false;
     }
 
     private void GotoList()
@@ -59,22 +68,21 @@
         try
         {
             string message = string.Empty;
-            if (IsEditPage)
+
+            var response = IsEditPage
+                ? await BlockNumbersService.UpdateBlockNumberAsync(Id, blockNumber)
+                : await BlockNumbersService.CreateBlockNumberAsync(ClientId, blockNumber);
+
+            if (!response.Succeeded)
             {
-                var (_blockNumber, _message) = await BlockNumbersService.UpdateBlockNumber(Id, blockNumber);
-                BlockNumber = _blockNumber;
-                message = _message;
-                StateHasChanged();
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
             else
             {
-                blockNumber.entryDate = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss");
-                var (_blockNumber, _message) = await BlockNumbersService.CreateBlockNumber(ClientId, blockNumber);
-                BlockNumber = _blockNumber;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{BlockNumber.id}");
+                BlockNumber = response.Data;
+                StateHasChanged();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -86,30 +94,40 @@
 
     private async Task DiscardBlockNumber()
     {
+        IsProcessing = true;
         await InitBlockNumberModel();
         StateHasChanged();
+        IsProcessing = false;
     }
 
     private async Task InitBlockNumberModel()
     {
-        IsProcessing = true;
         try
         {
             if (IsEditPage)
             {
-                BlockNumber = await BlockNumbersService.GetBlockNumber(Id);
+                var response = await BlockNumbersService.GetBlockNumberAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    BlockNumber = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
             }
-            else
+
+            BlockNumber = new BlockNumber
             {
-                BlockNumber = new BlockNumber();
-                BlockNumber.direction = BlockDirection.Inbound;
-            }
+                direction = BlockDirection.Inbound
+            };
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 }

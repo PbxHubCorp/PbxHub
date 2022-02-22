@@ -2,8 +2,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Routes;
 using PbxHub.Admin.App.Wrapped;
-using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.Shared;
 
@@ -11,18 +11,18 @@ namespace PbxHub.Admin.App.Services
 {
     public interface ICallFlowsService
     {
-        Task<(CallFlow, string)> CreateCallFlow(int clientId, CallFlow callFlow);
-        Task<CallFlow> GetCallFlow(int callFlowId);
-        Task<(CallFlow, string)> UpdateCallFlow(int callFlowId, CallFlow callFlow);
-        Task DeleteCallFlow(int callFlowId);
-        Task<(CallFlow, string)> CreateExtension(int callFlowId, Extension extension);
-        Task<(CallFlow, string)> UpdateExtensions(int callFlowId, List<Extension> extensions);
-        Task DeleteExtension(int callFlowId, string extensionName);
-        Task<(CallFlow, string)> CreateStep(int callFlowId, Step step);
-        Task<(CallFlow, string)> UpdateStep(int callFlowId, Step step);
-        Task DeleteStep(int callFlowId, int stepId);
-        Task<CallFlow> GetTemplateCallFlow(int clientId);
-        Task<IEnumerable<DestinationType>> GetCallFlowDestinationTypes();
+        public Task<Response<CallFlow>> CreateCallFlowAsync(int clientId, CallFlow callFlow);
+        public Task<Response<CallFlow>> GetCallFlowAsync(int callFlowId);
+        public Task<Response<CallFlow>> UpdateCallFlowAsync(int callFlowId, CallFlow callFlow);
+        public Task DeleteCallFlowAsync(int callFlowId);
+        public Task<Response<CallFlow>> CreateExtensionAsync(int callFlowId, Extension extension);
+        public Task<Response<CallFlow>> UpdateExtensionsAsync(int callFlowId, List<Extension> extensions);
+        public Task DeleteExtensionAsync(int callFlowId, string extensionName);
+        public Task<Response<CallFlow>> CreateStepAsync(int callFlowId, Step step);
+        public Task<Response<CallFlow>> UpdateStepAsync(int callFlowId, Step step);
+        public Task DeleteStepAsync(int callFlowId, int stepId);
+        public Task<Response<CallFlow>> GetTemplateCallFlowAsync(int clientId);
+        public Task<Response<List<DestinationType>>> GetDestinationTypesAsync();
     }
 
     public class CallFlowsService : ICallFlowsService
@@ -35,143 +35,40 @@ namespace PbxHub.Admin.App.Services
             _httpClient = httpClient;
         }
 
-        public async Task<(CallFlow, string)> CreateCallFlow(int clientId, CallFlow callFlow)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/{clientId}",
-                callFlow);
+        public async Task<Response<CallFlow>> CreateCallFlowAsync(int clientId, CallFlow callFlow)
+            => await _httpClient.PostJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.Create(clientId), callFlow);
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<CallFlow>> GetCallFlowAsync(int callFlowId)
+            => await _httpClient.GetJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.Get(callFlowId));
 
-            return (response.Data, response.Message);
-        }
+        public async Task<Response<CallFlow>> UpdateCallFlowAsync(int callFlowId, CallFlow callFlow)
+            => await _httpClient.PutJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.Get(callFlowId), callFlow);
 
-        public async Task<CallFlow> GetCallFlow(int callFlowId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/{callFlowId}");
+        public async Task DeleteCallFlowAsync(int callFlowId)
+            => await _httpClient.DeleteAsync(CallFlowsEndpoints.Get(callFlowId));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<CallFlow>> CreateExtensionAsync(int callFlowId, Extension extension)
+            => await _httpClient.PostJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.CreateExtension(callFlowId), extension);
 
-            return response.Data;
-        }
+        public async Task<Response<CallFlow>> UpdateExtensionsAsync(int callFlowId, List<Extension> extensions)
+            => await _httpClient.PutJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.UpdateExtensions(callFlowId), extensions);
 
-        public async Task<(CallFlow, string)> UpdateCallFlow(int callFlowId, CallFlow callFlow)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/{callFlowId}",
-                callFlow);
+        public async Task DeleteExtensionAsync(int callFlowId, string extensionName)
+            => await _httpClient.DeleteAsync(CallFlowsEndpoints.DeleteExtension(callFlowId, extensionName));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<CallFlow>> CreateStepAsync(int callFlowId, Step step)
+            => await _httpClient.PostJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.CreateStep(callFlowId), step);
 
-            return (response.Data, response.Message);
-        }
+        public async Task<Response<CallFlow>> UpdateStepAsync(int callFlowId, Step step)
+            => await _httpClient.PutJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.UpdateStep(callFlowId), step);
 
-        public async Task DeleteCallFlow(int callFlowId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/CallFlows/{callFlowId}");
-        }
+        public async Task DeleteStepAsync(int callFlowId, int stepId)
+            => await _httpClient.DeleteAsync(CallFlowsEndpoints.DeleteStep(callFlowId, stepId));
 
-        public async Task<(CallFlow, string)> CreateExtension(int callFlowId, Extension extension)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/Extensions/{callFlowId}",
-                extension);
+        public async Task<Response<CallFlow>> GetTemplateCallFlowAsync(int clientId)
+            => await _httpClient.GetJsonAsync<Response<CallFlow>>(CallFlowsEndpoints.GetTemplate(clientId));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task<(CallFlow, string)> UpdateExtensions(int callFlowId, List<Extension> extensions)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/Extensions/{callFlowId}",
-                extensions);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteExtension(int callFlowId, string extensionName)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/CallFlows/Extensions/{callFlowId}/{extensionName}");
-        }
-
-        public async Task<(CallFlow, string)> CreateStep(int callFlowId, Step step)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/Steps/{callFlowId}",
-                step);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-            return (response.Data, response.Message);
-        }
-
-        public async Task<(CallFlow, string)> UpdateStep(int callFlowId, Step step)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/Steps/{callFlowId}",
-                step);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteStep(int callFlowId, int stepId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/CallFlows/Steps/{callFlowId}/{stepId}");
-        }
-
-        public async Task<CallFlow> GetTemplateCallFlow(int clientId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<CallFlow>>(
-                $"/api/CallFlows/Template/{clientId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<IEnumerable<DestinationType>> GetCallFlowDestinationTypes()
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<DestinationType>>>(
-                $"/api/CallFlows/DestinationTypes");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
+        public async Task<Response<List<DestinationType>>> GetDestinationTypesAsync()
+            => await _httpClient.GetJsonAsync<Response<List<DestinationType>>>(CallFlowsEndpoints.GetDestinationTypes());
     }
 }

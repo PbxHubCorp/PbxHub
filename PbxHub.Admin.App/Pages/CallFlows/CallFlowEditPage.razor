@@ -7,40 +7,51 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ICallFlowsService CallFlowsService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <CallFlowEdit CallFlowModel="@CallFlowModel" ToolTips="@ToolTips" OnEditCallFlowName="EditCallFlowName" OnNewStep="NewStep"
-                      OnEditStep="EditStep" OnDeleteStep="DeleteStep" OnEditExtension="EditExtension" OnDeleteExtension="DeleteExtension" />
+
+        <CallFlowEdit CallFlowModel="@CallFlowModel"
+                      ToolTips="@ToolTips"
+                      OnEditCallFlowName="EditCallFlowName"
+                      OnNewStep="NewStep"
+                      OnEditStep="EditStep"
+                      OnDeleteStep="DeleteStep"
+                      OnEditExtension="EditExtension"
+                      OnDeleteExtension="DeleteExtension" />
     </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private ICallFlowsService CallFlowsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
@@ -60,13 +71,17 @@
         IsProcessing = true;
         try
         {
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await CallFlowsService.GetCallFlowAsync(Id)
+                : await CallFlowsService.GetTemplateCallFlowAsync(ClientId);
+
+            if (response.Succeeded)
             {
-                CallFlowModel = await CallFlowsService.GetCallFlow(Id);
+                CallFlowModel = response.Data;
             }
             else
             {
-                CallFlowModel = await CallFlowsService.GetTemplateCallFlow(ClientId);
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
         }
         catch (Exception ex)
@@ -99,22 +114,20 @@
         IsProcessing = true;
         try
         {
-            string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await CallFlowsService.UpdateCallFlowAsync(Id, CallFlowModel)
+                : await CallFlowsService.CreateCallFlowAsync(ClientId, CallFlowModel);
+
+            if (response.Succeeded)
             {
-                var (_callFlow, _message) = await CallFlowsService.UpdateCallFlow(Id, CallFlowModel);
-                CallFlowModel = _callFlow;
-                message = _message;
+                CallFlowModel = response.Data;
                 StateHasChanged();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
             else
             {
-                var (_callFlow, _message) = await CallFlowsService.CreateCallFlow(ClientId, CallFlowModel);
-                CallFlowModel = _callFlow;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -144,26 +157,24 @@
                 name = (string)result.Data
             };
 
-            string message = string.Empty;
+            List<Extension> extensions = new List<Extension>();
+            extensions.Add(extension);
+            extensions.Add(newExtesnion);
 
-            if (extension != null)
+            var response = extension != null
+                ? await CallFlowsService.UpdateExtensionsAsync(Id, extensions)
+                : await CallFlowsService.CreateExtensionAsync(Id, newExtesnion);
+
+            if (response.Succeeded)
             {
-                List<Extension> extensions = new List<Extension>();
-                extensions.Add(extension);
-                extensions.Add(newExtesnion);
-
-                var (_callFlow, _message) = await CallFlowsService.UpdateExtensions(Id, extensions);
-                CallFlowModel = _callFlow;
-                message = _message;
+                CallFlowModel = response.Data;
+                StateHasChanged();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
             else
             {
-                var (_callFlow, _message) = await CallFlowsService.CreateExtension(Id, newExtesnion);
-                CallFlowModel = _callFlow;
-                message = _message;
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
-            StateHasChanged();
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -185,7 +196,7 @@
         IsProcessing = true;
         try
         {
-            await CallFlowsService.DeleteExtension(Id, extension.name);
+            await CallFlowsService.DeleteExtensionAsync(Id, extension.name);
             await InitCallFlowModel();
             StateHasChanged();
         }
@@ -219,7 +230,7 @@
         IsProcessing = true;
         try
         {
-            await CallFlowsService.DeleteStep(Id, step.id);
+            await CallFlowsService.DeleteStepAsync(Id, step.id);
             await InitCallFlowModel();
             StateHasChanged();
         }
