@@ -8,6 +8,7 @@ using MudBlazor;
 using PbxHub.Admin.App.Dialogs.Shared;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
+using PbxHub.Admin.App.Shared;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.CallFlows;
@@ -18,6 +19,9 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 {
     public partial class NumberRouteList
     {
+        [CascadingParameter]
+        public Error Error { get; set; }
+        
         [Parameter]
         public int ClientId { get; set; }
 
@@ -169,19 +173,30 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             
             //send it!
             var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
-            var response = await NumberRoutesService.BulkAssignCallerIdPool(ClientId, numberRouteIds, selectedBulkCallerIdPoolId);
-
-            if (!response.Succeeded)
+            try
             {
-                await NotificationService.OpenErrorAsync(response.Error);
-            }
-            else
-            {
-                await NotificationService.OpenSuccessAsync(response.Message);
-            }
 
-            //trigger reload
-            await table.ReloadServerData();
+                var response =
+                    await NumberRoutesService.BulkAssignCallerIdPool(ClientId, numberRouteIds,
+                        selectedBulkCallerIdPoolId);
+
+                if (!response.Succeeded)
+                {
+                    await NotificationService.OpenErrorAsync(response.Error);
+                }
+                else
+                {
+                    await NotificationService.OpenSuccessAsync(response.Message);
+                }
+
+                //trigger reload
+                await table.ReloadServerData();
+            }
+            catch (Exception e)
+            {
+                await NotificationService.OpenErrorAsync("A server error occurred. Unable to assign CallerId Pool!");
+                Error.ProcessError(e);
+            }
         }
 
 
@@ -211,19 +226,27 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             }
 
             var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
-            var response = await NumberRoutesService.BulkAssignCallFlow(ClientId, numberRouteIds, selectedCallFlow.id);
+            try
+            {
+                var response = await NumberRoutesService.BulkAssignCallFlow(ClientId, numberRouteIds, selectedCallFlow.id);
             
-            if (!response.Succeeded)
-            {
-                await NotificationService.OpenErrorAsync(response.Error);
-            }
-            else
-            {
-                await NotificationService.OpenSuccessAsync(response.Message);
-            }
+                if (!response.Succeeded)
+                {
+                    await NotificationService.OpenErrorAsync(response.Error);
+                }
+                else
+                {
+                    await NotificationService.OpenSuccessAsync(response.Message);
+                }
 
-            //trigger reload
-            await table.ReloadServerData();
+                //trigger reload
+                await table.ReloadServerData();
+            }
+            catch (Exception e)
+            {
+                await NotificationService.OpenErrorAsync("A server error occurred. Unable to assign Call Flow!");
+                Error.ProcessError(e);
+            }
         }
     }
 }
