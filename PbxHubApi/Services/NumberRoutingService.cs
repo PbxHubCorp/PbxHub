@@ -588,8 +588,10 @@ namespace PbxHubApi.Services
                     .Where(x => x.ClientId == clientId &&
                                 x.NumberPoolNameId == callerIdPoolId)
                     .FirstAsync();
-                //todo: dont update any that are already assigned to that poolId
-                numRoutesForEdit.ForEach(x => x.NumberPoolNameId = poolNameId.NumberPoolNameId);
+                
+                numRoutesForEdit
+                    .Where(x => x.NumberPoolNameId != poolNameId.NumberPoolNameId).ToList()
+                    .ForEach(x => x.NumberPoolNameId = poolNameId.NumberPoolNameId);
                 
                 await _context.SaveChangesAsync();
                 return Response.Success($"{numberRouteIds.Count} Number Routes updated successfully!");
@@ -616,7 +618,8 @@ namespace PbxHubApi.Services
 
                 // make sure valid callflow
                 var callFlowDialPlanId = await _context.DialPlans
-                    .FirstAsync(x => x.DialPlanId == callFlowId 
+                    .FirstAsync(x => x.DialPlanId == callFlowId
+                                     && x.ClientId == clientId
                                      && (x.Type ?? -1) == (int)DestinationTypes.CallFlow); 
 
                 // only update those with different - dont update with same value
