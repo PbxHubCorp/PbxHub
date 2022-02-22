@@ -592,7 +592,7 @@ namespace PbxHubApi.Services
                 numRoutesForEdit.ForEach(x => x.NumberPoolNameId = poolNameId.NumberPoolNameId);
                 
                 await _context.SaveChangesAsync();
-                return Response.Success($"{numberRouteIds.Count} updated successfully!");
+                return Response.Success($"{numberRouteIds.Count} Number Routes updated successfully!");
             }
             catch (Exception e)
             {
@@ -634,7 +634,7 @@ namespace PbxHubApi.Services
                 
                 await _context.SaveChangesAsync();
                 
-                return Response.Success($"{numRoutesForEdit.Count} updated successfully!");
+                return Response.Success($"{numRoutesForEdit.Count} Number Routes updated successfully!");
             }
             catch (Exception e)
             {
