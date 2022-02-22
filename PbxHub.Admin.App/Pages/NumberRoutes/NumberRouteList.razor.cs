@@ -171,7 +171,17 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
             var response = await NumberRoutesService.BulkAssignCallerIdPool(ClientId, numberRouteIds, selectedBulkCallerIdPoolId);
 
-            await HandleBulkAssignmentResponse(response, "Caller Id Pool assigned successfully!");
+            if (!response.Succeeded)
+            {
+                await NotificationService.OpenErrorAsync(response.Error);
+            }
+            else
+            {
+                await NotificationService.OpenSuccessAsync(response.Message);
+            }
+
+            //trigger reload
+            await table.ReloadServerData();
         }
 
 
@@ -203,18 +213,13 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
             var response = await NumberRoutesService.BulkAssignCallFlow(ClientId, numberRouteIds, selectedCallFlow.id);
             
-            await HandleBulkAssignmentResponse(response, "Call Flow assigned successfully!");
-        }
-
-        private async Task HandleBulkAssignmentResponse(Response response, string fallbackResponseMessage)
-        {
             if (!response.Succeeded)
             {
                 await NotificationService.OpenErrorAsync(response.Error);
             }
             else
             {
-                await NotificationService.OpenSuccessAsync(response.Message ?? fallbackResponseMessage);
+                await NotificationService.OpenSuccessAsync(response.Message);
             }
 
             //trigger reload
