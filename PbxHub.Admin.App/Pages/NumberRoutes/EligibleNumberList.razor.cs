@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Components;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common.NumberRoutes;
 
-namespace PbxHub.Admin.Components.Shared
+namespace PbxHub.Admin.App.Pages.NumberRoutes
 {
     public partial class EligibleNumberList
     {
