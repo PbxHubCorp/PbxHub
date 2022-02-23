@@ -10,20 +10,15 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueSetting
     {
-        [Parameter]
-        public Queue QueueModel { get; set; }
+        [Parameter] public Queue QueueModel { get; set; }
 
-        [Parameter]
-        public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
+        [Parameter] public List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
 
-        [Parameter]
-        public EventCallback OnShowDids { get; set; }
+        [Parameter] public EventCallback OnShowDids { get; set; }
 
-        [Parameter]
-        public EventCallback<Queue> OnSaveQueue { get; set; }
+        [Parameter] public EventCallback<Queue> OnSaveQueue { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -73,7 +68,7 @@ namespace PbxHub.Admin.Components.Queues
                 }
                 SetQueueType();
                 await OnSaveQueue.InvokeAsync(QueueModel);
-            }            
+            }
         }
 
         private async Task OnShowDidListHandler()

@@ -7,8 +7,7 @@ namespace PbxHub.Admin.Components.Shared
 {
     public partial class DidList
     {
-        [Parameter]
-        public List<Did> Dids { get; set; }
+        [Parameter] public List<Did> Dids { get; set; }
 
         private List<Did> FilteredDids { get; set; }
 

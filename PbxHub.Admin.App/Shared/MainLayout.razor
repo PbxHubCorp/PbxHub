@@ -147,12 +147,24 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthState;
-        var user = authState.User;
-
         try
         {
-            await LoadClients();
+            var authState = await AuthState;
+            var user = authState.User;
+
+            if (user.Identity.IsAuthenticated)
+            {
+                ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
+                UserId = Int32.Parse(user.FindFirst("UserId").Value);
+            }
+
+            if (user.IsInRole(UserRole.Administrator.ToString()) ||
+                    user.IsInRole(UserRole.CustomerService.ToString()))
+            {
+                ClientId = 0;
+            }
+
+            await LoadClients(ClientId);
 
             if (user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString)
             {
@@ -269,24 +281,9 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    public async Task LoadClients()
+    public async Task LoadClients(int clientId)
     {
-        var authState = await AuthState;
-        var user = authState.User;
-
-        if (user.Identity.IsAuthenticated)
-        {
-            ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
-            UserId = Int32.Parse(user.FindFirst("UserId").Value);
-        }
-
-        if (user.IsInRole(UserRole.Administrator.ToString()) ||
-                user.IsInRole(UserRole.CustomerService.ToString()))
-        {
-            ClientId = 0;
-        }
-
-        var response = await ClientsService.GetClientsAsync(ClientId, new ListParameters());
+        var response = await ClientsService.GetClientsAsync(clientId, new ListParameters());
 
         if (!response.Succeeded)
         {

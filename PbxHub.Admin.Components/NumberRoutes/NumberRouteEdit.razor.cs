@@ -10,38 +10,27 @@ namespace PbxHub.Admin.Components.NumberRoutes
 {
     public partial class NumberRouteEdit
     {
-        [Parameter]
-        public NumberRoute NumberRouteModel { get; set; }
+        [Parameter] public NumberRoute NumberRouteModel { get; set; }
 
-        [Parameter]
-        public List<DestinationType> DestinationTypes { get; set; }
+        [Parameter] public List<DestinationType> DestinationTypes { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectNumber { get; set; }
+        [Parameter] public EventCallback OnSelectNumber { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectCallerIdPool { get; set; }
+        [Parameter] public EventCallback OnSelectCallerIdPool { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectFirstUser { get; set; }
+        [Parameter] public EventCallback OnSelectFirstUser { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectUser { get; set; }
+        [Parameter] public EventCallback OnSelectUser { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectAutoAttendant { get; set; }
+        [Parameter] public EventCallback OnSelectAutoAttendant { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectCallFlow { get; set; }
+        [Parameter] public EventCallback OnSelectCallFlow { get; set; }
 
-        [Parameter]
-        public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
+        [Parameter] public EventCallback<NumberRoute> OnSaveNumberRoute { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardNumberRoute { get; set; }
-        
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public EventCallback OnDiscardNumberRoute { get; set; }
+
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

@@ -7,11 +7,9 @@ namespace PbxHub.Admin.Components.Queues
 {
     public partial class EditQueueMember
     {
-        [Parameter]
-        public int MemberPriority { get; set; }
+        [Parameter] public int MemberPriority { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

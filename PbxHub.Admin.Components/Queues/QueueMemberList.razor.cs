@@ -5,31 +5,25 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Queues;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Queues
 {
     public partial class QueueMemberList
     {
-        [Parameter]
-        public List<QueueMember> QueueMembers { get; set; }
+        [Parameter] public List<QueueMember> QueueMembers { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback OnAddQueueMembers { get; set; }
+        [Parameter] public EventCallback OnAddQueueMembers { get; set; }
 
-        [Parameter]
-        public EventCallback<QueueMember> OnSaveQueueMember { get; set; }
+        [Parameter] public EventCallback<QueueMember> OnSaveQueueMember { get; set; }
 
-        [Parameter]
-        public EventCallback<QueueMember> OnDeleteQueueMember { get; set; }
+        [Parameter] public EventCallback<QueueMember> OnDeleteQueueMember { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<QueueMember> table;
 
@@ -54,7 +48,13 @@ namespace PbxHub.Admin.Components.Queues
 
         private async Task<TableData<QueueMember>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize
+                }
+            );
 
             switch (state.SortLabel)
             {

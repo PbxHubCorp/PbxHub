@@ -75,7 +75,7 @@
         IsProcessing = true;
         try
         {
-            await QueuesService.DeleteQueueMember(queue.queueId, UserId);
+            await QueuesService.DeleteQueueMemberAsync(queue.queueId, UserId);
         }
         catch (Exception)
         { 
