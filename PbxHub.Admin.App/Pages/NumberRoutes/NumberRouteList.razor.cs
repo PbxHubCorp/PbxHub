@@ -165,7 +165,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             {
                 var messageBoxResult = await DialogService.ShowMessageBox(
                     "Warning",
-                    "Some of the numbers you selected are already assigned to a different CallerId Pool. Are you sure you want to continue?",
+                    "One or more of the numbers you selected are already assigned to a CallerId Pool. Are you sure you want to continue?",
                     yesText: "Assign CallerId Pool", cancelText: "Cancel");
             
                 if (messageBoxResult is null or false) return;
@@ -219,7 +219,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             {
                 var messageBoxResult = await DialogService.ShowMessageBox(
                     "Warning",
-                    "Some of the numbers you selected are already assigned to a Call Flow. Are you sure you want to continue?",
+                    "One or more of the numbers you selected are already assigned to a destination. Are you sure you want to continue?",
                     yesText: $"Assign Call Flow", cancelText: "Cancel");
             
                 if (messageBoxResult is null or false) return;
