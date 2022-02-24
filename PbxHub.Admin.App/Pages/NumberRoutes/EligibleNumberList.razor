@@ -1,10 +1,12 @@
 ﻿@using PbxHub.Common.NumberRoutes
 
-<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="SelectedNumbers"
-          MultiSelection="true" SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))"
-          ServerData="@(new Func<TableState, Task<TableData<PhoneNumber>>>(Reload))" @ref="table">
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="_selectedNumbers"
+          MultiSelection="true" 
+          SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))"
+          Loading="@_isLoading"
+          ServerData="@(new Func<TableState, Task<TableData<PhoneNumber>>>(Reload))" @ref="_table">
     <ToolBarContent>
-        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+        <MudTextField T="string" ValueChanged="@(OnSearch)" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                       Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
@@ -15,6 +17,15 @@
         <MudTd DataLabel="PhoneNumber">@context.phoneNumber1.ToString("+# (###) ###-####")</MudTd>
         <MudTd DataLabel="EntryDate">@context.entryDate</MudTd>
     </RowTemplate>
+       
+    <NoRecordsContent>
+        <MudText>No Items Found</MudText>
+    </NoRecordsContent>
+    
+    <LoadingContent>
+        <MudText>Loading...</MudText>
+    </LoadingContent>
+    
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
     </PagerContent>
