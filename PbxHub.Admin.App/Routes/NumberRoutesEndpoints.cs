@@ -19,5 +19,11 @@ namespace PbxHub.Admin.App.Routes
         public static string GetEligibleFirstUsers(int clientId, ListParameters param) =>
             $"{NumberRoutesApiUrlBase}/EligibleFirstUsers/{clientId}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string BulkAssignCallerIdPool(int clientId, int callerIdPoolId) =>
+            $"{NumberRoutesApiUrlBase}/AssignCallerIdPool/{clientId}/{callerIdPoolId}";
+
+        public static string BulkAssignCallFlow(int clientId, int callFlowId) =>
+            $"{NumberRoutesApiUrlBase}/AssignCallFlow/{clientId}/{callFlowId}";
     }
 }
