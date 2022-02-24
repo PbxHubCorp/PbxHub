@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Routes;
 using PbxHub.Admin.App.Wrapped;
-using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common.MonitorStorageLocations;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.PbxServers;
 using PbxHub.Common.StaticPeers;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -15,40 +16,40 @@ namespace PbxHub.Admin.App.Services
     {
         #region RootPhoneNumber
 
-        Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText);
-        Task<(RootPhoneNumber, string)> CreateRootPhoneNumber(PhoneNumber phoneNumber);
-        Task<(RootPhoneNumber, string)> UpdateRootPhoneNumber(PhoneNumber phoneNumber);
-        Task DeleteRootPhoneNumber(int id);
+        public Task<PagedResponse<List<RootPhoneNumber>>> GetRootPhoneNumbersAsync(ListParameters param);
+        public Task<Response<RootPhoneNumber>> CreateRootPhoneNumberAsync(PhoneNumber phoneNumber);
+        public Task<Response<RootPhoneNumber>> UpdateRootPhoneNumberAsync(PhoneNumber phoneNumber);
+        public Task DeleteRootPhoneNumberAsync(int id);
 
         #endregion
 
         #region PbxServer
 
-        Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText);
-        Task<(PbxServer, string)> CreatePbxServer(PbxServer server);
-        Task<PbxServer> GetPbxServer(string machineName);
-        Task<(PbxServer, string)> UpdatePbxServer(string machineName, PbxServer server);
-        Task DeletePbxServer(string machineName);
+        public Task<PagedResponse<List<PbxServer>>> GetPbxServersAsync(ListParameters param);
+        public Task<Response<PbxServer>> CreatePbxServerAsync(PbxServer server);
+        public Task<Response<PbxServer>> GetPbxServerAsync(string machineName);
+        public Task<Response<PbxServer>> UpdatePbxServerAsync(string machineName, PbxServer server);
+        public Task DeletePbxServerAsync(string machineName);
 
         #endregion
 
         #region StaticPeer
 
-        Task<(IEnumerable<StaticPeer>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText);
-        Task<(StaticPeer, string)> CreateStaticPeer(StaticPeer staticPeer);
-        Task<StaticPeer> GetStaticPeer(int staticPeerId);
-        Task<(StaticPeer, string)> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer);
-        Task DeleteStaticPeer(int staticPeerId);
+        public Task<PagedResponse<List<StaticPeer>>> GetStaticPeersAsync(ListParameters param);
+        public Task<Response<StaticPeer>> CreateStaticPeerAsync(StaticPeer staticPeer);
+        public Task<Response<StaticPeer>> GetStaticPeerAsync(int staticPeerId);
+        public Task<Response<StaticPeer>> UpdateStaticPeerAsync(int staticPeerId, StaticPeer staticPeer);
+        public Task DeleteStaticPeerAsync(int staticPeerId);
 
         #endregion
 
         #region MonitorStorageLocation
 
-        Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText);
-        Task<(MonitorStorageLocation, string)> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation);
-        Task<MonitorStorageLocation> GetMonitorStorageLocation(int monitorStorageLocationId);
-        Task<(MonitorStorageLocation, string)> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation);
-        Task DeleteMonitorStorageLocation(int monitorStorageLocationId);
+        public Task<PagedResponse<List<MonitorStorageLocation>>> GetMonitorsAsync(ListParameters param);
+        public Task<Response<MonitorStorageLocation>> CreateMonitorAsync(MonitorStorageLocation monitor);
+        public Task<Response<MonitorStorageLocation>> GetMonitorAsync(int monitorId);
+        public Task<Response<MonitorStorageLocation>> UpdateMonitorAsync(int monitorId, MonitorStorageLocation monitor);
+        public Task DeleteMonitorAsync(int monitorId);
 
         #endregion
     }
@@ -65,244 +66,89 @@ namespace PbxHub.Admin.App.Services
 
         #region RootPhoneNumber
 
-        public async Task<(IEnumerable<RootPhoneNumber>, int)> GetRootPhoneNumbers(int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<RootPhoneNumber>>>(
-                $"/api/RootPhoneNumbers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+        public async Task<PagedResponse<List<RootPhoneNumber>>> GetRootPhoneNumbersAsync(ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<RootPhoneNumber>>>(
+                RootPhoneNumbersEndpoints.GetList(param));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<RootPhoneNumber>> CreateRootPhoneNumberAsync(PhoneNumber phoneNumber)
+            => await _httpClient.PostJsonAsync<Response<RootPhoneNumber>>(
+                RootPhoneNumbersEndpoints.Create(), phoneNumber);
 
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<Response<RootPhoneNumber>> UpdateRootPhoneNumberAsync(PhoneNumber phoneNumber)
+            => await _httpClient.PutJsonAsync<Response<RootPhoneNumber>>(
+                RootPhoneNumbersEndpoints.Update(), phoneNumber);
 
-        public async Task<(RootPhoneNumber, string)> CreateRootPhoneNumber(PhoneNumber phoneNumber)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<RootPhoneNumber>>(
-                $"/api/RootPhoneNumbers",
-                phoneNumber);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task<(RootPhoneNumber, string)> UpdateRootPhoneNumber(PhoneNumber phoneNumber)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<RootPhoneNumber>>(
-                $"/api/RootPhoneNumbers",
-                phoneNumber);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteRootPhoneNumber(int id)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/RootPhoneNumbers/{id}");
-        }
+        public async Task DeleteRootPhoneNumberAsync(int id)
+            => await _httpClient.DeleteAsync(RootPhoneNumbersEndpoints.Delete(id));
 
         #endregion
 
         #region PbxServer
 
-        public async Task<(IEnumerable<PbxServer>, int)> GetPbxServers(int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<PbxServer>>>(
-                $"/api/PbxServers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+        public async Task<PagedResponse<List<PbxServer>>> GetPbxServersAsync(ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<PbxServer>>>(
+                PbxServersEndpoints.GetList(param));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<PbxServer>> CreatePbxServerAsync(PbxServer server)
+            => await _httpClient.PostJsonAsync<Response<PbxServer>>(
+                PbxServersEndpoints.Create(), server);
 
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<Response<PbxServer>> GetPbxServerAsync(string machineName)
+            => await _httpClient.GetJsonAsync<Response<PbxServer>>(
+                PbxServersEndpoints.Get(machineName));
 
-        public async Task<(PbxServer, string)> CreatePbxServer(PbxServer server)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<PbxServer>>(
-                $"/api/PbxServers",
-                server);
+        public async Task<Response<PbxServer>> UpdatePbxServerAsync(string machineName, PbxServer server)
+            => await _httpClient.PutJsonAsync<Response<PbxServer>>(
+                PbxServersEndpoints.Update(machineName), server);
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task<PbxServer> GetPbxServer(string machineName)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<PbxServer>>(
-                $"/api/PbxServers/{machineName}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(PbxServer, string)> UpdatePbxServer(string machineName, PbxServer server)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<PbxServer>>(
-                $"/api/PbxServers/{machineName}",
-                server);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeletePbxServer(string machineName)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/PbxServers/{machineName}");
-        }
+        public async Task DeletePbxServerAsync(string machineName)
+            => await _httpClient.DeleteAsync(PbxServersEndpoints.Delete(machineName));
 
         #endregion
 
         #region StaticPeer
 
-        public async Task<(IEnumerable<StaticPeer>, int)> GetStaticPeers(int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<StaticPeer>>>(
-                $"/api/StaticPeers?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+        public async Task<PagedResponse<List<StaticPeer>>> GetStaticPeersAsync(ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<StaticPeer>>>(
+                StaticPeersEndpoints.GetList(param));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<StaticPeer>> CreateStaticPeerAsync(StaticPeer staticPeer)
+            => await _httpClient.PostJsonAsync<Response<StaticPeer>>(
+                StaticPeersEndpoints.Create(), staticPeer);
 
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<Response<StaticPeer>> GetStaticPeerAsync(int staticPeerId)
+            => await _httpClient.GetJsonAsync<Response<StaticPeer>>(
+                StaticPeersEndpoints.Get(staticPeerId));
 
-        public async Task<(StaticPeer, string)> CreateStaticPeer(StaticPeer staticPeer)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<StaticPeer>>(
-                $"/api/StaticPeers",
-                staticPeer);
+        public async Task<Response<StaticPeer>> UpdateStaticPeerAsync(int staticPeerId, StaticPeer staticPeer)
+            => await _httpClient.PutJsonAsync<Response<StaticPeer>>(
+                StaticPeersEndpoints.Update(staticPeerId), staticPeer);
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task<StaticPeer> GetStaticPeer(int staticPeerId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<StaticPeer>>(
-                $"/api/StaticPeers/{staticPeerId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(StaticPeer, string)> UpdateStaticPeer(int staticPeerId, StaticPeer staticPeer)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<StaticPeer>>(
-                $"/api/StaticPeers/{staticPeerId}",
-                staticPeer);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteStaticPeer(int staticPeerId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/StaticPeers/{staticPeerId}");
-        }
+        public async Task DeleteStaticPeerAsync(int staticPeerId)
+            => await _httpClient.DeleteAsync(StaticPeersEndpoints.Delete(staticPeerId));
 
         #endregion
 
         #region MonitorStorageLocation
 
-        public async Task<(IEnumerable<MonitorStorageLocation>, int)> GetMonitorStorageLocations(int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<MonitorStorageLocation>>>(
-                $"/api/MonitorStorageLocaions?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+        public async Task<PagedResponse<List<MonitorStorageLocation>>> GetMonitorsAsync(ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<MonitorStorageLocation>>>(
+                MonitorsEndPoints.GetList(param));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<MonitorStorageLocation>> CreateMonitorAsync(MonitorStorageLocation monitor)
+            => await _httpClient.PostJsonAsync<Response<MonitorStorageLocation>>(
+                MonitorsEndPoints.Create(), monitor);
 
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<Response<MonitorStorageLocation>> GetMonitorAsync(int monitorId)
+            => await _httpClient.GetJsonAsync<Response<MonitorStorageLocation>>(
+                MonitorsEndPoints.Get(monitorId));
 
-        public async Task<(MonitorStorageLocation, string)> CreateMonitorStorageLocation(MonitorStorageLocation monitorStorageLocation)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<MonitorStorageLocation>>(
-                $"/api/MonitorStorageLocaions",
-                monitorStorageLocation);
+        public async Task<Response<MonitorStorageLocation>> UpdateMonitorAsync(int monitorId, MonitorStorageLocation monitor)
+            => await _httpClient.PutJsonAsync<Response<MonitorStorageLocation>>(
+                MonitorsEndPoints.Update(monitorId), monitor);
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task<MonitorStorageLocation> GetMonitorStorageLocation(int monitorStorageLocationId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<MonitorStorageLocation>>(
-                $"/api/MonitorStorageLocaions/{monitorStorageLocationId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(MonitorStorageLocation, string)> UpdateMonitorStorageLocation(int monitorStorageLocationId, MonitorStorageLocation monitorStorageLocation)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<MonitorStorageLocation>>(
-                $"/api/MonitorStorageLocaions/{monitorStorageLocationId}",
-                monitorStorageLocation);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteMonitorStorageLocation(int monitorStorageLocationId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/MonitorStorageLocaions/{monitorStorageLocationId}");
-        }
+        public async Task DeleteMonitorAsync(int monitorId)
+            => await _httpClient.DeleteAsync(MonitorsEndPoints.Delete(monitorId));
 
         #endregion
     }

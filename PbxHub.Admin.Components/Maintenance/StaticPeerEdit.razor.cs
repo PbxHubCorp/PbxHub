@@ -9,17 +9,13 @@ namespace PbxHub.Admin.Components.Maintenance
 {
     public partial class StaticPeerEdit
     {
-        [Parameter]
-        public StaticPeer StaticPeerModel { get; set; }
+        [Parameter] public StaticPeer StaticPeerModel { get; set; }
 
-        [Parameter]
-        public EventCallback<StaticPeer> OnSaveStaticPeer { get; set; }
+        [Parameter] public EventCallback<StaticPeer> OnSaveStaticPeer { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardStaticPeer { get; set; }
+        [Parameter] public EventCallback OnDiscardStaticPeer { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

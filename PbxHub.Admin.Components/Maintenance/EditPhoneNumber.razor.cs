@@ -11,17 +11,13 @@ namespace PbxHub.Admin.Components.Maintenance
 {
     public partial class EditPhoneNumber
     {
-        [Parameter]
-        public RootPhoneNumber RootPhoneNumber { get; set; }
+        [Parameter] public RootPhoneNumber RootPhoneNumber { get; set; }
 
-        [Parameter]
-        public bool IsEdit { get; set; }
+        [Parameter] public bool IsEdit { get; set; }
 
-        [Parameter]
-        public List<Client> Clients { get; set; }
+        [Parameter] public List<Client> Clients { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private long PhoneNumber { get; set; } = 11111111111;
         private int ClientId { get; set; }

@@ -2,12 +2,12 @@
 {
     public static class BlockNumbersEndpoints
     {
-        private const string BlockNumbersApiUrlBase = @"/api/BlockNumbers";
+        private const string ApiUrlBase = @"/api/BlockNumbers";
 
         public static string Create(int clientId) =>
-            $"{BlockNumbersApiUrlBase}/{clientId}";
+            $"{ApiUrlBase}/{clientId}";
 
         public static string Get(int blockNumberId) =>
-            $"{BlockNumbersApiUrlBase}/{blockNumberId}";
+            $"{ApiUrlBase}/{blockNumberId}";
     }
 }

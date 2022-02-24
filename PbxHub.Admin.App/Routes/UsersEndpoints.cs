@@ -4,26 +4,26 @@ namespace PbxHub.Admin.App.Routes
 {
     public static class UsersEndpoints
     {
-        private const string UsersApiUrlBase = @"/api/Users";
+        private const string ApiUrlBase = @"/api/Users";
 
         public static string GetUsers(ListParameters param) =>
-            $"{UsersApiUrlBase}" +
+            $"{ApiUrlBase}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
 
         public static string Create(int clientId) =>
-            $"{UsersApiUrlBase}/{clientId}";
+            $"{ApiUrlBase}/{clientId}";
 
         public static string Get(int userId) =>
-            $"{UsersApiUrlBase}/{userId}";
+            $"{ApiUrlBase}/{userId}";
 
         public static string GetWebPhoneInfo(int userId) =>
-            $"{UsersApiUrlBase}/WebPhoneInfo/{userId}";
+            $"{ApiUrlBase}/WebPhoneInfo/{userId}";
 
         public static string GetLicenseTypes() =>
-            $"{UsersApiUrlBase}/LicenseTypes";
+            $"{ApiUrlBase}/LicenseTypes";
 
         public static string GetUserQueues(int userId, ListParameters param) =>
-            $"{UsersApiUrlBase}/Queues/{userId}" +
+            $"{ApiUrlBase}/Queues/{userId}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
     }
 }

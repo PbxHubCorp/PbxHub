@@ -5,28 +5,23 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.MonitorStorageLocations;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
     public partial class MonitorStorageLocationList
     {
-        [Parameter]
-        public List<MonitorStorageLocation> MonitorStorageLocations { get; set; }
+        [Parameter] public List<MonitorStorageLocation> MonitorStorageLocations { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<MonitorStorageLocation> OnEditLocation { get; set; }
+        [Parameter] public EventCallback<MonitorStorageLocation> OnEditLocation { get; set; }
 
-        [Parameter]
-        public EventCallback<MonitorStorageLocation> OnDeleteLocation { get; set; }
+        [Parameter] public EventCallback<MonitorStorageLocation> OnDeleteLocation { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<MonitorStorageLocation> table;
         private string SearchText = null;
@@ -69,7 +64,14 @@ namespace PbxHub.Admin.Components.Maintenance
 
         private async Task<TableData<MonitorStorageLocation>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

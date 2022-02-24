@@ -2,15 +2,15 @@
 {
     public static class CallerIdPoolsEndpoints
     {
-        private const string CallerIdPoolsApiUrlBase = @"/api/CallerIdPools";
+        private const string ApiUrlBase = @"/api/CallerIdPools";
 
         public static string Create(int clientId) =>
-            $"{CallerIdPoolsApiUrlBase}/{clientId}";
+            $"{ApiUrlBase}/{clientId}";
 
         public static string Get(int poolId) =>
-            $"{CallerIdPoolsApiUrlBase}/{poolId}";
+            $"{ApiUrlBase}/{poolId}";
 
         public static string GetTypes() =>
-            $"{CallerIdPoolsApiUrlBase}/CallerIdPoolTypes";
+            $"{ApiUrlBase}/CallerIdPoolTypes";
     }
 }

@@ -10,17 +10,13 @@ namespace PbxHub.Admin.Components.Maintenance
 {
     public partial class PbxServerEdit
     {
-        [Parameter]
-        public PbxServer ServerModel { get; set; }
+        [Parameter] public PbxServer ServerModel { get; set; }
 
-        [Parameter]
-        public EventCallback<PbxServer> OnSaveServer { get; set; }
+        [Parameter] public EventCallback<PbxServer> OnSaveServer { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardServer { get; set; }
+        [Parameter] public EventCallback OnDiscardServer { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

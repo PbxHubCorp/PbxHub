@@ -5,28 +5,23 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.StaticPeers;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Maintenance
 {
     public partial class StaticPeerList
     {
-        [Parameter]
-        public List<StaticPeer> StaticPeers { get; set; }
+        [Parameter] public List<StaticPeer> StaticPeers { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<StaticPeer> OnEditStaticPeer { get; set; }
+        [Parameter] public EventCallback<StaticPeer> OnEditStaticPeer { get; set; }
 
-        [Parameter]
-        public EventCallback<StaticPeer> OnDeleteStaticPeer { get; set; }
+        [Parameter] public EventCallback<StaticPeer> OnDeleteStaticPeer { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudTable<StaticPeer> table;
         private string SearchText = null;
@@ -69,7 +64,14 @@ namespace PbxHub.Admin.Components.Maintenance
 
         private async Task<TableData<StaticPeer>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {
@@ -84,7 +86,7 @@ namespace PbxHub.Admin.Components.Maintenance
                     break;
                 case "bind_server":
                     StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.bindServer)).ToList();
-                    break;                
+                    break;
                 case "provider":
                     StaticPeers = (StaticPeers.OrderByDirection(state.SortDirection, o => o.providerPrefix)).ToList();
                     break;
