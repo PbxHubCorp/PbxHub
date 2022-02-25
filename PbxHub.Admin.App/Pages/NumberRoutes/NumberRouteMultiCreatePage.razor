@@ -1,0 +1,111 @@
+﻿@page "/{ClientId:int}/numberroutes/new-multi"
+@using PbxHub.Common.Shared
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(GotoList)">List</MudButton>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        @if (_isLoading)
+        {
+            <DataLoading/>
+        }
+        else
+        {
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Number Route</MudText>
+            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line"/>
+            
+            <MudCard Style="width:100%;">
+                <MudCardContent>
+                    <MudForm @ref="form" @bind-IsValid="@_isValidForm">
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("Phone Number")">
+                                    <MudTextField Value="@PhoneNumbersDisplay" Label="Phone Numbers" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                                  ReadOnly="true"
+                                                  Format="+0 (000) 000-0000" Required="true" RequiredError="Phone number is required!" Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectNumber)"/>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("Caller ID")">
+                                    <MudTextField @bind-Value="@_model.CallerId" Label="Caller ID" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+# (###) ###-####"/>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("User First")">
+                                    <MudTextField @bind-Value="@_model.UserFirstName" Label="User First" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectFirstUser)"/>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("Destination Type")">
+                                    <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                               ValueChanged="@(OnTypeChanged)" Value="@_model.DestinationTypeName">
+                                        @foreach (var type in _destinationTypes)
+                                        {
+                                            @if (type.name != "User" || _model.UserFirstName == "None")
+                                            {
+                                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                                            }
+                                        }
+                                    </MudSelect>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("Destination Name")">
+                                    <MudTextField @bind-Value="@_model.DestinationName" Label="Destination Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectDestination)"
+                                                  Disabled="@(DestinationTypeNameIs(DestinationTypes.Unassigned))">
+                                    </MudTextField>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("Description")">
+                                    <MudTextField @bind-Value="@_model.Description" Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined"/>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("Caller ID Pool")">
+                                    <MudTextField @bind-Value="@_model.CallerIdPoolName" Label="Caller ID Pool" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectCallerIdPool)"/>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                    </MudForm>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudGrid Spacing="6" Justify="Justify.Center">
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Submit Changes")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(OnSave)">
+                                    Submit Changes
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Discard Changes")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(OnDiscardNumberRoute)">
+                                    Discard Changes
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                    </MudGrid>
+                </MudCardActions>
+            </MudCard>
+        }
+
+    </MudItem>
+</MudGrid>
