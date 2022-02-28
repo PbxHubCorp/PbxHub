@@ -534,19 +534,42 @@ namespace PbxHubApi.Services
 
         public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
         {
-            var phoneUser = await _context.PhoneUsers.FindAsync(userId);
+            var phoneUser = await _context.PhoneUsers
+                .FindAsync(userId);
 
             var client = await _context.Clients
-                .FindAsync(phoneUser.ClientId);
+                .AsNoTracking()
+                .Where(x => x.ClientId == phoneUser.ClientId)
+                .FirstOrDefaultAsync();
+
+            var pbx = client.DedicatedPbx;
+            if (pbx == default)
+            {
+                 pbx = await _context.Clients
+                .AsNoTracking()
+                .Where(x => x.ClientId == 1)
+                .Select(x => x.DedicatedPbx)
+                .FirstOrDefaultAsync();
+            }
+
+            var pbxcontrol = client.PbxControlUrl;
+            if (pbxcontrol == default)
+            {
+                pbxcontrol = await _context.Clients
+                .AsNoTracking()
+                .Where(x => x.ClientId == 1)
+                .Select(x => x.PbxControlUrl)
+                .FirstOrDefaultAsync();
+            }
 
             var ret = new WebPhoneInfo()
             {
                 SipUserName = phoneUser.UserKey,
                 SipPassword = phoneUser.SipPassword,
-                SipServer = "orfpbx3.cdyne.net",
+                SipServer = pbx,
                 SipPort = "1443",
                 UserAgent = "Cdyne/WebRTC",
-                PhoneApi = "https://orfpbx3.cdyne.net/pbxcontrol.svc/REST",
+                PhoneApi = pbxcontrol,
                 AllowRegistration = phoneUser.Online ? false : true,
                 RegisteredIp = phoneUser.PhoneIp == default ? "255.255.255.255" : UtilityHelper.IntToIPString(phoneUser.PhoneIp),
                 FirstName = phoneUser.FirstName,
