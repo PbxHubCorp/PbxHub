@@ -535,6 +535,10 @@ namespace PbxHubApi.Services
         public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
         {
             var phoneUser = await _context.PhoneUsers.FindAsync(userId);
+
+            var client = await _context.Clients
+                .FindAsync(phoneUser.ClientId);
+
             var ret = new WebPhoneInfo()
             {
                 SipUserName = phoneUser.UserKey,
@@ -548,7 +552,8 @@ namespace PbxHubApi.Services
                 FirstName = phoneUser.FirstName,
                 LastName = phoneUser.LastName,
                 Extension = phoneUser.Extension,
-                UserId = phoneUser.UserId
+                UserId = phoneUser.UserId,
+                ClientId = client.LicenseKey
             };
 
             return ret;
