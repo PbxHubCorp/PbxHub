@@ -12,48 +12,61 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IReportingService ReportingService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     @if (FilterName != null)
     {
         <MudItem xs="12">
             <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Left">FilterName: @FilterName</MudText>
         </MudItem>
     }
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <CallStateFilterEdit CallStateModel="@CallStateModel" ToolTips="@ToolTips" OnSelectUsers="SelectUsers" OnSelectQueues="SelectQueues" OnSelectCallFlows="SelectCallFlows"
-                             OnSelectNumbers="SelectNumbers" OnSelectFields="SelectFields" OnSelectSegmentFields="SelectSegmentFields" OnSelectCallerIds="SelectCallerIds"
-                             OnSaveCallStateFilter="SaveCallState" OnDiscardCallStateFilter="DiscardCallState" />
+
+        <CallStateFilterEdit CallStateModel="@CallStateModel"
+                             ToolTips="@ToolTips"
+                             OnSelectUsers="SelectUsers"
+                             OnSelectQueues="SelectQueues"
+                             OnSelectCallFlows="SelectCallFlows"
+                             OnSelectNumbers="SelectNumbers"
+                             OnSelectFields="SelectFields"
+                             OnSelectSegmentFields="SelectSegmentFields"
+                             OnSelectCallerIds="SelectCallerIds"
+                             OnSaveCallStateFilter="SaveCallState"
+                             OnDiscardCallStateFilter="DiscardCallState" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IReportingService ReportingService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
 
-    [Parameter]
-    public string FilterName { get; set; }
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public string FilterName { get; set; }
 
     private CallStateFilter CallStateModel { get; set; }
     private List<ToolTip> ToolTips { get; set; }
@@ -62,30 +75,37 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
         await InitCallStateModel();
+        IsProcessing = false;
     }
 
     private async Task InitCallStateModel()
     {
-        IsProcessing = true;
         try
         {
             if (IsEditPage)
             {
-                CallStateModel = await ReportingService.GetCallStateFilter(Id);
+                var response = await ReportingService.GetCallStateFilterAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    CallStateModel = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
             }
-            else
-            {
-                CallStateModel = new CallStateFilter();
-            }
+            CallStateModel = new CallStateFilter();
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private void GotoList()
@@ -329,15 +349,16 @@
         IsProcessing = true;
         try
         {
-            if (IsEditPage)
+            var res = IsEditPage
+                ? await ReportingService.UpdateCallStateFilterAsync(Id, callState)
+                : await ReportingService.CreateCallStateFilterAsync(ClientId, callState);
+
+            await Layout.AddNotification(res.Succeeded ? res.Message : res.Error,
+                    res.Succeeded ? NotificationType.Success : NotificationType.Error);
+
+            if (res.Succeeded && !IsEditPage)
             {
-                var (_callState, _message) = await ReportingService.UpdateCallStateFilter(Id, callState);
-                await Layout.AddNotification(_message, NotificationType.Success);
-            }
-            else
-            {
-                var (_callState, _message) = await ReportingService.CreateCallStateFilter(ClientId, callState);
-                await Layout.AddNotification(_message, NotificationType.Success);
+                var _callState = res.Data;
 
                 var filter = new Filter
                 {
@@ -346,8 +367,12 @@
                     stateId = _callState.stateId,
                     clientId = ClientId
                 };
-                var (_filter, __message) = await ReportingService.CreateFilter(ClientId, filter);
-                await Layout.AddNotification(__message, NotificationType.Success);
+
+                var response = await ReportingService.CreateFilterAsync(ClientId, filter);
+
+                await Layout.AddNotification(response.Succeeded ? response.Message : response.Error,
+                    response.Succeeded ? NotificationType.Success : NotificationType.Error);
+
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callstates/{_callState.stateId}");
             }
         }
@@ -361,6 +386,8 @@
 
     private async Task DiscardCallState()
     {
+        IsProcessing = true;
         await InitCallStateModel();
+        IsProcessing = false;
     }
 }

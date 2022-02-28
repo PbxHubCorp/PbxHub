@@ -9,20 +9,15 @@ namespace PbxHub.Admin.Components.Reporting
 {
     public partial class ReportEdit
     {
-        [Parameter]
-        public Report ReportModel { get; set; }
+        [Parameter] public Report ReportModel { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectFilter { get; set; }
+        [Parameter] public EventCallback OnSelectFilter { get; set; }
 
-        [Parameter]
-        public EventCallback<Report> OnSaveReport { get; set; }
+        [Parameter] public EventCallback<Report> OnSaveReport { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardReport { get; set; }
+        [Parameter] public EventCallback OnDiscardReport { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

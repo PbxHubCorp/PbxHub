@@ -272,18 +272,27 @@
         IsProcessing = true;
         try
         {
-            var (openFile, message) = await SoundFilesService.UploadSoundFile(ClientId, content);
-            if (openFile != null)
+
+            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
+
+            if (!response.Succeeded)
             {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                var openFile = response.Data;
+
                 AutoAttendant.ttsForGreeting = false;
                 AutoAttendant.openGreetingSoundFile = new GreetingSound
                 {
                     soundId = openFile.soundId,
                     soundFile = openFile.soundFile
                 };
+
+                StateHasChanged();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
-            StateHasChanged();
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -298,18 +307,26 @@
         IsProcessing = true;
         try
         {
-            var (closeFile, message) = await SoundFilesService.UploadSoundFile(ClientId, content);
-            if (closeFile != null)
+            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
+
+            if (!response.Succeeded)
             {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                var closeFile = response.Data;
+
                 AutoAttendant.ttsForGreeting = false;
                 AutoAttendant.closedGreetingSoundFile = new GreetingSound
                 {
                     soundId = closeFile.soundId,
                     soundFile = closeFile.soundFile
                 };
+
+                StateHasChanged();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
-            StateHasChanged();
-            await Layout.AddNotification(message, NotificationType.Success);
         }
         catch (Exception ex)
         {
@@ -338,11 +355,20 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await SoundFilesService.GetSoundData(soundId);
-                using (var stream = new FileStream(inputPath, FileMode.Create))
+                var response = await SoundFilesService.GetSoundDataAsync(soundId);
+
+                if (!response.Succeeded)
                 {
-                    stream.Write(soundData.data);
-                    stream.Close();
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+                else
+                {
+                    var soundData = response.Data;
+                    using (var stream = new FileStream(inputPath, FileMode.Create))
+                    {
+                        stream.Write(soundData.data);
+                        stream.Close();
+                    }
                 }
             }
 

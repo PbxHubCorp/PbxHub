@@ -3,28 +3,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Reporting
 {
     public partial class EligibleFiledList
     {
-        [Parameter]
-        public List<string> FieldValues { get; set; }
+        [Parameter] public List<string> FieldValues { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public bool IsMultiple { get; set; }
+        [Parameter] public bool IsMultiple { get; set; }
 
-        [Parameter]
-        public HashSet<string> SelectedFields { get; set; }
+        [Parameter] public HashSet<string> SelectedFields { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<HashSet<string>> OnSelectedFields { get; set; }
+        [Parameter] public EventCallback<HashSet<string>> OnSelectedFields { get; set; }
 
         private MudTable<string> table;
         private string SearchText = null;
@@ -47,7 +42,14 @@ namespace PbxHub.Admin.Components.Reporting
 
         private async Task<TableData<string>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             return new TableData<string> { TotalItems = TotalItems, Items = FieldValues };
         }

@@ -112,9 +112,17 @@
 
         try
         {
-            var (openFile, message) = await SoundFilesService.UploadSoundFile(ClientId, content);
-            StateHasChanged();
-            await Layout.AddNotification(message, NotificationType.Success);
+            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
+
+            if (response.Succeeded)
+            {
+                StateHasChanged();
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -147,11 +155,21 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await SoundFilesService.GetSoundData(soundId);
-                using (var stream = new FileStream(inputPath, FileMode.Create))
+                var response = await SoundFilesService.GetSoundDataAsync(soundId);
+
+                if (response.Succeeded)
                 {
-                    stream.Write(soundData.data);
-                    stream.Close();
+                    var soundData = response.Data;
+
+                    using (var stream = new FileStream(inputPath, FileMode.Create))
+                    {
+                        stream.Write(soundData.data);
+                        stream.Close();
+                    }
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
                 }
             }
 
@@ -176,12 +194,22 @@
         IsProcessing = true;
         try
         {
-            var soundData = await SoundFilesService.GetSoundData(soundFile.soundId);
-            byte[] file = soundData.data;
-            string fileName = soundFile.soundFile;
-            string contentType = "audio/wav";
+            var response = await SoundFilesService.GetSoundDataAsync(soundFile.soundId);
 
-            await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", fileName, contentType, file);
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Message, NotificationType.Success);
+            }
+            else
+            {
+                var soundData = response.Data;
+
+                byte[] file = soundData.data;
+                string fileName = soundFile.soundFile;
+                string contentType = "audio/wav";
+
+                await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", fileName, contentType, file);
+            }
         }
         catch (Exception ex)
         {
@@ -203,7 +231,7 @@
         IsProcessing = true;
         try
         {
-            await SoundFilesService.DeleteSoundFile(soundFile.soundId);
+            await SoundFilesService.DeleteSoundFileAsync(soundFile.soundId);
             await Layout.AddNotification("The SoundFile was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

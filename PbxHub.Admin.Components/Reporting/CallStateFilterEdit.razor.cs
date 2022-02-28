@@ -9,38 +9,27 @@ namespace PbxHub.Admin.Components.Reporting
 {
     public partial class CallStateFilterEdit
     {
-        [Parameter]
-        public CallStateFilter CallStateModel { get; set; }
+        [Parameter] public CallStateFilter CallStateModel { get; set; }
 
-        [Parameter]
-        public EventCallback<CallStateFilter> OnSaveCallStateFilter { get; set; }
+        [Parameter] public EventCallback<CallStateFilter> OnSaveCallStateFilter { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardCallStateFilter { get; set; }
+        [Parameter] public EventCallback OnDiscardCallStateFilter { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectUsers { get; set; }
+        [Parameter] public EventCallback OnSelectUsers { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectQueues { get; set; }
+        [Parameter] public EventCallback OnSelectQueues { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectCallFlows { get; set; }
+        [Parameter] public EventCallback OnSelectCallFlows { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectNumbers { get; set; }
+        [Parameter] public EventCallback OnSelectNumbers { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectCallerIds { get; set; }
+        [Parameter] public EventCallback OnSelectCallerIds { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectFields { get; set; }
+        [Parameter] public EventCallback OnSelectFields { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectSegmentFields { get; set; }
+        [Parameter] public EventCallback OnSelectSegmentFields { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

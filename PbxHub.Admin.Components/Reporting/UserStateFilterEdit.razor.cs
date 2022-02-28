@@ -9,29 +9,21 @@ namespace PbxHub.Admin.Components.Reporting
 {
     public partial class UserStateFilterEdit
     {
-        [Parameter]
-        public UserStateFilter UserStateModel { get; set; }
+        [Parameter] public UserStateFilter UserStateModel { get; set; }
 
-        [Parameter]
-        public EventCallback<UserStateFilter> OnSaveUserStateFilter { get; set; }
+        [Parameter] public EventCallback<UserStateFilter> OnSaveUserStateFilter { get; set; }
 
-        [Parameter]
-        public EventCallback OnDiscardUserStateFilter { get; set; }
+        [Parameter] public EventCallback OnDiscardUserStateFilter { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectUsers { get; set; }
+        [Parameter] public EventCallback OnSelectUsers { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectQueues { get; set; }
+        [Parameter] public EventCallback OnSelectQueues { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectNumbers { get; set; }
+        [Parameter] public EventCallback OnSelectNumbers { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectCallerIds { get; set; }
+        [Parameter] public EventCallback OnSelectCallerIds { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

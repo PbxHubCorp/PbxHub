@@ -4,28 +4,23 @@ using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Reporting;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.Components.Reporting
 {
     public partial class EligibleFilterList
     {
-        [Parameter]
-        public List<Filter> Filters { get; set; }
+        [Parameter] public List<Filter> Filters { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public bool IsMultiple { get; set; }
+        [Parameter] public bool IsMultiple { get; set; }
 
-        [Parameter]
-        public HashSet<Filter> SelectedFilters { get; set; }
+        [Parameter] public HashSet<Filter> SelectedFilters { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public EventCallback<HashSet<Filter>> OnSelectedFilters { get; set; }
+        [Parameter] public EventCallback<HashSet<Filter>> OnSelectedFilters { get; set; }
 
         private MudTable<Filter> table;
         private string SearchText = null;
@@ -48,7 +43,14 @@ namespace PbxHub.Admin.Components.Reporting
 
         private async Task<TableData<Filter>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

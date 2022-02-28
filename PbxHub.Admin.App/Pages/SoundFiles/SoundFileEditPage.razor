@@ -64,7 +64,16 @@
         IsProcessing = true;
         try
         {
-            SoundFile = await SoundFilesService.GetSoundFile(Id);
+            var response = await SoundFilesService.GetSoundFileAsync(Id);
+
+            if (response.Succeeded)
+            {
+                SoundFile = response.Data;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -139,16 +148,26 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await SoundFilesService.GetSoundData(soundId);
-                using (var stream = new FileStream(inputPath, FileMode.Create))
+                var response = await SoundFilesService.GetSoundDataAsync(soundId);
+
+                if (response.Succeeded)
                 {
-                    stream.Write(soundData.data);
-                    stream.Close();
+                    var soundData = response.Data;
+
+                    using (var stream = new FileStream(inputPath, FileMode.Create))
+                    {
+                        stream.Write(soundData.data);
+                        stream.Close();
+                    }
+
+                    SoundPath = "\\assets\\sound\\" + fileName;
+                    await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
                 }
             }
-
-            SoundPath = "\\assets\\sound\\" + fileName;
-            await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
         }
         catch (Exception ex)
         {

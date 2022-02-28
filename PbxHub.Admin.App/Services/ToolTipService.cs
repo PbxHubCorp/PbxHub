@@ -10,10 +10,10 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IToolTipService
     {
-        IEnumerable<string> GetCategories();
-        (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText);
-        bool UpdateToolTip(ToolTip toolTip);
-        IEnumerable<ToolTip> GetToolTipsByCategory(string category);
+        public IEnumerable<string> GetCategories();
+        public (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText);
+        public bool UpdateToolTip(ToolTip toolTip);
+        public IEnumerable<ToolTip> GetToolTipsByCategory(string category);
     }
 
     public class ToolTipService : IToolTipService

@@ -8,11 +8,9 @@ namespace PbxHub.Admin.Components.Reporting
 {
     public partial class EditReportingFilter
     {
-        [Parameter]
-        public Filter Filter { get; set; }
+        [Parameter] public Filter Filter { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+        [Parameter] public List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -25,7 +23,7 @@ namespace PbxHub.Admin.Components.Reporting
             {
                 FilterName = Filter.filterName;
                 TypeValue = Filter.typeStr;
-            }            
+            }
         }
 
         public bool Validate()

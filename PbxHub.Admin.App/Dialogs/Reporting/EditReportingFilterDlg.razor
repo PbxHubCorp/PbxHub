@@ -8,10 +8,12 @@
         <MudText Typo="Typo.h6" Align="Align.Center">@Title</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
         <EditReportingFilter @ref="@EditFilter" Filter="@FilterModel" ToolTips="@ToolTips" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
             Submit
@@ -22,13 +24,10 @@
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+@code {
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    [Parameter]
-    public string Title { get; set; }
+    [Parameter] public string Title { get; set; }
 
     private Filter FilterModel { get; set; }
     private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
