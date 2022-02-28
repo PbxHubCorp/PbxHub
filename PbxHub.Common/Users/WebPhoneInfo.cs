@@ -14,5 +14,6 @@
         public string lastName { get; set; }
         public int extension { get; set; }
         public int userId { get; set; }
+        public string clientId { get; set; }
     }
 }

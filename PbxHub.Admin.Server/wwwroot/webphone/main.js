@@ -495,6 +495,7 @@ class PopupPhoneComponent {
             this.hostURL = this.phoneInfo.sipServer;
             this.userAgent = this.phoneInfo.userAgent;
             localStorage.setItem(`user_name`, this.phoneInfo.sipUserName);
+            localStorage.setItem(`client_id`, this.phoneInfo.clientId);
             this.connect();
         }
         else {
@@ -5701,9 +5702,9 @@ class PbxControlService {
     }
     toggleDnd() {
         const user_name = localStorage.getItem(`user_name`);
-        const user_id = localStorage.getItem(`user_id`);
+        const client_id = localStorage.getItem(`client_id`);
         const soapAction = `"http://tempuri.org/IPBXControl/ToggleDnd"`;
-        const body = `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><ToggleDnd xmlns="http://tempuri.org/"><ClientID>${user_id}</ClientID><UserID>${user_name}</UserID></ToggleDnd></s:Body></s:Envelope> `;
+        const body = `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><ToggleDnd xmlns="http://tempuri.org/"><ClientID>${client_id}</ClientID><UserID>${user_name}</UserID></ToggleDnd></s:Body></s:Envelope> `;
         return this.http.post(baseURL, body, {
             headers: new _angular_common_http__WEBPACK_IMPORTED_MODULE_1__["HttpHeaders"]()
                 .set('Content-Type', 'text/xml; charset=utf-8')
