@@ -13,6 +13,7 @@ namespace PbxHub.Admin.App.Services
     public interface INumberRoutesService
     {
         Task<(NumberRoute, string)> CreateNumberRoute(int clientId, NumberRoute numberRoute);
+        Task<Response> CreateNumberRoutes(int clientId, List<NumberRoute> numberRoutes);
         Task<NumberRoute> GetNumberRoute(int numberRouteId);
         Task<(NumberRoute, string)> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute);
         Task DeleteNumberRoute(int numberRouteId);
@@ -46,6 +47,11 @@ namespace PbxHub.Admin.App.Services
             }
 
             return (response.Data, response.Message);
+        }
+
+        public Task<Response> CreateNumberRoutes(int clientId, List<NumberRoute> numberRoutes)
+        {
+            throw new System.NotImplementedException();
         }
 
         public async Task<NumberRoute> GetNumberRoute(int numberRouteId)

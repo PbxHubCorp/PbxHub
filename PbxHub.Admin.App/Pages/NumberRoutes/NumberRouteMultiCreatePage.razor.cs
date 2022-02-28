@@ -77,7 +77,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             }
             catch (Exception e)
             {
-                await NotificationService.OpenErrorAsync("Failed to initialize page");
+                await NotificationService.OpenErrorAsync("Failed to initialize Number Route Form");
                 Error.ProcessError(e);
             }
         }
@@ -86,6 +86,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             //reset model
             _model = new MultiCreateNumberRouteModel();
+            form.ResetValidation();
             return Task.CompletedTask;
         }
         
@@ -113,14 +114,33 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             await form.Validate();
             if (!_isValidForm) return;
             
-            // await NumberRoutesService.CreateNumberRoutes(TODO)
+            try
+            {
+                var numberRouteList = _model.PhoneNumbers
+                    .Select(number => new NumberRoute
+                    {
+                        phoneNumber = number,
+                        callerId = _model.CallerId,
+                        callerIdPool = _model.CallerIdPool,
+                        description = _model.Description,
+                        destination = _model.Destination,
+                        userFirst = _model.UserFirst
+                    }).ToList();
+                
+                await NumberRoutesService.CreateNumberRoutes(ClientId, numberRouteList);
+            }
+            catch (Exception e)
+            {
+                await NotificationService.OpenErrorAsync("An error occured on the server. Failed to save number routes!");
+                Error.ProcessError(e);
+            }
         }
 
         private async Task OnSelectCallerIdPool()
         {
             var callerIdPoolIds = new List<int>();
 
-            if (_model.CallerIdPool != null)
+            if (_model.CallerIdPool != null && _model.CallerIdPool.poolId != 0)
             {
                 callerIdPoolIds.Add(_model.CallerIdPool.poolId);
             }
@@ -150,9 +170,26 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             }
         }
         
-        private Task OnSelectFirstUser()
+        private async Task OnSelectFirstUser()
         {
-            throw new NotImplementedException();
+            var userIds = new List<int> {_model.UserFirst.id};
+      
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = userIds, ["IsMultiple"] = false };
+            var dialog = DialogService.Show<SelectFirstUsersDlg>(null, parameters, DefaultDialogOptions);
+            var result = await dialog.Result;
+
+            if (result.Cancelled) return;
+
+            var userLite = (UserLite)result.Data;
+            if (userLite == null)
+            {
+                _model.UserFirst = new UserLite();
+            }
+            else
+            {
+                _model.UserFirstName = userLite.fullName;
+                _model.UserFirst = userLite;
+            }
         }
 
         private async Task OnSelectNumber()
@@ -205,10 +242,13 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             if (result.Cancelled) return;
 
             var attendant = (AutoAttendant)result.Data;
-            
-            _model.DestinationName = attendant.planName;
-            _model.Destination.id = attendant.id;
-            _model.Destination.name = attendant.planName;
+
+            if (attendant != null)
+            {
+                _model.DestinationName = attendant.planName;
+                _model.Destination.id = attendant.id;
+                _model.Destination.name = attendant.planName;    
+            }
         }
 
         private async Task SelectUser()
@@ -224,16 +264,19 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             userIds.Add(userId);
 
             var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = userIds, ["IsMultiple"] = false };
-            var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
+            var dialog = DialogService.Show<SelectUsersDlg>(null, parameters, DefaultDialogOptions);
             var result = await dialog.Result;
 
             if (result.Cancelled) return;
             
             var user = (User)result.Data;
-            
-            _model.DestinationName = user.fullName;
-            _model.Destination.id = user.userId;
-            _model.Destination.name = user.fullName;
+
+            if (user != null)
+            {
+                _model.DestinationName = user.fullName;
+                _model.Destination.id = user.userId;
+                _model.Destination.name = user.fullName;    
+            }
         }
         
         private async Task SelectCallFlow()
@@ -255,14 +298,26 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             if (result.Cancelled) return;
 
             var callFlow = (CallFlow)result.Data;
-            _model.DestinationName = callFlow.name;
-            _model.Destination.id = callFlow.id;
-            _model.Destination.name = callFlow.name;
+
+            if (callFlow != null)
+            {
+                _model.DestinationName = callFlow.name;
+                _model.Destination.id = callFlow.id;
+                _model.Destination.name = callFlow.name;
+            }
         }
     }
 
     public class MultiCreateNumberRouteModel
     {
+        public MultiCreateNumberRouteModel()
+        {
+            PhoneNumbers = new List<long>();
+            Destination = new Destination();
+            UserFirst = new UserLite();
+            CallerIdPool = new CallerIdPool();
+        }
+        
         public List<long> PhoneNumbers { get; set; }
         public long? CallerId { get; set; }
         public Destination Destination { get; set; }
