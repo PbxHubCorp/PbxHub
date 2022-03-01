@@ -1,3 +1,4 @@
+using System;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Collections.Generic;
@@ -219,6 +220,13 @@ namespace PbxHubApi.Controllers
         {
             var response = await _nrs.BulkAssignCallFlow(clientId, callFlowId, numberRouteIds);
             return Ok(response);
+        }
+
+        [HttpPost("{clientId:int}/CreateMultiple")]
+        public Task<ActionResult<NumberRoute>> CreateMultiple(
+            [FromRoute] int clientId, [FromBody] BulkCreateNumberRoute numberRoutes)
+        {
+            throw new NotImplementedException();
         }
     }
 }
