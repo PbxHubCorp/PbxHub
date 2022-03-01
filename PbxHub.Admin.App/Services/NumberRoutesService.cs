@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Exceptions;
+using PbxHub.Admin.App.Pages.NumberRoutes;
 using PbxHub.Admin.App.Routes;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.Users;
@@ -13,7 +14,7 @@ namespace PbxHub.Admin.App.Services
     public interface INumberRoutesService
     {
         Task<(NumberRoute, string)> CreateNumberRoute(int clientId, NumberRoute numberRoute);
-        Task<Response> CreateNumberRoutes(int clientId, List<NumberRoute> numberRoutes);
+        Task<Response> CreateNumberRoutes(int clientId, BulkCreateNumberRouteModel numberRoutes);
         Task<NumberRoute> GetNumberRoute(int numberRouteId);
         Task<(NumberRoute, string)> UpdateNumberRoute(int numberRouteId, NumberRoute numberRoute);
         Task DeleteNumberRoute(int numberRouteId);
@@ -47,11 +48,6 @@ namespace PbxHub.Admin.App.Services
             }
 
             return (response.Data, response.Message);
-        }
-
-        public Task<Response> CreateNumberRoutes(int clientId, List<NumberRoute> numberRoutes)
-        {
-            throw new System.NotImplementedException();
         }
 
         public async Task<NumberRoute> GetNumberRoute(int numberRouteId)
@@ -144,5 +140,9 @@ namespace PbxHub.Admin.App.Services
         public async Task<Response> BulkAssignCallFlow(int clientId, List<int> numberRouteIds, int callFlowId)
             => await _httpClient.PutJsonAsync<Response>(
                 NumberRoutesEndpoints.BulkAssignCallFlow(clientId, callFlowId), numberRouteIds);
+
+        public async Task<Response> CreateNumberRoutes(int clientId, BulkCreateNumberRouteModel numberRoutes)
+            => await _httpClient.PostJsonAsync<Response>(NumberRoutesEndpoints.CreateMultipleNumberRoutes(clientId),
+                numberRoutes);
     }
 }

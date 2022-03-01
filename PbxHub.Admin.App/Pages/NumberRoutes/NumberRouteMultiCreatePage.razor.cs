@@ -39,7 +39,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         private List<DestinationType> _destinationTypes = new();
         private List<ToolTip> ToolTips { get; set; }
 
-        private MultiCreateNumberRouteModel _model = new();
+        private BulkCreateNumberRouteModel _model = new();
         private static DialogOptions DefaultDialogOptions =>  new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
         
         /// <summary>
@@ -85,7 +85,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         private Task OnDiscardNumberRoute()
         {
             //reset model
-            _model = new MultiCreateNumberRouteModel();
+            _model = new BulkCreateNumberRouteModel();
             form.ResetValidation();
             return Task.CompletedTask;
         }
@@ -116,18 +116,18 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             
             try
             {
-                var numberRouteList = _model.PhoneNumbers
-                    .Select(number => new NumberRoute
-                    {
-                        phoneNumber = number,
-                        callerId = _model.CallerId,
-                        callerIdPool = _model.CallerIdPool,
-                        description = _model.Description,
-                        destination = _model.Destination,
-                        userFirst = _model.UserFirst
-                    }).ToList();
+                // var numberRouteList = _model.PhoneNumbers
+                //     .Select(number => new NumberRoute
+                //     {
+                //         phoneNumber = number,
+                //         callerId = _model.CallerId,
+                //         callerIdPool = _model.CallerIdPool,
+                //         description = _model.Description,
+                //         destination = _model.Destination,
+                //         userFirst = _model.UserFirst
+                //     }).ToList();
                 
-                await NumberRoutesService.CreateNumberRoutes(ClientId, numberRouteList);
+                await NumberRoutesService.CreateNumberRoutes(ClientId, _model);
             }
             catch (Exception e)
             {
@@ -220,10 +220,6 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             return Task.CompletedTask;
         }
         
-        private bool DestinationTypeNameIs(DestinationTypes destinationType)
-            => string.Equals(_model.DestinationTypeName.ToLower(), destinationType.ToString(),
-                StringComparison.InvariantCultureIgnoreCase);
-        
         private async Task SelectAutoAttendant()
         {
             var autoAttendantId = 0;
@@ -306,11 +302,15 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
                 _model.Destination.name = callFlow.name;
             }
         }
+        
+        private bool DestinationTypeNameIs(DestinationTypes destinationType)
+            => string.Equals(_model.DestinationTypeName.ToLower(), destinationType.ToString(),
+                StringComparison.InvariantCultureIgnoreCase);
     }
 
-    public class MultiCreateNumberRouteModel
+    public class BulkCreateNumberRouteModel
     {
-        public MultiCreateNumberRouteModel()
+        public BulkCreateNumberRouteModel()
         {
             PhoneNumbers = new List<long>();
             Destination = new Destination();

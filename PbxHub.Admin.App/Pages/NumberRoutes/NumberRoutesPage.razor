@@ -14,7 +14,7 @@
     <MudItem xs="12" sm="6">
         <MudButtonGroup Variant="Variant.Outlined" Color="Color.Info" >
             <MudButton StartIcon="@Icons.Material.Outlined.Add">New Number Route</MudButton>
-            <MudMenu Icon="@Icons.Material.Filled.ArrowDropDown" Direction="Direction.Bottom" OffsetY="true">
+            <MudMenu Icon="@Icons.Material.Filled.ArrowDropDown" Direction="Direction.Right" OffsetY="true">
                 <MudMenuItem OnClick="@(() => GotoNewURL())">Single Phone Number</MudMenuItem>
                 <MudMenuItem OnClick="@(() => GotoNewURL(isMultiple: true))">Mutliple Phone Numbers</MudMenuItem>
             </MudMenu>
