@@ -1,4 +1,3 @@
-using System;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Collections.Generic;
@@ -223,10 +222,11 @@ namespace PbxHubApi.Controllers
         }
 
         [HttpPost("{clientId:int}/CreateMultiple")]
-        public Task<ActionResult<NumberRoute>> CreateMultiple(
+        public async Task<ActionResult<NumberRoute>> CreateMultiple(
             [FromRoute] int clientId, [FromBody] BulkCreateNumberRoute numberRoutes)
         {
-            throw new NotImplementedException();
+            var response = await _nrs.CreateNumberRoutes(clientId, numberRoutes);
+            return Ok(response);
         }
     }
 }
