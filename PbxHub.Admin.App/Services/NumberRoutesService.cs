@@ -12,14 +12,29 @@ namespace PbxHub.Admin.App.Services
 {
     public interface INumberRoutesService
     {
-        public Task<Response<NumberRoute>> CreateNumberRouteAsync(int clientId, NumberRoute numberRoute);
-        public Task<Response<NumberRoute>> GetNumberRouteAsync(int numberRouteId);
-        public Task<Response<NumberRoute>> UpdateNumberRouteAsync(int numberRouteId, NumberRoute numberRoute);
-        public Task DeleteNumberRouteAsync(int numberRouteId);
-        public Task<PagedResponse<List<PhoneNumber>>> GetPhoneNumbersAsync(int clientId, ListParameters param);
-        public Task<PagedResponse<List<UserLite>>> GetFirstUsersAsync(int clientId, ListParameters param);
-        public Task<Response> BulkAssignCallerIdPoolAsync(int clientId, List<int> numberRouteIds, int callerIdPoolId);
-        public Task<Response> BulkAssignCallFlowAsync(int clientId, List<int> numberRouteIds, int id);
+        public Task<Response<NumberRoute>> CreateNumberRouteAsync(
+            int clientId, NumberRoute numberRoute);
+
+        public Task<Response<NumberRoute>> GetNumberRouteAsync(
+            int numberRouteId);
+
+        public Task<Response<NumberRoute>> UpdateNumberRouteAsync(
+            int numberRouteId, NumberRoute numberRoute);
+
+        public Task DeleteNumberRouteAsync(
+            int numberRouteId);
+
+        public Task<PagedResponse<List<PhoneNumber>>> GetPhoneNumbersAsync(
+            int clientId, ListParameters param);
+
+        public Task<PagedResponse<List<UserLite>>> GetFirstUsersAsync(
+            int clientId, ListParameters param);
+
+        public Task<Response> BulkAssignCallerIdPoolAsync(
+            int clientId, List<int> numberRouteIds, int callerIdPoolId);
+
+        public Task<Response> BulkAssignCallFlowAsync(
+            int clientId, List<int> numberRouteIds, int id);
     }
 
     public class NumberRoutesService : INumberRoutesService
@@ -32,29 +47,43 @@ namespace PbxHub.Admin.App.Services
             _httpClient = httpClient;
         }
 
-        public async Task<Response<NumberRoute>> CreateNumberRouteAsync(int clientId, NumberRoute numberRoute)
-            => await _httpClient.PostJsonAsync<Response<NumberRoute>>(NumberRoutesEndpoints.Create(clientId), numberRoute);
+        public async Task<Response<NumberRoute>> CreateNumberRouteAsync(
+            int clientId, NumberRoute numberRoute)
+            => await _httpClient.PostJsonAsync<Response<NumberRoute>>(
+                NumberRoutesEndpoints.Create(clientId), numberRoute);
 
-        public async Task<Response<NumberRoute>> GetNumberRouteAsync(int numberRouteId)
-            => await _httpClient.GetJsonAsync<Response<NumberRoute>>(NumberRoutesEndpoints.Get(numberRouteId));
+        public async Task<Response<NumberRoute>> GetNumberRouteAsync(
+            int numberRouteId)
+            => await _httpClient.GetJsonAsync<Response<NumberRoute>>(
+                NumberRoutesEndpoints.Get(numberRouteId));
 
-        public async Task<Response<NumberRoute>> UpdateNumberRouteAsync(int numberRouteId, NumberRoute numberRoute)
-            => await _httpClient.PutJsonAsync<Response<NumberRoute>>(NumberRoutesEndpoints.Get(numberRouteId), numberRoute);
+        public async Task<Response<NumberRoute>> UpdateNumberRouteAsync(
+            int numberRouteId, NumberRoute numberRoute)
+            => await _httpClient.PutJsonAsync<Response<NumberRoute>>(
+                NumberRoutesEndpoints.Update(numberRouteId), numberRoute);
 
-        public async Task DeleteNumberRouteAsync(int numberRouteId)
-            => await _httpClient.DeleteAsync(NumberRoutesEndpoints.Get(numberRouteId));
+        public async Task DeleteNumberRouteAsync(
+            int numberRouteId)
+            => await _httpClient.DeleteAsync(
+                NumberRoutesEndpoints.Delete(numberRouteId));
 
-        public async Task<PagedResponse<List<PhoneNumber>>> GetPhoneNumbersAsync(int clientId, ListParameters param)
-            => await _httpClient.GetJsonAsync<PagedResponse<List<PhoneNumber>>>(NumberRoutesEndpoints.GetEligiblePhoneNumbers(clientId, param));
+        public async Task<PagedResponse<List<PhoneNumber>>> GetPhoneNumbersAsync(
+            int clientId, ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<PhoneNumber>>>(
+                NumberRoutesEndpoints.GetEligiblePhoneNumbers(clientId, param));
 
-        public async Task<PagedResponse<List<UserLite>>> GetFirstUsersAsync(int clientId, ListParameters param)
-            => await _httpClient.GetJsonAsync<PagedResponse<List<UserLite>>>(NumberRoutesEndpoints.GetEligibleFirstUsers(clientId, param));
+        public async Task<PagedResponse<List<UserLite>>> GetFirstUsersAsync(
+            int clientId, ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<UserLite>>>(
+                NumberRoutesEndpoints.GetEligibleFirstUsers(clientId, param));
 
-        public async Task<Response> BulkAssignCallerIdPoolAsync(int clientId, List<int> numberRouteIds, int callerIdPoolId)
+        public async Task<Response> BulkAssignCallerIdPoolAsync(
+            int clientId, List<int> numberRouteIds, int callerIdPoolId)
             => await _httpClient.PutJsonAsync<Response>(
                 NumberRoutesEndpoints.BulkAssignCallerIdPool(clientId, callerIdPoolId), numberRouteIds);
 
-        public async Task<Response> BulkAssignCallFlowAsync(int clientId, List<int> numberRouteIds, int callFlowId)
+        public async Task<Response> BulkAssignCallFlowAsync(
+            int clientId, List<int> numberRouteIds, int callFlowId)
             => await _httpClient.PutJsonAsync<Response>(
                 NumberRoutesEndpoints.BulkAssignCallFlow(clientId, callFlowId), numberRouteIds);
     }

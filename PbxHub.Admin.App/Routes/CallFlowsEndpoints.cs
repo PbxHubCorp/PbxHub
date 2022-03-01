@@ -14,6 +14,12 @@
         public static string Get(int callFlowId) =>
             $"{CallFlowsApiUrlBase}/{callFlowId}";
 
+        public static string Update(int callFlowId) =>
+            $"{CallFlowsApiUrlBase}/{callFlowId}";
+
+        public static string Delete(int callFlowId) =>
+            $"{CallFlowsApiUrlBase}/{callFlowId}";
+
         public static string CreateExtension(int callFlowId) =>
             $"{ExtensionsApiUrlBase}/{callFlowId}";
 

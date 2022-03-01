@@ -8,7 +8,12 @@
 
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
 
     <MudItem xs="12" Class="sub-content">
@@ -16,6 +21,7 @@
         {
             <DataLoading />
         }
+
         <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
             <ClientEdit ClientModel="@Client"
                         Permission="@UserRole.Administrator"

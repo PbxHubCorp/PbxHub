@@ -24,10 +24,8 @@
     }
 </MudDrawerContainer>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [CascadingParameter] public MainLayout Layout { get; set; }
 
     private Color GetColor(NotificationType type)
     {

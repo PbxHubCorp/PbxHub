@@ -9,17 +9,18 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IWebHostEnvironment WebHostEnvironment
-@inject IJSRuntime JSRuntime
-@inject IClientsService ClientsService
-@inject ISoundFilesService SoundFilesService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
 
 <MudGrid>
     <MudItem xs="12" sm="6">
         <InputFile id="uploadFile" OnChange="@((e) => OnUploadNewFileHandler(e))" hidden />
-        <MudButton HtmlTag="label" Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" for="uploadFile">Upload New Sound</MudButton>
+
+        <MudButton HtmlTag="label"
+                   Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   for="uploadFile">
+            Upload New Sound
+        </MudButton>
     </MudItem>
 
     <MudItem xs="12">
@@ -31,21 +32,37 @@
         {
             <DataLoading />
         }
-        <SoundFileList ClientId="@ClientId" SoundFiles="@SoundFiles"
-                       TotalItems="@TotalItems"  ToolTips="@ToolTips"
-                       OnEditSound="EditSound" OnPlaySound="PlaySound"
-                       OnPauseSound="PauseSound" OnDownloadSound="DownloadSound"
+        <SoundFileList ClientId="@ClientId"
+                       SoundFiles="@SoundFiles"
+                       TotalItems="@TotalItems"
+                       ToolTips="@ToolTips"
+                       OnEditSound="EditSound"
+                       OnPlaySound="PlaySound"
+                       OnPauseSound="PauseSound"
+                       OnDownloadSound="DownloadSound"
                        OnDeleteSoundFile="DeleteSoundFile"
                        OnReloadTable="ReloadTable" />
     </MudItem>
 
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
+
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
+@code {
+    [Inject] private IWebHostEnvironment WebHostEnvironment { get; set; }
+
+    [Inject] private IJSRuntime JSRuntime { get; set; }
+
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private ISoundFilesService SoundFilesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
     [CascadingParameter]
     public MainLayout Layout { get; set; }
 

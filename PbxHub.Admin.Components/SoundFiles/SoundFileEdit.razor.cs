@@ -12,26 +12,19 @@ namespace PbxHub.Admin.Components.SoundFiles
 {
     public partial class SoundFileEdit
     {
-        [Parameter]
-        public SoundFile SoundFileModel { get; set; }
+        [Parameter] public SoundFile SoundFileModel { get; set; }
 
-        [Parameter]
-        public AutoAttendant AutoAttendant { get; set; }
+        [Parameter] public AutoAttendant AutoAttendant { get; set; }
 
-        [Parameter]
-        public EventCallback OnSelectAutoAttendant { get; set; }
+        [Parameter] public EventCallback OnSelectAutoAttendant { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, GreetingType)> OnAssignToAutoAttendant { get; set; }
+        [Parameter] public EventCallback<(int, GreetingType)> OnAssignToAutoAttendant { get; set; }
 
-        [Parameter]
-        public EventCallback<string> OnPlaySound { get; set; }
+        [Parameter] public EventCallback<string> OnPlaySound { get; set; }
 
-        [Parameter]
-        public EventCallback OnPauseSound { get; set; }
+        [Parameter] public EventCallback OnPauseSound { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

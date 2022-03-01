@@ -1,7 +1,5 @@
 ﻿@using PbxHub.Common.AutoAttendant
 
-@inject IClientsService ClientsService 
-
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">AutoAttendant List</MudText>
@@ -15,7 +13,8 @@
         }
         <EligibleAutoAttendantList AutoAttendants="@AutoAttendants"
                                    SelectedAutoAttendants="@SelectedAutoAttendants"
-                                   TotalItems="@TotalItems" IsMultiple="@IsMultiple"
+                                   TotalItems="@TotalItems"
+                                   IsMultiple="@IsMultiple"
                                    OnSelectedAutoAttendants="SelectAutoAttendants"
                                    OnReloadTable="ReloadTable" />
 
@@ -23,28 +22,25 @@
     </DialogContent>
 
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int ClientId { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [Parameter]
-    public List<int> AutoAttendantIds { get; set; }
+    [Parameter] public int ClientId { get; set; }
 
-    [Parameter]
-    public bool IsMultiple { get; set; }
+    [Parameter] public List<int> AutoAttendantIds { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [Parameter] public bool IsMultiple { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
     private int TotalItems { get; set; }

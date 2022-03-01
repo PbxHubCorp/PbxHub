@@ -12,6 +12,12 @@ namespace PbxHub.Admin.App.Routes
         public static string Get(int autoAttendantId) =>
             $"{ApiUrlBase}/{autoAttendantId}";
 
+        public static string Update(int autoAttendantId) =>
+            $"{ApiUrlBase}/{autoAttendantId}";
+
+        public static string Delete(int autoAttendantId) =>
+            $"{ApiUrlBase}/{autoAttendantId}";
+
         public static string GetTemplate(int clientId) =>
             $"{ApiUrlBase}/Template/{clientId}";
 

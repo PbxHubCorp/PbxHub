@@ -18,6 +18,12 @@ namespace PbxHub.Admin.App.Routes
         public static string GetQueue(int queueId) =>
             $"{QueuesApirUrlBase}/{queueId}";
 
+        public static string UpdateQueue(int queueId) =>
+            $"{QueuesApirUrlBase}/{queueId}";
+
+        public static string DeleteQueue(int queueId) =>
+            $"{QueuesApirUrlBase}/{queueId}";
+
         public static string GetQueueTypes() =>
             $"{QueuesApirUrlBase}/QueueTypes";
 

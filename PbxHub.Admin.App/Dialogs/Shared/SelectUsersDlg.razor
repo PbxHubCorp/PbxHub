@@ -1,44 +1,46 @@
 ﻿@using PbxHub.Common.Users
 
-@inject IClientsService ClientsService
-
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">User List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EligibleUserList Users="@Users" SelectedUsers="@SelectedUsers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                          OnSelectedUsers="SelectUsers" OnReloadTable="ReloadTable" />
+        <EligibleUserList Users="@Users"
+                          SelectedUsers="@SelectedUsers"
+                          TotalItems="@TotalItems"
+                          IsMultiple="@IsMultiple"
+                          OnSelectedUsers="SelectUsers"
+                          OnReloadTable="ReloadTable" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int ClientId { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [Parameter]
-    public List<int> UserIds { get; set; }
+    [Parameter] public int ClientId { get; set; }
 
-    [Parameter]
-    public bool IsMultiple { get; set; }
+    [Parameter] public List<int> UserIds { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [Parameter] public bool IsMultiple { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<User> Users { get; set; } = new List<User>();
     private int TotalItems { get; set; }

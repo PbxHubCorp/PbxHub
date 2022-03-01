@@ -11,21 +11,22 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IAuthService AuthService
-@inject IUsersService UsersService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
+
         <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes"
                   AuthLevels="@AuthLevels" ToolTips="@ToolTips"
                   OnEditFollowMes="EditFollowMes"
@@ -36,23 +37,28 @@
                   OnEditUserPassword="EditUserPassword"
                   OnSaveUser="SaveUser"
                   OnDiscardUser="DiscardUser"
-                  OnViewQueues="ViewQueues"/>
+                  OnViewQueues="ViewQueues" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IAuthService AuthService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IUsersService UsersService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private User User { get; set; }
     private bool IsEditPage { get => Id > 0; }
@@ -68,7 +74,7 @@
         try
         {
             LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
-            AuthLevels = await AuthService. GetAuthLevelsAsync();
+            AuthLevels = await AuthService.GetAuthLevelsAsync();
             await InitUser();
         }
         catch (Exception ex)

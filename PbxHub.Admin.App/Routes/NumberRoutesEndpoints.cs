@@ -12,6 +12,12 @@ namespace PbxHub.Admin.App.Routes
         public static string Get(int numberRouteId) =>
             $"{ApiUrlBase}/{numberRouteId}";
 
+        public static string Update(int numberRouteId) =>
+            $"{ApiUrlBase}/{numberRouteId}";
+
+        public static string Delete(int numberRouteId) =>
+            $"{ApiUrlBase}/{numberRouteId}";
+
         public static string GetEligiblePhoneNumbers(int clientId, ListParameters param) =>
             $"{ApiUrlBase}/EligiblePhoneNumbers/{clientId}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";

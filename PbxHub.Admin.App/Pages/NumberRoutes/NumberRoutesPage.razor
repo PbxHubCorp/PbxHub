@@ -1,18 +1,17 @@
-﻿@using PbxHub.Admin.Components.NumberRoutes
-@using PbxHub.Common.NumberRoutes
+﻿@using PbxHub.Common.NumberRoutes
 
 @page "/client/{ClientId:int}/numberroutes"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IClientsService ClientsService
-@inject INumberRoutesService NumberRoutesService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number Route</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New Number Route
+        </MudButton>
     </MudItem>
 
     <MudItem xs="12">
@@ -24,8 +23,10 @@
         {
             <DataLoading />
         }
-        <NumberRouteList ClientId="@ClientId" NumberRoutes="@NumberRoutes"
-                         TotalItems="@TotalItems" ToolTips="@ToolTips"
+        <NumberRouteList ClientId="@ClientId"
+                         NumberRoutes="@NumberRoutes"
+                         TotalItems="@TotalItems"
+                         ToolTips="@ToolTips"
                          OnReloadTable="ReloadTable"
                          OnEditNumberRoute="EditNumberRoute"
                          OnDeleteNumberRoute="DeleteNumberRoute" />
@@ -34,16 +35,20 @@
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private INumberRoutesService NumberRoutesService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private List<NumberRoute> NumberRoutes { get; set; } = new List<NumberRoute>();
     private int TotalItems { get; set; }

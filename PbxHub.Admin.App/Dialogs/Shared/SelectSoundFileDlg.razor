@@ -1,7 +1,5 @@
 ﻿@using PbxHub.Common.Sounds
 
-@inject IClientsService ClientsService
-
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">Sound List</MudText>
@@ -23,25 +21,23 @@
     </DialogContent>
 
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int ClientId { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [Parameter]
-    public GreetingSound CurrentSound { get; set; }
+    [Parameter] public int ClientId { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [Parameter] public GreetingSound CurrentSound { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<SoundFile> SoundFiles { get; set; } = new List<SoundFile>();
     private int TotalItems { get; set; }

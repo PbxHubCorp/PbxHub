@@ -20,6 +20,12 @@ namespace PbxHub.Admin.App.Routes
         public static string Get(int clientId) =>
             $"{ApiUrlBase}/{clientId}";
 
+        public static string Update(int clientId) =>
+            $"{ApiUrlBase}/{clientId}";
+
+        public static string Delete(int clientId) =>
+            $"{ApiUrlBase}/{clientId}";
+
         public static string GetPermission(string email, string password) =>
             $"{ApiUrlBase}/Permission?Email={email}&Password={password}";
 

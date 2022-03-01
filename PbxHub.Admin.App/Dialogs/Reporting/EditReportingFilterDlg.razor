@@ -1,8 +1,6 @@
 ﻿@using PbxHub.Admin.Components.Reporting
 @using PbxHub.Common.Reporting
 
-@inject IToolTipService ToolTipService
-
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">@Title</MudText>
@@ -15,16 +13,18 @@
     </DialogContent>
 
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler">
             Submit
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
 @code {
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     [Parameter] public string Title { get; set; }

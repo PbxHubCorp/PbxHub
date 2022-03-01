@@ -7,8 +7,7 @@ namespace PbxHub.Admin.Components.ToolTips
 {
     public partial class EditToolTip
     {
-        [Parameter]
-        public ToolTip ToolTip { get; set; }
+        [Parameter] public ToolTip ToolTip { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }

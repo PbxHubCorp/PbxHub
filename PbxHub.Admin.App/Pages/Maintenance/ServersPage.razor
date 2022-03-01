@@ -44,11 +44,9 @@
 
     [Inject] private NavigationManager Nav { get; set; }
 
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+    [CascadingParameter] public MainLayout Layout { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [CascadingParameter] public Error Error { get; set; }
 
     private List<PbxServer> PbxServers { get; set; } = new List<PbxServer>();
     private int TotalItems { get; set; }

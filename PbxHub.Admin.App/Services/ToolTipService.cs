@@ -4,14 +4,13 @@ using System.Linq;
 using System.IO;
 using Newtonsoft.Json;
 using PbxHub.Common.ToolTip;
-using System.Threading.Tasks;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IToolTipService
     {
         public IEnumerable<string> GetCategories();
-        public (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText);
+        public (IEnumerable<ToolTip>, int) GetToolTips(ToolTipListParameters param);
         public bool UpdateToolTip(ToolTip toolTip);
         public IEnumerable<ToolTip> GetToolTipsByCategory(string category);
     }
@@ -36,13 +35,13 @@ namespace PbxHub.Admin.App.Services
             return categories;
         }
 
-        public (IEnumerable<ToolTip>, int) GetToolTips(string category, int pageNumber, int pageSize, string searchText)
+        public (IEnumerable<ToolTip>, int) GetToolTips(ToolTipListParameters param)
         {
             List<ToolTip> tooltips = new List<ToolTip>();
             int totalNumber = 0;
             string json = string.Empty;
 
-            if (category.ToLower() == "all")
+            if (param.Category.ToLower() == "all")
             {
                 DirectoryInfo d = new DirectoryInfo($"wwwroot/tooltips");
                 FileInfo[] files = d.GetFiles("*.json");
@@ -55,19 +54,19 @@ namespace PbxHub.Admin.App.Services
             }
             else
             {
-                tooltips.AddRange(GetToolTipsByCategory(category).ToList());
+                tooltips.AddRange(GetToolTipsByCategory(param.Category).ToList());
             }
 
-            if (string.IsNullOrEmpty(searchText) == false)
+            if (string.IsNullOrEmpty(param.SearchTerm) == false)
             {
                 tooltips = tooltips
-                    .FindAll(x => (x.name.ToLower().Contains(searchText.ToLower()) || x.description.ToLower().Contains(searchText.ToLower())));
+                    .FindAll(x => (x.name.ToLower().Contains(param.SearchTerm.ToLower()) || x.description.ToLower().Contains(param.SearchTerm.ToLower())));
             }
 
             totalNumber = tooltips.Count;
             tooltips = tooltips
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
+                .Skip((param.PageNumber - 1) * param.PageSize)
+                .Take(param.PageSize)
                 .ToList();
 
             return (tooltips, totalNumber);

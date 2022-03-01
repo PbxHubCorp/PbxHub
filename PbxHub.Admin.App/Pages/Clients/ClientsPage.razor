@@ -10,26 +10,41 @@
 <MudGrid>
     <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
         <MudItem xs="12" sm="6">
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Client</MudButton>
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Info"
+                       StartIcon="@Icons.Material.Outlined.Add"
+                       OnClick="GotoNewURL">
+                New Client
+            </MudButton>
         </MudItem>
+
         <MudItem xs="12">
             <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
         </MudItem>
+
     </AuthorizeView>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
+
         <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
-            <ClientList Clients="@Clients" TotalItems="@TotalItems"
-                        IsDeletePermission="true" ToolTips="@ToolTips"
+            <ClientList Clients="@Clients"
+                        TotalItems="@TotalItems"
+                        IsDeletePermission="true"
+                        ToolTips="@ToolTips"
                         OnReloadTable="@ReloadTable"
-                        OnEditClient="@EditClient" OnDeleteClient="@DeleteClient" />
+                        OnEditClient="@EditClient"
+                        OnDeleteClient="@DeleteClient" />
         </AuthorizeView>
+
         <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString() + ", " + UserRole.CustomerService.ToString())">
-            <ClientList Clients="@Clients" TotalItems="@TotalItems"
-                        IsDeletePermission="false" ToolTips="@ToolTips"
+            <ClientList Clients="@Clients"
+                        TotalItems="@TotalItems"
+                        IsDeletePermission="false"
+                        ToolTips="@ToolTips"
                         OnEditClient="EditClient"
                         OnReloadTable="@ReloadTable" />
         </AuthorizeView>

@@ -13,17 +13,14 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IWebHostEnvironment WebHostEnvironment
-@inject IJSRuntime JSRuntime
-@inject IAutoAttendantsService AutoAttendantsService
-@inject ISoundFilesService SoundFilesService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
 
     <MudItem xs="12" Class="sub-content">
@@ -55,25 +52,34 @@
                                 OnReloadTable="ReloadDigitRoutesTable" />
             </MudItem>
         </MudGrid>
-        
+
         <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
 
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IWebHostEnvironment WebHostEnvironment { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IJSRuntime JSRuntime { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IAutoAttendantsService AutoAttendantsService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private ISoundFilesService SoundFilesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public int Id { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
     private List<DigitRoute> DigitRoutes { get; set; } = new List<DigitRoute>();
@@ -190,7 +196,7 @@
             {
                 var response1 = await AutoAttendantsService.UpdateDigitRoutesAsync(AutoAttendant.id, DigitRoutes);
 
-                if(response1.Succeeded)
+                if (response1.Succeeded)
                 {
                     await Layout.AddNotification(response1.Message, NotificationType.Success);
                     Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");

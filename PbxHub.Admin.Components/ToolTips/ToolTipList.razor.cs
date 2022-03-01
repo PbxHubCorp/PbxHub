@@ -9,20 +9,15 @@ namespace PbxHub.Admin.Components.ToolTips
 {
     public partial class ToolTipList
     {
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public List<string> Categories { get; set; }
+        [Parameter] public List<string> Categories { get; set; }
 
-        [Parameter]
-        public EventCallback<ToolTip> OnEditToolTip { get; set; }
+        [Parameter] public EventCallback<ToolTip> OnEditToolTip { get; set; }
 
-        [Parameter]
-        public EventCallback<(string, int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ToolTipListParameters> OnReloadTable { get; set; }
 
         private MudTable<ToolTip> table;
         private string SearchText = null;
@@ -64,7 +59,15 @@ namespace PbxHub.Admin.Components.ToolTips
 
         private async Task<TableData<ToolTip>> OnReloadTableHandler(TableState state)
         {
-            await OnReloadTable.InvokeAsync((Category, state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ToolTipListParameters
+                {
+                    Category = Category,
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {

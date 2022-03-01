@@ -9,5 +9,11 @@
 
         public static string Get(int blockNumberId) =>
             $"{ApiUrlBase}/{blockNumberId}";
+
+        public static string Update(int blockNumberId) =>
+            $"{ApiUrlBase}/{blockNumberId}";
+
+        public static string Delete(int blockNumberId) =>
+            $"{ApiUrlBase}/{blockNumberId}";
     }
 }
