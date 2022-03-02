@@ -32,7 +32,9 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         private string _searchString;
         protected bool? ShowCompleted;
         protected bool? ShowArchived;
-        
+        protected bool ShowFilters;
+
+        protected void OnShowFilters() => ShowFilters = !ShowFilters;
         protected async Task<TableData<Campaign>> ServerReload(TableState state)
         {
             int totalItems = default;

@@ -12,6 +12,16 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
+        <MudDrawer @bind-Open="@ShowFilters" Anchor="Anchor.Right" Elevation="1" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary">
+            <MudDrawerHeader>
+                <MudText Typo="Typo.h6">Filters</MudText>
+                <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="@(OnShowFilters)"/>
+            </MudDrawerHeader>
+            <MudCheckBox T="bool?" Checked="@ShowCompleted" CheckedChanged="@(HandleShowCompletedCheckedChanged)" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
+            <MudCheckBox T="bool?" Checked="@ShowArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
+            <MudButton OnClick="@(OnResetFilters)">Reset Filters</MudButton>
+        </MudDrawer>
+        
         <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
                   Virtualize="true" Style="width:100%;"
                   Loading="true"
@@ -21,14 +31,11 @@
                 <MudText Typo="Typo.h6">Dialer Campaigns</MudText>
                 <MudSpacer/>
 
-                <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Class="d-flex justify-center" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
                               DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"/>
+                <MudSpacer/>
 
-                <MudSpacer/>
-                <MudCheckBox T="bool?" Checked="@ShowCompleted" CheckedChanged="@(HandleShowCompletedCheckedChanged)" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
-                <MudCheckBox T="bool?" Checked="@ShowArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
-                <MudSpacer/>
-                <MudButton OnClick="@(OnResetFilters)">Reset Filters</MudButton>
+                <MudIconButton Class="d-flex justify-end" Icon="@Icons.Material.Filled.FilterList" aria-label="Filters" OnClick="@(OnShowFilters)"/>
 
             </ToolBarContent>
 
