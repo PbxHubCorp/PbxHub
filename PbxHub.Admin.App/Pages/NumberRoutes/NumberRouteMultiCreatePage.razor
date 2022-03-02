@@ -1,5 +1,4 @@
 ﻿@page "/{ClientId:int}/numberroutes/new-multi"
-@using PbxHub.Common.Shared
 
 <MudGrid>
     <MudItem xs="12">
@@ -64,7 +63,7 @@
                                 <MudTooltip Text="@GetToolTip("Destination Name")">
                                     <MudTextField @bind-Value="@_model.DestinationName" Label="Destination Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
                                                   AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectDestination)"
-                                                  Disabled="@(DestinationTypeNameIs(DestinationTypes.Unassigned))">
+                                                  Disabled="@(ModelDestinationTypeNameIs("Unassigned"))">
                                     </MudTextField>
                                 </MudTooltip>
                             </MudItem>

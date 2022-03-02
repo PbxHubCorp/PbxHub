@@ -99,14 +99,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
             var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
 
-            if (tooltip == null)
-            {
-                return string.Empty;
-            }
-            else
-            {
-                return tooltip.description;
-            }
+            return tooltip == null ? string.Empty : tooltip.description;
         }
 
         private async Task OnSave()
@@ -116,18 +109,15 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             
             try
             {
-                // var numberRouteList = _model.PhoneNumbers
-                //     .Select(number => new NumberRoute
-                //     {
-                //         phoneNumber = number,
-                //         callerId = _model.CallerId,
-                //         callerIdPool = _model.CallerIdPool,
-                //         description = _model.Description,
-                //         destination = _model.Destination,
-                //         userFirst = _model.UserFirst
-                //     }).ToList();
-                
-                await NumberRoutesService.CreateNumberRoutes(ClientId, _model);
+                var response = await NumberRoutesService.CreateNumberRoutes(ClientId, _model);
+                if (!response.Succeeded)
+                {
+                    await NotificationService.OpenErrorAsync(response.Error);
+                }
+                else
+                {
+                    await NotificationService.OpenSuccessAsync(response.Message);
+                }
             }
             catch (Exception e)
             {
@@ -156,15 +146,15 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         private async Task OnSelectDestination()
         {
-            if (DestinationTypeNameIs(DestinationTypes.User))
+            if (ModelDestinationTypeNameIs("User"))
             {
                 await SelectUser();
             }
-            else if (DestinationTypeNameIs(DestinationTypes.AutoAttendant))
+            else if (ModelDestinationTypeNameIs("AutoAttendant"))
             {
                 await SelectAutoAttendant();
             }
-            else if (DestinationTypeNameIs(DestinationTypes.CallFlow))
+            else if (ModelDestinationTypeNameIs("CallFlow"))
             {
                 await SelectCallFlow();
             }
@@ -224,7 +214,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             var autoAttendantId = 0;
 
-            if (DestinationTypeNameIs(DestinationTypes.AutoAttendant))
+            if (ModelDestinationTypeNameIs("AutoAttendant"))
             {
                 autoAttendantId = _model.Destination.id;
             }
@@ -251,7 +241,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             var userId = 0;
 
-            if (DestinationTypeNameIs(DestinationTypes.User))
+            if (ModelDestinationTypeNameIs("User"))
             {
                 userId = _model.Destination.id;
             }
@@ -303,8 +293,8 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             }
         }
         
-        private bool DestinationTypeNameIs(DestinationTypes destinationType)
-            => string.Equals(_model.DestinationTypeName.ToLower(), destinationType.ToString(),
+        private bool ModelDestinationTypeNameIs(string destinationTypeName)
+            => string.Equals(_model.DestinationTypeName.ToLower(), destinationTypeName,
                 StringComparison.InvariantCultureIgnoreCase);
     }
 
