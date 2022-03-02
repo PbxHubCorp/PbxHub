@@ -664,7 +664,8 @@ namespace PbxHubApi.Services
             //
             //     }).ToList();
             //
-            if (!bulkCreateNumberRoute.PhoneNumbers.Any()) return Response.Failed("No Phone numbers proved with Number Route");
+            if (!bulkCreateNumberRoute.PhoneNumbers.Any()) 
+                return Response.Failed("No Phone numbers proved with Number Route");
             
             if (bulkCreateNumberRoute.UserFirst?.id == 0)
             {
@@ -683,29 +684,18 @@ namespace PbxHubApi.Services
             
             try
             {
-                //create clone to base from for if/else routes
-                var numberPoolClone = new NumberPool()
+                //create model to clone from for if/else routes below
+                var numberPoolBaseModel = new NumberPool()
                 {
                     CallerId = bulkCreateNumberRoute.CallerId,
                     ClientId = clientId,
-                    Description = !string.IsNullOrEmpty(bulkCreateNumberRoute.Description) ? bulkCreateNumberRoute.Description.Trim().WithMaxLength(20) : default
+                    Description = !string.IsNullOrEmpty(bulkCreateNumberRoute.Description) ? bulkCreateNumberRoute.Description.Trim().WithMaxLength(20) : default,
+                    NumberPoolNameId = bulkCreateNumberRoute.CallerIdPool != default ? bulkCreateNumberRoute.CallerIdPool.PoolId : null
                 };
-                
-                if (bulkCreateNumberRoute.CallerIdPool != default)
-                {
-                    numberPoolClone.NumberPoolNameId = bulkCreateNumberRoute.CallerIdPool.PoolId;
-                }
                 
                 if (bulkCreateNumberRoute.UserFirst == null && bulkCreateNumberRoute.Destination != null)
                 {
-                    var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
-                        .Select(number =>
-                        {
-                            var numberPoolToAdd = numberPoolClone;
-                            numberPoolToAdd.AssignDate = DateTime.UtcNow;
-                            numberPoolToAdd.PhoneNumber = number;
-                            return numberPoolToAdd;
-                        }).ToList();
+                    var scopedNumberPoolClone = numberPoolBaseModel;
 
                     switch ((DestinationTypes)bulkCreateNumberRoute.Destination.Type.id)
                     {
@@ -719,7 +709,7 @@ namespace PbxHubApi.Services
 
                             if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
                             {
-                                numberPoolClone.DialPlanId = bulkCreateNumberRoute.Destination.id;
+                                scopedNumberPoolClone.DialPlanId = bulkCreateNumberRoute.Destination.id;
                             }
                             break;
                         case DestinationTypes.CallFlow:
@@ -729,7 +719,7 @@ namespace PbxHubApi.Services
 
                             if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
                             {
-                                numberPoolClone.DialPlanId = bulkCreateNumberRoute.Destination.id;
+                                scopedNumberPoolClone.DialPlanId = bulkCreateNumberRoute.Destination.id;
                             }
                             break;
                         case DestinationTypes.User:
@@ -739,13 +729,24 @@ namespace PbxHubApi.Services
 
                             if (user != null)
                             {
-                                numberPoolClone.UserId = bulkCreateNumberRoute.Destination.id;
+                                scopedNumberPoolClone.UserId = bulkCreateNumberRoute.Destination.id;
                             }
                             break;
                         default:
                             _logger.Error("Invalid Destiation Type {DestinationType}", bulkCreateNumberRoute.Destination.Type.id);
                             return Response.Failed("Invalid Destination Type");
                     }
+                    
+                    //select many from clone
+                    var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
+                        .Select(number =>
+                        {
+                            var numberPoolToAdd = scopedNumberPoolClone;
+                            numberPoolToAdd.AssignDate = DateTime.UtcNow;
+                            numberPoolToAdd.PhoneNumber = number;
+                            return numberPoolToAdd;
+                        }).ToList();
+                    
                     await _context.NumberPools.AddRangeAsync(numberPoolsToAdd);
                 }
                 else if (bulkCreateNumberRoute.UserFirst != null && bulkCreateNumberRoute.UserFirst.id != 0)
@@ -754,14 +755,16 @@ namespace PbxHubApi.Services
                         .FindAsync(bulkCreateNumberRoute.UserFirst.id); // check if user is real 
 
                     var dialplan = await _context.DialPlans
-                        .Where(x => x.DialPlanId == bulkCreateNumberRoute.Destination.id && x.Type == bulkCreateNumberRoute.Destination.Type.id)
+                        .Where(x => 
+                            bulkCreateNumberRoute.Destination != null &&  // TODO: What if Destination is null resulting in no dialplan?? aka: Type = Unassigned
+                            x.DialPlanId == bulkCreateNumberRoute.Destination.id && 
+                            x.Type == bulkCreateNumberRoute.Destination.Type.id)
                         .FirstOrDefaultAsync(); // check if dial plan is real
                     
-                    //TODO
                     var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
                         .Select(number =>
                         {
-                            var numberPoolToAdd = numberPoolClone;
+                            var numberPoolToAdd = numberPoolBaseModel;
                             numberPoolToAdd.DialPlanId = 96;
                             numberPoolToAdd.UserId = user.UserId;
                             numberPoolToAdd.AssignDate = DateTime.UtcNow;
@@ -769,11 +772,13 @@ namespace PbxHubApi.Services
                             return numberPoolToAdd;
                         }).ToList();
                     
-                    //A user cant have 2 user first entry's with different destinations unless we decide to append the string with dial plan id or something, Its not a huge issue but we need to check for an existing one here first...  also changing one will change them all
+                    //A user cant have 2 user first entry's with different destinations unless we decide to append the string with dial plan id or something,
+                    //Its not a huge issue but we need to check for an existing one here first...
+                    //also changing one will change them all
                     var uservartoadd = await _context.UserVariables
                         .Where(x => x.UserId == bulkCreateNumberRoute.UserFirst.id && x.VariableName == "userfirstdestination")
                         .FirstOrDefaultAsync();
-
+                    
                     if (uservartoadd == null)
                     {
                         uservartoadd = new UserVariable();
@@ -787,13 +792,16 @@ namespace PbxHubApi.Services
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
                         _context.Entry(uservartoadd).State = EntityState.Modified;
                     }
+                    
+                    //make sure this is supposed to be here
+                    // await _context.NumberPools.AddRangeAsync(numberPoolsToAdd);
                 }
                 else
                 {
                     var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
                         .Select(number =>
                         {
-                            var numberPoolToAdd = numberPoolClone;
+                            var numberPoolToAdd = numberPoolBaseModel;
                             numberPoolToAdd.PhoneNumber = number;
                             return numberPoolToAdd;
                         }).ToList();
@@ -804,12 +812,11 @@ namespace PbxHubApi.Services
                 
                 await _context.SaveChangesAsync();
 
-                // for returning an id
-                // return await GetNumberRouteById(toadd.NumberPoolId);
                 return Response.Success("Number Routes saved successfully!");
             }
             catch (Exception e)
             {
+                _logger.Error(e, "Failed to save number routes!");
                 return Response.Failed("Failed to save number routes!");
             }
         }
