@@ -18,9 +18,9 @@
             </MudDrawerHeader>
             <MudCheckBox T="bool?" Checked="@ShowCompleted" CheckedChanged="@(HandleShowCompletedCheckedChanged)" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
             <MudCheckBox T="bool?" Checked="@ShowArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
-            <div Class="d-flex flex-row justify-space-around align-center">
-                <MudButton StartIcon="@Icons.Filled.Undo" Color="Color.Primary" Variant="Variant.Outlined" OnClick="@(OnResetFilters)">Reset</MudButton>
-                <MudButton StartIcon="@Icons.Filled.Clear" Color="Color.Info" Variant="Variant.Outlined" OnClick="@(OnShowFilters)">Close</MudButton>
+            <div Class="d-flex justify-space-around">
+                <MudButton StartIcon="@Icons.Filled.Undo" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" OnClick="@(OnResetFilters)">Reset</MudButton>
+                <MudButton StartIcon="@Icons.Filled.Clear" Color="Color.Info" Variant="Variant.Outlined" Size="Size.Small" OnClick="@(OnShowFilters)">Close</MudButton>
             </div>
         </MudDrawer>
 
@@ -51,9 +51,8 @@
                 <MudTh>Archived</MudTh>
                 <MudTh>Has Run</MudTh>
                 <MudTh></MudTh>
-                <MudTh></MudTh>
             </HeaderContent>
-
+            
             <RowTemplate>
                 <MudTd DataLabel="Name">@(context.Name ?? "Not Available")</MudTd>
                 <MudTd DataLabel="ID">@context.Id</MudTd>
