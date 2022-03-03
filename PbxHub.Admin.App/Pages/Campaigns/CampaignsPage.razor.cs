@@ -28,7 +28,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected readonly int[] PageSizeOptions = { 5, 10, 25, 50, 100 };
         protected DeleteMessageBox MessageBox { get; set; }
         protected string MessageText { get; set; }
-        
+        protected bool IsLoading;
         private string _searchString;
         protected bool? ShowCompleted;
         protected bool? ShowArchived;
@@ -37,6 +37,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected void OnShowFilters() => ShowFilters = !ShowFilters;
         protected async Task<TableData<Campaign>> ServerReload(TableState state)
         {
+            IsLoading = true;
             int totalItems = default;
             var campaigns = new List<Campaign>();
             
@@ -62,15 +63,17 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 
                 campaigns = response.Data;
                 totalItems = response.TotalRecords;
-            
-                return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
+
+                
             }
             catch (Exception e)
             {
                 await Layout.AddNotification("A server error occurred. Unable to get campaigns!", NotificationType.Error);
                 Error.ProcessError(e);
-                return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
             }
+            
+            IsLoading = false;
+            return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
         }
         
         protected void OnResetFilters()

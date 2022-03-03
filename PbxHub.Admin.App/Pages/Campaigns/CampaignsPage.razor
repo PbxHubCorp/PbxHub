@@ -12,7 +12,7 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
-        <MudDrawer @bind-Open="@ShowFilters" Anchor="Anchor.Right" Elevation="1" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary">
+        <MudDrawer @bind-Open="@ShowFilters" Anchor="Anchor.End" Elevation="1" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary">
             <MudDrawerHeader>
                 <MudText Typo="Typo.h6">Filters</MudText>
             </MudDrawerHeader>
@@ -20,27 +20,28 @@
             <MudCheckBox T="bool?" Checked="@ShowArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
             <div Class="d-flex flex-row justify-space-around align-center">
                 <MudButton StartIcon="@Icons.Filled.Undo" Color="Color.Primary" Variant="Variant.Outlined" OnClick="@(OnResetFilters)">Reset</MudButton>
-                <MudButton  StartIcon="@Icons.Filled.Clear" Color="Color.Info" Variant="Variant.Outlined" OnClick="@(OnShowFilters)">Close</MudButton>
+                <MudButton StartIcon="@Icons.Filled.Clear" Color="Color.Info" Variant="Variant.Outlined" OnClick="@(OnShowFilters)">Close</MudButton>
             </div>
         </MudDrawer>
+
+        <MudPaper>
+            <MudGrid Class="p-4">
+                <MudItem xs="12" md="3"><MudText Typo="Typo.h6">Dialer Campaigns</MudText></MudItem>
+                <MudItem xs="10" md="8" Class="d-flex justify-center">
+                    <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                                  DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"/>
+                </MudItem>
+                <MudItem xs="2" md="1" Class="d-flex justify-center">
+                    <MudIconButton Icon="@Icons.Material.Filled.FilterList" aria-label="Filters" OnClick="@(OnShowFilters)"/>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
         
         <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" RowsPerPage="5"
                   Virtualize="true" Style="width:100%;"
-                  Loading="true"
+                  Loading="@IsLoading"
                   ServerData="@(new Func<TableState, Task<TableData<Campaign>>>(ServerReload))" @ref="Table">
-
-            <ToolBarContent>
-                <MudText Typo="Typo.h6">Dialer Campaigns</MudText>
-                <MudSpacer/>
-
-                <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Class="d-flex justify-center" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                              DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"/>
-                <MudSpacer/>
-
-                <MudIconButton Class="d-flex justify-end" Icon="@Icons.Material.Filled.FilterList" aria-label="Filters" OnClick="@(OnShowFilters)"/>
-
-            </ToolBarContent>
-
+            
             <HeaderContent>
                 <MudTh>Name</MudTh>
                 <MudTh>ID</MudTh>
