@@ -1,24 +1,18 @@
-﻿@using PbxHub.Common.NumberRoutes
-
-<MudDialog>
+﻿<MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">PhoneNumber List</MudText>
-        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line"/>
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleNumberList PhoneNumbers="@PhoneNumbers"
-                            SelectedNumbers="@SelectedNumbers"
-                            TotalItems="@TotalItems"
-                            IsMultiple="@IsMultiple"
-                            OnSelectedPhoneNumbers="SelectPhoneNumbers"
-                            OnReloadTable="ReloadTable" />
 
-        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+        <EligibleNumberList
+            ClientId="ClientId"
+            SelectedPhoneNumbers="@CurrentNumbers"
+            IsMultiple="@IsMultiple"
+            OnSelectedPhoneNumbers="SelectPhoneNumbers"/>
+
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line"/>
     </DialogContent>
 
     <DialogActions>
@@ -42,50 +36,18 @@
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<PhoneNumber> PhoneNumbers { get; set; } = new List<PhoneNumber>();
-    private int TotalItems { get; set; }
     private HashSet<PhoneNumber> SelectedNumbers { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<PhoneNumber>>(SelectedNumbers.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<PhoneNumber>(SelectedNumbers.Last()));
-        }
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok(SelectedNumbers.ToList())
+            : DialogResult.Ok(SelectedNumbers.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await NumberRoutesService.GetPhoneNumbersAsync(ClientId, param);
-
-            if (response.Succeeded)
-            {
-                PhoneNumbers = response.Data;
-                TotalItems = response.TotalRecords;
-
-                foreach (var number in CurrentNumbers)
-                {
-                    SelectedNumbers.Add(PhoneNumbers.Find(x => x.phoneNumber1 == number));
-                }
-            }
-        }
-        catch (Exception)
-        {
-        }
-        IsProcessing = false;
     }
 
     private void SelectPhoneNumbers(HashSet<PhoneNumber> phoneNumbers)
