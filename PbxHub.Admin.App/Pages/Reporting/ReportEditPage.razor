@@ -123,19 +123,18 @@
         IsProcessing = true;
         try
         {
-            var respone = IsEditPage
+            var response = IsEditPage
                 ? await ReportingService.UpdateReportAsync(Id, report)
                 : await ReportingService.CreateReportAsync(ClientId, report);
 
-            if (respone.Succeeded)
+            if (response.Succeeded)
             {
-                Report = respone.Data;
-                await Layout.AddNotification(respone.Message, NotificationType.Success);
+                Report = response.Data;
             }
-            else
-            {
-                await Layout.AddNotification(respone.Error, NotificationType.Error);
-            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {

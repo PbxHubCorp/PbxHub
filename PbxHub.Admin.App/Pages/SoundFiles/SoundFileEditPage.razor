@@ -126,14 +126,9 @@
         {
             var response = await AutoAttendantsService.AssignSoundAsync(autoAttendantId, type, SoundFile);
 
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {

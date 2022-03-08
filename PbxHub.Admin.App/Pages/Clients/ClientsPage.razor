@@ -98,7 +98,6 @@
             if (!response.Succeeded)
             {
                 await Layout.AddNotification(response.Error, NotificationType.Error);
-
             }
 
             TotalItems = response.TotalRecords;

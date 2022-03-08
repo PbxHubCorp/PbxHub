@@ -185,12 +185,11 @@
             {
                 AutoAttendant = response.Data;
                 StateHasChanged();
-                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
 
             if (!IsEditPage)
             {
@@ -198,13 +197,11 @@
 
                 if (response1.Succeeded)
                 {
-                    await Layout.AddNotification(response1.Message, NotificationType.Success);
                     Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
                 }
-                else
-                {
-                    await Layout.AddNotification(response1.Error, NotificationType.Error);
-                }
+
+                await Layout.AddNotification(response1.Succeeded ? response1.Message : response1.Error,
+                    response1.Succeeded ? NotificationType.Success : NotificationType.Error);
             }
         }
         catch (Exception ex)
@@ -281,11 +278,7 @@
 
             var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
 
-            if (!response.Succeeded)
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
-            else
+            if (response.Succeeded)
             {
                 var openFile = response.Data;
 
@@ -297,8 +290,11 @@
                 };
 
                 StateHasChanged();
-                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -315,11 +311,7 @@
         {
             var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
 
-            if (!response.Succeeded)
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
-            else
+            if (response.Succeeded)
             {
                 var closeFile = response.Data;
 
@@ -331,8 +323,11 @@
                 };
 
                 StateHasChanged();
-                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -446,13 +441,11 @@
                 if (response.Succeeded)
                 {
                     StateHasChanged();
-                    await Layout.AddNotification(response.Message, NotificationType.Success);
-                }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
                 }
 
+                await Layout.AddNotification(
+                    response.Succeeded ? response.Message : response.Error,
+                    response.Succeeded ? NotificationType.Success : NotificationType.Error);
             }
         }
         catch (Exception ex)

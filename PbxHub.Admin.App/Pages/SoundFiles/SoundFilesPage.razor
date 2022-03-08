@@ -134,12 +134,11 @@
             if (response.Succeeded)
             {
                 StateHasChanged();
-                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -215,7 +214,7 @@
 
             if (!response.Succeeded)
             {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
+                await Layout.AddNotification(response.Message, NotificationType.Error);
             }
             else
             {

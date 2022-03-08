@@ -109,17 +109,15 @@
         {
             var response = await UsersService.UpdateUserAsync(UserId, user);
 
-            if (!response.Succeeded)
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
-            else
+            if (response.Succeeded)
             {
                 User = response.Data;
-                await Layout.AddNotification(response.Message, NotificationType.Success);
+                StateHasChanged();
             }
 
-            StateHasChanged();
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {

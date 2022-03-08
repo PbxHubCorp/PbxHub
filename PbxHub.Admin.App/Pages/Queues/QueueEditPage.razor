@@ -155,12 +155,11 @@
             {
                 Queue = response.Data;
                 StateHasChanged();
-                await Layout.AddNotification(response.Message, NotificationType.Success);
             }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -217,14 +216,9 @@
         {
             var response = await QueuesService.AddQueueMembersAsync(Id, members.ToArray<User>());
 
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -253,14 +247,9 @@
         {
             var response = await QueuesService.UpdateQueueMemberAsync(member.queueMemberId, member);
 
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -339,14 +328,9 @@
         {
             var response = await QueuesService.AddQueueSupervisorsAsync(Id, supervisors.ToArray<User>());
 
-            if (response.Succeeded)
-            {
-                await Layout.AddNotification(response.Message, NotificationType.Success);
-            }
-            else
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {

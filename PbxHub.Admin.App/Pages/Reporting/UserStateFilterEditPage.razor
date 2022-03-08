@@ -250,7 +250,8 @@
                 ? await ReportingService.UpdateUserStateFilterAsync(Id, userState)
                 : await ReportingService.CreateUserStateFilterAsync(ClientId, userState);
 
-            await Layout.AddNotification(res.Succeeded ? res.Message : res.Error,
+            await Layout.AddNotification(
+                res.Succeeded ? res.Message : res.Error,
                 res.Succeeded ? NotificationType.Success : NotificationType.Error);
 
             if (res.Succeeded && !IsEditPage)
@@ -267,7 +268,8 @@
 
                 var response = await ReportingService.CreateFilterAsync(ClientId, filter);
 
-                await Layout.AddNotification(response.Succeeded ? response.Message : response.Error,
+                await Layout.AddNotification(
+                    response.Succeeded ? response.Message : response.Error,
                     response.Succeeded ? NotificationType.Success : NotificationType.Error);
 
                 Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/userstates/{_userState.stateId}");
