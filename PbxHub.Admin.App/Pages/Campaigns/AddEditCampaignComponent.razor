@@ -169,17 +169,17 @@
                     </MudForm>
                 </MudCardContent>
 
-                <MudCardActions>
+                <MudCardActions Class="d-flex align-center justify-center">
                     <MudGrid Spacing="2" Justify="Justify.Center">
-                        <MudItem >
-                            <MudButton Style="Width:115px;" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning"
+                        <MudItem>
+                            <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning"
                                        Disabled="AddEditModel.IsArchived"
                                        OnClick="@(async () => await OnSubmitHandler())">
                                 Save
                             </MudButton>
                         </MudItem>
-                        <MudItem >
-                            <MudButton Style="Width:115px;" Variant="Variant.Outlined" StartIcon="@Icons.Filled.Clear" Color="Color.Info"
+                        <MudItem>
+                            <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Filled.Clear" Color="Color.Info"
                                        OnClick="@(OnCancelHandler)">
                                 Cancel
                             </MudButton>
