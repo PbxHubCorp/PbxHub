@@ -214,7 +214,7 @@
 
             if (!response.Succeeded)
             {
-                await Layout.AddNotification(response.Message, NotificationType.Error);
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
             else
             {
