@@ -11,40 +11,54 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IAuthService AuthService
-@inject IUsersService UsersService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes" AuthLevels="@AuthLevels" ToolTips="@ToolTips" OnEditFollowMes="EditFollowMes" OnShowDids="ShowDids"
-                  OnEditSipPassword="EditSipPassword" OnSelectCallerId="SelectCallerId" OnSelectCallerIdPool="SelectCallerIdPool" OnEditUserPassword="EditUserPassword"
-                  OnSaveUser="SaveUser" OnDiscardUser="DiscardUser" OnViewQueues="ViewQueues"/>
+
+        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes"
+                  AuthLevels="@AuthLevels" ToolTips="@ToolTips"
+                  OnEditFollowMes="EditFollowMes"
+                  OnShowDids="ShowDids"
+                  OnEditSipPassword="EditSipPassword"
+                  OnSelectCallerId="SelectCallerId"
+                  OnSelectCallerIdPool="SelectCallerIdPool"
+                  OnEditUserPassword="EditUserPassword"
+                  OnSaveUser="SaveUser"
+                  OnDiscardUser="DiscardUser"
+                  OnViewQueues="ViewQueues" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IAuthService AuthService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IUsersService UsersService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private User User { get; set; }
     private bool IsEditPage { get => Id > 0; }
@@ -59,21 +73,9 @@
         ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
         try
         {
-            LicenseTypes = (await UsersService.GetLicenseTypes()).ToList();
-            AuthLevels = (await AuthService. GetAuthLevels()).ToList();
-            if (IsEditPage)
-            {
-                User = await UsersService.GetUser(Id);
-            }
-            else
-            {
-                User = new User();
-            }
-
-            if (User.licenseType == null)
-            {
-                User.licenseType = new LicenseType();
-            }
+            LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
+            AuthLevels = await AuthService.GetAuthLevelsAsync();
+            await InitUser();
         }
         catch (Exception ex)
         {
@@ -81,6 +83,34 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task InitUser()
+    {
+        if (!IsEditPage)
+        {
+            User = new User();
+            return;
+        }
+        else
+        {
+            var response = await UsersService.GetUserAsync(Id);
+            if (!response.Succeeded)
+            {
+                User = new User();
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+                return;
+            }
+            else
+            {
+                User = response.Data;
+            }
+        }
+
+        if (User.licenseType == null)
+        {
+            User.licenseType = new LicenseType();
+        }
     }
 
     private void GotoList()
@@ -182,7 +212,7 @@
         try
         {
             LoginInfo loginInfo = (LoginInfo)result.Data;
-            await AuthService.SetUserPassword(Id, loginInfo);
+            await AuthService.SetUserPasswordAsync(Id, loginInfo);
             await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
         }
         catch (Exception ex)
@@ -199,21 +229,20 @@
         try
         {
             string message = string.Empty;
-            if (IsEditPage)
+
+            var response = IsEditPage
+                ? await UsersService.UpdateUserAsync(Id, user)
+                : await UsersService.CreateUserAsync(ClientId, user);
+
+            if (response.Succeeded)
             {
-                var (_user, _message) = await UsersService.UpdateUser(Id, user);
-                User = _user;
-                message = _message;
+                User = response.Data;
                 StateHasChanged();
             }
-            else
-            {
-                var (_user, _message) = await UsersService.CreateUser(ClientId, user);
-                User = _user;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
-            }
-            await Layout.AddNotification(message, NotificationType.Success);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -228,14 +257,7 @@
         IsProcessing = true;
         try
         {
-            if (IsEditPage)
-            {
-                User = await UsersService.GetUser(Id);
-            }
-            else
-            {
-                User = new User();
-            }
+            await InitUser();
             StateHasChanged();
         }
         catch (Exception ex)

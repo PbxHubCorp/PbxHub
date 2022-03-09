@@ -6,34 +6,41 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IMaintenanceService MaintenanceService
-@inject IToolTipService ToolTipService 
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <MonitorStorageLocationEdit MonitorStorageLocationModel="@MonitorStorageLocation" ToolTips="@ToolTips"
-                                    OnSaveMonitorStorageLocation="SaveMonitorStorageLocation" OnDiscardMonitorStorageLocation="DiscardMonitorStorageLocation" />
+
+        <MonitorStorageLocationEdit MonitorStorageLocationModel="@MonitorStorageLocation"
+                                    ToolTips="@ToolTips"
+                                    OnSaveMonitorStorageLocation="SaveMonitorStorageLocation"
+                                    OnDiscardMonitorStorageLocation="DiscardMonitorStorageLocation" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
 
     private MonitorStorageLocation MonitorStorageLocation { get; set; }
     private bool IsEditPage { get => Id > 0; }
@@ -44,24 +51,37 @@
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("MonitorStorages")).ToList();
+        await InitMonitor();
+        IsProcessing = false;
+    }
+
+    private async Task InitMonitor()
+    {
         try
         {
             if (IsEditPage)
             {
-                MonitorStorageLocation = await MaintenanceService.GetMonitorStorageLocation(Id);
+                var response = await MaintenanceService.GetMonitorAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    MonitorStorageLocation = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
             }
-            else
-            {
-                MonitorStorageLocation = new MonitorStorageLocation();
-                MonitorStorageLocation.entryDate = DateTime.UtcNow;
-            }
+
+            MonitorStorageLocation = new MonitorStorageLocation();
+            MonitorStorageLocation.entryDate = DateTime.UtcNow;
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private void GotoList()
@@ -74,22 +94,19 @@
         IsProcessing = true;
         try
         {
-            string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await MaintenanceService.UpdateMonitorAsync(Id, monitorStorageLocation)
+                : await MaintenanceService.CreateMonitorAsync(monitorStorageLocation);
+
+            if (response.Succeeded)
             {
-                var (_monitorStorageLocation, _message) = await MaintenanceService.UpdateMonitorStorageLocation(Id, monitorStorageLocation);
-                MonitorStorageLocation = _monitorStorageLocation;
-                message = _message;
+                MonitorStorageLocation = response.Data;
                 StateHasChanged();
             }
-            else
-            {
-                var (_monitorStorageLocation, _message) = await MaintenanceService.CreateMonitorStorageLocation(monitorStorageLocation);
-                MonitorStorageLocation = _monitorStorageLocation;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}locations/{MonitorStorageLocation.monitorStorageLocationId}");
-            }
-            await Layout.AddNotification(message, NotificationType.Success);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -102,24 +119,8 @@
     private async Task DiscardMonitorStorageLocation()
     {
         IsProcessing = true;
-        try
-        {
-            if (IsEditPage)
-            {
-                MonitorStorageLocation = await MaintenanceService.GetMonitorStorageLocation(Id);
-            }
-            else
-            {
-                MonitorStorageLocation = new MonitorStorageLocation();
-                MonitorStorageLocation.entryDate = DateTime.UtcNow;
-            }
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
+        await InitMonitor();
+        StateHasChanged();
         IsProcessing = false;
     }
 }

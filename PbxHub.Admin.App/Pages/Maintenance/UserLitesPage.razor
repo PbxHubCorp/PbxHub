@@ -6,35 +6,46 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IUsersService UserService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New User</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New User
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <UserLiteList Users="Users" TotalItems="@TotalItems" ToolTips="@ToolTips" OnEditUser="EditUser"
-                      OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+
+        <UserLiteList Users="Users"
+                      TotalItems="@TotalItems"
+                      ToolTips="@ToolTips"
+                      OnEditUser="EditUser"
+                      OnReloadTable="ReloadTable" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IUsersService UsersService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
 
     private List<UserLite> Users { get; set; } = new List<UserLite>();
     private int TotalItems { get; set; }
@@ -47,14 +58,20 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (users, totalItems) = await UserService.GetUsers(pageNumber, pageSize, searchText);
-            Users = users.ToList();
-            TotalItems = totalItems;
+            var response = await UsersService.GetUsersAsync(param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+
+            Users = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {

@@ -5,38 +5,49 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IMaintenanceService MaintenanceService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New StaticPeer</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New StaticPeer
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <StaticPeerList StaticPeers="@StaticPeers" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                        OnEditStaticPeer="EditStaticPeer" OnDeleteStaticPeer="DeleteStaticPeer"
-                        OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+
+        <StaticPeerList StaticPeers="@StaticPeers"
+                        TotalItems="@TotalItems"
+                        ToolTips="@ToolTips"
+                        OnEditStaticPeer="EditStaticPeer"
+                        OnDeleteStaticPeer="DeleteStaticPeer"
+                        OnReloadTable="ReloadTable" />
     </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
 
     private List<StaticPeer> StaticPeers { get; set; } = new List<StaticPeer>();
     private int TotalItems { get; set; }
@@ -51,14 +62,22 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (staticPeers, totalItems) = await MaintenanceService.GetStaticPeers(pageNumber, pageSize, searchText);
-            StaticPeers = staticPeers.ToList();
-            TotalItems = totalItems;
+            var response = await MaintenanceService.GetStaticPeersAsync(param);
+
+            if (response.Succeeded)
+            {
+                StaticPeers = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -90,7 +109,7 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.DeleteStaticPeer(staticPeer.staticPeerId);
+            await MaintenanceService.DeleteStaticPeerAsync(staticPeer.staticPeerId);
             await Layout.AddNotification("The StaticPeer was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

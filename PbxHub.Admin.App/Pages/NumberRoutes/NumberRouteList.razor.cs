@@ -1,47 +1,37 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Admin.App.Dialogs.Shared;
-using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Shared;
-using PbxHub.Admin.App.Wrapped;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.App.Pages.NumberRoutes
 {
     public partial class NumberRouteList
     {
-        [CascadingParameter]
-        public Error Error { get; set; }
+        [CascadingParameter] public Error Error { get; set; }
         
-        [Parameter]
-        public int ClientId { get; set; }
+        [Parameter] public int ClientId { get; set; }
 
-        [Parameter]
-        public List<NumberRoute> NumberRoutes { get; set; }
+        [Parameter] public List<NumberRoute> NumberRoutes { get; set; }
 
-        [Parameter]
-        public int TotalItems { get; set; }
+        [Parameter] public int TotalItems { get; set; }
 
-        [Parameter]
-        public EventCallback<NumberRoute> OnEditNumberRoute { get; set; }
+        [Parameter] public EventCallback<NumberRoute> OnEditNumberRoute { get; set; }
 
-        [Parameter]
-        public EventCallback<NumberRoute> OnDeleteNumberRoute { get; set; }
+        [Parameter] public EventCallback<NumberRoute> OnDeleteNumberRoute { get; set; }
 
-        [Parameter]
-        public EventCallback<(int, int, string)> OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
-        [Parameter]
-        public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public List<ToolTip> ToolTips { get; set; }
 
         [Inject] private IDialogService DialogService { get; set; }
         [Inject] private INumberRoutesService NumberRoutesService { get; set; }
@@ -106,7 +96,14 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         private async Task<TableData<NumberRoute>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync((state.Page + 1, state.PageSize, SearchText));
+            await OnReloadTable.InvokeAsync(
+                new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchTerm = SearchText
+                }
+            );
 
             switch (state.SortLabel)
             {
@@ -177,7 +174,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             {
 
                 var response =
-                    await NumberRoutesService.BulkAssignCallerIdPool(ClientId, numberRouteIds,
+                    await NumberRoutesService.BulkAssignCallerIdPoolAsync(ClientId, numberRouteIds,
                         selectedBulkCallerIdPoolId);
 
                 if (!response.Succeeded)
@@ -228,7 +225,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             var numberRouteIds = _selectedNumberRoutes.Select(x => x.numberRouteId).ToList();
             try
             {
-                var response = await NumberRoutesService.BulkAssignCallFlow(ClientId, numberRouteIds, selectedCallFlow.id);
+                var response = await NumberRoutesService.BulkAssignCallFlowAsync(ClientId, numberRouteIds, selectedCallFlow.id);
             
                 if (!response.Succeeded)
                 {

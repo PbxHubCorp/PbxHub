@@ -3,9 +3,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Wrapped;
-using PbxHub.Admin.App.Exceptions;
+using PbxHub.Admin.App.Routes;
 using PbxHub.Common.Queues;
 using PbxHub.Common.Users;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -13,35 +14,57 @@ namespace PbxHub.Admin.App.Services
     {
         #region Queue
 
-        Task<(Queue, string)> CreateQueue(int clientId, Queue queue);
-        Task<Queue> GetQueue(int queueId);
-        Task<(Queue, string)> UpdateQueue(int queueId, Queue queue);
-        Task DeleteQueue(int queueId);
-        Task<IEnumerable<QueueType>> GetQueueTypes();
+        public Task<Response<Queue>> CreateQueueAsync(
+            int clientId, Queue queue);
+
+        public Task<Response<Queue>> GetQueueAsync(
+            int queueId);
+
+        public Task<Response<Queue>> UpdateQueueAsync(
+            int queueId, Queue queue);
+
+        public Task DeleteQueueAsync(
+            int queueId);
+
+        public Task<Response<List<QueueType>>> GetQueueTypesAsync();
 
         #endregion
 
         #region QueueMember
 
-        Task<(IEnumerable<QueueMember>, int)> GetQueueMembers(int queueId, int pageNumber, int pageSize);
-        Task<IEnumerable<QueueMember>> GetQueueMembers(int queueId);
-        Task<(IEnumerable<QueueMember>, string)> AddQueueMembers(int queueId, User[] users);
-        Task<IEnumerable<User>> GetEligibleQueueMembers(int queueId);
-        Task<(IEnumerable<User>, int)> GetEligibleQueueMembers(int queueId, int pageNumber, int pageSize, string searchText);
-        Task<(QueueMember, string)> UpdateQueueMember(int memberId, QueueMember queueMember);
-        Task DeleteQueueMember(int memberId);
-        Task DeleteQueueMember(int queueId, int userId);
+        public Task<PagedResponse<List<QueueMember>>> GetQueueMembersAsync(
+            int queueId, ListParameters param);
+
+        public Task<Response<List<QueueMember>>> AddQueueMembersAsync(
+            int queueId, User[] users);
+
+        public Task<PagedResponse<List<User>>> GetEligibleQueueMembersAsync(
+            int queueId, ListParameters param);
+
+        public Task<Response<QueueMember>> UpdateQueueMemberAsync(
+            int memberId, QueueMember queueMember);
+
+        public Task DeleteQueueMemberAsync(
+            int memberId);
+
+        public Task DeleteQueueMemberAsync(
+            int queueId, int userId);
 
         #endregion
 
         #region QueueSupervisor
 
-        Task<(IEnumerable<QueueSupervisor>, int)> GetQueueSupervisors(int queueId, int pageNumber, int pageSize);
-        Task<IEnumerable<QueueSupervisor>> GetQueueSupervisors(int queueId);
-        Task<(IEnumerable<QueueSupervisor>, string)> AddQueueSupervisors(int queueId, User[] users);
-        Task<IEnumerable<User>> GetEligibleQueueSupervisors(int queueId);
-        Task<(IEnumerable<User>, int)> GetEligibleQueueSupervisors(int queueId, int pageNumber, int pageSize, string searchText);
-        Task DeleteQueueSupervisor(int supervisorId);
+        public Task<PagedResponse<List<QueueSupervisor>>> GetQueueSupervisorsAsync(
+            int queueId, ListParameters param);
+
+        public Task<Response<List<QueueSupervisor>>> AddQueueSupervisorsAsync(
+            int queueId, User[] users);
+
+        public Task<PagedResponse<List<User>>> GetEligibleQueueSupervisorsAsync(
+            int queueId, ListParameters param);
+
+        public Task DeleteQueueSupervisorAsync(
+            int supervisorId);
 
         #endregion
     }
@@ -58,231 +81,87 @@ namespace PbxHub.Admin.App.Services
 
         #region Queue
 
-        public async Task<(Queue, string)> CreateQueue(int clientId, Queue queue)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<Queue>>(
-                $"/api/Queues/{clientId}",
-                queue);
+        public async Task<Response<Queue>> CreateQueueAsync(
+            int clientId, Queue queue)
+            => await _httpClient.PostJsonAsync<Response<Queue>>(
+                QueuesEndpoints.CreateQueue(clientId), queue);
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<Queue>> GetQueueAsync(
+            int queueId)
+            => await _httpClient.GetJsonAsync<Response<Queue>>(
+                QueuesEndpoints.GetQueue(queueId));
 
-            return (response.Data, response.Message);
-        }
+        public async Task<Response<Queue>> UpdateQueueAsync(
+            int queueId, Queue queue)
+            => await _httpClient.PutJsonAsync<Response<Queue>>(
+                QueuesEndpoints.UpdateQueue(queueId), queue);
 
-        public async Task<Queue> GetQueue(int queueId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<Queue>>(
-                $"/api/Queues/{queueId}");
+        public async Task DeleteQueueAsync(
+            int queueId)
+            => await _httpClient.DeleteAsync(
+                QueuesEndpoints.DeleteQueue(queueId));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(Queue, string)> UpdateQueue(int queueId, Queue queue)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<Queue>>(
-                $"/api/Queues/{queueId}",
-                queue);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteQueue(int queueId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/Queues/{queueId}");
-        }
-
-        public async Task<IEnumerable<QueueType>> GetQueueTypes()
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<QueueType>>>(
-                $"/api/Queues/QueueTypes");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
+        public async Task<Response<List<QueueType>>> GetQueueTypesAsync()
+            => await _httpClient.GetJsonAsync<Response<List<QueueType>>>(
+                QueuesEndpoints.GetQueueTypes());
 
         #endregion
 
         #region QueueMember
 
-        public async Task<(IEnumerable<QueueMember>, int)> GetQueueMembers(int queueId, int pageNumber, int pageSize)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<QueueMember>>>(
-                $"/api/Queues/Members/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}");
+        public async Task<PagedResponse<List<QueueMember>>> GetQueueMembersAsync(
+            int queueId, ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<QueueMember>>>(
+                QueuesEndpoints.GetMembers(queueId, param));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<List<QueueMember>>> AddQueueMembersAsync(
+            int queueId, User[] users)
+            => await _httpClient.PostJsonAsync<Response<List<QueueMember>>>(
+                QueuesEndpoints.AddMember(queueId), users);
 
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<PagedResponse<List<User>>> GetEligibleQueueMembersAsync(
+            int queueId, ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<User>>>(
+                QueuesEndpoints.GetEligibleMembers(queueId, param));
 
-        public async Task<IEnumerable<QueueMember>> GetQueueMembers(int queueId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<QueueMember>>>(
-                $"/api/Queues/Members/{queueId}");
+        public async Task<Response<QueueMember>> UpdateQueueMemberAsync(
+            int memberId, QueueMember queueMember)
+            => await _httpClient.PutJsonAsync<Response<QueueMember>>(
+                QueuesEndpoints.GetQueueMember(memberId), queueMember);
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-            return response.Data;
-        }
+        public async Task DeleteQueueMemberAsync(
+            int memberId)
+            => await _httpClient.DeleteAsync(
+                QueuesEndpoints.DeleteMember(memberId));
 
-        public async Task<(IEnumerable<QueueMember>, string)> AddQueueMembers(int queueId, User[] users)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<IEnumerable<QueueMember>>>(
-                $"/api/Queues/Members/{queueId}", users);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-            return (response.Data, response.Message);
-        }
-
-        public async Task<IEnumerable<User>> GetEligibleQueueMembers(int queueId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<User>>>(
-                $"/api/Queues/EligibleMembers/{queueId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(IEnumerable<User>, int)> GetEligibleQueueMembers(int queueId, int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>(
-                $"/api/Queues/EligibleMembers/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.TotalRecords);
-        }
-
-        public async Task<(QueueMember, string)> UpdateQueueMember(int memberId, QueueMember queueMember)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<QueueMember>>(
-                $"/api/QueueMembers/{memberId}",
-                queueMember);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteQueueMember(int memberId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/Queues/Members/{memberId}");
-        }
-
-        public async Task DeleteQueueMember(int queueId, int userId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/Queues/Members/{queueId}/{userId}");
-        }
+        public async Task DeleteQueueMemberAsync(
+            int queueId, int userId)
+            => await _httpClient.DeleteAsync(
+                QueuesEndpoints.DeleteMember(queueId, userId));
 
         #endregion
 
         #region QueueSupervisor
 
-        public async Task<(IEnumerable<QueueSupervisor>, int)> GetQueueSupervisors(int queueId, int pageNumber, int pageSize)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<QueueSupervisor>>>(
-                $"/api/Queues/Supervisors/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}");
+        public async Task<PagedResponse<List<QueueSupervisor>>> GetQueueSupervisorsAsync(
+            int queueId, ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<QueueSupervisor>>>(
+                QueuesEndpoints.GetSupervisors(queueId, param));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<List<QueueSupervisor>>> AddQueueSupervisorsAsync(
+            int queueId, User[] users)
+            => await _httpClient.PostJsonAsync<Response<List<QueueSupervisor>>>(
+                QueuesEndpoints.AddSupervisor(queueId), users);
 
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<PagedResponse<List<User>>> GetEligibleQueueSupervisorsAsync(
+            int queueId, ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<User>>>(
+                QueuesEndpoints.GetEligibleSupervisors(queueId, param));
 
-        public async Task<IEnumerable<QueueSupervisor>> GetQueueSupervisors(int queueId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<QueueSupervisor>>>(
-                $"/api/Queues/Supervisors/{queueId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(IEnumerable<QueueSupervisor>, string)> AddQueueSupervisors(int queueId, User[] users)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<IEnumerable<QueueSupervisor>>>(
-                $"/api/Queues/Supervisors/{queueId}", users);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-            return (response.Data, response.Message);
-        }
-
-        public async Task<IEnumerable<User>> GetEligibleQueueSupervisors(int queueId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<User>>>(
-                $"/api/Queues/EligibleSupervisors/{queueId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-            return response.Data;
-        }
-
-        public async Task<(IEnumerable<User>, int)> GetEligibleQueueSupervisors(int queueId, int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<User>>>(
-                $"/api/Queues/EligibleSupervisors/{queueId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.TotalRecords);
-        }
-
-        public async Task DeleteQueueSupervisor(int supervisorId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/Queues/Supervisors/{supervisorId}");
-        }
+        public async Task DeleteQueueSupervisorAsync(
+            int supervisorId)
+            => await _httpClient.DeleteAsync(
+                QueuesEndpoints.DeleteSupervisor(supervisorId));
 
         #endregion
     }

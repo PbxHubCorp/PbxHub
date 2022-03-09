@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Admin.App.Services;
 using PbxHub.Common.CallerIdPools;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.App.Pages.CallerIdPools
 {
@@ -32,12 +33,19 @@ namespace PbxHub.Admin.App.Pages.CallerIdPools
         {
             var callerIdPools = new List<CallerIdPool>();
             var totalItems = 0;
+
+            ListParameters param = new ListParameters
+            {
+                PageNumber = state.Page + 1,
+                PageSize = state.PageSize,
+                SearchTerm = _searchText
+            };
             
             try
             {
-                var response = await ClientsService.GetCallerIdPools(ClientId, state.Page + 1, state.PageSize, _searchText);
-                callerIdPools = response.Item1.ToList();
-                totalItems = response.Item2;
+                var response = await ClientsService.GetCallerIdPoolsAsync(ClientId, param);
+                callerIdPools = response.Data;
+                totalItems = response.TotalRecords;
                 
                 callerIdPools = state.SortLabel switch
                 {
@@ -52,7 +60,7 @@ namespace PbxHub.Admin.App.Pages.CallerIdPools
                     _selectedCallerIdPools.Add(callerId);
                 }
             }
-            catch (Exception _)
+            catch (Exception)
             {
                 // ignored
             }

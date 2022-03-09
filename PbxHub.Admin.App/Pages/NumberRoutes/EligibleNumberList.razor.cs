@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Admin.App.Services;
 using PbxHub.Common.NumberRoutes;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.App.Pages.NumberRoutes
 {
@@ -40,11 +41,20 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             _isLoading = true;
             var phoneNumbers = new List<PhoneNumber>();
             var totalItems = 0;
+
+            ListParameters param = new ListParameters
+            {
+                PageNumber = state.Page + 1,
+                PageSize = state.PageSize,
+                SearchTerm = _searchText
+            };
+
             try
             {
-                var response = await NumberRoutesService.GetEligiblePhoneNumbers(ClientId, state.Page + 1, state.PageSize, _searchText);
-                phoneNumbers = response.Item1.ToList();
-                totalItems = response.Item2;
+
+                var response = await NumberRoutesService.GetPhoneNumbersAsync(ClientId, param);
+                phoneNumbers = response.Data.ToList();
+                totalItems = response.TotalRecords;
 
                 phoneNumbers = state.SortLabel switch
                 {

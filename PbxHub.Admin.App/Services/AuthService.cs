@@ -9,19 +9,20 @@ using System.Threading.Tasks;
 using Blazored.LocalStorage;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Middlewares;
+using PbxHub.Admin.App.Routes;
 using PbxHub.Common.Auth;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IAuthService
     {
-        Task<bool> Login(LoginInfo loginInfo);
-        Task<string> RefreshToken(TokenRequest tokenRequest);
-        Task Logout();
-        Task<bool> ChangeTheme(int userId, bool darkMode);
-        Task<bool> ChangePassword(LoginInfo loginInfo);
-        Task<bool> SetUserPassword(int userId, LoginInfo loginInfo);
-        Task<IEnumerable<AuthLevel>> GetAuthLevels();
+        public Task<bool> LoginAsync(LoginInfo loginInfo);
+        public Task<string> RefreshTokenAsync(TokenRequest tokenRequest);
+        public Task LogoutAsync();
+        public Task<bool> ChangeThemeAsync(int userId, bool darkMode);
+        public Task<bool> ChangePasswordAsync(LoginInfo loginInfo);
+        public Task<bool> SetUserPasswordAsync(int userId, LoginInfo loginInfo);
+        public Task<List<AuthLevel>> GetAuthLevelsAsync();
     }
 
     public class AuthService : IAuthService
@@ -39,12 +40,12 @@ namespace PbxHub.Admin.App.Services
             _localStorageService = localStorageService;
         }
 
-        public async Task<bool> Login(LoginInfo loginInfo)
+        public async Task<bool> LoginAsync(LoginInfo loginInfo)
         {
             var loginAsJson = JsonSerializer.Serialize(loginInfo);
 
             var response = await _httpClient.PostAsync(
-                $"/api/Auth/Login",
+                AuthEndpoints.Login(),
                 new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
 
             if (!response.IsSuccessStatusCode)
@@ -71,12 +72,12 @@ namespace PbxHub.Admin.App.Services
             return true;
         }
 
-        public async Task<string> RefreshToken(TokenRequest tokenRequest)
+        public async Task<string> RefreshTokenAsync(TokenRequest tokenRequest)
         {
             var requestAsJson = JsonSerializer.Serialize(tokenRequest);
 
             var response = await _httpClient.PostAsync(
-                $"/api/Auth/RefreshToken",
+                AuthEndpoints.RefreshToken(),
                 new StringContent(requestAsJson, Encoding.UTF8, "application/json"));
 
             if (!response.IsSuccessStatusCode)
@@ -101,7 +102,7 @@ namespace PbxHub.Admin.App.Services
             return result.refreshToken;
         }
 
-        public async Task Logout()
+        public async Task LogoutAsync()
         {
             await _localStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_TOKEN);
             await _localStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_REFRESHTOKEN);
@@ -111,10 +112,10 @@ namespace PbxHub.Admin.App.Services
             _httpClient.DefaultRequestHeaders.Authorization = null;
         }
 
-        public async Task<bool> ChangeTheme(int userId, bool darkMode)
+        public async Task<bool> ChangeThemeAsync(int userId, bool darkMode)
         {
             var response = await _httpClient.PostAsync(
-                $"/api/Auth/ChangeTheme/{userId}?darkMode={darkMode}",
+                AuthEndpoints.ChangeTheme(userId, darkMode),
                 null);
 
             if (!response.IsSuccessStatusCode)
@@ -139,32 +140,29 @@ namespace PbxHub.Admin.App.Services
             return true;
         }
 
-        public async Task<bool> ChangePassword(LoginInfo loginInfo)
+        public async Task<bool> ChangePasswordAsync(LoginInfo loginInfo)
         {
             var loginAsJson = JsonSerializer.Serialize(loginInfo);
 
             var response = await _httpClient.PostAsync(
-                $"/api/Auth/ChangePasswordUser",
+                AuthEndpoints.ChangePasswordUser(),
                 new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
 
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<bool> SetUserPassword(int userId, LoginInfo loginInfo)
+        public async Task<bool> SetUserPasswordAsync(int userId, LoginInfo loginInfo)
         {
             var loginAsJson = JsonSerializer.Serialize(loginInfo);
 
             var response = await _httpClient.PutAsync(
-                $"api/Auth/SetUserPassword/{userId}",
+                AuthEndpoints.SetUserPassword(userId),
                 new StringContent(loginAsJson, Encoding.UTF8, "application/json"));
 
             return response.IsSuccessStatusCode;
         }
 
-        public async Task<IEnumerable<AuthLevel>> GetAuthLevels()
-        {
-            return await _httpClient.GetJsonAsync<IEnumerable<AuthLevel>>(
-                $"api/Auth/AuthLevels");
-        }
+        public async Task<List<AuthLevel>> GetAuthLevelsAsync()
+            => await _httpClient.GetJsonAsync<List<AuthLevel>>(AuthEndpoints.GetAuthLevels());
     }
 }

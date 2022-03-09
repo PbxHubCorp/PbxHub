@@ -2,23 +2,38 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Routes;
 using PbxHub.Admin.App.Wrapped;
-using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common.Users;
 using PbxHub.Common.Queues;
+using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.App.Services
 {
     public interface IUsersService
     {
-        Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText);
-        Task<(User, string)> CreateUser(int clientId, User user);
-        Task<User> GetUser(int userId);
-        Task<(User, string)> UpdateUser(int userId, User user);
-        Task DeleteUser(int userId);
-        Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
-        Task<IEnumerable<LicenseType>> GetLicenseTypes();
-        Task<(IEnumerable<Queue>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
+        public Task<PagedResponse<List<UserLite>>> GetUsersAsync(
+            ListParameters param);
+
+        public Task<Response<User>> CreateUserAsync(
+            int clientId, User user);
+
+        public Task<Response<User>> GetUserAsync(
+            int userId);
+
+        public Task<Response<User>> UpdateUserAsync(
+            int userId, User user);
+
+        public Task DeleteUserAsync(
+            int userId);
+
+        public Task<Response<WebPhoneInfo>> GetWebPhoneInfoAsync(
+            int userId);
+
+        public Task<Response<List<LicenseType>>> GetLicenseTypesAsync();
+
+        public Task<PagedResponse<List<Queue>>> GetQueuesAsync(
+            int userId, ListParameters param);
     }
 
     public class UsersService : IUsersService
@@ -31,102 +46,43 @@ namespace PbxHub.Admin.App.Services
             _httpClient = httpClient;
         }
 
-        public async Task<(IEnumerable<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<UserLite>>>(
-                $"/api/Users?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
+        public async Task<PagedResponse<List<UserLite>>> GetUsersAsync(
+            ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<UserLite>>>(
+                UsersEndpoints.GetUsers(param));
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task<Response<User>> CreateUserAsync(
+            int clientId, User user)
+            => await _httpClient.PostJsonAsync<Response<User>>(
+                UsersEndpoints.Create(clientId), user);
 
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<Response<User>> GetUserAsync(
+            int userId)
+            => await _httpClient.GetJsonAsync<Response<User>>(
+                UsersEndpoints.Get(userId));
 
-        public async Task<(User, string)> CreateUser(int clientId, User user)
-        {
-            var response = await _httpClient.PostJsonAsync<Response<User>>(
-                $"/api/Users/{clientId}",
-                user);
+        public async Task<Response<User>> UpdateUserAsync(
+            int userId, User user)
+            => await _httpClient.PutJsonAsync<Response<User>>(
+                UsersEndpoints.Get(userId), user);
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
+        public async Task DeleteUserAsync(
+            int userId)
+            => await _httpClient.DeleteAsync(
+                UsersEndpoints.Get(userId));
 
-            return (response.Data, response.Message);
-        }
+        public async Task<Response<WebPhoneInfo>> GetWebPhoneInfoAsync(
+            int userId)
+            => await _httpClient.GetJsonAsync<Response<WebPhoneInfo>>(
+                UsersEndpoints.GetWebPhoneInfo(userId));
 
-        public async Task<User> GetUser(int userId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<User>>(
-                $"/api/Users/{userId}");
+        public async Task<Response<List<LicenseType>>> GetLicenseTypesAsync()
+            => await _httpClient.GetJsonAsync<Response<List<LicenseType>>>(
+                UsersEndpoints.GetLicenseTypes());
 
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(User, string)> UpdateUser(int userId, User user)
-        {
-            var response = await _httpClient.PutJsonAsync<Response<User>>(
-                $"/api/Users/{userId}",
-                user);
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-            return (response.Data, response.Message);
-        }
-
-        public async Task DeleteUser(int userId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/Users/{userId}");
-        }
-
-        public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<WebPhoneInfo>>(
-                $"/api/Users/WebPhoneInfo/{userId}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<IEnumerable<LicenseType>> GetLicenseTypes()
-        {
-            var response = await _httpClient.GetJsonAsync<Response<IEnumerable<LicenseType>>>(
-                $"/api/Users/LicenseTypes");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return response.Data;
-        }
-
-        public async Task<(IEnumerable<Queue>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText)
-        {
-            var response = await _httpClient.GetJsonAsync<PagedResponse<IEnumerable<Queue>>>(
-                $"/api/Users/Queues/{userId}?PageNumber={pageNumber}&PageSize={pageSize}&SearchText={searchText}");
-
-            if (!response.Succeeded)
-            {
-                throw new ResponseException(response.Error);
-            }
-
-            return (response.Data, response.TotalRecords);
-        }
+        public async Task<PagedResponse<List<Queue>>> GetQueuesAsync(
+            int userId, ListParameters param)
+            => await _httpClient.GetJsonAsync<PagedResponse<List<Queue>>>(
+                UsersEndpoints.GetUserQueues(userId, param));
     }
 }
