@@ -8,7 +8,7 @@ using PbxHub.Admin.App.Services;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.Shared;
 
-namespace PbxHub.Admin.App.Pages.NumberRoutes
+namespace PbxHub.Admin.App.Components.Shared
 {
     public partial class EligibleNumberList
     {
@@ -20,9 +20,6 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         [Parameter] public EventCallback<HashSet<PhoneNumber>> OnSelectedPhoneNumbers { get; set; }
 
-        
-        [Parameter] public EventCallback<(int, int, string)> OnReloadTable { get; set; }
-        
         [Inject] private INumberRoutesService NumberRoutesService { get; set; }
 
         private bool _isLoading = true;
@@ -51,7 +48,6 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
             try
             {
-
                 var response = await NumberRoutesService.GetPhoneNumbersAsync(ClientId, param);
                 phoneNumbers = response.Data.ToList();
                 totalItems = response.TotalRecords;

@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.Clients
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Clients
 
 <MudDialog>
     <TitleContent>
@@ -7,16 +8,10 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleClientList Clients="@Clients"
-                            SelectedClients="@SelectedClients"
-                            TotalItems="@TotalItems"
+        <EligibleClientList ClientId="@ClientId"
+                            SelectedIds="@CurrentClients"
                             IsMultiple="@IsMultiple"
-                            OnSelectedClients="SelectClients"
-                            OnReloadTable="@ReloadTable" />
+                            OnSelectedClients="SelectClients" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -32,61 +27,26 @@
 </MudDialog>
 
 @code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
-    [Parameter] public List<int> ClientIds { get; set; }
+    [Parameter] public List<int> CurrentClients { get; set; }
 
     [Parameter] public bool IsMultiple { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<Client> Clients { get; set; } = new List<Client>();
-    private int TotalItems { get; set; }
     private HashSet<Client> SelectedClients { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<Client>>(SelectedClients.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<Client>(SelectedClients.First()));
-        }
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<Client>>(SelectedClients.ToList())
+            : DialogResult.Ok<Client>(SelectedClients.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await ClientsService.GetClientsAsync(ClientId, param);
-
-            if (response.Succeeded)
-            {
-                Clients = response.Data;
-                TotalItems = response.TotalRecords;
-
-                foreach (var id in ClientIds)
-                {
-                    SelectedClients.Add(Clients.Find(x => x.clientId == id));
-                }
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
     }
 
     private void SelectClients(HashSet<Client> clients)

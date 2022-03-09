@@ -85,7 +85,7 @@
     {
         int ClientId = 0;
         List<int> ClientIds = new List<int>();
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["ClientIds"] = ClientIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentClients"] = ClientIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectClientsDlg>(null, parameters);
         var result = await dialog.Result;
 

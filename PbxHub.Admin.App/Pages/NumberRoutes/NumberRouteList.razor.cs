@@ -201,7 +201,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             // show selection dialog
             var dialogOptions = new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true };
-            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowIds"] = new List<int>(), ["IsMultiple"] = false };
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = new List<int>(), ["IsMultiple"] = false };
             var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters,dialogOptions);
             var result = await dialog.Result;
 

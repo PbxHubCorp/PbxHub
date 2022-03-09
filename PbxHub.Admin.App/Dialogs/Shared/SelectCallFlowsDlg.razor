@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.CallFlows
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.CallFlows
 
 <MudDialog>
     <TitleContent>
@@ -7,17 +8,10 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-
-        <EligibleCallFlowList CallFlows="@CallFlows"
-                              SelectedCallFlows="@SelectedCallFlows"
-                              TotalItems="@TotalItems"
+        <EligibleCallFlowList ClientId="@ClientId"
+                              SelectedIds="@CurrentCallFlows"
                               IsMultiple="@IsMultiple"
-                              OnSelectedCallFlows="SelectCallFlows"
-                              OnReloadTable="ReloadTable" />
+                              OnSelectedCallFlows="SelectCallFlows" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -33,62 +27,26 @@
 </MudDialog>
 
 @code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
-    [Parameter] public List<int> CallFlowIds { get; set; }
+    [Parameter] public List<int> CurrentCallFlows { get; set; }
 
     [Parameter] public bool IsMultiple { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
-    private int TotalItems { get; set; }
     private HashSet<CallFlow> SelectedCallFlows { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<CallFlow>>(SelectedCallFlows.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<CallFlow>(SelectedCallFlows.First()));
-        }
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<CallFlow>>(SelectedCallFlows.ToList())
+            : DialogResult.Ok<CallFlow>(SelectedCallFlows.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await ClientsService.GetCallFlowsAsync(ClientId, param);
-
-            if (response.Succeeded)
-            {
-                CallFlows = response.Data;
-                TotalItems = response.TotalRecords;
-
-                foreach (var id in CallFlowIds)
-                {
-                    var callFlow = CallFlows.First(x => x.id == id);
-                    SelectedCallFlows.Add(callFlow);
-                }
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
     }
 
     private void SelectCallFlows(HashSet<CallFlow> callFlows)
