@@ -283,14 +283,26 @@
 
     public async Task LoadClients(int clientId)
     {
-        var response = await ClientsService.GetClientsAsync(clientId, new ListParameters());
-
-        if (!response.Succeeded)
+        try
         {
-            await AddNotification(response.Error, NotificationType.Error);
+            var response = await ClientsService.GetClientsAsync(clientId, new ListParameters());
+
+            if (!response.Succeeded)
+            {
+                await AddNotification(response.Error, NotificationType.Error);
+                Clients = new List<Client>();
+            }
+            else
+            {
+                Clients = response.Data is null
+                    ? new List<Client>()
+                    : response.Data;
+            }
+        }
+        catch (Exception)
+        {
+            await AddNotification("The error has occurred in the server.", NotificationType.Error);
             Clients = new List<Client>();
         }
-
-        Clients = response.Data;
     }
 }
