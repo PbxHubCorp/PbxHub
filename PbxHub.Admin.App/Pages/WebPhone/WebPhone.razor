@@ -6,10 +6,9 @@
 
 @attribute [Authorize]
 
-@inject IJSRuntime JSRuntime
+@code {
+    [Inject] private IJSRuntime JSRuntime { get; set; }
 
-@code
-{
     protected override async Task OnInitializedAsync()
     {
         await JSRuntime.InvokeVoidAsync("OpenWebPhone");

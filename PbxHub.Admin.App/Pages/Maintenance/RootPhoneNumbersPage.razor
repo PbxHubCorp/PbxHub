@@ -6,38 +6,47 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IMaintenanceService MaintenanceService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddNewPhoneNumberHandler())">New Phone Number</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="OnAddNewPhoneNumberHandler">
+            New Phone Number
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                             OnEditRootPhoneNumber="EditRootPhoneNumber" OnDeleteRootPhoneNumber="DeleteRootPhoneNumber"
-                             OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <RootPhoneNumberList RootPhoneNumbers="@RootPhoneNumbers"
+                             TotalItems="@TotalItems"
+                             ToolTips="@ToolTips"
+                             OnEditRootPhoneNumber="EditRootPhoneNumber"
+                             OnDeleteRootPhoneNumber="DeleteRootPhoneNumber"
+                             OnReloadTable="ReloadTable" />
     </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
 
     private List<RootPhoneNumber> RootPhoneNumbers { get; set; } = new List<RootPhoneNumber>();
     private int TotalItems { get; set; }
@@ -52,14 +61,22 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (rootPhoneNumbers, totalItems) = await MaintenanceService.GetRootPhoneNumbers(pageNumber, pageSize, searchText);
-            RootPhoneNumbers = rootPhoneNumbers.ToList();
-            TotalItems = totalItems;
+            var response = await MaintenanceService.GetRootPhoneNumbersAsync(param);
+
+            if (response.Succeeded)
+            {
+                RootPhoneNumbers = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -89,8 +106,12 @@
         try
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
-            var (_rootPhoneNumber, _message) = await MaintenanceService.UpdateRootPhoneNumber(phoneNumber);
-            await Layout.AddNotification(_message, NotificationType.Success);
+
+            var response = await MaintenanceService.UpdateRootPhoneNumberAsync(phoneNumber);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -114,7 +135,7 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.DeleteRootPhoneNumber(number.phoneNumber.id);
+            await MaintenanceService.DeleteRootPhoneNumberAsync(number.phoneNumber.id);
             await Layout.AddNotification("The root phone number was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)
@@ -146,8 +167,12 @@
         try
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
-            var (_rootPhoneNumber, _message) = await MaintenanceService.CreateRootPhoneNumber(phoneNumber);
-            await Layout.AddNotification(_message, NotificationType.Success);
+
+            var response = await MaintenanceService.CreateRootPhoneNumberAsync(phoneNumber);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {

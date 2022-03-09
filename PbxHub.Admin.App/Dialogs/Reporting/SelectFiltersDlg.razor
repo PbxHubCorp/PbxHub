@@ -8,38 +8,41 @@
         <MudText Typo="Typo.h6" Align="Align.Center">Filter List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EligibleFilterList Filters="@Filters" SelectedFilters="@SelectedFilters" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                            OnSelectedFilters="SelectFilters" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+
+        <EligibleFilterList Filters="@Filters"
+                            SelectedFilters="@SelectedFilters"
+                            TotalItems="@TotalItems"
+                            IsMultiple="@IsMultiple"
+                            OnSelectedFilters="SelectFilters"
+                            OnReloadTable="ReloadTable" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int ClientId { get; set; }
+@code {
+    [Parameter] public int ClientId { get; set; }
 
-    [Parameter]
-    public List<int> FilterIds { get; set; }
+    [Parameter] public List<int> FilterIds { get; set; }
 
-    [Parameter]
-    public bool IsMultiple { get; set; }
+    [Parameter] public bool IsMultiple { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<Filter> Filters { get; set; } = new List<Filter>();
     private int TotalItems { get; set; }
@@ -63,18 +66,22 @@
         MudDialog.Cancel();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (filters, totalItems) = await ReportingService.GetFilters(ClientId, pageNumber, pageSize, searchText);
-            Filters = filters.ToList();
-            TotalItems = totalItems;
+            var response = await ReportingService.GetFiltersAsync(ClientId, param);
 
-            foreach (var id in FilterIds)
+            if (response.Succeeded)
             {
-                SelectedFilters.Add(Filters.Find(x => x.filterId == id));
+                Filters = response.Data;
+                TotalItems = response.TotalRecords;
+
+                foreach (var id in FilterIds)
+                {
+                    SelectedFilters.Add(Filters.Find(x => x.filterId == id));
+                }
             }
         }
         catch (Exception)

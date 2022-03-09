@@ -5,41 +5,51 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IClientsService ClientsService
-@inject IBlockNumbersService BlockNumbersService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New Number
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <BlockNumberList ClientId="@ClientId" BlockNumbers="@BlockNumbers" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                         OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))"
-                         OnEditBlockNumber="EditBlockNumber" OnDeleteBlockNumber="DeleteBlockNumber" />
+
+        <BlockNumberList ClientId="@ClientId"
+                         BlockNumbers="@BlockNumbers"
+                         TotalItems="@TotalItems"
+                         ToolTips="@ToolTips"
+                         OnReloadTable="ReloadTable"
+                         OnEditBlockNumber="EditBlockNumber"
+                         OnDeleteBlockNumber="DeleteBlockNumber" />
     </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IBlockNumbersService BlockNumbersService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private List<BlockNumber> BlockNumbers { get; set; } = new List<BlockNumber>();
     private int TotalItems { get; set; }
@@ -54,14 +64,20 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (blockNumbers, totalItems) = await ClientsService.GetBlockNumbers(ClientId, pageNumber, pageSize, searchText);
-            BlockNumbers = blockNumbers.ToList();
-            TotalItems = totalItems;
+            var response = await ClientsService.GetBlockNumbersAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+
+            BlockNumbers = response.Data;
+            TotalItems = response.TotalRecords;
         }
         catch (Exception ex)
         {
@@ -93,7 +109,7 @@
         IsProcessing = true;
         try
         {
-            await BlockNumbersService.DeleteBlockNumber(blockNumber.id);
+            await BlockNumbersService.DeleteBlockNumberAsync(blockNumber.id);
             await Layout.AddNotification("The block number was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

@@ -1,23 +1,28 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Text.Json;
 using System.Threading.Tasks;
 using System.Net.Http;
+using PbxHub.Admin.App.Routes;
 using PbxHub.Admin.App.Wrapped;
-using PbxHub.Admin.App.Exceptions;
 using PbxHub.Common.Sounds;
-
 
 namespace PbxHub.Admin.App.Services
 {
     public interface ISoundFilesService
     {
-        Task<(SoundFile, string)> UploadSoundFile(int clientId, MultipartFormDataContent content);
-        Task<SoundFile> GetSoundFile(int id);
-        Task<SoundData> GetSoundData(string soundId);
-        Task GetSoundFileData(string soundId);
-        Task DeleteSoundFile(string soundId);
-        Task<HttpResponseMessage> DownloadSoundFile(string soundId);
+        public Task<Response<SoundFile>> UploadSoundFileAsync(
+            int clientId, MultipartFormDataContent content);
+
+        public Task<Response<SoundFile>> GetSoundFileAsync(
+            int id);
+
+        public Task<Response<SoundData>> GetSoundDataAsync(
+            string soundId);
+
+        public Task DeleteSoundFileAsync(
+            string soundId);
+
+        public Task<HttpResponseMessage> DownloadSoundFileAsync(
+            string soundId);
     }
 
     public class SoundFilesService : ISoundFilesService
@@ -30,74 +35,29 @@ namespace PbxHub.Admin.App.Services
             _httpClient = httpClient;
         }
 
-        public async Task<(SoundFile, string)> UploadSoundFile(int clientId, MultipartFormDataContent content)
-        {
-            var response = await _httpClient.PostAsync(
-                $"/api/SoundFiles/Upload/{clientId}",
-                content);
+        public async Task<Response<SoundFile>> UploadSoundFileAsync(
+            int clientId, MultipartFormDataContent content)
+            => await _httpClient.PostJsonAsync<Response<SoundFile>>(
+                SoundFilesEndpoints.Upload(clientId), content);
 
-            if (!response.IsSuccessStatusCode)
-            {
-                throw new Exception();
-            }
+        public async Task<Response<SoundFile>> GetSoundFileAsync(
+            int id)
+            => await _httpClient.GetJsonAsync<Response<SoundFile>>(
+                SoundFilesEndpoints.Get(id));
 
-            var result = JsonSerializer.Deserialize<Response<SoundFile>>(
-                await response.Content.ReadAsStringAsync(),
-                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        public async Task<Response<SoundData>> GetSoundDataAsync(
+            string soundId)
+            => await _httpClient.GetJsonAsync<Response<SoundData>>(
+                SoundFilesEndpoints.GetData(soundId));
 
+        public async Task DeleteSoundFileAsync(
+            string soundId)
+            => await _httpClient.DeleteAsync(
+                SoundFilesEndpoints.Delete(soundId));
 
-            if (!result.Succeeded)
-            {
-                throw new ResponseException(result.Error);
-            }
-
-            return (result.Data, result.Message);
-        }
-
-        public async Task<SoundFile> GetSoundFile(int id)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<SoundFile>>(
-                $"/api/SoundFiles/{id}");
-
-            if (!response.Succeeded)
-            {
-                return null;
-            }
-
-            return response.Data;
-        }
-
-        public async Task<SoundData> GetSoundData(string soundId)
-        {
-            var response = await _httpClient.GetJsonAsync<Response<SoundData>>(
-                $"/api/SoundFiles/SoundData/{soundId}");
-
-            if (!response.Succeeded)
-            {
-                return null;
-            }
-
-            return response.Data;
-        }
-
-        public async Task GetSoundFileData(string soundId)
-        {
-            var response = await _httpClient.GetAsync(
-                $"/api/SoundFiles/SoundFile/{soundId}");
-        }
-
-        public async Task DeleteSoundFile(string soundId)
-        {
-            await _httpClient.DeleteAsync(
-                $"/api/SoundFiles/{soundId}");
-        }
-
-        public async Task<HttpResponseMessage> DownloadSoundFile(string soundId)
-        {
-            var response = await _httpClient.GetAsync(
-                $"/api/SoundFiles/Download/{soundId}");
-
-            return response;
-        }
+        public async Task<HttpResponseMessage> DownloadSoundFileAsync(
+            string soundId)
+            => await _httpClient.GetAsync(
+                SoundFilesEndpoints.Download(soundId));
     }
 }
