@@ -495,6 +495,7 @@ class PopupPhoneComponent {
             this.hostURL = this.phoneInfo.sipServer;
             this.userAgent = this.phoneInfo.userAgent;
             localStorage.setItem(`user_name`, this.phoneInfo.sipUserName);
+            localStorage.setItem(`client_id`, this.phoneInfo.clientId);
             this.connect();
         }
         else {
@@ -862,6 +863,18 @@ class PopupPhoneComponent {
     onChangeNumber(value) {
         this.targetNum = value;
     }
+    onClickNumber(toneNum) {
+        if (toneNum && this.endUser.isEstablished()) {
+            this.endUser
+                .sendDTMF(toneNum)
+                .then(() => {
+            })
+                .catch((error) => {
+                console.error(`[${this.endUser.id}] failed to send DTMF`);
+                console.error(error);
+            });
+        }
+    }
     onHold(value) {
         if (this.endUser === null) {
             return;
@@ -1151,7 +1164,7 @@ class PopupPhoneComponent {
     }
 }
 PopupPhoneComponent.ɵfac = function PopupPhoneComponent_Factory(t) { return new (t || PopupPhoneComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdirectiveInject"](_services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_4__["PbxControlService"])); };
-PopupPhoneComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineComponent"]({ type: PopupPhoneComponent, selectors: [["app-popup-phone"]], decls: 24, vars: 25, consts: [[1, "container-fluid"], [1, "col", "phone"], [1, "row"], [2, "width", "100%", 3, "callerId", "callStatus", "registerStatus", "register", "unregister"], [2, "width", "100%", 3, "selectLine", "micMeter", "receiverMeter", "lineStatusOne", "lineStatusTwo", "changeReceiverVolume", "changeLine"], [3, "holdBtnDisabled", "muteBtnDisabled", "dndBtnDisabled", "beginBtnDisabled", "endBtnDisabled", "dndStatus", "holdToggle", "muteToggle", "phoneContacts", "changeNumber", "hold", "mute", "dnd", "hangupCall", "makeCall"], [3, "transferState", "xferBtnDisabled", "monitorBtnDisabled", "messageBtnDisabled", "receivedMessages", "confState", "confBtnDisabled", "transfer", "monitor", "message", "conference"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel", 4, "ngIf"], ["id", "remoteAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "remoteAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel"]], template: function PopupPhoneComponent_Template(rf, ctx) { if (rf & 1) {
+PopupPhoneComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineComponent"]({ type: PopupPhoneComponent, selectors: [["app-popup-phone"]], decls: 24, vars: 25, consts: [[1, "container-fluid"], [1, "col", "phone"], [1, "row"], [2, "width", "100%", 3, "callerId", "callStatus", "registerStatus", "register", "unregister"], [2, "width", "100%", 3, "selectLine", "micMeter", "receiverMeter", "lineStatusOne", "lineStatusTwo", "changeReceiverVolume", "changeLine"], [3, "holdBtnDisabled", "muteBtnDisabled", "dndBtnDisabled", "beginBtnDisabled", "endBtnDisabled", "dndStatus", "holdToggle", "muteToggle", "phoneContacts", "clickNumber", "changeNumber", "hold", "mute", "dnd", "hangupCall", "makeCall"], [3, "transferState", "xferBtnDisabled", "monitorBtnDisabled", "messageBtnDisabled", "receivedMessages", "confState", "confBtnDisabled", "transfer", "monitor", "message", "conference"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel", 4, "ngIf"], ["id", "remoteAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "remoteAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel"]], template: function PopupPhoneComponent_Template(rf, ctx) { if (rf & 1) {
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](0, "div", 0);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](1, "div", 1);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](2, "div", 2);
@@ -1166,7 +1179,7 @@ PopupPhoneComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefi
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](6, "div", 2);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](7, "app-phone-control", 5);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("changeNumber", function PopupPhoneComponent_Template_app_phone_control_changeNumber_7_listener($event) { return ctx.onChangeNumber($event); })("hold", function PopupPhoneComponent_Template_app_phone_control_hold_7_listener($event) { return ctx.onHold($event); })("mute", function PopupPhoneComponent_Template_app_phone_control_mute_7_listener($event) { return ctx.onMute($event); })("dnd", function PopupPhoneComponent_Template_app_phone_control_dnd_7_listener() { return ctx.onDnd(); })("hangupCall", function PopupPhoneComponent_Template_app_phone_control_hangupCall_7_listener() { return ctx.onHangupCall(); })("makeCall", function PopupPhoneComponent_Template_app_phone_control_makeCall_7_listener() { return ctx.onMakeCall(); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("clickNumber", function PopupPhoneComponent_Template_app_phone_control_clickNumber_7_listener($event) { return ctx.onClickNumber($event); })("changeNumber", function PopupPhoneComponent_Template_app_phone_control_changeNumber_7_listener($event) { return ctx.onChangeNumber($event); })("hold", function PopupPhoneComponent_Template_app_phone_control_hold_7_listener($event) { return ctx.onHold($event); })("mute", function PopupPhoneComponent_Template_app_phone_control_mute_7_listener($event) { return ctx.onMute($event); })("dnd", function PopupPhoneComponent_Template_app_phone_control_dnd_7_listener() { return ctx.onDnd(); })("hangupCall", function PopupPhoneComponent_Template_app_phone_control_hangupCall_7_listener() { return ctx.onHangupCall(); })("makeCall", function PopupPhoneComponent_Template_app_phone_control_makeCall_7_listener() { return ctx.onMakeCall(); });
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](8, "div", 2);
@@ -5701,9 +5714,9 @@ class PbxControlService {
     }
     toggleDnd() {
         const user_name = localStorage.getItem(`user_name`);
-        const user_id = localStorage.getItem(`user_id`);
+        const client_id = localStorage.getItem(`client_id`);
         const soapAction = `"http://tempuri.org/IPBXControl/ToggleDnd"`;
-        const body = `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><ToggleDnd xmlns="http://tempuri.org/"><ClientID>${user_id}</ClientID><UserID>${user_name}</UserID></ToggleDnd></s:Body></s:Envelope> `;
+        const body = `<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><ToggleDnd xmlns="http://tempuri.org/"><ClientID>${client_id}</ClientID><UserID>${user_name}</UserID></ToggleDnd></s:Body></s:Envelope> `;
         return this.http.post(baseURL, body, {
             headers: new _angular_common_http__WEBPACK_IMPORTED_MODULE_1__["HttpHeaders"]()
                 .set('Content-Type', 'text/xml; charset=utf-8')
