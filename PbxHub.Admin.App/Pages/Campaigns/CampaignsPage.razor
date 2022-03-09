@@ -73,13 +73,16 @@
                             </MudTooltip>
                         </div>
                     </MudHidden>
-                    <MudHidden Breakpoint="Breakpoint.MdAndUp">
-                        <div Class="d-flex flex-fill align-center justify-center">
-                            <MudButton Class="ms-2 action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))">Edit</MudButton>
-                            <MudButton Class="ms-2 action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Delete" Color="Color.Error" Disabled="@context.Archived" OnClick="@(() => OnDeleteCampaign(context))">Delete</MudButton>
-                        </div>
-                    </MudHidden>
                 </MudTd>
+
+                <MudHidden Breakpoint="Breakpoint.MdAndUp">
+                    <div Class="d-flex flex-row justify-center mb-2">
+                        <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))">Edit</MudButton>
+                        <span Style="width: 8px"></span>
+                        <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Delete" Color="Color.Error" Disabled="@context.Archived" OnClick="@(() => OnDeleteCampaign(context))">Delete</MudButton>
+                    </div>
+                    <MudDivider DividerType="DividerType.FullWidth" Class="internal-line"/>
+                </MudHidden>
                 
             </RowTemplate>
 
