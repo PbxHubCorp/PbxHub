@@ -11,41 +11,54 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IClientsService ClientsService
-@inject INumberRoutesService NumberRoutesService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <NumberRouteEdit NumberRouteModel="@NumberRoute" DestinationTypes="@DestinationTypes" ToolTips="@ToolTips"
-                         OnSelectNumber="SelectNumber" OnSelectCallerIdPool="SelectCallerIdPool" OnSelectFirstUser="SelectFirstUser"
-                         OnSelectUser="SelectUser" OnSelectAutoAttendant="SelectAutoAttendant" OnSelectCallFlow="SelectCallFlow"
-                         OnSaveNumberRoute="SaveNumberRoute" OnDiscardNumberRoute="DiscardNumberRoute" />
+
+        <NumberRouteEdit NumberRouteModel="@NumberRoute"
+                         DestinationTypes="@DestinationTypes"
+                         ToolTips="@ToolTips"
+                         OnSelectNumber="SelectNumber"
+                         OnSelectCallerIdPool="SelectCallerIdPool"
+                         OnSelectFirstUser="SelectFirstUser"
+                         OnSelectUser="SelectUser"
+                         OnSelectAutoAttendant="SelectAutoAttendant"
+                         OnSelectCallFlow="SelectCallFlow"
+                         OnSaveNumberRoute="SaveNumberRoute"
+                         OnDiscardNumberRoute="DiscardNumberRoute" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private INumberRoutesService NumberRoutesService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private bool IsEditPage { get => Id > 0; }
     private NumberRoute NumberRoute { get; set; }
@@ -55,23 +68,33 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("NumberRoutes")).ToList();
         await InitNumberRouteModel();
+        IsProcessing = false;
     }
 
     private async Task InitNumberRouteModel()
     {
-        IsProcessing = true;
         try
         {
-            DestinationTypes = (await ClientsService.GetDestinationTypes()).ToList();
-            if (IsEditPage)
+            DestinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data;
+
+            if (!IsEditPage)
             {
-                NumberRoute = await NumberRoutesService.GetNumberRoute(Id);
+                NumberRoute = new NumberRoute();
+                return;
+            }
+
+            var response = await NumberRoutesService.GetNumberRouteAsync(Id);
+
+            if (response.Succeeded)
+            {
+                NumberRoute = response.Data;
             }
             else
             {
-                NumberRoute = new NumberRoute();
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
         }
         catch (Exception ex)
@@ -79,7 +102,6 @@
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private void GotoList()
@@ -252,22 +274,19 @@
         IsProcessing = true;
         try
         {
-            string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await NumberRoutesService.UpdateNumberRouteAsync(Id, numberRoute)
+                : await NumberRoutesService.CreateNumberRouteAsync(ClientId, numberRoute);
+
+            if (response.Succeeded)
             {
-                var (_numberRoute, _message) = await NumberRoutesService.UpdateNumberRoute(Id, numberRoute);
-                NumberRoute = _numberRoute;
-                message = _message;
+                NumberRoute = response.Data;
                 StateHasChanged();
             }
-            else
-            {
-                var (_numberRoute, _message) = await NumberRoutesService.CreateNumberRoute(ClientId, numberRoute);
-                NumberRoute = _numberRoute;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
-            }
-            await Layout.AddNotification(message, NotificationType.Success);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -279,7 +298,9 @@
 
     private async Task DiscardNumberRoute()
     {
+        IsProcessing = true;
         await InitNumberRouteModel();
         StateHasChanged();
+        IsProcessing = false;
     }
 }

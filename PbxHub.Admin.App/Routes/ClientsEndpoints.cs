@@ -1,13 +1,82 @@
-﻿namespace PbxHub.Admin.App.Routes
+﻿using PbxHub.Common.Shared;
+
+namespace PbxHub.Admin.App.Routes
 {
     public static class ClientsEndpoints
     {
-        public const string ClientsApiUrlBase = @"/api/Clients";
-        public static string GetList() => $"{ClientsApiUrlBase}";
-        public static string GetList(int clientId) => $"{ClientsApiUrlBase}/Clients/{clientId}";
-        public static string Create() => $"{ClientsApiUrlBase}/";
-        public static string Get(int clientId) => $"{ClientsApiUrlBase}/{clientId}";
-        public static string GetUsers(int clientId) => $"{ClientsApiUrlBase}/Users/{clientId}";
-        public static string GetCallerIdPools(int clientId) => $"{ClientsApiUrlBase}/CallerIdPools/{clientId}";
+        private const string ApiUrlBase = @"/api/Clients";
+
+        public static string GetList(ListParameters param) =>
+            $"{ApiUrlBase}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetList(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/Clients/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string Create() =>
+            $"{ApiUrlBase}/";
+
+        public static string Get(int clientId) =>
+            $"{ApiUrlBase}/{clientId}";
+
+        public static string Update(int clientId) =>
+            $"{ApiUrlBase}/{clientId}";
+
+        public static string Delete(int clientId) =>
+            $"{ApiUrlBase}/{clientId}";
+
+        public static string GetPermission(string email, string password) =>
+            $"{ApiUrlBase}/Permission?Email={email}&Password={password}";
+
+        public static string GetAutoAttendants(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/AutoAttendants/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetBlockNumbers(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/BlockNumbers/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetCallerIdPools(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/CallerIdPools/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetCallFlows(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/CallFlows/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetNumberRoutes(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/NumberRoutes/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetQueues(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/Queues/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetUsers(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/Users/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetSoundFiles(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/SoundFiles/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetReports(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/Reports/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetReportFilters(int clientId, ListParameters param) =>
+            $"{ApiUrlBase}/ReportFilters/{clientId}" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+
+        public static string GetVoicemailUsers(int clientId) =>
+            $"{ApiUrlBase}/VoicemailUsers/{clientId}";
+
+        public static string GetDestinationTypes() =>
+            $"{ApiUrlBase}/DestinationTypes";
+
+        public static string GetPbxTimeZones(ListParameters param) =>
+            $"{ApiUrlBase}/PbxTimeZones" +
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";        
     }
 }

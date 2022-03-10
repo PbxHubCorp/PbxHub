@@ -1,41 +1,44 @@
 ﻿@using PbxHub.Common.Users
 
-@inject IQueuesService QueuesService
-
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">Supervisors List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EligibleQueueUserList QueueEligibleUsers="@Supervisors" TotalItems="@TotalItems" SelectedUsers="@SelectedSupervisors" IsMultiple="@IsMultiple"
-                               OnSelectedUsers="SelectUsers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <EligibleQueueUserList QueueEligibleUsers="@Supervisors"
+                               TotalItems="@TotalItems"
+                               SelectedUsers="@SelectedSupervisors"
+                               IsMultiple="@IsMultiple"
+                               OnSelectedUsers="SelectUsers"
+                               OnReloadTable="ReloadTable" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int QueueId { get; set; }
+@code {
+    [Inject] private IQueuesService QueuesService { get; set; }
 
-    [Parameter]
-    public bool IsMultiple { get; set; }
+    [Parameter] public int QueueId { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [Parameter] public bool IsMultiple { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<User> Supervisors { get; set; } = new List<User>();
     private int TotalItems { get; set; }
@@ -60,18 +63,21 @@
         MudDialog.Cancel();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (supervisors, totalItems) = await QueuesService.GetEligibleQueueSupervisors(QueueId, pageNumber, pageSize, searchText);
-            Supervisors = supervisors.ToList();
-            TotalItems = totalItems;
+            var response = await QueuesService.GetEligibleQueueSupervisorsAsync(QueueId, param);
+
+            if (response.Succeeded)
+            {
+                Supervisors = response.Data;
+                TotalItems = response.TotalRecords;
+            }
         }
         catch (Exception)
         {
-
         }
         IsProcessing = false;
     }
