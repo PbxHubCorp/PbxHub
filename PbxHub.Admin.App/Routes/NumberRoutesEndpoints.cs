@@ -1,4 +1,6 @@
-﻿namespace PbxHub.Admin.App.Routes
+﻿using PbxHub.Common.Shared;
+
+namespace PbxHub.Admin.App.Routes
 {
     public static class NumberRoutesEndpoints
     {

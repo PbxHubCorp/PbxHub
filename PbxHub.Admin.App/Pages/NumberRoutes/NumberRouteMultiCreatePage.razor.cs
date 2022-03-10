@@ -73,7 +73,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             try
             {
-                _destinationTypes = (await ClientsService.GetDestinationTypes()).ToList();
+                _destinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data;
             }
             catch (Exception e)
             {
