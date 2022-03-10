@@ -257,3 +257,7 @@ app {
     height: 8px;
     z-index: 1;
 }
+
+.action-button {
+    width: 100px;
+}

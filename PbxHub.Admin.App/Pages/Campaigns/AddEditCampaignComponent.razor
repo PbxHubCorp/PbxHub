@@ -35,7 +35,7 @@
                             </MudItem>
                             <MudItem xs="12" md="8">
                                 <MudGrid>
-                                    <MudItem xs="6">
+                                    <MudItem xs="12" md="6">
                                         <MudDatePicker @bind-Date="AddEditModel.StartDate" Label="Start Dial Date"
                                                        For="@(() => AddEditModel.StartDate)"
                                                        Required="true"
@@ -46,7 +46,7 @@
                                                        InputVariant="Variant.Outlined"
                                                        Margin="Margin.Dense"/>
                                     </MudItem>
-                                    <MudItem xs="6">
+                                    <MudItem xs="12" md="6">
                                         <MudTimePicker
                                             @bind-Time="AddEditModel.StartTime" Label="Start Time"
                                             For="@(() => AddEditModel.StartTime)"
@@ -169,25 +169,24 @@
                     </MudForm>
                 </MudCardContent>
 
-                <MudCardActions>
-                    <MudGrid Spacing="6" Justify="Justify.Center">
+                <MudCardActions Class="d-flex align-center justify-center">
+                    <MudGrid Spacing="2" Justify="Justify.Center">
                         <MudItem>
-                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning"
+                            <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Save" Color="Color.Warning"
                                        Disabled="AddEditModel.IsArchived"
                                        OnClick="@(async () => await OnSubmitHandler())">
-                                Save Campaign
+                                Save
                             </MudButton>
                         </MudItem>
                         <MudItem>
-                            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Filled.Clear" Color="Color.Info"
+                            <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Filled.Clear" Color="Color.Info"
                                        OnClick="@(OnCancelHandler)">
                                 Cancel
                             </MudButton>
                         </MudItem>
-
                     </MudGrid>
-
                 </MudCardActions>
+                
             </MudCard>
 
         </MudItem>
