@@ -162,7 +162,7 @@
     {
         List<int> autoAttendantIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -186,7 +186,7 @@
     {
         List<int> callFlowIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowIds"] = callFlowIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = callFlowIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
         var result = await dialog.Result;
 
