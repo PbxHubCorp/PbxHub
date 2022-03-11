@@ -221,7 +221,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
             var autoAttendantIds = new List<int> { autoAttendantId };
 
-            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
             var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters, DefaultDialogOptions);
             var result = await dialog.Result;
 
@@ -277,7 +277,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             List<int> callFlowIds = new List<int>();
             callFlowIds.Add(callFlowId);
 
-            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowIds"] = callFlowIds, ["IsMultiple"] = false };
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = callFlowIds, ["IsMultiple"] = false };
             var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters, DefaultDialogOptions);
             var result = await dialog.Result;
 
