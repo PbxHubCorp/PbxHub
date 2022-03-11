@@ -168,6 +168,7 @@ namespace PbxHubApi.Services
                         uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
                         _context.Entry(uservartoadd).State = EntityState.Modified;
                     }
+                    await _context.NumberPools.AddAsync(toadd);
                 }
                 else
                 {
