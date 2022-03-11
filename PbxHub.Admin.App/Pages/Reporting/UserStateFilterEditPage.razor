@@ -146,7 +146,7 @@
     {
         List<int> QueueIds = UserStateModel.queueIds == null ? new List<int>() : UserStateModel.queueIds;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["QueueIds"] = QueueIds, ["IsMultiple"] = true };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentQueues"] = QueueIds, ["IsMultiple"] = true };
 
         var dialog = DialogService.Show<SelectQueuesDlg>(null, parameters);
         var result = await dialog.Result;

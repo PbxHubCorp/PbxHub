@@ -210,7 +210,7 @@
     {
         List<int> QueueIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["QueueIds"] = QueueIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentQueues"] = QueueIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectQueuesDlg>(null, parameters);
         var result = await dialog.Result;
 
