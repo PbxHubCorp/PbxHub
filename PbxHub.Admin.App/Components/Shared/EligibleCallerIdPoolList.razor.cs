@@ -8,7 +8,7 @@ using PbxHub.Admin.App.Services;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Shared;
 
-namespace PbxHub.Admin.App.Pages.CallerIdPools
+namespace PbxHub.Admin.App.Components.Shared
 {
     public partial class EligibleCallerIdPoolList
     {

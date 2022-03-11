@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.AutoAttendant
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.AutoAttendant
 
 <MudDialog>
     <TitleContent>
@@ -7,16 +8,10 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleAutoAttendantList AutoAttendants="@AutoAttendants"
-                                   SelectedAutoAttendants="@SelectedAutoAttendants"
-                                   TotalItems="@TotalItems"
+        <EligibleAutoAttendantList ClientId="@ClientId"
+                                   SelectedIds="@CurrentAttendants"
                                    IsMultiple="@IsMultiple"
-                                   OnSelectedAutoAttendants="SelectAutoAttendants"
-                                   OnReloadTable="ReloadTable" />
+                                   OnSelectedAutoAttendants="SelectAutoAttendants" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -32,62 +27,26 @@
 </MudDialog>
 
 @code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
-    [Parameter] public List<int> AutoAttendantIds { get; set; }
+    [Parameter] public List<int> CurrentAttendants { get; set; }
 
     [Parameter] public bool IsMultiple { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
-    private int TotalItems { get; set; }
     private HashSet<AutoAttendant> SelectedAutoAttendants { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<AutoAttendant>>(SelectedAutoAttendants.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<AutoAttendant>(SelectedAutoAttendants.First()));
-        }
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<AutoAttendant>>(SelectedAutoAttendants.ToList())
+            : DialogResult.Ok<AutoAttendant>(SelectedAutoAttendants.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await ClientsService.GetAutoAttendantsAsync(ClientId, param);
-
-            if (response.Succeeded)
-            {
-                AutoAttendants = response.Data;
-                TotalItems = response.TotalRecords;
-
-                foreach (var id in AutoAttendantIds)
-                {
-                    var autoAttendant = AutoAttendants.Find(x => x.id == id);
-                    SelectedAutoAttendants.Add(autoAttendant);
-                }
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
     }
 
     private void SelectAutoAttendants(HashSet<AutoAttendant> autoAttendants)

@@ -1,5 +1,5 @@
-﻿@using PbxHub.Common.CallerIdPools
-@using PbxHub.Admin.App.Pages.CallerIdPools
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.CallerIdPools
 
 <MudDialog>
     <TitleContent>
@@ -8,11 +8,10 @@
     </TitleContent>
 
     <DialogContent>
-        <EligibleCallerIdPoolList
-                    ClientId="@ClientId"
-                    SelectedPoolIds="@CallerIds" 
-                    IsMultiple="@IsMultiple"
-                    OnSelectedCallerIdPools="SelectCallerIdPools" />
+        <EligibleCallerIdPoolList ClientId="@ClientId"
+                                  SelectedPoolIds="@CallerIds"
+                                  IsMultiple="@IsMultiple"
+                                  OnSelectedCallerIdPools="SelectCallerIdPools" />
         
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
