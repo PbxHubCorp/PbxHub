@@ -651,102 +651,89 @@ namespace PbxHubApi.Services
 
         public async Task<Response> CreateNumberRoutes(int clientId, BulkCreateNumberRoute bulkCreateNumberRoute)
         {
-            //creates cloned routes for each phone number
-            // List<NumberRoute> SplitMany() => bulkCreateNumberRoute.PhoneNumbers
-            //     .Select(number => new NumberRoute
-            //     {
-            //         CallerId = bulkCreateNumberRoute.CallerId,
-            //         CallerIdPool = bulkCreateNumberRoute.CallerIdPool,
-            //         ClientId = bulkCreateNumberRoute.ClientId,
-            //         Description = bulkCreateNumberRoute.Description,
-            //         Destination = bulkCreateNumberRoute.Destination,
-            //         PhoneNumber = number,
-            //         UserFirst = bulkCreateNumberRoute.UserFirst,
-            //
-            //     }).ToList();
-            //
-            if (!bulkCreateNumberRoute.PhoneNumbers.Any()) 
-                return Response.Failed("No Phone numbers proved with Number Route");
-            
-            if (bulkCreateNumberRoute.UserFirst?.id == 0)
-            {
-                bulkCreateNumberRoute.UserFirst = null;
-            }
-
-            if (bulkCreateNumberRoute.Destination?.id == 0)
-            {
-                bulkCreateNumberRoute.Destination = null;
-            }
-
-            if (bulkCreateNumberRoute.CallerIdPool?.PoolId == 0)
-            {
-                bulkCreateNumberRoute.CallerIdPool = null;
-            }
-            
             try
             {
-                //create model to clone from for if/else routes below
-                var numberPoolBaseModel = new NumberPool()
-                {
-                    CallerId = bulkCreateNumberRoute.CallerId,
-                    ClientId = clientId,
-                    Description = !string.IsNullOrEmpty(bulkCreateNumberRoute.Description) ? bulkCreateNumberRoute.Description.Trim().WithMaxLength(20) : default,
-                    NumberPoolNameId = bulkCreateNumberRoute.CallerIdPool != default ? bulkCreateNumberRoute.CallerIdPool.PoolId : null
-                };
+                _logger.Debug("Creating multiple number routes from model number route: {@BulkNumberRoute}", bulkCreateNumberRoute);
                 
+                if (!bulkCreateNumberRoute.PhoneNumbers.Any()) 
+                    return Response.Failed("No Phone numbers provided with Number Route");
+            
+                if (bulkCreateNumberRoute.UserFirst?.id == 0)
+                {
+                    bulkCreateNumberRoute.UserFirst = null;
+                }
+
+                if (bulkCreateNumberRoute.Destination?.id == 0)
+                {
+                    bulkCreateNumberRoute.Destination = null;
+                }
+
+                if (bulkCreateNumberRoute.CallerIdPool?.PoolId == 0)
+                {
+                    bulkCreateNumberRoute.CallerIdPool = null;
+                }
+
+                string getDescription() => !string.IsNullOrEmpty(bulkCreateNumberRoute.Description)
+                    ? bulkCreateNumberRoute.Description.Trim().WithMaxLength(20)
+                    : default;
+
+                int? getNumberPoolNameId() => bulkCreateNumberRoute.CallerIdPool != default
+                    ? bulkCreateNumberRoute.CallerIdPool.PoolId
+                    : null;
+
                 if (bulkCreateNumberRoute.UserFirst == null && bulkCreateNumberRoute.Destination != null)
                 {
-                    var scopedNumberPoolClone = numberPoolBaseModel;
-
-                    switch ((DestinationTypes)bulkCreateNumberRoute.Destination.Type.id)
+                    var destinationType = bulkCreateNumberRoute.Destination.Type.id;
+                    int? dialPlanId = null;
+                    int? userId = null;
+                    
+                    switch ((DestinationTypes)destinationType)
                     {
-                        case DestinationTypes.Unassigned:
-                            // nothing to assign just add what we have
-                            break;
+                        // case DestinationTypes.Unassigned: // nothing to assign just add what we have
+                        //     break;
                         case DestinationTypes.AutoAttendant:
-                            var dp = await _context.DialPlans
-                                .Where(x => x.DialPlanId == bulkCreateNumberRoute.Destination.id)
-                                .FirstOrDefaultAsync();
-
-                            if (dp != null && dp.Type == (int)DestinationTypes.AutoAttendant)
-                            {
-                                scopedNumberPoolClone.DialPlanId = bulkCreateNumberRoute.Destination.id;
-                            }
-                            break;
                         case DestinationTypes.CallFlow:
-                            var cf = await _context.DialPlans
+                            var dp = await _context.DialPlans
+                                .AsNoTracking()
                                 .Where(x => x.DialPlanId == bulkCreateNumberRoute.Destination.id)
                                 .FirstOrDefaultAsync();
 
-                            if (cf != null && cf.Type == (int)DestinationTypes.CallFlow)
+                            if (dp?.Type == destinationType)
                             {
-                                scopedNumberPoolClone.DialPlanId = bulkCreateNumberRoute.Destination.id;
+                                dialPlanId = bulkCreateNumberRoute.Destination.id;
                             }
+                            
                             break;
                         case DestinationTypes.User:
                             var user = await _context.PhoneUsers
+                                .AsNoTracking()
                                 .Where(x => x.UserId == bulkCreateNumberRoute.Destination.id)
                                 .FirstOrDefaultAsync();
 
                             if (user != null)
                             {
-                                scopedNumberPoolClone.UserId = bulkCreateNumberRoute.Destination.id;
+                                userId = bulkCreateNumberRoute.Destination.id;
                             }
+                            
                             break;
                         default:
-                            _logger.Error("Invalid Destiation Type {DestinationType}", bulkCreateNumberRoute.Destination.Type.id);
-                            return Response.Failed("Invalid Destination Type");
+                            var error = "Invalid Destination Type";
+                            _logger.Error("{Error} {DestinationType}", error, destinationType);
+                            return Response.Failed(error);
                     }
                     
-                    //select many from clone
                     var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
-                        .Select(number =>
+                        .Select(number => new NumberPool()
                         {
-                            var numberPoolToAdd = scopedNumberPoolClone;
-                            numberPoolToAdd.AssignDate = DateTime.UtcNow;
-                            numberPoolToAdd.PhoneNumber = number;
-                            return numberPoolToAdd;
-                        }).ToList();
+                            AssignDate = DateTime.UtcNow,
+                            ClientId = clientId,
+                            CallerId = bulkCreateNumberRoute.CallerId,
+                            Description = getDescription(),
+                            DialPlanId = dialPlanId,
+                            NumberPoolNameId = getNumberPoolNameId(),
+                            PhoneNumber = number,
+                            UserId = userId,
+                        });
                     
                     await _context.NumberPools.AddRangeAsync(numberPoolsToAdd);
                 }
@@ -756,37 +743,33 @@ namespace PbxHubApi.Services
                         .FindAsync(bulkCreateNumberRoute.UserFirst.id); // check if user is real 
 
                     var dialplan = await _context.DialPlans
-                        .Where(x => 
-                            bulkCreateNumberRoute.Destination != null &&  // TODO: What if Destination is null resulting in no dialplan?? aka: Type = Unassigned
-                            x.DialPlanId == bulkCreateNumberRoute.Destination.id && 
-                            x.Type == bulkCreateNumberRoute.Destination.Type.id)
+                        .Where(x => x.DialPlanId == bulkCreateNumberRoute.Destination.id &&
+                                    x.Type == bulkCreateNumberRoute.Destination.Type.id)
                         .FirstOrDefaultAsync(); // check if dial plan is real
-                    
-                    var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
-                        .Select(number =>
-                        {
-                            var numberPoolToAdd = numberPoolBaseModel;
-                            numberPoolToAdd.DialPlanId = 96;
-                            numberPoolToAdd.UserId = user.UserId;
-                            numberPoolToAdd.AssignDate = DateTime.UtcNow;
-                            numberPoolToAdd.PhoneNumber = number;
-                            return numberPoolToAdd;
-                        }).ToList();
+
+                    if (dialplan == null)
+                    {
+                        _logger.Error("Dialplan not found for DestinationId: {DestinationId}", bulkCreateNumberRoute.Destination?.id);
+                        return Response.Failed("Dialplan not found!");
+                    }
                     
                     //A user cant have 2 user first entry's with different destinations unless we decide to append the string with dial plan id or something,
                     //Its not a huge issue but we need to check for an existing one here first...
                     //also changing one will change them all
+                    const string userFirstDestination = "userfirstdestination";
                     var uservartoadd = await _context.UserVariables
-                        .Where(x => x.UserId == bulkCreateNumberRoute.UserFirst.id && x.VariableName == "userfirstdestination")
+                        .Where(x => x.UserId == bulkCreateNumberRoute.UserFirst.id && x.VariableName == userFirstDestination)
                         .FirstOrDefaultAsync();
                     
                     if (uservartoadd == null)
                     {
-                        uservartoadd = new UserVariable();
-                        uservartoadd.UserId = bulkCreateNumberRoute.UserFirst.id;
-                        uservartoadd.VariableName = "userfirstdestination"; //MAYBEDO : Move to a settings file ? 
-                        uservartoadd.VariableValue = dialplan.DialPlanKey.ToString();
-                        await _context.UserVariables.AddAsync(uservartoadd);
+                        var newUserVar = new UserVariable
+                        {
+                            UserId = bulkCreateNumberRoute.UserFirst.id,
+                            VariableName = userFirstDestination, //MAYBEDO : Move to a settings file ? 
+                            VariableValue = dialplan.DialPlanKey.ToString()
+                        };
+                        await _context.UserVariables.AddAsync(newUserVar);
                     }
                     else
                     {
@@ -794,31 +777,45 @@ namespace PbxHubApi.Services
                         _context.Entry(uservartoadd).State = EntityState.Modified;
                     }
                     
-                    //make sure this is supposed to be here
-                    // await _context.NumberPools.AddRangeAsync(numberPoolsToAdd);
+                    var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
+                        .Select(number => new NumberPool
+                        {
+                            AssignDate = DateTime.UtcNow,
+                            ClientId = clientId,
+                            CallerId = bulkCreateNumberRoute.CallerId,
+                            Description = getDescription(),
+                            DialPlanId = 96,
+                            NumberPoolNameId = getNumberPoolNameId(),
+                            PhoneNumber = number,
+                            UserId = user.UserId
+                        });
+                    
+                    await _context.NumberPools.AddRangeAsync(numberPoolsToAdd);
                 }
                 else
                 {
                     var numberPoolsToAdd = bulkCreateNumberRoute.PhoneNumbers
-                        .Select(number =>
+                        .Select(number => new NumberPool
                         {
-                            var numberPoolToAdd = numberPoolBaseModel;
-                            numberPoolToAdd.PhoneNumber = number;
-                            return numberPoolToAdd;
-                        }).ToList();
+                            ClientId = clientId,
+                            CallerId = bulkCreateNumberRoute.CallerId,
+                            Description = getDescription(),
+                            PhoneNumber = number,
+                            NumberPoolNameId = getNumberPoolNameId()
+                        });
                     
                     await _context.NumberPools.AddRangeAsync(numberPoolsToAdd);
                 }
-                
-                
+
                 await _context.SaveChangesAsync();
 
                 return Response.Success("Number Routes saved successfully!");
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to save number routes!");
-                return Response.Failed("Failed to save number routes!");
+                const string error = "Failed to save number routes!";
+                _logger.Error(e, error);
+                return Response.Failed(error);
             }
         }
 
