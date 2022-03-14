@@ -47,12 +47,11 @@
                                 <MudTooltip Text="@GetToolTip("Destination Type")">
                                     <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
                                                ValueChanged="@(OnTypeChanged)" Value="@_model.DestinationTypeName">
-                                        @foreach (var type in _destinationTypes)
+                                        @foreach (var type in _destinationTypes
+                                            .Where(type => !type.name.Equals("User", StringComparison.InvariantCultureIgnoreCase) ||
+                                                _model.UserFirstName.Equals("None", StringComparison.InvariantCultureIgnoreCase)))
                                         {
-                                            @if (type.name != "User" || _model.UserFirstName == "None")
-                                            {
-                                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
-                                            }
+                                            <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
                                         }
                                     </MudSelect>
                                 </MudTooltip>

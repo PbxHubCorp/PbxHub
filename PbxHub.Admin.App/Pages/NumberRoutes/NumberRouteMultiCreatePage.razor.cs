@@ -73,7 +73,9 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             try
             {
-                _destinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data;
+                _destinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data
+                    .Where(t => !t.name.Equals("Unassigned", StringComparison.InvariantCultureIgnoreCase))
+                    .ToList();
             }
             catch (Exception e)
             {
@@ -203,10 +205,8 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         
         private Task OnTypeChanged(string value)
         {
-            _model.DestinationTypeName = value;
             var type = _destinationTypes.Find(x => string.Equals(x.name, value, StringComparison.InvariantCultureIgnoreCase));
             _model.Destination.type = type;
-            
             return Task.CompletedTask;
         }
         
@@ -296,92 +296,5 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         private bool ModelDestinationTypeNameIs(string destinationTypeName)
             => string.Equals(_model.DestinationTypeName.ToLower(), destinationTypeName,
                 StringComparison.InvariantCultureIgnoreCase);
-    }
-
-    public class BulkCreateNumberRouteModel
-    {
-        public BulkCreateNumberRouteModel()
-        {
-            PhoneNumbers = new List<long>();
-            Destination = new Destination();
-            UserFirst = new UserLite();
-            CallerIdPool = new CallerIdPool();
-        }
-        
-        public List<long> PhoneNumbers { get; set; }
-        public long? CallerId { get; set; }
-        public Destination Destination { get; set; }
-        public UserLite UserFirst { get; set; }
-        public int? ClientId { get; set; }
-        public string AssignDate { get; set; }
-        public CallerIdPool CallerIdPool { get; set; }
-        public string LastUsedInPoolDateTime { get; set; }
-        public string Description { get; set; }
-        
-        public string UserFirstName
-        {
-            get
-            {
-                if (UserFirst == null) return "None";
-                if (UserFirst.firstName == null && UserFirst.lastName == null)
-                {
-                    return "None";
-                }
-                return UserFirst.firstName + " " + UserFirst.lastName;
-            }
-            set
-            {
-                UserFirst ??= new UserLite();
-                if (value == "None")
-                {
-                    UserFirst.id = 0;
-                    UserFirst.firstName = null;
-                    UserFirst.lastName = null;
-                }
-                else
-                {
-                    var names = value.Split(" ");
-                    UserFirst.firstName = names.Length > 0 ? names[0] : null;
-                    UserFirst.lastName = names.Length > 1 ? names[1] : null;
-                }
-            }
-        }
-        public string DestinationTypeName
-        {
-            get
-            {
-                if (Destination != null && Destination?.type != null)
-                {
-                    return Destination.type.name;
-                }
-
-                return string.Empty;
-            }
-            set
-            {
-                Destination ??= new Destination();
-                Destination.type ??= new DestinationType();
-
-                Destination.type.name = value;
-            }
-        }
-        public string DestinationName
-        {
-            get => Destination != null ? Destination.name : string.Empty;
-            set
-            {
-                Destination ??= new Destination();
-                Destination.name = value;
-            }
-        }
-        public string CallerIdPoolName
-        {
-            get => CallerIdPool != null ? CallerIdPool.poolName : string.Empty;
-            set
-            {
-                CallerIdPool ??= new CallerIdPool();
-                CallerIdPool.poolName = value;
-            }
-        }
     }
 }

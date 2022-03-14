@@ -53,17 +53,9 @@ namespace PbxHub.Common.NumberRoutes
                 }
             }
         }
-        public string DestinationTypeName
-        {
-            get => Destination?.type != null ? Destination.type.name : string.Empty;
-            set
-            {
-                Destination ??= new Destination();
-                Destination.type ??= new DestinationType();
+        public string DestinationTypeName 
+            => Destination?.type != null ? Destination.type.name : string.Empty;
 
-                Destination.type.name = value;
-            }
-        }
         public string DestinationName
         {
             get => Destination != null ? Destination.name : string.Empty;
