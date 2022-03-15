@@ -216,7 +216,7 @@
     {
         List<int> NumberIds = CallStateModel.numberIds == null ? new List<int>() : CallStateModel.numberIds;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["NumberIds"] = NumberIds, ["IsMultiple"] = true };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentRoutes"] = NumberIds, ["IsMultiple"] = true };
 
         var dialog = DialogService.Show<SelectNumberRoutesDlg>(null, parameters);
         var result = await dialog.Result;

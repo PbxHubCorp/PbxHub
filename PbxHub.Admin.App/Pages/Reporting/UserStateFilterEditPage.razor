@@ -179,7 +179,7 @@
     {
         List<int> NumberIds = UserStateModel.numberIds == null ? new List<int>() : UserStateModel.numberIds;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["NumberIds"] = NumberIds, ["IsMultiple"] = true };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentRoutes"] = NumberIds, ["IsMultiple"] = true };
 
         var dialog = DialogService.Show<SelectNumberRoutesDlg>(null, parameters);
         var result = await dialog.Result;
