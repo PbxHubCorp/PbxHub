@@ -138,7 +138,7 @@
     private async Task SelectUser()
     {
         List<int> UserIds = new List<int>();
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
         var result = await dialog.Result;
 

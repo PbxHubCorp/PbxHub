@@ -160,7 +160,7 @@
         List<int> userIds = new List<int>();
         userIds.Add(userId);
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = userIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = userIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectFirstUsersDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -197,7 +197,7 @@
         List<int> UserIds = new List<int>();
         UserIds.Add(userId);
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
         var result = await dialog.Result;
 

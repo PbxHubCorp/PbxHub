@@ -113,7 +113,7 @@
     {
         List<int> UserIds = UserStateModel.userIds == null ? new List<int>() : UserStateModel.userIds;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = true };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = true };
 
         var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
         var result = await dialog.Result;
