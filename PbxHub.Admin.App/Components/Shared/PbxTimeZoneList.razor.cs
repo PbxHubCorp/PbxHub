@@ -1,69 +1,66 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
+using PbxHub.Admin.App.Services;
 using PbxHub.Common.Shared;
 
 namespace PbxHub.Admin.App.Components.Shared
 {
     public partial class PbxTimeZoneList
     {
-        [Parameter] public List<PbxTimeZone> PbxTimeZones { get; set; }
-
-        [Parameter] public int TotalItems { get; set; }
-
         [Parameter] public PbxTimeZone SelectedPbxTimeZone { get; set; }
-
-        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
         [Parameter] public EventCallback<PbxTimeZone> OnSelectedPbxTimeZone { get; set; }
 
-        private HashSet<PbxTimeZone> SelectedPbxTimeZones { get; set; }
-        private MudTable<PbxTimeZone> table;
-        private string SearchText = null;
+        [Inject] private IClientsService ClientsService { get; set; }
 
-        protected override void OnParametersSet()
+        private bool _isLoading = true;
+        private MudTable<PbxTimeZone> _table;
+        private string _searchText = null;
+        private HashSet<PbxTimeZone> _selectedTimeZones = new();
+
+        private void OnSearchHandler(string text)
         {
-            if (SelectedPbxTimeZones == null)
-            {
-                SelectedPbxTimeZones = new HashSet<PbxTimeZone>();
-            }
-
-            if (SelectedPbxTimeZone != null)
-            {
-                SelectedPbxTimeZones.Clear();
-                SelectedPbxTimeZones.Add(SelectedPbxTimeZone);
-            }
-
-            base.OnParametersSet();
-        }
-
-        private void OnSearch(string text)
-        {
-            SearchText = text;
-            table.ReloadServerData();
+            _searchText = text;
+            _table.ReloadServerData();
         }
 
         private async Task<TableData<PbxTimeZone>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync(
-                new ListParameters
-                {
-                    PageNumber = state.Page + 1,
-                    PageSize = state.PageSize,
-                    SearchTerm = SearchText
-                }
-            );
+            _isLoading = true;
+            var timezones = new List<PbxTimeZone>();
+            var totalItems = 0;
 
-            switch (state.SortLabel)
+            ListParameters param = new ListParameters
             {
-                case "standard_name":
-                    PbxTimeZones = (PbxTimeZones.OrderByDirection(state.SortDirection, o => o.standardName)).ToList();
-                    break;
+                PageNumber = state.Page + 1,
+                PageSize = state.PageSize,
+                SearchTerm = _searchText
+            };
+
+            try
+            {
+                var response = await ClientsService.GetTimeZonesAsync(param);
+                timezones = response.Data;
+                totalItems = response.TotalRecords;
+
+                timezones = state.SortLabel switch
+                {
+                    "standard_name" => (timezones.OrderByDirection(state.SortDirection, o => o.standardName)).ToList(),
+                    _ => timezones
+                };
+
+                _selectedTimeZones.Add(timezones.Find(x => x.timeZoneId == SelectedPbxTimeZone.timeZoneId));
+            }
+            catch (Exception)
+            {
             }
 
-            return new TableData<PbxTimeZone> { TotalItems = TotalItems, Items = PbxTimeZones };
+            _isLoading = false;
+            return new TableData<PbxTimeZone> { TotalItems = totalItems, Items = timezones };
         }
 
         private async Task OnSelectedItemsChanged(HashSet<PbxTimeZone> selectedPbxTimeZones)
@@ -71,12 +68,12 @@ namespace PbxHub.Admin.App.Components.Shared
             if (selectedPbxTimeZones.Count > 0)
             {
                 SelectedPbxTimeZone = selectedPbxTimeZones.Last();
-                SelectedPbxTimeZones.Clear();
-                SelectedPbxTimeZones.Add(SelectedPbxTimeZone);
+                _selectedTimeZones.Clear();
+                _selectedTimeZones.Add(SelectedPbxTimeZone);
             }
             else
             {
-                SelectedPbxTimeZones.Clear();
+                _selectedTimeZones.Clear();
                 SelectedPbxTimeZone = null;
             }
 
