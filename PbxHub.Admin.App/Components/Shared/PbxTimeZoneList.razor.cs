@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Shared;
 
-namespace PbxHub.Admin.Components.Shared
+namespace PbxHub.Admin.App.Components.Shared
 {
     public partial class PbxTimeZoneList
     {
