@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.Shared
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Shared
 
 <MudDialog>
     <TitleContent>
@@ -7,15 +8,8 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <PbxTimeZoneList PbxTimeZones="@PbxTimeZones"
-                         TotalItems="@TotalItems"
-                         SelectedPbxTimeZone="@SelectedTimeZone"
-                         OnSelectedPbxTimeZone="SelectTimeZone"
-                         OnReloadTable="ReloadTable" />
+        <PbxTimeZoneList SelectedPbxTimeZone="@CurrentTimeZone"
+                         OnSelectedPbxTimeZone="SelectTimeZone" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -31,18 +25,11 @@
 </MudDialog>
 
 @code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
-    [Parameter] public int ClientId { get; set; }
-
     [Parameter] public PbxTimeZone CurrentTimeZone { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
-    private int TotalItems { get; set; }
     private PbxTimeZone SelectedTimeZone { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
@@ -52,26 +39,6 @@
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await ClientsService.GetTimeZonesAsync(param);
-            if (response.Succeeded)
-            {
-                PbxTimeZones = response.Data;
-                TotalItems = response.TotalRecords;
-                SelectedTimeZone = PbxTimeZones.Find(x => x.pbxTimeZoneId == CurrentTimeZone.pbxTimeZoneId);
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
     }
 
     private void SelectTimeZone(PbxTimeZone pbxTimeZone)
