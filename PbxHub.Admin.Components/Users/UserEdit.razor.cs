@@ -58,6 +58,15 @@ namespace PbxHub.Admin.Components.Users
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
 
+        protected override Task OnParametersSetAsync()
+        {
+            if (UserModel != null && UserModel.licenseType == null)
+            {
+                UserModel.licenseType = LicenseTypes.Find(x => x.name.ToLower() == "lowlevel");
+            }
+            return base.OnParametersSetAsync();
+        }
+
         private string GetToolTip(string name)
         {
             if (ToolTips == null)
