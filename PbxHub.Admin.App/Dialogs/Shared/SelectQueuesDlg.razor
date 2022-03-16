@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.Queues
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Queues
 
 <MudDialog>
     <TitleContent>
@@ -7,16 +8,10 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleQueueList Queues="@Queues"
-                           SelectedQueues="@SelectedQueues"
-                           TotalItems="@TotalItems"
+        <EligibleQueueList ClientId="@ClientId"
+                           SelectedIds="@CurrentQueues"
                            IsMultiple="@IsMultiple"
-                           OnSelectedQueues="SelectQueues"
-                           OnReloadTable="ReloadTable" />
+                           OnSelectedQueues="SelectQueues" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -32,62 +27,26 @@
 </MudDialog>
 
 @code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
-    [Parameter] public List<int> QueueIds { get; set; }
+    [Parameter] public List<int> CurrentQueues { get; set; }
 
     [Parameter] public bool IsMultiple { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<Queue> Queues { get; set; } = new List<Queue>();
-    private int TotalItems { get; set; }
     private HashSet<Queue> SelectedQueues { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<Queue>>(SelectedQueues.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<Queue>(SelectedQueues.First()));
-        }
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<Queue>>(SelectedQueues.ToList())
+            : DialogResult.Ok<Queue>(SelectedQueues.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await ClientsService.GetQueuesAsync(ClientId, param);
-
-            if (response.Succeeded)
-            {
-                Queues = response.Data;
-                TotalItems = response.TotalRecords;
-
-                foreach (var id in QueueIds)
-                {
-                    var queue = Queues.Find(x => x.queueId == id);
-                    SelectedQueues.Add(queue);
-                }
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
     }
 
     private void SelectQueues(HashSet<Queue> queues)
