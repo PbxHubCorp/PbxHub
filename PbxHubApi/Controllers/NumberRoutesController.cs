@@ -7,6 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Controllers
@@ -184,6 +185,43 @@ namespace PbxHubApi.Controllers
             var (pagedData, totalRecords) = await _nrs.GetPhoneNumbersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<PhoneNumberDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
+        }
+        
+        /// <summary>
+        /// Gets all default number routes for client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="listParameters"></param>
+        /// <returns></returns>
+        [HttpGet("NumberRoutes/{clientId:int}/DefaultRoutes")]
+        public async Task<ActionResult<PagedList<NumberRoute>>> GetDefaultNumberRoutes(
+            [FromRoute] int clientId, [FromQuery] ListParameters listParameters)
+        {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return BadRequest();
+            }
+            var result = await _nrs.GetEligibleDefaultNumberRoutePhoneNumbers(clientId, listParameters); 
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Gets all callerId number routes for client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="listParameters"></param>
+        /// <param name="callerId"></param>
+        /// <returns></returns>
+        [HttpGet("NumberRoutes/{clientId:int}/CallerIdRoutes")]
+        public async Task<ActionResult<PagedList<NumberRoute>>> GetCallerIdNumberRoutes(
+            [FromRoute] int clientId, [FromQuery] ListParameters listParameters, [FromQuery] long callerId)
+        {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return BadRequest();
+            }
+            var result = await _nrs.GetEligibleCallerIdNumberRoutePhoneNumbers(clientId, listParameters, callerId);
+            return Ok(result);
         }
 
         /// <summary>

@@ -18,6 +18,12 @@ namespace PbxHubApi.Services
     public interface INumberRoutingService
     {
         Task<(List<NumberRoute>, int)> GetNumberRoutesByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+
+        Task<Response<PagedList<PhoneNumberDto>>> GetEligibleDefaultNumberRoutePhoneNumbers(int clientId,
+            ListParameters listParameters);
+
+        Task<Response<PagedList<PhoneNumberDto>>> GetEligibleCallerIdNumberRoutePhoneNumbers(int clientId,
+            ListParameters listParameters, long callerId);
         Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute nr);
         Task<NumberRoute> GetNumberRouteById(int routeId);
         Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute nr);
@@ -36,7 +42,8 @@ namespace PbxHubApi.Services
         private readonly SCdynePBXContext _context;
         private readonly ICallerIdPoolService _cips;
         private readonly ILogger _logger;
-
+        private static int SystemClient => 1;
+        
         public NumberRoutingService(SCdynePBXContext context, ICallerIdPoolService cips, ILogger logger)
         {
             _context = context;
@@ -70,7 +77,7 @@ namespace PbxHubApi.Services
             }
             return (ret, totalCount);
         }
-
+        
         public async Task<NumberRoute> CreateNumberRoute(int clientId, NumberRoute nr) //TODO : Make this Match EDIT better
         {
             try
@@ -461,6 +468,93 @@ namespace PbxHubApi.Services
 
             return (ret, totalCount);
         }
+        
+        public async Task<Response<PagedList<PhoneNumberDto>>> GetEligibleDefaultNumberRoutePhoneNumbers(int clientId, ListParameters listParameters)
+        {
+            try
+            {
+                var phoneNumbers = await _context.PhoneNumbers
+                    .AsNoTracking()
+                    .Where(
+                        pn => pn.ClientId == clientId &&
+                              (string.IsNullOrEmpty(listParameters.SearchText) ||
+                               pn.PhoneNumber1.ToString().Contains(listParameters.SearchText)) &&
+                              !_context.NumberPools.AsNoTracking()
+                                  .Any(np => np.ClientId == clientId &&
+                                             np.PhoneNumber == pn.PhoneNumber1 &&
+                                             np.CallerId == null)
+                    ).ToListAsync();
+                
+                int totalCount = phoneNumbers.Count;
+
+                if (phoneNumbers.Count < 1)
+                {
+                    phoneNumbers = await GetEligibleSystemPhoneNumbers(listParameters);
+                    phoneNumbers.ForEach(x => x.ClientId = clientId);
+                }
+                
+                var phoneNumberDtos = new List<PhoneNumberDto>();
+                phoneNumbers
+                    .SlicePage(listParameters)
+                    .ForEach(pn => phoneNumberDtos.Add(PhoneNumberDto.ToDto(pn)));
+
+                return Response<PagedList<PhoneNumberDto>>.Success(new PagedList<PhoneNumberDto>()
+                    { Items = phoneNumberDtos, TotalItems = totalCount });
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed to get phone numbers!";
+                _logger.Error(e, error);
+                return Response<PagedList<PhoneNumberDto>>.Failed(error);
+            }
+        }
+        
+        public async Task<Response<PagedList<PhoneNumberDto>>> GetEligibleCallerIdNumberRoutePhoneNumbers(int clientId, ListParameters listParameters, long callerId)
+        {
+            try
+            {
+                // Ensure that a default route exists. Default defined by a route callerid is null for that phone#)
+                // NumberRoute cannot exist with same callerId for phone number
+                var phoneNumbers = await _context.PhoneNumbers
+                    .AsNoTracking()
+                    .Where(
+                        pn => pn.ClientId == clientId &&
+                              (string.IsNullOrEmpty(listParameters.SearchText) ||
+                               pn.PhoneNumber1.ToString().Contains(listParameters.SearchText) &&
+                               _context.NumberPools.AsNoTracking() //Exists
+                                   .Any(np => np.ClientId == clientId &&
+                                              np.PhoneNumber == pn.PhoneNumber1 &&
+                                              np.CallerId == null) &&
+                               !_context.NumberPools.AsNoTracking() //Not Exists
+                                   .Any(np => np.ClientId == clientId &&
+                                              np.PhoneNumber == pn.PhoneNumber1 &&
+                                              np.CallerId == callerId))
+                    ).ToListAsync();
+                
+                int totalCount = phoneNumbers.Count;
+
+                if (phoneNumbers.Count < 1)
+                {
+                    phoneNumbers = await GetEligibleSystemPhoneNumbers(listParameters);
+                    phoneNumbers.ForEach(x => x.ClientId = clientId);
+                }
+                
+                var phoneNumberDtos = new List<PhoneNumberDto>();
+                phoneNumbers
+                    .SlicePage(listParameters)
+                    .ForEach(pn => phoneNumberDtos.Add(PhoneNumberDto.ToDto(pn)));
+
+                return Response<PagedList<PhoneNumberDto>>.Success(new PagedList<PhoneNumberDto>()
+                    { Items = phoneNumberDtos, TotalItems = totalCount });
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed to get phone numbers!";
+                _logger.Error(e, error);
+                return Response<PagedList<PhoneNumberDto>>.Failed(error);
+            }
+        }
+
 
         public async Task<(List<UserLite>, int)> GetFirstUsersByClientId(int clientid, int pageNumber, int pageSize, string searchText)
         {
@@ -876,6 +970,19 @@ namespace PbxHubApi.Services
             };
 
             return d;
+        }
+        
+        private async Task<List<PhoneNumber>> GetEligibleSystemPhoneNumbers(ListParameters listParameters)
+        {
+            List<PhoneNumber> eligiblePhoneNumbers;
+            eligiblePhoneNumbers = await _context.PhoneNumbers
+                .AsNoTracking()
+                .Where(x => x.ClientId == SystemClient &&
+                            (string.IsNullOrEmpty(listParameters.SearchText) ||
+                             x.PhoneNumber1.ToString().Contains(listParameters.SearchText,
+                                 StringComparison.InvariantCultureIgnoreCase)))
+                .ToListAsync();
+            return eligiblePhoneNumbers;
         }
     }
 }
