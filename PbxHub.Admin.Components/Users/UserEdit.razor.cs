@@ -62,7 +62,7 @@ namespace PbxHub.Admin.Components.Users
         {
             if (UserModel != null && UserModel.licenseType == null)
             {
-                UserModel.licenseType = LicenseTypes.Find(x => x.name.ToLower() == "lowlevel");
+                UserModel.licenseType = LicenseTypes.Find(x => x.name.Equals("LowLevel"));
             }
             return base.OnParametersSetAsync();
         }
