@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using MudBlazor;
@@ -62,7 +63,8 @@ namespace PbxHub.Admin.Components.Users
         {
             if (UserModel != null && UserModel.licenseType == null)
             {
-                UserModel.licenseType = LicenseTypes.Find(x => x.name.Equals("LowLevel"));
+                UserModel.licenseType = LicenseTypes.Find(
+                    x => String.Equals(x.name, "LowLevel", StringComparison.InvariantCultureIgnoreCase));
             }
             return base.OnParametersSetAsync();
         }
