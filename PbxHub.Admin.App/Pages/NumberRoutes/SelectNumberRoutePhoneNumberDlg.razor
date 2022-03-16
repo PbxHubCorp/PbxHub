@@ -1,0 +1,56 @@
+﻿@using PbxHub.Common.NumberRoutes
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">PhoneNumber List</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line"/>
+    </TitleContent>
+
+    <DialogContent>
+
+        <MudContainer>
+            <MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="_selectedNumbers"
+                      MultiSelection="true" 
+                      SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))"
+                      Loading="@_isLoading"
+                      ServerData="@(new Func<TableState, Task<TableData<PhoneNumber>>>(Reload))" @ref="_table">
+                <ToolBarContent>
+                    <MudTextField T="string" ValueChanged="@(OnSearch)" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+                </ToolBarContent>
+            
+                <HeaderContent>
+                    <MudTh><MudTableSortLabel SortLabel="phone_number" T="PhoneNumber">PhoneNumber</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortLabel="entry_date" T="PhoneNumber">Entry Date</MudTableSortLabel></MudTh>
+                </HeaderContent>
+            
+                <RowTemplate>
+                    <MudTd DataLabel="PhoneNumber">@context.phoneNumber1.ToString("+# (###) ###-####")</MudTd>
+                    <MudTd DataLabel="EntryDate">@context.entryDate</MudTd>
+                </RowTemplate>
+                   
+                <NoRecordsContent>
+                    <MudText>No Items Found</MudText>
+                </NoRecordsContent>
+                
+                <LoadingContent>
+                    <MudText>Loading...</MudText>
+                </LoadingContent>
+                
+                <PagerContent>
+                    <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+                </PagerContent>
+            </MudTable>
+        </MudContainer>
+
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line"/>
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>

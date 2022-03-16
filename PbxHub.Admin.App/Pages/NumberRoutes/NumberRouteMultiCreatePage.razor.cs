@@ -198,9 +198,10 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             var parameters = new DialogParameters { 
                 ["ClientId"] = ClientId, 
                 ["CurrentNumbers"] = _model.PhoneNumbers ?? new List<long>(),
-                ["IsMultiple"] = true 
+                ["IsMultiple"] = true,
+                ["CallerId"] = _model.CallerId
             };
-            var dialog = DialogService.Show<SelectPhoneNumbersDlg>(null, parameters);
+            var dialog = DialogService.Show<SelectNumberRoutePhoneNumberDlg>(null, parameters);
             var result = await dialog.Result;
 
             if (result.Cancelled) return;
