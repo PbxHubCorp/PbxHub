@@ -41,6 +41,9 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         private BulkCreateNumberRouteModel _model = new();
         private static DialogOptions DefaultDialogOptions =>  new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
+
+        private readonly string[] _routingTypes = { "Default", "CallerID" };
+        private string _routingType;
         
         /// <summary>
         /// safe display of phone numbers for text box
@@ -55,6 +58,11 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
                     : $"{phoneNumberCount} number{(phoneNumberCount > 1 ? "s" : string.Empty)} selected";
             }
         }
+
+        private bool IsCallerIdRouting => _routingType == "CallerID";
+        private bool IsDisabledPhoneNumberSelect => string.IsNullOrEmpty(_routingType) || 
+                                                         (IsCallerIdRouting && _model.CallerId == default);
+
 
         protected override async Task OnInitializedAsync()
         {
@@ -88,6 +96,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             //reset model
             _model = new BulkCreateNumberRouteModel();
+            _routingType = default;
             form.ResetValidation();
             return Task.CompletedTask;
         }

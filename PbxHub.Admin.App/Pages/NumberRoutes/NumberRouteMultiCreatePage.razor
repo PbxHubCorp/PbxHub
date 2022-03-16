@@ -19,18 +19,37 @@
                     <MudForm @ref="form" @bind-IsValid="@_isValidForm">
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="6">
-                                <MudTooltip Text="@GetToolTip("Phone Number")">
-                                    <MudTextField Value="@PhoneNumbersDisplay" Label="Phone Numbers" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                                  ReadOnly="true"
-                                                  Format="+0 (000) 000-0000" Required="true" RequiredError="Phone numbers are required!" Adornment="Adornment.End"
-                                                  AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectNumber)"/>
-                                </MudTooltip>
+                                <MudSelect T="string" @bind-Value="_routingType" Label="Routing Type"
+                                           Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                           Required="true" RequiredError="Please select a routing type."
+                                           Disabled="@(_model.PhoneNumbers.Any())">
+                                    @foreach (var item in _routingTypes)
+                                    {
+                                        <MudSelectItem Value="@item">@item</MudSelectItem>
+                                    }
+                                </MudSelect>
                             </MudItem>
                         </MudGrid>
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="6">
                                 <MudTooltip Text="@GetToolTip("Caller ID")">
-                                    <MudTextField @bind-Value="@_model.CallerId" Label="Caller ID" Margin="Margin.Dense" Variant="Variant.Outlined" Format="+# (###) ###-####"/>
+                                    <MudTextField @bind-Value="@_model.CallerId" 
+                                                  Label="Caller ID" 
+                                                  Format="+# (###) ###-####"
+                                                  Disabled="@(!IsCallerIdRouting || (IsCallerIdRouting && _model.PhoneNumbers.Any()))"
+                                                  Margin="Margin.Dense" 
+                                                  Variant="Variant.Outlined" />
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="12" md="6">
+                                <MudTooltip Text="@GetToolTip("Phone Number")">
+                                    <MudTextField Value="@PhoneNumbersDisplay" Label="Phone Numbers" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                                  ReadOnly="true"
+                                                  Disabled="@(IsDisabledPhoneNumberSelect)"
+                                                  Format="+0 (000) 000-0000" Required="true" RequiredError="Phone numbers are required!" Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectNumber)"/>
                                 </MudTooltip>
                             </MudItem>
                         </MudGrid>
@@ -49,7 +68,7 @@
                                                ValueChanged="@(OnTypeChanged)" Value="@_model.DestinationTypeName">
                                         @foreach (var type in _destinationTypes
                                             .Where(type => !type.name.Equals("User", StringComparison.InvariantCultureIgnoreCase) ||
-                                                _model.UserFirstName.Equals("None", StringComparison.InvariantCultureIgnoreCase)))
+                                                           _model.UserFirstName.Equals("None", StringComparison.InvariantCultureIgnoreCase)))
                                         {
                                             <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
                                         }
@@ -89,14 +108,14 @@
                         <MudItem>
                             <MudTooltip Text="@GetToolTip("Submit Changes")">
                                 <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(OnSave)">
-                                    Submit Changes
+                                    Submit
                                 </MudButton>
                             </MudTooltip>
                         </MudItem>
                         <MudItem>
                             <MudTooltip Text="@GetToolTip("Discard Changes")">
                                 <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(OnDiscardNumberRoute)">
-                                    Discard Changes
+                                    Reset
                                 </MudButton>
                             </MudTooltip>
                         </MudItem>
