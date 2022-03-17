@@ -249,7 +249,7 @@
     {
         var curSound = type == GreetingType.OpenGreeting ? AutoAttendant.openGreetingSoundFile : AutoAttendant.closedGreetingSoundFile;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentSound"] = curSound != null ? curSound : null };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentSound"] = curSound != null ? curSound.soundId : null };
         var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters);
         var result = await dialog.Result;
 

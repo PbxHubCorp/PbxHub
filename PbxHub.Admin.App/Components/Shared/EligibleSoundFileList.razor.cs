@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
 using MudBlazor;
+using PbxHub.Admin.App.Services;
 using PbxHub.Common.Sounds;
 using PbxHub.Common.Shared;
 
@@ -10,81 +12,75 @@ namespace PbxHub.Admin.App.Components.Shared
 {
     public partial class EligibleSoundFileList
     {
-        [Parameter] public List<SoundFile> SoundFiles { get; set; }
+        [Parameter] public int ClientId { get; set; }
 
-        [Parameter] public int TotalItems { get; set; }
-
-        [Parameter] public SoundFile SelectedSound { get; set; }
-
-        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
+        [Parameter] public string SelectedId { get; set; }
 
         [Parameter] public EventCallback<SoundFile> OnSelectedSoundFile { get; set; }
 
-        private HashSet<SoundFile> SelectedSoundFiles { get; set; }
-        private MudTable<SoundFile> table;
-        private string SearchText = null;
+        [Inject] public IClientsService ClientsService { get; set; }
 
-        protected override void OnParametersSet()
+        private bool _isLoading = true;        
+        private MudTable<SoundFile> _table;
+        private string _searchText = null;
+        private HashSet<SoundFile> _selectedSoundFiles = new();
+
+        private void OnSearchHandler(string text)
         {
-            if (SelectedSoundFiles == null)
-            {
-                SelectedSoundFiles = new HashSet<SoundFile>();
-            }
-
-            if (SelectedSound != null)
-            {
-                SelectedSoundFiles.Clear();
-                SelectedSoundFiles.Add(SelectedSound);
-            }
-
-            base.OnParametersSet();
+            _searchText = text;
+            _table.ReloadServerData();
         }
 
         private async Task<TableData<SoundFile>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync(
-                new ListParameters
-                {
-                    PageNumber = state.Page + 1,
-                    PageSize = state.PageSize,
-                    SearchTerm = SearchText
-                }
-            );
+            _isLoading = true;
+            var soundFiles = new List<SoundFile>();
+            var totalItems = 0;
 
-            switch (state.SortLabel)
+            ListParameters param = new ListParameters
             {
-                case "sound_id":
-                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundId)).ToList();
-                    break;
-                case "file_name":
-                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundFile)).ToList();
-                    break;
+                PageNumber = state.Page + 1,
+                PageSize = state.PageSize,
+                SearchTerm = _searchText
+            };
+
+            try
+            {
+                var response = await ClientsService.GetSoundFilesAsync(ClientId, param);
+                soundFiles = response.Data;
+                totalItems = response.TotalRecords;
+
+                soundFiles = state.SortLabel switch
+                {
+                    "sound_id" => (soundFiles.OrderByDirection(state.SortDirection, o => o.soundId)).ToList(),
+                    "file_name" => (soundFiles.OrderByDirection(state.SortDirection, o => o.soundFile)).ToList(),
+                    _ => soundFiles
+                };
+
+                _selectedSoundFiles.Add(soundFiles.Find(
+                    x => String.Equals(x.soundId, SelectedId, StringComparison.InvariantCultureIgnoreCase)));
+            }
+            catch (Exception)
+            {
             }
 
-            return new TableData<SoundFile> { TotalItems = TotalItems, Items = SoundFiles };
-        }
-
-        private void OnSearchHandler(string text)
-        {
-            SearchText = text;
-            table.ReloadServerData();
+            _isLoading = false;
+            return new TableData<SoundFile> { TotalItems = totalItems, Items = soundFiles };
         }
 
         private async Task OnSelectedItemsChanged(HashSet<SoundFile> selectedSounds)
         {
             if (selectedSounds.Count > 0)
             {
-                SelectedSound = selectedSounds.Last();
-                SelectedSoundFiles.Clear();
-                SelectedSoundFiles.Add(SelectedSound);
+                var selectedSound = selectedSounds.Last();
+                _selectedSoundFiles.Clear();
+                _selectedSoundFiles.Add(selectedSound);
+                await OnSelectedSoundFile.InvokeAsync(selectedSound);
             }
             else
             {
-                SelectedSoundFiles.Clear();
-                SelectedSound = null;
+                _selectedSoundFiles.Clear();
             }
-
-            await OnSelectedSoundFile.InvokeAsync(SelectedSound);
         }
     }
 }
