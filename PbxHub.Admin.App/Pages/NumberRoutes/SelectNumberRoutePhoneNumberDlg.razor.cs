@@ -96,7 +96,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
                 
                 foreach (var number in CurrentNumbers)
                 {
-                    _selectedNumbers.Add(phoneNumbers.Find(x => x.phoneNumber1 == number));
+                    _selectedNumbers.Add(phoneNumbers.FirstOrDefault(x => x.phoneNumber1 == number));
                 }
             }
             catch (Exception _)
