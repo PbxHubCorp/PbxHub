@@ -7,8 +7,8 @@
 
     <DialogContent>
 
-        <MudPaper>
-            <MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="_selectedNumbers"
+        <MudContainer Style="max-height: 500px; overflow-y: scroll;">
+            <MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" SelectedItems="_selectedNumbers"
                       MultiSelection="true" 
                       SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))"
                       Loading="@_isLoading"
@@ -37,10 +37,10 @@
                 </LoadingContent>
                 
                 <PagerContent>
-                    <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+                    <MudTablePager PageSizeOptions="new int[] { 3, 5, 10 }" />
                 </PagerContent>
             </MudTable>
-        </MudPaper>
+        </MudContainer>
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line"/>
     </DialogContent>
