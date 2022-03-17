@@ -478,11 +478,11 @@ namespace PbxHubApi.Services
                     .Where(
                         pn => pn.ClientId == clientId &&
                               (string.IsNullOrEmpty(listParameters.SearchText) ||
-                               pn.PhoneNumber1.ToString().Contains(listParameters.SearchText)) &&
-                              !_context.NumberPools.AsNoTracking()
+                               EF.Functions.Like(pn.PhoneNumber1.ToString(), $"%{listParameters.SearchText}%")) &&
+                              (!_context.NumberPools.AsNoTracking()
                                   .Any(np => np.ClientId == clientId &&
                                              np.PhoneNumber == pn.PhoneNumber1 &&
-                                             np.CallerId == null)
+                                             np.CallerId == null))
                     ).ToListAsync();
                 
                 int totalCount = phoneNumbers.Count;
@@ -519,16 +519,16 @@ namespace PbxHubApi.Services
                     .AsNoTracking()
                     .Where(
                         pn => pn.ClientId == clientId &&
-                              (string.IsNullOrEmpty(listParameters.SearchText) ||
-                               pn.PhoneNumber1.ToString().Contains(listParameters.SearchText) &&
-                               _context.NumberPools.AsNoTracking() //Exists
-                                   .Any(np => np.ClientId == clientId &&
-                                              np.PhoneNumber == pn.PhoneNumber1 &&
-                                              np.CallerId == null) &&
-                               !_context.NumberPools.AsNoTracking() //Not Exists
-                                   .Any(np => np.ClientId == clientId &&
-                                              np.PhoneNumber == pn.PhoneNumber1 &&
-                                              np.CallerId == callerId))
+                              (string.IsNullOrEmpty(listParameters.SearchText) || 
+                               EF.Functions.Like(pn.PhoneNumber1.ToString(), $"%{listParameters.SearchText}%"))
+                              && (_context.NumberPools.AsNoTracking() //Exists
+                                  .Any(np => np.ClientId == clientId &&
+                                             np.PhoneNumber == pn.PhoneNumber1 &&
+                                             np.CallerId == null))
+                              && (!_context.NumberPools.AsNoTracking() //Not Exists
+                                  .Any(np => np.ClientId == clientId &&
+                                             np.PhoneNumber == pn.PhoneNumber1 &&
+                                             np.CallerId == callerId))
                     ).ToListAsync();
                 
                 int totalCount = phoneNumbers.Count;
@@ -979,9 +979,8 @@ namespace PbxHubApi.Services
                 .AsNoTracking()
                 .Where(x => x.ClientId == SystemClient &&
                             (string.IsNullOrEmpty(listParameters.SearchText) ||
-                             x.PhoneNumber1.ToString().Contains(listParameters.SearchText,
-                                 StringComparison.InvariantCultureIgnoreCase)))
-                .ToListAsync();
+                             EF.Functions.Like(x.PhoneNumber1.ToString(), $"%{listParameters.SearchText}"))
+                ).ToListAsync();
             return eligiblePhoneNumbers;
         }
     }
