@@ -94,10 +94,9 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         
         private Task OnDiscardNumberRoute()
         {
-            //reset model
             _model = new BulkCreateNumberRouteModel();
             _routingType = default;
-            form.ResetValidation();
+            form.Reset();
             return Task.CompletedTask;
         }
         
@@ -204,10 +203,10 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             var dialog = DialogService.Show<SelectNumberRoutePhoneNumberDlg>(null, parameters);
             var result = await dialog.Result;
 
-            if (result.Cancelled) return;
+            if (result.Cancelled || result.Data == null) return;
 
             var numbers = (List<PhoneNumber>)result.Data;
-            if (numbers != null && numbers.Any())
+            if (numbers != null)
             {
                 _model.PhoneNumbers = numbers.Select(x => x.phoneNumber1).ToList();
             }
