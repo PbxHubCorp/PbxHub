@@ -7,7 +7,7 @@
 
     <DialogContent>
 
-        <MudContainer>
+        <MudPaper>
             <MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;" SelectedItems="_selectedNumbers"
                       MultiSelection="true" 
                       SelectedItemsChanged="@((HashSet<PhoneNumber> selectedNumbers) => OnSelectedItemsChanged(selectedNumbers))"
@@ -40,7 +40,7 @@
                     <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
                 </PagerContent>
             </MudTable>
-        </MudContainer>
+        </MudPaper>
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line"/>
     </DialogContent>
