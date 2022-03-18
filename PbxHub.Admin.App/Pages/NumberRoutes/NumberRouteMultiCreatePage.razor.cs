@@ -200,7 +200,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
                 ["IsMultiple"] = true,
                 ["CallerId"] = _model.CallerId
             };
-            var dialog = DialogService.Show<SelectNumberRoutePhoneNumberDlg>(null, parameters);
+            var dialog = DialogService.Show<SelectNumberRoutePhoneNumberDlg>(null, parameters, DefaultDialogOptions);
             var result = await dialog.Result;
 
             if (result.Cancelled || result.Data == null) return;
