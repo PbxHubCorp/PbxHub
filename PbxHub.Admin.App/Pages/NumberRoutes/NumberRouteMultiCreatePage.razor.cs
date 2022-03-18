@@ -123,11 +123,11 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
                 if (!response.Succeeded)
                 {
                     await NotificationService.OpenErrorAsync(response.Error);
+                    return;
                 }
-                else
-                {
-                    await NotificationService.OpenSuccessAsync(response.Message);
-                }
+                
+                await NotificationService.OpenSuccessAsync(response.Message);
+                GotoList();
             }
             catch (Exception e)
             {
