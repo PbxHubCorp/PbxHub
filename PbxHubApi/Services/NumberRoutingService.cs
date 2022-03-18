@@ -751,6 +751,13 @@ namespace PbxHubApi.Services
                 
                 if (!bulkCreateNumberRoute.PhoneNumbers.Any()) 
                     return Response.Failed("No Phone numbers provided with Number Route");
+                
+                var validationResponse = await ValidateNumberRoutes(bulkCreateNumberRoute);
+                if (!validationResponse.Succeeded)
+                {
+                    _logger.Error("BulkCreateNumberRoute model phone numbers failed validation for CreateNumberRoutes");
+                    return validationResponse;
+                }
             
                 if (bulkCreateNumberRoute.UserFirst?.id == 0)
                 {
@@ -766,7 +773,7 @@ namespace PbxHubApi.Services
                 {
                     bulkCreateNumberRoute.CallerIdPool = null;
                 }
-
+                
                 string getDescription() => !string.IsNullOrEmpty(bulkCreateNumberRoute.Description)
                     ? bulkCreateNumberRoute.Description.Trim().WithMaxLength(20)
                     : default;
@@ -783,8 +790,6 @@ namespace PbxHubApi.Services
                     
                     switch ((DestinationTypes)destinationType)
                     {
-                        // case DestinationTypes.Unassigned: // nothing to assign just add what we have
-                        //     break;
                         case DestinationTypes.AutoAttendant:
                         case DestinationTypes.CallFlow:
                             var dp = await _context.DialPlans
@@ -982,6 +987,63 @@ namespace PbxHubApi.Services
                              EF.Functions.Like(x.PhoneNumber1.ToString(), $"%{listParameters.SearchText}"))
                 ).ToListAsync();
             return eligiblePhoneNumbers;
+        }
+        
+        
+        /// <summary>
+        /// Validate for backend to ensure number routes follow rules
+        /// Only one default route allowed per phone number
+        /// CallerId : PhoneNumber is unique
+        /// CallerId : PhoneNumber route requires predicate of existing default route
+        /// </summary>
+        /// <param name="bulkCreateNumberRoute"></param>
+        /// <returns></returns>
+        private async Task<Response> ValidateNumberRoutes(BulkCreateNumberRoute bulkCreateNumberRoute)
+        {
+            if (!bulkCreateNumberRoute.ClientId.HasValue) return Response.Failed("ClientId required");
+
+            var clientId = bulkCreateNumberRoute.ClientId.Value;
+            var listParameters = ListParameters.Indeterminate();
+            
+            //check if it is a default route
+            if (!bulkCreateNumberRoute.CallerId.HasValue) 
+            {
+                var defaultNumberResponse = await GetEligibleDefaultNumberRoutePhoneNumbers(clientId, listParameters);
+                return !defaultNumberResponse.Succeeded
+                    ? defaultNumberResponse
+                    : CompareNumbersEligibility(bulkCreateNumberRoute.PhoneNumbers, defaultNumberResponse.Data.Items,
+                        failMessage: "Phone numbers already exist with default number routes.");
+            }
+            
+            //it is a callerId route
+            var callerIdNumberResponse = await GetEligibleCallerIdNumberRoutePhoneNumbers(clientId, listParameters,
+                bulkCreateNumberRoute.CallerId.Value);
+
+            return !callerIdNumberResponse.Succeeded
+                ? callerIdNumberResponse
+                : CompareNumbersEligibility(bulkCreateNumberRoute.PhoneNumbers, callerIdNumberResponse.Data.Items,
+                    failMessage: "Number routes must have a default route and only one can exist with the same CallerId.");
+            
+            //local
+            Response CompareNumbersEligibility(List<long> phoneNumbers,
+                List<PhoneNumberDto> eligiblePhoneNumbers, string failMessage)
+            {
+                //get any phonenumbers that exist in the model's phonenumbers that do not exist in what's eligible
+                var prohibited = phoneNumbers
+                    .Where(numberForCompare =>
+                        !eligiblePhoneNumbers.Select(x => x.PhoneNumber1).Contains(numberForCompare))
+                    .ToList();
+
+                if (prohibited.Any())
+                {
+                    var invalidNumberString = string.Join($",{Environment.NewLine}", prohibited);
+                    var message = $"{failMessage} The following phone numbers are invalid: {Environment.NewLine}{invalidNumberString}";
+                    _logger.Debug(message);
+                    return Response.Failed(message);
+                }
+            
+                return Response.Success();
+            }
         }
     }
 }

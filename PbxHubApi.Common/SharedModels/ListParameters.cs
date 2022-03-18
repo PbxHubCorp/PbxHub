@@ -15,5 +15,13 @@
         }
         
         public string SearchText { get; set; }
+
+        private const int IndeterminatePageSize = 0;
+
+        public static ListParameters Indeterminate()
+            => new ListParameters
+            {
+                PageSize = IndeterminatePageSize
+            };
     }
 }
