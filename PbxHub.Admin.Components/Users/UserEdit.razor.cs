@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Components;
+using System;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using MudBlazor;
@@ -57,6 +58,16 @@ namespace PbxHub.Admin.Components.Users
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+
+        protected override Task OnParametersSetAsync()
+        {
+            if (UserModel != null && UserModel.licenseType == null)
+            {
+                UserModel.licenseType = LicenseTypes.Find(
+                    x => String.Equals(x.name, "LowLevel", StringComparison.InvariantCultureIgnoreCase));
+            }
+            return base.OnParametersSetAsync();
+        }
 
         private string GetToolTip(string name)
         {
