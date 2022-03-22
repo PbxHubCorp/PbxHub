@@ -69,9 +69,13 @@
         {
             string message = string.Empty;
 
+            blockNumber.entryDate = IsEditPage
+                ? blockNumber.entryDate
+                : DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss");
+
             var response = IsEditPage
-                ? await BlockNumbersService.UpdateBlockNumberAsync(Id, blockNumber)
-                : await BlockNumbersService.CreateBlockNumberAsync(ClientId, blockNumber);
+            ? await BlockNumbersService.UpdateBlockNumberAsync(Id, blockNumber)
+            : await BlockNumbersService.CreateBlockNumberAsync(ClientId, blockNumber);
 
             if (response.Succeeded)
             {
