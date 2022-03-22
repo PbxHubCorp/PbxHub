@@ -33,9 +33,12 @@
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="6">
                                 <MudTooltip Text="@GetToolTip("Caller ID")">
-                                    <MudTextField @bind-Value="@_model.CallerId" 
+                                    <MudTextField @bind-Value="@_model.CallerId"
+                                                  Validation="@_callerIdValidator.Validation"
+                                                  Immediate="true"
                                                   Label="Caller ID" 
                                                   Format="+# (###) ###-####"
+                                                  Clearable="true"
                                                   Disabled="@(!IsCallerIdRouting || (IsCallerIdRouting && _model.PhoneNumbers.Any()))"
                                                   Margin="Margin.Dense" 
                                                   Variant="Variant.Outlined" />

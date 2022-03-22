@@ -12,6 +12,7 @@ using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.Shared;
+using PbxHub.Common.Shared.Validation;
 using PbxHub.Common.ToolTip;
 using PbxHub.Common.Users;
 
@@ -44,6 +45,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         private readonly string[] _routingTypes = { "Default", "CallerID" };
         private string _routingType;
+        private FluentValueValidator<long?> _callerIdValidator = new(value => value.PhoneNumber());
         
         /// <summary>
         /// safe display of phone numbers for text box
@@ -60,8 +62,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         }
 
         private bool IsCallerIdRouting => _routingType == "CallerID";
-        private bool IsDisabledPhoneNumberSelect => string.IsNullOrEmpty(_routingType) || 
-                                                         (IsCallerIdRouting && _model.CallerId == default);
+        private bool IsDisabledPhoneNumberSelect => string.IsNullOrEmpty(_routingType) || !_callerIdValidator.IsValid;
 
 
         protected override async Task OnInitializedAsync()
@@ -115,7 +116,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         private async Task OnSave()
         {
             await form.Validate();
-            if (!_isValidForm) return;
+            if (!form.IsValid) return;
             
             try
             {
