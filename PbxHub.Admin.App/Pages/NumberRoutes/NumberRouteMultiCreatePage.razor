@@ -68,7 +68,8 @@
                             <MudItem xs="12" sm="12" md="6">
                                 <MudTooltip Text="@GetToolTip("Destination Type")">
                                     <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                               ValueChanged="@(OnTypeChanged)" Value="@_model.DestinationTypeName">
+                                               ValueChanged="@(OnTypeChanged)" Value="@_model.DestinationTypeName"
+                                               Required="true" RequiredError="Destination Type is required!">
                                         @foreach (var type in _destinationTypes
                                             .Where(type => !type.name.Equals("User", StringComparison.InvariantCultureIgnoreCase) ||
                                                            _model.UserFirstName.Equals("None", StringComparison.InvariantCultureIgnoreCase)))
@@ -84,7 +85,7 @@
                                 <MudTooltip Text="@GetToolTip("Destination Name")">
                                     <MudTextField @bind-Value="@_model.DestinationName" Label="Destination Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
                                                   AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectDestination)"
-                                                  Disabled="@(ModelDestinationTypeNameIs("Unassigned"))">
+                                                  Required="true" RequiredError="Destination is required!">
                                     </MudTextField>
                                 </MudTooltip>
                             </MudItem>
