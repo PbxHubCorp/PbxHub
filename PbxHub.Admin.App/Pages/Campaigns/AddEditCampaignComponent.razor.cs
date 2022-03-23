@@ -110,7 +110,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         protected async Task OnSelectSoundFile()
         {
             var parameters = new DialogParameters
-                { ["ClientId"] = AddEditModel.ClientId, ["CurrentSound"] = AddEditModel.SoundFile };
+                { ["ClientId"] = AddEditModel.ClientId, ["CurrentSound"] = AddEditModel.SoundFile?.soundId };
             var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters, DefaultDialogOptions);
             var result = await dialog.Result;
 
