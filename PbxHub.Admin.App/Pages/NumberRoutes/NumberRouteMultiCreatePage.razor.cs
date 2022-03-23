@@ -62,7 +62,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         }
 
         private bool IsCallerIdRouting => _routingType == "CallerID";
-        private bool IsDisabledPhoneNumberSelect => string.IsNullOrEmpty(_routingType) || !_callerIdValidator.IsValid;
+        private bool IsDisabledPhoneNumberSelect => string.IsNullOrEmpty(_routingType) || (IsCallerIdRouting && !_callerIdValidator.IsValid);
 
 
         protected override async Task OnInitializedAsync()
