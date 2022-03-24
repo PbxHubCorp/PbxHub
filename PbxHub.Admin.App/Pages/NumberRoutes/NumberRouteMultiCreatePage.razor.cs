@@ -214,7 +214,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             }
         }
         
-        private Task OnTypeChanged(string value)
+        private Task OnDestinationTypeChanged(string value)
         {
             var type = _destinationTypes.Find(x => string.Equals(x.name, value, StringComparison.InvariantCultureIgnoreCase));
             _model.Destination.type = type;
@@ -307,5 +307,15 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         private bool ModelDestinationTypeNameIs(string destinationTypeName)
             => string.Equals(_model.DestinationTypeName.ToLower(), destinationTypeName,
                 StringComparison.InvariantCultureIgnoreCase);
+        
+        private Task OnRouteTypeChange(NumberRouteType type)
+        {
+            _model.RouteType = type;
+            if (type == NumberRouteType.Default && _model.CallerId.HasValue)
+            {
+                _model.CallerId = null;
+            }
+            return Task.CompletedTask;
+        }
     }
 }

@@ -24,9 +24,10 @@
                                           Error="@(form.IsTouched && _model.RouteType == NumberRouteType.NotSelected)"
                                           ErrorText="Please select a route type."
                                           Disabled="@(_model.PhoneNumbers.Any())">
-                                    <MudRadioGroup @bind-SelectedOption="_model.RouteType"
-                                                   For="@(() => _model.RouteType)"
-                                                   Validation="@(_modelValidator.ValidateValue)">
+                                    <MudRadioGroup For="@(() => _model.RouteType)"
+                                                   T="NumberRouteType"
+                                                   Validation="@(_modelValidator.ValidateValue)"
+                                                   SelectedOptionChanged="@(OnRouteTypeChange)">
                                         @foreach (var item in Enum.GetValues(typeof(NumberRouteType)).Cast<NumberRouteType>().Where(x => x != NumberRouteType.NotSelected))
                                         {
                                             <MudRadio Option="@(item)" Dense="true"
@@ -62,7 +63,7 @@
                                                   ReadOnly="true"
                                                   Immediate="true"
                                                   Disabled="@(IsDisabledPhoneNumberSelect())"
-                                                  Format="+0 (000) 000-0000" Required="true" RequiredError="Phone numbers are required!" Adornment="Adornment.End"
+                                                  Required="true" RequiredError="Phone numbers are required!" Adornment="Adornment.End"
                                                   AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectNumber)"/>
                                 </MudTooltip>
                             </MudItem>
@@ -79,7 +80,7 @@
                             <MudItem xs="12" sm="12" md="6">
                                 <MudTooltip Text="@GetToolTip("Destination Type")">
                                     <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                               ValueChanged="@(OnTypeChanged)" Value="@_model.DestinationTypeName"
+                                               ValueChanged="@(OnDestinationTypeChanged)" Value="@_model.DestinationTypeName"
                                                Required="true" RequiredError="Destination Type is required!">
                                         @foreach (var type in _destinationTypes
                                             .Where(type => !type.name.Equals("User", StringComparison.InvariantCultureIgnoreCase) ||
