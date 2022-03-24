@@ -22,9 +22,7 @@ namespace PbxHub.Common.NumberRoutes
         public Destination Destination { get; set; }
         public UserLite UserFirst { get; set; }
         public int? ClientId { get; set; }
-        public string AssignDate { get; set; }
         public CallerIdPool CallerIdPool { get; set; }
-        public string LastUsedInPoolDateTime { get; set; }
         public string Description { get; set; }
         
         public string UserFirstName
