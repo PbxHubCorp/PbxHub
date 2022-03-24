@@ -39,6 +39,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         private void OnSelectedItemsChanged(HashSet<PhoneNumber> selectedNumbers)
         {
+            selectedNumbers.RemoveWhere(x => x == null); //address symptom of mudtable with adding null selection
             if (IsMultiple)
             {
                 _selectedNumbers = selectedNumbers;
