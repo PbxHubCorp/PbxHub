@@ -22,12 +22,19 @@
                             <MudItem xs="12" sm="12" md="6">
                                 <MudField Label="Number Route Type" Variant="Variant.Outlined" InnerPadding="false" Margin="Margin.Dense"
                                           Error="@(form.IsTouched && _model.RouteType == NumberRouteType.NotSelected)"
-                                          ErrorText="Please select a route type.">
+                                          ErrorText="Please select a route type."
+                                          Disabled="@(_model.PhoneNumbers.Any())">
                                     <MudRadioGroup @bind-SelectedOption="_model.RouteType"
                                                    For="@(() => _model.RouteType)"
                                                    Validation="@(_modelValidator.ValidateValue)">
-                                        <MudRadio Option="@(NumberRouteType.Default)" Dense="true" Placement="Placement.Left" Color="Color.Primary">Default</MudRadio>
-                                        <MudRadio Option="@(NumberRouteType.CallerId)" Dense="true" Placement="Placement.Left" Color="Color.Primary">CallerId</MudRadio>
+                                        @foreach (var item in Enum.GetValues(typeof(NumberRouteType)).Cast<NumberRouteType>().Where(x => x != NumberRouteType.NotSelected))
+                                        {
+                                            <MudRadio Option="@(item)" Dense="true"
+                                                      Placement="Placement.Left" Color="Color.Primary"
+                                                      Disabled="@(_model.PhoneNumbers.Any())">
+                                                @item.ToString()
+                                            </MudRadio>
+                                        }
                                     </MudRadioGroup>
                                 </MudField>
                             </MudItem>
@@ -111,8 +118,8 @@
                         </MudGrid>
                     </MudForm>
                 </MudCardContent>
-                <MudCardActions>
-                    <MudGrid Spacing="6" Justify="Justify.Center">
+                <MudCardActions Class="d-flex align-center justify-center">
+                    <MudGrid Spacing="2" Justify="Justify.Center">
                         <MudItem>
                             <MudTooltip Text="@GetToolTip("Submit Changes")">
                                 <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(OnSave)">
