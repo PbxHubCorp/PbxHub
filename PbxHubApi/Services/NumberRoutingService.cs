@@ -477,6 +477,7 @@ namespace PbxHubApi.Services
                     .AsNoTracking()
                     .Where(
                         pn => pn.ClientId == clientId &&
+                              pn.Archive == false &&
                               (string.IsNullOrEmpty(listParameters.SearchText) ||
                                EF.Functions.Like(pn.PhoneNumber1.ToString(), $"%{listParameters.SearchText}%")) &&
                               (!_context.NumberPools.AsNoTracking()
@@ -519,6 +520,7 @@ namespace PbxHubApi.Services
                     .AsNoTracking()
                     .Where(
                         pn => pn.ClientId == clientId &&
+                              pn.Archive == false &&
                               (string.IsNullOrEmpty(listParameters.SearchText) || 
                                EF.Functions.Like(pn.PhoneNumber1.ToString(), $"%{listParameters.SearchText}%"))
                               && (_context.NumberPools.AsNoTracking() //Exists
