@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
+using FluentValidation;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Shared;
+using PbxHub.Common.Shared.Validation;
 using PbxHub.Common.Users;
 
 namespace PbxHub.Common.NumberRoutes
@@ -14,7 +16,7 @@ namespace PbxHub.Common.NumberRoutes
             UserFirst = new UserLite();
             CallerIdPool = new CallerIdPool();
         }
-        
+        public NumberRouteType RouteType { get; set; }
         public List<long> PhoneNumbers { get; set; }
         public long? CallerId { get; set; }
         public Destination Destination { get; set; }
@@ -73,6 +75,20 @@ namespace PbxHub.Common.NumberRoutes
                 CallerIdPool ??= new CallerIdPool();
                 CallerIdPool.poolName = value;
             }
+        }
+    }
+
+    public class BulkCreateRouteNumberRouteValidator : BaseValidator<BulkCreateNumberRouteModel>
+    {
+        public BulkCreateRouteNumberRouteValidator()
+        {
+            When(x => x.RouteType == NumberRouteType.CallerId,
+                () =>
+                {
+                    RuleFor(x => x.CallerId)
+                        .NotEmpty().WithMessage("CallerId Required!")
+                        .PhoneNumber();
+                });
         }
     }
 }

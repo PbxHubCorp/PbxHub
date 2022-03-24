@@ -1,4 +1,5 @@
 ﻿@page "/{ClientId:int}/numberroutes/new-multi"
+@using PbxHub.Common.NumberRoutes
 
 <MudGrid>
     <MudItem xs="12">
@@ -16,25 +17,27 @@
             
             <MudCard Style="width:100%;">
                 <MudCardContent>
-                    <MudForm @ref="form" @bind-IsValid="@_isValidForm">
+                    <MudForm Model="@_model" @ref="@form">
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="6">
-                                <MudSelect T="string" @bind-Value="_routingType" Label="Routing Type"
-                                           Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                           Required="true" RequiredError="Please select a routing type."
-                                           Disabled="@(_model.PhoneNumbers.Any())">
-                                    @foreach (var item in _routingTypes)
-                                    {
-                                        <MudSelectItem Value="@item">@item</MudSelectItem>
-                                    }
-                                </MudSelect>
+                                <MudField Label="Number Route Type" Variant="Variant.Outlined" InnerPadding="false" Margin="Margin.Dense"
+                                          Error="@(form.IsTouched && _model.RouteType == NumberRouteType.NotSelected)"
+                                          ErrorText="Please select a route type.">
+                                    <MudRadioGroup @bind-SelectedOption="_model.RouteType"
+                                                   For="@(() => _model.RouteType)"
+                                                   Validation="@(_modelValidator.ValidateValue)">
+                                        <MudRadio Option="@(NumberRouteType.Default)" Dense="true" Placement="Placement.Left" Color="Color.Primary">Default</MudRadio>
+                                        <MudRadio Option="@(NumberRouteType.CallerId)" Dense="true" Placement="Placement.Left" Color="Color.Primary">CallerId</MudRadio>
+                                    </MudRadioGroup>
+                                </MudField>
                             </MudItem>
                         </MudGrid>
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="12" md="6">
                                 <MudTooltip Text="@GetToolTip("Caller ID")">
                                     <MudTextField @bind-Value="@_model.CallerId"
-                                                  Validation="@_callerIdValidator.Validation"
+                                                  For="@(() => _model.CallerId)"
+                                                  Validation="@(_modelValidator.ValidateValue)"
                                                   Immediate="true"
                                                   Label="Caller ID" 
                                                   Format="+# (###) ###-####"
@@ -50,7 +53,8 @@
                                 <MudTooltip Text="@GetToolTip("Phone Number")">
                                     <MudTextField Value="@PhoneNumbersDisplay" Label="Phone Numbers" Margin="Margin.Dense" Variant="Variant.Outlined"
                                                   ReadOnly="true"
-                                                  Disabled="@(IsDisabledPhoneNumberSelect)"
+                                                  Immediate="true"
+                                                  Disabled="@(IsDisabledPhoneNumberSelect())"
                                                   Format="+0 (000) 000-0000" Required="true" RequiredError="Phone numbers are required!" Adornment="Adornment.End"
                                                   AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectNumber)"/>
                                 </MudTooltip>

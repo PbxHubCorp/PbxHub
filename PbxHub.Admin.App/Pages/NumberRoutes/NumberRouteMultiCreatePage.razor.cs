@@ -36,15 +36,12 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
 
         private bool _isLoading = true;
         private MudForm form { get; set; }
-        private bool _isValidForm;
         private List<DestinationType> _destinationTypes = new();
         private List<ToolTip> ToolTips { get; set; }
 
         private BulkCreateNumberRouteModel _model = new();
+        private BulkCreateRouteNumberRouteValidator _modelValidator = new();
         private static DialogOptions DefaultDialogOptions =>  new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
-
-        private readonly string[] _routingTypes = { "Default", "CallerID" };
-        private string _routingType;
         private FluentValueValidator<long?> _callerIdValidator = new(value => value.PhoneNumber());
         
         /// <summary>
@@ -61,8 +58,12 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             }
         }
 
-        private bool IsCallerIdRouting => _routingType == "CallerID";
-        private bool IsDisabledPhoneNumberSelect => string.IsNullOrEmpty(_routingType) || (IsCallerIdRouting && !_callerIdValidator.IsValid);
+        private bool IsCallerIdRouting => _model.RouteType == NumberRouteType.CallerId;
+        private bool IsDisabledPhoneNumberSelect()
+        {
+            var callerIdValidation = _callerIdValidator.Validate(_model.CallerId); // double validation but only workaround for reactive form validation
+            return _model.RouteType == NumberRouteType.NotSelected || (IsCallerIdRouting && !callerIdValidation.IsValid);
+        }
 
 
         protected override async Task OnInitializedAsync()
@@ -96,7 +97,6 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         private Task OnDiscardNumberRoute()
         {
             _model = new BulkCreateNumberRouteModel();
-            _routingType = default;
             form.Reset();
             return Task.CompletedTask;
         }
@@ -120,6 +120,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
             
             try
             {
+                _model.ClientId = ClientId;
                 var response = await NumberRoutesService.CreateNumberRoutes(ClientId, _model);
                 if (!response.Succeeded)
                 {
