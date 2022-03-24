@@ -1,6 +1,8 @@
 ﻿@page "/{ClientId:int}/numberroutes/new-multi"
 @using PbxHub.Common.NumberRoutes
 
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
 <MudGrid>
     <MudItem xs="12">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(GotoList)">List</MudButton>
