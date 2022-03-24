@@ -490,7 +490,17 @@ namespace PbxHubApi.Services
 
                 if (phoneNumbers.Count < 1)
                 {
-                    phoneNumbers = await GetEligibleSystemPhoneNumbers(listParameters);
+                    phoneNumbers = await _context.PhoneNumbers
+                        .AsNoTracking()
+                        .Where(x => x.ClientId == SystemClient &&
+                                    (string.IsNullOrEmpty(listParameters.SearchText) ||
+                                     EF.Functions.Like(x.PhoneNumber1.ToString(), $"%{listParameters.SearchText}")) &&
+                                    (!_context.NumberPools.AsNoTracking()
+                                        .Any(np => np.ClientId == clientId &&
+                                                   np.PhoneNumber == x.PhoneNumber1 &&
+                                                   np.CallerId == null))
+                        ).ToListAsync();
+                    
                     phoneNumbers.ForEach(x => x.ClientId = clientId);
                 }
                 
@@ -537,7 +547,21 @@ namespace PbxHubApi.Services
 
                 if (phoneNumbers.Count < 1)
                 {
-                    phoneNumbers = await GetEligibleSystemPhoneNumbers(listParameters);
+                    phoneNumbers = await _context.PhoneNumbers
+                        .AsNoTracking()
+                        .Where(x => x.ClientId == SystemClient &&
+                                    (string.IsNullOrEmpty(listParameters.SearchText) ||
+                                     EF.Functions.Like(x.PhoneNumber1.ToString(), $"%{listParameters.SearchText}")) &&
+                                   (_context.NumberPools.AsNoTracking() //Exists
+                                       .Any(np => np.ClientId == clientId &&
+                                                  np.PhoneNumber == x.PhoneNumber1 &&
+                                                  np.CallerId == null))
+                                   && (!_context.NumberPools.AsNoTracking() //Not Exists
+                                       .Any(np => np.ClientId == clientId &&
+                                                  np.PhoneNumber == x.PhoneNumber1 &&
+                                                  np.CallerId == callerId))
+                        ).ToListAsync();
+                    
                     phoneNumbers.ForEach(x => x.ClientId = clientId);
                 }
                 
@@ -977,19 +1001,7 @@ namespace PbxHubApi.Services
 
             return d;
         }
-        
-        private async Task<List<PhoneNumber>> GetEligibleSystemPhoneNumbers(ListParameters listParameters)
-        {
-            List<PhoneNumber> eligiblePhoneNumbers;
-            eligiblePhoneNumbers = await _context.PhoneNumbers
-                .AsNoTracking()
-                .Where(x => x.ClientId == SystemClient &&
-                            (string.IsNullOrEmpty(listParameters.SearchText) ||
-                             EF.Functions.Like(x.PhoneNumber1.ToString(), $"%{listParameters.SearchText}"))
-                ).ToListAsync();
-            return eligiblePhoneNumbers;
-        }
-        
+       
         
         /// <summary>
         /// Validate for backend to ensure number routes follow rules
