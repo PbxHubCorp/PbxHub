@@ -14,16 +14,13 @@ namespace PbxHubApi.Common.NumberRouteModels
             Destination = new Destination();
         }
 
-        public int NumberRouteId { get; set; }
         public NumberRouteType RouteType { get; set; }
         public List<long> PhoneNumbers { get; set; }
         public long? CallerId { get; set; }
         public Destination Destination { get; set; }
         public UserLite UserFirst { get; set; }
         public int? ClientId { get; set; }
-        public DateTime? AssignDate { get; set; }
         public CallerIdPool CallerIdPool { get; set; }
-        public DateTime? LastUsedInPoolDateTime { get; set; }
         public string Description { get; set; }
     }
 
