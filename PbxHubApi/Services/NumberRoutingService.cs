@@ -751,6 +751,8 @@ namespace PbxHubApi.Services
                 
                 if (!bulkCreateNumberRoute.PhoneNumbers.Any()) 
                     return Response.Failed("No Phone numbers provided with Number Route");
+
+                bulkCreateNumberRoute.ClientId ??= clientId;
                 
                 var validationResponse = await ValidateNumberRoutes(bulkCreateNumberRoute);
                 if (!validationResponse.Succeeded)
@@ -1000,7 +1002,7 @@ namespace PbxHubApi.Services
         /// <returns></returns>
         private async Task<Response> ValidateNumberRoutes(BulkCreateNumberRoute bulkCreateNumberRoute)
         {
-            if (!bulkCreateNumberRoute.ClientId.HasValue) return Response.Failed("ClientId required");
+            if (!bulkCreateNumberRoute.ClientId.HasValue) return Response.Failed("Unable to complete request. The ClientId was not provided.");
 
             var clientId = bulkCreateNumberRoute.ClientId.Value;
             var listParameters = ListParameters.Indeterminate();
