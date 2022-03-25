@@ -668,6 +668,7 @@ class PopupPhoneComponent {
                 this.onMakeCall();
             }
             else {
+                incomingRing.volume = 0.8;
                 incomingRing.loop = true;
                 incomingRing.play();
             }
@@ -684,6 +685,7 @@ class PopupPhoneComponent {
                 outgoingRing.pause();
                 outgoingRing.currentTime = 0;
             }
+            hangupRing.volume = 0.8;
             hangupRing.loop = false;
             hangupRing.play();
             this.invitationState = false;
@@ -961,6 +963,7 @@ class PopupPhoneComponent {
         }
         else {
             const target = `sip:${this.targetNum}@${this.hostURL}`;
+            outgoingRing.volume = 0.8;
             outgoingRing.loop = true;
             outgoingRing.play();
             this.endUser
