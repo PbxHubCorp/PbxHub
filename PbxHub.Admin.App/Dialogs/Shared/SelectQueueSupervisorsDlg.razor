@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.Users
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Users
 
 <MudDialog>
     <TitleContent>
@@ -7,16 +8,10 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleQueueUserList QueueEligibleUsers="@Supervisors"
-                               TotalItems="@TotalItems"
-                               SelectedUsers="@SelectedSupervisors"
+        <EligibleQueueUserList QueueId="@QueueId"
                                IsMultiple="@IsMultiple"
-                               OnSelectedUsers="SelectUsers"
-                               OnReloadTable="ReloadTable" />
+                               MemberOrSupervisor="false"
+                               OnSelectedUsers="SelectUsers" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -32,54 +27,24 @@
 </MudDialog>
 
 @code {
-    [Inject] private IQueuesService QueuesService { get; set; }
-
     [Parameter] public int QueueId { get; set; }
 
     [Parameter] public bool IsMultiple { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<User> Supervisors { get; set; } = new List<User>();
-    private int TotalItems { get; set; }
     private HashSet<User> SelectedSupervisors { get; set; } = new HashSet<User>();
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<User>>(SelectedSupervisors.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<User>(SelectedSupervisors.First()));
-        }
-
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<User>>(SelectedSupervisors.ToList())
+            : DialogResult.Ok<User>(SelectedSupervisors.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await QueuesService.GetEligibleQueueSupervisorsAsync(QueueId, param);
-
-            if (response.Succeeded)
-            {
-                Supervisors = response.Data;
-                TotalItems = response.TotalRecords;
-            }
-        }
-        catch (Exception)
-        {
-        }
-        IsProcessing = false;
     }
 
     private void SelectUsers(HashSet<User> users)

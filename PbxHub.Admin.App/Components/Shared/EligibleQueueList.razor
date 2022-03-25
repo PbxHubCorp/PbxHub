@@ -1,0 +1,29 @@
+﻿@using PbxHub.Common.Queues
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          SelectedItems="@_selectedQueues" MultiSelection="true" Loading="@_isLoading" @ref="@_table"
+          SelectedItemsChanged="@((HashSet<Queue> selectedQueues) => OnSelectedItemsChanged(selectedQueues))"
+          ServerData="@(new Func<TableState, Task<TableData<Queue>>>(Reload))">
+
+    <ToolBarContent>
+        <MudTextField T="string" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Placeholder="Search..." ValueChanged="@(s => OnSearchHandler(s))"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="queue_name" T="Queue">Name</MudTableSortLabel></MudTh>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd DataLabel="Name">@context.queueName</MudTd>
+    </RowTemplate>
+
+    <LoadingContent>
+        <MudText>Loading...</MudText>
+    </LoadingContent>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+    </PagerContent>
+</MudTable>

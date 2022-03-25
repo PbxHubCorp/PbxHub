@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.Sounds
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Sounds
 
 <MudDialog>
     <TitleContent>
@@ -7,15 +8,9 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleSoundFileList SoundFiles="@SoundFiles"
-                               SelectedSound="@SelectedSound"
-                               TotalItems="@TotalItems"
-                               OnSelectedSoundFile="SelectSound"
-                               OnReloadTable="ReloadTable" />
+        <EligibleSoundFileList ClientId="@ClientId"
+                               SelectedId="@CurrentSound"
+                               OnSelectedSoundFile="SelectSound" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -31,18 +26,13 @@
 </MudDialog>
 
 @code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
-    [Parameter] public GreetingSound CurrentSound { get; set; }
+    [Parameter] public string CurrentSound { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<SoundFile> SoundFiles { get; set; } = new List<SoundFile>();
-    private int TotalItems { get; set; }
     private SoundFile SelectedSound { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
@@ -56,31 +46,6 @@
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await ClientsService.GetSoundFilesAsync(ClientId, param);
-
-            if (response.Succeeded)
-            {
-                SoundFiles = response.Data;
-                TotalItems = response.TotalRecords;
-
-                if (CurrentSound != null)
-                {
-                    SelectedSound = SoundFiles.Find(x => x.soundId == CurrentSound.soundId);
-                }
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
     }
 
     private void SelectSound(SoundFile soundFile)

@@ -1,4 +1,5 @@
-﻿@using PbxHub.Common.Users
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Users
 
 <MudDialog>
     <TitleContent>
@@ -7,16 +8,10 @@
     </TitleContent>
 
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleUserList Users="@Users"
-                          SelectedUsers="@SelectedUsers"
-                          TotalItems="@TotalItems"
+        <EligibleUserList ClientId="@ClientId"
+                          SelectedIds="@CurrentUsers"
                           IsMultiple="@IsMultiple"
-                          OnSelectedUsers="SelectUsers"
-                          OnReloadTable="ReloadTable" />
+                          OnSelectedUsers="SelectUsers" />
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -32,61 +27,26 @@
 </MudDialog>
 
 @code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
-    [Parameter] public List<int> UserIds { get; set; }
+    [Parameter] public List<int> CurrentUsers { get; set; }
 
     [Parameter] public bool IsMultiple { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<User> Users { get; set; } = new List<User>();
-    private int TotalItems { get; set; }
     private HashSet<User> SelectedUsers { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<User>>(SelectedUsers.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<User>(SelectedUsers.First()));
-        }
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<User>>(SelectedUsers.ToList())
+            : DialogResult.Ok<User>(SelectedUsers.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(ListParameters param)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await ClientsService.GetUsersAsync(ClientId, param);
-
-            if (response.Succeeded)
-            {
-                Users = response.Data;
-                TotalItems = response.TotalRecords;
-
-                foreach (var id in UserIds)
-                {
-                    SelectedUsers.Add(Users.Find(x => x.userId == id));
-                }
-            }
-        }
-        catch (Exception)
-        {
-
-        }
-        IsProcessing = false;
     }
 
     private void SelectUsers(HashSet<User> users)

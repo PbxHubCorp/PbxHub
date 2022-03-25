@@ -117,7 +117,7 @@
     {
         List<int> UserIds = CallStateModel.userIds == null ? new List<int>() : CallStateModel.userIds;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = true };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = true };
 
         var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
         var result = await dialog.Result;
@@ -150,7 +150,7 @@
     {
         List<int> QueueIds = CallStateModel.queueIds == null ? new List<int>() : CallStateModel.queueIds;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["QueueIds"] = QueueIds, ["IsMultiple"] = true };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentQueues"] = QueueIds, ["IsMultiple"] = true };
 
         var dialog = DialogService.Show<SelectQueuesDlg>(null, parameters);
         var result = await dialog.Result;
@@ -216,7 +216,7 @@
     {
         List<int> NumberIds = CallStateModel.numberIds == null ? new List<int>() : CallStateModel.numberIds;
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["NumberIds"] = NumberIds, ["IsMultiple"] = true };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentRoutes"] = NumberIds, ["IsMultiple"] = true };
 
         var dialog = DialogService.Show<SelectNumberRoutesDlg>(null, parameters);
         var result = await dialog.Result;
