@@ -152,6 +152,12 @@
             var authState = await AuthState;
             var user = authState.User;
 
+            if (!user.Identity.IsAuthenticated)
+            {
+                IsLoaded = true;
+                return;
+            }
+
             if (user.Identity.IsAuthenticated)
             {
                 ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
