@@ -16,5 +16,6 @@ namespace PbxHubApi.Common.UserModels
         public string LastName { get; set; }
         public int Extension { get; set; }
         public int UserId { get; set; }
+        public Guid ClientId { get; set; }
     }
 }
