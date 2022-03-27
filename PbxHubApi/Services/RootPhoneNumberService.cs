@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Database.Contexts.SqlServer;
-using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
 {

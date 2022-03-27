@@ -9,12 +9,15 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
+using PbxHubApi.Repositories;
+using Serilog;
 
 namespace PbxHubApi
 {
@@ -30,21 +33,18 @@ namespace PbxHubApi
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-
+           
 #if (DEBUG)
-            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalPBXConnection")));
-            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("LocalSoundConnection")));
-            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("LocalPostgresConnection")));
-
-            //dev/dev connections
-            //services.AddDbContext<CdynePBXContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBX;User ID=pbxuser; Password=Fj239GF^2"));
-            //services.AddDbContext<CdynePBXSoundContext>(opt => opt.UseSqlServer("Data Source=CCORF2SQDEV\\DEV;Initial Catalog=CdynePBXSound;User ID=pbxuser; Password=Fj239GF^2"));
+            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
+            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
+            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
 #else
             //contractor specific database connections
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
             services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
 #endif
+            var logger = CreateLogger(Configuration);
 
             var tokenValidationParameters = new TokenValidationParameters()
             {
@@ -91,6 +91,8 @@ namespace PbxHubApi
                 c.IncludeXmlComments(filePath);
             });
 
+            services.AddTransient<ILogger>(_ => logger);
+
             services.AddScoped<IAuthService, AuthService>();
 
             services.AddScoped<IClientService, ClientService>();
@@ -128,6 +130,9 @@ namespace PbxHubApi
             services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
 
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
+            
+            services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
+            services.AddRepositories();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -154,6 +159,43 @@ namespace PbxHubApi
             {
                 endpoints.MapControllers();
             });
+        }
+
+        private static ILogger CreateLogger(IConfiguration configuration)
+        {
+            Serilog.Debugging.SelfLog.Enable(msg =>
+            {
+                Debug.Print(msg);
+                Debugger.Break();
+            });
+     
+            var logConfig = new LoggerConfiguration()
+                .ReadFrom.Configuration(configuration)
+                .WriteTo.Debug();
+
+            logConfig
+                .Enrich.FromLogContext()
+                .Enrich.WithMachineName()
+                .Enrich.WithThreadId();
+
+            Log.Logger = logConfig.CreateLogger();
+            return Log.Logger;
+        }
+
+    }
+
+    internal static class Installer
+    {
+        internal static IServiceCollection AddAppServices(this IServiceCollection services)
+        {
+            return services
+                .AddScoped<ICampaignService, CampaignService>();
+        }
+        
+        internal static IServiceCollection AddRepositories(this IServiceCollection services)
+        {
+            return services
+                .AddScoped<ICampaignRepository, CampaignRepository>();
         }
     }
 }

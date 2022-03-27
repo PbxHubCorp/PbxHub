@@ -38,11 +38,12 @@
 
     public enum DestinationTypes
     {
-        Unnasigned,
+        Unassigned,
         User,
         AutoAttendant,
         CallFlow,
         Queue,
-        Voicemail
+        Voicemail,
+        Legacy
     }
 }

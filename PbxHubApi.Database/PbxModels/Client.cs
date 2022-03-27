@@ -64,5 +64,8 @@ namespace PbxHubApi.Database.PbxModels
         [Required]
         public bool? KeyEnabled { get; set; }
         public bool Archive { get; set; }
+        [Column("PbxControlUrl")]
+        [StringLength(200)]
+        public string PbxControlUrl { get; set; }
     }
 }

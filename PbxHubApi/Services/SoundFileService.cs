@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.Contexts.Postgresql;
@@ -16,6 +17,7 @@ namespace PbxHubApi.Services
         Task<(List<SoundFileDto>, int)> GetSoundList(int clientId, int pageNumber, int pageSize, string searchText);
         Task<SoundFileDto> CreateSoundFile(int clientId, string filename, MemoryStream stream);
         Task<SoundFileDto> GetSoundFileById(int Id);
+        Task<SoundFileDto> GetSoundFileBySoundId(Guid soundId);
         Task<SoundData> GetSoundData(Guid soundId);
         Task<bool> DeleteSoundFile(Guid soundId);
         Task<bool> SoundFileExistById(int Id);
@@ -152,6 +154,36 @@ namespace PbxHubApi.Services
             }
         }
 
+        public async Task<SoundFileDto> GetSoundFileBySoundId(Guid soundId)
+        {
+            SoundFile sf = null;
+
+            if (sf == null && _pcontext.Database.CanConnect())
+            {
+                sf = await _pcontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(x => x.SoundId == soundId)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (sf == null && _scontext.Database.CanConnect())
+            {
+                sf = await _scontext.SoundFiles
+                    .AsNoTracking()
+                    .Where(x => x.SoundId == soundId)
+                    .FirstOrDefaultAsync();
+            }
+
+            if (sf != null)
+            {
+                return SoundFileDto.ToDto(sf);
+            }
+            else
+            {
+                return null;
+            }
+        }
+
         public async Task<SoundData> GetSoundData(Guid soundId)
         {
             SoundFile sf = null;
@@ -171,24 +203,50 @@ namespace PbxHubApi.Services
                     .Where(x => x.SoundId == soundId)
                     .FirstOrDefaultAsync();
             }
-            
+
             if (sf != null)
             {
-                var sd = new SoundData();
-
-                sd.Length = sf.SoundLength.Value;
+                var sd = new SoundData
+                {
+                    Length = sf.SoundLength.Value
+                };
 
                 if (sd.Length > 0)
                 {
                     sd.Data = new byte[sd.Length];
                     sd.Data = sf.SoundBinary.ToArray();
+
+                    var ms = new MemoryStream();
+                    var writer = new BinaryWriter(ms, Encoding.ASCII);
+                    writer.Write(ASCIIEncoding.ASCII.GetBytes("RIFF"));
+                    writer.Write(sd.Length + 36);
+                    writer.Write(ASCIIEncoding.ASCII.GetBytes("WAVE"));
+                    writer.Write(ASCIIEncoding.ASCII.GetBytes("fmt "));
+                    writer.Write(16); // subchunk size: 16 for pcm
+                    writer.Write((short)1); // pcm
+                    writer.Write((short)1); // mono
+                    writer.Write(8000); // 8000 hz
+                    writer.Write(16000); // sample times BlockAlign
+                    writer.Write((short)2); // (short)(channels * (bits / 8));
+                    writer.Write((short)16);
+                    writer.Write(ASCIIEncoding.ASCII.GetBytes("data"));
+                    writer.Write(sd.Length);
+                    writer.Write(sd.Data);
+                    writer.Flush();
+                    ms.Position = 0;
+                    sd.Data = ms.ToArray();
+
+                    await ms.DisposeAsync();
+                    await writer.DisposeAsync();
+                    return sd;
                 }
-                return sd;
             }
             else
             {
                 return null;
             }
+
+            return null;
         }
 
         public async Task<bool> DeleteSoundFile(Guid soundId)

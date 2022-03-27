@@ -7,6 +7,7 @@ using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.UserModels;
 
 namespace PbxHubApi.Controllers
@@ -185,23 +186,85 @@ namespace PbxHubApi.Controllers
             var pagedResponse = PaginationHelper.CreatePagedReponse<PhoneNumberDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
+        
+        /// <summary>
+        /// Gets all default number routes for client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="listParameters"></param>
+        /// <returns></returns>
+        [HttpGet("NumberRoutes/{clientId:int}/DefaultRoutes")]
+        public async Task<ActionResult<PagedList<NumberRoute>>> GetDefaultNumberRoutes(
+            [FromRoute] int clientId, [FromQuery] ListParameters listParameters)
+        {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return BadRequest();
+            }
+            var result = await _nrs.GetEligibleDefaultNumberRoutePhoneNumbers(clientId, listParameters); 
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// Gets all callerId number routes for client
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="listParameters"></param>
+        /// <param name="callerId"></param>
+        /// <returns></returns>
+        [HttpGet("NumberRoutes/{clientId:int}/CallerIdRoutes")]
+        public async Task<ActionResult<PagedList<NumberRoute>>> GetCallerIdNumberRoutes(
+            [FromRoute] int clientId, [FromQuery] ListParameters listParameters, [FromQuery] long callerId)
+        {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return BadRequest();
+            }
+            var result = await _nrs.GetEligibleCallerIdNumberRoutePhoneNumbers(clientId, listParameters, callerId);
+            return Ok(result);
+        }
 
         /// <summary>
         /// Get the available users for setting as the first user
         /// </summary>
+        /// <param name="clientId"></param>
         /// <param name="pageFilter"></param>
         /// <param name="searchFilter"></param>
         /// <returns></returns>
-        [HttpGet("EligibleFirstUsers")]
+        [HttpGet("EligibleFirstUsers/{clientId}")]
         public async Task<ActionResult<IEnumerable<UserLite>>> GetFirstUsers(
-            [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
+            [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
-            var (pagedData, totalRecords) = await _nrs.GetFirstUsersByClientId(validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
+            var (pagedData, totalRecords) = await _nrs.GetFirstUsersByClientId(clientId, validPageFilter.PageNumber, validPageFilter.PageSize, validSearchFilter.SearchText);
             var pagedResponse = PaginationHelper.CreatePagedReponse<UserLite>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
+        }
+
+        [HttpPut("AssignCallerIdPool/{clientId:int}/{callerIdPoolId:int}")]
+        public async Task<ActionResult> BulkAssignCallerIdPoolId([FromRoute] int clientId, [FromRoute] int callerIdPoolId,
+            [FromBody] List<int> numberRouteIds)
+        {
+            var response = await _nrs.BulkAssignCallerIdPoolId(clientId, callerIdPoolId, numberRouteIds);
+            return Ok(response);
+        }
+        
+        [HttpPut("AssignCallFlow/{clientId:int}/{callFlowId:int}")]
+        public async Task<ActionResult> BulkAssignCallFlow([FromRoute] int clientId, [FromRoute] int callFlowId,
+            [FromBody] List<int> numberRouteIds)
+        {
+            var response = await _nrs.BulkAssignCallFlow(clientId, callFlowId, numberRouteIds);
+            return Ok(response);
+        }
+
+        [HttpPost("{clientId:int}/CreateMultiple")]
+        public async Task<ActionResult<NumberRoute>> CreateMultiple(
+            [FromRoute] int clientId, [FromBody] BulkCreateNumberRoute numberRoutes)
+        {
+            var response = await _nrs.CreateNumberRoutes(clientId, numberRoutes);
+            return Ok(response);
         }
     }
 }

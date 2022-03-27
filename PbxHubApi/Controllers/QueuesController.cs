@@ -202,6 +202,19 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
+        /// Removes a member from a queue with QueueId and UserId
+        /// </summary>
+        /// <param name="queueId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [HttpDelete("Members/{queueId}/{userId}")]
+        public async Task<IActionResult> DeleteMember(
+            [FromRoute] int queueId, [FromRoute] int userId)
+        {
+            return await _qs.DeleteMember(queueId, userId) ? NoContent() : BadRequest() ;
+        }
+
+        /// <summary>
         /// Returns a list of supoervisors for the specified queue
         /// </summary>
         /// <param name="queueId"></param>
