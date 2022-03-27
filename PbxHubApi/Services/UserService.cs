@@ -604,7 +604,8 @@ namespace PbxHubApi.Services
                 FirstName = phoneUser.FirstName,
                 LastName = phoneUser.LastName,
                 Extension = phoneUser.Extension,
-                UserId = phoneUser.UserId
+                UserId = phoneUser.UserId,
+                ClientId = client.LicenseKey
             };
 
             return ret;
