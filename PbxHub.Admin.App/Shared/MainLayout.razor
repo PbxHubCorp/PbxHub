@@ -7,17 +7,12 @@
 
 @attribute [Authorize]
 
-@inject IJSRuntime JSRuntime
-@inject ILocalStorageService StorageService
-@inject IClientsService ClientsService
-@inject IUsersService UsersService
-@inject IAuthService AuthService
-@inject IDialogService DialogService
-@inject ISnackbar Snackbar
-
+@implements IDisposable
 
 <MudThemeProvider Theme="@CurrentTheme" />
-<MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small" CloseButton="false" DisableBackdropClick="false" NoHeader="false" Position="DialogPosition.Center" />
+<MudDialogProvider FullWidth="true" MaxWidth="MaxWidth.Small"
+                   CloseButton="false" DisableBackdropClick="false"
+                   NoHeader="false" Position="DialogPosition.Center" />
 <MudSnackbarProvider />
 
 @if (IsLoaded)
@@ -25,24 +20,37 @@
     <CascadingValue Value="this">
         <MudLayout>
             <MudAppBar Elevation="1">
-                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit" Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
+                <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit"
+                               Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
+
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
+
                 <MudSpacer />
-                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone" Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
-                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon" Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
-                <MudBadge Content="@Notifications.Count" Color="Color.Info" Overlap="true" Class="mx-4 my-4">
-                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications" Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
+                <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone"
+                               Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
+                <MudIconButton Size="Size.Medium" Icon="@ThemeIcon"
+                               Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
+                <MudBadge Content="@NotificationService.Total" Color="Color.Info"
+                          Overlap="true" Class="mx-4 my-4">
+                    <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications"
+                             Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
-                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout" Color="Color.Inherit" OnClick="@(() => Logout())">
+
+                <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout"
+                           Color="Color.Inherit" OnClick="@(() => Logout())">
                     Logout
                 </MudButton>
             </MudAppBar>
+
             <MudDrawer @bind-Open="_navMenuOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
                 <NavMenu Clients="@Clients" />
             </MudDrawer>
-            <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="2" Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
+
+            <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="2"
+                       Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
                 <NotificationList />
             </MudDrawer>
+
             <MudMainContent>
                 <MudPaper Elevation="3" Class="content">
                     @Body
@@ -52,15 +60,27 @@
     </CascadingValue>
 }
 
-@code
-{
-    [CascadingParameter]
-    public Task<AuthenticationState> AuthState { get; set; }
+@code {
+    [CascadingParameter] public Task<AuthenticationState> AuthState { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [CascadingParameter] public Error Error { get; set; }
 
-    public List<Notification> Notifications { get; set; } = new List<Notification>();
+    [Inject] public IJSRuntime JSRuntime { get; set; }
+
+    [Inject] public ILocalStorageService StorageService { get; set; }
+
+    [Inject] public IClientsService ClientsService { get; set; }
+
+    [Inject] public IUsersService UsersService { get; set; }
+
+    [Inject] public IAuthService AuthService { get; set; }
+
+    [Inject] public IDialogService DialogService { get; set; }
+
+    [Inject] public ISnackbar Snackbar { get; set; }
+
+    [Inject] public INotificationService NotificationService { get; set; }
+
     public List<Client> Clients { get; set; } = new List<Client>();
     public int UserId { get; set; }
     public int ClientId { get; set; }
@@ -71,6 +91,7 @@
     private string ThemeIcon { get; set; }
 
     MudTheme CurrentTheme = new MudTheme();
+
     MudTheme DefaultTheme = new MudTheme()
     {
         Palette = new Palette()
@@ -96,6 +117,7 @@
             TextDisabled = "rgba(0, 0, 0, 0.2)"
         }
     };
+
     MudTheme DarkTheme = new MudTheme()
     {
         Palette = new Palette()
@@ -125,26 +147,30 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await AuthState;
-        var user = authState.User;
-
-        if (user.Identity.IsAuthenticated)
-        {
-            ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
-            UserId = Int32.Parse(user.FindFirst("UserId").Value);
-        }
-
         try
         {
+            var authState = await AuthState;
+            var user = authState.User;
+
+            if (!user.Identity.IsAuthenticated)
+            {
+                IsLoaded = true;
+                return;
+            }
+
+            if (user.Identity.IsAuthenticated)
+            {
+                ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
+                UserId = Int32.Parse(user.FindFirst("UserId").Value);
+            }
+
             if (user.IsInRole(UserRole.Administrator.ToString()) ||
-                user.IsInRole(UserRole.CustomerService.ToString()))
+                    user.IsInRole(UserRole.CustomerService.ToString()))
             {
-                Clients = (await ClientsService.GetClients()).ToList();
+                ClientId = 0;
             }
-            else if (user.IsInRole(UserRole.CustomerAdmin.ToString()))
-            {
-                Clients = (await ClientsService.GetClients(ClientId)).ToList();
-            }
+
+            await LoadClients(ClientId);
 
             if (user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString)
             {
@@ -157,17 +183,22 @@
                 CurrentTheme = DefaultTheme;
             }
 
-            Notifications = await StorageService.GetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY);
-            if (Notifications == null)
-            {
-                Notifications = new List<Notification>();
-            }
+            NotificationService.CollectionChanged += NotificationServiceOnCollectionChanged;
+            await NotificationService.InitFromLocalStorage();
         }
         catch (Exception ex)
         {
             Error.ProcessError(ex);
         }
         IsLoaded = true;
+    }
+
+    private void NotificationServiceOnCollectionChanged(object? sender, EventArgs e)
+        => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        NotificationService.CollectionChanged -= NotificationServiceOnCollectionChanged;
     }
 
     private async Task ShowPhoneDlg()
@@ -180,7 +211,17 @@
             var user = authState.User;
             var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
-            phoneInfo = await UsersService.GetWebPhoneInfo(userId);
+            var response = await UsersService.GetWebPhoneInfoAsync(userId);
+
+            if (!response.Succeeded)
+            {
+                await AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                phoneInfo = response.Data;
+            }
+
             if (phoneInfo != null)
             {
                 await StorageService.SetItemAsync<WebPhoneInfo>(Constant.STORAGE_ITEM_WEBPHONEINFO, phoneInfo);
@@ -203,7 +244,7 @@
         bool darkMode = CurrentTheme == DefaultTheme;
         var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
-        var ret = await AuthService.ChangeTheme(userId, darkMode);
+        var ret = await AuthService.ChangeThemeAsync(userId, darkMode);
 
         if (ret == true)
         {
@@ -224,55 +265,50 @@
 
     private async Task Logout()
     {
-        await AuthService.Logout();
+        await AuthService.LogoutAsync();
     }
 
     public async Task AddNotification(string message, NotificationType notificationType)
     {
-        MudBlazor.Severity severity;
-
-        if (notificationType == NotificationType.Success)
-        {
-            severity = Severity.Success;
-        }
-        else if (notificationType == NotificationType.Error)
-        {
-            severity = Severity.Error;
-        }
-        else
-        {
-            severity = Severity.Warning;
-        }
-
-        Snackbar.Add(message, severity);
-
-        Notification notification = new Notification
-        {
-            Message = message,
-            NotifyTime = DateTime.Now,
-            Type = notificationType
-        };
-
-        Notifications.Add(notification);
-        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
-        StateHasChanged();
+        await NotificationService.AddNotification(message, notificationType);
+        await InvokeAsync(StateHasChanged);
     }
+
 
     public async Task DeleteNotification(Notification notification)
     {
-        Notifications.Remove(notification);
-        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await NotificationService.DeleteNotification(notification);
+        await InvokeAsync(StateHasChanged);
     }
 
     public async Task ClearNotifications()
     {
-        Notifications.Clear();
-        await StorageService.SetItemAsync<List<Notification>>(Constant.STORAGE_ITEM_NOTIFICATION_KEY, Notifications);
+        await NotificationService.ClearNotifications();
+        await InvokeAsync(StateHasChanged);
     }
 
-    public async Task ReloadClients()
+    public async Task LoadClients(int clientId)
     {
-        Clients = (await ClientsService.GetClients()).ToList();
-        StateHasChanged();
+        try
+        {
+            var response = await ClientsService.GetClientsAsync(clientId, new ListParameters());
+
+            if (!response.Succeeded)
+            {
+                await AddNotification(response.Error, NotificationType.Error);
+                Clients = new List<Client>();
+            }
+            else
+            {
+                Clients = response.Data is null
+                    ? new List<Client>()
+                    : response.Data;
+            }
+        }
+        catch (Exception)
+        {
+            await AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Clients = new List<Client>();
+        }
     }
 }

@@ -5,38 +5,48 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IMaintenanceService MaintenanceService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New PbxServer</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New PbxServer
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <PbxServerList PbxServers="@PbxServers" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                       OnEditServer="EditServer" OnDeleteServer="DeleteServer"
-                       OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+
+        <PbxServerList PbxServers="@PbxServers"
+                       TotalItems="@TotalItems"
+                       ToolTips="@ToolTips"
+                       OnEditServer="EditServer"
+                       OnDeleteServer="DeleteServer"
+                       OnReloadTable="ReloadTable" />
     </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
 
     private List<PbxServer> PbxServers { get; set; } = new List<PbxServer>();
     private int TotalItems { get; set; }
@@ -51,14 +61,22 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (pbxServers, totalItems) = await MaintenanceService.GetPbxServers(pageNumber, pageSize, searchText);
-            PbxServers = pbxServers.ToList();
-            TotalItems = totalItems;
+            var response = await MaintenanceService.GetPbxServersAsync(param);
+
+            if (response.Succeeded)
+            {
+                PbxServers = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -73,7 +91,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}pbxservers/new");
     }
 
-    private async Task EditServer(PbxServer server)
+    private void EditServer(PbxServer server)
     {
         Nav.NavigateTo($"{Nav.BaseUri}pbxservers/{server.hostName}");
     }
@@ -90,7 +108,7 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.DeletePbxServer(server.hostName);
+            await MaintenanceService.DeletePbxServerAsync(server.hostName);
             await Layout.AddNotification("The PbxServer was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

@@ -10,42 +10,56 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IWebHostEnvironment WebHostEnvironment
-@inject IJSRuntime JSRuntime
-@inject IAutoAttendantsService AutoAttendantsService
-@inject ISoundFilesService SoundFilesService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <SoundFileEdit SoundFileModel="@SoundFile" AutoAttendant="@AutoAttendant" ToolTips="@ToolTips" OnSelectAutoAttendant="SelectAutoAttendant"
-                       OnPlaySound="PlaySound" OnPauseSound="PauseSound" OnAssignToAutoAttendant="@((args) => AssignToAutoAttendant(args.Item1, args.Item2))" />
+
+        <SoundFileEdit SoundFileModel="@SoundFile"
+                       AutoAttendant="@AutoAttendant"
+                       ToolTips="@ToolTips"
+                       OnSelectAutoAttendant="SelectAutoAttendant"
+                       OnPlaySound="PlaySound"
+                       OnPauseSound="PauseSound"
+                       OnAssignToAutoAttendant="@((args) => AssignToAutoAttendant(args.Item1, args.Item2))" />
     </MudItem>
+
     <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IWebHostEnvironment WebHostEnvironment { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IJSRuntime JSRuntime { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private IAutoAttendantsService AutoAttendantsService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private ISoundFilesService SoundFilesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private SoundFile SoundFile { get; set; }
     private AutoAttendant AutoAttendant { get; set; }
@@ -64,7 +78,16 @@
         IsProcessing = true;
         try
         {
-            SoundFile = await SoundFilesService.GetSoundFile(Id);
+            var response = await SoundFilesService.GetSoundFileAsync(Id);
+
+            if (response.Succeeded)
+            {
+                SoundFile = response.Data;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -83,7 +106,7 @@
     {
         List<int> autoAttendantIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -101,7 +124,11 @@
         IsProcessing = true;
         try
         {
-            await AutoAttendantsService.AssignSound(autoAttendantId, type, SoundFile);
+            var response = await AutoAttendantsService.AssignSoundAsync(autoAttendantId, type, SoundFile);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -130,16 +157,26 @@
 
             if (File.Exists(inputPath) == false)
             {
-                var soundData = await SoundFilesService.GetSoundData(soundId);
-                using (var stream = new FileStream(inputPath, FileMode.Create))
+                var response = await SoundFilesService.GetSoundDataAsync(soundId);
+
+                if (response.Succeeded)
                 {
-                    stream.Write(soundData.data);
-                    stream.Close();
+                    var soundData = response.Data;
+
+                    using (var stream = new FileStream(inputPath, FileMode.Create))
+                    {
+                        stream.Write(soundData.data);
+                        stream.Close();
+                    }
+
+                    SoundPath = "\\assets\\sound\\" + fileName;
+                    await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
                 }
             }
-
-            SoundPath = "\\assets\\sound\\" + fileName;
-            await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
         }
         catch (Exception ex)
         {

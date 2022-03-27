@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.30717.126
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.32014.148
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Admin.Server", "PbxHub.Admin.Server\PbxHub.Admin.Server.csproj", "{8816819B-96A3-4697-8C72-B563AF8ECD9B}"
 EndProject

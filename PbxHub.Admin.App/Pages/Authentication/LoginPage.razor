@@ -5,16 +5,18 @@
 
 @page "/account/login"
 
-@inject ILocalStorageService LocalStorageService
-@inject IAuthService AuthService
-@inject NavigationManager Nav
+<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")"
+           ErrorMessage="@ErrorMessage"
+           OnLogined="Login" />
 
-<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")" ErrorMessage="@ErrorMessage" OnLogined="Login" />
+@code {
+    [Inject] private ILocalStorageService LocalStorageService { get; set; }
 
-@code
-{
-    [CascadingParameter]
-    public Task<AuthenticationState> AuthState { get; set; }
+    [Inject] private IAuthService AuthService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public Task<AuthenticationState> AuthState { get; set; }
 
     private string ErrorMessage { get; set; }
 
@@ -22,7 +24,7 @@
     {
         try
         {
-            var result = await AuthService.Login(model);
+            var result = await AuthService.LoginAsync(model);
 
             if (result == false)
             {

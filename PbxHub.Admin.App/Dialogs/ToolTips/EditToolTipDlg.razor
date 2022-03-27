@@ -5,34 +5,28 @@
         <MudText Typo="Typo.h6" Align="Align.Center">Edit ToolTip</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
         <EditToolTip @ref="@EditToolTip" ToolTip="@ToolTip" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler">
             Submit
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public ToolTip ToolTip { get; set; }
+@code {
+    [Parameter] public ToolTip ToolTip { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private EditToolTip EditToolTip { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnSubmitHandler()
     {

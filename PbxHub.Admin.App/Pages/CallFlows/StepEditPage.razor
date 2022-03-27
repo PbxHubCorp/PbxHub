@@ -8,44 +8,55 @@
 @page "/{ClientId:int}/steps/{CallFlowId:int}/{Id:int}"
 @page "/{ClientId:int}/steps/{CallFlowId:int}/{ExtensionName}/new"
 
-@inject IClientsService ClientsService
-@inject ICallFlowsService CallFlowsService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoBack())">List</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoBack">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EditStep StepModel="@StepModel" Steps="@Steps" Extensions="@Extensions" DestinationTypes="@DestinationTypes" IsEdit="@IsEditPage" ToolTips="@ToolTips"
-                  OnSelectDestination="SelectDestination" OnSaveStep="SaveStep" OnDiscardStep="DiscardStep" />
+
+        <EditStep StepModel="@StepModel"
+                  Steps="@Steps"
+                  Extensions="@Extensions"
+                  DestinationTypes="@DestinationTypes"
+                  IsEdit="@IsEditPage"
+                  ToolTips="@ToolTips"
+                  OnSelectDestination="SelectDestination"
+                  OnSaveStep="SaveStep"
+                  OnDiscardStep="DiscardStep" />
     </MudItem>
 </MudGrid>
 
 @code {
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private ICallFlowsService CallFlowsService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int CallFlowId { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
 
-    [Parameter]
-    public string ExtensionName { get; set; }
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public int CallFlowId { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public string ExtensionName { get; set; }
 
     private bool IsEditPage { get => Id > 0; }
     private CallFlow CallFlowModel { get; set; }
@@ -67,24 +78,28 @@
         IsProcessing = true;
         try
         {
-            DestinationTypes = (await CallFlowsService.GetCallFlowDestinationTypes()).ToList();
+            DestinationTypes = (await CallFlowsService.GetDestinationTypesAsync()).Data;
 
-            CallFlowModel = await CallFlowsService.GetCallFlow(CallFlowId);
-            Steps = CallFlowModel.steps;
-            Extensions = CallFlowModel.extensions;
+            var response = await CallFlowsService.GetCallFlowAsync(CallFlowId);
 
-            if (IsEditPage)
+            if (!response.Succeeded)
             {
-                StepModel = CallFlowModel.steps.Find(x => x.id == Id);
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
             else
             {
-                StepModel = new Step
-                {
-                    application = CallFlowApplication.NoOp,
-                    applicationName = CallFlowApplication.NoOp.ToString(),
-                    stepExtensionName = ExtensionName
-                };
+                CallFlowModel = response.Data;
+                Steps = CallFlowModel.steps;
+                Extensions = CallFlowModel.extensions;
+
+                StepModel = IsEditPage
+                    ? CallFlowModel.steps.Find(x => x.id == Id)
+                    : new Step
+                    {
+                        application = CallFlowApplication.NoOp,
+                        applicationName = CallFlowApplication.NoOp.ToString(),
+                        stepExtensionName = ExtensionName
+                    };
             }
         }
         catch (Exception ex)
@@ -123,7 +138,7 @@
     private async Task SelectUser()
     {
         List<int> UserIds = new List<int>();
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = UserIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -147,7 +162,7 @@
     {
         List<int> autoAttendantIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["AutoAttendantIds"] = autoAttendantIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -171,7 +186,7 @@
     {
         List<int> callFlowIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallFlowIds"] = callFlowIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = callFlowIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -195,7 +210,7 @@
     {
         List<int> QueueIds = new List<int>();
 
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["QueueIds"] = QueueIds, ["IsMultiple"] = false };
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentQueues"] = QueueIds, ["IsMultiple"] = false };
         var dialog = DialogService.Show<SelectQueuesDlg>(null, parameters);
         var result = await dialog.Result;
 
@@ -220,22 +235,19 @@
         IsProcessing = true;
         try
         {
-            string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await CallFlowsService.UpdateStepAsync(CallFlowId, step)
+                : await CallFlowsService.CreateStepAsync(CallFlowId, step);
+
+            if (response.Succeeded)
             {
-                var (_callFlow, _message) = await CallFlowsService.UpdateStep(CallFlowId, step);
-                CallFlowModel = _callFlow;
-                message = _message;
-            }
-            else
-            {
-                var (_callFlow, _message) = await CallFlowsService.CreateStep(CallFlowId, step);
-                CallFlowModel = _callFlow;
-                message = _message;
+                CallFlowModel = response.Data;
+                StateHasChanged();
             }
 
-            StateHasChanged();
-            await Layout.AddNotification(message, NotificationType.Success);
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -246,6 +258,6 @@
 
     private async Task DiscardStep()
     {
-        InitStepModel();
+        await InitStepModel();
     }
 }

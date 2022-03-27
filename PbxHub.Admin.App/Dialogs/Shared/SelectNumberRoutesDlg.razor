@@ -1,86 +1,52 @@
-﻿@using PbxHub.Common.NumberRoutes
-
-@inject IClientsService ClientsService
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.NumberRoutes
 
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">NumberRoute List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <EligibleNumberRouteList NumberRoutes="@NumberRoutes" SelectedNumbers="@SelectedNumbers" TotalItems="@TotalItems" IsMultiple="@IsMultiple"
-                                 OnSelectedNumbers="SelectNumbers" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <EligibleNumberRouteList ClientId="@ClientId"
+                                 SelectedIds="@CurrentRoutes"
+                                 IsMultiple="@IsMultiple"
+                                 OnSelectedNumbers="SelectNumbers" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int ClientId { get; set; }
+@code {
+    [Parameter] public int ClientId { get; set; }
 
-    [Parameter]
-    public List<int> NumberIds { get; set; }
+    [Parameter] public List<int> CurrentRoutes { get; set; }
 
-    [Parameter]
-    public bool IsMultiple { get; set; }
+    [Parameter] public bool IsMultiple { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    private List<NumberRoute> NumberRoutes { get; set; } = new List<NumberRoute>();
-    private int TotalItems { get; set; }
     private HashSet<NumberRoute> SelectedNumbers { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
-        if (IsMultiple == true)
-        {
-            MudDialog.Close(DialogResult.Ok<List<NumberRoute>>(SelectedNumbers.ToList()));
-        }
-        else
-        {
-            MudDialog.Close(DialogResult.Ok<NumberRoute>(SelectedNumbers.First()));
-        }
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<NumberRoute>>(SelectedNumbers.ToList())
+            : DialogResult.Ok<NumberRoute>(SelectedNumbers.Last()));
     }
 
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
-    {
-        IsProcessing = true;
-        try
-        {
-            var (numbers, totalItems) = await ClientsService.GetNumberRoutes(ClientId, pageNumber, pageSize, searchText);
-            NumberRoutes = numbers.ToList();
-            TotalItems = totalItems;
-
-            foreach (var id in NumberIds)
-            {
-                var number = NumberRoutes.Find(x => x.numberRouteId == id);
-                SelectedNumbers.Add(number);
-            }
-        }
-        catch (Exception)
-        {
-        }
-        IsProcessing = false;
     }
 
     private void SelectNumbers(HashSet<NumberRoute> numbers)

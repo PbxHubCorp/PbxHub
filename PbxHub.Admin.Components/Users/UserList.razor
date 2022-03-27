@@ -19,9 +19,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Name">
-            <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">
-                @context.fullName
-            </MudLink>
+            <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">@context.fullName</MudLink>
         </MudTd>
         <MudTd DataLabel="License Type">@context.licenseTypeName</MudTd>
         <MudTd DataLabel="Email">@context.voiceMailEmail</MudTd>

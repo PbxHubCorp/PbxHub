@@ -1,42 +1,35 @@
 ﻿@using PbxHub.Admin.Components.Users
 
-@inject IToolTipService ToolTipService
-
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">Setting the Ring Time</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
         <EditRingTime @ref="EditRingTime" RingTime="@RingTime" ToolTips="@ToolTips" />
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler">
             Submit
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int RingTime { get; set; }
+@code {
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [Parameter] public int RingTime { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
-
     private EditRingTime EditRingTime { get; set; }
-    private bool IsProcessing { get; set; }
 
     protected override void OnParametersSet()
     {

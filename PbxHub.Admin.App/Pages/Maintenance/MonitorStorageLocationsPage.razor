@@ -5,38 +5,49 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService")]
 
-@inject IMaintenanceService MaintenanceService
-@inject IToolTipService ToolTipService
-@inject IDialogService DialogService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Location</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New Location
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12">
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <MonitorStorageLocationList MonitorStorageLocations="@MonitorStorageLocations" TotalItems="@TotalItems" ToolTips="@ToolTips"
-                                    OnEditLocation="EditLocation" OnDeleteLocation="DeleteLocation"
-                                    OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+
+        <MonitorStorageLocationList MonitorStorageLocations="@MonitorStorageLocations"
+                                    TotalItems="@TotalItems"
+                                    ToolTips="@ToolTips"
+                                    OnEditLocation="EditLocation"
+                                    OnDeleteLocation="DeleteLocation"
+                                    OnReloadTable="ReloadTable" />
     </MudItem>
 </MudGrid>
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
 
     private List<MonitorStorageLocation> MonitorStorageLocations { get; set; } = new List<MonitorStorageLocation>();
     private int TotalItems { get; set; }
@@ -51,14 +62,22 @@
         base.OnParametersSet();
     }
 
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (locations, totalItems) = await MaintenanceService.GetMonitorStorageLocations(pageNumber, pageSize, searchText);
-            MonitorStorageLocations = locations.ToList();
-            TotalItems = totalItems;
+            var response = await MaintenanceService.GetMonitorsAsync(param);
+
+            if (response.Succeeded)
+            {
+                MonitorStorageLocations = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
         }
         catch (Exception ex)
         {
@@ -73,7 +92,7 @@
         Nav.NavigateTo($"{Nav.BaseUri}locations/new");
     }
 
-    private async Task EditLocation(MonitorStorageLocation location)
+    private void EditLocation(MonitorStorageLocation location)
     {
         Nav.NavigateTo($"{Nav.BaseUri}locations/{location.monitorStorageLocationId}");
     }
@@ -90,7 +109,7 @@
         IsProcessing = true;
         try
         {
-            await MaintenanceService.DeleteMonitorStorageLocation(location.monitorStorageLocationId);
+            await MaintenanceService.DeleteMonitorAsync(location.monitorStorageLocationId);
             await Layout.AddNotification("The StaticPeer was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

@@ -11,13 +11,11 @@
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="pool_name" T="CallerIdPool">Name</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="type_name" T="CallerIdPool">Type</MudTableSortLabel></MudTh>
-        <MudTh></MudTh>
+        <MudTh />
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Pool Name">
-            <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">
-                @context.poolName
-            </MudLink>
+            <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">@context.poolName</MudLink>
         </MudTd>
         <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>        
         <MudTd Class="action">

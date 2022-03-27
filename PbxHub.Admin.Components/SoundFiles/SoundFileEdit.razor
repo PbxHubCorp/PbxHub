@@ -6,57 +6,56 @@
 
 @if (SoundFileModel != null)
 {
-    <MudCard Style="width:100%;">
-        <MudCardContent>
-            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTooltip Text="@GetToolTip("Sound ID")">
-                            <MudTextField @bind-Value="SoundFileModel.soundId" Label="Sound ID" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
-                        </MudTooltip>
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTooltip Text="@GetToolTip("File Name")">
-                            <MudTextField @bind-Value="@SoundFileModel.soundFile" Label="File Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
-                                          Adornment="Adornment.End" AdornmentIcon="@SoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlaySoundHandler())" />
-                        </MudTooltip>
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTooltip Text="@GetToolTip("AutoAttendant Name")">
-                            <MudTextField Value="@AutoAttendantName" Label="AutoAttendant Name" Margin="Margin.Dense" Variant="Variant.Outlined"
-                                          Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
-                                          OnAdornmentClick="@(() => OnSelectAttendantHandler())" />
-                        </MudTooltip>
-                    </MudItem>
-                </MudGrid>
-                <MudGrid Justify="Justify.Center">
-                    <MudItem xs="12" sm="12" md="6">
-                        <MudTooltip Text="@GetToolTip("Greeting Type")">
-                            <MudSelect T="string" Label="Greeting Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@GreetingTypeValue">
-                                @foreach (var type in Enum.GetValues(typeof(GreetingType)))
-                                {
-                                    <MudSelectItem Value="@type.ToString()">@type.ToString()</MudSelectItem>
-                                }
-                            </MudSelect>
-                        </MudTooltip>
-                    </MudItem>
-                </MudGrid>
-            </MudForm>
-        </MudCardContent>
-        <MudCardActions>
-            <MudGrid Spacing="6" Justify="Justify.Center">
-                <MudItem>
-                    <MudTooltip Text="@GetToolTip("Assign")">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
-                            Assign
-                        </MudButton>
+<MudCard Style="width:100%;">
+    <MudCardContent>
+        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12" sm="12" md="6">
+                    <MudTooltip Text="@GetToolTip("Sound ID")">
+                        <MudTextField @bind-Value="SoundFileModel.soundId" Label="Sound ID" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
                     </MudTooltip>
                 </MudItem>
             </MudGrid>
-        </MudCardActions>
-    </MudCard>
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12" sm="12" md="6">
+                    <MudTooltip Text="@GetToolTip("File Name")">
+                        <MudTextField @bind-Value="@SoundFileModel.soundFile" Label="File Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
+                                      Adornment="Adornment.End" AdornmentIcon="@SoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnPlaySoundHandler())" />
+                    </MudTooltip>
+                </MudItem>
+            </MudGrid>
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12" sm="12" md="6">
+                    <MudTooltip Text="@GetToolTip("AutoAttendant Name")">
+                        <MudTextField Value="@AutoAttendantName" Label="AutoAttendant Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                      AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectAttendantHandler())" />
+                    </MudTooltip>
+                </MudItem>
+            </MudGrid>
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12" sm="12" md="6">
+                    <MudTooltip Text="@GetToolTip("Greeting Type")">
+                        <MudSelect T="string" Label="Greeting Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@GreetingTypeValue">
+                        @foreach (var type in Enum.GetValues(typeof(GreetingType)))
+                        {
+                            <MudSelectItem Value="@type.ToString()">@type.ToString()</MudSelectItem>
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </MudCardContent>
+    <MudCardActions>
+        <MudGrid Spacing="6" Justify="Justify.Center">
+            <MudItem>
+                <MudTooltip Text="@GetToolTip("Assign")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
+                        Assign
+                    </MudButton>
+                </MudTooltip>
+            </MudItem>
+        </MudGrid>
+    </MudCardActions>
+</MudCard>
 }

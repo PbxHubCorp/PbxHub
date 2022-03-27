@@ -2,8 +2,8 @@
     <MudGrid Justify="Justify.Center">
         <MudItem xs="12">
             <MudTooltip Text="@GetToolTip("Extension Name")">
-                <MudTextField @bind-Value="@ExtensionName" Label="Extension Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
-                              Validation="@(new Func<string, string>(ValidateExtensionName))" />
+                <MudTextField @bind-Value="@ExtensionName" Label="Extension Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                              Adornment="Adornment.End" Validation="@(new Func<string, string>(ValidateExtensionName))" />
             </MudTooltip>
         </MudItem>
     </MudGrid>

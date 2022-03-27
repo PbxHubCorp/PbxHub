@@ -6,43 +6,62 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IReportingService ReportingService
-@inject IDialogService DialogService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid Class="sub-content">
     @if (IsProcessing)
     {
         <DataLoading />
     }
+
     <MudItem xs="12" sm="6" md="8">
         <MudGrid>
             <MudItem>
-                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewReportURL())">New Report</MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Info"
+                           StartIcon="@Icons.Material.Outlined.Add"
+                           OnClick="GotoNewReportURL">
+                    New Report
+                </MudButton>
             </MudItem>
+
             <MudItem xs="12">
                 <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
             </MudItem>
+
             <MudItem xs="12" Class="sub-content">
-                <ReportList ClientId="@ClientId" Reports="@Reports" TotalItems="@TotalReports" ToolTips="@ToolTips"
-                            OnEditReport="EditReport" OnDeleteReport="DeleteReport"
-                            OnReloadTable="@((args) => ReloadReportTable(args.Item1, args.Item2, args.Item3))" />
+                <ReportList ClientId="@ClientId"
+                            Reports="@Reports"
+                            TotalItems="@TotalReports"
+                            ToolTips="@ToolTips"
+                            OnEditReport="EditReport"
+                            OnDeleteReport="DeleteReport"
+                            OnReloadTable="ReloadReportTable" />
             </MudItem>
         </MudGrid>
     </MudItem>
+
     <MudItem xs="12" sm="6" md="4">
         <MudGrid>
             <MudItem>
-                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewFilterURL())">New Filter</MudButton>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Info"
+                           StartIcon="@Icons.Material.Outlined.Add"
+                           OnClick="GotoNewFilterURL">
+                    New Filter
+                </MudButton>
             </MudItem>
+
             <MudItem xs="12">
                 <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
             </MudItem>
+
             <MudItem xs="12" Class="sub-content">
-                <FilterList ClientId="@ClientId" Filters="@Filters" TotalItems="@TotalFilters" ToolTips="@ToolTips"
-                            OnEditFilter="EditFilter" OnDeleteFilter="DeleteFilter"
-                            OnReloadTable="@((args) => ReloadFilterTable(args.Item1, args.Item2, args.Item3))" />
+                <FilterList ClientId="@ClientId"
+                            Filters="@Filters"
+                            TotalItems="@TotalFilters"
+                            ToolTips="@ToolTips"
+                            OnEditFilter="EditFilter"
+                            OnDeleteFilter="DeleteFilter"
+                            OnReloadTable="ReloadFilterTable" />
             </MudItem>
         </MudGrid>
     </MudItem>
@@ -50,16 +69,20 @@
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
-@code 
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IReportingService ReportingService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private List<Report> Reports { get; set; } = new List<Report>();
     private int TotalReports { get; set; }
@@ -81,14 +104,22 @@
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/new/");
     }
 
-    private async Task ReloadReportTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadReportTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (reports, totalReports) = await ReportingService.GetReports(ClientId, pageNumber, pageSize, searchText);
-            Reports = reports.ToList();
-            TotalReports = totalReports;
+            var response = await ReportingService.GetReportsAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                Reports = response.Data;
+                TotalReports = response.TotalRecords;
+            }
         }
         catch (Exception ex)
         {
@@ -98,7 +129,7 @@
         IsProcessing = false;
     }
 
-    private async Task EditReport(Report report)
+    private void EditReport(Report report)
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/{report.reportId}");
     }
@@ -115,7 +146,7 @@
         IsProcessing = true;
         try
         {
-            await ReportingService.DeleteReport(report.reportId);
+            await ReportingService.DeleteReportAsync(report.reportId);
             await Layout.AddNotification("The Report was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)
@@ -154,14 +185,22 @@
         }
     }
 
-    private async Task ReloadFilterTable(int pageNumber, int pageSize, string searchText)
+    private async Task ReloadFilterTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
-            var (filters, totalFilters) = await ReportingService.GetFilters(ClientId, pageNumber, pageSize, searchText);
-            Filters = filters.ToList();
-            TotalFilters = totalFilters;
+            var response = await ReportingService.GetFiltersAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                Filters = response.Data;
+                TotalFilters = response.TotalRecords;
+            }
         }
         catch (Exception ex)
         {
@@ -171,7 +210,7 @@
         IsProcessing = false;
     }
 
-    private async Task EditFilter(Filter filter)
+    private void EditFilter(Filter filter)
     {
         if (filter.type == FilterType.CallState)
         {
@@ -197,16 +236,16 @@
         {
             if (filter.type == FilterType.CallState)
             {
-                await ReportingService.DeleteCallStateFilter(filter.stateId);
+                await ReportingService.DeleteCallStateFilterAsync(filter.stateId);
                 await Layout.AddNotification("The CallState was deleted successfully.", NotificationType.Success);
             }
             else
             {
-                await ReportingService.DeleteUserStateFilter(filter.stateId);
+                await ReportingService.DeleteUserStateFilterAsync(filter.stateId);
                 await Layout.AddNotification("The UserState was deleted successfully.", NotificationType.Success);
             }
 
-            await ReportingService.DeleteFilter(filter.filterId);
+            await ReportingService.DeleteFilterAsync(filter.filterId);
             await Layout.AddNotification("The filter was deleted successfully.", NotificationType.Success);
         }
         catch (Exception ex)

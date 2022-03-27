@@ -4,39 +4,49 @@
 @using PbxHub.Common.Shared
 @using PbxHub.Common.Users
 
-@inject IClientsService ClientsService
-@inject IToolTipService ToolTipService
-
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">Digit @RoutingModel.digit Routing</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
-        <DigitRoutingEdit @ref="@DigitRoutingEdit" RoutingModel="@RoutingModel" DestinationTypes="@DestinationTypes" Users="@Users"
-                          AutoAttendants="@AutoAttendants" CallFlows="@CallFlows" ToolTips="@ToolTips" />
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <DigitRoutingEdit @ref="@DigitRoutingEdit"
+                          RoutingModel="@RoutingModel"
+                          DestinationTypes="@DestinationTypes"
+                          Users="@Users"
+                          AutoAttendants="@AutoAttendants"
+                          CallFlows="@CallFlows"
+                          ToolTips="@ToolTips" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler">
             Submit
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public DigitRoute RoutingModel { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [Parameter] public DigitRoute RoutingModel { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
     private List<User> Users { get; set; } = new List<User>();
@@ -55,10 +65,19 @@
 
     protected override async Task OnInitializedAsync()
     {
-        DestinationTypes = (await ClientsService.GetDestinationTypes()).ToList();
-        Users = (await ClientsService.GetUsers(ClientId)).ToList();
-        AutoAttendants = (await ClientsService.GetAutoAttendants(ClientId)).ToList();
-        CallFlows = (await ClientsService.GetCallFlows(ClientId)).ToList();
+        IsProcessing = true;
+        try
+        {
+            DestinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data;
+            Users = (await ClientsService.GetUsersAsync(ClientId, new ListParameters())).Data;
+            AutoAttendants = (await ClientsService.GetAutoAttendantsAsync(ClientId, new ListParameters())).Data;
+            CallFlows = (await ClientsService.GetCallFlowsAsync(ClientId, new ListParameters())).Data;
+        }
+        catch (Exception)
+        {
+
+        }
+        IsProcessing = false;
     }
 
     private void OnSubmitHandler()

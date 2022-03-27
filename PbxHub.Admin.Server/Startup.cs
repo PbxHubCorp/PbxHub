@@ -29,35 +29,24 @@ namespace PbxHub.Admin.Server
             services.AddServerSideBlazor();
 
             services.AddMudServices(config =>
-            {
-                config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.TopRight;
-                config.SnackbarConfiguration.PreventDuplicates = false;
-                config.SnackbarConfiguration.NewestOnTop = false;
-                config.SnackbarConfiguration.ShowCloseIcon = true;
-                config.SnackbarConfiguration.VisibleStateDuration = 10000;
-                config.SnackbarConfiguration.HideTransitionDuration = 500;
-                config.SnackbarConfiguration.ShowTransitionDuration = 500;
-                config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
-            });
+                {
+                    config.SnackbarConfiguration.PositionClass = Defaults.Classes.Position.TopRight;
+                    config.SnackbarConfiguration.PreventDuplicates = false;
+                    config.SnackbarConfiguration.NewestOnTop = false;
+                    config.SnackbarConfiguration.ShowCloseIcon = true;
+                    config.SnackbarConfiguration.VisibleStateDuration = 10000;
+                    config.SnackbarConfiguration.HideTransitionDuration = 500;
+                    config.SnackbarConfiguration.ShowTransitionDuration = 500;
+                    config.SnackbarConfiguration.SnackbarVariant = Variant.Filled;
+                })
+                .AddScoped<INotificationService, NotificationService>();
 
             services.AddScoped(sp => new HttpClient
             {
                 BaseAddress = new Uri(Configuration["apiUrl"])
             });
 
-            services.AddScoped<IAuthService, AuthService>();
-            services.AddScoped<IClientsService, ClientsService>();
-            services.AddScoped<IAutoAttendantsService, AutoAttendantsService>();
-            services.AddScoped<IUsersService, UsersService>();
-            services.AddScoped<IQueuesService, QueuesService>();
-            services.AddScoped<ICallerIdPoolsService, CallerIdPoolsService>();
-            services.AddScoped<ICallFlowsService, CallFlowsService>();
-            services.AddScoped<INumberRoutesService, NumberRoutesService>();
-            services.AddScoped<IBlockNumbersService, BlockNumbersService>();
-            services.AddScoped<ISoundFilesService, SoundFilesService>();            
-            services.AddScoped<IReportingService, ReportingService>();
-            services.AddScoped<IMaintenanceService, MaintenanceService>();
-            services.AddScoped<IToolTipService, ToolTipService>();
+            services.AddHttpClientServices();
 
             services.AddBlazoredLocalStorage();
             services.AddAuthorizationCore();
@@ -92,6 +81,56 @@ namespace PbxHub.Admin.Server
                 endpoints.MapBlazorHub();
                 endpoints.MapFallbackToPage("/_Host");
             });
+        }
+    }
+
+    public static class Installer
+    {
+        public static IServiceCollection AddHttpClientServices(this IServiceCollection serviceCollection)
+        {
+            serviceCollection
+                .AddScoped<ICampaignService, CampaignService>();
+
+            serviceCollection
+                .AddScoped<IAuthService, AuthService>();
+
+            serviceCollection
+                .AddScoped<IClientsService, ClientsService>();
+
+            serviceCollection
+                .AddScoped<IAutoAttendantsService, AutoAttendantsService>();
+
+            serviceCollection
+                .AddScoped<IUsersService, UsersService>();
+
+            serviceCollection
+                .AddScoped<IQueuesService, QueuesService>();
+
+            serviceCollection
+                .AddScoped<ICallerIdPoolsService, CallerIdPoolsService>();
+
+            serviceCollection
+                .AddScoped<ICallFlowsService, CallFlowsService>();
+
+            serviceCollection
+                .AddScoped<INumberRoutesService, NumberRoutesService>();
+
+            serviceCollection
+                .AddScoped<IBlockNumbersService, BlockNumbersService>();
+
+            serviceCollection
+                .AddScoped<ISoundFilesService, SoundFilesService>();
+
+            serviceCollection
+                .AddScoped<IReportingService, ReportingService>();
+
+            serviceCollection
+                .AddScoped<IMaintenanceService, MaintenanceService>();
+
+            serviceCollection
+                .AddScoped<IToolTipService, ToolTipService>();
+
+            return serviceCollection;
         }
     }
 }

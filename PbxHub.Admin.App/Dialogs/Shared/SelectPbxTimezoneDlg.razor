@@ -1,46 +1,35 @@
-﻿@using PbxHub.Common.Shared
-
-@inject IClientsService ClientsService
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Shared
 
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">PbxTimeZone List</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-        <PbxTimeZoneList PbxTimeZones="@PbxTimeZones" TotalItems="@TotalItems" SelectedPbxTimeZone="@SelectedTimeZone"
-                         OnSelectedPbxTimeZone="SelectTimeZone" OnReloadTable="@((args) => ReloadTable(args.Item1, args.Item2, args.Item3))" />
+        <PbxTimeZoneList SelectedPbxTimeZone="@CurrentTimeZone"
+                         OnSelectedPbxTimeZone="SelectTimeZone" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnAssignHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public int ClientId { get; set; }
+@code {
+    [Parameter] public PbxTimeZone CurrentTimeZone { get; set; }
 
-    [Parameter]
-    public PbxTimeZone CurrentTimeZone { get; set; }
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
-
-    private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
-    private int TotalItems { get; set; }
     private PbxTimeZone SelectedTimeZone { get; set; }
-    private bool IsProcessing { get; set; }
 
     private void OnAssignHandler()
     {
@@ -50,22 +39,6 @@
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
-    }
-
-    private async Task ReloadTable(int pageNumber, int pageSize, string searchText)
-    {
-        IsProcessing = true;
-        try
-        {
-            var (pbxTimezones, totalItems) = await ClientsService.GetTimeZones(pageNumber, pageSize, searchText);
-            PbxTimeZones = pbxTimezones.ToList();
-            TotalItems = totalItems;
-            SelectedTimeZone = PbxTimeZones.Find(x => x.pbxTimeZoneId == CurrentTimeZone.pbxTimeZoneId);
-        }
-        catch (Exception)
-        {
-        }
-        IsProcessing = false;
     }
 
     private void SelectTimeZone(PbxTimeZone pbxTimeZone)

@@ -6,69 +6,86 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IClientsService ClientsService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
+
         <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.Administrator" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            <ClientEdit ClientModel="@Client"
+                        Permission="@UserRole.Administrator"
+                        ToolTips="@ToolTips"
+                        OnSaveClient="SaveClient"
+                        OnDiscardClient="DiscardClient" />
         </AuthorizeView>
+
         <AuthorizeView Roles="@(UserRole.CustomerService.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerService" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            <ClientEdit ClientModel="@Client"
+                        Permission="@UserRole.CustomerService"
+                        ToolTips="@ToolTips"
+                        OnSaveClient="SaveClient"
+                        OnDiscardClient="DiscardClient" />
         </AuthorizeView>
+
         <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString())">
-            <ClientEdit ClientModel="@Client" Permission="@UserRole.CustomerAdmin" ToolTips="@ToolTips" OnSaveClient="SaveClient" OnDiscardClient="DiscardClient" />
+            <ClientEdit ClientModel="@Client"
+                        Permission="@UserRole.CustomerAdmin"
+                        ToolTips="@ToolTips"
+                        OnSaveClient="SaveClient"
+                        OnDiscardClient="DiscardClient" />
         </AuthorizeView>
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public Task<AuthenticationState> AuthenticationState { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
 
     private Client Client { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private List<ToolTip> ToolTips { get; set; }
+    private int ClientId { get; set; }
 
     protected override async Task OnParametersSetAsync()
     {
         IsProcessing = true;
+        await InitClient();
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
 
-        try
-        {
-            if (IsEditPage)
-            {
-                Client = await ClientsService.GetClient(Id);
-            }
-            else
-            {
-                Client = new Client();
-            }
+        var AuthState = await AuthenticationState;
+        var user = AuthState.User;
 
-            ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
-        }
-        catch (Exception ex)
+        ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
+
+        if (user.IsInRole(UserRole.Administrator.ToString()) ||
+            user.IsInRole(UserRole.CustomerService.ToString()))
         {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
+            ClientId = 0;
         }
+
         IsProcessing = false;
     }
 
@@ -83,22 +100,20 @@
         try
         {
             string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await ClientsService.UpdateClientAsync(Id, client)
+                : await ClientsService.CreateClientAsync(client);
+
+            if (response.Succeeded)
             {
-                var (_client, _message) = await ClientsService.UpdateClient(Id, client);
-                Client = _client;
-                message = _message;
+                Client = response.Data;
                 StateHasChanged();
+                await Layout.LoadClients(ClientId);
             }
-            else
-            {
-                var (_client, _message) = await ClientsService.CreateClient(client);
-                Client = _client;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
-                await Layout.ReloadClients();
-            }
-            await Layout.AddNotification(message, NotificationType.Success);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -108,26 +123,31 @@
         IsProcessing = false;
     }
 
-    private async Task DiscardClient()
+    private async Task InitClient()
     {
-        IsProcessing = true;
         try
         {
             if (IsEditPage)
             {
-                Client = await ClientsService.GetClient(Id);
+                var response = await ClientsService.GetClientAsync(Id);
+                Client = response.Succeeded ? response.Data : new Client();
             }
             else
             {
                 Client = new Client();
             }
-            StateHasChanged();
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+    }
+
+    private async Task DiscardClient()
+    {
+        IsProcessing = true;
+        await InitClient();
         IsProcessing = false;
     }
 }

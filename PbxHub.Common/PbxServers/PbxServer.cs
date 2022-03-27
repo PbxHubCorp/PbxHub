@@ -8,7 +8,7 @@ namespace PbxHub.Common.PbxServers
         public string pbxIp { get; set; }
         public string hostName { get; set; }
         public bool active { get; set; }
-        public bool allowRegistration { get; set; }
+        public bool allowRegistrations { get; set; }
         public short maxSessions { get; set; }
         public Guid preferredStaticPeer { get; set; }
         public string cdrserver { get; set; }

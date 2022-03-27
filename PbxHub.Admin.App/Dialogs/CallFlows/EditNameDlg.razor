@@ -2,43 +2,47 @@
 @using PbxHub.Common.CallFlows
 @using PbxHub.Common.Shared
 
-@inject IClientsService ClientsService
-@inject IToolTipService ToolTipService
 
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">CallFlow Edit</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
+
     <DialogContent>
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <EditCallFlowName @ref="@EditCallFlowName" CallFlowModel="@CallFlowModel" PbxTimeZones="@PbxTimeZones" ToolTips="@ToolTips" />
+        <EditCallFlowName @ref="@EditCallFlowName"
+                          CallFlowModel="@CallFlowModel"
+                          PbxTimeZones="@PbxTimeZones"
+                          ToolTips="@ToolTips" />
+
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
+
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler">
             Submit
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="@(() => OnCancelHandler())">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
 </MudDialog>
 
-@code
-{
-    [Parameter]
-    public CallFlow CallFlowModel { get; set; }
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
 
-    [CascadingParameter]
-    public MudDialogInstance MudDialog { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Parameter] public CallFlow CallFlowModel { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 
     private List<PbxTimeZone> PbxTimeZones { get; set; } = new List<PbxTimeZone>();
     private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
-
     private bool IsProcessing { get; set; }
     private EditCallFlowName EditCallFlowName;
 
@@ -52,10 +56,16 @@
         IsProcessing = true;
         try
         {
-            PbxTimeZones = (await ClientsService.GetTimeZones()).ToList();
+            var res = (await ClientsService.GetTimeZonesAsync(new ListParameters()));
+
+            if (res.Succeeded)
+            {
+                PbxTimeZones = res.Data;
+            }
         }
         catch (Exception)
         {
+
         }
         IsProcessing = false;
     }

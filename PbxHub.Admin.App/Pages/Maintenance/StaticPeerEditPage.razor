@@ -6,33 +6,41 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject IMaintenanceService MaintenanceService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <StaticPeerEdit StaticPeerModel="@StaticPeer" ToolTips="@ToolTips" OnSaveStaticPeer="SaveStaticPeer" OnDiscardStaticPeer="DiscardStaticPeer" />
+
+        <StaticPeerEdit StaticPeerModel="@StaticPeer"
+                        ToolTips="@ToolTips"
+                        OnSaveStaticPeer="SaveStaticPeer"
+                        OnDiscardStaticPeer="DiscardStaticPeer" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
 
     private StaticPeer StaticPeer { get; set; }
     private bool IsEditPage { get => Id > 0; }
@@ -43,24 +51,37 @@
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("StaticPeers")).ToList();
+        await InitStaticPeer();
+        IsProcessing = false;
+    }
+
+    private async Task InitStaticPeer()
+    {
         try
         {
             if (IsEditPage)
             {
-                StaticPeer = await MaintenanceService.GetStaticPeer(Id);
+                var response = await MaintenanceService.GetStaticPeerAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    StaticPeer = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
             }
-            else
-            {
-                StaticPeer = new StaticPeer();
-                StaticPeer.staticPeerKey = Guid.NewGuid();
-            }
+
+            StaticPeer = new StaticPeer();
+            StaticPeer.staticPeerKey = Guid.NewGuid();
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private void GotoList()
@@ -73,22 +94,19 @@
         IsProcessing = true;
         try
         {
-            string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await MaintenanceService.UpdateStaticPeerAsync(Id, staticPeer)
+                : await MaintenanceService.CreateStaticPeerAsync(staticPeer);
+
+            if (response.Succeeded)
             {
-                var (_staticPeer, _message) = await MaintenanceService.UpdateStaticPeer(Id, staticPeer);
-                StaticPeer = _staticPeer;
-                message = _message;
+                StaticPeer = response.Data;
                 StateHasChanged();
             }
-            else
-            {
-                var (_staticPeer, _message) = await MaintenanceService.CreateStaticPeer(staticPeer);
-                StaticPeer = _staticPeer;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}staticpeers/{StaticPeer.staticPeerId}");
-            }
-            await Layout.AddNotification(message, NotificationType.Success);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -101,24 +119,8 @@
     private async Task DiscardStaticPeer()
     {
         IsProcessing = true;
-        try
-        {
-            if (IsEditPage)
-            {
-                StaticPeer = await MaintenanceService.GetStaticPeer(Id);
-            }
-            else
-            {
-                StaticPeer = new StaticPeer();
-                StaticPeer.staticPeerKey = Guid.NewGuid();
-            }
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
+        await InitStaticPeer();
+        StateHasChanged();
         IsProcessing = false;
     }
 }

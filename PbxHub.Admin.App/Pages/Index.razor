@@ -2,15 +2,12 @@
 
 @attribute [Authorize]
 
-@inject NavigationManager Nav
+@code {
+    [Inject] private NavigationManager Nav { get; set; }
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+    [CascadingParameter] public MainLayout Layout { get; set; }
 
-    [CascadingParameter]
-    public Task<AuthenticationState> authenticationStateTask { get; set; }
+    [CascadingParameter] public Task<AuthenticationState> authenticationStateTask { get; set; }
 
     protected override async Task OnInitializedAsync()
     {

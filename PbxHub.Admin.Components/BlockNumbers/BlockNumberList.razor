@@ -17,9 +17,7 @@
     </HeaderContent>
     <RowTemplate>
         <MudTd DataLabel="Number">
-            <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">
-                @context.phoneNumber.ToString("+# (###) ###-####")
-            </MudLink>
+            <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.phoneNumber.ToString("+# (###) ###-####")</MudLink>
         </MudTd>
         <MudTd DataLabel="Direction">@context.direction</MudTd>
         <MudTd DataLabel="Description">@context.description</MudTd>

@@ -6,37 +6,43 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
-@inject ICallerIdPoolsService CallerIdPoolsService
-@inject IToolTipService ToolTipService
-@inject NavigationManager Nav
-
 <MudGrid>
     <MudItem xs="12">
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.List" OnClick="@(() => GotoList())">List</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
     </MudItem>
+
     <MudItem xs="12" Class="sub-content">
         @if (IsProcessing)
         {
             <DataLoading />
         }
-        <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool" PoolTypes="@PoolTypes" ToolTips="@ToolTips"
-                          OnSaveCallerIdPool="SaveCallerIdPool" OnDiscardCallerIdPool="DiscardCallerIdPool" />
+
+        <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool"
+                          PoolTypes="@PoolTypes"
+                          ToolTips="@ToolTips"
+                          OnSaveCallerIdPool="SaveCallerIdPool"
+                          OnDiscardCallerIdPool="DiscardCallerIdPool" />
     </MudItem>
 </MudGrid>
 
-@code
-{
-    [CascadingParameter]
-    public MainLayout Layout { get; set; }
+@code {
+    [Inject] private ICallerIdPoolsService CallerIdPoolsService { get; set; }
 
-    [CascadingParameter]
-    public Error Error { get; set; }
+    [Inject] private IToolTipService ToolTipService { get; set; }
 
-    [Parameter]
-    public int Id { get; set; }
+    [Inject] private NavigationManager Nav { get; set; }
 
-    [Parameter]
-    public int ClientId { get; set; }
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
 
     private bool IsEditPage { get => Id > 0; }
     private CallerIdPool CallerIdPool { get; set; }
@@ -46,31 +52,39 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("CallerIdPools")).ToList();
         await InitCallerIdPoolModel();
+        IsProcessing = false;
     }
 
     private async Task InitCallerIdPoolModel()
     {
-        IsProcessing = true;
         try
         {
-            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypes()).ToList();
+            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypesAsync()).Data;
+
             if (IsEditPage)
             {
-                CallerIdPool = await CallerIdPoolsService.GetCallerIdPool(Id);
+                var response = await CallerIdPoolsService.GetCallerIdPoolAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    CallerIdPool = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
             }
-            else
-            {
-                CallerIdPool = new CallerIdPool();
-            }
+            CallerIdPool = new CallerIdPool();
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private void GotoList()
@@ -83,22 +97,19 @@
         IsProcessing = true;
         try
         {
-            string message = string.Empty;
-            if (IsEditPage)
+            var response = IsEditPage
+                ? await CallerIdPoolsService.UpdateCallerIdPoolAsync(Id, callerIdPool)
+                : await CallerIdPoolsService.CreateCallerIdPoolAsync(ClientId, callerIdPool);
+
+            if (response.Succeeded)
             {
-                var (_callerIdPool, _message) = await CallerIdPoolsService.UpdateCallerIdPool(Id, callerIdPool);
-                CallerIdPool = _callerIdPool;
-                message = _message;
+                CallerIdPool = response.Data;
                 StateHasChanged();
             }
-            else
-            {
-                var (_callerIdPool, _message) = await CallerIdPoolsService.CreateCallerIdPool(ClientId, callerIdPool);
-                CallerIdPool = _callerIdPool;
-                message = _message;
-                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{CallerIdPool.poolId}");
-            }
-            await Layout.AddNotification(message, NotificationType.Success);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
         }
         catch (Exception ex)
         {
@@ -110,7 +121,9 @@
 
     private async Task DiscardCallerIdPool()
     {
+        IsProcessing = true;
         await InitCallerIdPoolModel();
         StateHasChanged();
+        IsProcessing = false;
     }
 }
