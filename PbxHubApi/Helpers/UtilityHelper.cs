@@ -276,5 +276,8 @@ namespace PbxHubApi.Helpers
             }
             return dow;
         }
+        
+        public static string WithMaxLength(this string strValue, int maxLength) 
+            => strValue?.Substring(0, Math.Min(strValue.Length, maxLength));
     }
 }
