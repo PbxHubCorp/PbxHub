@@ -1,0 +1,44 @@
+﻿{
+  "Serilog": {
+    "MinimumLevel": {
+      "Default": "Information",
+      "Override": {
+        "Microsoft": "Warning",
+        "System": "Warning"
+      }
+    },
+    "WriteTo": [
+      {
+        "Name": "Console",
+        "Args": {
+          "outputTemplate": "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff}] [{Level}] [Thread:{ThreadId}] {Message}{NewLine}{Exception}"
+        }
+      },
+      {
+        "Name": "PostgreSQL",
+        "Args": {
+          "connectionString": "LoggingConnection",
+          "tableName": "pbx_hub_api",
+          "needAutoCreateTable": true,
+          "loggerColumnOptions": {
+            "id": "IdAutoIncrement",
+            "exception": "Exception",
+            "level": "LevelAsText",
+            "message": "RenderedMessage",
+            "message_template": "Message",
+            "properties": "Properties",
+            "timestamp": "Timestamp"
+          },
+          "loggerPropertyColumnOptions": {
+            "machine_name": {
+              "Name": "MachineName",
+              "Format": "{0}",
+              "WriteMethod": "ToString",
+              "DbType": "Text"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

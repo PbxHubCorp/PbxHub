@@ -1,0 +1,739 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using PbxHubApi.Helpers;
+using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.UserModels;
+using PbxHubApi.Common.NumberRouteModels;
+using PbxHubApi.Common.QueueModels;
+using PbxHubApi.Database.Contexts.SqlServer;
+using PbxHubApi.Database.PbxModels;
+
+namespace PbxHubApi.Services
+{
+    public interface IUserService
+    {
+        Task<(List<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText);
+        Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
+        Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserdto);
+        Task<UserDto> GetPhoneUserById(int userId);
+        Task<UserDto> UpdatePhoneUser(int userId, UserDto phoneUserDto);
+        Task<bool> ArchivePhoneUser(int userId);
+        Task<bool> PhoneUserExistsById(int userId);
+        Task<List<LicenseType>> GetLicenseTypes();
+        Task<List<UserDto>> GetVoicemailUsers(int clientId);
+        Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
+        Task<bool> CreateWebServiceLogins(int clientId);
+        Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
+    }
+
+    public class UserService : IUserService
+    {
+        private readonly SCdynePBXContext _context;
+
+        public UserService(SCdynePBXContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<(List<UserLite>, int)> GetUsers(int pageNumber, int pageSize, string searchText)
+        {
+            List<UserLite> users = new List<UserLite>();
+
+            var pUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.Archive == false)
+                .ToListAsync();
+
+            foreach (var pUser in pUsers)
+            {
+                var luser = await _context.LoginUsers
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.UserId == pUser.UserId);
+
+                var client = await _context.Clients
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.ClientId == pUser.ClientId);
+
+                var user = UserLite.ToDto(pUser);
+                user.PortalEmail = luser != null ? luser.Email : string.Empty;
+                user.ClientName = client != null ? client.ClientName : string.Empty;
+
+                users.Add(user);
+            }
+
+            users = users
+                .Where(x => string.IsNullOrEmpty(searchText) ||
+                    x.FirstName.ToLower().Contains(searchText.ToLower()) ||
+                    x.LastName.ToLower().Contains(searchText.ToLower()) ||
+                    x.PortalEmail.ToLower().Contains(searchText.ToLower()))
+                .ToList();
+
+            int totalCount = users.Count;
+
+            if (pageSize > 0)
+            {
+                users = users
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (users, totalCount);
+        }
+
+        public async Task<(List<UserDto>, int)> GetPhoneUsersByClientId(int clientId, int pageNumber, int pageSize, string searchText)
+        {
+            var ret = new List<UserDto>();
+
+            var phoneUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(
+                    x => x.ClientId == clientId && 
+                    !x.Archive && 
+                    (string.IsNullOrEmpty(searchText) || 
+                        x.FirstName.ToLower().Contains(searchText.ToLower()) ||
+                        x.LastName.ToLower().Contains(searchText.ToLower()) ||
+                        x.Email.ToLower().Contains(searchText.ToLower()) ||
+                        x.Extension.ToString().Contains(searchText.ToLower())
+                    ))
+                .Select(x => x.UserId)
+                .ToListAsync();
+
+            int totalCount = phoneUsers.Count;
+
+            if (pageSize > 0)
+            {
+                phoneUsers = phoneUsers
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            foreach (var id in phoneUsers)
+            {
+                var retuser = await GetPhoneUserById(id);
+                ret.Add(retuser);
+            }
+            return (ret, totalCount);
+        }
+
+        public async Task<UserDto> CreatePhoneUser(int clientId, UserDto phoneUserDto)
+        {
+            try
+            {
+                if (phoneUserDto.AuthLevel < 1 || phoneUserDto.AuthLevel > 4)
+                {
+                    phoneUserDto.AuthLevel = 4;
+                }
+
+                bool startlocked = false;
+                if (!string.IsNullOrEmpty(phoneUserDto.PortalEmail))
+                {
+                    var lu = await _context.LoginUsers
+                        .Where(x => x.Email == phoneUserDto.PortalEmail)
+                        .FirstOrDefaultAsync();
+
+                    if (lu != null)
+                    {
+                        if (lu.Archive)
+                        {
+                            lu.Email += Guid.NewGuid();
+                        }
+                        else
+                        {
+                            phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                            startlocked = true;
+                            //ADDLOG //loginEmail already exists
+                        }
+                    }
+                }
+                else if (string.IsNullOrEmpty(phoneUserDto.PortalEmail))
+                {
+                    phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                }
+
+                if (!AuthHelper.IsValidEmail(phoneUserDto.PortalEmail))
+                {
+                    startlocked = true;
+                    phoneUserDto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                }
+
+                if (phoneUserDto.Extension == 0)
+                {
+                    var list = await _context.PhoneUsers
+                        .AsNoTracking()
+                        .Where(x => x.ClientId == clientId && !x.Archive)
+                        .Select(x => x.Extension)
+                        .OrderByDescending(x => x)
+                        .ToListAsync();
+
+                    if (list != null)
+                    {
+                        int min = list.Min(), max = list.Max();
+                        var result = Enumerable.Range(min, max - min + 1).Except(list).FirstOrDefault();
+                        phoneUserDto.Extension = result == 0 ? max++ : result; // TODO : Set Client default ext range so we can start from the beginning again
+                    }
+                    else
+                    {
+                        throw new NotImplementedException(); //ADDLOG
+                    }
+                }
+
+                if (phoneUserDto.LicenseType != null && phoneUserDto.LicenseType.id == 0)
+                {
+                    phoneUserDto.LicenseType.id = 3;
+                }
+                else
+                {
+                    phoneUserDto.LicenseType = new LicenseType
+                    {
+                        id = 3
+                    };
+                }
+
+                if (phoneUserDto.RingTime is 0)
+                {
+                    phoneUserDto.RingTime = 35;
+                }
+
+               
+
+                var phoneUser = UserDto.NewUser(phoneUserDto);
+                phoneUser.ClientId = clientId;
+                
+                phoneUser.CallerId = phoneUserDto.CallerId == 0 ? await _context.Clients
+                    .Where(x => x.ClientId == clientId)
+                    .Select(x => x.CallerId)
+                    .FirstOrDefaultAsync() :
+                    phoneUserDto.CallerId.ToString();
+
+                phoneUser.CallerIdname = await _context.Clients
+                    .Where(x => x.ClientId == clientId)
+                    .Select(x => x.CallerIdname)
+                    .FirstOrDefaultAsync();
+
+                if (phoneUserDto.CallerIdPool != null)
+                {
+                    var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserDto.CallerIdPool.PoolId);
+                    if (cidpool != null)
+                    {
+                        var dp = await _context.DialPlans.FindAsync(cidpool.DialPlanId);
+                        phoneUser.DefaultDialPlan = dp.DialPlanKey;
+                    }
+                }
+
+                _context.PhoneUsers.Add(phoneUser);
+                await _context.SaveChangesAsync();
+
+                if (phoneUserDto.FollowMes != null)
+                {
+                    foreach (var followMeDto in phoneUserDto.FollowMes)
+                    {
+                        var followMe = FollowMeDto.FromDto(followMeDto);
+                        followMe.UserId = phoneUser.UserId;
+                        _context.FollowMes.Add(followMe);
+                    }
+
+                    await _context.SaveChangesAsync();
+                }
+
+                //AUTH: Check if auth user has permission to update the auth level this high
+                var loginuser = new LoginUser();
+                loginuser.AuthLevel = phoneUserDto.AuthLevel;
+                loginuser.ChangePasswordPrompt = true;
+                loginuser.ClientId = clientId;
+                loginuser.Email = phoneUserDto.PortalEmail.ToLower();
+                loginuser.Locked = startlocked;
+                var passhash = AuthHelper.GeneratePasswordHash("password", out byte[] passsalt);
+                loginuser.Hash = passhash;
+                loginuser.Salt = passsalt;
+                loginuser.UserId = phoneUser.UserId;
+                loginuser.BadAttempts = 0;
+                _context.LoginUsers.Add(loginuser);
+                await _context.SaveChangesAsync();
+
+                return await GetPhoneUserById(phoneUser.UserId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
+        }
+
+        public async Task<UserDto> GetPhoneUserById(int userId)
+        {
+            var phoneUser = await _context.PhoneUsers.FindAsync(userId);
+
+            if (phoneUser == null)
+            {
+                return null;
+            }
+
+            var ret = UserDto.ToDto(phoneUser);
+            var pi = await _context.LoginUsers
+                .AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .Select(x => new { x.Email, x.Locked })
+                .FirstOrDefaultAsync();
+
+            ret.CallerId = long.TryParse(phoneUser.CallerId, out long pn) ? pn : default; //todo make sure its a clean number may not be needed because they will only be able to select from the phone numbers list we give them
+
+            if (phoneUser.DefaultDialPlan != Guid.Parse("8dfebfb1-322c-46aa-a952-687551c99cdc"))
+            {
+                var dp = await _context.DialPlans
+                    .AsNoTracking()
+                    .Where(x => x.DialPlanKey == phoneUser.DefaultDialPlan)
+                    .FirstOrDefaultAsync();
+
+                if (dp != null)
+                {
+                    var calleridpool = await _context.NumberPoolNames
+                        .AsNoTracking()
+                        .Where(x => x.DialPlanId == dp.DialPlanId)
+                        .FirstOrDefaultAsync();
+
+                    if (calleridpool != null)
+                    {
+                        ret.CallerIdPool = new CallerIdPool();
+                        ret.CallerIdPool.ClientId = calleridpool.ClientId;
+                        ret.CallerIdPool.PoolName = calleridpool.NumberPoolName1;
+                        ret.CallerIdPool.PoolId = calleridpool.NumberPoolNameId;
+                    }
+                }
+            }
+            ret.PortalEmail = pi.Email;
+            ret.PortalLocked = pi.Locked;
+            ret.LicenseType = GetLicenseType(phoneUser.LicenseType);
+
+            ret.DidList = await _context.NumberPools
+                .AsNoTracking()
+                .Where(x => x.UserId == phoneUser.UserId)
+                .Select(x => DidDto.ToDto(x))
+                .ToListAsync();
+
+            ret.FollowMes = await _context.FollowMes
+                .AsNoTracking()
+                .Where(x => x.UserId == phoneUser.UserId)
+                .Select(x => FollowMeDto.ToDto(x))
+                .ToListAsync();
+
+            return ret;
+        }
+
+        public async Task<UserDto> UpdatePhoneUser(int userId, UserDto phoneUserdto)
+        {
+            try
+            {
+                var utoupdate = await _context.PhoneUsers.FindAsync(userId);
+                bool updateluser = false;
+                var lusertoupdate = await _context.LoginUsers
+                    .Where(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+                // by reference because the entity obj is tracked
+                if (UserDto.Merge(phoneUserdto, ref utoupdate))
+                {
+                    if (phoneUserdto.Enabled == true && phoneUserdto.LicenseType.id == 0)
+                    {
+                        phoneUserdto.Enabled = false;
+                    }
+                    if (lusertoupdate.Email != phoneUserdto.PortalEmail.ToLower())
+                    {
+                        var lu = await _context.LoginUsers
+                            .Where(x => x.Email == phoneUserdto.PortalEmail)
+                            .FirstOrDefaultAsync();
+
+                        if (lu != null)
+                        {
+                            if (lu.Archive)
+                            {
+                                //Archived user with duplicate email we can safely randomize email here to avoid conflicts.
+                                lu.Email += Guid.NewGuid();
+                                _context.Entry(lu).State = EntityState.Modified;
+                                await _context.SaveChangesAsync();
+                            }
+                        }
+                        else
+                        {
+                            lusertoupdate.Email = phoneUserdto.PortalEmail;
+                            updateluser = true;
+                        }
+                       
+                    }
+                    if (lusertoupdate.AuthLevel != phoneUserdto.AuthLevel) //AUTH need to make sure the user submitting the changes has the authority to do this
+                    {
+                        lusertoupdate.AuthLevel = phoneUserdto.AuthLevel;
+                        updateluser = true;
+                    }
+                    if (lusertoupdate.Locked != phoneUserdto.PortalLocked)
+                    {
+                        if (!phoneUserdto.PortalLocked)
+                        {
+                            lusertoupdate.BadAttempts = 0;
+                        }
+                        lusertoupdate.Locked = phoneUserdto.PortalLocked;
+                        updateluser = true;
+                    }
+
+                    if (updateluser)
+                    {
+                        _context.Entry(lusertoupdate).State = EntityState.Modified;
+                    }
+
+                    if (phoneUserdto.CallerIdPool != null)
+                    {
+                        var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserdto.CallerIdPool.PoolId);
+                        if (cidpool != null)
+                        {
+                            var dp = await _context.DialPlans.FindAsync(cidpool.DialPlanId);
+                            if (dp != null)
+                            {
+                                utoupdate.DefaultDialPlan = dp.DialPlanKey;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        utoupdate.DefaultDialPlan = Guid.Parse("8dfebfb1-322c-46aa-a952-687551c99cdc");
+                    }
+
+                    _context.Entry(utoupdate).State = EntityState.Modified;
+
+                    if (phoneUserdto.FollowMes != null)
+                    {
+                        var followMes = await _context.FollowMes
+                            .AsNoTracking()
+                            .Where(x => x.UserId == userId)
+                            .ToListAsync();
+
+                        foreach(var followMeDto in phoneUserdto.FollowMes)
+                        {
+                            var followMe = FollowMeDto.FromDto(followMeDto);
+
+                            if (followMes.Find(x => x.DialString == followMe.DialString) == null)
+                            {
+                                followMe.UserId = userId;
+                                _context.FollowMes.Add(followMe);
+                            }
+                        }
+
+                        foreach(var fm in followMes)
+                        {
+                            var fmDto = phoneUserdto.FollowMes.Find(x => x.DialString == fm.DialString);
+
+                            if (fmDto == null)
+                            {
+                                _context.FollowMes.Remove(fm);
+                            }
+                        }
+
+                        await _context.SaveChangesAsync();
+                    }
+                }
+                else
+                {
+                    return null;
+                }
+
+                await _context.SaveChangesAsync();
+
+                return await GetPhoneUserById(userId);
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
+        }
+
+        public async Task<bool> ArchivePhoneUser(int userId)
+        {
+            try
+            {
+                var followmes = await _context.FollowMes
+                    .Where(x => x.UserId == userId)
+                    .ToListAsync();
+
+                if (followmes?.Count > 0)
+                {
+                    _context.FollowMes.RemoveRange(followmes);
+                    await _context.SaveChangesAsync();
+                }
+
+                var numberPools = await _context.NumberPools
+                    .Where(x => x.UserId == userId)
+                    .ToListAsync();
+
+                if (numberPools?.Count > 0)
+                {
+                    _context.NumberPools.RemoveRange(numberPools);
+                    await _context.SaveChangesAsync();
+                }
+
+                var queuemembers = await _context.PbxqueueMembers
+                    .Where(x => x.UserId == userId)
+                    .ToListAsync();
+
+                if (queuemembers?.Count > 0)
+                {
+                    _context.PbxqueueMembers.RemoveRange(queuemembers);
+                    await _context.SaveChangesAsync();
+                }
+
+                var uservariables = await _context.UserVariables
+                    .Where(x => x.UserId == userId)
+                    .ToListAsync();
+
+                if (uservariables?.Count > 0)
+                {
+                    _context.UserVariables.RemoveRange(uservariables);
+                    await _context.SaveChangesAsync();
+                }
+
+                var supervisors = await _context.PbxqueueSupervisors
+                    .Where(x => x.UserId == userId)
+                    .ToListAsync();
+
+                if (supervisors?.Count > 0)
+                {
+                    _context.PbxqueueSupervisors.RemoveRange(supervisors);
+                    await _context.SaveChangesAsync();
+                }
+
+                var phoneUser = await _context.PhoneUsers.FindAsync(userId);
+
+                var luser = await _context.LoginUsers
+                    .Where(x => x.UserId == userId)
+                    .FirstOrDefaultAsync();
+
+                luser.Archive = true;
+                luser.Locked = true;
+                luser.Hash = AuthHelper.GeneratePasswordHash(Guid.NewGuid().ToString(), out var passSalt);
+                luser.Salt = passSalt;
+                //we have to make these unique in case they ever try to re-add someone with the same email. Mine as well use the timestamp for reference.
+                luser.Email += ";" + DateTime.UtcNow.ToString().Replace(" ", null);
+                phoneUser.Archive = true;
+                phoneUser.Enabled = false;
+                phoneUser.SipPassword = "U&3rD!&@bL3D";
+                phoneUser.AuthExpire = DateTime.UtcNow;
+                _context.Entry(phoneUser).State = EntityState.Modified;
+                _context.Entry(luser).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+
+                return true;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return false; //ADDLOG And maybe an alert this could break other things if only half works
+            }
+        }
+
+        public async Task<bool> PhoneUserExistsById(int userId)
+        {
+            return await _context.PhoneUsers
+                .AnyAsync(e => e.UserId == userId && !e.Archive);
+        }
+
+        public async Task<List<LicenseType>> GetLicenseTypes()
+        {
+            return await _context.UserLicenseTypes
+                .AsNoTracking()
+                .Select(x => LicenseType.ToLicenseType(x))
+                .ToListAsync();
+        }
+
+        public async Task<List<UserDto>> GetVoicemailUsers(int clientId)
+        {
+            var ret = new List<UserDto>();
+
+            var phoneUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.ClientId == clientId && !x.Archive && x.VoicemailEnabled)
+                .Select(x => x.UserId)
+                .ToListAsync();
+
+            foreach (var id in phoneUsers)
+            {
+                var retuser = await GetPhoneUserById(id);
+                ret.Add(retuser);
+            }
+            return ret;
+        }
+
+        public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
+        {
+            var phoneUser = await _context.PhoneUsers
+                .FindAsync(userId);
+
+            var client = await _context.Clients
+                .AsNoTracking()
+                .Where(x => x.ClientId == phoneUser.ClientId)
+                .FirstOrDefaultAsync();
+
+            var pbx = client.DedicatedPbx;
+            if (pbx == default)
+            {
+                 pbx = await _context.Clients
+                .AsNoTracking()
+                .Where(x => x.ClientId == 1)
+                .Select(x => x.DedicatedPbx)
+                .FirstOrDefaultAsync();
+            }
+
+            var pbxcontrol = client.PbxControlUrl;
+            if (pbxcontrol == default)
+            {
+                pbxcontrol = await _context.Clients
+                .AsNoTracking()
+                .Where(x => x.ClientId == 1)
+                .Select(x => x.PbxControlUrl)
+                .FirstOrDefaultAsync();
+            }
+
+            var ret = new WebPhoneInfo()
+            {
+                SipUserName = phoneUser.UserKey,
+                SipPassword = phoneUser.SipPassword,
+                SipServer = pbx,
+                SipPort = "1443",
+                UserAgent = "Cdyne/WebRTC",
+                PhoneApi = pbxcontrol,
+                AllowRegistration = phoneUser.Online ? false : true,
+                RegisteredIp = phoneUser.PhoneIp == default ? "255.255.255.255" : UtilityHelper.IntToIPString(phoneUser.PhoneIp),
+                FirstName = phoneUser.FirstName,
+                LastName = phoneUser.LastName,
+                Extension = phoneUser.Extension,
+                UserId = phoneUser.UserId,
+                ClientId = client.LicenseKey
+            };
+
+            return ret;
+        }
+
+        public async Task<bool> CreateWebServiceLogins(int clientId)
+        {
+            try
+            {
+                var userlist = await _context.PhoneUsers
+                    .Where(x => x.ClientId == clientId && !x.Archive)
+                    .ToListAsync();
+
+                if (userlist?.Count > 0)
+                {
+                    foreach (var user in userlist)
+                    {
+                        var phoneUserdto = new UserDto();
+                        phoneUserdto.PortalEmail = user.Email;
+                        bool startlocked = false;
+                        if (!string.IsNullOrEmpty(phoneUserdto.PortalEmail))
+                        {
+                            var lu = await _context.LoginUsers
+                                .Where(x => x.Email == phoneUserdto.PortalEmail && !x.Archive)
+                                .FirstOrDefaultAsync();
+
+                            if (lu != null)
+                            {
+                                phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                                startlocked = true;
+                                //ADDLOG //loginEmail already exists
+                            }
+                        }
+                        else if (string.IsNullOrEmpty(phoneUserdto.PortalEmail))
+                        {
+                            phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                        }
+
+                        if (!AuthHelper.IsValidEmail(phoneUserdto.PortalEmail))
+                        {
+                            startlocked = true;
+                            phoneUserdto.PortalEmail = Guid.NewGuid().ToString().Replace("-", "") + "@randomemail.tech";
+                        }
+
+                        //AUTH: Check if auth user has permission to update the auth level this high
+                        var loginuser = new LoginUser();
+                        loginuser.AuthLevel = 4;
+                        loginuser.ChangePasswordPrompt = true;
+                        loginuser.ClientId = clientId;
+                        loginuser.Email = phoneUserdto.PortalEmail.ToLower();
+                        loginuser.Locked = startlocked;
+                        var passhash = AuthHelper.GeneratePasswordHash("password", out byte[] passsalt);
+                        loginuser.Hash = passhash;
+                        loginuser.Salt = passsalt;
+                        loginuser.UserId = user.UserId;
+                        loginuser.BadAttempts = 0;
+                        _context.LoginUsers.Add(loginuser);
+                        await _context.SaveChangesAsync();
+                    }
+                    return true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        public async Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText)
+        {
+            var queues = new List<QueueDto>();
+
+            var queueIds = await _context.PbxqueueMembers
+                .AsNoTracking()
+                .Where(x => x.UserId == userId)
+                .Select(x => x.QueueId)
+                .ToListAsync();
+
+            foreach (var id in queueIds)
+            {
+                var queue = await _context.Pbxqueues.FindAsync(id);
+
+                if (queue != null)
+                {
+                    var ret = QueueDto.ToDto(queue);
+                    var queueType = await _context.QueueTypes.FindAsync(queue.QueueTypeId);
+                    ret.QueueType = QueueTypeDto.ToDto(queueType);
+                    queues.Add(ret);
+                }
+            }
+
+            queues = queues
+                .Where(x => string.IsNullOrEmpty(searchText) || x.QueueName.ToLower().Contains(searchText.ToLower()))
+                .ToList();
+
+            int totalCount = queues.Count;
+
+            if (pageSize > 0)
+            {
+                queues = queues
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
+
+            return (queues, totalCount);
+        }
+
+        private LicenseType GetLicenseType(int id)
+        {
+            var ret = new LicenseType();
+            var lt = _context.UserLicenseTypes.AsNoTracking().Where(x => x.LicenseTypeId == id).Select(x => LicenseType.ToLicenseType(x)).FirstOrDefault();
+
+            if (lt == null)
+            {
+                ret.id = 0;
+                ret.Name = "None";
+            }
+            else
+            {
+                ret = lt;
+            }
+
+            return ret;
+        }
+    }
+}
