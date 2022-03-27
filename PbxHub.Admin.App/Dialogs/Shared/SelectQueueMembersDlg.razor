@@ -1,0 +1,54 @@
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Users
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">Members List</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+
+    <DialogContent>
+        <EligibleQueueUserList QueueId="@QueueId"
+                               IsMultiple="@IsMultiple"
+                               MemberOrSupervisor="true"
+                               OnSelectedUsers="SelectUsers" />
+
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public int QueueId { get; set; }
+
+    [Parameter] public bool IsMultiple { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
+
+    private HashSet<User> SelectedMembers { get; set; } = new HashSet<User>();
+
+    private void OnAssignHandler()
+    {
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<User>>(SelectedMembers.ToList())
+            : DialogResult.Ok<User>(SelectedMembers.Last()));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private void SelectUsers(HashSet<User> users)
+    {
+        SelectedMembers = users;
+    }
+}

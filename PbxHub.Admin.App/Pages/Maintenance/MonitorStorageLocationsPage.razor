@@ -1,0 +1,122 @@
+﻿@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.MonitorStorageLocations
+
+@page "/maintenance/locations"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New Location
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <MonitorStorageLocationList MonitorStorageLocations="@MonitorStorageLocations"
+                                    TotalItems="@TotalItems"
+                                    ToolTips="@ToolTips"
+                                    OnEditLocation="EditLocation"
+                                    OnDeleteLocation="DeleteLocation"
+                                    OnReloadTable="ReloadTable" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    private List<MonitorStorageLocation> MonitorStorageLocations { get; set; } = new List<MonitorStorageLocation>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("MonitorStorages")).ToList();
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await MaintenanceService.GetMonitorsAsync(param);
+
+            if (response.Succeeded)
+            {
+                MonitorStorageLocations = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}locations/new");
+    }
+
+    private void EditLocation(MonitorStorageLocation location)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}locations/{location.monitorStorageLocationId}");
+    }
+
+    private async Task DeleteLocation(MonitorStorageLocation location)
+    {
+        MessageText = $"Are you sure you want to remove this Storage Location \"{location.monitorStorageLocationName} \"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await MaintenanceService.DeleteMonitorAsync(location.monitorStorageLocationId);
+            await Layout.AddNotification("The StaticPeer was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the StaticPeer.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

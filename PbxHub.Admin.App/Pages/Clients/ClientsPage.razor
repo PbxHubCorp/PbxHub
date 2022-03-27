@@ -1,0 +1,160 @@
+﻿@using PbxHub.Admin.App.Dialogs.Clients
+@using PbxHub.Admin.Components.Clients
+@using PbxHub.Common.Clients
+@using PbxHub.Common.Shared
+
+@page "/clients"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+        <MudItem xs="12" sm="6">
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Info"
+                       StartIcon="@Icons.Material.Outlined.Add"
+                       OnClick="GotoNewURL">
+                New Client
+            </MudButton>
+        </MudItem>
+
+        <MudItem xs="12">
+            <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+        </MudItem>
+
+    </AuthorizeView>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+            <ClientList Clients="@Clients"
+                        TotalItems="@TotalItems"
+                        IsDeletePermission="true"
+                        ToolTips="@ToolTips"
+                        OnReloadTable="@ReloadTable"
+                        OnEditClient="@EditClient"
+                        OnDeleteClient="@DeleteClient" />
+        </AuthorizeView>
+
+        <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString() + ", " + UserRole.CustomerService.ToString())">
+            <ClientList Clients="@Clients"
+                        TotalItems="@TotalItems"
+                        IsDeletePermission="false"
+                        ToolTips="@ToolTips"
+                        OnEditClient="EditClient"
+                        OnReloadTable="@ReloadTable" />
+        </AuthorizeView>
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public Task<AuthenticationState> AuthenticationState { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    private List<Client> Clients { get; set; } = new List<Client>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+    private int ClientId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var AuthState = await AuthenticationState;
+        var user = AuthState.User;
+
+        ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
+
+        if (user.IsInRole(UserRole.Administrator.ToString()) ||
+            user.IsInRole(UserRole.CustomerService.ToString()))
+        {
+            ClientId = 0;
+        }
+
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await ClientsService.GetClientsAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+
+            TotalItems = response.TotalRecords;
+            Clients = response.Data;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}clients/new");
+    }
+
+    private void EditClient(Client client)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}clients/{client.clientId}");
+    }
+
+    private async Task DeleteClient(int clientId)
+    {
+        var dialog = DialogService.Show<ConfirmPasswordDlg>(null);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            LoginInfo loginInfo = (LoginInfo)result.Data;
+            var response = await ClientsService.GetPermissionAsync(loginInfo.email, loginInfo.password);
+
+            if (response.Succeeded == true && response.Data == true)
+            {
+                await ClientsService.DeleteClientAsync(clientId);
+                await Layout.LoadClients(ClientId);
+                await Layout.AddNotification("The client was deleted successfully.", NotificationType.Success);
+                StateHasChanged();
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the client.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

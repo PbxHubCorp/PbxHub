@@ -1,0 +1,108 @@
+﻿@if (MonitorStorageLocationModel != null)
+{
+    @if (MonitorStorageLocationModel.monitorStorageLocationName != null)
+    {
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@MonitorStorageLocationModel.monitorStorageLocationName</MudText>
+    }
+    else
+    {
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New MonitorStorageLocation</MudText>
+    }
+
+    <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+
+    <MudCard Style="width:100%;">
+        <MudCardContent>
+            <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Name")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.monitorStorageLocationName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                          Required="true" RequiredError="MonitorStorageLocation name is required!" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Entry Date")">
+                            <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
+                                           Date="@MonitorStorageLocationModel.entryDate.ToLocalTime()" Disabled="true" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Location ID")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.locationId" Label="Location ID" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Unc Location")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.unclocation" Label="Unc Location" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Monitor ServerIP")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.monitorServerIp" Label="Monitor ServerIP" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("HeartBeat ServerIP")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.heartBeatServerIp" Label="HeartBeat ServerIP" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Available")">
+                            <MudSelect T="string" Label="Available" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@MonitorStorageLocationModel.availableValue">
+                                <MudSelectItem Value="@("True")">Yes</MudSelectItem>
+                                <MudSelectItem Value="@("False")">No</MudSelectItem>
+                            </MudSelect>
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Enabled")">
+                            <MudSelect T="string" Label="Enabled" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@MonitorStorageLocationModel.enabledValue">
+                                <MudSelectItem Value="@("True")">Yes</MudSelectItem>
+                                <MudSelectItem Value="@("False")">No</MudSelectItem>
+                            </MudSelect>
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Parent")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.parent" Label="Parent" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Last File Date")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.lastFileDate" Label="Last File Date" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Failed At")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.faileAt" Label="Failed At" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
+                        </MudTooltip>
+                    </MudItem>
+                    <MudItem xs="12" sm="12" md="6">
+                        <MudTooltip Text="@GetToolTip("Last Ping")">
+                            <MudTextField @bind-Value="@MonitorStorageLocationModel.lastPing" Label="Last Ping" Margin="Margin.Dense" Variant="Variant.Outlined" Disabled="true" />
+                        </MudTooltip>
+                    </MudItem>
+                </MudGrid>
+            </MudForm>
+        </MudCardContent>
+        <MudCardActions>
+            <MudGrid Spacing="6" Justify="Justify.Center">
+                <MudItem>
+                    <MudTooltip Text="@GetToolTip("Submit Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                            Submit Changes
+                        </MudButton>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem>
+                    <MudTooltip Text="@GetToolTip("Discard Changes")">
+                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                            Discard Changes
+                        </MudButton>
+                    </MudTooltip>
+                </MudItem>
+            </MudGrid>
+        </MudCardActions>
+    </MudCard>
+}

@@ -1,0 +1,53 @@
+﻿@using PbxHub.Admin.Components.CallFlows
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">Extension Edit</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+
+    <DialogContent>
+        <EditExtension @ref="@EditExtension" ExtensionName="@ExtensionName" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler">
+            Submit
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Parameter] public string ExtensionName { get; set; }
+
+    [CascadingParameter]
+    public MudDialogInstance MudDialog { get; set; }
+
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+    private EditExtension EditExtension { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
+    }
+
+    private void OnSubmitHandler()
+    {
+        if (EditExtension.Validate() == true)
+        {
+            string extensionName = EditExtension.OnSubmit();
+            MudDialog.Close(DialogResult.Ok<string>(extensionName));
+        }
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}

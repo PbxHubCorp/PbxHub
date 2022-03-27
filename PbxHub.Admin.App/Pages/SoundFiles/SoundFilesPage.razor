@@ -1,0 +1,260 @@
+﻿@using Microsoft.AspNetCore.Hosting;
+@using Microsoft.JSInterop
+@using System.IO
+@using System.Net.Http
+@using PbxHub.Admin.Components.SoundFiles
+@using PbxHub.Common.Sounds
+
+@page "/client/{ClientId:int}/soundfiles"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <InputFile id="uploadFile" OnChange="@((e) => OnUploadNewFileHandler(e))" hidden />
+
+        <MudButton HtmlTag="label"
+                   Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   for="uploadFile">
+            Upload New Sound
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <SoundFileList ClientId="@ClientId"
+                       SoundFiles="@SoundFiles"
+                       TotalItems="@TotalItems"
+                       ToolTips="@ToolTips"
+                       OnEditSound="EditSound"
+                       OnPlaySound="PlaySound"
+                       OnPauseSound="PauseSound"
+                       OnDownloadSound="DownloadSound"
+                       OnDeleteSoundFile="DeleteSoundFile"
+                       OnReloadTable="ReloadTable" />
+    </MudItem>
+
+    <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
+
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IWebHostEnvironment WebHostEnvironment { get; set; }
+
+    [Inject] private IJSRuntime JSRuntime { get; set; }
+
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private ISoundFilesService SoundFilesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter]
+    public MainLayout Layout { get; set; }
+
+    [CascadingParameter]
+    public Error Error { get; set; }
+
+    [Parameter]
+    public int ClientId { get; set; }
+
+    private List<SoundFile> SoundFiles { get; set; } = new List<SoundFile>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private string SoundPath { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("SoundFiles")).ToList();
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await ClientsService.GetSoundFilesAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+
+            SoundFiles = response.Data;
+            TotalItems = response.TotalRecords;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/new/");
+    }
+
+    private async Task OnUploadNewFileHandler(InputFileChangeEventArgs e)
+    {
+        long maxFileSize = 1024 * 1024 * 15;
+        using var content = new MultipartFormDataContent();
+
+        var file = e.File;
+        var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+
+        content.Add(
+            content: fileContent,
+            name: "file",
+            fileName: file.Name);
+
+        try
+        {
+            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
+
+            if (response.Succeeded)
+            {
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private void EditSound(SoundFile soundFile)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/soundfiles/{soundFile.id}");
+    }
+
+    private async Task PlaySound(string soundId)
+    {
+        IsProcessing = true;
+        try
+        {
+            string wwwPath = WebHostEnvironment.WebRootPath;
+
+            var folderName = Path.Combine("assets", "sound");
+            var pathToSave = Path.Combine(WebHostEnvironment.WebRootPath, folderName);
+            if (Directory.Exists(pathToSave) == false)
+            {
+                Directory.CreateDirectory(pathToSave);
+            }
+
+            var fileName = soundId.ToString() + ".wav";
+            var inputPath = Path.Combine(pathToSave, fileName);
+
+            if (File.Exists(inputPath) == false)
+            {
+                var response = await SoundFilesService.GetSoundDataAsync(soundId);
+
+                if (response.Succeeded)
+                {
+                    var soundData = response.Data;
+
+                    using (var stream = new FileStream(inputPath, FileMode.Create))
+                    {
+                        stream.Write(soundData.data);
+                        stream.Close();
+                    }
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+
+            SoundPath = "\\assets\\sound\\" + fileName;
+            await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task PauseSound()
+    {
+        await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
+    }
+
+    private async Task DownloadSound(SoundFile soundFile)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await SoundFilesService.GetSoundDataAsync(soundFile.soundId);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                var soundData = response.Data;
+
+                byte[] file = soundData.data;
+                string fileName = soundFile.soundFile;
+                string contentType = "audio/wav";
+
+                await JSRuntime.InvokeVoidAsync("BlazorDownloadFile", fileName, contentType, file);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DeleteSoundFile(SoundFile soundFile)
+    {
+        MessageText = $"Are you sure you want to remove this SoundFile \"{soundFile.soundId}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await SoundFilesService.DeleteSoundFileAsync(soundFile.soundId);
+            await Layout.AddNotification("The SoundFile was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the sound file.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

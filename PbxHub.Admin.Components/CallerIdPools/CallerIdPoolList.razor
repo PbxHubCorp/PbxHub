@@ -1,0 +1,33 @@
+﻿@using PbxHub.Common.CallerIdPools
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<CallerIdPool>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">CallerIdPools</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="pool_name" T="CallerIdPool">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="type_name" T="CallerIdPool">Type</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Pool Name">
+            <MudLink Href="@($"{ClientId}/calleridpools/{context.poolId}")" Underline="Underline.None" Color="Color.Info">@context.poolName</MudLink>
+        </MudTd>
+        <MudTd DataLabel="Pool Type">@context.poolTypeName</MudTd>        
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit CallerIdPool")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete CallerIdPool")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

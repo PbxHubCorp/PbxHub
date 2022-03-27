@@ -1,0 +1,170 @@
+[
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "EditName",
+    "description": "Edit the name of CallFlow"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "EditStep",
+    "description": "Edit the Step"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "DeleteStep",
+    "description": "Delete the Step"
+  },
+  {
+    "type": "Button",
+    "category": "CallFlows",
+    "name": "NewStep",
+    "description": "Create the new Step"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "EditFlow",
+    "description": "Edit the Flow"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "DeleteFlow",
+    "description": "Delete the Flow"
+  },
+  {
+    "type": "Button",
+    "category": "CallFlows",
+    "name": "NewFlow",
+    "description": "Create the new Flow"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "Edit CallFlow",
+    "description": "Edit CallFlow"
+  },
+  {
+    "type": "IconButton",
+    "category": "CallFlows",
+    "name": "Delete CallFlow",
+    "description": "Delete CallFlow"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Extension Name",
+    "description": "Input the Name of Extension"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "CallFlow Name",
+    "description": "Input the Name of CallFlow"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "TimeZone",
+    "description": "Select the TimeZone"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Application",
+    "description": "Select the Application"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Extension",
+    "description": "Select the Extension"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Step Number",
+    "description": "Input the Step Number"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Destination Type",
+    "description": "Select the Type of Destination"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Destination",
+    "description": "Select the Destination"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Extension If Time Matches",
+    "description": "Select the Extension for TimeCheck"
+  },
+  {
+    "type": "DateTimePicker",
+    "category": "CallFlows",
+    "name": "Open Time",
+    "description": "Select the Open Time"
+  },
+  {
+    "type": "DateTimePicker",
+    "category": "CallFlows",
+    "name": "Close Time",
+    "description": "Select the Close Time"
+  },
+  {
+    "type": "CheckField",
+    "category": "CallFlows",
+    "name": "Sun",
+    "description": "Select Sunday"
+  },
+  {
+    "type": "CheckField",
+    "category": "CallFlows",
+    "name": "Mon",
+    "description": "Select Monday"
+  },
+  {
+    "type": "CheckField",
+    "category": "CallFlows",
+    "name": "Tue",
+    "description": "Select Tuesday"
+  },
+  {
+    "type": "CheckField",
+    "category": "CallFlows",
+    "name": "Wed",
+    "description": "Select Wednesday"
+  },
+  {
+    "type": "CheckField",
+    "category": "CallFlows",
+    "name": "Thu",
+    "description": "Select Thursday"
+  },
+  {
+    "type": "CheckField",
+    "category": "CallFlows",
+    "name": "Fri",
+    "description": "Select Friday"
+  },
+  {
+    "type": "CheckField",
+    "category": "CallFlows",
+    "name": "Sat",
+    "description": "Select Saturday"
+  },
+  {
+    "type": "InputField",
+    "category": "CallFlows",
+    "name": "Description",
+    "description": "Input the Description"
+  }
+]

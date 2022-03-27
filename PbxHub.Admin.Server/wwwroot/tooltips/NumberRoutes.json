@@ -1,0 +1,68 @@
+[
+  {
+    "type": "InputField",
+    "category": "NumberRoutes",
+    "name": "Phone Number",
+    "description": "Input the Phone Number"
+  },
+  {
+    "type": "InputField",
+    "category": "NumberRoutes",
+    "name": "Caller ID",
+    "description": "Input the Caller ID"
+  },
+  {
+    "type": "InputField",
+    "category": "NumberRoutes",
+    "name": "User First",
+    "description": "Select the User First"
+  },
+  {
+    "type": "InputField",
+    "category": "NumberRoutes",
+    "name": "Destination Type",
+    "description": "Select the Destination Type"
+  },
+  {
+    "type": "InputField",
+    "category": "NumberRoutes",
+    "name": "Destination Name",
+    "description": "Select the Destinatin Name"
+  },
+  {
+    "type": "InputField",
+    "category": "NumberRoutes",
+    "name": "Description",
+    "description": "Input the Description"
+  },
+  {
+    "type": "InputField",
+    "category": "NumberRoutes",
+    "name": "Caller ID Pool",
+    "description": "Select the Caller Id Pool"
+  },
+  {
+    "type": "Button",
+    "category": "NumberRoutes",
+    "name": "Submit Changes",
+    "description": "Save the changes"
+  },
+  {
+    "type": "Button",
+    "category": "NumberRoutes",
+    "name": "Discard Changes",
+    "description": "Discard the changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "NumberRoutes",
+    "name": "Edit NumberRoute",
+    "description": "Edit NumberRoute"
+  },
+  {
+    "type": "IconButton",
+    "category": "NumberRoutes",
+    "name": "Delete NumberRoute",
+    "description": "Delete NumberRoute"
+  }
+]

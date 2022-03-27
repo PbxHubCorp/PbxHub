@@ -1,0 +1,56 @@
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.NumberRoutes
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">NumberRoute List</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+
+    <DialogContent>
+        <EligibleNumberRouteList ClientId="@ClientId"
+                                 SelectedIds="@CurrentRoutes"
+                                 IsMultiple="@IsMultiple"
+                                 OnSelectedNumbers="SelectNumbers" />
+
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public List<int> CurrentRoutes { get; set; }
+
+    [Parameter] public bool IsMultiple { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
+
+    private HashSet<NumberRoute> SelectedNumbers { get; set; }
+
+    private void OnAssignHandler()
+    {
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<NumberRoute>>(SelectedNumbers.ToList())
+            : DialogResult.Ok<NumberRoute>(SelectedNumbers.Last()));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private void SelectNumbers(HashSet<NumberRoute> numbers)
+    {
+        SelectedNumbers = numbers;
+    }
+}

@@ -1,0 +1,121 @@
+﻿@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.PbxServers
+
+@page "/maintenance/pbxservers"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New PbxServer
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <PbxServerList PbxServers="@PbxServers"
+                       TotalItems="@TotalItems"
+                       ToolTips="@ToolTips"
+                       OnEditServer="EditServer"
+                       OnDeleteServer="DeleteServer"
+                       OnReloadTable="ReloadTable" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    private List<PbxServer> PbxServers { get; set; } = new List<PbxServer>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("PbxServers")).ToList();
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await MaintenanceService.GetPbxServersAsync(param);
+
+            if (response.Succeeded)
+            {
+                PbxServers = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}pbxservers/new");
+    }
+
+    private void EditServer(PbxServer server)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}pbxservers/{server.hostName}");
+    }
+
+    private async Task DeleteServer(PbxServer server)
+    {
+        MessageText = $"Are you sure you want to remove this server \"{server.hostName} \"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await MaintenanceService.DeletePbxServerAsync(server.hostName);
+            await Layout.AddNotification("The PbxServer was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the PbxServer.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

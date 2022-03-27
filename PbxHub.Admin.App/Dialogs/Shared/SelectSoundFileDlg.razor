@@ -1,0 +1,55 @@
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.Sounds
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">Sound List</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+
+    <DialogContent>
+        <EligibleSoundFileList ClientId="@ClientId"
+                               SelectedId="@CurrentSound"
+                               OnSelectedSoundFile="SelectSound" />
+
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public string CurrentSound { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
+
+    private SoundFile SelectedSound { get; set; }
+
+    private void OnAssignHandler()
+    {
+        MudDialog.Close(DialogResult.Ok<GreetingSound>(new GreetingSound
+        {
+            soundId = SelectedSound.soundId,
+            soundFile = SelectedSound.soundFile
+        }));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private void SelectSound(SoundFile soundFile)
+    {
+        SelectedSound = soundFile;
+    }
+}

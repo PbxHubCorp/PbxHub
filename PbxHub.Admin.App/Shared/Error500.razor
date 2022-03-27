@@ -1,0 +1,37 @@
+﻿@page "/error/500"
+
+@attribute [Authorize]
+
+@inject NavigationManager Nav
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" Class="mb-3" StartIcon="@Icons.Material.Outlined.Home" OnClick="@(() => GotoHome())">
+            Home
+        </MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <div id="colorlib-notfound">
+            <div class="colorlib-notfound">
+                <div class="colorlib-notfound-404">
+                    <MudText Typo="Typo.h3" Class="colorlib_404_customizer_page_heading">OOPS! SERVER IS ON A BREAK</MudText>
+                    <MudText Typo="Typo.h1">
+                        <span>5</span><span>0</span><span>0</span>
+                    </MudText>
+                </div>
+                <MudText Typo="Typo.h2" Class="colorlib_404_customizer_content">SOMETHING WENT WRONG. WE ARE LOOKING TO SEE WHAT HAPPENED.</MudText>
+            </div>
+        </div>
+    </MudItem>
+</MudGrid>
+
+@code
+{
+    private void GotoHome()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}");
+    }
+}

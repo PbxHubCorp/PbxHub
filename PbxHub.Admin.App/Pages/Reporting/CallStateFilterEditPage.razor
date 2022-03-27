@@ -1,0 +1,395 @@
+﻿@using PbxHub.Admin.App.Dialogs.Reporting
+@using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Reporting
+@using PbxHub.Common.Users
+@using PbxHub.Common.Queues
+@using PbxHub.Common.CallFlows
+@using PbxHub.Common.NumberRoutes
+@using PbxHub.Common.CallerIdPools
+
+@page "/{ClientId:int}/callstates/{Id:int}"
+@page "/{ClientId:int}/callstates/new/{FilterName}"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    @if (FilterName != null)
+    {
+        <MudItem xs="12">
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Left">FilterName: @FilterName</MudText>
+        </MudItem>
+    }
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <CallStateFilterEdit CallStateModel="@CallStateModel"
+                             ToolTips="@ToolTips"
+                             OnSelectUsers="SelectUsers"
+                             OnSelectQueues="SelectQueues"
+                             OnSelectCallFlows="SelectCallFlows"
+                             OnSelectNumbers="SelectNumbers"
+                             OnSelectFields="SelectFields"
+                             OnSelectSegmentFields="SelectSegmentFields"
+                             OnSelectCallerIds="SelectCallerIds"
+                             OnSaveCallStateFilter="SaveCallState"
+                             OnDiscardCallStateFilter="DiscardCallState" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IReportingService ReportingService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public string FilterName { get; set; }
+
+    private CallStateFilter CallStateModel { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+    private bool IsProcessing { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
+        await InitCallStateModel();
+        IsProcessing = false;
+    }
+
+    private async Task InitCallStateModel()
+    {
+        try
+        {
+            if (IsEditPage)
+            {
+                var response = await ReportingService.GetCallStateFilterAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    CallStateModel = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+            CallStateModel = new CallStateFilter();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/reporting");
+    }
+
+    private async Task SelectUsers()
+    {
+        List<int> UserIds = CallStateModel.userIds == null ? new List<int>() : CallStateModel.userIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<User> users = (List<User>)result.Data;
+
+        if (CallStateModel.userIds == null)
+        {
+            CallStateModel.userIds = new List<int>();
+        }
+        else
+        {
+            CallStateModel.userIds.Clear();
+        }
+
+        foreach (var user in users)
+        {
+            CallStateModel.userIds.Add(user.userId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectQueues()
+    {
+        List<int> QueueIds = CallStateModel.queueIds == null ? new List<int>() : CallStateModel.queueIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentQueues"] = QueueIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectQueuesDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<Queue> queues = (List<Queue>)result.Data;
+
+        if (CallStateModel.queueIds == null)
+        {
+            CallStateModel.queueIds = new List<int>();
+        }
+        else
+        {
+            CallStateModel.queueIds.Clear();
+        }
+
+        foreach (var queue in queues)
+        {
+            CallStateModel.queueIds.Add(queue.queueId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectCallFlows()
+    {
+        List<int> CallFlowIds = CallStateModel.callFlowIds == null ? new List<int>() : CallStateModel.callFlowIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = CallFlowIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<CallFlow> callFlows = (List<CallFlow>)result.Data;
+
+        if (CallStateModel.callFlowIds == null)
+        {
+            CallStateModel.callFlowIds = new List<int>();
+        }
+        else
+        {
+            CallStateModel.callFlowIds.Clear();
+        }
+
+        foreach (var callFlow in callFlows)
+        {
+            CallStateModel.callFlowIds.Add(callFlow.id);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectNumbers()
+    {
+        List<int> NumberIds = CallStateModel.numberIds == null ? new List<int>() : CallStateModel.numberIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentRoutes"] = NumberIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectNumberRoutesDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<NumberRoute> numbers = (List<NumberRoute>)result.Data;
+
+        if (CallStateModel.numberIds == null)
+        {
+            CallStateModel.numberIds = new List<int>();
+        }
+        else
+        {
+            CallStateModel.numberIds.Clear();
+        }
+
+        foreach (var number in numbers)
+        {
+            CallStateModel.numberIds.Add(number.numberRouteId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectCallerIds()
+    {
+        List<int> CallerIds = CallStateModel.callerIds == null ? new List<int>() : CallStateModel.callerIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<CallerIdPool> callerIdPools = (List<CallerIdPool>)result.Data;
+
+        if (CallStateModel.callerIds == null)
+        {
+            CallStateModel.callerIds = new List<int>();
+        }
+        else
+        {
+            CallStateModel.callerIds.Clear();
+        }
+
+        foreach (var pool in callerIdPools)
+        {
+            CallStateModel.callerIds.Add(pool.poolId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectFields()
+    {
+        List<FieldType> Fields = CallStateModel.fields == null ? new List<FieldType>() : CallStateModel.fields;
+
+        var parameters = new DialogParameters { ["Fields"] = Fields, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectFieldsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<string> fieldValues = (List<string>)result.Data;
+
+        if (CallStateModel.fields == null)
+        {
+            CallStateModel.fields = new List<FieldType>();
+        }
+        else
+        {
+            CallStateModel.fields.Clear();
+        }
+
+        foreach (var val in fieldValues)
+        {
+            CallStateModel.fields.Add(Enum.Parse<FieldType>(val));
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectSegmentFields()
+    {
+        List<SegmentFieldType> SegmentFields = CallStateModel.segmentFields == null ? new List<SegmentFieldType>() : CallStateModel.segmentFields;
+
+        var parameters = new DialogParameters { ["Fields"] = SegmentFields, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectSegmentFieldsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<string> fieldValues = (List<string>)result.Data;
+
+        if (CallStateModel.segmentFields == null)
+        {
+            CallStateModel.segmentFields = new List<SegmentFieldType>();
+        }
+        else
+        {
+            CallStateModel.segmentFields.Clear();
+        }
+
+        foreach (var val in fieldValues)
+        {
+            CallStateModel.segmentFields.Add(Enum.Parse<SegmentFieldType>(val));
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SaveCallState(CallStateFilter callState)
+    {
+        IsProcessing = true;
+        try
+        {
+            var res = IsEditPage
+                ? await ReportingService.UpdateCallStateFilterAsync(Id, callState)
+                : await ReportingService.CreateCallStateFilterAsync(ClientId, callState);
+
+            await Layout.AddNotification(
+                res.Succeeded ? res.Message : res.Error,
+                res.Succeeded ? NotificationType.Success : NotificationType.Error);
+
+            if (res.Succeeded && !IsEditPage)
+            {
+                var _callState = res.Data;
+
+                var filter = new Filter
+                {
+                    filterName = FilterName,
+                    type = FilterType.CallState,
+                    stateId = _callState.stateId,
+                    clientId = ClientId
+                };
+
+                var response = await ReportingService.CreateFilterAsync(ClientId, filter);
+
+                await Layout.AddNotification(
+                    response.Succeeded ? response.Message : response.Error,
+                    response.Succeeded ? NotificationType.Success : NotificationType.Error);
+
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callstates/{_callState.stateId}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the CallState.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardCallState()
+    {
+        IsProcessing = true;
+        await InitCallStateModel();
+        IsProcessing = false;
+    }
+}

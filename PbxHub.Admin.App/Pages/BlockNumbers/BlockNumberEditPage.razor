@@ -1,0 +1,136 @@
+﻿@using PbxHub.Admin.Components.BlockNumbers
+@using PbxHub.Common.BlockNumber
+
+@page "/{ClientId:int}/blocknumbers/{Id:int}"
+@page "/{ClientId:int}/blocknumbers/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <BlockNumberEdit BlockNumberModel="@BlockNumber"
+                         ToolTips="@ToolTips"
+                         IsEdit="@IsEditPage"
+                         OnSaveBlockNumber="SaveBlockNumber"
+                         OnDiscardBlockNumber="DiscardBlockNumber" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IBlockNumbersService BlockNumbersService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private BlockNumber BlockNumber { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
+        await InitBlockNumberModel();
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/blocknumbers");
+    }
+
+    private async Task SaveBlockNumber(BlockNumber blockNumber)
+    {
+        IsProcessing = true;
+        try
+        {
+            string message = string.Empty;
+
+            blockNumber.entryDate = IsEditPage
+                ? blockNumber.entryDate
+                : DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss");
+
+            var response = IsEditPage
+            ? await BlockNumbersService.UpdateBlockNumberAsync(Id, blockNumber)
+            : await BlockNumbersService.CreateBlockNumberAsync(ClientId, blockNumber);
+
+            if (response.Succeeded)
+            {
+                BlockNumber = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the block number.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardBlockNumber()
+    {
+        IsProcessing = true;
+        await InitBlockNumberModel();
+        StateHasChanged();
+        IsProcessing = false;
+    }
+
+    private async Task InitBlockNumberModel()
+    {
+        try
+        {
+            if (IsEditPage)
+            {
+                var response = await BlockNumbersService.GetBlockNumberAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    BlockNumber = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+
+            BlockNumber = new BlockNumber
+            {
+                direction = BlockDirection.Inbound
+            };
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+}

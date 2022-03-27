@@ -1,0 +1,56 @@
+﻿@using PbxHub.Admin.App.Components.Shared
+@using PbxHub.Common.AutoAttendant
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">AutoAttendant List</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+
+    <DialogContent>
+        <EligibleAutoAttendantList ClientId="@ClientId"
+                                   SelectedIds="@CurrentAttendants"
+                                   IsMultiple="@IsMultiple"
+                                   OnSelectedAutoAttendants="SelectAutoAttendants" />
+
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
+            Assign Selected
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public List<int> CurrentAttendants { get; set; }
+
+    [Parameter] public bool IsMultiple { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
+
+    private HashSet<AutoAttendant> SelectedAutoAttendants { get; set; }
+
+    private void OnAssignHandler()
+    {
+        MudDialog.Close(IsMultiple
+            ? DialogResult.Ok<List<AutoAttendant>>(SelectedAutoAttendants.ToList())
+            : DialogResult.Ok<AutoAttendant>(SelectedAutoAttendants.Last()));
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private void SelectAutoAttendants(HashSet<AutoAttendant> autoAttendants)
+    {
+        SelectedAutoAttendants = autoAttendants;
+    }
+}

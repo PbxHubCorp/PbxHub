@@ -1,0 +1,103 @@
+﻿@page "/client/{ClientId:int}/campaigns"
+@using PbxHub.Common.Campaigns
+@inherits CampaignBase
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnAddCampaign)">New Dialer Campaign</MudButton>
+    </MudItem>
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
+    </MudItem>
+    <MudItem xs="12" Class="sub-content">
+        <MudDrawer @bind-Open="@ShowFilters" Anchor="Anchor.End" Elevation="1" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary">
+            <MudDrawerHeader>
+                <MudText Typo="Typo.h6">Filters</MudText>
+            </MudDrawerHeader>
+            <MudCheckBox T="bool?" Checked="@ShowCompleted" CheckedChanged="@(HandleShowCompletedCheckedChanged)" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
+            <MudCheckBox T="bool?" Checked="@ShowArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
+            <div Class="d-flex justify-space-around">
+                <MudButton StartIcon="@Icons.Filled.Undo" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" OnClick="@(OnResetFilters)">Reset</MudButton>
+                <MudButton StartIcon="@Icons.Filled.Clear" Color="Color.Info" Variant="Variant.Outlined" Size="Size.Small" OnClick="@(OnShowFilters)">Close</MudButton>
+            </div>
+        </MudDrawer>
+
+        <MudPaper>
+            <MudGrid Class="p-4">
+                <MudItem xs="12" md="3"><MudText Typo="Typo.h6">Dialer Campaigns</MudText></MudItem>
+                <MudItem xs="10" md="8" Class="d-flex justify-center">
+                    <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                                  DebounceInterval="500" Clearable="true" Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info"/>
+                </MudItem>
+                <MudItem xs="2" md="1" Class="d-flex justify-center">
+                    <MudIconButton Icon="@Icons.Material.Filled.FilterList" aria-label="Filters" OnClick="@(OnShowFilters)"/>
+                </MudItem>
+            </MudGrid>
+        </MudPaper>
+        
+        <MudTable FixedHeader="true" RowsPerPage="5"
+                  Breakpoint="Breakpoint.Sm"
+                  Virtualize="true"
+                  Loading="@IsLoading"
+                  ServerData="@(new Func<TableState, Task<TableData<Campaign>>>(ServerReload))" @ref="Table">
+            
+            <HeaderContent>
+                <MudTh>Name</MudTh>
+                <MudTh>ID</MudTh>
+                <MudTh>Complete</MudTh>
+                <MudTh>Default CallerID</MudTh>
+                <MudTh>Start Time (UTC)</MudTh>
+                <MudTh>Archived</MudTh>
+                <MudTh>Has Run</MudTh>
+                <MudTh />
+            </HeaderContent>
+            
+            <RowTemplate>
+                <MudTd DataLabel="Name">@(context.Name ?? "Not Available")</MudTd>
+                <MudTd DataLabel="ID">@context.Id</MudTd>
+                <MudTd DataLabel="Complete">@(ToYesNo(context.IsComplete))</MudTd>
+                <MudTd DataLabel="Default CallerID">@context.CallerId.ToString("+# (###) ###-####")</MudTd>
+                <MudTd DataLabel="Start Time (UTC)">@context.StartDialDate.ToString("yyyy-MM-dd HH:mm:ss")</MudTd>
+                <MudTd DataLabel="Archived">@(ToYesNo(context.Archived))</MudTd>
+                <MudTd DataLabel="Has Run">@(ToYesNo(context.HasRun))</MudTd>
+                <MudTd>
+                    <MudHidden Breakpoint="Breakpoint.SmAndDown">
+                        <div Class="d-flex flex-row">
+                            <MudTooltip Text="@("Edit Campaign")">
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))"/>
+                            </MudTooltip>
+                            <MudTooltip Text="@("Delete Campaign")">
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" Disabled="@context.Archived" OnClick="@(() => OnDeleteCampaign(context))"/>
+                            </MudTooltip>
+                        </div>
+                    </MudHidden>
+                </MudTd>
+
+                <MudHidden Breakpoint="Breakpoint.MdAndUp">
+                    <div Class="d-flex flex-row justify-center mb-2">
+                        <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditCampaign(context))">Edit</MudButton>
+                        <span Style="width: 8px"></span>
+                        <MudButton Class="action-button" Variant="Variant.Outlined" StartIcon="@Icons.Outlined.Delete" Color="Color.Error" Disabled="@context.Archived" OnClick="@(() => OnDeleteCampaign(context))">Delete</MudButton>
+                    </div>
+                    <MudDivider DividerType="DividerType.FullWidth" Class="internal-line"/>
+                </MudHidden>
+                
+            </RowTemplate>
+
+            <NoRecordsContent>
+                <MudText>No campaigns found</MudText>
+            </NoRecordsContent>
+            <LoadingContent>
+                <MudText>Loading...</MudText>
+            </LoadingContent>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="@PageSizeOptions"/>
+            </PagerContent>
+        </MudTable>
+
+        <DeleteMessageBox @ref="@MessageBox" MessageText="@MessageText"/>
+    </MudItem>
+
+</MudGrid>

@@ -1,0 +1,121 @@
+﻿@using PbxHub.Admin.Components.Queues
+@using PbxHub.Common.Queues
+
+@page "/client/{ClientId:int}/queues"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New Queue
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <QueueList ClientId="@ClientId"
+                   Queues="@Queues"
+                   TotalItems="@TotalItems"
+                   ToolTips="@ToolTips"
+                   OnReloadTable="ReloadTable"
+                   OnEditQueue="EditQueue"
+                   OnDeleteQueue="DeleteQueue" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private IQueuesService QueuesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private List<Queue> Queues { get; set; } = new List<Queue>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Queues")).ToList();
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await ClientsService.GetQueuesAsync(ClientId, param);
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+
+            Queues = response.Data;
+            TotalItems = response.TotalRecords;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/new/");
+    }
+
+    private void EditQueue(Queue queue)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{queue.queueId}");
+    }
+
+    private async Task DeleteQueue(Queue queue)
+    {
+        MessageText = $"Are you sure you want to remove this Queue \"{queue.queueName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await QueuesService.DeleteQueueAsync(queue.queueId);
+            await Layout.AddNotification("The queue was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

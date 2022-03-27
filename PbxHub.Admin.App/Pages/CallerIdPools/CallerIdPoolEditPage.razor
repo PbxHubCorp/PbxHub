@@ -1,0 +1,129 @@
+﻿@using PbxHub.Admin.Components.CallerIdPools
+@using PbxHub.Common.CallerIdPools
+
+@page "/{ClientId:int}/calleridpools/{Id:int}"
+@page "/{ClientId:int}/calleridpools/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <CallerIdPoolEdit CallerIdPoolModel="@CallerIdPool"
+                          PoolTypes="@PoolTypes"
+                          ToolTips="@ToolTips"
+                          OnSaveCallerIdPool="SaveCallerIdPool"
+                          OnDiscardCallerIdPool="DiscardCallerIdPool" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private ICallerIdPoolsService CallerIdPoolsService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private bool IsEditPage { get => Id > 0; }
+    private CallerIdPool CallerIdPool { get; set; }
+    private List<PoolType> PoolTypes { get; set; } = new List<PoolType>();
+    private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallerIdPools")).ToList();
+        await InitCallerIdPoolModel();
+        IsProcessing = false;
+    }
+
+    private async Task InitCallerIdPoolModel()
+    {
+        try
+        {
+            PoolTypes = (await CallerIdPoolsService.GetCallerIdPoolTypesAsync()).Data;
+
+            if (IsEditPage)
+            {
+                var response = await CallerIdPoolsService.GetCallerIdPoolAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    CallerIdPool = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+            CallerIdPool = new CallerIdPool();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/calleridpools");
+    }
+
+    private async Task SaveCallerIdPool(CallerIdPool callerIdPool)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await CallerIdPoolsService.UpdateCallerIdPoolAsync(Id, callerIdPool)
+                : await CallerIdPoolsService.CreateCallerIdPoolAsync(ClientId, callerIdPool);
+
+            if (response.Succeeded)
+            {
+                CallerIdPool = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardCallerIdPool()
+    {
+        IsProcessing = true;
+        await InitCallerIdPoolModel();
+        StateHasChanged();
+        IsProcessing = false;
+    }
+}

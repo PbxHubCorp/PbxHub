@@ -1,0 +1,21 @@
+﻿@using PbxHub.Common.Reporting
+
+<MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="8">
+            <MudTooltip Text="@GetToolTip("FilterName")">
+                <MudTextField @bind-Value="@FilterName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+            </MudTooltip>
+        </MudItem>
+        <MudItem xs="8">
+            <MudTooltip Text="@GetToolTip("FilterType")">
+                <MudSelect T="string" Label="Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@TypeValue">
+                @foreach (var type in Enum.GetNames(typeof(FilterType)))
+                {
+                    <MudSelectItem Value="@type">@type</MudSelectItem>
+                }
+                </MudSelect>
+            </MudTooltip>
+        </MudItem>
+    </MudGrid>
+</MudForm>

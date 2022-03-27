@@ -1,0 +1,122 @@
+﻿@using PbxHub.Admin.Components.Maintenance
+@using PbxHub.Common.StaticPeers
+
+@page "/maintenance/staticpeers"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New StaticPeer
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <StaticPeerList StaticPeers="@StaticPeers"
+                        TotalItems="@TotalItems"
+                        ToolTips="@ToolTips"
+                        OnEditStaticPeer="EditStaticPeer"
+                        OnDeleteStaticPeer="DeleteStaticPeer"
+                        OnReloadTable="ReloadTable" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IMaintenanceService MaintenanceService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    private List<StaticPeer> StaticPeers { get; set; } = new List<StaticPeer>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("StaticPeers")).ToList();
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await MaintenanceService.GetStaticPeersAsync(param);
+
+            if (response.Succeeded)
+            {
+                StaticPeers = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}staticpeers/new");
+    }
+
+    private void EditStaticPeer(StaticPeer staticPeer)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}staticpeers/{staticPeer.staticPeerId}");
+    }
+
+    private async Task DeleteStaticPeer(StaticPeer staticPeer)
+    {
+        MessageText = $"Are you sure you want to remove this peer \"{staticPeer.staticPeerName} \"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await MaintenanceService.DeleteStaticPeerAsync(staticPeer.staticPeerId);
+            await Layout.AddNotification("The StaticPeer was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the StaticPeer.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

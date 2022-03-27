@@ -1,0 +1,31 @@
+﻿@page "/"
+
+@attribute [Authorize]
+
+@code {
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Task<AuthenticationState> authenticationStateTask { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await authenticationStateTask;
+        var user = authState.User;
+
+        if (user.IsInRole(UserRole.Administrator.ToString()))
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}dashboard");
+        }
+        else if (user.IsInRole(UserRole.CustomerAdmin.ToString()) ||
+            user.IsInRole(UserRole.CustomerService.ToString()))
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}clients");
+        }
+        else if (user.IsInRole(UserRole.User.ToString()))
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}profile");
+        }
+    }
+}

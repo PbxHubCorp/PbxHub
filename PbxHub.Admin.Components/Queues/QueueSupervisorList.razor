@@ -1,0 +1,37 @@
+﻿@using PbxHub.Common.Queues
+
+<MudGrid Justify="Justify.Center">
+    <MudItem xs="12">
+        <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">Supervisors</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+    </MudItem>
+    <MudItem xs="12">
+        <MudTable Items="@QueueSupervisors" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+                  ServerData="@(new Func<TableState, Task<TableData<QueueSupervisor>>>(Reload))" @ref="table">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel SortLabel="supervisor_name" T="QueueSupervisor">Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="extension" T="QueueSupervisor">Extension</MudTableSortLabel></MudTh>
+                <MudTh />
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd DataLabel="Name">@context.fullName</MudTd>
+                <MudTd DataLabel="Extension">@context.extension</MudTd>
+                <MudTd>
+                    <MudTooltip Text="@GetToolTip("DeleteSupervisor")">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+                    </MudTooltip>
+                </MudTd>
+            </RowTemplate>
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+            </PagerContent>
+        </MudTable>
+    </MudItem>
+    <MudItem>
+        <MudTooltip Text="@GetToolTip("Add Supervisor")">
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
+                Add Supervisor
+            </MudButton>
+        </MudTooltip>
+    </MudItem>
+</MudGrid>

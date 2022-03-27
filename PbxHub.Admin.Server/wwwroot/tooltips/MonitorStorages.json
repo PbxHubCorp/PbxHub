@@ -1,0 +1,98 @@
+[
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Name",
+    "description": "Input the name of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Entry Date",
+    "description": "Input the Entry Date of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Location ID",
+    "description": "Input the Location ID of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Unc Location",
+    "description": "Input the Unc Location of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Monitor ServerIP",
+    "description": "Input the Monitor ServerIP of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "HeartBeat ServerIP",
+    "description": "Input the HeartBeat ServerIP of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Available",
+    "description": "Select the Available of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Enabled",
+    "description": "Select the Enabled of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Parent",
+    "description": "Input the Parent of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Last File Date",
+    "description": "Input the Last File Date of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Failed At",
+    "description": "Input the ailed At of MonitorStorage"
+  },
+  {
+    "type": "InputField",
+    "category": "MonitorStorages",
+    "name": "Last Ping",
+    "description": "Input the Last Ping of MonitorStorage"
+  },
+  {
+    "type": "Button",
+    "category": "MonitorStorages",
+    "name": "Submit Changes",
+    "description": "Save the MonitorStorage"
+  },
+  {
+    "type": "Button",
+    "category": "MonitorStorages",
+    "name": "Discard Changes",
+    "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "MonitorStorages",
+    "name": "Edit MonitorStorage",
+    "description": "Edit MonitorStorage"
+  },
+  {
+    "type": "IconButton",
+    "category": "MonitorStorages",
+    "name": "Delete MonitorStorage",
+    "description": "Delete MonitorStorage"
+  }
+]

@@ -1,0 +1,367 @@
+﻿@using PbxHub.Admin.App.Dialogs.Queues
+@using PbxHub.Admin.Components.Queues
+@using PbxHub.Common.Queues;
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Users
+
+@page "/{ClientId:int}/queues/{Id:int}"
+@page "/{ClientId:int}/queues/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid Justify="Justify.Center">
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12" sm="12" md="4">
+                <QueueSetting QueueModel="@Queue"
+                              QueueTypes="@QueueTypes"
+                              ToolTips="@ToolTips"
+                              OnShowDids="ShowDids"
+                              OnSaveQueue="SaveQueue" />
+            </MudItem>
+
+            @if (IsEditPage)
+            {
+                <MudItem xs="12" sm="12" md="4">
+                    <QueueMemberList QueueMembers="@QueueMembers"
+                                     TotalItems="@TotalMembers"
+                                     ToolTips="@ToolTips"
+                                     OnReloadTable="ReloadQueueMembersTable"
+                                     OnAddQueueMembers="AddQueueMembers"
+                                     OnSaveQueueMember="SaveQueueMember"
+                                     OnDeleteQueueMember="DeleteQueueMember" />
+                </MudItem>
+
+                <MudItem xs="12" sm="12" md="4">
+                    <QueueSupervisorList QueueSupervisors="@QueueSupervisors"
+                                         TotalItems="@TotalSupervisors"
+                                         ToolTips="@ToolTips"
+                                         OnReloadTable="ReloadQueueSupervisorsTable"
+                                         OnAddQueueSupervisors="AddQueueSupervisors"
+                                         OnDeleteQueueSupervisor="DeleteQueueSupervisor" />
+                </MudItem>
+            }
+        </MudGrid>
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IQueuesService QueuesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private Queue Queue { get; set; }
+    private List<QueueType> QueueTypes { get; set; } = new List<QueueType>();
+    private List<QueueMember> QueueMembers { get; set; } = new List<QueueMember>();
+    private int TotalMembers { get; set; }
+    private List<QueueSupervisor> QueueSupervisors { get; set; } = new List<QueueSupervisor>();
+    private int TotalSupervisors { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Queues")).ToList();
+        await InitQueueModel();
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/queues");
+    }
+
+    #region Queue
+
+    private async Task InitQueueModel()
+    {
+        try
+        {
+            QueueTypes = (await QueuesService.GetQueueTypesAsync()).Data;
+
+            if (IsEditPage)
+            {
+                var response = await QueuesService.GetQueueAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    Queue = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+
+            Queue = new Queue();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private void ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = Queue.didList == null ? new List<Did>() : Queue.didList };
+        DialogService.Show<ShowDidsDlg>(null, parameters);
+    }
+
+    private async Task SaveQueue(Queue queue)
+    {
+        IsProcessing = true;
+        try
+        {
+            string message = string.Empty;
+            var response = IsEditPage
+                ? await QueuesService.UpdateQueueAsync(Id, queue)
+                : await QueuesService.CreateQueueAsync(ClientId, queue);
+
+            if (response.Succeeded)
+            {
+                Queue = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the queue.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    #endregion
+
+    #region QueueMember
+
+    private async Task ReloadQueueMembersTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await QueuesService.GetQueueMembersAsync(Id, param);
+
+            if (response.Succeeded)
+            {
+                QueueMembers = response.Data;
+                TotalMembers = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task AddQueueMembers()
+    {
+        var parameters = new DialogParameters { ["QueueId"] = Id, ["IsMultiple"] = true };
+        var dialog = DialogService.Show<SelectQueueMembersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<User> members = (List<User>)result.Data;
+
+        IsProcessing = true;
+        try
+        {
+            var response = await QueuesService.AddQueueMembersAsync(Id, members.ToArray<User>());
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to add the queue members.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task SaveQueueMember(QueueMember member)
+    {
+        var parameters = new DialogParameters { ["MemberName"] = member.fullName, ["MemberPriority"] = member.priority };
+        var dialog = DialogService.Show<EditQueueMemberDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        int prioirty = (int)result.Data;
+        member.priority = prioirty;
+
+        IsProcessing = true;
+        try
+        {
+            var response = await QueuesService.UpdateQueueMemberAsync(member.queueMemberId, member);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the queue member.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DeleteQueueMember(QueueMember member)
+    {
+        MessageText = $"Are you sure you want to remove this Member \"{member.fullName}\" from the queue?";
+        bool? result = await MBox.Show();
+
+        if (result == null)
+        {
+            return;
+        }
+
+        try
+        {
+            await QueuesService.DeleteQueueMemberAsync(member.queueMemberId);
+            await Layout.AddNotification("The queue member was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the queue member.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    #endregion
+
+    #region QueueSupervisor
+
+    private async Task ReloadQueueSupervisorsTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await QueuesService.GetQueueSupervisorsAsync(Id, param);
+
+            if (response.Succeeded)
+            {
+                QueueSupervisors = response.Data;
+                TotalSupervisors = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task AddQueueSupervisors()
+    {
+        var parameters = new DialogParameters { ["QueueId"] = Id, ["IsMultiple"] = true };
+        var dialog = DialogService.Show<SelectQueueSupervisorsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<User> supervisors = (List<User>)result.Data;
+
+        IsProcessing = true;
+        try
+        {
+            var response = await QueuesService.AddQueueSupervisorsAsync(Id, supervisors.ToArray<User>());
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to add the queue supervisors.", NotificationType.Success);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DeleteQueueSupervisor(QueueSupervisor supervisor)
+    {
+        MessageText = $"Are you sure you want to remove this Supervisor \"{supervisor.fullName}\" from the queue?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await QueuesService.DeleteQueueSupervisorAsync(supervisor.queueSupervisorId);
+            await Layout.AddNotification("The queue supervisor was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the queue supervisor.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    #endregion
+}

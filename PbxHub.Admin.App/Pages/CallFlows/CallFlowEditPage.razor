@@ -1,0 +1,242 @@
+﻿@using PbxHub.Admin.App.Dialogs.CallFlows
+@using PbxHub.Admin.Components.CallFlows
+@using PbxHub.Common.CallFlows
+
+@page "/{ClientId:int}/callflows/{Id:int}"
+@page "/{ClientId:int}/callflows/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <CallFlowEdit CallFlowModel="@CallFlowModel"
+                      ToolTips="@ToolTips"
+                      OnEditCallFlowName="EditCallFlowName"
+                      OnNewStep="NewStep"
+                      OnEditStep="EditStep"
+                      OnDeleteStep="DeleteStep"
+                      OnEditExtension="EditExtension"
+                      OnDeleteExtension="DeleteExtension" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private ICallFlowsService CallFlowsService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+    private CallFlow CallFlowModel { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
+        await InitCallFlowModel();
+    }
+
+    private async Task InitCallFlowModel()
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await CallFlowsService.GetCallFlowAsync(Id)
+                : await CallFlowsService.GetTemplateCallFlowAsync(ClientId);
+
+            if (response.Succeeded)
+            {
+                CallFlowModel = response.Data;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/callflows");
+    }
+
+    private async Task EditCallFlowName()
+    {
+        var parameters = new DialogParameters { ["CallFlowModel"] = CallFlowModel };
+        var dialog = DialogService.Show<EditNameDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            await InitCallFlowModel();
+            return;
+        }
+
+        CallFlowModel = (CallFlow)result.Data;
+
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await CallFlowsService.UpdateCallFlowAsync(Id, CallFlowModel)
+                : await CallFlowsService.CreateCallFlowAsync(ClientId, CallFlowModel);
+
+            if (response.Succeeded)
+            {
+                CallFlowModel = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditExtension(Extension extension)
+    {
+        var parameters = new DialogParameters { ["ExtensionName"] = extension != null ? extension.name : null };
+        var dialog = DialogService.Show<EditExtensionDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            await InitCallFlowModel();
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            Extension newExtesnion = new Extension
+            {
+                name = (string)result.Data
+            };
+
+            List<Extension> extensions = new List<Extension>();
+            extensions.Add(extension);
+            extensions.Add(newExtesnion);
+
+            var response = extension != null
+                ? await CallFlowsService.UpdateExtensionsAsync(Id, extensions)
+                : await CallFlowsService.CreateExtensionAsync(Id, newExtesnion);
+
+            if (response.Succeeded)
+            {
+                CallFlowModel = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the extensions.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DeleteExtension(Extension extension)
+    {
+        MessageText = $"Are you sure you want to remove this extension \"{extension.name}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await CallFlowsService.DeleteExtensionAsync(Id, extension.name);
+            await InitCallFlowModel();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the extension.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void NewStep(string extensionName)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{extensionName}/new");
+    }
+
+    private void EditStep(Step step)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{step.id}");
+    }
+
+    private async Task DeleteStep(Step step)
+    {
+        MessageText = $"Are you sure you want to remove this step \"{step.applicationName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await CallFlowsService.DeleteStepAsync(Id, step.id);
+            await InitCallFlowModel();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the step.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

@@ -1,0 +1,101 @@
+﻿@if (QueueModel != null && QueueModel.queueId > 0)
+{
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@QueueModel.queueName</MudText>
+}
+else
+{
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Queue Setting</MudText>
+}
+
+<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+
+@if (QueueModel != null)
+{
+<MudCard>
+    <MudCardContent>
+        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("Queue Name")">
+                        <MudTextField @bind-Value="@QueueModel.queueName" Label="Queue Name" Margin="Margin.Dense"
+                                      Variant="Variant.Outlined" Required="true" RequiredError="Queue name is required!" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("Append Caller Id")">
+                        <MudTextField @bind-Value="@QueueModel.appendCallerIdnameWith" Label="Append Caller Id" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("Max Queue Wait")">
+                        <MudNumericField @bind-Value="@QueueModel.maxQueueWait" Label="Max Queue Wait" Margin="Margin.Dense"
+                                         Variant="Variant.Outlined" Min="0" Adornment="Adornment.End" AdornmentText="Second" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("Queue Type")">
+                        <MudSelect T="string" Label="Queue Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@QueueModel.queueTypeName">
+                        @foreach (var type in QueueTypes)
+                        {
+                            <MudSelectItem Value="@type.queueTypeName">@type.queueTypeName</MudSelectItem>
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("Override Ring Time")">
+                        <MudNumericField @bind-Value="@QueueModel.overrideRingTime" Label="Override Ring Time" Margin="Margin.Dense"
+                                         Variant="Variant.Outlined" Min="0" Adornment="Adornment.End" AdornmentText="Second" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("No Answer Time")">
+                        <MudNumericField @bind-Value="@QueueModel.noAnswerAdvanceTimer" Label="No Answer Time" Margin="Margin.Dense"
+                                         Variant="Variant.Outlined" Min="0" Adornment="Adornment.End" AdornmentText="Second" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("Wrap Timer")">
+                        <MudNumericField @bind-Value="@QueueModel.wrapLength" Label="Wrap Timer" Margin="Margin.Dense"
+                                         Variant="Variant.Outlined" Min="0" Adornment="Adornment.End" AdornmentText="Second" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12">
+                    <MudTooltip Text="@GetToolTip("DID")">
+                        <MudTextField Value="@QueueModel.DidListStr" Label="DID" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                      AdornmentIcon="@Icons.Material.Outlined.ViewList" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnShowDidListHandler())" />
+                    </MudTooltip>
+                </MudItem>
+            </MudGrid>
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="4" Class="mb-1">
+                    <MudTooltip Text="@GetToolTip("Follow Me")">
+                        <MudCheckBox @bind-Checked="@QueueModel.allowFollowMe" Label="Follow Me" Color="Color.Info" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="4" Class="mb-1">
+                    <MudTooltip Text="@GetToolTip("Call Waiting")">
+                        <MudCheckBox @bind-Checked="@QueueModel.allowCallWaiting" Label="Call Waiting" Color="Color.Info" />
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="4" Class="mb-1">
+                    <MudTooltip Text="@GetToolTip("Wrap Enabled")">
+                        <MudCheckBox @bind-Checked="@QueueModel.wrapEnabled" Label="Wrap Enabled" Color="Color.Info" />
+                    </MudTooltip>
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </MudCardContent>
+    <MudCardActions>
+        <MudGrid Spacing="6" Justify="Justify.Center">
+            <MudItem>
+                <MudTooltip Text="@GetToolTip("Submit Changes")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
+                        Submit Changes
+                    </MudButton>
+                </MudTooltip>
+            </MudItem>
+        </MudGrid>
+    </MudCardActions>
+</MudCard>
+}

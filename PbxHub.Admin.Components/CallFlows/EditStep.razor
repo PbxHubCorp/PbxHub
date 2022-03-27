@@ -1,0 +1,171 @@
+﻿@using PbxHub.Common.CallFlows
+
+@if (StepModel != null && StepModel.stepExtensionName != null)
+{
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@($"Step-{StepModel.stepNumber}({@StepModel.stepExtensionName})")</MudText>
+}
+else
+{
+<MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Step</MudText>
+}
+
+<MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+
+@if (StepModel != null)
+{
+<MudCard>
+    <MudCardContent>
+        <MudForm @ref="@form" @bind-IsValid="@ValidSuccess">
+            <MudGrid Justify="Justify.Center">
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Application")">
+                        <MudSelect T="string" Label="Application" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@StepModel.applicationName">
+                        @foreach (var application in Enum.GetValues(typeof(CallFlowApplication)))
+                        {
+                            <MudSelectItem Value="@application.ToString()">@application.ToString()</MudSelectItem>
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Extension")">
+                        <MudSelect T="string" Label="Extension" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                   ValueChanged="@((v) => OnExtensionChangedHandler(v))" Value="@StepModel.stepExtensionName">
+                        @foreach (var ext in Extensions)
+                        {
+                            <MudSelectItem Value="@ext.name">@ext.name</MudSelectItem>
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Step Number")">
+                        <MudNumericField @bind-Value="@StepModel.stepNumber" Label="Step Number" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                         Min="1" Max="@StepCount" Validation="@(new Func<int, string>(ValidateStepNumber))" />
+                    </MudTooltip>
+                </MudItem>
+                @if (StepModel.applicationName == CallFlowApplication.Destination.ToString())
+                {
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Destination Type")">
+                        <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@StepModel.destinationTypeName">
+                        @foreach (var type in DestinationTypes)
+                        {
+                            <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Destination")">
+                        <MudTextField @bind-Value="@StepModel.destinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info"
+                                      OnAdornmentClick="@(() => OnSelectDestinationHandler(StepModel.destinationTypeName))" />
+                    </MudTooltip>
+                </MudItem>
+                }
+                @if (StepModel.applicationName == CallFlowApplication.TimeCheck.ToString())
+                {
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Extension If Time Matches")">
+                        <MudSelect T="string" Label="Extension If Time Matches" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                   @bind-Value="@StepModel.timeCheckExtensionName" Required="true" RequiredError="The time check extension name is required!"
+                                   Validation="@(new Func<string, string>(ValidateTimeCheckExtension))">
+                        @foreach (var extension in Extensions)
+                        {
+                            <MudSelectItem Value="@(extension.name)">@extension.name</MudSelectItem>
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudGrid Justify="Justify.Center">
+                        <MudItem xs="6">
+                            <MudTooltip Text="@GetToolTip("Open Time")">
+                                <MudTimePicker Label="Open Time" Time="@startTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
+                                               Margin="Margin.Dense" Required="true" RequiredError="Open time is required!" TimeChanged="@((e) => OnStartTimeChangedHandler(e))" />
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem xs="6">
+                            <MudTooltip Text="@GetToolTip("Close Time")">
+                                <MudTimePicker Label="Close Time" Time="@endTimeSpan" AmPm="true" TimeEditMode="TimeEditMode.Normal" InputVariant="Variant.Outlined"
+                                               Margin="Margin.Dense" Required="true" RequiredError="Close time is required" TimeChanged="@((e) => OnEndTimeChangedHandler(e))" />
+                            </MudTooltip>
+                        </MudItem>
+                    </MudGrid>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudText Align="Align.Center">Selected Days Must be Consecutive</MudText>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudGrid Spacing="8" Justify="Justify.Center">
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Sun")">
+                                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Sunday.GetHashCode()])" Label="Sun" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Sunday))" />
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Mon")">
+                                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Monday.GetHashCode()])" Label="Mon" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Monday))" />
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Tue")">
+                                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Tuesday.GetHashCode()])" Label="Tue" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Tuesday))" />
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Wed")">
+                                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Wednesday.GetHashCode()])" Label="Wed" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Wednesday))" />
+                            </MudTooltip>
+                        </MudItem>
+                    </MudGrid>
+                </MudItem>
+                <MudItem xs="12" sm="12" md="8">
+                    <MudGrid Spacing="8" Justify="Justify.Center">
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Thu")">
+                                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Thursday.GetHashCode()])" Label="Thu" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Thursday))" />
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Fri")">
+                                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Friday.GetHashCode()])" Label="Fri" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Friday))" />
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Sat")">
+                                <MudCheckBox Checked="@(DayChecked[DayOfWeek.Saturday.GetHashCode()])" Label="Sat" Color="Color.Info" @onclick="@(() => OnCheckChanged(DayOfWeek.Saturday))" />
+                            </MudTooltip>
+                        </MudItem>
+                    </MudGrid>
+                </MudItem>
+                }
+                <MudItem xs="12" sm="12" md="8">
+                    <MudTooltip Text="@GetToolTip("Description")">
+                        <MudTextField @bind-Value="@StepModel.description" Label="Description" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                    </MudTooltip>
+                </MudItem>
+            </MudGrid>
+        </MudForm>
+    </MudCardContent>
+    <MudCardActions>
+        <MudGrid Spacing="6" Justify="Justify.Center">
+            <MudItem>
+                <MudTooltip Text="@GetToolTip("Submit Changes")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
+                        Submit Changes
+                    </MudButton>
+                </MudTooltip>
+            </MudItem>
+            <MudItem>
+                <MudTooltip Text="@GetToolTip("Discard Changes")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                        Discard Changes
+                    </MudButton>
+                </MudTooltip>
+            </MudItem>
+        </MudGrid>
+    </MudCardActions>
+</MudCard>    
+}

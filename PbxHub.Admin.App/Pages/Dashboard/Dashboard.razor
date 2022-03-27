@@ -1,0 +1,44 @@
+﻿@using PbxHub.Admin.Components.Dashboard
+
+@page "/dashboard"
+
+@attribute [Authorize(Roles = "Administrator")]
+
+<AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+    <MudGrid>
+        <MudItem xs="6">
+            <MudButton Variant="Variant.Outlined" Color="Color.Info" Class="mb-3" StartIcon="@Icons.Material.Outlined.Add">
+                New Title
+            </MudButton>
+        </MudItem>
+        <MudItem xs="12">
+            <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+        </MudItem>
+        <MudItem xs="12">
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="4" lg="3">
+                    <DashboardItem ItemText="Devices Online" ItemValue="9" ItemColor="#00ff00" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4" lg="3">
+                    <DashboardItem ItemText="Devices Offline" ItemValue="9" ItemColor="#ff0000" />
+                </MudItem>
+            </MudGrid>
+            <MudGrid>
+                <MudItem xs="12" sm="6" md="4" lg="3">
+                    <DashboardItem ItemText="Inbound Calls" ItemValue="200" ItemColor="#00ff00" />
+                </MudItem>
+                <MudItem xs="12" sm="6" md="4" lg="3">
+                    <DashboardItem ItemText="Outbound Calls" ItemValue="500" ItemColor="#ff0000" />
+                </MudItem>
+            </MudGrid>
+        </MudItem>
+    </MudGrid>
+</AuthorizeView>
+
+@code {
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    protected override void OnInitialized()
+    {
+    }
+}

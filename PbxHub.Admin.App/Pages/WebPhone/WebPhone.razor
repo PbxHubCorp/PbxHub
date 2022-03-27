@@ -1,0 +1,16 @@
+﻿@using Microsoft.JSInterop
+
+@layout WebPhoneLayout
+
+@page "/webphone"
+
+@attribute [Authorize]
+
+@code {
+    [Inject] private IJSRuntime JSRuntime { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await JSRuntime.InvokeVoidAsync("OpenWebPhone");
+    }
+}

@@ -1,0 +1,31 @@
+﻿@using PbxHub.Common.Sounds
+
+<MudTable Class="dlg-table" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          SelectedItems="_selectedSoundFiles" MultiSelection="true" Loading="@_isLoading" @ref="@_table"
+          SelectedItemsChanged="@((HashSet<SoundFile> selectedSounds) => OnSelectedItemsChanged(selectedSounds))"
+          ServerData="@(new Func<TableState, Task<TableData<SoundFile>>>(Reload))">
+
+    <ToolBarContent>
+        <MudTextField T="string" ariant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Placeholder="Search..." ValueChanged="@(s => OnSearchHandler(s))"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="sound_id" T="SoundFile">Sound ID</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="file_name" T="SoundFile">File Name</MudTableSortLabel></MudTh>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd DataLabel="Sound Id">@context.soundId</MudTd>
+        <MudTd DataLabel="File Name">@context.soundFile</MudTd>
+    </RowTemplate>
+
+    <LoadingContent>
+        <MudText>Loading...</MudText>
+    </LoadingContent>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10 }" />
+    </PagerContent>
+</MudTable>

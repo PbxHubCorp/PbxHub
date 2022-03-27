@@ -1,0 +1,145 @@
+﻿@using PbxHub.Admin.App.Dialogs.Users
+@using PbxHub.Admin.Components.Users
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Users
+
+@page "/profile"
+
+@attribute [Authorize(Roles = "User")]
+
+<MudGrid>
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <UserProfile UserModel="@User"
+                     ToolTips="@ToolTips"
+                     OnShowDids="ShowDids"
+                     OnEditRingTime="EditRingTime"
+                     OnSaveUser="SaveUser"
+                     OnDiscardUser="DiscardUser" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IUsersService UsersService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    private int UserId { get; set; }
+    private User User { get; set; }
+    private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnInitialized()
+    {
+        UserId = Layout.UserId;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
+        try
+        {
+            await InitUser();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task InitUser()
+    {
+        var response = await UsersService.GetUserAsync(UserId);
+
+        if (!response.Succeeded)
+        {
+            User = new User();
+            await Layout.AddNotification(response.Error, NotificationType.Error);
+        }
+        else
+        {
+            User = response.Data;
+        }
+
+        if (User.licenseType == null)
+        {
+            User.licenseType = new LicenseType();
+        }
+    }
+
+    private void ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = User.didList == null ? new List<Did>() : User.didList };
+        DialogService.Show<ShowDidsDlg>(null, parameters);
+    }
+
+    private async Task EditRingTime()
+    {
+        var parameters = new DialogParameters { ["RingTime"] = User.ringTime };
+        var dialog = DialogService.Show<EditRingTimeDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        User.ringTime = (int)result.Data;
+        StateHasChanged();
+    }
+
+    private async Task SaveUser(User user)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await UsersService.UpdateUserAsync(UserId, user);
+
+            if (response.Succeeded)
+            {
+                User = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardUser()
+    {
+        IsProcessing = true;
+        try
+        {
+            await InitUser();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

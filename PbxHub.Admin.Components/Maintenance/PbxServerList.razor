@@ -1,0 +1,39 @@
+﻿@using PbxHub.Common.PbxServers
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+          ServerData="@(new Func<TableState, Task<TableData<PbxServer>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">PbxServer List</MudText>
+        <MudSpacer />
+        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+    </ToolBarContent>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="host_name" T="PbxServer">Host Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="ip_address" T="PbxServer">IP Address</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="cdr_server" T="PbxServer">CDR Server</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="log_server" T="PbxServer">Log Server</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="active" T="PbxServer">Active</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
+    <RowTemplate>
+        <MudTd DataLabel="Host Name">
+            <MudLink Href="@($"/pbxservers/{context.hostName}")" Underline="Underline.None" Color="Color.Info">@context.hostName</MudLink>
+        </MudTd>
+        <MudTd DataLabel="IP Address">@context.pbxIp</MudTd>
+        <MudTd DataLabel="CDR Server">@context.cdrserver</MudTd>
+        <MudTd DataLabel="Log Server">@context.logServer</MudTd>
+        <MudTd DataLabel="Active">@context.active</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit PbxServer")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete PbxServer")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

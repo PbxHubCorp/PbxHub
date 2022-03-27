@@ -1,0 +1,458 @@
+﻿@using Microsoft.AspNetCore.Hosting;
+@using Microsoft.JSInterop
+@using System.IO
+@using System.Net.Http
+@using PbxHub.Admin.App.Dialogs.AutoAttendants
+@using PbxHub.Admin.Components.AutoAttendants
+@using PbxHub.Common.AutoAttendant
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Sounds
+
+@page "/{ClientId:int}/autoattendants/{Id:int}"
+@page "/{ClientId:int}/autoattendants/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12" sm="12" md="8">
+                <AutoAttendantEdit AttendantModel="@AutoAttendant" ToolTips="@ToolTips"
+                                   OnSelectPbxTimeZone="SelectPbxTimeZone"
+                                   OnShowDids="ShowDids"
+                                   OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))"
+                                   OnSetGreetingSound="SetGreetingSound"
+                                   OnUploadOpenFile="UploadOpenFile"
+                                   OnUploadCloseFile="UploadCloseFile"
+                                   OnPlaySound="PlaySound"
+                                   OnPauseSound="PauseSound"
+                                   OnSaveAutoAttendant="SaveAutoAttendant"
+                                   OnDiscardAutoAttendant="DiscardAutoAttendant" />
+            </MudItem>
+
+            <MudItem xs="12" sm="12" md="4">
+                <DigitRouteList DigitRoutes="@DigitRoutes"
+                                TotalItems="@TotalItems"
+                                ToolTips="@ToolTips"
+                                OnEditRouting="EditRouting"
+                                OnReloadTable="ReloadDigitRoutesTable" />
+            </MudItem>
+        </MudGrid>
+
+        <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
+
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IWebHostEnvironment WebHostEnvironment { get; set; }
+
+    [Inject] private IJSRuntime JSRuntime { get; set; }
+
+    [Inject] private IAutoAttendantsService AutoAttendantsService { get; set; }
+
+    [Inject] private ISoundFilesService SoundFilesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    private AutoAttendant AutoAttendant { get; set; }
+    private List<DigitRoute> DigitRoutes { get; set; } = new List<DigitRoute>();
+    private int TotalItems { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+    private string SoundPath { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("AutoAttendants")).ToList();
+        await InitAttendantModel();
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/autoattendants");
+    }
+
+    private async Task SelectPbxTimeZone()
+    {
+        var parameters = new DialogParameters { ["CurrentTimeZone"] = AutoAttendant.timeZone };
+        var dialog = DialogService.Show<SelectPbxTimezoneDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        AutoAttendant.timeZone = (PbxTimeZone)result.Data;
+        StateHasChanged();
+    }
+
+    private async Task EditOpenHours(OpenHours openHours, int index)
+    {
+        OpenHours newOpenHours = null;
+        if (openHours == null)
+        {
+            newOpenHours = new OpenHours();
+        }
+        else
+        {
+            newOpenHours = new OpenHours
+            {
+                startDay = openHours.startDay,
+                endDay = openHours.endDay,
+                startTime = openHours.startTime,
+                endTime = openHours.endTime
+            };
+        }
+
+        var parameters = new DialogParameters { ["Title"] = $"Open Hours {index}", ["OpenHoursModel"] = newOpenHours };
+        var dialog = DialogService.Show<EditOpenHoursDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        openHours = (OpenHours)result.Data;
+
+        if (openHours == null)
+        {
+            return;
+        }
+
+        switch (index)
+        {
+            case 1:
+                AutoAttendant.openHours1 = openHours;
+                break;
+            case 2:
+                AutoAttendant.openHours2 = openHours;
+                break;
+            case 3:
+                AutoAttendant.openHours3 = openHours;
+                break;
+            default:
+                break;
+        }
+        StateHasChanged();
+    }
+
+    private void ShowDids()
+    {
+        var parameters = new DialogParameters { ["Dids"] = AutoAttendant.didList == null ? new List<Did>() : AutoAttendant.didList };
+        DialogService.Show<ShowDidsDlg>(null, parameters);
+    }
+
+    private async Task SaveAutoAttendant(AutoAttendant attendant)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await AutoAttendantsService.UpdateAutoAttendantAsync(Id, attendant)
+                : await AutoAttendantsService.CreateAutoAttendantAsync(ClientId, attendant);
+
+            if (response.Succeeded)
+            {
+                AutoAttendant = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+
+            if (!IsEditPage)
+            {
+                var response1 = await AutoAttendantsService.UpdateDigitRoutesAsync(AutoAttendant.id, DigitRoutes);
+
+                if (response1.Succeeded)
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
+                }
+
+                await Layout.AddNotification(response1.Succeeded ? response1.Message : response1.Error,
+                    response1.Succeeded ? NotificationType.Success : NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the auto attendant.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardAutoAttendant()
+    {
+        await InitAttendantModel();
+        StateHasChanged();
+    }
+
+    private async Task InitAttendantModel()
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await AutoAttendantsService.GetAutoAttendantAsync(Id)
+                : await AutoAttendantsService.GetTemplateAutoAttendantAsync(ClientId);
+
+            if (!response.Succeeded)
+            {
+                AutoAttendant = new AutoAttendant();
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                AutoAttendant = response.Data;
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task SetGreetingSound(GreetingType type)
+    {
+        var curSound = type == GreetingType.OpenGreeting ? AutoAttendant.openGreetingSoundFile : AutoAttendant.closedGreetingSoundFile;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentSound"] = curSound != null ? curSound.soundId : null };
+        var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        if (type == GreetingType.OpenGreeting)
+        {
+            AutoAttendant.ttsForOpenGreeting = false;
+            AutoAttendant.openGreetingSoundFile = (GreetingSound)result.Data;
+        }
+        else
+        {
+            AutoAttendant.ttsForClosedGreeting = false;
+            AutoAttendant.closedGreetingSoundFile = (GreetingSound)result.Data;
+        }
+    }
+
+    private async Task UploadOpenFile(MultipartFormDataContent content)
+    {
+        IsProcessing = true;
+        try
+        {
+
+            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
+
+            if (response.Succeeded)
+            {
+                var openFile = response.Data;
+
+                AutoAttendant.ttsForGreeting = false;
+                AutoAttendant.openGreetingSoundFile = new GreetingSound
+                {
+                    soundId = openFile.soundId,
+                    soundFile = openFile.soundFile
+                };
+
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task UploadCloseFile(MultipartFormDataContent content)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
+
+            if (response.Succeeded)
+            {
+                var closeFile = response.Data;
+
+                AutoAttendant.ttsForGreeting = false;
+                AutoAttendant.closedGreetingSoundFile = new GreetingSound
+                {
+                    soundId = closeFile.soundId,
+                    soundFile = closeFile.soundFile
+                };
+
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task PlaySound(string soundId)
+    {
+        IsProcessing = true;
+        try
+        {
+            string wwwPath = WebHostEnvironment.WebRootPath;
+
+            var folderName = Path.Combine("assets", "sound");
+            var pathToSave = Path.Combine(WebHostEnvironment.WebRootPath, folderName);
+            if (Directory.Exists(pathToSave) == false)
+            {
+                Directory.CreateDirectory(pathToSave);
+            }
+
+            var fileName = soundId.ToString() + ".wav";
+            var inputPath = Path.Combine(pathToSave, fileName);
+
+            if (File.Exists(inputPath) == false)
+            {
+                var response = await SoundFilesService.GetSoundDataAsync(soundId);
+
+                if (!response.Succeeded)
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+                else
+                {
+                    var soundData = response.Data;
+                    using (var stream = new FileStream(inputPath, FileMode.Create))
+                    {
+                        stream.Write(soundData.data);
+                        stream.Close();
+                    }
+                }
+            }
+
+            SoundPath = "\\assets\\sound\\" + fileName;
+            await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task PauseSound()
+    {
+        await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
+    }
+
+    private async Task ReloadDigitRoutesTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await AutoAttendantsService.GetDigitRoutesAsync(Id, param)
+                : await AutoAttendantsService.GetTemplateDigitRoutesAsync(param);
+
+            if (response.Succeeded)
+            {
+                DigitRoutes = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditRouting(DigitRoute routing)
+    {
+        var parameters = new DialogParameters { ["RoutingModel"] = routing, ["ClientId"] = ClientId };
+        var dialog = DialogService.Show<EditRoutingDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        routing = (DigitRoute)result.Data;
+        int index = DigitRoutes.FindIndex(dr => dr.digit == routing.digit);
+        DigitRoutes[index] = routing;
+
+        IsProcessing = true;
+        try
+        {
+            if (IsEditPage)
+            {
+                var response = await AutoAttendantsService.UpdateDigitRoutesAsync(Id, DigitRoutes);
+
+                if (response.Succeeded)
+                {
+                    StateHasChanged();
+                }
+
+                await Layout.AddNotification(
+                    response.Succeeded ? response.Message : response.Error,
+                    response.Succeeded ? NotificationType.Success : NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the call flow.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

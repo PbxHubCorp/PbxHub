@@ -1,0 +1,121 @@
+﻿@using PbxHub.Common.NumberRoutes
+
+@page "/client/{ClientId:int}/numberroutes"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButtonGroup Variant="Variant.Outlined" Color="Color.Info" >
+            <MudButton StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => GotoNewURL())">New Number Route</MudButton>
+            <MudMenu Icon="@Icons.Material.Filled.ArrowDropDown" Direction="Direction.Right" OffsetY="true">
+                <MudMenuItem OnClick="@(() => GotoNewURL())">Single Phone Number</MudMenuItem>
+                <MudMenuItem OnClick="@(() => GotoNewURL(isMultiple: true))">Mutliple Phone Numbers</MudMenuItem>
+            </MudMenu>
+        </MudButtonGroup>
+        
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <NumberRouteList ClientId="@ClientId"
+                         NumberRoutes="@NumberRoutes"
+                         TotalItems="@TotalItems"
+                         ToolTips="@ToolTips"
+                         OnReloadTable="ReloadTable"
+                         OnEditNumberRoute="EditNumberRoute"
+                         OnDeleteNumberRoute="DeleteNumberRoute" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private INumberRoutesService NumberRoutesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private List<NumberRoute> NumberRoutes { get; set; } = new List<NumberRoute>();
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("NumberRoutes")).ToList();
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await ClientsService.GetNumberRoutesAsync(ClientId, param);
+            if (response.Succeeded)
+            {
+                NumberRoutes = response.Data;
+                TotalItems = response.TotalRecords;
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL(bool isMultiple = false)
+    {
+        var url = !isMultiple ? "new" : "new-multi";
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{url}");
+    }
+
+    private void EditNumberRoute(NumberRoute numberRoute)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{numberRoute.numberRouteId}");
+    }
+
+    private async Task DeleteNumberRoute(NumberRoute numberRoute)
+    {
+        MessageText = $"Are you sure you want to remove this Number Route \"{numberRoute.phoneNumber}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await NumberRoutesService.DeleteNumberRouteAsync(numberRoute.numberRouteId);
+            await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the number route.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

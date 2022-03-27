@@ -1,0 +1,122 @@
+﻿@using PbxHub.Admin.Components.CallerIdPools
+@using PbxHub.Common.CallerIdPools
+
+@page "/client/{ClientId:int}/calleridpools"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined" Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add"
+                   OnClick="GotoNewURL">
+            New Caller Id Pool
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+        <CallerIdPoolList ClientId="@ClientId"
+                          CallerIdPools="@CallerIdPools"
+                          TotalItems="@TotalItems"
+                          ToolTips="@ToolTips"
+                          OnReloadTable="ReloadTable"
+                          OnEditCallerIdPool="EditCallerIdPool"
+                          OnDeleteCallerIdPool="DeleteCallerIdPool" />
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private ICallerIdPoolsService CallerIdPoolsService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private List<CallerIdPool> CallerIdPools { get; set; } = new List<CallerIdPool>();
+    private string SearchText { get; set; }
+    private int TotalItems { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("CallerIdPools")).ToList();
+        base.OnParametersSet();
+    }
+
+    private async Task ReloadTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await ClientsService.GetCallerIdPoolsAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+
+            CallerIdPools = response.Data;
+            TotalItems = response.TotalRecords;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoNewURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/new");
+    }
+
+    private void EditCallerIdPool(CallerIdPool pool)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/calleridpools/{pool.poolId}");
+    }
+
+    private async Task DeleteCallerIdPool(CallerIdPool pool)
+    {
+        MessageText = $"Are you sure you want to remove this Caller Id Pool \"{pool.poolName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await CallerIdPoolsService.DeleteCallerIdPoolAsync(pool.poolId);
+            await Layout.AddNotification("The number route was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the number route.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

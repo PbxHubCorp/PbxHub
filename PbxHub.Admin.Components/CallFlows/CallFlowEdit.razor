@@ -1,0 +1,133 @@
+﻿@using PbxHub.Common.CallFlows
+
+@if (CallFlowModel != null)
+{
+    
+<MudTooltip Text="@GetToolTip("EditName")">
+    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">
+        @CallFlowModel.name
+        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditNameHandler())" />
+    </MudText>
+</MudTooltip>
+
+<MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+
+<MudCard Style="width:100%">
+    <MudCardContent>
+        <MudGrid Justify="Justify.Center">
+            <MudItem xs="12" sm="12" md="8">
+            @foreach (var ex in Extensions)
+            {
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12">
+                        <MudTooltip Text="@GetToolTip("NewStep")">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnNewStepHandler(ex.name))">
+                                New Step
+                            </MudButton>
+                        </MudTooltip>
+                        <MudText Typo="Typo.h6" Align="Align.Center" Color="Color.Info">@ex.name Flow</MudText>
+                        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudTable Items="@(Steps[ex.name])" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+                            <HeaderContent>
+                                <MudTh>Step</MudTh>
+                                <MudTh>Application</MudTh>
+                                <MudTh>Extension</MudTh>
+                                <MudTh>Destination Type</MudTh>
+                                <MudTh>Destination</MudTh>
+                                <MudTh>Description</MudTh>
+                                <MudTh />
+                            </HeaderContent>
+                            <RowTemplate>
+                                <MudTd DataLabel="Step">@context.stepNumber</MudTd>
+                                <MudTd DataLabel="Application">@context.applicationName</MudTd>
+                                <MudTd DataLabel="Extension">@context.stepExtensionName</MudTd>
+                                <MudTd DataLabel="Destination Type">
+                                @if (context.application == CallFlowApplication.TimeCheck)
+                                {
+                                    @("Extension")
+                                }
+                                else
+                                {
+                                    @context.destinationTypeName
+                                }
+                                </MudTd>
+                                <MudTd DataLabel="Destination">
+                                @if (context.application == CallFlowApplication.TimeCheck)
+                                {
+                                    @context.timeCheckExtensionName
+                                }
+                                else
+                                {
+                                    @context.destinationName
+                                }
+                                </MudTd>
+                                <MudTd DataLabel="Description">@context.description</MudTd>
+                                <MudTd Class="action">
+                                    <MudTooltip Text="@GetToolTip("EditStep")">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditStepHandler(context))" />
+                                    </MudTooltip>
+                                    <MudTooltip Text="@GetToolTip("DeleteStep")">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteStepHandler(context))" />
+                                    </MudTooltip>
+                                </MudTd>
+                            </RowTemplate>
+                            <PagerContent>
+                                <MudTablePager />
+                            </PagerContent>
+                        </MudTable>
+                    </MudItem>
+                </MudGrid>
+            }
+            </MudItem>
+            <MudItem xs="12" sm="12" md="4">
+            @if (Extensions != null)
+            {
+                <MudGrid Justify="Justify.Center">
+                    <MudItem xs="12">
+                        <MudTooltip Text="@GetToolTip("NewFlow")">
+                            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditExtensionHandler(null))">
+                                New Flow
+                            </MudButton>
+                        </MudTooltip>
+                        <MudText Typo="Typo.h6" Align="Align.Center" Color="Color.Info">Flows</MudText>
+                        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+                    </MudItem>
+                    <MudItem xs="12">
+                        <MudTable Items="@Extensions" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;">
+                            <HeaderContent>
+                                <MudTh>Name</MudTh>
+                                <MudTh />
+                            </HeaderContent>
+                            <RowTemplate>                                
+                            @if (context.name.ToLower() == "start")
+                            {
+                                <MudTd DataLabel="Name">@context.name</MudTd>
+                                <MudTd />
+                            }
+                            else
+                            {
+                                <MudTd DataLabel="Name">@context.name</MudTd>
+                                <MudTd Class="action">
+                                    <MudTooltip Text="@GetToolTip("EditFlow")">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditExtensionHandler(context))" />
+                                    </MudTooltip>
+                                    <MudTooltip Text="@GetToolTip("DeleteFlow")">
+                                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteExtensionHandler(context))" />
+                                    </MudTooltip>
+                                </MudTd>
+                            }
+                            </RowTemplate>
+                            <PagerContent>
+                                <MudTablePager />
+                            </PagerContent>
+                        </MudTable>
+                    </MudItem>
+                </MudGrid>
+            }
+            </MudItem>
+        </MudGrid>
+    </MudCardContent>
+</MudCard>
+}

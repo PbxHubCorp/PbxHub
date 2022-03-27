@@ -1,0 +1,153 @@
+﻿@using PbxHub.Admin.Components.Clients
+@using PbxHub.Common.Clients
+
+@page "/clients/{Id:int}"
+@page "/clients/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
+            <ClientEdit ClientModel="@Client"
+                        Permission="@UserRole.Administrator"
+                        ToolTips="@ToolTips"
+                        OnSaveClient="SaveClient"
+                        OnDiscardClient="DiscardClient" />
+        </AuthorizeView>
+
+        <AuthorizeView Roles="@(UserRole.CustomerService.ToString())">
+            <ClientEdit ClientModel="@Client"
+                        Permission="@UserRole.CustomerService"
+                        ToolTips="@ToolTips"
+                        OnSaveClient="SaveClient"
+                        OnDiscardClient="DiscardClient" />
+        </AuthorizeView>
+
+        <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString())">
+            <ClientEdit ClientModel="@Client"
+                        Permission="@UserRole.CustomerAdmin"
+                        ToolTips="@ToolTips"
+                        OnSaveClient="SaveClient"
+                        OnDiscardClient="DiscardClient" />
+        </AuthorizeView>
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public Task<AuthenticationState> AuthenticationState { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    private Client Client { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+    private int ClientId { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        await InitClient();
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
+
+        var AuthState = await AuthenticationState;
+        var user = AuthState.User;
+
+        ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
+
+        if (user.IsInRole(UserRole.Administrator.ToString()) ||
+            user.IsInRole(UserRole.CustomerService.ToString()))
+        {
+            ClientId = 0;
+        }
+
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}clients");
+    }
+
+    private async Task SaveClient(Client client)
+    {
+        IsProcessing = true;
+        try
+        {
+            string message = string.Empty;
+            var response = IsEditPage
+                ? await ClientsService.UpdateClientAsync(Id, client)
+                : await ClientsService.CreateClientAsync(client);
+
+            if (response.Succeeded)
+            {
+                Client = response.Data;
+                StateHasChanged();
+                await Layout.LoadClients(ClientId);
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the client.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task InitClient()
+    {
+        try
+        {
+            if (IsEditPage)
+            {
+                var response = await ClientsService.GetClientAsync(Id);
+                Client = response.Succeeded ? response.Data : new Client();
+            }
+            else
+            {
+                Client = new Client();
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private async Task DiscardClient()
+    {
+        IsProcessing = true;
+        await InitClient();
+        IsProcessing = false;
+    }
+}

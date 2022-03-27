@@ -1,0 +1,50 @@
+[
+  {
+    "type": "InputField",
+    "category": "BlockNumbers",
+    "name": "Phone Number",
+    "description": "Input the PhoneNumber to Block"
+  },
+  {
+    "type": "InputField",
+    "category": "BlockNumbers",
+    "name": "Direction",
+    "description": "Select the Direction"
+  },
+  {
+    "type": "InputField",
+    "category": "BlockNumbers",
+    "name": "Description",
+    "description": "Input the description"
+  },
+  {
+    "type": "InputField",
+    "category": "BlockNumbers",
+    "name": "Expiration Date",
+    "description": "Set the expiration date"
+  },
+  {
+    "type": "Button",
+    "category": "BlockNumbers",
+    "name": "Submit Changes",
+    "description": "Submit Changes"
+  },
+  {
+    "type": "Button",
+    "category": "BlockNumbers",
+    "name": "Discard Changes",
+    "description": "Discard Changes"
+  },
+  {
+    "type": "IconButton",
+    "category": "BlockNumbers",
+    "name": "Edit BlockNumber",
+    "description": "Edit BlockNumber"
+  },
+  {
+    "type": "IconButton",
+    "category": "BlockNumbers",
+    "name": "Delete BlockNumber",
+    "description": "Delete BlockNumber"
+  }
+]

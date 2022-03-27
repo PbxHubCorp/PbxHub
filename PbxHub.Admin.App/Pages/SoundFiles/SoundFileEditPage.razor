@@ -1,0 +1,193 @@
+﻿@using Microsoft.AspNetCore.Hosting;
+@using Microsoft.JSInterop
+@using System.IO
+@using PbxHub.Admin.Components.SoundFiles
+@using PbxHub.Common.AutoAttendant
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Sounds
+
+@page "/{ClientId:int}/soundfiles/{Id:int}"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <SoundFileEdit SoundFileModel="@SoundFile"
+                       AutoAttendant="@AutoAttendant"
+                       ToolTips="@ToolTips"
+                       OnSelectAutoAttendant="SelectAutoAttendant"
+                       OnPlaySound="PlaySound"
+                       OnPauseSound="PauseSound"
+                       OnAssignToAutoAttendant="@((args) => AssignToAutoAttendant(args.Item1, args.Item2))" />
+    </MudItem>
+
+    <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden />
+</MudGrid>
+
+@code {
+    [Inject] private IWebHostEnvironment WebHostEnvironment { get; set; }
+
+    [Inject] private IJSRuntime JSRuntime { get; set; }
+
+    [Inject] private IAutoAttendantsService AutoAttendantsService { get; set; }
+
+    [Inject] private ISoundFilesService SoundFilesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private SoundFile SoundFile { get; set; }
+    private AutoAttendant AutoAttendant { get; set; }
+    private bool IsProcessing { get; set; }
+    private string SoundPath { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("SoundFiles")).ToList();
+        await InitSoundFileModel();
+    }
+
+    private async Task InitSoundFileModel()
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await SoundFilesService.GetSoundFileAsync(Id);
+
+            if (response.Succeeded)
+            {
+                SoundFile = response.Data;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/soundfiles");
+    }
+
+    private async Task SelectAutoAttendant()
+    {
+        List<int> autoAttendantIds = new List<int>();
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        AutoAttendant = (AutoAttendant)result.Data;
+        StateHasChanged();
+    }
+
+    private async Task AssignToAutoAttendant(int autoAttendantId, GreetingType type)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await AutoAttendantsService.AssignSoundAsync(autoAttendantId, type, SoundFile);
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task PlaySound(string soundId)
+    {
+        IsProcessing = true;
+        try
+        {
+            string wwwPath = WebHostEnvironment.WebRootPath;
+
+            var folderName = Path.Combine("assets", "sound");
+            var pathToSave = Path.Combine(WebHostEnvironment.WebRootPath, folderName);
+            if (Directory.Exists(pathToSave) == false)
+            {
+                Directory.CreateDirectory(pathToSave);
+            }
+
+            var fileName = soundId.ToString() + ".wav";
+            var inputPath = Path.Combine(pathToSave, fileName);
+
+            if (File.Exists(inputPath) == false)
+            {
+                var response = await SoundFilesService.GetSoundDataAsync(soundId);
+
+                if (response.Succeeded)
+                {
+                    var soundData = response.Data;
+
+                    using (var stream = new FileStream(inputPath, FileMode.Create))
+                    {
+                        stream.Write(soundData.data);
+                        stream.Close();
+                    }
+
+                    SoundPath = "\\assets\\sound\\" + fileName;
+                    await JSRuntime.InvokeAsync<string>("PlaySound", "sound");
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task PauseSound()
+    {
+        await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
+    }
+}

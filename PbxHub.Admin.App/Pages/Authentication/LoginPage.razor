@@ -1,0 +1,61 @@
+﻿@using Blazored.LocalStorage
+@using PbxHub.Admin.Components.Auth
+
+@layout AuthLayout
+
+@page "/account/login"
+
+<LoginForm ResetPasswordURL="@($"{Nav.BaseUri}account/reset-password")"
+           ErrorMessage="@ErrorMessage"
+           OnLogined="Login" />
+
+@code {
+    [Inject] private ILocalStorageService LocalStorageService { get; set; }
+
+    [Inject] private IAuthService AuthService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public Task<AuthenticationState> AuthState { get; set; }
+
+    private string ErrorMessage { get; set; }
+
+    private async Task Login(LoginInfo model)
+    {
+        try
+        {
+            var result = await AuthService.LoginAsync(model);
+
+            if (result == false)
+            {
+                ErrorMessage = "Your email or password is not valid.";
+                StateHasChanged();
+                return;
+            }
+
+            var authState = await AuthState;
+            var user = authState.User;
+
+            if (user.Identity.IsAuthenticated)
+            {
+                if (user.FindFirst("ChangePassword").Value == bool.TrueString)
+                {
+                    await LocalStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_TOKEN);
+                    await LocalStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_REFRESHTOKEN);
+                    await LocalStorageService.RemoveItemAsync(Constant.STORAGE_ITEM_WEBPHONEINFO);
+                    Nav.NavigateTo($"{Nav.BaseUri}account/reset-password/{true}/{model.email}/{model.password}");
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}");
+                }
+            }
+        }
+        catch (Exception)
+        {
+            ErrorMessage = "Your email or password is not valid.";
+            StateHasChanged();
+            return;
+        }
+    }
+}

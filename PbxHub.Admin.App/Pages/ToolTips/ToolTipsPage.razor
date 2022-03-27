@@ -1,0 +1,112 @@
+﻿@using PbxHub.Admin.App.Dialogs.ToolTips
+@using PbxHub.Admin.Components.ToolTips
+
+@page "/manage/tooltips"
+
+@attribute [Authorize(Roles = "Administrator")]
+
+<MudGrid>
+    <MudItem xs="12" sm="6">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Add">
+            New ToolTip
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12">
+        <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <ToolTipList ToolTips="@ToolTips"
+                     TotalItems="@TotalItems"
+                     Categories="@Categories"
+                     OnEditToolTip="EditToolTip"
+                     OnReloadTable="ReloadTable" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+    private int TotalItems { get; set; }
+    private List<string> Categories { get; set; } = new List<string>();
+    private bool IsProcessing { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Categories = (ToolTipService.GetCategories()).ToList();
+        base.OnInitialized();
+    }
+
+    private async Task ReloadTable(ToolTipListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var (tooltips, totalItems) = ToolTipService.GetToolTips(param);
+            ToolTips = tooltips.ToList();
+            TotalItems = totalItems;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task EditToolTip(ToolTip toolTip)
+    {
+        var parameters = new DialogParameters
+        {
+            ["ToolTip"] = toolTip,
+        };
+
+        var dialog = DialogService.Show<EditToolTipDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            toolTip = (ToolTip)result.Data;
+            var ret = ToolTipService.UpdateToolTip(toolTip);
+            if (ret == true)
+            {
+                await Layout.AddNotification("ToolTip was Saved Successfully.", NotificationType.Success);
+            }
+            else
+            {
+                await Layout.AddNotification("Failed to save the ToolTip.", NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the ToolTip.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

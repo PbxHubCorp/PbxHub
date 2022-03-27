@@ -1,0 +1,292 @@
+﻿@using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Reporting
+@using PbxHub.Common.Users
+@using PbxHub.Common.Queues
+@using PbxHub.Common.NumberRoutes
+@using PbxHub.Common.CallerIdPools
+
+@page "/{ClientId:int}/userstates/{Id:int}"
+@page "/{ClientId:int}/userstates/new/{FilterName}"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    @if (FilterName != null)
+    {
+        <MudItem xs="12">
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Left">FilterName: @FilterName</MudText>
+        </MudItem>
+    }
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <UserStateFilterEdit UserStateModel="@UserStateModel"
+                             ToolTips="@ToolTips"
+                             OnSelectUsers="SelectUsers"
+                             OnSelectQueues="SelectQueues"
+                             OnSelectNumbers="SelectNumbers"
+                             OnSelectCallerIds="SelectCallerIds"
+                             OnSaveUserStateFilter="SaveUserState"
+                             OnDiscardUserStateFilter="DiscardUserState" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IReportingService ReportingService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public string FilterName { get; set; }
+
+    private UserStateFilter UserStateModel { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+    private bool IsProcessing { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
+        await InitUserStateModel();
+        IsProcessing = false;
+    }
+
+    private async Task InitUserStateModel()
+    {
+        try
+        {
+            if (IsEditPage)
+            {
+                var response = await ReportingService.GetUserStateFilterAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    UserStateModel = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+
+            UserStateModel = new UserStateFilter();
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/reporting");
+    }
+
+    private async Task SelectUsers()
+    {
+        List<int> UserIds = UserStateModel.userIds == null ? new List<int>() : UserStateModel.userIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<User> users = (List<User>)result.Data;
+
+        if (UserStateModel.userIds == null)
+        {
+            UserStateModel.userIds = new List<int>();
+        }
+        else
+        {
+            UserStateModel.userIds.Clear();
+        }
+
+        foreach (var user in users)
+        {
+            UserStateModel.userIds.Add(user.userId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectQueues()
+    {
+        List<int> QueueIds = UserStateModel.queueIds == null ? new List<int>() : UserStateModel.queueIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentQueues"] = QueueIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectQueuesDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<Queue> queues = (List<Queue>)result.Data;
+
+        if (UserStateModel.queueIds == null)
+        {
+            UserStateModel.queueIds = new List<int>();
+        }
+        else
+        {
+            UserStateModel.queueIds.Clear();
+        }
+
+        foreach (var queue in queues)
+        {
+            UserStateModel.queueIds.Add(queue.queueId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectNumbers()
+    {
+        List<int> NumberIds = UserStateModel.numberIds == null ? new List<int>() : UserStateModel.numberIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentRoutes"] = NumberIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectNumberRoutesDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<NumberRoute> numbers = (List<NumberRoute>)result.Data;
+
+        if (UserStateModel.numberIds == null)
+        {
+            UserStateModel.numberIds = new List<int>();
+        }
+        else
+        {
+            UserStateModel.numberIds.Clear();
+        }
+
+        foreach (var number in numbers)
+        {
+            UserStateModel.numberIds.Add(number.numberRouteId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SelectCallerIds()
+    {
+        List<int> CallerIds = UserStateModel.callerIds == null ? new List<int>() : UserStateModel.callerIds;
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIds, ["IsMultiple"] = true };
+
+        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        List<CallerIdPool> callerIdPools = (List<CallerIdPool>)result.Data;
+
+        if (UserStateModel.callerIds == null)
+        {
+            UserStateModel.callerIds = new List<int>();
+        }
+        else
+        {
+            UserStateModel.callerIds.Clear();
+        }
+
+        foreach (var pool in callerIdPools)
+        {
+            UserStateModel.callerIds.Add(pool.poolId);
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task SaveUserState(UserStateFilter userState)
+    {
+        IsProcessing = true;
+        try
+        {
+            var res = IsEditPage
+                ? await ReportingService.UpdateUserStateFilterAsync(Id, userState)
+                : await ReportingService.CreateUserStateFilterAsync(ClientId, userState);
+
+            await Layout.AddNotification(
+                res.Succeeded ? res.Message : res.Error,
+                res.Succeeded ? NotificationType.Success : NotificationType.Error);
+
+            if (res.Succeeded && !IsEditPage)
+            {
+                var _userState = res.Data;
+
+                var filter = new Filter
+                {
+                    filterName = FilterName,
+                    type = FilterType.UserState,
+                    stateId = _userState.stateId,
+                    clientId = ClientId
+                };
+
+                var response = await ReportingService.CreateFilterAsync(ClientId, filter);
+
+                await Layout.AddNotification(
+                    response.Succeeded ? response.Message : response.Error,
+                    response.Succeeded ? NotificationType.Success : NotificationType.Error);
+
+                Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/userstates/{_userState.stateId}");
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the UserState.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardUserState()
+    {
+        IsProcessing = true;
+        await InitUserStateModel();
+        IsProcessing = false;
+    }
+}

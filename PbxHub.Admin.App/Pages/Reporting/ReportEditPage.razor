@@ -1,0 +1,153 @@
+﻿@using PbxHub.Admin.App.Dialogs.Reporting
+@using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Reporting
+
+@page "/{ClientId:int}/reports/{Id:int}"
+@page "/{ClientId:int}/reports/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <ReportEdit ReportModel="@Report"
+                    ToolTips="@ToolTips"
+                    OnSelectFilter="SelectFilter"
+                    OnSaveReport="SaveReport"
+                    OnDiscardReport="DiscardReport" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IReportingService ReportingService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    private Report Report { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+    private bool IsEditPage { get => Id > 0; }
+    private bool IsProcessing { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
+        await InitReportModel();
+        IsProcessing = false;
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/reporting");
+    }
+
+    private async Task InitReportModel()
+    {
+        try
+        {
+            if (IsEditPage)
+            {
+                var response = await ReportingService.GetReportAsync(Id);
+
+                if (response.Succeeded)
+                {
+                    Report = response.Data;
+                    return;
+                }
+                else
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+            }
+
+            Report = new Report();
+            Report.time = DateTime.UtcNow;
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private async Task SelectFilter()
+    {
+        int filterId = Report.filterId;
+
+        List<int> FilterIds = new List<int>();
+        FilterIds.Add(filterId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["FilterIds"] = FilterIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectFiltersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        Filter filter = (Filter)result.Data;
+        Report.filterId = filter.filterId;
+        Report.filterName = filter.filterName;
+
+        StateHasChanged();
+    }
+
+    private async Task SaveReport(Report report)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await ReportingService.UpdateReportAsync(Id, report)
+                : await ReportingService.CreateReportAsync(ClientId, report);
+
+            if (response.Succeeded)
+            {
+                Report = response.Data;
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the Report.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardReport()
+    {
+        IsProcessing = true;
+        await InitReportModel();
+        IsProcessing = false;
+    }
+}

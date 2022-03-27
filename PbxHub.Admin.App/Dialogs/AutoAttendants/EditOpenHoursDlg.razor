@@ -1,0 +1,55 @@
+﻿@using PbxHub.Admin.Components.AutoAttendants
+@using PbxHub.Common.Shared
+
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">@Title</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+
+    <DialogContent>
+        <OpenHoursEdit @ref="@OpenHoursEdit" OpenHoursModel="@OpenHoursModel" ToolTips="@ToolTips" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler">
+            Submit
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Parameter] public string Title { get; set; }
+
+    [Parameter] public OpenHours OpenHoursModel { get; set; }
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
+
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+    private OpenHoursEdit OpenHoursEdit;
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("AutoAttendants")).ToList();
+    }
+
+    private void OnSubmitHandler()
+    {
+        if (OpenHoursEdit.Validate() == true)
+        {
+            OpenHoursModel = OpenHoursEdit.OnSubmitHandler();
+            MudDialog.Close(DialogResult.Ok<OpenHours>(OpenHoursModel));
+        }
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+}

@@ -1,0 +1,263 @@
+@import url('open-iconic/font/css/open-iconic-bootstrap.min.css');
+
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+app {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+* {
+    -webkit-box-sizing: border-box;
+    box-sizing: border-box;
+}
+
+.login-content {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-card {
+    width: 350px;
+    margin: auto;
+    top: 50%;
+}
+
+.content {
+    padding: 30px;
+    margin: 20px 30px;    
+}
+
+.separate-line {
+    height: 2px;
+    background-color: #2196f3;
+}
+
+.internal-line {
+    height: 1px;
+    background-color: #27272f;
+}
+
+.sub-content {
+    min-height: 600px;
+    position: relative;
+}
+
+.spinner {
+    border: 10px solid silver;
+    border-top: 10px solid #ffffff;
+    border-radius: 50%;
+    width: 80px;
+    height: 80px;
+    animation: spin 700ms linear infinite;
+    top: 50%;
+    left: calc(50% - 40px);
+    position: absolute;
+    z-index: 9999;
+}
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg)
+    }
+
+    100% {
+        transform: rotate(360deg)
+    }
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+}
+
+.colorlib-body #colorlib-notfound {
+    height: 100vh;
+}
+
+#colorlib-notfound {
+    position: relative;
+    height: 60vh;
+}
+
+#colorlib-notfound .colorlib-notfound {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    -webkit-transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+}
+
+.colorlib-notfound {
+    max-width: 520px;
+    width: 100%;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.colorlib-notfound .colorlib-notfound-404 {
+    position: relative;
+    height: 240px;
+}
+
+.colorlib-notfound .colorlib-notfound-404 h1 {
+    font-family: 'Montserrat', sans-serif;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    -webkit-transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    transform: translate(-50%, -50%);
+    font-size: 252px;
+    font-weight: 900;
+    margin: 0px;
+    text-transform: uppercase;
+    letter-spacing: -40px;
+    margin-left: -20px;
+}
+
+.colorlib-notfound .colorlib-notfound-404 h1 > span {
+    text-shadow: -8px 0px 0px #000;
+}
+
+.colorlib-notfound .colorlib-notfound-404 h3 {
+    font-family: 'Cabin', sans-serif;
+    position: relative;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 0px;
+    letter-spacing: 3px;
+    padding-left: 6px;
+}
+
+.colorlib-notfound h2 {
+    font-family: 'Cabin', sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    text-transform: uppercase;
+    margin-top: 0px;
+    margin-bottom: 25px;
+}
+
+.colorlib-notfound .colorlib-notfound-404 h1:after,
+.colorlib-notfound .colorlib-notfound-404 h1:before,
+.colorlib-notfound h2:after,
+.colorlib-notfound h2:before,
+.colorlib-notfound .colorlib-notfound-404 h3:after,
+.colorlib-notfound .colorlib-notfound-404 h3:before {
+    display: none;
+}
+
+.mud-dialog {
+    min-width: 350px;
+}
+
+.mud-nav-link.active:not(.mud-nav-link-disabled) {
+    color: var(--mud-palette-info);
+}
+
+.mud-nav-link .mud-nav-link-expand-icon.mud-transform {
+    fill: var(--mud-palette-info);
+}
+
+.dlg-table .mud-table-container {
+    max-height: 420px;
+}
+
+@media (min-width: 576px) {
+}
+
+@media (min-width: 768px) {
+    app {
+        flex-direction: row;
+    }
+
+    table {
+        font-family: arial, sans-serif;
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th {
+        border-bottom: 1px solid #dddddd;
+        text-align: center !important;
+        padding: 8px;
+    }
+
+    td {
+        text-align: center !important;
+        padding: 8px;
+        border-top: 1px solid #dddddd;
+        border-bottom: 1px solid #dddddd;
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    .colorlib-notfound .colorlib-notfound-404 {
+        height: 200px;
+    }
+
+    .colorlib-notfound .colorlib-notfound-404 h1 {
+        font-size: 200px;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    .notfound .notfound-404 {
+        height: 162px;
+    }
+
+    .notfound .notfound-404 h1 {
+        font-size: 162px;
+        height: 150px;
+        line-height: 162px;
+    }
+
+    .notfound h2 {
+        font-size: 16px;
+    }
+}
+
+@media only screen and (max-height:600px) {
+    #colorlib-notfound {
+        height: 100vh;
+    }
+}
+
+@media (max-width: 600px) {
+    td.mud-table-cell.action:before {
+        content: normal;
+    }
+}
+
+.mud-tooltip-root {
+    width: 100%;
+}
+
+.mud-table-cell.action {
+    display: flex;
+}
+
+.mud-table-cell div {
+    justify-content: center;
+}
+
+::-webkit-scrollbar {
+    width: 0px !important;
+    height: 8px;
+    z-index: 1;
+}
+
+.action-button {
+    width: 100px;
+}

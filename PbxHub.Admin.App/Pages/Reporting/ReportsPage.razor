@@ -1,0 +1,258 @@
+﻿@using PbxHub.Admin.App.Dialogs.Reporting
+@using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Reporting
+
+@page "/client/{ClientId:int}/reporting"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid Class="sub-content">
+    @if (IsProcessing)
+    {
+        <DataLoading />
+    }
+
+    <MudItem xs="12" sm="6" md="8">
+        <MudGrid>
+            <MudItem>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Info"
+                           StartIcon="@Icons.Material.Outlined.Add"
+                           OnClick="GotoNewReportURL">
+                    New Report
+                </MudButton>
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+            </MudItem>
+
+            <MudItem xs="12" Class="sub-content">
+                <ReportList ClientId="@ClientId"
+                            Reports="@Reports"
+                            TotalItems="@TotalReports"
+                            ToolTips="@ToolTips"
+                            OnEditReport="EditReport"
+                            OnDeleteReport="DeleteReport"
+                            OnReloadTable="ReloadReportTable" />
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+
+    <MudItem xs="12" sm="6" md="4">
+        <MudGrid>
+            <MudItem>
+                <MudButton Variant="Variant.Outlined"
+                           Color="Color.Info"
+                           StartIcon="@Icons.Material.Outlined.Add"
+                           OnClick="GotoNewFilterURL">
+                    New Filter
+                </MudButton>
+            </MudItem>
+
+            <MudItem xs="12">
+                <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
+            </MudItem>
+
+            <MudItem xs="12" Class="sub-content">
+                <FilterList ClientId="@ClientId"
+                            Filters="@Filters"
+                            TotalItems="@TotalFilters"
+                            ToolTips="@ToolTips"
+                            OnEditFilter="EditFilter"
+                            OnDeleteFilter="DeleteFilter"
+                            OnReloadTable="ReloadFilterTable" />
+            </MudItem>
+        </MudGrid>
+    </MudItem>
+</MudGrid>
+
+<DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
+
+@code {
+    [Inject] private IReportingService ReportingService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private List<Report> Reports { get; set; } = new List<Report>();
+    private int TotalReports { get; set; }
+    private List<Filter> Filters { get; set; } = new List<Filter>();
+    private int TotalFilters { get; set; }
+    private bool IsProcessing { get; set; }
+    private DeleteMessageBox MBox { get; set; }
+    private string MessageText { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
+        base.OnParametersSet();
+    }
+
+    private void GotoNewReportURL()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/new/");
+    }
+
+    private async Task ReloadReportTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await ReportingService.GetReportsAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                Reports = response.Data;
+                TotalReports = response.TotalRecords;
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void EditReport(Report report)
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/reports/{report.reportId}");
+    }
+
+    private async Task DeleteReport(Report report)
+    {
+        MessageText = $"Are you sure you want to remove this Report \"{report.reportName}\"?";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            await ReportingService.DeleteReportAsync(report.reportId);
+            await Layout.AddNotification("The Report was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the filter.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task GotoNewFilterURL()
+    {
+        var parameters = new DialogParameters { ["Title"] = "New Filter" };
+        var dialog = DialogService.Show<EditReportingFilterDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        Filter filter = (Filter)result.Data;
+
+        if (filter == null)
+        {
+            return;
+        }
+
+        if (filter.type == FilterType.CallState)
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callstates/new/{filter.filterName}");
+        }
+        else
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/userstates/new/{filter.filterName}");
+        }
+    }
+
+    private async Task ReloadFilterTable(ListParameters param)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = await ReportingService.GetFiltersAsync(ClientId, param);
+
+            if (!response.Succeeded)
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+            else
+            {
+                Filters = response.Data;
+                TotalFilters = response.TotalRecords;
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private void EditFilter(Filter filter)
+    {
+        if (filter.type == FilterType.CallState)
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callstates/{filter.stateId}");
+        }
+        else
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/userstates/{filter.stateId}");
+        }
+    }
+
+    private async Task DeleteFilter(Filter filter)
+    {
+        MessageText = $"Are you sure you want to remove this Filter \"{filter.filterName}\"? The related State will be also deleted.";
+        bool? result = await MBox.Show();
+        if (result == null)
+        {
+            return;
+        }
+
+        IsProcessing = true;
+        try
+        {
+            if (filter.type == FilterType.CallState)
+            {
+                await ReportingService.DeleteCallStateFilterAsync(filter.stateId);
+                await Layout.AddNotification("The CallState was deleted successfully.", NotificationType.Success);
+            }
+            else
+            {
+                await ReportingService.DeleteUserStateFilterAsync(filter.stateId);
+                await Layout.AddNotification("The UserState was deleted successfully.", NotificationType.Success);
+            }
+
+            await ReportingService.DeleteFilterAsync(filter.filterId);
+            await Layout.AddNotification("The filter was deleted successfully.", NotificationType.Success);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to delete the filter.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+}

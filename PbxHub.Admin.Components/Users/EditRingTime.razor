@@ -1,0 +1,10 @@
+﻿<MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12">
+            <MudTooltip Text="@GetToolTip("Ring Time")">
+                <MudNumericField @bind-Value="@RingTime" Label="Ring Time" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true"
+                                 RequiredError="Ring time is required!" Min="0" Adornment="Adornment.End" AdornmentText="Second" />
+            </MudTooltip>
+        </MudItem>
+    </MudGrid>
+</MudForm>

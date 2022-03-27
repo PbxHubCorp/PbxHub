@@ -1,0 +1,306 @@
+﻿@using PbxHub.Admin.Components.NumberRoutes
+@using PbxHub.Common.AutoAttendant
+@using PbxHub.Common.CallerIdPools
+@using PbxHub.Common.CallFlows
+@using PbxHub.Common.NumberRoutes
+@using PbxHub.Common.Shared
+@using PbxHub.Common.Users
+
+@page "/{ClientId:int}/numberroutes/{Id:int}"
+@page "/{ClientId:int}/numberroutes/new"
+
+@attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+<MudGrid>
+    <MudItem xs="12">
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.List"
+                   OnClick="GotoList">
+            List
+        </MudButton>
+    </MudItem>
+
+    <MudItem xs="12" Class="sub-content">
+        @if (IsProcessing)
+        {
+            <DataLoading />
+        }
+
+        <NumberRouteEdit NumberRouteModel="@NumberRoute"
+                         DestinationTypes="@DestinationTypes"
+                         ToolTips="@ToolTips"
+                         OnSelectNumber="SelectNumber"
+                         OnSelectCallerIdPool="SelectCallerIdPool"
+                         OnSelectFirstUser="SelectFirstUser"
+                         OnSelectUser="SelectUser"
+                         OnSelectAutoAttendant="SelectAutoAttendant"
+                         OnSelectCallFlow="SelectCallFlow"
+                         OnSaveNumberRoute="SaveNumberRoute"
+                         OnDiscardNumberRoute="DiscardNumberRoute" />
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Inject] private IClientsService ClientsService { get; set; }
+
+    [Inject] private INumberRoutesService NumberRoutesService { get; set; }
+
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Inject] private NavigationManager Nav { get; set; }
+
+    [CascadingParameter] public MainLayout Layout { get; set; }
+
+    [CascadingParameter] public Error Error { get; set; }
+
+    [Parameter] public int Id { get; set; }
+
+    [Parameter] public int ClientId { get; set; }
+
+    private bool IsEditPage { get => Id > 0; }
+    private NumberRoute NumberRoute { get; set; }
+    private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
+    private bool IsProcessing { get; set; }
+    private List<ToolTip> ToolTips { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        IsProcessing = true;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("NumberRoutes")).ToList();
+        await InitNumberRouteModel();
+        IsProcessing = false;
+    }
+
+    private async Task InitNumberRouteModel()
+    {
+        try
+        {
+            DestinationTypes = (await ClientsService.GetDestinationTypesAsync()).Data;
+
+            if (!IsEditPage)
+            {
+                NumberRoute = new NumberRoute();
+                return;
+            }
+
+            var response = await NumberRoutesService.GetNumberRouteAsync(Id);
+
+            if (response.Succeeded)
+            {
+                NumberRoute = response.Data;
+            }
+            else
+            {
+                await Layout.AddNotification(response.Error, NotificationType.Error);
+            }
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private void GotoList()
+    {
+        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/numberroutes");
+    }
+
+    private async Task SelectNumber()
+    {
+        List<long> numbers = new List<long>();
+        numbers.Add(NumberRoute.phoneNumber);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumbers"] = numbers, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectPhoneNumbersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        PhoneNumber number = (PhoneNumber)result.Data;
+        if (number != null)
+        {
+            NumberRoute.phoneNumber = number.phoneNumber1;
+        }
+        StateHasChanged();
+    }
+
+    private async Task SelectCallerIdPool()
+    {
+        List<int> CallerIdPoolIds = new List<int>();
+
+        if (NumberRoute.callerIdPool != null)
+        {
+            CallerIdPoolIds.Add(NumberRoute.callerIdPool.poolId);
+        }
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIdPoolIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        NumberRoute.callerIdPool = (CallerIdPool)result.Data;
+        StateHasChanged();
+    }
+
+    private async Task SelectFirstUser()
+    {
+        int userId = NumberRoute.userFirst != null ? NumberRoute.userFirst.id : 0;
+
+        List<int> userIds = new List<int>();
+        userIds.Add(userId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = userIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectFirstUsersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        UserLite userLite = (UserLite)result.Data;
+        if (userLite == null)
+        {
+            NumberRoute.userFirstName = "None";
+            NumberRoute.userFirst.id = 0;
+            NumberRoute.userFirst.firstName = null;
+            NumberRoute.userFirst.lastName = null;
+        }
+        else
+        {
+            NumberRoute.userFirstName = userLite.fullName;
+            NumberRoute.userFirst = userLite;
+        }
+        StateHasChanged();
+    }
+
+    private async Task SelectUser()
+    {
+        int userId = 0;
+
+        if (NumberRoute.destinationTypeName.ToLower() == "user")
+        {
+            userId = NumberRoute.destination.id;
+        }
+
+        List<int> UserIds = new List<int>();
+        UserIds.Add(userId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        User user = (User)result.Data;
+        NumberRoute.destinationName = user.fullName;
+        NumberRoute.destination.id = user.userId;
+        NumberRoute.destination.name = user.fullName;
+        StateHasChanged();
+    }
+
+    private async Task SelectAutoAttendant()
+    {
+        int autoAttendantId = 0;
+
+        if (NumberRoute.destinationTypeName.ToLower() == "autoattendant")
+        {
+            autoAttendantId = NumberRoute.destination.id;
+        }
+
+        List<int> autoAttendantIds = new List<int>();
+        autoAttendantIds.Add(autoAttendantId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        AutoAttendant attendant = (AutoAttendant)result.Data;
+        NumberRoute.destinationName = attendant.planName;
+        NumberRoute.destination.id = attendant.id;
+        NumberRoute.destination.name = attendant.planName;
+        StateHasChanged();
+    }
+
+    private async Task SelectCallFlow()
+    {
+        int callFlowId = 0;
+
+        if (NumberRoute.destination != null)
+        {
+            callFlowId = NumberRoute.destination.id;
+        }
+
+        List<int> callFlowIds = new List<int>();
+        callFlowIds.Add(callFlowId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = callFlowIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        CallFlow callFlow = (CallFlow)result.Data;
+        NumberRoute.destinationName = callFlow.name;
+        NumberRoute.destination.id = callFlow.id;
+        NumberRoute.destination.name = callFlow.name;
+        StateHasChanged();
+    }
+
+    private async Task SaveNumberRoute(NumberRoute numberRoute)
+    {
+        IsProcessing = true;
+        try
+        {
+            var response = IsEditPage
+                ? await NumberRoutesService.UpdateNumberRouteAsync(Id, numberRoute)
+                : await NumberRoutesService.CreateNumberRouteAsync(ClientId, numberRoute);
+
+            if (response.Succeeded)
+            {
+                NumberRoute = response.Data;
+                StateHasChanged();
+            }
+
+            await Layout.AddNotification(
+                response.Succeeded ? response.Message : response.Error,
+                response.Succeeded ? NotificationType.Success : NotificationType.Error);
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to save the number route.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+        IsProcessing = false;
+    }
+
+    private async Task DiscardNumberRoute()
+    {
+        IsProcessing = true;
+        await InitNumberRouteModel();
+        StateHasChanged();
+        IsProcessing = false;
+    }
+}

@@ -1,0 +1,36 @@
+﻿<MudMessageBox @ref="@MBox" Title="Delete Confirmation">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning"
+                 Color="Color.Warning"
+                 Size="Size.Small"
+                 Class="mr-1" />
+        @MessageText
+    </MessageContent>
+
+    <YesButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Error"
+                   StartIcon="@Icons.Material.Outlined.Delete">
+            Delete
+        </MudButton>
+    </YesButton>
+
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Cancel">
+            Cancel
+        </MudButton>
+    </CancelButton>
+</MudMessageBox>
+
+@code {
+    [Parameter] public MudMessageBox MBox { get; set; }
+
+    [Parameter] public string @MessageText { get; set; }
+
+    public Task<bool?> Show()
+    {
+        return MBox.Show();
+    }
+}
