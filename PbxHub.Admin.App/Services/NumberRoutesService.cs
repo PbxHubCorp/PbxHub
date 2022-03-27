@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using Microsoft.AspNetCore.WebUtilities;
+using PbxHub.Admin.App.Extensions;
 using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Routes;
 using PbxHub.Common.NumberRoutes;
@@ -14,6 +16,8 @@ namespace PbxHub.Admin.App.Services
     {
         public Task<Response<NumberRoute>> CreateNumberRouteAsync(
             int clientId, NumberRoute numberRoute);
+
+        Task<Response> CreateNumberRoutes(int clientId, BulkCreateNumberRouteModel numberRoutes);
 
         public Task<Response<NumberRoute>> GetNumberRouteAsync(
             int numberRouteId);
@@ -35,6 +39,12 @@ namespace PbxHub.Admin.App.Services
 
         public Task<Response> BulkAssignCallFlowAsync(
             int clientId, List<int> numberRouteIds, int id);
+
+        Task<Response<PagedList<PhoneNumber>>> GetDefaultEligiblePhoneNumbersAsync(int clientId,
+            ListParameters listParameters);
+
+        Task<Response<PagedList<PhoneNumber>>> GetCallerIdEligiblePhoneNumbersAsync(
+            int clientId, ListParameters listParameters, long callerId);
     }
 
     public class NumberRoutesService : INumberRoutesService
@@ -86,5 +96,27 @@ namespace PbxHub.Admin.App.Services
             int clientId, List<int> numberRouteIds, int callFlowId)
             => await _httpClient.PutJsonAsync<Response>(
                 NumberRoutesEndpoints.BulkAssignCallFlow(clientId, callFlowId), numberRouteIds);
+
+        public async Task<Response> CreateNumberRoutes(int clientId, BulkCreateNumberRouteModel numberRoutes)
+            => await _httpClient.PostJsonAsync<Response>(NumberRoutesEndpoints.CreateMultipleNumberRoutes(clientId),
+                numberRoutes);
+
+        public async Task<Response<PagedList<PhoneNumber>>> GetDefaultEligiblePhoneNumbersAsync(
+            int clientId, ListParameters listParameters)
+            => await _httpClient.GetJsonAsync<Response<PagedList<PhoneNumber>>>(
+                QueryHelpers.AddQueryString(NumberRoutesEndpoints.GetEligibleDefaultRouteNumbers(clientId),
+                    listParameters.ToQueryParameters()));
+
+        public async Task<Response<PagedList<PhoneNumber>>> GetCallerIdEligiblePhoneNumbersAsync(
+            int clientId, ListParameters listParameters, long callerId)
+        {
+            var queryParameters = listParameters.ToQueryParameters();
+            queryParameters.Add("callerId", callerId.ToString());
+
+            var requestUri =
+                QueryHelpers.AddQueryString(NumberRoutesEndpoints.GetEligibleCallerIdRouteNumbers(clientId),
+                    queryParameters);
+            return await _httpClient.GetJsonAsync<Response<PagedList<PhoneNumber>>>(requestUri);
+        }
     }
 }

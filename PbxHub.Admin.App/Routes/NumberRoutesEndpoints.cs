@@ -22,6 +22,12 @@ namespace PbxHub.Admin.App.Routes
             $"{ApiUrlBase}/EligiblePhoneNumbers/{clientId}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
 
+        public static string GetEligibleDefaultRouteNumbers(int clientId)
+            => $"{ApiUrlBase}/NumberRoutes/{clientId}/DefaultRoutes";
+
+        public static string GetEligibleCallerIdRouteNumbers(int clientId)
+         => $"{ApiUrlBase}/NumberRoutes/{clientId}/CallerIdRoutes";
+
         public static string GetEligibleFirstUsers(int clientId, ListParameters param) =>
             $"{ApiUrlBase}/EligibleFirstUsers/{clientId}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
@@ -31,5 +37,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string BulkAssignCallFlow(int clientId, int callFlowId) =>
             $"{ApiUrlBase}/AssignCallFlow/{clientId}/{callFlowId}";
+
+        public static string CreateMultipleNumberRoutes(int clientId) => $"{ApiUrlBase}/{clientId}/CreateMultiple";
     }
 }
