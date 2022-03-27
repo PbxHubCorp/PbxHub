@@ -11,6 +11,12 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Common", "PbxHub.Com
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Admin.Components", "PbxHub.Admin.Components\PbxHub.Admin.Components.csproj", "{F554D0E3-5E24-4530-BE09-09C1321068FE}"
 EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHubApi", "PbxHubApi\PbxHubApi.csproj", "{89AC8FF0-06B7-4B3B-8285-A90F1DD7470A}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHubApi.Common", "PbxHubApi.Common\PbxHubApi.Common.csproj", "{A7783DAA-9AC6-44BB-AF68-93EFD0854744}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHubApi.Database", "PbxHubApi.Database\PbxHubApi.Database.csproj", "{6DB53B53-19E5-435D-A20D-DB81CA2A729A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -33,6 +39,18 @@ Global
 		{F554D0E3-5E24-4530-BE09-09C1321068FE}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{F554D0E3-5E24-4530-BE09-09C1321068FE}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{F554D0E3-5E24-4530-BE09-09C1321068FE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89AC8FF0-06B7-4B3B-8285-A90F1DD7470A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89AC8FF0-06B7-4B3B-8285-A90F1DD7470A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89AC8FF0-06B7-4B3B-8285-A90F1DD7470A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89AC8FF0-06B7-4B3B-8285-A90F1DD7470A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A7783DAA-9AC6-44BB-AF68-93EFD0854744}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7783DAA-9AC6-44BB-AF68-93EFD0854744}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7783DAA-9AC6-44BB-AF68-93EFD0854744}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7783DAA-9AC6-44BB-AF68-93EFD0854744}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6DB53B53-19E5-435D-A20D-DB81CA2A729A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6DB53B53-19E5-435D-A20D-DB81CA2A729A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6DB53B53-19E5-435D-A20D-DB81CA2A729A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6DB53B53-19E5-435D-A20D-DB81CA2A729A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
