@@ -182,10 +182,39 @@ namespace PbxHubApi.Services
                     }
                 }
 
+                if (phoneUserDto.LicenseType != null && phoneUserDto.LicenseType.id == 0)
+                {
+                    phoneUserDto.LicenseType.id = 3;
+                }
+                else
+                {
+                    phoneUserDto.LicenseType = new LicenseType
+                    {
+                        id = 3
+                    };
+                }
+
+                if (phoneUserDto.RingTime is 0)
+                {
+                    phoneUserDto.RingTime = 35;
+                }
+
+               
+
                 var phoneUser = UserDto.NewUser(phoneUserDto);
                 phoneUser.ClientId = clientId;
                 
-                phoneUser.CallerId = phoneUserDto.CallerId == 0 ? default : phoneUserDto.CallerId.ToString();
+                phoneUser.CallerId = phoneUserDto.CallerId == 0 ? await _context.Clients
+                    .Where(x => x.ClientId == clientId)
+                    .Select(x => x.CallerId)
+                    .FirstOrDefaultAsync() :
+                    phoneUserDto.CallerId.ToString();
+
+                phoneUser.CallerIdname = await _context.Clients
+                    .Where(x => x.ClientId == clientId)
+                    .Select(x => x.CallerIdname)
+                    .FirstOrDefaultAsync();
+
                 if (phoneUserDto.CallerIdPool != null)
                 {
                     var cidpool = await _context.NumberPoolNames.FindAsync(phoneUserDto.CallerIdPool.PoolId);
