@@ -261,3 +261,7 @@ app {
 .action-button {
     width: 100px;
 }
+
+.portal {
+    width: 0px;
+}
