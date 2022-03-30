@@ -281,7 +281,15 @@
             if (response.Succeeded)
             {
                 NumberRoute = response.Data;
-                StateHasChanged();
+
+                if (IsEditPage)
+                {
+                    StateHasChanged();
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/numberroutes/{NumberRoute.numberRouteId}");
+                }
             }
 
             await Layout.AddNotification(
