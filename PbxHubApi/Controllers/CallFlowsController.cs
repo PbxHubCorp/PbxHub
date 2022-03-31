@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using PbxHub.Shared.Wrappers;
 using PbxHubApi.Services;
-using PbxHubApi.Wrappers;
 using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.SharedModels;
 

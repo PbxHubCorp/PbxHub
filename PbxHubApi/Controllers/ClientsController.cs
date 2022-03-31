@@ -7,7 +7,6 @@ using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
-using PbxHubApi.Wrappers;
 using PbxHubApi.Common.ClientModels;
 using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Common.AutoAttendantModels;

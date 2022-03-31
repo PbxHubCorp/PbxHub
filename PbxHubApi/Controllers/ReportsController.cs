@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
 using PbxHub.Shared.Wrappers;
-using PbxHubApi.Wrappers;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Common.ReportingModels;

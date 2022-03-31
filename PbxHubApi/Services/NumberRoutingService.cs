@@ -11,7 +11,6 @@ using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 using PbxHubApi.Helpers;
-using PbxHubApi.Wrappers;
 using Serilog;
 
 namespace PbxHubApi.Services

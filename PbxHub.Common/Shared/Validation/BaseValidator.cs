@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Xml.Schema;
 using FluentValidation;
 
 namespace PbxHub.Common.Shared.Validation
