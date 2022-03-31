@@ -101,7 +101,14 @@
             if (response.Succeeded)
             {
                 MonitorStorageLocation = response.Data;
-                StateHasChanged();
+                if (IsEditPage)
+                {
+                    StateHasChanged();
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}locations/{MonitorStorageLocation.monitorStorageLocationId}");
+                }
             }
 
             await Layout.AddNotification(
