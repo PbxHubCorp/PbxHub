@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.CampaignsModels;
 using PbxHubApi.Repositories;
 using PbxHubApi.Wrappers;

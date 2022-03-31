@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
 using PbxHub.Admin.App.Routes;
-using PbxHub.Admin.App.Wrapped;
 using PbxHub.Common.MonitorStorageLocations;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.PbxServers;
 using PbxHub.Common.StaticPeers;
 using PbxHub.Common.Shared;
+using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Services
 {

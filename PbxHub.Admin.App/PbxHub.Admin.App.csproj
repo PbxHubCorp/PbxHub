@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PbxHub.Admin.Components\PbxHub.Admin.Components.csproj" />
+    <ProjectReference Include="..\PbxHub.Shared\PbxHub.Shared.csproj" />
   </ItemGroup>
 
 

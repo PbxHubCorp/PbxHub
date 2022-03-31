@@ -2,7 +2,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
-using PbxHub.Admin.App.Wrapped;
+using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Extensions
 {

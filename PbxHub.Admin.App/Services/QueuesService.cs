@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
-using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Routes;
 using PbxHub.Common.Queues;
 using PbxHub.Common.Users;
 using PbxHub.Common.Shared;
+using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Services
 {

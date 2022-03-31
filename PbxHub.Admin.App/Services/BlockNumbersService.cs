@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Net.Http;
-using PbxHub.Admin.App.Wrapped;
 using PbxHub.Admin.App.Routes;
 using PbxHub.Common.BlockNumber;
+using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Services
 {
