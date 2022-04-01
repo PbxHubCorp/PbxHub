@@ -7,6 +7,7 @@ using MudBlazor;
 using PbxHub.Admin.App.Services;
 using PbxHub.Common.Users;
 using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Components.Shared
 {
@@ -43,7 +44,7 @@ namespace PbxHub.Admin.App.Components.Shared
             {
                 PageNumber = state.Page + 1,
                 PageSize = state.PageSize,
-                SearchTerm = _searchText
+                SearchText = _searchText
             };
 
             try

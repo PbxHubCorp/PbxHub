@@ -1,17 +1,17 @@
-﻿namespace PbxHubApi.Common.SharedModels
+﻿namespace PbxHub.Shared
 {
     public class ListParameters
     {
-        protected virtual int _maxPageSize { get; set; } = 100;
+        protected virtual int MaxPageSize { get; set; } = 100;
     
         public virtual int PageNumber { get; set; } = 1;
         
-        protected virtual int _pageSize { get; set; } = 10;
+        protected virtual int PageSizeDefault { get; set; } = 10;
         
         public int PageSize
         {
-            get => _pageSize;
-            set => _pageSize = (value > _maxPageSize) ? _maxPageSize : value;
+            get => PageSizeDefault;
+            set => PageSizeDefault = (value > MaxPageSize) ? MaxPageSize : value;
         }
         
         public string SearchText { get; set; }

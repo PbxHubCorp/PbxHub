@@ -1,4 +1,4 @@
-﻿using PbxHub.Common.Shared;
+﻿using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Routes
 {
@@ -9,7 +9,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetList(ListParameters param) =>
             $"{ApiUrlBase}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string Create() =>
             $"{ApiUrlBase}";
@@ -30,7 +30,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetList(ListParameters param) =>
             $"{ApiUrlBase}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string Create() =>
             $"{ApiUrlBase}";
@@ -55,7 +55,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetList(ListParameters param) =>
             $"{ApiUrlBase}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string Create() =>
             $"{ApiUrlBase}";
@@ -80,7 +80,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetList(ListParameters param) =>
             $"{ApiUrlBase}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string Create() =>
             $"{ApiUrlBase}";

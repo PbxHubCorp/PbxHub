@@ -1,8 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
-using PbxHubApi.Common.SharedModels;
 
-namespace PbxHubApi.Helpers
+namespace PbxHub.Shared
 {
     public static class ListUtilities
     {

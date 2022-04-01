@@ -1,4 +1,4 @@
-﻿using PbxHub.Common.Shared;
+﻿using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Routes
 {
@@ -8,7 +8,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetUsers(ListParameters param) =>
             $"{ApiUrlBase}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string Create(int clientId) =>
             $"{ApiUrlBase}/{clientId}";
@@ -24,6 +24,6 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetUserQueues(int userId, ListParameters param) =>
             $"{ApiUrlBase}/Queues/{userId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
     }
 }

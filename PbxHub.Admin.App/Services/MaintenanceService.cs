@@ -7,7 +7,7 @@ using PbxHub.Common.MonitorStorageLocations;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.PbxServers;
 using PbxHub.Common.StaticPeers;
-using PbxHub.Common.Shared;
+using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Services

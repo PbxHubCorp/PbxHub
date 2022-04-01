@@ -6,6 +6,7 @@ using PbxHub.Admin.App.Routes;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.Shared;
 using PbxHub.Common.Sounds;
+using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Services

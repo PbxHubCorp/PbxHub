@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.Components.Reporting
 {
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.Reporting
                 {
                     PageNumber = state.Page + 1,
                     PageSize = state.PageSize,
-                    SearchTerm = SearchText
+                    SearchText = SearchText
                 }
             );
 

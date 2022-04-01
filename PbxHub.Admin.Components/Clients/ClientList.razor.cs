@@ -6,6 +6,7 @@ using MudBlazor;
 using PbxHub.Common.Clients;
 using PbxHub.Common.ToolTip;
 using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.Components.Clients
 {
@@ -71,7 +72,7 @@ namespace PbxHub.Admin.Components.Clients
                 {
                     PageNumber = state.Page + 1,
                     PageSize = state.PageSize,
-                    SearchTerm = SearchText
+                    SearchText = SearchText
                 }
             );
 

@@ -1,4 +1,5 @@
 ﻿using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Routes
 {
@@ -26,11 +27,11 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetDigitRoutes(int autoAttendantId, ListParameters param) =>
             $"{ApiUrlBase}/DigitRoutes/{autoAttendantId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string GetTemplateDigitRoutes(ListParameters param) =>
             $"{ApiUrlBase}/TemplateDigitRoutes" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string UpdateDigitRoutes(int autoAttendantId) =>
             $"{ApiUrlBase}/UpdateDigitRoutes/{autoAttendantId}";

@@ -1,4 +1,4 @@
-﻿using PbxHub.Common.Shared;
+﻿using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Routes
 {
@@ -29,11 +29,11 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetMembers(int queueId, ListParameters param) =>
             $"{QueuesMembersApiUrlBase}/{queueId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string GetEligibleMembers(int queueId, ListParameters param) =>
             $"{QueuesApirUrlBase}/EligibleMembers/{queueId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string AddMember(int queueId) =>
             $"{QueuesMembersApiUrlBase}/{queueId}";
@@ -46,11 +46,11 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetSupervisors(int queueId, ListParameters param) =>
             $"{QueuesSupervisorsApiUrlBase}/{queueId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string GetEligibleSupervisors(int queueId, ListParameters param) =>
             $"{QueuesApirUrlBase}/EligibleSupervisors/{queueId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string AddSupervisor(int queueId) =>
             $"{QueuesSupervisorsApiUrlBase}/{queueId}";

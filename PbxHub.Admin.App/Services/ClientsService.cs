@@ -14,6 +14,7 @@ using PbxHub.Common.Queues;
 using PbxHub.Common.Shared;
 using PbxHub.Common.Sounds;
 using PbxHub.Common.Users;
+using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Services
