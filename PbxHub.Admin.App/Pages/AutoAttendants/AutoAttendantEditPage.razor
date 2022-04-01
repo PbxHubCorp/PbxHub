@@ -184,25 +184,28 @@
             if (response.Succeeded)
             {
                 AutoAttendant = response.Data;
-                StateHasChanged();
+
+                if (IsEditPage)
+                {
+                    StateHasChanged();
+                }
+                else
+                {
+                    var response1 = await AutoAttendantsService.UpdateDigitRoutesAsync(AutoAttendant.id, DigitRoutes);
+
+                    if (response1.Succeeded)
+                    {
+                        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
+                    }
+
+                    await Layout.AddNotification(response1.Succeeded ? response1.Message : response1.Error,
+                        response1.Succeeded ? NotificationType.Success : NotificationType.Error);
+                }
             }
 
             await Layout.AddNotification(
                 response.Succeeded ? response.Message : response.Error,
                 response.Succeeded ? NotificationType.Success : NotificationType.Error);
-
-            if (!IsEditPage)
-            {
-                var response1 = await AutoAttendantsService.UpdateDigitRoutesAsync(AutoAttendant.id, DigitRoutes);
-
-                if (response1.Succeeded)
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/autoattendants/{AutoAttendant.id}");
-                }
-
-                await Layout.AddNotification(response1.Succeeded ? response1.Message : response1.Error,
-                    response1.Succeeded ? NotificationType.Success : NotificationType.Error);
-            }
         }
         catch (Exception ex)
         {

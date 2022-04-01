@@ -75,8 +75,11 @@ namespace PbxHub.Admin.App.Routes
         public static string GetDestinationTypes() =>
             $"{ApiUrlBase}/DestinationTypes";
 
-        public static string GetPbxTimeZones(ListParameters param) =>
-            $"{ApiUrlBase}/PbxTimeZones" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";        
+        public static string GetPbxTimeZones(ListParameters param)
+        {
+            return param is null
+                ? $"{ApiUrlBase}/PbxTimeZones"
+                : $"{ApiUrlBase}/PbxTimeZones" + $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+        }
     }
 }

@@ -74,13 +74,21 @@
                 : DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ss");
 
             var response = IsEditPage
-            ? await BlockNumbersService.UpdateBlockNumberAsync(Id, blockNumber)
-            : await BlockNumbersService.CreateBlockNumberAsync(ClientId, blockNumber);
+                ? await BlockNumbersService.UpdateBlockNumberAsync(Id, blockNumber)
+                : await BlockNumbersService.CreateBlockNumberAsync(ClientId, blockNumber);
 
             if (response.Succeeded)
             {
                 BlockNumber = response.Data;
-                StateHasChanged();
+
+                if (IsEditPage)
+                {
+                    StateHasChanged();
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/blocknumbers/{BlockNumber.id}");
+                }
             }
 
             await Layout.AddNotification(

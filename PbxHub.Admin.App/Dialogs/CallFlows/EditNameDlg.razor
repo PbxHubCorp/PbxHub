@@ -56,7 +56,7 @@
         IsProcessing = true;
         try
         {
-            var res = (await ClientsService.GetTimeZonesAsync(new ListParameters()));
+            var res = (await ClientsService.GetTimeZonesAsync());
 
             if (res.Succeeded)
             {
