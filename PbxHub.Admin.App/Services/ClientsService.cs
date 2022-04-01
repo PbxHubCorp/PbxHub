@@ -66,8 +66,11 @@ namespace PbxHub.Admin.App.Services
             int clientId);
 
         public Task<Response<List<DestinationType>>> GetDestinationTypesAsync();
+
         public Task<PagedResponse<List<PbxTimeZone>>> GetTimeZonesAsync(
             ListParameters param);
+
+        public Task<Response<List<PbxTimeZone>>> GetTimeZonesAsync();
     }
 
     public class ClientsService : IClientsService
@@ -167,5 +170,8 @@ namespace PbxHub.Admin.App.Services
             ListParameters param)
             => await _httpClient.GetJsonAsync<PagedResponse<List<PbxTimeZone>>>(
                 ClientsEndpoints.GetPbxTimeZones(param));
+
+        public async Task<Response<List<PbxTimeZone>>> GetTimeZonesAsync()
+            => await _httpClient.GetJsonAsync<Response<List<PbxTimeZone>>>(ClientsEndpoints.GetPbxTimeZones(null));
     }
 }
