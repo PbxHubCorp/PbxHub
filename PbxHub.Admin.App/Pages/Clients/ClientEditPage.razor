@@ -107,8 +107,16 @@
             if (response.Succeeded)
             {
                 Client = response.Data;
-                StateHasChanged();
                 await Layout.LoadClients(ClientId);
+
+                if (IsEditPage)
+                {
+                    StateHasChanged();
+                }
+                else
+                {
+                    Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
+                }
             }
 
             await Layout.AddNotification(
