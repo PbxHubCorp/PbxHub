@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Filters;
 using PbxHubApi.Services;
-using PbxHubApi.Wrappers;
 
 namespace PbxHubApi.Helpers
 {

@@ -1,6 +1,6 @@
 ﻿using System.Text.RegularExpressions;
 
-namespace PbxHub.Common.Shared
+namespace PbxHub.Shared
 {
     public static class PhoneNumberUtils
     {

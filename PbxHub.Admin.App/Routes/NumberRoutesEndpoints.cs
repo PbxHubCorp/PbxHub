@@ -1,4 +1,4 @@
-﻿using PbxHub.Common.Shared;
+﻿using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Routes
 {
@@ -20,7 +20,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetEligiblePhoneNumbers(int clientId, ListParameters param) =>
             $"{ApiUrlBase}/EligiblePhoneNumbers/{clientId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string GetEligibleDefaultRouteNumbers(int clientId)
             => $"{ApiUrlBase}/NumberRoutes/{clientId}/DefaultRoutes";
@@ -30,7 +30,7 @@ namespace PbxHub.Admin.App.Routes
 
         public static string GetEligibleFirstUsers(int clientId, ListParameters param) =>
             $"{ApiUrlBase}/EligibleFirstUsers/{clientId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
         public static string BulkAssignCallerIdPool(int clientId, int callerIdPoolId) =>
             $"{ApiUrlBase}/AssignCallerIdPool/{clientId}/{callerIdPoolId}";

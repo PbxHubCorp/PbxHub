@@ -12,6 +12,7 @@ using PbxHub.Common.CallFlows;
 using PbxHub.Common.NumberRoutes;
 using PbxHub.Common.ToolTip;
 using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Pages.NumberRoutes
 {
@@ -101,7 +102,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
                 {
                     PageNumber = state.Page + 1,
                     PageSize = state.PageSize,
-                    SearchTerm = SearchText
+                    SearchText = SearchText
                 }
             );
 

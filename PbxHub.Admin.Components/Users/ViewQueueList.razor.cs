@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.Queues;
 using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.Components.Users
 {
@@ -47,7 +48,7 @@ namespace PbxHub.Admin.Components.Users
                 {
                     PageNumber = state.Page + 1,
                     PageSize = state.PageSize,
-                    SearchTerm = SearchText
+                    SearchText = SearchText
                 }
             );
 

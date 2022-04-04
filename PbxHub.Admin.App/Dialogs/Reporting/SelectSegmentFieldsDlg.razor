@@ -1,5 +1,6 @@
 ﻿@using PbxHub.Admin.Components.Reporting
 @using PbxHub.Common.Reporting
+@using PbxHub.Shared
 
 <MudDialog>
     <TitleContent>
@@ -62,10 +63,10 @@
         {
             FieldValues = Enum.GetNames<SegmentFieldType>().ToList();
 
-            if (string.IsNullOrEmpty(param.SearchTerm) == false)
+            if (string.IsNullOrEmpty(param.SearchText) == false)
             {
                 FieldValues = FieldValues
-                    .FindAll(x => x.ToLower().Contains(param.SearchTerm.ToLower()));
+                    .FindAll(x => x.ToLower().Contains(param.SearchText.ToLower()));
             }
 
             TotalItems = FieldValues.Count;

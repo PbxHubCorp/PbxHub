@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Services;
-using PbxHubApi.Wrappers;
 using PbxHubApi.Common.QueueModels;
 
 namespace PbxHubApi.Controllers

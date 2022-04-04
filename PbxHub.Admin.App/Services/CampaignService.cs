@@ -1,11 +1,11 @@
 ﻿using Microsoft.AspNetCore.Components;
 using PbxHub.Common.Campaigns;
-using PbxHub.Admin.App.Wrapped;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using PbxHub.Admin.App.Extensions;
 using PbxHub.Admin.App.Routes;
+using PbxHub.Shared.Wrappers;
 
 namespace PbxHub.Admin.App.Services
 {

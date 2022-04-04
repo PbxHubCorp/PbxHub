@@ -1,5 +1,5 @@
 ﻿using MudBlazor;
-using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Helpers
 {
@@ -10,7 +10,7 @@ namespace PbxHub.Admin.App.Helpers
             {
                 PageNumber = state.Page + 1,
                 PageSize = state.PageSize,
-                SearchTerm = searchText
+                SearchText = searchText
             };
     }
 }

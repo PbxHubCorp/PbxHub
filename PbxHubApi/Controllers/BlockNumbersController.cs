@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
-using PbxHubApi.Wrappers;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Services;
 using PbxHubApi.Common.CallBlockingModels;
 

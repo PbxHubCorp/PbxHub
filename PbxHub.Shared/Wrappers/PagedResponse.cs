@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace PbxHub.Admin.App.Wrapped
+namespace PbxHub.Shared.Wrappers
 {
     public class PagedResponse<T> : Response<T>
     {

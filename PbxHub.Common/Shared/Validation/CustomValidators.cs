@@ -1,4 +1,5 @@
 using FluentValidation;
+using PbxHub.Shared;
 
 namespace PbxHub.Common.Shared.Validation
 {

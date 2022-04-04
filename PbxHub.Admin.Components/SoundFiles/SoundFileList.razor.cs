@@ -6,6 +6,7 @@ using MudBlazor;
 using PbxHub.Common.Sounds;
 using PbxHub.Common.ToolTip;
 using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.Components.SoundFiles
 {
@@ -77,7 +78,7 @@ namespace PbxHub.Admin.Components.SoundFiles
                 {
                     PageNumber = state.Page + 1,
                     PageSize = state.PageSize,
-                    SearchTerm = SearchText
+                    SearchText = SearchText
                 }
             );
 

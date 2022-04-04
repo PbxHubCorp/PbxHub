@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using PbxHub.Common.Shared;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Extensions
 {
@@ -10,7 +10,7 @@ namespace PbxHub.Admin.App.Extensions
             {
                 ["pageNumber"] = listParameters.PageNumber.ToString(),
                 ["pageSize"] = listParameters.PageSize.ToString(),
-                ["searchText"] = listParameters.SearchTerm
+                ["searchText"] = listParameters.SearchText
             };
     }
 }

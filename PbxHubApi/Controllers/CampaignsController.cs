@@ -2,12 +2,11 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.CampaignsModels;
-using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
-using PbxHubApi.Wrappers;
 
 namespace PbxHubApi.Controllers
 {

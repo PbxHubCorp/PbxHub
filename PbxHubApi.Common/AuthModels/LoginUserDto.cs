@@ -1,5 +1,4 @@
-﻿using System;
-using PbxHubApi.Database.PbxModels;
+﻿using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.AuthModels
 {

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace PbxHubApi.Wrappers
+namespace PbxHub.Shared.Wrappers
 {
     public class PagedList<T>
     {
