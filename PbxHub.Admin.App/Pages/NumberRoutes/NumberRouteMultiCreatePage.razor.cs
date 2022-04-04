@@ -176,7 +176,7 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         {
             var userIds = new List<int> {_model.UserFirst.id};
       
-            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["UserIds"] = userIds, ["IsMultiple"] = false };
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = userIds, ["IsMultiple"] = false };
             var dialog = DialogService.Show<SelectFirstUsersDlg>(null, parameters, DefaultDialogOptions);
             var result = await dialog.Result;
 
