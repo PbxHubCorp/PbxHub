@@ -79,7 +79,7 @@ namespace PbxHub.Admin.App.Routes
         {
             return param is null
                 ? $"{ApiUrlBase}/PbxTimeZones"
-                : $"{ApiUrlBase}/PbxTimeZones" + $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchTerm}";
+                : $"{ApiUrlBase}/PbxTimeZones" + $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
         }
     }
 }
