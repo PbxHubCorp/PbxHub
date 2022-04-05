@@ -514,8 +514,6 @@ namespace PbxHubApi.Database.Contexts.SqlServer
                 entity.HasKey(e => e.UserId)
                     .HasName("PK_Phone");
 
-                entity.Property(e => e.AuthToken).IsUnicode(false);
-
                 entity.Property(e => e.CallerId).IsUnicode(false);
 
                 entity.Property(e => e.CallerIdname).IsUnicode(false);
@@ -551,6 +549,10 @@ namespace PbxHubApi.Database.Contexts.SqlServer
                 entity.Property(e => e.UserKey).HasDefaultValueSql("(newid())");
 
                 entity.Property(e => e.VoicemailDialPlan).HasDefaultValueSql("('82199EE6-2388-483A-9517-D9512E60EF19')");
+
+                entity.Property(e => e.CallForwardDialPlan).HasDefaultValueSql("('5552B95E-3C10-42E5-BC1E-19CE53B54769')");
+
+                entity.Property(e => e.CallForwardEnabled).HasDefaultValueSql("((0))");
             });
 
             modelBuilder.Entity<PhoneUserHold>(entity =>

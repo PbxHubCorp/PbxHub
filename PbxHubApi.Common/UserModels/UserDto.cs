@@ -29,6 +29,8 @@ namespace PbxHubApi.Common.UserModels
         public bool PortalLocked { get; set; }
         public long CallerId { get; set; }
         public CallerIdPool CallerIdPool { get; set; }
+      //public string CallForwardDestinationName { get; set; }
+      //public bool CallForwardDestinationId { get; set; }
 
         public static UserDto ToDto(PhoneUser p) =>
             new UserDto
@@ -36,7 +38,6 @@ namespace PbxHubApi.Common.UserModels
                 FirstName = p.FirstName,
                 LastName = p.LastName,
                 VoiceMailEmail = p.Email,
-                AuthLevel = p.AuthLevel,
                 Extension = p.Extension,
                 RingTime = p.RingTime,
                 SipUserName = p.UserKey,
@@ -59,7 +60,6 @@ namespace PbxHubApi.Common.UserModels
             u.FirstName = p.FirstName;
             u.LastName = p.LastName;
             u.Email = p.VoiceMailEmail;
-            u.AuthLevel = p.AuthLevel;
             u.Extension = (int)p.Extension;
             u.RingTime = p.RingTime;
             u.UserKey = (Guid)p.SipUserName;
@@ -81,7 +81,6 @@ namespace PbxHubApi.Common.UserModels
                 FirstName = p.FirstName,
                 LastName = p.LastName,
                 Email = p.VoiceMailEmail,
-                AuthLevel = p.AuthLevel,
                 Extension = (int)p.Extension,
                 RingTime = p.RingTime,
                 UserKey = (Guid)p.SipUserName,
@@ -101,7 +100,6 @@ namespace PbxHubApi.Common.UserModels
                 FirstName = p.FirstName,
                 LastName = p.LastName,
                 Email = p.VoiceMailEmail,
-                AuthLevel = p.AuthLevel,
                 Extension = p.Extension ?? 0,
                 RingTime = p.RingTime,
                 UserKey = Guid.NewGuid(),

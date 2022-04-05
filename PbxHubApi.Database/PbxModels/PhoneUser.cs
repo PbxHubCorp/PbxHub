@@ -63,12 +63,9 @@ namespace PbxHubApi.Database.PbxModels
         public bool DndEnabled { get; set; }
         [Required]
         public bool? DndAllowed { get; set; }
-        public int AuthLevel { get; set; }
-        [StringLength(50)]
-        public string AuthToken { get; set; }
-        [Column(TypeName = "datetime")]
-        public DateTime? AuthExpire { get; set; }
         public int LicenseType { get; set; }
         public bool Archive { get; set; }
+        public Guid CallForwardDialPlan { get; set; }
+        public bool CallForwardEnabled { get; set; }
     }
 }
