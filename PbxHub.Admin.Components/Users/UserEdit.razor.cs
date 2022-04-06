@@ -58,6 +58,7 @@ namespace PbxHub.Admin.Components.Users
         private bool IsShowPassword { get; set; }
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+        private bool IsLowUser { get; set; }
 
         protected override Task OnParametersSetAsync()
         {
@@ -66,6 +67,12 @@ namespace PbxHub.Admin.Components.Users
                 UserModel.licenseType = LicenseTypes.Find(
                     x => String.Equals(x.name, "LowLevel", StringComparison.InvariantCultureIgnoreCase));
             }
+
+            if (UserModel != null)
+            {
+                IsLowUser = String.Equals(UserModel.licenseTypeName, "LowLevel", StringComparison.InvariantCultureIgnoreCase);
+            }
+
             return base.OnParametersSetAsync();
         }
 
