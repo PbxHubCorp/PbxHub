@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Threading.Tasks;
+﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components;
 using MudBlazor;
 using PbxHub.Common.Auth;
 using PbxHub.Common.Clients;
 using PbxHub.Common.ToolTip;
 
-namespace PbxHub.Admin.Components.Clients
+namespace PbxHub.Admin.App.Pages.Clients
 {
     public partial class ClientEdit
     {
