@@ -1,8 +1,7 @@
-﻿@using PbxHub.Admin.Components.Clients
-@using PbxHub.Common.Clients
-
-@page "/clients/{Id:int}"
+﻿@page "/clients/{Id:int}"
 @page "/clients/new"
+@using Microsoft.AspNetCore.Components
+@using System.ComponentModel.DataAnnotations
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
@@ -21,141 +20,167 @@
         {
             <DataLoading />
         }
-
-        <AuthorizeView Roles="@(UserRole.Administrator.ToString())">
-            <ClientEdit ClientModel="@Client"
-                        Permission="@UserRole.Administrator"
-                        ToolTips="@ToolTips"
-                        OnSaveClient="SaveClient"
-                        OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-
-        <AuthorizeView Roles="@(UserRole.CustomerService.ToString())">
-            <ClientEdit ClientModel="@Client"
-                        Permission="@UserRole.CustomerService"
-                        ToolTips="@ToolTips"
-                        OnSaveClient="SaveClient"
-                        OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-
-        <AuthorizeView Roles="@(UserRole.CustomerAdmin.ToString())">
-            <ClientEdit ClientModel="@Client"
-                        Permission="@UserRole.CustomerAdmin"
-                        ToolTips="@ToolTips"
-                        OnSaveClient="SaveClient"
-                        OnDiscardClient="DiscardClient" />
-        </AuthorizeView>
-    </MudItem>
-</MudGrid>
-
-@code {
-    [Inject] private IClientsService ClientsService { get; set; }
-
-    [Inject] private IToolTipService ToolTipService { get; set; }
-
-    [Inject] private NavigationManager Nav { get; set; }
-
-    [CascadingParameter] public Task<AuthenticationState> AuthenticationState { get; set; }
-
-    [CascadingParameter] public MainLayout Layout { get; set; }
-
-    [CascadingParameter] public Error Error { get; set; }
-
-    [Parameter] public int Id { get; set; }
-
-    private Client Client { get; set; }
-    private bool IsEditPage { get => Id > 0; }
-    private bool IsProcessing { get; set; }
-    private List<ToolTip> ToolTips { get; set; }
-    private int ClientId { get; set; }
-
-    protected override async Task OnParametersSetAsync()
-    {
-        IsProcessing = true;
-        await InitClient();
-        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
-
-        var AuthState = await AuthenticationState;
-        var user = AuthState.User;
-
-        ClientId = Int32.Parse(user.FindFirst("ClientId").Value);
-
-        if (user.IsInRole(UserRole.Administrator.ToString()) ||
-            user.IsInRole(UserRole.CustomerService.ToString()))
+        else
         {
-            ClientId = 0;
-        }
-
-        IsProcessing = false;
-    }
-
-    private void GotoList()
-    {
-        Nav.NavigateTo($"{Nav.BaseUri}clients");
-    }
-
-    private async Task SaveClient(Client client)
-    {
-        IsProcessing = true;
-        try
-        {
-            string message = string.Empty;
-            var response = IsEditPage
-                ? await ClientsService.UpdateClientAsync(Id, client)
-                : await ClientsService.CreateClientAsync(client);
-
-            if (response.Succeeded)
+            @if (Client != null)
             {
-                Client = response.Data;
-                await Layout.LoadClients(ClientId);
-
-                if (IsEditPage)
+                @if (Client.clientName != null)
                 {
-                    StateHasChanged();
+                    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@Client.clientName</MudText>
                 }
                 else
                 {
-                    Nav.NavigateTo($"{Nav.BaseUri}clients/{Client.clientId}");
+                    <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New Client</MudText>
                 }
-            }
 
-            await Layout.AddNotification(
-                response.Succeeded ? response.Message : response.Error,
-                response.Succeeded ? NotificationType.Success : NotificationType.Error);
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to save the client.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
+                <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
 
-    private async Task InitClient()
-    {
-        try
-        {
-            if (IsEditPage)
-            {
-                var response = await ClientsService.GetClientAsync(Id);
-                Client = response.Succeeded ? response.Data : new Client();
-            }
-            else
-            {
-                Client = new Client();
+                <MudCard Style="width:100%;">
+                    <MudCardContent>
+                        <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+                            <MudGrid Justify="Justify.Center">
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Client Name")">
+                                        <MudTextField @bind-Value="@Client.clientName" Label="Client Name" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly"
+                                              Required="true" RequiredError="Client name is required!" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Admin Email")">
+                                        <MudTextField @bind-Value="@Client.administratorEmail" Label="Admin Email" Margin="Margin.Dense" Variant="Variant.Outlined" Required="true" ReadOnly="@ReadOnly"
+                                              RequiredError="Admin email is required!" Validation="@(new EmailAddressAttribute() { ErrorMessage = "The email address is invalid" })" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Entry Date")">
+                                        <MudDatePicker PickerVariant="PickerVariant.Inline" Label="Entry Date" DateFormat="yyyy-MM-dd" InputVariant="Variant.Outlined" Margin="Margin.Dense"
+                                               Date="@ClientEntryDate.ToLocalTime()" Disabled="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Dedicated PBX")">
+                                        <MudTextField @bind-Value="@Client.dedicatedPbx" Label="Dedicated PBX" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Call Status Postback")">
+                                        <MudTextField @bind-Value="@Client.callStatusPostback" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Agent Status Postback")">
+                                        <MudTextField @bind-Value="@Client.agentStatusPostback" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Call Reporting History")">
+                                        <MudNumericField @bind-Value="@Client.callReportingHistory" Label="Call Reporting History" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                                 ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Call Recording History")">
+                                        <MudNumericField @bind-Value="@Client.callRecordingHistory" Label="Call Recording History" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                                 ReadOnly="@ReadOnly" Min="0" Max="365" Validation="@(new Func<int, string>(ValidateHistories))" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Max Dial Cpr")">
+                                        <MudNumericField @bind-Value="@Client.maxDialerCpr" Label="Max Dial Cpr" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Time Between Each DialQueue")">
+                                        <MudNumericField @bind-Value="@Client.timeBetweenEachDialerQueryInSeconds" Label="Time Between Each DialQueue" Margin="Margin.Dense" Min="0"
+                                                 ReadOnly="@ReadOnly" Variant="Variant.Outlined" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Parent Client")">
+                                        <MudTextField @bind-Value="@Client.parentClient" Label="Parent Client" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                              ReadOnly="@(ReadOnly || Permission != UserRole.Administrator)" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Advanced Users")">
+                                        <MudNumericField @bind-Value="@Client.advancedUsers" Label="Advanced Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Mid Level Users")">
+                                        <MudNumericField @bind-Value="@Client.midLevelUsers" Label="Mid Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                                <MudItem xs="12" sm="12" md="6">
+                                    <MudTooltip Text="@GetToolTip("Basic Level Users")">
+                                        <MudNumericField @bind-Value="@Client.basicLevelUsers" Label="Basic Level Users" Margin="Margin.Dense" Variant="Variant.Outlined" Min="0" ReadOnly="@ReadOnly" />
+                                    </MudTooltip>
+                                </MudItem>
+                            </MudGrid>
+                            <MudGrid Justify="Justify.Center">
+                                <MudItem xs="12" sm="8" md="6">
+                                    <MudGrid Justify="Justify.Center">
+                                        <MudItem xs="4">
+                                            <MudTooltip Text="@GetToolTip("TTS")">
+                                                <MudCheckBox @bind-Checked="@Client.tts" Label="TTS" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                            </MudTooltip>
+                                        </MudItem>
+                                        <MudItem xs="4">
+                                            <MudTooltip Text="@GetToolTip("Messaging")">
+                                                <MudCheckBox @bind-Checked="@Client.sms" Label="Messaging" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                            </MudTooltip>
+                                        </MudItem>
+                                        <MudItem xs="4">
+                                            <MudTooltip Text="@GetToolTip("Key Enabled")">
+                                                <MudCheckBox @bind-Checked="@Client.keyEnabled" Label="Key Enabled" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                            </MudTooltip>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudItem>
+                            </MudGrid>
+                            <MudGrid Justify="Justify.Center">
+                                <MudItem xs="12" sm="8" md="6">
+                                    <MudGrid Justify="Justify.Center">
+                                        <MudItem xs="4">
+                                            <MudTooltip Text="@GetToolTip("Reporting")">
+                                                <MudCheckBox @bind-Checked="@Client.reporting" Label="Reporting" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                            </MudTooltip>
+                                        </MudItem>
+                                        <MudItem xs="4">
+                                            <MudTooltip Text="@GetToolTip("Dialer")">
+                                                <MudCheckBox @bind-Checked="@Client.dialer" Label="Dialer" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                            </MudTooltip>
+                                        </MudItem>
+                                        <MudItem xs="4">
+                                            <MudTooltip Text="@GetToolTip("Call Recording")">
+                                                <MudCheckBox @bind-Checked="@Client.callRecording" Label="Call Recording" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                            </MudTooltip>
+                                        </MudItem>
+                                    </MudGrid>
+                                </MudItem>
+                            </MudGrid>
+                        </MudForm>
+                    </MudCardContent>
+                    <MudCardActions>
+                        <MudGrid Spacing="6" Justify="Justify.Center">
+                            <MudItem>
+                                <MudTooltip Text="@(GetToolTip("Submit Changes"))">
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" Disabled="@ReadOnly" OnClick="@(() => OnSubmitHandler())">
+                                        Submit Changes
+                                    </MudButton>
+                                </MudTooltip>
+                            </MudItem>
+                            <MudItem>
+                                <MudTooltip Text="@(GetToolTip("Discard Changes"))">
+                                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" Disabled="@ReadOnly" OnClick="@(() => DiscardClient())">
+                                        Discard Changes
+                                    </MudButton>
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+                    </MudCardActions>
+                </MudCard>
             }
         }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-    }
-
-    private async Task DiscardClient()
-    {
-        IsProcessing = true;
-        await InitClient();
-        IsProcessing = false;
-    }
-}
+    </MudItem>
+</MudGrid>
