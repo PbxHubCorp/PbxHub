@@ -12,6 +12,7 @@ using System.Linq;
 using System.Security.Principal;
 using System.Threading.Tasks;
 using MudBlazor;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Pages.Clients
 {
@@ -194,6 +195,28 @@ namespace PbxHub.Admin.App.Pages.Clients
             {
                 return tooltip.description;
             }
+        }
+
+        private async Task OnTtsCheckChanged(bool isChecked)
+        {
+            if (IsEditPage && Client.tts && !isChecked)
+            {
+                //they are attempting to disable tts - check that we can based on rules (autoattendants dont exist with tts)
+                //if above is true => show message that they need to update existing attendants to use sound file
+
+                var autoAttendantResponse = await ClientsService.GetAutoAttendantsAsync(Client.clientId, ListParameters.Indeterminate());
+                var ttsAttendantsExist =
+                    autoAttendantResponse.Data.Any(x => x.ttsForOpenGreeting || x.ttsForClosedGreeting);
+
+                if (ttsAttendantsExist)
+                {
+                    //TODO: alert or show message that cannot disable until attendants are fixed
+                    return;
+                }
+            }
+
+            //toggle model value
+            Client.tts = isChecked;
         }
     }
 }

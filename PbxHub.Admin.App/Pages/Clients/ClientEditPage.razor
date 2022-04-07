@@ -122,7 +122,7 @@
                                     <MudGrid Justify="Justify.Center">
                                         <MudItem xs="4">
                                             <MudTooltip Text="@GetToolTip("TTS")">
-                                                <MudCheckBox @bind-Checked="@Client.tts" Label="TTS" Color="Color.Info" ReadOnly="@ReadOnly" />
+                                                <MudCheckBox T="bool" Checked="@Client.tts" CheckedChanged="@(OnTtsCheckChanged)" Label="TTS" Color="Color.Info" ReadOnly="@ReadOnly" />
                                             </MudTooltip>
                                         </MudItem>
                                         <MudItem xs="4">
