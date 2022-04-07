@@ -1,13 +1,14 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using System.Collections.Generic;
-using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
 using PbxHub.Shared.Wrappers;
+using PbxHubApi.Common.QueueModels;
+using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
-using PbxHubApi.Common.UserModels;
-using PbxHubApi.Common.QueueModels;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -203,5 +204,14 @@ namespace PbxHubApi.Controllers
             var pagedResponse = PaginationHelper.CreatePagedReponse<QueueDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
+
+        /// <summary>
+        /// Returns a list of the destination types allowed for call forwarding
+        /// </summary>
+        /// <returns>OK(Response)</returns>
+        [HttpGet("/CallForwardDestinationTypes")]
+        public async Task<ActionResult<List<DestinationType>>> GetCallForwardDestinationTypes() =>
+            Ok(new Response<List<DestinationType>>(await _us.GetCallForwardDestinationTypes()));
+
     }
 }

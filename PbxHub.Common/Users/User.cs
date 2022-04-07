@@ -28,6 +28,7 @@ namespace PbxHub.Common.Users
         public bool portalLocked { get; set; }
         public long callerId { get; set; }
         public CallerIdPool callerIdPool { get; set; }
+        public CallForwarding CallForwarding { get; set; }
 
         public User()
         {
