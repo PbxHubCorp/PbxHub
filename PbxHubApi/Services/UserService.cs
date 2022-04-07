@@ -268,6 +268,7 @@ namespace PbxHubApi.Services
             var uservar = await _context.UserVariables
                 .Where(x => x.VariableName == "callforwarddestination" && x.UserId == phoneUserDto.UserId)
                 .FirstOrDefaultAsync();
+            phoneUser.CallForwardEnabled = phoneUserDto.CallForwarding.CallForwardingEnabled;
             switch ((DestinationTypes)phoneUserDto.CallForwarding.Destination.Type.id)
             {
                 case DestinationTypes.CallFlow:
@@ -294,10 +295,9 @@ namespace PbxHubApi.Services
                     else
                     {
                         uservar.VariableValue = $"dialplan;{callFlowKey}";
+                        _context.Entry(uservar).State = EntityState.Modified;
                     }
 
-                    await _context.SaveChangesAsync();
-                    phoneUser.CallForwardEnabled = true;
                     break;
                 case DestinationTypes.AutoAttendant:
                     var AutoAttendantKey = await _context.DialPlans
@@ -310,10 +310,11 @@ namespace PbxHubApi.Services
                         break;
                     }
 
-                    if (uservar is not null)
+                    if (uservar is null)
                     {
                         uservar = new UserVariable
                         {
+                            UserId = phoneUserDto.UserId,
                             VariableName = "callforwarddestination",
                             VariableValue = $"dialplan;{AutoAttendantKey}"
                         };
@@ -324,7 +325,6 @@ namespace PbxHubApi.Services
                         uservar.VariableValue = $"dialplan;{AutoAttendantKey}";
                         _context.Entry(uservar).State = EntityState.Modified;
                     }
-
                     break;
                 case DestinationTypes.User:
                     var UserKey = await _context.PhoneUsers
@@ -337,10 +337,11 @@ namespace PbxHubApi.Services
                         break;
                     }
                     phoneUser.CallForwardEnabled = true;
-                    if (uservar is not null)
+                    if (uservar is null)
                     {
                         uservar = new UserVariable
                         {
+                            UserId = phoneUserDto.UserId,
                             VariableName = "callforwarddestination",
                             VariableValue = $"user;{UserKey}"
                         };
@@ -356,7 +357,7 @@ namespace PbxHubApi.Services
                     phoneUser.CallForwardEnabled = false;
                     break;
             }
-
+            await _context.SaveChangesAsync();
             return phoneUser.CallForwardEnabled;
         }
 

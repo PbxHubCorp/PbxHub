@@ -115,21 +115,49 @@ else
                                       AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectCallerIdPoolHandler())" />
                     </MudTooltip>
                 </MudItem>
+                <MudItem xs="12" sm="6" md="6">
+                    <MudTooltip Text="@GetToolTip("Call Forward Destination Type")">
+                        <MudSelect T="string" Label="Call Forwarding Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                   ValueChanged="@((v) => OnTypeChangedHandler(v))" Value="UserModel.CallForwarding.Destination.type.name">
+                        @foreach (var type in DestinationTypes)
+                        {
+                            @if (type.name == "User" || type.name == "AutoAttendant" || type.name == "CallFlow")
+                            {
+                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                            }
+                        }
+                        </MudSelect>
+                    </MudTooltip>
+                </MudItem>
+                <MudItem xs="12" sm="6" md="6">
+                    <MudTooltip Text="@GetToolTip("Call Forward Destination Name")">
+                    @if (UserModel.CallForwarding.Destination.name.ToLower() != "unnasigned")
+                    {
+                        <MudTextField @bind-Value="@UserModel.CallForwarding.Destination.name" Label="Call Forwarding Destination Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                                      AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectDestinationHandler())" />
+                    }
+                    </MudTooltip>
+                </MudItem>
             </MudGrid>
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12" sm="8" md="6">
                     <MudGrid Justify="Justify.Center">
-                        <MudItem xs="4">
+                        <MudItem>
                             <MudTooltip Text="@GetToolTip("VoiceMail")">
                                 <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="VoiceMail" Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
-                        <MudItem xs="4">
+                        <MudItem>
                             <MudTooltip Text="@GetToolTip("Portal Locked")">
                                 <MudCheckBox @bind-Checked="@UserModel.portalLocked" Label="Portal Locked" Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
-                        <MudItem xs="4">
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Call Forwarding")">
+                                <MudCheckBox @bind-Checked="@UserModel.CallForwarding.CallForwardingEnabled" Label="Call Forwarding" Color="Color.Info" />
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
                             <MudTooltip Text="@GetToolTip("Enabled")">
                                 <MudCheckBox @bind-Checked="@UserModel.enabled" Label="Enabled" Color="Color.Info" />
                             </MudTooltip>
@@ -140,17 +168,17 @@ else
             <MudGrid Justify="Justify.Center">
                 <MudItem xs="12" sm="8" md="6">
                     <MudGrid Justify="Justify.Center">
-                        <MudItem xs="4">
+                        <MudItem>
                             <MudTooltip Text="@GetToolTip("FollowMe")">
                                 <MudCheckBox @bind-Checked="@UserModel.followMe" Label="FollowMe" Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
-                        <MudItem xs="4">
+                        <MudItem>
                             <MudTooltip Text="@GetToolTip("DND Allowed")">
                                 <MudCheckBox @bind-Checked="@UserModel.dndAllowed" Label="DND Allowed" Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
-                        <MudItem xs="4">
+                        <MudItem>
                             <MudTooltip Text="@GetToolTip("Record Calls")">
                                 <MudCheckBox @bind-Checked="@UserModel.recordCalls" Label="Record Calls" Color="Color.Info" />
                             </MudTooltip>

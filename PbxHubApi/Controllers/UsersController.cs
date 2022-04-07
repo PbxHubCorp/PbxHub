@@ -209,7 +209,7 @@ namespace PbxHubApi.Controllers
         /// Returns a list of the destination types allowed for call forwarding
         /// </summary>
         /// <returns>OK(Response)</returns>
-        [HttpGet("/CallForwardDestinationTypes")]
+        [HttpGet("CallForwardDestinationTypes")]
         public async Task<ActionResult<List<DestinationType>>> GetCallForwardDestinationTypes() =>
             Ok(new Response<List<DestinationType>>(await _us.GetCallForwardDestinationTypes()));
 

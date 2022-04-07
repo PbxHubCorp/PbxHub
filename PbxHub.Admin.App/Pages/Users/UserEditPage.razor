@@ -1,5 +1,7 @@
 ﻿@using PbxHub.Admin.App.Dialogs.Users
 @using PbxHub.Admin.Components.Users
+@using PbxHub.Common.AutoAttendant
+@using PbxHub.Common.CallFlows
 @using PbxHub.Common.CallerIdPools
 @using PbxHub.Common.NumberRoutes
 @using PbxHub.Common.Users
@@ -28,6 +30,7 @@
 
         <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes"
                   AuthLevels="@AuthLevels" ToolTips="@ToolTips"
+                  DestinationTypes="@DestinationTypes"
                   OnEditFollowMes="EditFollowMes"
                   OnShowDids="ShowDids"
                   OnEditSipPassword="EditSipPassword"
@@ -36,7 +39,10 @@
                   OnEditUserPassword="EditUserPassword"
                   OnSaveUser="SaveUser"
                   OnDiscardUser="DiscardUser"
-                  OnViewQueues="ViewQueues" />
+                  OnViewQueues="ViewQueues"
+                  OnSelectUser="SelectUser"
+                  OnSelectAutoAttendant="SelectAutoAttendant"
+                  OnSelectCallFlow="SelectCallFlow" />
     </MudItem>
 </MudGrid>
 
@@ -65,6 +71,7 @@
     private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
     private bool IsProcessing { get; set; }
     private List<ToolTip> ToolTips { get; set; }
+    public List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
 
     protected override async Task OnParametersSetAsync()
     {
@@ -74,6 +81,7 @@
         {
             LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
             AuthLevels = await AuthService.GetAuthLevelsAsync();
+            DestinationTypes = (await UsersService.GetCallForwardDestinationTypes()).Data;
             await InitUser();
         }
         catch (Exception ex)
@@ -288,5 +296,86 @@
 
         var queue = (Queue)result.Data;
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{queue.queueId}");
+    }
+
+    private async Task SelectUser()
+    {
+        int userId = 0;
+
+        if (User.CallForwarding.Destination.type.name.ToLower() == "user")
+        {
+            userId = User.CallForwarding.Destination.id;
+        }
+
+        List<int> UserIds = new List<int>();
+        UserIds.Add(userId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        User user = (User)result.Data;
+        User.CallForwarding.Destination.name = user.fullName;
+        User.CallForwarding.Destination.id = user.userId;
+        StateHasChanged();
+    }
+
+    private async Task SelectAutoAttendant()
+    {
+        int autoAttendantId = 0;
+
+        if (User.CallForwarding.Destination.type.name.ToLower() == "autoattendant")
+        {
+            autoAttendantId = User.CallForwarding.Destination.id;
+        }
+
+        List<int> autoAttendantIds = new List<int>();
+        autoAttendantIds.Add(autoAttendantId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        AutoAttendant attendant = (AutoAttendant)result.Data;
+        User.CallForwarding.Destination.name = attendant.planName;
+        User.CallForwarding.Destination.id = attendant.id;
+        StateHasChanged();
+    }
+
+    private async Task SelectCallFlow()
+    {
+        int callFlowId = 0;
+
+        if (User.CallForwarding.Destination.type.name.ToLower() == "callflow")
+        {
+            callFlowId = User.CallForwarding.Destination.id;
+        }
+
+        List<int> callFlowIds = new List<int>();
+        callFlowIds.Add(callFlowId);
+
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = callFlowIds, ["IsMultiple"] = false };
+        var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
+        var result = await dialog.Result;
+
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        CallFlow callFlow = (CallFlow)result.Data;
+        User.CallForwarding.Destination.name = callFlow.name;
+        User.CallForwarding.Destination.id = callFlow.id;
+        StateHasChanged();
     }
 }

@@ -1,11 +1,12 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System;
-using System.Threading.Tasks;
-using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Auth;
-using PbxHub.Common.Users;
+using PbxHub.Common.Shared;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Users;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace PbxHub.Admin.Components.Users
 {
@@ -37,7 +38,7 @@ namespace PbxHub.Admin.Components.Users
 
         [Parameter]
         public EventCallback OnEditSipPassword { get; set; }
-        
+
         [Parameter]
         public EventCallback<User> OnSaveUser { get; set; }
 
@@ -52,6 +53,15 @@ namespace PbxHub.Admin.Components.Users
 
         [Parameter]
         public List<ToolTip> ToolTips { get; set; }
+
+        [Parameter]
+        public List<DestinationType> DestinationTypes { get; set; }
+
+        [Parameter] public EventCallback OnSelectUser { get; set; }
+
+        [Parameter] public EventCallback OnSelectAutoAttendant { get; set; }
+
+        [Parameter] public EventCallback OnSelectCallFlow { get; set; }
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -116,7 +126,7 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnEditSipPwdHandler()
         {
-            await OnEditSipPassword.InvokeAsync();            
+            await OnEditSipPassword.InvokeAsync();
         }
 
         private async Task OnSelectCallerIdHandler()
@@ -127,6 +137,22 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnSelectCallerIdPoolHandler()
         {
             await OnSelectCallerIdPool.InvokeAsync();
+        }
+
+        private async Task OnSelectDestinationHandler()
+        {
+            if (UserModel.CallForwarding.Destination.type.name.ToLower() == "user")
+            {
+                await OnSelectUser.InvokeAsync();
+            }
+            else if (UserModel.CallForwarding.Destination.type.name.ToLower() == "autoattendant")
+            {
+                await OnSelectAutoAttendant.InvokeAsync();
+            }
+            else if (UserModel.CallForwarding.Destination.type.name.ToLower() == "callflow")
+            {
+                await OnSelectCallFlow.InvokeAsync();
+            }
         }
 
         private void SetLicenseType()
@@ -142,7 +168,7 @@ namespace PbxHub.Admin.Components.Users
             {
                 SetLicenseType();
                 await OnSaveUser.InvokeAsync(UserModel);
-            }            
+            }
         }
 
         private async Task OnDiscardHandler()
@@ -157,12 +183,20 @@ namespace PbxHub.Admin.Components.Users
 
         private async Task OnEditUserPwdHandler()
         {
-            await OnEditUserPassword.InvokeAsync();            
+            await OnEditUserPassword.InvokeAsync();
         }
 
         private void OnSendMailHandler()
         {
 
+        }
+
+        private void OnTypeChangedHandler(string value)
+        {
+            UserModel.CallForwarding.Destination.type = DestinationTypes
+                .Find(x => x.name.ToLower() == value.ToLower());
+            UserModel.CallForwarding.Destination.id = 0;
+            UserModel.CallForwarding.Destination.name = "None";
         }
     }
 }

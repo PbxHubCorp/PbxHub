@@ -36,6 +36,7 @@ namespace PbxHub.Common.Users
             sipUserName = g.ToString();
             didList = new List<Did>();
             followMes = new List<FollowMe>();
+            CallForwarding = new CallForwarding();
         }
 
         public string licenseTypeName

@@ -25,5 +25,9 @@ namespace PbxHub.Admin.App.Routes
         public static string GetUserQueues(int userId, ListParameters param) =>
             $"{ApiUrlBase}/Queues/{userId}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
+
+        public static string GetCallForwardingDestinationTypes() =>
+             $"{ApiUrlBase}/CallForwardDestinationTypes";
+
     }
 }
