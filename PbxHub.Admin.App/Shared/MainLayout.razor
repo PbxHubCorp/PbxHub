@@ -292,7 +292,7 @@
     {
         try
         {
-            var response = await ClientsService.GetClientsAsync(clientId, new ListParameters());
+            var response = await ClientsService.GetClientsAsync(clientId, ListParameters.Indeterminate());
 
             if (!response.Succeeded)
             {
