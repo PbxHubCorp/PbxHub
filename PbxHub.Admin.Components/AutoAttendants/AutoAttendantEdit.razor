@@ -110,8 +110,8 @@ else
             }
             <MudGrid Justify="Justify.Center">
                 <MudItem Class="mb-1">
-                    <MudTooltip Text="@GetToolTip("TTS For Greeting")">
-                        <MudCheckBox @bind-Checked="@AttendantModel.ttsForGreeting" Label="TTS For Greeting" Color="Color.Info" />
+                    <MudTooltip Text="@GetToolTip(Client.tts ? "TTS For Greeting" : "Disabled TTS Feature")">
+                        <MudCheckBox Disabled="@(!Client.tts)" @bind-Checked="@AttendantModel.ttsForGreeting" Label="TTS For Greeting" Color="Color.Info" />
                     </MudTooltip>
                 </MudItem>
             </MudGrid>

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.Clients;
 using PbxHub.Common.Shared;
 using PbxHub.Common.ToolTip;
 
@@ -36,6 +37,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
         [Parameter] public EventCallback OnPauseSound { get; set; }
 
         [Parameter] public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public Client Client { get; set; } = null!;
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
