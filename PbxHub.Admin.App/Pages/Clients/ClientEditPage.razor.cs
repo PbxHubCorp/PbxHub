@@ -24,6 +24,8 @@ namespace PbxHub.Admin.App.Pages.Clients
 
         [Inject] private NavigationManager Nav { get; set; }
 
+        [Inject] private IDialogService DialogService { get; set; }
+
         [CascadingParameter] public Task<AuthenticationState> AuthenticationState { get; set; }
 
         [CascadingParameter] public MainLayout Layout { get; set; }
@@ -160,7 +162,7 @@ namespace PbxHub.Admin.App.Pages.Clients
             }
             return "The history is value of 0~365!";
         }
-        
+
         private void SetClientEntryDate()
         {
             if (Client != null)
@@ -202,15 +204,15 @@ namespace PbxHub.Admin.App.Pages.Clients
             if (IsEditPage && Client.tts && !isChecked)
             {
                 //they are attempting to disable tts - check that we can based on rules (autoattendants dont exist with tts)
-                //if above is true => show message that they need to update existing attendants to use sound file
-
                 var autoAttendantResponse = await ClientsService.GetAutoAttendantsAsync(Client.clientId, ListParameters.Indeterminate());
                 var ttsAttendantsExist =
                     autoAttendantResponse.Data.Any(x => x.ttsForOpenGreeting || x.ttsForClosedGreeting);
 
                 if (ttsAttendantsExist)
                 {
-                    //TODO: alert or show message that cannot disable until attendants are fixed
+                    _ = await DialogService.ShowMessageBox("Note",
+                        "Unable to disable TTS at client level because AutoAttendants exist with TTS! Please update TTS AutoAttendants and try again.", "Dismiss");
+                    await InvokeAsync(StateHasChanged);
                     return;
                 }
             }
