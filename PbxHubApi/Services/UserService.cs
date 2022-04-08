@@ -276,7 +276,7 @@ namespace PbxHubApi.Services
             var pi = await _context.LoginUsers
                 .AsNoTracking()
                 .Where(x => x.UserId == userId)
-                .Select(x => new { x.Email, x.Locked })
+                .Select(x => new { x.Email, x.Locked, x.AuthLevel})
                 .FirstOrDefaultAsync();
 
             ret.CallerId = long.TryParse(phoneUser.CallerId, out long pn) ? pn : default; //todo make sure its a clean number may not be needed because they will only be able to select from the phone numbers list we give them
@@ -306,8 +306,9 @@ namespace PbxHubApi.Services
             }
             ret.PortalEmail = pi.Email;
             ret.PortalLocked = pi.Locked;
-            ret.LicenseType = GetLicenseType(phoneUser.LicenseType);
-
+            ret.AuthLevel = pi.AuthLevel;
+           ret.LicenseType = GetLicenseType(phoneUser.LicenseType);
+           
             ret.DidList = await _context.NumberPools
                 .AsNoTracking()
                 .Where(x => x.UserId == phoneUser.UserId)
@@ -516,7 +517,6 @@ namespace PbxHubApi.Services
                 phoneUser.Archive = true;
                 phoneUser.Enabled = false;
                 phoneUser.SipPassword = "U&3rD!&@bL3D";
-                phoneUser.AuthExpire = DateTime.UtcNow;
                 _context.Entry(phoneUser).State = EntityState.Modified;
                 _context.Entry(luser).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
