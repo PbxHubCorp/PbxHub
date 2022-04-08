@@ -1,4 +1,5 @@
 ﻿@using PbxHub.Admin.Components.Custom
+@using PbxHub.Common.Users
 
 @if (UserModel != null && UserModel.userId > 0)
 {
@@ -45,7 +46,7 @@ else
                                       Label="Voicemail Email"
                                       Margin="Margin.Dense"
                                       Variant="Variant.Outlined"
-                                      Disabled="@IsLowUser"
+                                      Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
                                       Required="true"
                                       RequiredError="Voicemail Email is required!"
                                       Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
@@ -58,7 +59,7 @@ else
                                       Label="Portal Email"
                                       Margin="Margin.Dense"
                                       Variant="Variant.Outlined"
-                                      Disabled="@IsLowUser"
+                                      Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
                                       Required="true"
                                       RequiredError="Portal Email is required!"
                                       Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
@@ -72,7 +73,7 @@ else
                                       Margin="Margin.Dense"
                                       Variant="Variant.Outlined"
                                       ReadOnly="true"
-                                      Disabled="@IsLowUser"
+                                      Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
                                       Adornment="Adornment.End"
                                       AdornmentIcon="@Icons.Material.Outlined.ViewList"
                                       AdornmentColor="Color.Info"
@@ -99,7 +100,7 @@ else
                                       Margin="Margin.Dense"
                                       Variant="Variant.Outlined"
                                       ReadOnly="true"
-                                      Disabled="@IsLowUser"
+                                      Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
                                       Adornment="Adornment.End"
                                       AdornmentIcon="@Icons.Material.Outlined.ViewList"
                                       AdornmentColor="Color.Info"
@@ -150,10 +151,9 @@ else
                                    Margin="Margin.Dense"
                                    Variant="Variant.Outlined"
                                    @bind-Value="UserModel.authLevel">
-                            <MudSelectItem Value="0">None</MudSelectItem>
                             @foreach (var level in AuthLevels)
                             {
-                            <MudSelectItem Value="@level.authLevel1">@level.description</MudSelectItem>
+                                <MudSelectItem Value="@level.authLevel1">@level.description</MudSelectItem>
                             }
                         </MudSelect>
                     </MudTooltip>
@@ -200,7 +200,7 @@ else
                                       Label="Caller ID Pool"
                                       Margin="Margin.Dense"
                                       Variant="Variant.Outlined"
-                                      Disabled="@IsLowUser"
+                                      Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
                                       Adornment="Adornment.End"
                                       AdornmentIcon="@Icons.Material.Outlined.Edit"
                                       AdornmentColor="Color.Info"
@@ -214,17 +214,24 @@ else
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="4">
                             <MudTooltip Text="@GetToolTip("VoiceMail")">
-                                <MudCheckBox @bind-Checked="@UserModel.voiceMail" Label="VoiceMail" Disabled="@IsLowUser" Color="Color.Info" />
+                                <MudCheckBox @bind-Checked="@UserModel.voiceMail"
+                                             Label="VoiceMail"
+                                             Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                             Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
                         <MudItem xs="4">
                             <MudTooltip Text="@GetToolTip("Portal Locked")">
-                                <MudCheckBox @bind-Checked="@UserModel.portalLocked" Label="Portal Locked" Color="Color.Info" />
+                                <MudCheckBox @bind-Checked="@UserModel.portalLocked"
+                                             Label="Portal Locked"
+                                             Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
                         <MudItem xs="4">
                             <MudTooltip Text="@GetToolTip("Enabled")">
-                                <MudCheckBox @bind-Checked="@UserModel.enabled" Label="Enabled" Color="Color.Info" />
+                                <MudCheckBox @bind-Checked="@UserModel.enabled"
+                                             Label="Enabled"
+                                             Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
                     </MudGrid>
@@ -235,17 +242,25 @@ else
                     <MudGrid Justify="Justify.Center">
                         <MudItem xs="4">
                             <MudTooltip Text="@GetToolTip("FollowMe")">
-                                <MudCheckBox @bind-Checked="@UserModel.followMe" Label="FollowMe" Disabled="@IsLowUser" Color="Color.Info" />
+                                <MudCheckBox @bind-Checked="@UserModel.followMe"
+                                             Label="FollowMe"
+                                             Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                             Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
                         <MudItem xs="4">
                             <MudTooltip Text="@GetToolTip("DND Allowed")">
-                                <MudCheckBox @bind-Checked="@UserModel.dndAllowed" Label="DND Allowed" Disabled="@IsLowUser" Color="Color.Info" />
+                                <MudCheckBox @bind-Checked="@UserModel.dndAllowed"
+                                             Label="DND Allowed"
+                                             Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                             Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
                         <MudItem xs="4">
                             <MudTooltip Text="@GetToolTip("Record Calls")">
-                                <MudCheckBox @bind-Checked="@UserModel.recordCalls" Label="Record Calls" Color="Color.Info" />
+                                <MudCheckBox @bind-Checked="@UserModel.recordCalls"
+                                             Label="Record Calls"
+                                             Color="Color.Info" />
                             </MudTooltip>
                         </MudItem>
                     </MudGrid>

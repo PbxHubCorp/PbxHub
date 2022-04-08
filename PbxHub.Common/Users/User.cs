@@ -37,6 +37,30 @@ namespace PbxHub.Common.Users
             followMes = new List<FollowMe>();
         }
 
+        public LicenseLevel licenseLevel
+        {
+            get
+            {
+                if (licenseType != null)
+                {
+                    return (LicenseLevel)Enum.Parse(typeof(LicenseLevel), licenseType.name);
+                }
+                else
+                {
+                    return LicenseLevel.LowLevel;
+                }
+            }
+            set
+            {
+                if (licenseType is null)
+                {
+                    licenseType = new LicenseType();
+                }
+
+                licenseType.name = Enum.GetName(typeof(LicenseLevel), value);
+            }
+        }
+
         public string licenseTypeName
         {
             get
