@@ -307,7 +307,7 @@ namespace PbxHubApi.Services
             ret.PortalEmail = pi.Email;
             ret.PortalLocked = pi.Locked;
             ret.AuthLevel = pi.AuthLevel;
-           ret.LicenseType = GetLicenseType(phoneUser.LicenseType);
+            ret.LicenseType = GetLicenseType(phoneUser.LicenseType);
            
             ret.DidList = await _context.NumberPools
                 .AsNoTracking()
