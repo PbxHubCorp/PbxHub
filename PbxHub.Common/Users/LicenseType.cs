@@ -2,6 +2,7 @@
 {
     public enum LicenseLevel
     {
+        None,
         TopLevel,
         MidLevel,
         LowLevel
