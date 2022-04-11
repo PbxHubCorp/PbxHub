@@ -12,6 +12,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
@@ -130,7 +131,8 @@ namespace PbxHubApi
             services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
 
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
-            
+
+            services.AddFeatureAppSettings(Configuration);
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
             services.AddRepositories();
         }
@@ -186,6 +188,11 @@ namespace PbxHubApi
 
     internal static class Installer
     {
+        internal static IServiceCollection AddFeatureAppSettings(this IServiceCollection services, IConfiguration configuration)
+        {
+            return services.Configure<AutoAttendantDefaults>(configuration.GetSection("FeatureDefaults:AutoAttendant"));
+        }
+
         internal static IServiceCollection AddAppServices(this IServiceCollection services)
         {
             return services

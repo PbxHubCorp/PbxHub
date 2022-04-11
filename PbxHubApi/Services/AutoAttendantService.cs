@@ -3,6 +3,8 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.Extensions.Options;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Helpers;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Common.Constants;
@@ -26,6 +28,7 @@ namespace PbxHubApi.Services
         Task<(List<DigitRoute>, int)> GetDigitRoutesById(int dialplanId, int pageNumber, int pageSize);
         Task<(List<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize);
         Task<bool> UpdateDigitRoutes(int dialplanId, List<DigitRoute> routes);
+        Task<Response<AutoAttendantGreetingSound>> GetDefaultGreetingSoundAsync(int clientId);
     }
 
     public class AutoAttendantService : IAutoAttendantService
@@ -56,10 +59,13 @@ namespace PbxHubApi.Services
         }
 
         private readonly SCdynePBXContext _context;
+        private AutoAttendantDefaults _autoAttendantDefaults;
 
-        public AutoAttendantService(SCdynePBXContext context)
+        public AutoAttendantService(SCdynePBXContext context, IOptionsMonitor<AutoAttendantDefaults> autoAttendantDefaults)
         {
             _context = context;
+            _autoAttendantDefaults = autoAttendantDefaults.CurrentValue;
+            autoAttendantDefaults.OnChange(newValue => _autoAttendantDefaults = newValue);
         }
 
         public async Task<(List<AutoAttendant>, int)> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -478,6 +484,13 @@ namespace PbxHubApi.Services
             {
                 return false;
             }
+        }
+
+        public async Task<Response<AutoAttendantGreetingSound>> GetDefaultGreetingSoundAsync(int clientId)
+        {
+            await Task.CompletedTask;
+            
+            return Response<AutoAttendantGreetingSound>.Success(_autoAttendantDefaults.GreetingSound);
         }
 
         private async Task SetPlanMembers(int dialPlanId, AutoAttendant aa, bool isCreate)

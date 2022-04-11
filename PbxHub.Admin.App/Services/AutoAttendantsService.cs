@@ -38,6 +38,8 @@ namespace PbxHub.Admin.App.Services
             ListParameters param);
         public Task<Response<List<DigitRoute>>> UpdateDigitRoutesAsync(
             int autoAttendantId, List<DigitRoute> routes);
+
+        Task<Response<AutoAttendantGreetingSound>> GetDefaultGreetingSoundAsync(int clientId);
     }
 
     public class AutoAttendantsService : IAutoAttendantsService
@@ -94,5 +96,8 @@ namespace PbxHub.Admin.App.Services
             int autoAttendantId, List<DigitRoute> routes)
             => await _httpClient.PutJsonAsync<Response<List<DigitRoute>>>(
                 AutoAttendantsEndpoints.UpdateDigitRoutes(autoAttendantId), routes);
+
+        public async Task<Response<AutoAttendantGreetingSound>> GetDefaultGreetingSoundAsync(int clientId)
+            => await _httpClient.GetJsonAsync<Response<AutoAttendantGreetingSound>>($"/api/AutoAttendants/DefaultGreetingSound/{clientId}"); // todo if works, move to endpoint class
     }
 }

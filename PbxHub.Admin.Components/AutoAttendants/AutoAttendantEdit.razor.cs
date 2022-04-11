@@ -15,6 +15,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
     public partial class AutoAttendantEdit
     {
         [Parameter] public AutoAttendant AttendantModel { get; set; }
+        [Parameter] public AutoAttendantGreetingSound DefaultAttendantGreetingSound { get; set; }
 
         [Parameter] public EventCallback OnSelectPbxTimeZone { get; set; }
 
@@ -45,6 +46,9 @@ namespace PbxHub.Admin.Components.AutoAttendants
         private bool CloseSoundPlayStatus { get; set; }
         private string OpenSoundIcon = Icons.Material.Outlined.PlayArrow;
         private string CloseSoundIcon = Icons.Material.Outlined.PlayArrow;
+
+        private string _sampleGreetingText =
+            "This is a sample. You can choose from options Zero through Nine, additionally you can choose Star or Pound as well";
 
         private string GetToolTip(string name)
         {
@@ -196,6 +200,32 @@ namespace PbxHub.Admin.Components.AutoAttendants
                     await OnPauseSound.InvokeAsync();
                 }
             }
+        }
+
+        private Task OnTtsChanged(bool isChecked)
+        {
+            AttendantModel.ttsForGreeting = isChecked;
+            if (!isChecked)
+            {
+                if (string.IsNullOrEmpty(AttendantModel.closedGreetingSoundFile?.soundId) &&
+                    DefaultAttendantGreetingSound.ClosedGreetingSound != null)
+                {
+                    AttendantModel.closedGreetingSoundFile = DefaultAttendantGreetingSound.ClosedGreetingSound;
+                }
+
+                if (string.IsNullOrEmpty(AttendantModel.openGreetingSoundFile?.soundId) &&
+                    DefaultAttendantGreetingSound.OpenGreetingSound != null)
+                {
+                    AttendantModel.openGreetingSoundFile = DefaultAttendantGreetingSound.OpenGreetingSound;
+                }
+            }
+            else
+            {
+                AttendantModel.closedGreetingSoundFile = null;
+                AttendantModel.openGreetingSoundFile = null;
+            }
+            
+            return Task.CompletedTask;
         }
     }
 }

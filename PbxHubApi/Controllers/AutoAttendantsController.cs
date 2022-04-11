@@ -220,5 +220,13 @@ namespace PbxHubApi.Controllers
 
             return ret == true ? Ok(new Response<List<DigitRoute>>(routes, "DigitRoutes was Updated Successfully.")) : BadRequest();
         }
+
+        [HttpGet("DefaultGreetingSound/{clientId:int}")]
+        public async Task<ActionResult<AutoAttendantGreetingSound>> GetDefaultGreetingSoundAsync([FromRoute] int clientId)
+        {
+            var response = await _aas.GetDefaultGreetingSoundAsync(clientId);
+            return Ok(response);
+        }
+
     }
 }

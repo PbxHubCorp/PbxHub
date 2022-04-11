@@ -33,6 +33,7 @@
         <MudGrid Justify="Justify.Center">
             <MudItem xs="12" sm="12" md="8">
                 <AutoAttendantEdit AttendantModel="@AutoAttendant" ToolTips="@ToolTips"
+                                   DefaultAttendantGreetingSound="DefaultAttendantGreetingSound"
                                    Client="@_client"
                                    OnSelectPbxTimeZone="SelectPbxTimeZone"
                                    OnShowDids="ShowDids"
@@ -84,6 +85,7 @@
     [Parameter] public int Id { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
+    private AutoAttendantGreetingSound DefaultAttendantGreetingSound { get; set; }
     private List<DigitRoute> DigitRoutes { get; set; } = new List<DigitRoute>();
     private int TotalItems { get; set; }
     private bool IsEditPage { get => Id > 0; }
@@ -247,6 +249,8 @@
                 ? await AutoAttendantsService.GetAutoAttendantAsync(Id)
                 : await AutoAttendantsService.GetTemplateAutoAttendantAsync(ClientId);
 
+            await GetDefaults();
+
             if (!response.Succeeded)
             {
                 AutoAttendant = new AutoAttendant();
@@ -263,6 +267,19 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task GetDefaults()
+    {
+        var defaultGreetingSound = await AutoAttendantsService.GetDefaultGreetingSoundAsync(ClientId);
+        
+        if (!defaultGreetingSound.Succeeded)
+        {
+            await Layout.AddNotification(defaultGreetingSound.Error, NotificationType.Error);
+            return;
+        }
+        
+        DefaultAttendantGreetingSound = defaultGreetingSound.Data;
     }
 
     private async Task SetGreetingSound(GreetingType type)
