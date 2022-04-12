@@ -190,7 +190,7 @@ namespace PbxHubApi
     {
         internal static IServiceCollection AddFeatureAppSettings(this IServiceCollection services, IConfiguration configuration)
         {
-            return services.Configure<AutoAttendantDefaults>(configuration.GetSection("FeatureDefaults:AutoAttendant"));
+            return services.Configure<AutoAttendantDefaults>(configuration.GetSection("Features:AutoAttendant:Defaults"));
         }
 
         internal static IServiceCollection AddAppServices(this IServiceCollection services)

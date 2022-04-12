@@ -28,7 +28,7 @@ namespace PbxHubApi.Services
         Task<(List<DigitRoute>, int)> GetDigitRoutesById(int dialplanId, int pageNumber, int pageSize);
         Task<(List<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize);
         Task<bool> UpdateDigitRoutes(int dialplanId, List<DigitRoute> routes);
-        Task<Response<AutoAttendantGreetingSound>> GetDefaultGreetingSoundAsync(int clientId);
+        Task<Response<AutoAttendantDefaults>> GetDefaultsAsync(int clientId);
     }
 
     public class AutoAttendantService : IAutoAttendantService
@@ -486,11 +486,11 @@ namespace PbxHubApi.Services
             }
         }
 
-        public async Task<Response<AutoAttendantGreetingSound>> GetDefaultGreetingSoundAsync(int clientId)
+        public async Task<Response<AutoAttendantDefaults>> GetDefaultsAsync(int clientId)
         {
             await Task.CompletedTask;
             
-            return Response<AutoAttendantGreetingSound>.Success(_autoAttendantDefaults.GreetingSound);
+            return Response<AutoAttendantDefaults>.Success(_autoAttendantDefaults);
         }
 
         private async Task SetPlanMembers(int dialPlanId, AutoAttendant aa, bool isCreate)

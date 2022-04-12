@@ -15,7 +15,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
     public partial class AutoAttendantEdit
     {
         [Parameter] public AutoAttendant AttendantModel { get; set; }
-        [Parameter] public AutoAttendantGreetingSound DefaultAttendantGreetingSound { get; set; }
+        [Parameter] public AutoAttendantDefaults AutoAttendantDefaults { get; set; }
 
         [Parameter] public EventCallback OnSelectPbxTimeZone { get; set; }
 
@@ -207,22 +207,37 @@ namespace PbxHub.Admin.Components.AutoAttendants
             AttendantModel.ttsForGreeting = isChecked;
             if (!isChecked)
             {
-                if (string.IsNullOrEmpty(AttendantModel.closedGreetingSoundFile?.soundId) &&
-                    DefaultAttendantGreetingSound.ClosedGreetingSound != null)
+                if (string.IsNullOrEmpty(AttendantModel.openGreetingSoundFile?.soundId) &&
+                    AutoAttendantDefaults.OpenGreetingSound != null)
                 {
-                    AttendantModel.closedGreetingSoundFile = DefaultAttendantGreetingSound.ClosedGreetingSound;
+                    AttendantModel.openGreetingSoundFile = AutoAttendantDefaults.OpenGreetingSound;
                 }
 
-                if (string.IsNullOrEmpty(AttendantModel.openGreetingSoundFile?.soundId) &&
-                    DefaultAttendantGreetingSound.OpenGreetingSound != null)
+                if (string.IsNullOrEmpty(AttendantModel.closedGreetingSoundFile?.soundId) &&
+                    AutoAttendantDefaults.ClosedGreetingSound != null)
                 {
-                    AttendantModel.openGreetingSoundFile = DefaultAttendantGreetingSound.OpenGreetingSound;
+                    AttendantModel.closedGreetingSoundFile = AutoAttendantDefaults.ClosedGreetingSound;
                 }
+
+                //clear tts fields - sound is selected
+                AttendantModel.openGreetingText = null;
+                AttendantModel.closedGreetingText = null;
             }
             else
             {
-                AttendantModel.closedGreetingSoundFile = null;
+                if (string.IsNullOrEmpty(AttendantModel.openGreetingText))
+                {
+                    AttendantModel.openGreetingText = AutoAttendantDefaults.OpenTtsGreetingText;
+                }
+                
+                if (string.IsNullOrEmpty(AttendantModel.closedGreetingText))
+                {
+                    AttendantModel.closedGreetingText = AutoAttendantDefaults.ClosedTtsGreetingText;
+                }
+
+                // clear sound fields - tts is selected
                 AttendantModel.openGreetingSoundFile = null;
+                AttendantModel.closedGreetingSoundFile = null;
             }
             
             return Task.CompletedTask;
