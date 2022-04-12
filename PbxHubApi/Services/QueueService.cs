@@ -367,7 +367,7 @@ namespace PbxHubApi.Services
 
             int lt_id = _context.UserLicenseTypes
                 .AsNoTracking()
-                .Where(x => string.Equals(x.Description, "MidLevel"))
+                .Where(x => x.Description == "MidLevel")
                 .Select(x => x.LicenseTypeId)
                 .FirstOrDefault();
 
