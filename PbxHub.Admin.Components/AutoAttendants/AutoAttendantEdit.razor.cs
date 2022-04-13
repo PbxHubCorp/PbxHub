@@ -47,9 +47,6 @@ namespace PbxHub.Admin.Components.AutoAttendants
         private string OpenSoundIcon = Icons.Material.Outlined.PlayArrow;
         private string CloseSoundIcon = Icons.Material.Outlined.PlayArrow;
 
-        private string _sampleGreetingText =
-            "This is a sample. You can choose from options Zero through Nine, additionally you can choose Star or Pound as well";
-
         private string GetToolTip(string name)
         {
             if (ToolTips == null)
