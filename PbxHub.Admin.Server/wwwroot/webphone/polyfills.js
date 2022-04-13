@@ -7,7 +7,7 @@
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\PbxHubPhone\src\polyfills.ts */"hN/g");
+module.exports = __webpack_require__(/*! E:\WebRtcPhone\src\polyfills.ts */"hN/g");
 
 
 /***/ }),
