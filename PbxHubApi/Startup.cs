@@ -33,7 +33,7 @@ namespace PbxHubApi
         // This method gets called by the runtime. Use this method to add services to the container.
         public void ConfigureServices(IServiceCollection services)
         {
-           
+
 #if (DEBUG)
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
@@ -83,12 +83,37 @@ namespace PbxHubApi
             });
 
             services.AddControllers();
-            
+
             services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "PbxHubApi", Version = "v1" });
                 var filePath = Path.Combine(AppContext.BaseDirectory, "PbxHubApi.xml");
                 c.IncludeXmlComments(filePath);
+                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                {
+                    In = ParameterLocation.Header,
+                    Description = "Please enter token",
+                    Name = "Authorization",
+                    Type = SecuritySchemeType.Http,
+                    BearerFormat = "JWT",
+                    Scheme = "bearer"
+                });
+                c.AddSecurityRequirement(new OpenApiSecurityRequirement
+                {
+                  {
+                    new OpenApiSecurityScheme
+                    {
+                      Reference = new OpenApiReference
+                      {
+                        Type=ReferenceType.SecurityScheme,
+                        Id="Bearer"
+                      }
+                    },
+                      new string[]{}
+                  }
+                });
+
+
             });
 
             services.AddTransient<ILogger>(_ => logger);
@@ -130,7 +155,7 @@ namespace PbxHubApi
             services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
 
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
-            
+
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
             services.AddRepositories();
         }
@@ -168,7 +193,7 @@ namespace PbxHubApi
                 Debug.Print(msg);
                 Debugger.Break();
             });
-     
+
             var logConfig = new LoggerConfiguration()
                 .ReadFrom.Configuration(configuration)
                 .WriteTo.Debug();
@@ -191,7 +216,7 @@ namespace PbxHubApi
             return services
                 .AddScoped<ICampaignService, CampaignService>();
         }
-        
+
         internal static IServiceCollection AddRepositories(this IServiceCollection services)
         {
             return services
