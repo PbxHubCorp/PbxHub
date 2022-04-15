@@ -37,6 +37,11 @@ namespace PbxHub.Common.Users
             followMes = new List<FollowMe>();
         }
 
+        public User Clone()
+        {
+            return (User)this.MemberwiseClone();
+        }
+
         public LicenseLevel licenseLevel
         {
             get

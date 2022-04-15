@@ -1,0 +1,355 @@
+﻿using Microsoft.AspNetCore.Components;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using MudBlazor;
+using PbxHub.Admin.App.Services;
+using PbxHub.Admin.App.Shared;
+using PbxHub.Admin.App.Helpers;
+using PbxHub.Admin.App.Dialogs.Users;
+using PbxHub.Admin.App.Dialogs.Shared;
+using PbxHub.Common.Users;
+using PbxHub.Common.Auth;
+using PbxHub.Common.ToolTip;
+using PbxHub.Common.Shared;
+using PbxHub.Common.NumberRoutes;
+using PbxHub.Common.CallerIdPools;
+using PbxHub.Common.Queues;
+
+namespace PbxHub.Admin.App.Pages.Users
+{
+    public partial class UserEditPage
+    {
+        [Inject] private IAuthService AuthService { get; set; }
+
+        [Inject] private IUsersService UsersService { get; set; }
+
+        [Inject] private IToolTipService ToolTipService { get; set; }
+
+        [Inject] private IDialogService DialogService { get; set; }
+
+        [Inject] private NavigationManager Nav { get; set; }
+
+        [CascadingParameter] public MainLayout Layout { get; set; }
+
+        [CascadingParameter] public Error Error { get; set; }
+
+        [Parameter] public int Id { get; set; }
+
+        [Parameter] public int ClientId { get; set; }
+
+        private MudForm form { get; set; }
+        private bool ValidSuccess { get; set; }
+        private bool IsShowPassword { get; set; }
+        private InputType PasswordInput = InputType.Password;
+        private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+
+        private User User { get; set; }
+        private User UserModel { get; set; }
+        private bool IsEditPage { get => Id > 0; }
+        private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
+        private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
+        private bool IsProcessing { get; set; }
+        private List<ToolTip> ToolTips { get; set; }
+
+        private string GetToolTip(string name)
+        {
+            if (ToolTips == null)
+            {
+                return string.Empty;
+            }
+
+            var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+            if (tooltip == null)
+            {
+                return string.Empty;
+            }
+            else
+            {
+                return tooltip.description;
+            }
+        }
+
+        protected override async Task OnParametersSetAsync()
+        {
+            IsProcessing = true;
+            ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
+            try
+            {
+                LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
+                AuthLevels = await AuthService.GetAuthLevelsAsync();
+                await InitUser();
+            }
+            catch (Exception ex)
+            {
+                await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+                Error.ProcessError(ex);
+            }
+            IsProcessing = false;
+        }
+
+        private void OnShowPassword()
+        {
+            if (IsShowPassword)
+            {
+                IsShowPassword = false;
+                PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
+                PasswordInput = InputType.Password;
+            }
+            else
+            {
+                IsShowPassword = true;
+                PasswordInputIcon = Icons.Material.Outlined.Visibility;
+                PasswordInput = InputType.Text;
+            }
+        }
+
+        private void OnLicenseChangedHandler(string value)
+        {
+            LicenseType type = LicenseTypes.Find(x => x.name == value);
+            UserModel.licenseType = type;
+            UserModel.licenseLevel = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), value);
+
+            if (UserModel.licenseLevel == LicenseLevel.LowLevel)
+            {
+                UserModel.voiceMailEmail = User.voiceMailEmail;
+                UserModel.portalEmail = User.portalEmail;
+                UserModel.followMes = User.followMes;
+                UserModel.didList = User.didList;
+                UserModel.callerIdPool = User.callerIdPool;
+                UserModel.voiceMail = User.voiceMail;
+                UserModel.followMe = User.followMe;
+                UserModel.dndAllowed = User.dndAllowed;
+            }
+
+            StateHasChanged();
+        }
+
+        private async Task InitUser()
+        {
+            if (!IsEditPage)
+            {
+                User = new User();
+                return;
+            }
+            else
+            {
+                var response = await UsersService.GetUserAsync(Id);
+                if (!response.Succeeded)
+                {
+                    User = new User();
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                    return;
+                }
+                else
+                {
+                    User = response.Data;
+                }
+            }
+
+            if (User.licenseType == null)
+            {
+                User.licenseType = new LicenseType();
+            }
+
+            UserModel = User.Clone();
+        }
+
+        private void GotoList()
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
+        }
+
+        private void SetLicenseType()
+        {
+            
+        }
+
+        private async Task OnEditFollowMeListHandler()
+        {
+            var parameters = new DialogParameters { ["FollowMes"] = UserModel.followMes == null ? new List<FollowMe>() : UserModel.followMes };
+            var dialog = DialogService.Show<EditFollowMesDlg>(null, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            UserModel.followMes = (List<FollowMe>)result.Data;
+            StateHasChanged();
+        }
+
+        private void OnShowDidListHandler()
+        {
+            var parameters = new DialogParameters { ["Dids"] = UserModel.didList == null ? new List<Did>() : UserModel.didList };
+            DialogService.Show<ShowDidsDlg>(null, parameters);
+        }
+
+        private async Task OnEditSipPwdHandler()
+        {
+            var dialog = DialogService.Show<EditSipPasswordDlg>(null);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            UserModel.sipPassword = result.Data.ToString();
+            StateHasChanged();
+        }
+
+        private async Task OnSelectCallerIdHandler()
+        {
+            List<long> numbers = new List<long>();
+            numbers.Add(UserModel.callerId);
+
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumbers"] = numbers, ["IsMultiple"] = false };
+            var dialog = DialogService.Show<SelectPhoneNumbersDlg>(null, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            PhoneNumber number = (PhoneNumber)result.Data;
+            if (number != null)
+            {
+                UserModel.callerId = number.phoneNumber1;
+            }
+            StateHasChanged();
+        }
+
+        private async Task OnSelectCallerIdPoolHandler()
+        {
+            List<int> CallerIdPoolIds = new List<int>();
+
+            if (UserModel.callerIdPool != null)
+            {
+                CallerIdPoolIds.Add(UserModel.callerIdPool.poolId);
+            }
+
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIdPoolIds, ["IsMultiple"] = false };
+            var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            UserModel.callerIdPool = (CallerIdPool)result.Data;
+            StateHasChanged();
+        }
+
+        private async Task OnEditUserPwdHandler()
+        {
+            var parameters = new DialogParameters { ["Email"] = UserModel.portalEmail };
+            var dialog = DialogService.Show<EditUserPasswordDlg>(null, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            IsProcessing = true;
+            try
+            {
+                LoginInfo loginInfo = (LoginInfo)result.Data;
+                await AuthService.SetUserPasswordAsync(Id, loginInfo);
+                await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
+            }
+            catch (Exception ex)
+            {
+                await Layout.AddNotification("Failed to set the password of the user.", NotificationType.Success);
+                Error.ProcessError(ex);
+            }
+            IsProcessing = false;
+        }
+
+        private async Task OnSaveHandler()
+        {
+            await form.Validate();
+            if (ValidSuccess)
+            {
+                IsProcessing = true;
+                SetLicenseType();
+                try
+                {
+                    string message = string.Empty;
+
+                    var response = IsEditPage
+                        ? await UsersService.UpdateUserAsync(Id, UserModel)
+                        : await UsersService.CreateUserAsync(ClientId, UserModel);
+
+                    if (response.Succeeded)
+                    {
+                        User = response.Data;
+
+                        if (IsEditPage)
+                        {
+                            StateHasChanged();
+                        }
+                        else
+                        {
+                            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
+                        }
+
+                        UserModel = User;
+                    }
+
+                    await Layout.AddNotification(
+                        response.Succeeded ? response.Message : response.Error,
+                        response.Succeeded ? NotificationType.Success : NotificationType.Error);
+                }
+                catch (Exception ex)
+                {
+                    await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
+                    Error.ProcessError(ex);
+                }
+                IsProcessing = false;
+            }
+        }
+
+        private async Task OnDiscardHandler()
+        {
+            IsProcessing = true;
+            try
+            {
+                await InitUser();
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+                Error.ProcessError(ex);
+            }
+            IsProcessing = false;
+        }
+
+        private async Task OnViewQueuesHandler()
+        {
+            var parameters = new DialogParameters { ["UserId"] = UserModel.userId };
+            var dialog = DialogService.Show<ViewQueuesDlg>(null, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            var queue = (Queue)result.Data;
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{queue.queueId}");
+        }
+
+        private void OnSendMailHandler()
+        {
+
+        }
+    }
+}
