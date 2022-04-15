@@ -195,8 +195,6 @@ namespace PbxHub.Admin.Components.Users
         {
             UserModel.CallForwarding.Destination.type = DestinationTypes
                 .Find(x => x.name.ToLower() == value.ToLower());
-            UserModel.CallForwarding.Destination.id = 0;
-            UserModel.CallForwarding.Destination.name = "None";
         }
     }
 }

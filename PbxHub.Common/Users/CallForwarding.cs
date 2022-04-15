@@ -11,12 +11,21 @@ namespace PbxHub.Common.Users
     {
         public CallForwarding()
         {
-            CallForwardingEnabled = false;
-            Destination = new Destination();
-            Destination.type = new DestinationType();
+            Enabled = false;
+            Destination = new Destination()
+            {
+                id = 0,
+                name = "None",
+                type = new DestinationType()
+                {
+                    id = 0,
+                    name = "unassigned"
+                }
+            };
         }
 
-        public bool CallForwardingEnabled { get; set; }
+        public bool Enabled { get; set; }
         public Destination Destination { get; set; }
     }
 }
+
