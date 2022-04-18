@@ -30,6 +30,7 @@ namespace PbxHubApi.Services
         Task<NumberRoute> UpdateNumberRoute(int numberRouteId, NumberRoute nr);
         Task<bool> DeleteNumberRoute(int routeId);
         Task<bool> NumberRouteExistsById(int routeId);
+        Task<bool> NumberRouteExistsByNumberAndCallerId(long phoneNumber, long? callerId);
         Task<(List<PhoneNumberDto>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<(List<UserLite>, int)> GetFirstUsersByClientId(int clientid, int pageNumber, int pageSize, string searchText);
         Task<int> GetFirstUsersCount(int clientId, string searchText);
@@ -425,6 +426,20 @@ namespace PbxHubApi.Services
         {
             return await _context.NumberPools
                 .AnyAsync(x => x.NumberPoolId == id);
+        }
+
+        public async Task<bool> NumberRouteExistsByNumberAndCallerId(long phoneNumber, long? callerId)
+        {
+            if (callerId == default)
+            {
+                return await _context.NumberPools
+                    .AnyAsync(x => x.PhoneNumber == phoneNumber);
+            }
+            else
+            {
+                return await _context.NumberPools
+                    .AnyAsync(x => (x.PhoneNumber == phoneNumber && x.CallerId == callerId));
+            }            
         }
 
         public async Task<(List<PhoneNumberDto>, int)> GetPhoneNumbersByClientId(int clientId, int pageNumber, int pageSize, string searchText)

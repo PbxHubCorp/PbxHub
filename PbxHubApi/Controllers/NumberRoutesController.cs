@@ -74,6 +74,11 @@ namespace PbxHubApi.Controllers
                 }
             }
 
+            if (await _nrs.NumberRouteExistsByNumberAndCallerId(nr.PhoneNumber, nr.CallerId))
+            {
+                return BadRequest("The NumberRoute is existing");
+            }
+
             var numberRoute = await _nrs.CreateNumberRoute(clientId, nr);
 
             return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Created Successfully.")) : BadRequest();
