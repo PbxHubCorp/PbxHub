@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using System.Net.Http;
 using PbxHub.Admin.App.Routes;
-using PbxHub.Common.Users;
 using PbxHub.Common.Queues;
+using PbxHub.Common.Shared;
+using PbxHub.Common.Users;
 using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace PbxHub.Admin.App.Services
 {
@@ -34,6 +35,7 @@ namespace PbxHub.Admin.App.Services
 
         public Task<PagedResponse<List<Queue>>> GetQueuesAsync(
             int userId, ListParameters param);
+        public Task<Response<List<DestinationType>>> GetCallForwardDestinationTypes();
     }
 
     public class UsersService : IUsersService
@@ -84,5 +86,9 @@ namespace PbxHub.Admin.App.Services
             int userId, ListParameters param)
             => await _httpClient.GetJsonAsync<PagedResponse<List<Queue>>>(
                 UsersEndpoints.GetUserQueues(userId, param));
+
+        public async Task<Response<List<DestinationType>>> GetCallForwardDestinationTypes() =>
+            await _httpClient.GetJsonAsync<Response<List<DestinationType>>>(
+                UsersEndpoints.GetCallForwardingDestinationTypes());
     }
 }
