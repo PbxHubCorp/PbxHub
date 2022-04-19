@@ -361,16 +361,16 @@ namespace PbxHubApi.Services
             return phoneUser.CallForwardEnabled;
         }
 
-        public async Task<List<DestinationType>> GetCallForwardDestinationTypes() =>
-            await Task.Run(() =>
+        public async Task<List<DestinationType>> GetCallForwardDestinationTypes()
+        {
+            await Task.CompletedTask;
+            return new List<DestinationType>
             {
-                return new List<DestinationType>()
-                {
-                   new DestinationType(DestinationTypes.User),
-                   new DestinationType(DestinationTypes.AutoAttendant),
-                   new DestinationType(DestinationTypes.CallFlow),
-                };
-            });
+                new (DestinationTypes.User),
+                new (DestinationTypes.AutoAttendant),
+                new (DestinationTypes.CallFlow)
+            };
+        }
 
         public async Task<UserDto> GetPhoneUserById(int userId)
         {
@@ -393,8 +393,7 @@ namespace PbxHubApi.Services
                 .ToListAsync();
 
             var callforwardinfo = uservars
-                .Where(x => x.VariableName == "callforwarddestination")
-                .FirstOrDefault();
+                .FirstOrDefault(x => x.VariableName == "callforwarddestination");
             ret.CallForwarding = new CallForwarding();
             ret.CallForwarding.CallForwardingEnabled = phoneUser.CallForwardEnabled;
             if (callforwardinfo != null)
