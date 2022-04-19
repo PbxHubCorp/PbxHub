@@ -19,9 +19,9 @@ namespace PbxHubApi.Services
     {
         Task<(List<AutoAttendant>, int)> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
         Task<AutoAttendant> CreateAutoAttendant(AutoAttendant aa);
-        Task<AutoAttendant> GetAutoAttendantById(int dialplanId);        
-        Task<AutoAttendant> UpdateAutoAttendant(int id, AutoAttendant naa);        
-        Task<bool> DeleteAutoAttendant(int id);        
+        Task<AutoAttendant> GetAutoAttendantById(int dialplanId);
+        Task<AutoAttendant> UpdateAutoAttendant(int id, AutoAttendant naa);
+        Task<bool> DeleteAutoAttendant(int id);
         Task<bool> AutoAttendantExistsById(int id);
         Task<AutoAttendant> GetTemplate(int clientId);
         Task<GreetingSound> SetGreetingSound(int dialplanId, GreetingType type, SoundFileDto soundFile);
@@ -231,7 +231,7 @@ namespace PbxHubApi.Services
                 await _context.SaveChangesAsync();
 
                 await SetPlanMembers(id, naa, false);
-                
+
                 return await GetAutoAttendantById(id);
             }
             catch (DbUpdateConcurrencyException)
@@ -407,6 +407,13 @@ namespace PbxHubApi.Services
                         transfermessage = null;
                         continue;
                     }
+                    else if (dr.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage && dr.ApplicationId == Applications.Sound_PlaySound)
+                    {
+                        currentdigit = dr.Digit;
+                        transfermessage = null;
+
+                        continue;
+                    }
                     Routing.Add(dr);
                 }
             }
@@ -459,7 +466,7 @@ namespace PbxHubApi.Services
                             await _context.SaveChangesAsync();
 
                             var dpml = await DigitRoutePlanMemberBuilder(dr, dialplanId);
-                            await _context.DialPlanMembers.AddRangeAsync(dpml);                            
+                            await _context.DialPlanMembers.AddRangeAsync(dpml);
                             dpml = null;
                         }
                     }
@@ -489,7 +496,7 @@ namespace PbxHubApi.Services
         public async Task<Response<AutoAttendantDefaults>> GetDefaultsAsync(int clientId)
         {
             await Task.CompletedTask;
-            
+
             return Response<AutoAttendantDefaults>.Success(_autoAttendantDefaults);
         }
 
@@ -677,9 +684,28 @@ namespace PbxHubApi.Services
                         return dr;
                     }
                 }
+                else if (x.ApplicationId == (int)Applications.Sound_PlaySound)
+                {
+                    dr.TransferMessage = null;
+                    var args = UtilityHelper.ParseSpecialArgs(x.SpecialArgs);
+                    if (args.TryGetValue("soundid", out string soundstring) && args.TryGetValue("soundfile", out var soundfile))
+                    {
+                        if (Guid.TryParse(soundstring, out var soundid))
+                        {
+                            dr.TransferSound = new GreetingSound()
+                            {
+                                SoundId = soundid,
+                                SoundFile = soundfile
+                            };
+                        }
+                    }
+
+                    return dr;
+                }
                 else if (x.ApplicationId == (int)Applications.NoOp)
                 {
                     dr.TransferMessage = null;
+                    dr.TransferSound = null;
                     return dr;
                 }
             }
@@ -755,30 +781,38 @@ namespace PbxHubApi.Services
             var dpm2 = new DialPlanMember();
             await Task.Run(() =>
             {
+                if (!string.IsNullOrEmpty(dr.TransferMessage))
+                {
+                    dpm1.ApplicationId = 19;
+                    dpm1.Note = "TTS";
+                    var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), dr.TransferMessage);
+                    dpm1.SpecialArgs = specialargs;
+                }
+                else if (dr.TransferSound != null)
+                {
+                    dpm1.ApplicationId = (int)Applications.Sound_PlaySound;
+                    dpm1.Note = "playsound";
+                    var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlaySound.ToString(), dr.TransferSound);
+                    dpm1.SpecialArgs = specialargs;
+                }
+                else
+                {
+                    dpm1.ApplicationId = 22;
+                    dpm1.Note = "NOOP";
+                    dpm1.SpecialArgs = default;
+                }
+
                 switch (dr.DestinationType.ToLower().Trim())
                 {
                     case "user":
                         dpm1.DialPlanId = dialplanId;
                         dpm1.DialPlanExtension = dr.Digit;
                         dpm1.ExtensionLineNum = 1;
-                        if (!string.IsNullOrEmpty(dr.TransferMessage))
-                        {
-                            dpm1.ApplicationId = 19;
-                            dpm1.Note = "TTS";
-                            dpm1.SpecialArgs = "voice=Amy;text=" + dr.TransferMessage;
-                        }
-                        else
-                        {
-                            dpm1.ApplicationId = 22;
-                            dpm1.Note = "NOOP";
-                            dpm1.SpecialArgs = default;
-                        }
                         dpml.Add(dpm1);
                         var user = _context.PhoneUsers
                             .AsNoTracking()
                             .Where(x => x.UserId == dr.DestinationId)
                             .FirstOrDefault();
-
                         dpm2.DialPlanId = dialplanId;
                         dpm2.DialPlanExtension = dr.Digit;
                         dpm2.ExtensionLineNum = 2;
@@ -791,18 +825,6 @@ namespace PbxHubApi.Services
                         dpm1.DialPlanId = dialplanId;
                         dpm1.DialPlanExtension = dr.Digit;
                         dpm1.ExtensionLineNum = 1;
-                        if (!string.IsNullOrEmpty(dr.TransferMessage))
-                        {
-                            dpm1.ApplicationId = 19;
-                            dpm1.Note = "TTS";
-                            dpm1.SpecialArgs = "voice=Amy;text=" + dr.TransferMessage;
-                        }
-                        else
-                        {
-                            dpm1.ApplicationId = 22;
-                            dpm1.Note = "NOOP";
-                            dpm1.SpecialArgs = default;
-                        }
                         dpml.Add(dpm1);
                         var aadialplan = _context.DialPlans
                             .AsNoTracking()
@@ -820,24 +842,11 @@ namespace PbxHubApi.Services
                         dpm1.DialPlanId = dialplanId;
                         dpm1.DialPlanExtension = dr.Digit;
                         dpm1.ExtensionLineNum = 1;
-                        if (!string.IsNullOrEmpty(dr.TransferMessage))
-                        {
-                            dpm1.ApplicationId = 19;
-                            dpm1.Note = "TTS";
-                            dpm1.SpecialArgs = "voice=Amy;text=" + dr.TransferMessage;
-                        }
-                        else
-                        {
-                            dpm1.ApplicationId = 22;
-                            dpm1.Note = "NOOP";
-                            dpm1.SpecialArgs = default;
-                        }
                         dpml.Add(dpm1);
                         var cfdialplan = _context.DialPlans
                             .AsNoTracking()
                             .Where(x => x.DialPlanId == dr.DestinationId)
                             .FirstOrDefault();
-
                         dpm2.DialPlanId = dialplanId;
                         dpm2.DialPlanExtension = dr.Digit;
                         dpm2.ExtensionLineNum = 2;
@@ -850,9 +859,6 @@ namespace PbxHubApi.Services
                         dpm1.DialPlanId = dialplanId;
                         dpm1.DialPlanExtension = dr.Digit;
                         dpm1.ExtensionLineNum = 1;
-                        dpm1.ApplicationId = 19;
-                        dpm1.Note = "TTS";
-                        dpm1.SpecialArgs = string.IsNullOrEmpty(dr.TransferMessage) ? "voice=Amy;text=Invalid option, please try again" : "voice=Amy;text=" + dr.TransferMessage;
                         dpml.Add(dpm1);
                         dpm2.DialPlanId = dialplanId;
                         dpm2.DialPlanExtension = dr.Digit;

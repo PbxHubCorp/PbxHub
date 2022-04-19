@@ -1,11 +1,14 @@
 ﻿using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.Shared;
 using PbxHub.Common.Users;
 using PbxHub.Common.ToolTip;
+using PbxHub.Common.Clients;
+using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
@@ -29,6 +32,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+        [Parameter] public Client Client { get; set; } = null!;
 
         public bool Validate()
         {
@@ -106,6 +110,25 @@ namespace PbxHub.Admin.Components.AutoAttendants
         private void OnTransferMessageChangedHandler(string value)
         {
             TransferMessage = value;
+        }
+
+        private void OnTtsChanged()
+        {
+            RoutingModel.TtsEnabled = !RoutingModel.TtsEnabled;
+        }
+
+        private async Task SetTransferSoundSoundHandler()
+        {
+            var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentSound"] = curSound != null ? curSound.soundId : null };
+            var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+
+            RoutingModel.TransferSound.soundFile = 
         }
     }
 }

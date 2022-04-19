@@ -19,6 +19,7 @@ namespace PbxHub.Admin.App.Pages.Clients
     public partial class ClientEditPage
     {
         [Inject] private IClientsService ClientsService { get; set; }
+        [Inject] private IAutoAttendantsService AutoAttendantsService { get; set; }
 
         [Inject] private IToolTipService ToolTipService { get; set; }
 
@@ -207,6 +208,8 @@ namespace PbxHub.Admin.App.Pages.Clients
                 var autoAttendantResponse = await ClientsService.GetAutoAttendantsAsync(Client.clientId, ListParameters.Indeterminate());
                 var ttsAttendantsExist =
                     autoAttendantResponse.Data.Any(x => x.ttsForOpenGreeting || x.ttsForClosedGreeting);
+
+                
 
                 if (ttsAttendantsExist)
                 {

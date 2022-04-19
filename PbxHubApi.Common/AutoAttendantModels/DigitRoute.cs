@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using PbxHubApi.Common.Constants;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.AutoAttendantModels
@@ -21,6 +22,10 @@ namespace PbxHubApi.Common.AutoAttendantModels
         /// Plays the specified text as an audio file when this digit is pressed
         /// </summary>
         public string TransferMessage { get; set; }
+
+        public bool TtsEnabled { get; set; }
+
+        public GreetingSound TransferSound { get; set; }
 
         public static DigitRoute GetDigitTemplate(DialPlanMember d) =>
             new DigitRoute
