@@ -1,8 +1,7 @@
 ﻿using System;
 using System.Timers;
-using Microsoft.AspNetCore.Components.Authorization;
 
-namespace PbxHub.Admin.App.Middlewares
+namespace PbxHub.Admin.App.Services
 {
     public interface IRefreshTokenService
     {
@@ -14,7 +13,7 @@ namespace PbxHub.Admin.App.Middlewares
     {
         public event EventHandler TokenExpiring;
         private static Timer _refreshTokenTimer;
-        private const int RefreshMarginInSeconds = 90;
+        private const int RefreshMarginInSeconds = 60;
         public void SetRefreshTokenTimer(DateTimeOffset expiryTimeUtc)
         {
             //refresh when it is going to expire minus a buffer margin
