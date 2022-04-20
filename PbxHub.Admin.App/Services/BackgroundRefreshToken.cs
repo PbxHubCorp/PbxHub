@@ -60,14 +60,7 @@ namespace PbxHub.Admin.App.Services
                 var diff = expTime - timeUTC;
                 if (diff.TotalMinutes <= 10)
                 {
-                    var token = await _localStorageService.GetItemAsync<string>(Constant.STORAGE_ITEM_TOKEN);
-                    var refreshToken = await _localStorageService.GetItemAsync<string>(Constant.STORAGE_ITEM_REFRESHTOKEN);
-                    TokenRequest tokenRequest = new TokenRequest
-                    {
-                        token = token,
-                        refreshToken = refreshToken
-                    };
-                    await _authService.RefreshTokenAsync(tokenRequest);
+                    await _authService.RefreshTokenAsync();
                 }
 
                 Interlocked.Increment(ref number);

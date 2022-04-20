@@ -205,7 +205,7 @@ namespace PbxHubApi.Controllers
             var token = new JwtSecurityToken(
                 issuer: _config["Jwt:ValidIssuer"],
                 audience: _config["Jwt:ValidAudience"],
-                expires: DateTime.UtcNow.AddHours(12),
+                expires: DateTime.UtcNow.AddMinutes(15),
                 claims: claims,
                 signingCredentials: credentials);
 
@@ -247,7 +247,11 @@ namespace PbxHubApi.Controllers
 
                     if (result == false)
                     {
-                        return null;
+                        return new AuthResponse()
+                        {
+                            Errors = new List<string>() { "invalid token" },
+                            Success = false
+                        };
                     }
                 }
 
@@ -277,7 +281,7 @@ namespace PbxHubApi.Controllers
                 {
                     return new AuthResponse()
                     {
-                        Errors = new List<string>() { "the token doesn't mateched the saved token" },
+                        Errors = new List<string>() { "the token doesn't match the saved token" },
                         Success = false
                     };
                 }
