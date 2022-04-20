@@ -12,8 +12,9 @@
             <MudSelectItem Value="@cat">@cat</MudSelectItem>
         }
         </MudSelect>
-        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense"
-                      Immediate="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined"
+                      Margin="Margin.Dense" Immediate="true" Clearable="true" DebounceInterval="1000"
+                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
     </ToolBarContent>
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="type" T="ToolTip">Type</MudTableSortLabel></MudTh>
