@@ -53,6 +53,7 @@
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
+        IsProcessing = false;
         base.OnParametersSet();
     }
 
