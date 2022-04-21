@@ -1,0 +1,16 @@
+{
+  "ExtendedData": {
+    "inputs": [
+      "net.tcp://pbxcore.pbxhub.com:8523/PBXControl/mex"
+    ],
+    "collectionTypes": [
+      "System.Array",
+      "System.Collections.Generic.Dictionary`2"
+    ],
+    "namespaceMappings": [
+      "*, pbxc"
+    ],
+    "targetFramework": "net5.0",
+    "typeReuseMode": "All"
+  }
+}
