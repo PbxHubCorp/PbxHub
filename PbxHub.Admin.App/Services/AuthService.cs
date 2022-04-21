@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -17,7 +18,7 @@ namespace PbxHub.Admin.App.Services
     public interface IAuthService
     {
         public Task<bool> LoginAsync(LoginInfo loginInfo);
-        public Task<string> RefreshTokenAsync(TokenRequest tokenRequest);
+        public Task<string> RefreshTokenAsync();
         public Task LogoutAsync();
         public Task<bool> ChangeThemeAsync(int userId, bool darkMode);
         public Task<bool> ChangePasswordAsync(LoginInfo loginInfo);
@@ -25,20 +26,27 @@ namespace PbxHub.Admin.App.Services
         public Task<List<AuthLevel>> GetAuthLevelsAsync();
     }
 
-    public class AuthService : IAuthService
+    public class AuthService : IAuthService, IDisposable
     {
         private readonly HttpClient _httpClient;
         private readonly AuthenticationStateProvider _authStateProvider;
         private readonly ILocalStorageService _localStorageService;
+        private readonly IRefreshTokenService _refreshTokenService;
 
         public AuthService(HttpClient httpClient,
             AuthenticationStateProvider authStateProvider,
-            ILocalStorageService localStorageService)
+            ILocalStorageService localStorageService, IRefreshTokenService refreshTokenService)
         {
             _httpClient = httpClient;
             _authStateProvider = authStateProvider;
             _localStorageService = localStorageService;
+            _refreshTokenService = refreshTokenService;
+            _refreshTokenService.TokenExpiring += _refreshTokenService_TokenExpiring;
         }
+        public virtual void Dispose() => _refreshTokenService.TokenExpiring -= _refreshTokenService_TokenExpiring;
+
+        private async void _refreshTokenService_TokenExpiring(object sender, EventArgs e)
+            => await RefreshTokenAsync();
 
         public async Task<bool> LoginAsync(LoginInfo loginInfo)
         {
@@ -68,13 +76,18 @@ namespace PbxHub.Admin.App.Services
             (_authStateProvider as AuthStateProvider).MakeUserAsAuthenticated();
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", authResult.token);
+            await StartSilentTokenRefreshAsync();
 
             return true;
         }
 
-        public async Task<string> RefreshTokenAsync(TokenRequest tokenRequest)
+        public async Task<string> RefreshTokenAsync()
         {
-            var requestAsJson = JsonSerializer.Serialize(tokenRequest);
+            var token = await _localStorageService.GetItemAsync<string>(Constant.STORAGE_ITEM_TOKEN);
+            var refreshToken = await _localStorageService.GetItemAsync<string>(Constant.STORAGE_ITEM_REFRESHTOKEN);
+
+            var requestAsJson =
+                JsonSerializer.Serialize(new TokenRequest { token = token, refreshToken = refreshToken });
 
             var response = await _httpClient.PostAsync(
                 AuthEndpoints.RefreshToken(),
@@ -98,8 +111,25 @@ namespace PbxHub.Admin.App.Services
             await _localStorageService.SetItemAsync<string>(Constant.STORAGE_ITEM_REFRESHTOKEN, result.refreshToken);
 
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", result.token);
+            await StartSilentTokenRefreshAsync();
 
             return result.refreshToken;
+        }
+
+        private async Task StartSilentTokenRefreshAsync()
+        {
+            try
+            {
+                //get authstate and pass to refresh manager
+                var authState = await ((AuthStateProvider)_authStateProvider).GetAuthenticationStateAsync();
+                var exp = authState.User.FindFirst(c => c.Type.Equals("exp"))?.Value;
+                var expiryTime = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(exp));
+                _refreshTokenService.SetRefreshTokenTimer(expiryTime);
+            }
+            catch (Exception)
+            {
+                //ignored
+            }
         }
 
         public async Task LogoutAsync()
