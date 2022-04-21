@@ -1,0 +1,29 @@
+﻿<MudTextField
+    T="string"
+    ValueChanged="@(OnSearch)"
+    DebounceInterval="@Debounce"
+    Placeholder="Search..."
+    Variant="Variant.Outlined"
+    Margin="Margin.Dense"
+    Immediate="true"
+    Adornment="Adornment.Start"
+    AdornmentIcon="@Icons.Material.Outlined.Search"
+    AdornmentColor="Color.Info"/>
+
+@code {
+
+    /// <summary>
+    /// Defaults to 500ms
+    /// </summary>
+    [Parameter]
+    public int Debounce { get; set; } = 500;
+
+    [Parameter]
+    public EventCallback<string> OnSearchCallback { get; set; }
+
+    private async Task OnSearch(string input)
+    {
+        await OnSearchCallback.InvokeAsync(input);
+    }
+
+}
