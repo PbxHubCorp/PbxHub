@@ -53,7 +53,7 @@
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
-        base.OnParametersSetAsync();
+        base.OnParametersSet();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
