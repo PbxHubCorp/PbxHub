@@ -151,7 +151,7 @@
         if (firstRender)
         {
             await LoadDataAsync();
-            await InvokeAsync(StateHasChanged);
+            StateHasChanged();
         }
         await base.OnAfterRenderAsync(firstRender);
     }

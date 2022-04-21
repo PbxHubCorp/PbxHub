@@ -66,12 +66,20 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
         }
 
 
-        protected override async Task OnInitializedAsync()
+        protected override void OnInitialized()
         {
             ToolTips = ToolTipService.GetToolTipsByCategory("NumberRoutes").ToList();
+            base.OnInitialized();
+        }
 
-            await InitNumberRouteModel();
-            _isLoading = false;
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                await InitNumberRouteModel();
+                _isLoading = false;
+                StateHasChanged();
+            }
         }
 
         private void GotoList()
