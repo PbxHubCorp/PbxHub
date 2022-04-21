@@ -80,6 +80,8 @@ namespace PbxHub.Admin.App.Pages.NumberRoutes
                 _isLoading = false;
                 StateHasChanged();
             }
+
+            await base.OnAfterRenderAsync(firstRender);
         }
 
         private void GotoList()
