@@ -14,6 +14,7 @@
         if (firstRender)
         {
             await JSRuntime.InvokeVoidAsync("OpenWebPhone");
+            await InvokeAsync(StateHasChanged);
         }
     }
 
