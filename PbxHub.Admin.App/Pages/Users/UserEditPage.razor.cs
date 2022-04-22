@@ -162,11 +162,6 @@ namespace PbxHub.Admin.App.Pages.Users
             Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
         }
 
-        private void SetLicenseType()
-        {
-            
-        }
-
         private async Task OnEditFollowMeListHandler()
         {
             var parameters = new DialogParameters { ["FollowMes"] = UserModel.followMes == null ? new List<FollowMe>() : UserModel.followMes };
@@ -278,7 +273,6 @@ namespace PbxHub.Admin.App.Pages.Users
             if (ValidSuccess)
             {
                 IsProcessing = true;
-                SetLicenseType();
                 try
                 {
                     string message = string.Empty;
