@@ -18,12 +18,11 @@ namespace PbxHubApi.Common.AutoAttendantModels
         /// Primary Key for the Destination
         /// </summary>
         public int DestinationId { get; set; }
+        public bool TtsEnabled { get; set; }
         /// <summary>
         /// Plays the specified text as an audio file when this digit is pressed
         /// </summary>
         public string TransferMessage { get; set; }
-
-        public bool TtsEnabled { get; set; }
 
         public GreetingSound TransferSound { get; set; }
 

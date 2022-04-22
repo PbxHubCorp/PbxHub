@@ -125,7 +125,6 @@ namespace PbxHub.Admin.Components.AutoAttendants
             {
                 AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
                 AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
-
                 await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
             }
         }

@@ -374,7 +374,8 @@ namespace PbxHubApi.Services
             var Routing = new List<DigitRoute>();
             var currentdigit = "";
             var transfermessage = "";
-
+            var transferSound = new GreetingSound();
+           
             var clientId = await _context.DialPlans
                 .AsNoTracking()
                 .Where(x => x.DialPlanId == dialplanId)
@@ -390,7 +391,7 @@ namespace PbxHubApi.Services
             {
                 if (x.DialPlanExtension != default && x.DialPlanExtension != "open")
                 {
-                    var dr = await DialPlanMemberToDigitRoute(x, currentdigit, transfermessage, (int)clientId);
+                    var dr = await DialPlanMemberToDigitRoute(x, currentdigit, transfermessage, (int)clientId, transferSound);
                     if (dr == null)
                     {
                         throw new Exception();
@@ -411,7 +412,7 @@ namespace PbxHubApi.Services
                     {
                         currentdigit = dr.Digit;
                         transfermessage = null;
-
+                        transferSound = dr.TransferSound;
                         continue;
                     }
                     Routing.Add(dr);
@@ -452,7 +453,7 @@ namespace PbxHubApi.Services
                     foreach (var dr in routes)
                     {
                         var oldroute = oldRoutes[routes.IndexOf(dr)];
-                        if (dr.ApplicationId == oldroute.ApplicationId && dr.DestinationId == oldroute.DestinationId && dr.TransferMessage == oldroute.TransferMessage)
+                        if (dr.ApplicationId == oldroute.ApplicationId && dr.DestinationId == oldroute.DestinationId && dr.TransferMessage == oldroute.TransferMessage && dr.TransferSound?.SoundId == oldroute.TransferSound?.SoundId)
                         {
                             continue;
                         }
@@ -669,7 +670,7 @@ namespace PbxHubApi.Services
             }
         }
 
-        private async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentDigit, string transferMessage, int clientId)
+        private async Task<DigitRoute> DialPlanMemberToDigitRoute(DialPlanMember x, string currentDigit, string transferMessage, int clientId, GreetingSound greetingSound)
         {
             var dr = DigitRoute.GetDigitTemplate(x);
             if (x.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage)
@@ -680,6 +681,7 @@ namespace PbxHubApi.Services
                     currentDigit = x.DialPlanExtension;
                     if (args.TryGetValue("text", out string mess))
                     {
+                        dr.TtsEnabled = true;
                         dr.TransferMessage = mess;
                         return dr;
                     }
@@ -692,6 +694,7 @@ namespace PbxHubApi.Services
                     {
                         if (Guid.TryParse(soundstring, out var soundid))
                         {
+                            dr.TtsEnabled = false;
                             dr.TransferSound = new GreetingSound()
                             {
                                 SoundId = soundid,
@@ -704,6 +707,7 @@ namespace PbxHubApi.Services
                 }
                 else if (x.ApplicationId == (int)Applications.NoOp)
                 {
+                    dr.TtsEnabled = false;
                     dr.TransferMessage = null;
                     dr.TransferSound = null;
                     return dr;
@@ -716,6 +720,12 @@ namespace PbxHubApi.Services
                     if (!string.IsNullOrEmpty(transferMessage))
                     {
                         dr.TransferMessage = transferMessage;
+                        dr.TtsEnabled = true;
+                    }
+                    else if (greetingSound != default)
+                    {
+                        dr.TransferSound = greetingSound;
+                        dr.TtsEnabled = false;
                     }
                 }
                 var test = UtilityHelper.ParseSpecialArgs(x.SpecialArgs);
@@ -788,7 +798,7 @@ namespace PbxHubApi.Services
                     var (error, specialargs) = UtilityHelper.SpecialArgsBuilder(Applications.Sound_PlayTTS.ToString(), dr.TransferMessage);
                     dpm1.SpecialArgs = specialargs;
                 }
-                else if (dr.TransferSound != null)
+                else if (dr.TransferSound != null && dr.TransferSound.SoundId != Guid.Empty)
                 {
                     dpm1.ApplicationId = (int)Applications.Sound_PlaySound;
                     dpm1.Note = "playsound";

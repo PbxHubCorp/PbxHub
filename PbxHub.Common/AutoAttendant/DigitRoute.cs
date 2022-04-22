@@ -10,8 +10,8 @@ namespace PbxHub.Common.AutoAttendant
         public string destinationType { get; set; }
         public string destinationName { get; set; }
         public int destinationId { get; set; }
-        public bool TtsEnabled { get; set; }
+        public bool ttsEnabled { get; set; }
         public string transferMessage { get; set; }
-        public GreetingSound TransferSound { get; set; }
+        public GreetingSound transferSound { get; set; }
     }
 }

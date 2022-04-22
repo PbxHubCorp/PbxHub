@@ -1,9 +1,8 @@
-﻿@using PbxHub.Admin.Components.AutoAttendants
-@using PbxHub.Common.AutoAttendant
+﻿@using PbxHub.Common.AutoAttendant
 @using PbxHub.Common.CallFlows
 @using PbxHub.Common.Users
 @using PbxHub.Shared
-
+@using PbxHub.Admin.App.Pages.AutoAttendants
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">Digit @RoutingModel.digit Routing</MudText>
@@ -22,7 +21,10 @@
                           Users="@Users"
                           AutoAttendants="@AutoAttendants"
                           CallFlows="@CallFlows"
-                          ToolTips="@ToolTips" />
+                          ToolTips="@ToolTips"
+                          ClientId=@ClientId/>
+
+       
 
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </DialogContent>
@@ -42,6 +44,8 @@
 
     [Inject] private IToolTipService ToolTipService { get; set; }
 
+    [Inject] private IDialogService DialogService { get; set; }
+
     [Parameter] public DigitRoute RoutingModel { get; set; }
 
     [Parameter] public int ClientId { get; set; }
@@ -53,7 +57,6 @@
     private List<AutoAttendant> AutoAttendants { get; set; } = new List<AutoAttendant>();
     private List<CallFlow> CallFlows { get; set; } = new List<CallFlow>();
     private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
-
     private DigitRoutingEdit DigitRoutingEdit;
     private bool IsProcessing { get; set; }
 
@@ -88,7 +91,7 @@
             MudDialog.Close(DialogResult.Ok<DigitRoute>(RoutingModel));
         }
     }
-
+  
     private void OnCancelHandler()
     {
         MudDialog.Cancel();
