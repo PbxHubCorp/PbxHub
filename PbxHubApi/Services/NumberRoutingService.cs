@@ -430,15 +430,22 @@ namespace PbxHubApi.Services
 
         public async Task<bool> NumberRouteExistsByNumberAndCallerId(long phoneNumber, long? callerId)
         {
-            if (callerId == default)
+            try
             {
-                return await _context.NumberPools
-                    .AnyAsync(x => x.PhoneNumber == phoneNumber);
+                if (callerId == default)
+                {
+                    return await _context.NumberPools
+                        .AnyAsync(x => x.PhoneNumber == phoneNumber);
+                }
+                else
+                {
+                    return await _context.NumberPools
+                        .AnyAsync(x => (x.PhoneNumber == phoneNumber && x.CallerId == callerId));
+                }
             }
-            else
+            catch (Exception)
             {
-                return await _context.NumberPools
-                    .AnyAsync(x => (x.PhoneNumber == phoneNumber && x.CallerId == callerId));
+                return false;
             }            
         }
 
