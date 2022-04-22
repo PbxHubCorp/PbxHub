@@ -27,6 +27,7 @@ namespace PbxHubApi.Services
         Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
         Task<bool> CreateWebServiceLogins(int clientId);
         Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
+        Task<List<DestinationType>> GetCallForwardDestinationTypes();
     }
 
     public class UserService : IUserService
@@ -91,9 +92,9 @@ namespace PbxHubApi.Services
             var phoneUsers = await _context.PhoneUsers
                 .AsNoTracking()
                 .Where(
-                    x => x.ClientId == clientId && 
-                    !x.Archive && 
-                    (string.IsNullOrEmpty(searchText) || 
+                    x => x.ClientId == clientId &&
+                    !x.Archive &&
+                    (string.IsNullOrEmpty(searchText) ||
                         x.FirstName.ToLower().Contains(searchText.ToLower()) ||
                         x.LastName.ToLower().Contains(searchText.ToLower()) ||
                         x.Email.ToLower().Contains(searchText.ToLower()) ||
@@ -199,11 +200,10 @@ namespace PbxHubApi.Services
                     phoneUserDto.RingTime = 35;
                 }
 
-               
-
                 var phoneUser = UserDto.NewUser(phoneUserDto);
                 phoneUser.ClientId = clientId;
-                
+                phoneUser.CallForwardEnabled = await ProcessCallForwarding(phoneUserDto, phoneUser);
+
                 phoneUser.CallerId = phoneUserDto.CallerId == 0 ? await _context.Clients
                     .Where(x => x.ClientId == clientId)
                     .Select(x => x.CallerId)
@@ -263,6 +263,115 @@ namespace PbxHubApi.Services
             }
         }
 
+        private async Task<bool> ProcessCallForwarding(UserDto phoneUserDto, PhoneUser phoneUser)
+        {
+            var uservar = await _context.UserVariables
+                .Where(x => x.VariableName == "callforwarddestination" && x.UserId == phoneUserDto.UserId)
+                .FirstOrDefaultAsync();
+            phoneUser.CallForwardEnabled = phoneUserDto.CallForwarding.CallForwardingEnabled;
+            switch ((DestinationTypes)phoneUserDto.CallForwarding.Destination.Type.id)
+            {
+                case DestinationTypes.CallFlow:
+                    var callFlowKey = await _context.DialPlans
+                        .Where(x => x.DialPlanId == phoneUserDto.CallForwarding.Destination.id && x.Type == (int)DestinationTypes.CallFlow)
+                        .Select(x => x.DialPlanKey)
+                        .FirstOrDefaultAsync();
+                    if (callFlowKey == default)
+                    {
+                        phoneUser.CallForwardEnabled = false;
+                        break;
+                    }
+
+                    if (uservar == null)
+                    {
+                        uservar = new UserVariable
+                        {
+                            UserId = phoneUserDto.UserId,
+                            VariableName = "callforwarddestination",
+                            VariableValue = $"dialplan;{callFlowKey}"
+                        };
+                        _context.UserVariables.Add(uservar);
+                    }
+                    else
+                    {
+                        uservar.VariableValue = $"dialplan;{callFlowKey}";
+                        _context.Entry(uservar).State = EntityState.Modified;
+                    }
+
+                    break;
+                case DestinationTypes.AutoAttendant:
+                    var AutoAttendantKey = await _context.DialPlans
+                        .Where(x => x.DialPlanId == phoneUserDto.CallForwarding.Destination.id && x.Type == (int)DestinationTypes.AutoAttendant)
+                        .Select(x => x.DialPlanKey)
+                        .FirstOrDefaultAsync();
+                    if (AutoAttendantKey == default)
+                    {
+                        phoneUser.CallForwardEnabled = false;
+                        break;
+                    }
+
+                    if (uservar is null)
+                    {
+                        uservar = new UserVariable
+                        {
+                            UserId = phoneUserDto.UserId,
+                            VariableName = "callforwarddestination",
+                            VariableValue = $"dialplan;{AutoAttendantKey}"
+                        };
+                        _context.UserVariables.Add(uservar);
+                    }
+                    else
+                    {
+                        uservar.VariableValue = $"dialplan;{AutoAttendantKey}";
+                        _context.Entry(uservar).State = EntityState.Modified;
+                    }
+                    break;
+                case DestinationTypes.User:
+                    var UserKey = await _context.PhoneUsers
+                        .Where(x => x.UserId == phoneUserDto.CallForwarding.Destination.id)
+                        .Select(x => x.UserKey)
+                        .FirstOrDefaultAsync();
+                    if (UserKey == default)
+                    {
+                        phoneUser.CallForwardEnabled = false;
+                        break;
+                    }
+                    phoneUser.CallForwardEnabled = true;
+                    if (uservar is null)
+                    {
+                        uservar = new UserVariable
+                        {
+                            UserId = phoneUserDto.UserId,
+                            VariableName = "callforwarddestination",
+                            VariableValue = $"user;{UserKey}"
+                        };
+                        _context.UserVariables.Add(uservar);
+                    }
+                    else
+                    {
+                        uservar.VariableValue = $"user;{UserKey}";
+                        _context.Entry(uservar).State = EntityState.Modified;
+                    }
+                    break;
+                default:
+                    phoneUser.CallForwardEnabled = false;
+                    break;
+            }
+            await _context.SaveChangesAsync();
+            return phoneUser.CallForwardEnabled;
+        }
+
+        public async Task<List<DestinationType>> GetCallForwardDestinationTypes()
+        {
+            await Task.CompletedTask;
+            return new List<DestinationType>
+            {
+                new (DestinationTypes.User),
+                new (DestinationTypes.AutoAttendant),
+                new (DestinationTypes.CallFlow)
+            };
+        }
+
         public async Task<UserDto> GetPhoneUserById(int userId)
         {
             var phoneUser = await _context.PhoneUsers.FindAsync(userId);
@@ -276,8 +385,53 @@ namespace PbxHubApi.Services
             var pi = await _context.LoginUsers
                 .AsNoTracking()
                 .Where(x => x.UserId == userId)
-                .Select(x => new { x.Email, x.Locked, x.AuthLevel})
+                .Select(x => new { x.Email, x.Locked, x.AuthLevel })
                 .FirstOrDefaultAsync();
+
+            var uservars = await _context.UserVariables
+                .Where(x => x.UserId == phoneUser.UserId)
+                .ToListAsync();
+
+            var callforwardinfo = uservars
+                .FirstOrDefault(x => x.VariableName == "callforwarddestination");
+            ret.CallForwarding = new CallForwarding();
+            ret.CallForwarding.CallForwardingEnabled = phoneUser.CallForwardEnabled;
+            if (callforwardinfo != null)
+            {
+                if (callforwardinfo.VariableValue.Contains("dialplan"))
+                {
+                    var val = callforwardinfo.VariableValue
+                        .Remove(0, callforwardinfo.VariableValue.IndexOf(";") + 1);
+                    if (Guid.TryParse(val, out var valguid))
+                    {
+                        var dest = await _context.DialPlans
+                            .Where(x => x.DialPlanKey == valguid)
+                            .FirstOrDefaultAsync();
+                        ret.CallForwarding.Destination = dest == null ?
+                            new Destination(0, "none", DestinationTypes.Unassigned) :
+                            new Destination(dest.DialPlanId, dest.PlanName, (DestinationTypes)dest.Type);
+                    }
+                }
+
+                if (callforwardinfo.VariableValue.Contains("user"))
+                {
+                    var val = callforwardinfo.VariableValue
+                        .Remove(0, callforwardinfo.VariableValue.IndexOf(";") + 1);
+                    if (Guid.TryParse(val, out var valguid))
+                    {
+                        var dest = await _context.PhoneUsers
+                            .Where(x => x.UserKey == valguid)
+                            .FirstOrDefaultAsync();
+                        ret.CallForwarding.Destination = dest == null ?
+                            new Destination(0, "none", DestinationTypes.Unassigned) :
+                            new Destination(dest.UserId, $"{dest.FirstName} {dest.LastName}", DestinationTypes.User);
+                    }
+                }
+            }
+            else
+            {
+                ret.CallForwarding = new CallForwarding();
+            }
 
             ret.CallerId = long.TryParse(phoneUser.CallerId, out long pn) ? pn : default; //todo make sure its a clean number may not be needed because they will only be able to select from the phone numbers list we give them
 
@@ -308,7 +462,7 @@ namespace PbxHubApi.Services
             ret.PortalLocked = pi.Locked;
             ret.AuthLevel = pi.AuthLevel;
             ret.LicenseType = GetLicenseType(phoneUser.LicenseType);
-           
+
             ret.DidList = await _context.NumberPools
                 .AsNoTracking()
                 .Where(x => x.UserId == phoneUser.UserId)
@@ -336,10 +490,12 @@ namespace PbxHubApi.Services
                 // by reference because the entity obj is tracked
                 if (UserDto.Merge(phoneUserdto, ref utoupdate))
                 {
+                    utoupdate.CallForwardEnabled = await ProcessCallForwarding(phoneUserdto, utoupdate);
                     if (phoneUserdto.Enabled == true && phoneUserdto.LicenseType.id == 0)
                     {
                         phoneUserdto.Enabled = false;
                     }
+
                     if (lusertoupdate.Email != phoneUserdto.PortalEmail.ToLower())
                     {
                         var lu = await _context.LoginUsers
@@ -361,7 +517,7 @@ namespace PbxHubApi.Services
                             lusertoupdate.Email = phoneUserdto.PortalEmail;
                             updateluser = true;
                         }
-                       
+
                     }
                     if (lusertoupdate.AuthLevel != phoneUserdto.AuthLevel) //AUTH need to make sure the user submitting the changes has the authority to do this
                     {
@@ -409,7 +565,7 @@ namespace PbxHubApi.Services
                             .Where(x => x.UserId == userId)
                             .ToListAsync();
 
-                        foreach(var followMeDto in phoneUserdto.FollowMes)
+                        foreach (var followMeDto in phoneUserdto.FollowMes)
                         {
                             var followMe = FollowMeDto.FromDto(followMeDto);
 
@@ -420,7 +576,7 @@ namespace PbxHubApi.Services
                             }
                         }
 
-                        foreach(var fm in followMes)
+                        foreach (var fm in followMes)
                         {
                             var fmDto = phoneUserdto.FollowMes.Find(x => x.DialString == fm.DialString);
 
@@ -574,11 +730,11 @@ namespace PbxHubApi.Services
             var pbx = client.DedicatedPbx;
             if (pbx == default)
             {
-                 pbx = await _context.Clients
-                .AsNoTracking()
-                .Where(x => x.ClientId == 1)
-                .Select(x => x.DedicatedPbx)
-                .FirstOrDefaultAsync();
+                pbx = await _context.Clients
+               .AsNoTracking()
+               .Where(x => x.ClientId == 1)
+               .Select(x => x.DedicatedPbx)
+               .FirstOrDefaultAsync();
             }
 
             var pbxcontrol = client.PbxControlUrl;

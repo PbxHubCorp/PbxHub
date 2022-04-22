@@ -229,6 +229,38 @@
                                                   OnAdornmentClick="@(() => OnSelectCallerIdPoolHandler())" />
                                 </MudTooltip>
                             </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Call Forward Destination Type")">
+                                    <MudSelect T="string"
+                                               Label="Call Forwarding Destination Type"
+                                               Dense="true"
+                                               Margin="Margin.Dense"
+                                               Variant="Variant.Outlined"
+                                               ValueChanged="@((v) => OnTypeChangedHandler(v))"
+                                               Value="UserModel.CallForwarding.Destination.type.name">
+                                        @foreach (var type in DestinationTypes)
+                                        {
+                                            @if (type.name == "User" || type.name == "AutoAttendant" || type.name == "CallFlow")
+                                            {
+                                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                                            }
+                                        }
+                                    </MudSelect>
+                                </MudTooltip>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Call Forward Destination Name")">
+                                    <MudTextField @bind-Value="@UserModel.CallForwarding.Destination.name"
+                                                  Label="Call Forwarding Destination Name"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                                  AdornmentColor="Color.Info"
+                                                  OnAdornmentClick="@(() => OnSelectDestinationHandler())" />
+                                </MudTooltip>
+                            </MudItem>
                         </MudGrid>
 
                         <MudGrid Justify="Justify.Center">
@@ -246,6 +278,13 @@
                                         <MudTooltip Text="@GetToolTip("Portal Locked")">
                                             <MudCheckBox @bind-Checked="@UserModel.portalLocked"
                                                          Label="Portal Locked"
+                                                         Color="Color.Info" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                    <MudItem>
+                                        <MudTooltip Text="@GetToolTip("Call Forwarding")">
+                                            <MudCheckBox @bind-Checked="@UserModel.CallForwarding.Enabled"
+                                                         Label="Call Forwarding"
                                                          Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
