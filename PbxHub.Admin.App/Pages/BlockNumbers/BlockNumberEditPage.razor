@@ -49,12 +49,11 @@
     private bool IsProcessing { get; set; }
     private List<ToolTip> ToolTips { get; set; }
 
-    protected override void OnParametersSet()
+    protected override void OnInitialized()
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
-        IsProcessing = false;
-        base.OnParametersSet();
+        base.OnInitialized();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -125,6 +124,7 @@
 
     private async Task InitBlockNumberModel()
     {
+        await Task.Delay(2000);
         try
         {
             if (IsEditPage)
