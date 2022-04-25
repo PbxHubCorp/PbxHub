@@ -69,12 +69,28 @@
     private List<ToolTip> ToolTips { get; set; }
     private int ClientId { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
         IsProcessing = true;
-        await InitClient();
         ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
+        base.OnInitialized();
+    }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitClient();
+            await GetClientIdFromUser();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+        
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private async Task GetClientIdFromUser()
+    {
         var AuthState = await AuthenticationState;
         var user = AuthState.User;
 
@@ -85,8 +101,6 @@
         {
             ClientId = 0;
         }
-
-        IsProcessing = false;
     }
 
     private void GotoList()
