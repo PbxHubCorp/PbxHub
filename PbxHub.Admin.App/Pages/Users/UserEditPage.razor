@@ -73,10 +73,26 @@
     private List<ToolTip> ToolTips { get; set; }
     public List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadDataAsync();
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private async Task LoadDataAsync()
+    {
         try
         {
             LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
