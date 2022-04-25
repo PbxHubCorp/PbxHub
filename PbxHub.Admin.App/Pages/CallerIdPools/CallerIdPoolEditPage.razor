@@ -50,12 +50,11 @@
     private bool IsProcessing { get; set; }
     private List<ToolTip> ToolTips { get; set; }
 
-    protected override void OnParametersSet()
+    protected override void OnInitialized()
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("CallerIdPools")).ToList();
-        IsProcessing = false;
-        base.OnParametersSet();
+        base.OnInitialized();
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
