@@ -470,5 +470,22 @@ namespace PbxHubApi.Controllers
             var pagedResponse = PaginationHelper.CreatePagedReponse<PbxTimeZoneDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
         }
+
+        /// <summary>
+        /// Checks to See if any dialplans have tts enabled
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <returns></returns>
+        [HttpGet("CheckForTts/{clientId}")]
+        public async Task<ActionResult<bool>> CheckForTts(
+            [FromRoute] int clientId)
+        {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return NotFound();
+            }
+
+            return Ok(new Response<bool>(await _cs.CheckForTts(clientId)));
+        }
     }
 }

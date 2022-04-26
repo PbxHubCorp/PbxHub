@@ -19,7 +19,6 @@ namespace PbxHub.Admin.App.Pages.Clients
     public partial class ClientEditPage
     {
         [Inject] private IClientsService ClientsService { get; set; }
-        [Inject] private IAutoAttendantsService AutoAttendantsService { get; set; }
 
         [Inject] private IToolTipService ToolTipService { get; set; }
 
@@ -205,18 +204,17 @@ namespace PbxHub.Admin.App.Pages.Clients
             if (IsEditPage && Client.tts && !isChecked)
             {
                 //they are attempting to disable tts - check that we can based on rules (autoattendants dont exist with tts)
-                var autoAttendantResponse = await ClientsService.GetAutoAttendantsAsync(Client.clientId, ListParameters.Indeterminate());
-                var ttsAttendantsExist =
-                    autoAttendantResponse.Data.Any(x => x.ttsForOpenGreeting || x.ttsForClosedGreeting);
-
+                var CheckForTtsResponse = await ClientsService.CheckForTts(Client.clientId);
                 
-
-                if (ttsAttendantsExist)
+                if (CheckForTtsResponse != null)
                 {
-                    _ = await DialogService.ShowMessageBox("Note",
-                        "Unable to disable TTS at client level because AutoAttendants exist with TTS! Please update TTS AutoAttendants and try again.", "Dismiss");
-                    await InvokeAsync(StateHasChanged);
-                    return;
+                    if (CheckForTtsResponse.Data)
+                    {
+                        _ = await DialogService.ShowMessageBox("Note",
+                       "Unable to disable TTS at client level because AutoAttendants exist with TTS! Please update TTS AutoAttendants and try again.", "Dismiss");
+                        await InvokeAsync(StateHasChanged);
+                        return;
+                    }
                 }
             }
 

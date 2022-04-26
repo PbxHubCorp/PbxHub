@@ -65,12 +65,12 @@
                 }
                 else
                 {
-                     <CustomTextField @bind-Value="@RoutingModel.transferSound.soundFile" Margin="Margin.Dense" Variant="Variant.Outlined"
-                        ReadOnly="true" AdornmentStart="Adornment.Start" AdornmentStartColor="Color.Info"
-                        AdornmentStartIcon="@Icons.Material.Outlined.Edit" OnAdornmentStartClick="@(() => SetTransferSoundSoundHandler())" AdornmentEnd="Adornment.End"
-                        AdornmentEndColor="Color.Error" AdornmentEndIcon="@Icons.Material.Outlined.Delete" OnAdornmentEndClick="@(() => OnDeleteSoundFile())" />
+                    <CustomTextField @bind-Value="@RoutingModel.transferSound.soundFile" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                 ReadOnly="true" AdornmentStart="Adornment.Start" AdornmentStartColor="Color.Info"
+                                 AdornmentStartIcon="@Icons.Material.Outlined.Edit" OnAdornmentStartClick="@(() => SetTransferSoundSoundHandler())" AdornmentEnd="Adornment.End"
+                                 AdornmentEndColor="Color.Error" AdornmentEndIcon="@Icons.Material.Outlined.Delete" OnAdornmentEndClick="@(() => OnDeleteSoundFile())" />
                 }
-                <MudCheckBox T="bool" Checked="@RoutingModel.ttsEnabled" CheckedChanged="@(OnTtsChanged)" Label="TTS Enabled" Color="Color.Info" />
+                <MudCheckBox Disabled="!Client.tts" T="bool" Checked="@RoutingModel.ttsEnabled" CheckedChanged="@(OnTtsChanged)" Label="TTS Enabled" Color="Color.Info" />
             </MudTooltip>
         </MudItem>
     </MudGrid>
@@ -91,6 +91,10 @@
     [Parameter] public List<ToolTip> ToolTips { get; set; }
 
     [Parameter] public int ClientId { get; set; }
+
+    [Parameter] public Client Client { get; set; }
+
+    [Parameter] public DigitRouteDefaults digitRouteDefaults { get; set; }
 
     private string DestinationTypeName { get; set; }
     private string DestinationName { get; set; }
@@ -144,7 +148,14 @@
         DestinationTypeName = RoutingModel.destinationType;
         DestinationName = RoutingModel.destinationName;
         TransferMessage = RoutingModel.transferMessage;
-
+        if (!Client.tts)
+        {
+            if (RoutingModel.transferSound == null)
+            {
+                RoutingModel.transferSound = digitRouteDefaults.TransferSound;
+            }
+            RoutingModel.ttsEnabled = false;
+        }
 
         base.OnParametersSet();
     }
@@ -203,7 +214,7 @@
         }
     }
 
-    private async void SetTransferSoundSoundHandler()
+    private async Task SetTransferSoundSoundHandler()
     {
         TransferMessage = "";
         var curSound = RoutingModel.transferSound;
@@ -216,11 +227,12 @@
         }
 
         RoutingModel.transferSound = (GreetingSound)result.Data;
-       
+
     }
 
-    private void OnDeleteSoundFile()
+    private async Task OnDeleteSoundFile()
     {
         RoutingModel.transferSound = new GreetingSound();
     }
 }
+

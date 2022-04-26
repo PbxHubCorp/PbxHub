@@ -228,5 +228,11 @@ namespace PbxHubApi.Controllers
             return Ok(response);
         }
 
+        [HttpGet("DigitRouteDefaults/{clientId:int}")]
+        public async Task<ActionResult<DigitRouteDefaults>> GetRouteDefaultsAsync([FromRoute] int clientId)
+        {
+            var response = await _aas.GetDigitRoutesDefaultsAsync(clientId);
+            return Ok(response);
+        }
     }
 }

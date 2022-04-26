@@ -3,6 +3,7 @@
 @using PbxHub.Common.Users
 @using PbxHub.Shared
 @using PbxHub.Admin.App.Pages.AutoAttendants
+@using PbxHub.Common.Clients
 <MudDialog>
     <TitleContent>
         <MudText Typo="Typo.h6" Align="Align.Center">Digit @RoutingModel.digit Routing</MudText>
@@ -22,7 +23,9 @@
                           AutoAttendants="@AutoAttendants"
                           CallFlows="@CallFlows"
                           ToolTips="@ToolTips"
-                          ClientId=@ClientId/>
+                          ClientId=@ClientId
+                          Client="@Client"
+                          digitRouteDefaults="digitRouteDefaults"/>
 
        
 
@@ -49,6 +52,8 @@
     [Parameter] public DigitRoute RoutingModel { get; set; }
 
     [Parameter] public int ClientId { get; set; }
+    [Parameter] public Client Client { get; set; }
+    [Parameter] public DigitRouteDefaults digitRouteDefaults { get; set; }
 
     [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
 

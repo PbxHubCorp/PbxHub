@@ -81,5 +81,8 @@ namespace PbxHub.Admin.App.Routes
                 ? $"{ApiUrlBase}/PbxTimeZones"
                 : $"{ApiUrlBase}/PbxTimeZones" + $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
         }
+
+        public static string CheckForTts(int clientId) =>
+            $"{ApiUrlBase}/CheckForTts/{clientId}";
     }
 }

@@ -158,6 +158,7 @@ namespace PbxHubApi
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
 
             services.AddFeatureAppSettings(Configuration);
+            services.AddRouteDefaultAppSettings(Configuration);
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
             services.AddRepositories();
         }
@@ -216,6 +217,11 @@ namespace PbxHubApi
         internal static IServiceCollection AddFeatureAppSettings(this IServiceCollection services, IConfiguration configuration)
         {
             return services.Configure<AutoAttendantDefaults>(configuration.GetSection("Features:AutoAttendant:Defaults"));
+        }
+
+        internal static IServiceCollection AddRouteDefaultAppSettings(this IServiceCollection services, IConfiguration configuration)
+        {
+            return services.Configure<DigitRouteDefaults>(configuration.GetSection("Features:DigitRoute:Defaults"));
         }
 
         internal static IServiceCollection AddAppServices(this IServiceCollection services)

@@ -29,6 +29,7 @@ namespace PbxHubApi.Services
         Task<(List<DigitRoute>, int)> GetTemplateDigitRoutes(int pageNumber, int pageSize);
         Task<bool> UpdateDigitRoutes(int dialplanId, List<DigitRoute> routes);
         Task<Response<AutoAttendantDefaults>> GetDefaultsAsync(int clientId);
+        Task<Response<DigitRouteDefaults>> GetDigitRoutesDefaultsAsync(int clientId);
     }
 
     public class AutoAttendantService : IAutoAttendantService
@@ -60,12 +61,15 @@ namespace PbxHubApi.Services
 
         private readonly SCdynePBXContext _context;
         private AutoAttendantDefaults _autoAttendantDefaults;
+        private DigitRouteDefaults _digitRouteDefaults;
 
-        public AutoAttendantService(SCdynePBXContext context, IOptionsMonitor<AutoAttendantDefaults> autoAttendantDefaults)
+        public AutoAttendantService(SCdynePBXContext context, IOptionsMonitor<AutoAttendantDefaults> autoAttendantDefaults, IOptionsMonitor<DigitRouteDefaults> digitRouteDefaults)
         {
             _context = context;
             _autoAttendantDefaults = autoAttendantDefaults.CurrentValue;
             autoAttendantDefaults.OnChange(newValue => _autoAttendantDefaults = newValue);
+            _digitRouteDefaults = digitRouteDefaults.CurrentValue;
+            digitRouteDefaults.OnChange(newValue => _digitRouteDefaults = newValue);
         }
 
         public async Task<(List<AutoAttendant>, int)> GetAutoAttendantsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -400,12 +404,14 @@ namespace PbxHubApi.Services
                     {
                         currentdigit = dr.Digit;
                         transfermessage = dr.TransferMessage;
+                        transferSound = new GreetingSound();
                         continue;
                     }
                     else if (dr.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage && dr.ApplicationId == Applications.NoOp)
                     {
                         currentdigit = dr.Digit;
                         transfermessage = null;
+                        transferSound = new GreetingSound();
                         continue;
                     }
                     else if (dr.ExtensionLineNum == (int)DigitLineNumbers.TransferMessage && dr.ApplicationId == Applications.Sound_PlaySound)
@@ -499,6 +505,12 @@ namespace PbxHubApi.Services
             await Task.CompletedTask;
 
             return Response<AutoAttendantDefaults>.Success(_autoAttendantDefaults);
+        }
+
+        public async Task<Response<DigitRouteDefaults>> GetDigitRoutesDefaultsAsync(int clientId)
+        {
+            await Task.CompletedTask;
+            return Response<DigitRouteDefaults>.Success(_digitRouteDefaults);
         }
 
         private async Task SetPlanMembers(int dialPlanId, AutoAttendant aa, bool isCreate)
