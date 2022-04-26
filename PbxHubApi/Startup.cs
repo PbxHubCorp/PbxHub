@@ -156,6 +156,8 @@ namespace PbxHubApi
 
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
 
+            services.AddScoped<IPbxControlService, PbxControlService>();
+
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
             services.AddRepositories();
         }

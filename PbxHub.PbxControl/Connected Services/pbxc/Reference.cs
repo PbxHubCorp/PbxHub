@@ -107,76 +107,151 @@ namespace pbxc
     {
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ApiDialPhone", ReplyAction="http://tempuri.org/IPBXControlWCF/ApiDialPhoneResponse")]
+        System.Guid ApiDialPhone(System.Guid UserID, string DialString, System.Collections.Generic.Dictionary<string, string> SessionVariables);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ApiDialPhone", ReplyAction="http://tempuri.org/IPBXControlWCF/ApiDialPhoneResponse")]
         System.Threading.Tasks.Task<System.Guid> ApiDialPhoneAsync(System.Guid UserID, string DialString, System.Collections.Generic.Dictionary<string, string> SessionVariables);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ApiEndCall", ReplyAction="http://tempuri.org/IPBXControlWCF/ApiEndCallResponse")]
+        bool ApiEndCall(System.Guid ChannelID);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ApiEndCall", ReplyAction="http://tempuri.org/IPBXControlWCF/ApiEndCallResponse")]
         System.Threading.Tasks.Task<bool> ApiEndCallAsync(System.Guid ChannelID);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/GetPhoneChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/GetPhoneChannelsResponse")]
+        pbxc.CommonWCFPhoneStatus GetPhoneChannels(System.Guid UserID);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/GetPhoneChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/GetPhoneChannelsResponse")]
         System.Threading.Tasks.Task<pbxc.CommonWCFPhoneStatus> GetPhoneChannelsAsync(System.Guid UserID);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/StartDialPlanOnChannel", ReplyAction="http://tempuri.org/IPBXControlWCF/StartDialPlanOnChannelResponse")]
+        bool StartDialPlanOnChannel(System.Guid ChannelID, System.Guid DialPlanID, System.Collections.Generic.Dictionary<string, string> SessionVariables);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/StartDialPlanOnChannel", ReplyAction="http://tempuri.org/IPBXControlWCF/StartDialPlanOnChannelResponse")]
         System.Threading.Tasks.Task<bool> StartDialPlanOnChannelAsync(System.Guid ChannelID, System.Guid DialPlanID, System.Collections.Generic.Dictionary<string, string> SessionVariables);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/PauseChannelMonitor", ReplyAction="http://tempuri.org/IPBXControlWCF/PauseChannelMonitorResponse")]
+        bool PauseChannelMonitor(System.Guid ChannelID);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/PauseChannelMonitor", ReplyAction="http://tempuri.org/IPBXControlWCF/PauseChannelMonitorResponse")]
         System.Threading.Tasks.Task<bool> PauseChannelMonitorAsync(System.Guid ChannelID);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ResumeChannelMonitor", ReplyAction="http://tempuri.org/IPBXControlWCF/ResumeChannelMonitorResponse")]
+        bool ResumeChannelMonitor(System.Guid ChannelID);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ResumeChannelMonitor", ReplyAction="http://tempuri.org/IPBXControlWCF/ResumeChannelMonitorResponse")]
         System.Threading.Tasks.Task<bool> ResumeChannelMonitorAsync(System.Guid ChannelID);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ToggleDnd", ReplyAction="http://tempuri.org/IPBXControlWCF/ToggleDndResponse")]
+        string ToggleDnd(System.Guid UserID);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ToggleDnd", ReplyAction="http://tempuri.org/IPBXControlWCF/ToggleDndResponse")]
         System.Threading.Tasks.Task<string> ToggleDndAsync(System.Guid UserID);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ManualEndWrap", ReplyAction="http://tempuri.org/IPBXControlWCF/ManualEndWrapResponse")]
+        bool ManualEndWrap(System.Guid userkey, string reason);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ManualEndWrap", ReplyAction="http://tempuri.org/IPBXControlWCF/ManualEndWrapResponse")]
         System.Threading.Tasks.Task<bool> ManualEndWrapAsync(System.Guid userkey, string reason);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayChannelsResponse")]
+        string[] DisplayChannels();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayChannelsResponse")]
         System.Threading.Tasks.Task<string[]> DisplayChannelsAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayDialerChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayDialerChannelsResponse")]
+        string[] DisplayDialerChannels();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayDialerChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayDialerChannelsResponse")]
         System.Threading.Tasks.Task<string[]> DisplayDialerChannelsAsync();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ClearStuckCalls", ReplyAction="http://tempuri.org/IPBXControlWCF/ClearStuckCallsResponse")]
+        void ClearStuckCalls();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ClearStuckCalls", ReplyAction="http://tempuri.org/IPBXControlWCF/ClearStuckCallsResponse")]
         System.Threading.Tasks.Task ClearStuckCallsAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ClearStuckChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/ClearStuckChannelsResponse")]
+        void ClearStuckChannels();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ClearStuckChannels", ReplyAction="http://tempuri.org/IPBXControlWCF/ClearStuckChannelsResponse")]
         System.Threading.Tasks.Task ClearStuckChannelsAsync();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/CollectGarbage", ReplyAction="http://tempuri.org/IPBXControlWCF/CollectGarbageResponse")]
+        string CollectGarbage();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/CollectGarbage", ReplyAction="http://tempuri.org/IPBXControlWCF/CollectGarbageResponse")]
         System.Threading.Tasks.Task<string> CollectGarbageAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/LogAudio", ReplyAction="http://tempuri.org/IPBXControlWCF/LogAudioResponse")]
+        bool LogAudio();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/LogAudio", ReplyAction="http://tempuri.org/IPBXControlWCF/LogAudioResponse")]
         System.Threading.Tasks.Task<bool> LogAudioAsync();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/LogSip", ReplyAction="http://tempuri.org/IPBXControlWCF/LogSipResponse")]
+        bool LogSip();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/LogSip", ReplyAction="http://tempuri.org/IPBXControlWCF/LogSipResponse")]
         System.Threading.Tasks.Task<bool> LogSipAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ShowPackets", ReplyAction="http://tempuri.org/IPBXControlWCF/ShowPacketsResponse")]
+        bool ShowPackets();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ShowPackets", ReplyAction="http://tempuri.org/IPBXControlWCF/ShowPacketsResponse")]
         System.Threading.Tasks.Task<bool> ShowPacketsAsync();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ToggleHeartBeatServer", ReplyAction="http://tempuri.org/IPBXControlWCF/ToggleHeartBeatServerResponse")]
+        bool ToggleHeartBeatServer();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ToggleHeartBeatServer", ReplyAction="http://tempuri.org/IPBXControlWCF/ToggleHeartBeatServerResponse")]
         System.Threading.Tasks.Task<bool> ToggleHeartBeatServerAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ToggleDialer", ReplyAction="http://tempuri.org/IPBXControlWCF/ToggleDialerResponse")]
+        string ToggleDialer();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ToggleDialer", ReplyAction="http://tempuri.org/IPBXControlWCF/ToggleDialerResponse")]
         System.Threading.Tasks.Task<string> ToggleDialerAsync();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ClosePeer", ReplyAction="http://tempuri.org/IPBXControlWCF/ClosePeerResponse")]
+        string ClosePeer(string peerkey);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ClosePeer", ReplyAction="http://tempuri.org/IPBXControlWCF/ClosePeerResponse")]
         System.Threading.Tasks.Task<string> ClosePeerAsync(string peerkey);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ListSoundFilesInCache", ReplyAction="http://tempuri.org/IPBXControlWCF/ListSoundFilesInCacheResponse")]
+        string[] ListSoundFilesInCache(System.Nullable<bool> b);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ListSoundFilesInCache", ReplyAction="http://tempuri.org/IPBXControlWCF/ListSoundFilesInCacheResponse")]
         System.Threading.Tasks.Task<string[]> ListSoundFilesInCacheAsync(System.Nullable<bool> b);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayTimerEvents", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayTimerEventsResponse")]
+        string[] DisplayTimerEvents();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayTimerEvents", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayTimerEventsResponse")]
         System.Threading.Tasks.Task<string[]> DisplayTimerEventsAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ReportThreadPoolInfo", ReplyAction="http://tempuri.org/IPBXControlWCF/ReportThreadPoolInfoResponse")]
+        string ReportThreadPoolInfo();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/ReportThreadPoolInfo", ReplyAction="http://tempuri.org/IPBXControlWCF/ReportThreadPoolInfoResponse")]
         System.Threading.Tasks.Task<string> ReportThreadPoolInfoAsync();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayRequests", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayRequestsResponse")]
+        string DisplayRequests();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/DisplayRequests", ReplyAction="http://tempuri.org/IPBXControlWCF/DisplayRequestsResponse")]
         System.Threading.Tasks.Task<string> DisplayRequestsAsync();
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/GetPeers", ReplyAction="http://tempuri.org/IPBXControlWCF/GetPeersResponse")]
+        string[] GetPeers();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/GetPeers", ReplyAction="http://tempuri.org/IPBXControlWCF/GetPeersResponse")]
         System.Threading.Tasks.Task<string[]> GetPeersAsync();
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/Restart", ReplyAction="http://tempuri.org/IPBXControlWCF/RestartResponse")]
+        void Restart(string password);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IPBXControlWCF/Restart", ReplyAction="http://tempuri.org/IPBXControlWCF/RestartResponse")]
         System.Threading.Tasks.Task RestartAsync(string password);
@@ -232,9 +307,19 @@ namespace pbxc
         {
         }
         
+        public System.Guid ApiDialPhone(System.Guid UserID, string DialString, System.Collections.Generic.Dictionary<string, string> SessionVariables)
+        {
+            return base.Channel.ApiDialPhone(UserID, DialString, SessionVariables);
+        }
+        
         public System.Threading.Tasks.Task<System.Guid> ApiDialPhoneAsync(System.Guid UserID, string DialString, System.Collections.Generic.Dictionary<string, string> SessionVariables)
         {
             return base.Channel.ApiDialPhoneAsync(UserID, DialString, SessionVariables);
+        }
+        
+        public bool ApiEndCall(System.Guid ChannelID)
+        {
+            return base.Channel.ApiEndCall(ChannelID);
         }
         
         public System.Threading.Tasks.Task<bool> ApiEndCallAsync(System.Guid ChannelID)
@@ -242,9 +327,19 @@ namespace pbxc
             return base.Channel.ApiEndCallAsync(ChannelID);
         }
         
+        public pbxc.CommonWCFPhoneStatus GetPhoneChannels(System.Guid UserID)
+        {
+            return base.Channel.GetPhoneChannels(UserID);
+        }
+        
         public System.Threading.Tasks.Task<pbxc.CommonWCFPhoneStatus> GetPhoneChannelsAsync(System.Guid UserID)
         {
             return base.Channel.GetPhoneChannelsAsync(UserID);
+        }
+        
+        public bool StartDialPlanOnChannel(System.Guid ChannelID, System.Guid DialPlanID, System.Collections.Generic.Dictionary<string, string> SessionVariables)
+        {
+            return base.Channel.StartDialPlanOnChannel(ChannelID, DialPlanID, SessionVariables);
         }
         
         public System.Threading.Tasks.Task<bool> StartDialPlanOnChannelAsync(System.Guid ChannelID, System.Guid DialPlanID, System.Collections.Generic.Dictionary<string, string> SessionVariables)
@@ -252,9 +347,19 @@ namespace pbxc
             return base.Channel.StartDialPlanOnChannelAsync(ChannelID, DialPlanID, SessionVariables);
         }
         
+        public bool PauseChannelMonitor(System.Guid ChannelID)
+        {
+            return base.Channel.PauseChannelMonitor(ChannelID);
+        }
+        
         public System.Threading.Tasks.Task<bool> PauseChannelMonitorAsync(System.Guid ChannelID)
         {
             return base.Channel.PauseChannelMonitorAsync(ChannelID);
+        }
+        
+        public bool ResumeChannelMonitor(System.Guid ChannelID)
+        {
+            return base.Channel.ResumeChannelMonitor(ChannelID);
         }
         
         public System.Threading.Tasks.Task<bool> ResumeChannelMonitorAsync(System.Guid ChannelID)
@@ -262,9 +367,19 @@ namespace pbxc
             return base.Channel.ResumeChannelMonitorAsync(ChannelID);
         }
         
+        public string ToggleDnd(System.Guid UserID)
+        {
+            return base.Channel.ToggleDnd(UserID);
+        }
+        
         public System.Threading.Tasks.Task<string> ToggleDndAsync(System.Guid UserID)
         {
             return base.Channel.ToggleDndAsync(UserID);
+        }
+        
+        public bool ManualEndWrap(System.Guid userkey, string reason)
+        {
+            return base.Channel.ManualEndWrap(userkey, reason);
         }
         
         public System.Threading.Tasks.Task<bool> ManualEndWrapAsync(System.Guid userkey, string reason)
@@ -272,9 +387,19 @@ namespace pbxc
             return base.Channel.ManualEndWrapAsync(userkey, reason);
         }
         
+        public string[] DisplayChannels()
+        {
+            return base.Channel.DisplayChannels();
+        }
+        
         public System.Threading.Tasks.Task<string[]> DisplayChannelsAsync()
         {
             return base.Channel.DisplayChannelsAsync();
+        }
+        
+        public string[] DisplayDialerChannels()
+        {
+            return base.Channel.DisplayDialerChannels();
         }
         
         public System.Threading.Tasks.Task<string[]> DisplayDialerChannelsAsync()
@@ -282,9 +407,19 @@ namespace pbxc
             return base.Channel.DisplayDialerChannelsAsync();
         }
         
+        public void ClearStuckCalls()
+        {
+            base.Channel.ClearStuckCalls();
+        }
+        
         public System.Threading.Tasks.Task ClearStuckCallsAsync()
         {
             return base.Channel.ClearStuckCallsAsync();
+        }
+        
+        public void ClearStuckChannels()
+        {
+            base.Channel.ClearStuckChannels();
         }
         
         public System.Threading.Tasks.Task ClearStuckChannelsAsync()
@@ -292,9 +427,19 @@ namespace pbxc
             return base.Channel.ClearStuckChannelsAsync();
         }
         
+        public string CollectGarbage()
+        {
+            return base.Channel.CollectGarbage();
+        }
+        
         public System.Threading.Tasks.Task<string> CollectGarbageAsync()
         {
             return base.Channel.CollectGarbageAsync();
+        }
+        
+        public bool LogAudio()
+        {
+            return base.Channel.LogAudio();
         }
         
         public System.Threading.Tasks.Task<bool> LogAudioAsync()
@@ -302,9 +447,19 @@ namespace pbxc
             return base.Channel.LogAudioAsync();
         }
         
+        public bool LogSip()
+        {
+            return base.Channel.LogSip();
+        }
+        
         public System.Threading.Tasks.Task<bool> LogSipAsync()
         {
             return base.Channel.LogSipAsync();
+        }
+        
+        public bool ShowPackets()
+        {
+            return base.Channel.ShowPackets();
         }
         
         public System.Threading.Tasks.Task<bool> ShowPacketsAsync()
@@ -312,9 +467,19 @@ namespace pbxc
             return base.Channel.ShowPacketsAsync();
         }
         
+        public bool ToggleHeartBeatServer()
+        {
+            return base.Channel.ToggleHeartBeatServer();
+        }
+        
         public System.Threading.Tasks.Task<bool> ToggleHeartBeatServerAsync()
         {
             return base.Channel.ToggleHeartBeatServerAsync();
+        }
+        
+        public string ToggleDialer()
+        {
+            return base.Channel.ToggleDialer();
         }
         
         public System.Threading.Tasks.Task<string> ToggleDialerAsync()
@@ -322,9 +487,19 @@ namespace pbxc
             return base.Channel.ToggleDialerAsync();
         }
         
+        public string ClosePeer(string peerkey)
+        {
+            return base.Channel.ClosePeer(peerkey);
+        }
+        
         public System.Threading.Tasks.Task<string> ClosePeerAsync(string peerkey)
         {
             return base.Channel.ClosePeerAsync(peerkey);
+        }
+        
+        public string[] ListSoundFilesInCache(System.Nullable<bool> b)
+        {
+            return base.Channel.ListSoundFilesInCache(b);
         }
         
         public System.Threading.Tasks.Task<string[]> ListSoundFilesInCacheAsync(System.Nullable<bool> b)
@@ -332,9 +507,19 @@ namespace pbxc
             return base.Channel.ListSoundFilesInCacheAsync(b);
         }
         
+        public string[] DisplayTimerEvents()
+        {
+            return base.Channel.DisplayTimerEvents();
+        }
+        
         public System.Threading.Tasks.Task<string[]> DisplayTimerEventsAsync()
         {
             return base.Channel.DisplayTimerEventsAsync();
+        }
+        
+        public string ReportThreadPoolInfo()
+        {
+            return base.Channel.ReportThreadPoolInfo();
         }
         
         public System.Threading.Tasks.Task<string> ReportThreadPoolInfoAsync()
@@ -342,14 +527,29 @@ namespace pbxc
             return base.Channel.ReportThreadPoolInfoAsync();
         }
         
+        public string DisplayRequests()
+        {
+            return base.Channel.DisplayRequests();
+        }
+        
         public System.Threading.Tasks.Task<string> DisplayRequestsAsync()
         {
             return base.Channel.DisplayRequestsAsync();
         }
         
+        public string[] GetPeers()
+        {
+            return base.Channel.GetPeers();
+        }
+        
         public System.Threading.Tasks.Task<string[]> GetPeersAsync()
         {
             return base.Channel.GetPeersAsync();
+        }
+        
+        public void Restart(string password)
+        {
+            base.Channel.Restart(password);
         }
         
         public System.Threading.Tasks.Task RestartAsync(string password)

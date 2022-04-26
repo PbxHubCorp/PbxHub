@@ -5,6 +5,10 @@ using System.Collections.Generic;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Database.PbxModels;
+using System.Threading.Tasks;
+using PbxHubApi.Database.Contexts.SqlServer;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace PbxHubApi.Helpers
 {
@@ -275,6 +279,133 @@ namespace PbxHubApi.Helpers
                     break;
             }
             return dow;
+        }
+
+        public static string CleanPhone(string phone)
+        {
+            string tempPhone = "";
+            bool e194 = false;
+            try
+            {
+                phone = phone.ToLower();
+
+                //VHLLC check for and remove prefix
+                //if (phone.Contains("*")) // this causes issues with sip packets like sip:*17577575744@blah.com
+                //{
+                //    var starindex = phone.ToLower().IndexOf("*") + 1;
+                //    var startindex = phone.ToLower().IndexOf(":") + 1;
+                //    phone = phone.Remove(startindex, starindex - startindex);
+                //}
+
+                string tempStr = string.Empty;
+                bool FoundNumber = false;
+                // clean all, but numbers and x for extension
+                for (int i = 0; i < phone.Length; i++)
+                {
+                    tempStr = phone.Substring(i, 1);
+                    if (FoundNumber == false && tempStr == "+")
+                    {
+                        e194 = true;
+                    }
+                    else if (IsNumeric(tempStr))
+                    {
+                        FoundNumber = true;
+                        tempPhone += tempStr;
+                    }
+                    else if (tempStr == "@")
+                        break;
+                }
+
+                if (e194)
+                    return tempPhone;
+
+                // U.S. / Canadian number
+                if (tempPhone.Length > 1 && tempPhone[0] == '1')
+                {
+                    tempPhone = tempPhone.Substring(1);
+                }
+
+                if (tempPhone.Length > 4 && tempPhone.Substring(0, 3) == "011")
+                {
+                    // international
+                    tempPhone = tempPhone.Substring(3);
+
+                }
+                else
+                {
+                    if (tempPhone.Length > 9)
+                    {
+                        tempPhone = tempPhone.Substring(0, 10);
+
+                        tempPhone = "1" + tempPhone;
+                    }
+                    else
+                        return "Unknown";
+                }
+            }
+            catch
+            {
+                return "Unknown";
+            }
+
+            return tempPhone;
+        }
+
+        private static bool IsNumeric(string s)
+        {
+            int ret;
+            if (int.TryParse(s, out ret))
+                return true;
+            else
+                return false;
+        }
+
+        public static int IPtoInt(IPAddress IPAddr)
+        {
+            byte[] baIP = IPAddr.GetAddressBytes();
+            byte tB = baIP[0];
+            baIP[0] = baIP[3];
+            baIP[3] = tB;
+            tB = baIP[1];
+            baIP[1] = baIP[2];
+            baIP[2] = tB;
+            return BitConverter.ToInt32(baIP, 0);
+        }
+
+        public static async Task<IPAddress> FindPBXByUser(SCdynePBXContext context, Guid UserKey)
+        {
+            var pbxiptint = await context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.UserKey == UserKey)
+                .Select(x => x.PbxIp)
+                .FirstOrDefaultAsync();
+
+            if (IPAddress.TryParse(Helpers.UtilityHelper.IntToIPString(pbxiptint), out IPAddress pbxIP))
+            {
+                return pbxIP;
+            }
+            else
+            {
+                return IPAddress.None;
+            }
+        }
+
+        public static async Task<IPAddress> FindPBXByChannelKey(SCdynePBXContext context, Guid channelKey)
+        {
+            var pbxiptint = await context.CurrentChannels
+                .AsNoTracking()
+                .Where(x => x.ChannelId == channelKey)
+                .Select(x => x.PbxIp)
+                .FirstOrDefaultAsync();
+
+            if (IPAddress.TryParse(Helpers.UtilityHelper.IntToIPString(pbxiptint), out IPAddress pbxIP))
+            {
+                return pbxIP;
+            }
+            else
+            {
+                return IPAddress.None;
+            }
         }
     }
 }

@@ -1,5 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using PbxHubApi.Database.PbxModels;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace PbxHubApi.Database.Contexts.SqlServer
 {
@@ -71,6 +75,8 @@ namespace PbxHubApi.Database.Contexts.SqlServer
         public virtual DbSet<CallStateFilter> CallStateFilters { get; set; }
 
         public virtual DbSet<UserStateFilter> UserStateFilters { get; set; }
+
+        public virtual DbSet<SqlTime> SqlTimes { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

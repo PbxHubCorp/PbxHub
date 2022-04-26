@@ -10,6 +10,11 @@ using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.QueueModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
+using System.Net;
+using pbxc;
+using System.ServiceModel;
+using PbxHub.Shared.Wrappers;
+using UserState = PbxHubApi.Database.PbxModels.UserState;
 
 namespace PbxHubApi.Services
 {
@@ -28,6 +33,14 @@ namespace PbxHubApi.Services
         Task<bool> CreateWebServiceLogins(int clientId);
         Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
         Task<List<DestinationType>> GetCallForwardDestinationTypes();
+        Task<string> ToggleDnd(IPAddress pbxIp, Guid UserKey);
+        Task<Guid> ApiDialPhone(IPAddress pbxIp, AutoAnswerDial autoAnswerDial);
+        Task<bool> ApiEndCall(IPAddress pbxIp, Guid channelKey);
+        Task<bool> PauseChannelMonitor(IPAddress pbxIp, Guid channelKey);
+        Task<bool> ResumeChannelMonitor(IPAddress pbxIp, Guid channelKey);
+        Task<bool> ManualEndWrap(IPAddress pbxIp, Guid userKey, string reason = "Default");
+        Task<bool> FollowMeToggle(Guid UserKey);
+        Task<Response<List<DirectoryUser>>> GetDirectory(Guid UserKey);
     }
 
     public class UserService : IUserService
@@ -888,6 +901,124 @@ namespace PbxHubApi.Services
             {
                 ret = lt;
             }
+
+            return ret;
+        }
+
+        public async Task<bool> FollowMeToggle(Guid UserKey)
+        {
+            var user = await _context.PhoneUsers
+                .Where(x => x.UserKey == UserKey)
+                .FirstOrDefaultAsync();
+            if (user != null)
+            {
+                var followmes = await _context.FollowMes
+                    .Where(x => x.UserId == user.UserId)
+                    .ToListAsync();
+                if (followmes.Count > 0)
+                {
+                    user.FollowMeEnabled = !user.FollowMeEnabled;
+                }
+                else
+                {
+                    user.FollowMeEnabled = false;
+                }
+                _context.Entry(user).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+            }
+
+            return user.FollowMeEnabled;
+        }
+
+        public async Task<string> ToggleDnd(IPAddress pbxIp, Guid UserKey)
+        {
+            using (PBXControlWCFClient pc = new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+               new EndpointAddress(new Uri($"net.tcp://{pbxIp}:8523/PBXControl"))))
+            {
+                return await pc.ToggleDndAsync(UserKey);
+            }
+        }
+
+        public async Task<Guid> ApiDialPhone(IPAddress pbxIp, AutoAnswerDial autoAnswerDial)
+        {
+            using (PBXControlWCFClient pc = new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+                new EndpointAddress(new Uri($"net.tcp://{pbxIp}:8523/PBXControl"))))
+            {
+                return await pc.ApiDialPhoneAsync(autoAnswerDial.UserKey, autoAnswerDial.DialString, autoAnswerDial.SessionVariables);
+            }
+        }
+
+        public async Task<bool> ApiEndCall(IPAddress pbxIp, Guid channelKey)
+        {
+            using (PBXControlWCFClient pc = new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+               new EndpointAddress(new Uri($"net.tcp://{pbxIp}:8523/PBXControl"))))
+            {
+                return await pc.ApiEndCallAsync(channelKey);
+            }
+
+            return false;
+        }
+
+        public async Task<bool> PauseChannelMonitor(IPAddress pbxip, Guid channelKey)
+        {
+            using (PBXControlWCFClient pc = new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+                new EndpointAddress(new Uri($"net.tcp://{pbxip}:8523/PBXControl"))))
+            {
+                return await pc.PauseChannelMonitorAsync(channelKey);
+            }
+        }
+
+        public async Task<bool> ResumeChannelMonitor(IPAddress pbxip, Guid channelKey)
+        {
+            using (PBXControlWCFClient pc = new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+                       new EndpointAddress(new Uri($"net.tcp://{pbxip}:8523/PBXControl"))))
+            {
+                return await pc.ResumeChannelMonitorAsync(channelKey);
+            }
+        }
+
+        public async Task<bool> ManualEndWrap(IPAddress pbxIp, Guid userKey, string reason = "Default")
+        {
+            using (PBXControlWCFClient pc = new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+                       new EndpointAddress(new Uri($"net.tcp://{pbxIp}:8523/PBXControl"))))
+            {
+                {
+                    return await pc.ManualEndWrapAsync(userKey, reason);
+                }
+            }
+        }
+
+        public async Task<Response<List<DirectoryUser>>> GetDirectory(Guid UserKey)
+        {
+            var user = await _context.PhoneUsers
+                .Where(x => x.UserKey == UserKey)
+                .FirstOrDefaultAsync();
+            var ret = new Response<List<DirectoryUser>>();
+
+            if (user == null)
+            {
+                ret.Succeeded = false;
+                ret.Error = "User not Found";
+                return ret;
+            }
+
+            var DirectoryUsers = await (from a in _context.Set<PhoneUser>()
+                                        .Where(x => x.UserKey != UserKey
+                                        && x.ClientId == user.ClientId
+                                        && x.Archive == false)
+                                        join b in _context.Set<UserState>()
+                                            on a.UserId equals b.UserId
+                                        select new DirectoryUser
+                                        {
+                                            FirstName = a.FirstName,
+                                            LastName = a.LastName,
+                                            Extension = a.Extension,
+                                            State = (State)b.UserState1
+                                        })
+                                        .ToListAsync();
+
+            ret.Data = DirectoryUsers;
+            ret.Succeeded = true;
 
             return ret;
         }

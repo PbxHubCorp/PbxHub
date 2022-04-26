@@ -7,7 +7,9 @@ using PbxHubApi.Common.UserModels;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
+using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
@@ -15,7 +17,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Allows the user to adjust user settings as well as add/remove users
     /// </summary>
-    [Authorize]
+    //[Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class UsersController : ControllerBase
@@ -23,16 +25,18 @@ namespace PbxHubApi.Controllers
         private readonly IUserService _us;
         private readonly IClientService _cs;
         private readonly IUriService _uris;
+        private readonly IPbxControlService _pcs;
 
         /// <summary>
         /// Allows the user to adjust user settings as well as add/remove users
         /// </summary>
         public UsersController(
-            IUserService us, IClientService cs, IUriService uris)
+            IUserService us, IClientService cs, IUriService uris, IPbxControlService pcs)
         {
             _us = us;
             _cs = cs;
             _uris = uris;
+            _pcs = pcs;
         }
 
         [HttpGet]
@@ -212,6 +216,169 @@ namespace PbxHubApi.Controllers
         [HttpGet("CallForwardDestinationTypes")]
         public async Task<ActionResult<List<DestinationType>>> GetCallForwardDestinationTypes() =>
             Ok(new Response<List<DestinationType>>(await _us.GetCallForwardDestinationTypes()));
+
+        /// <summary>
+        /// Pauses call recording for the channel
+        /// </summary>
+        /// <param name="channelid"></param>
+        /// <returns></returns>
+        [HttpPost("PauseMonitor/{channelid}")]
+        public async Task<ActionResult<bool>> PauseChannelMonitor(
+            [FromRoute] Guid channelid)
+        {
+            var pbxip = await _pcs.GetPbxIpByChannelKey(channelid);
+            if (pbxip == IPAddress.None)
+            {
+                return BadRequest(new Response<bool>(false, "Channel Not Found"));
+            }
+
+            var ret = await _us.PauseChannelMonitor(pbxip, channelid);
+
+            return ret ? Ok(new Response<bool>(ret, "Channel Monitor Paused")) :
+                BadRequest(new Response<bool>(ret, "Channel Monitor Not Paused"));
+        }
+
+        /// <summary>
+        /// Resumes call recording for the channel
+        /// </summary>
+        /// <param name="channelKey"></param>
+        /// <returns></returns>
+        [HttpPost("ResumeMonitor/{channelKey}")]
+        public async Task<ActionResult<bool>> ResumeChannelMonitor(
+            [FromRoute] Guid channelKey)
+        {
+            var pbxip = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (pbxip == IPAddress.None)
+            {
+                return BadRequest(new Response<bool>(false, "Channel Not Found"));
+            }
+
+            var ret = await _us.ResumeChannelMonitor(pbxip, channelKey);
+
+            return ret ? Ok(new Response<bool>(ret, "Channel Monitor Resumed")) :
+                BadRequest(new Response<bool>(ret, "Channel Monitor Not Resumed"));
+        }
+
+        /// <summary>
+        /// Allows the User to manually end their wrap timer and return to idle
+        /// Note: If the user has DND enabled then this method will set them to DND instead of idle.
+        /// Only works if the user is actively registered to a PBX.
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <param name="reason"></param>
+        /// <returns></returns>
+        [HttpPost("EndWrap/{userKey}/{reason}")]
+        public async Task<ActionResult<bool>> ManualEndWrap(
+            [FromRoute] Guid userKey, [FromRoute] string reason)
+        {
+            var pbxip = await _pcs.GetPbxIpByUserKey(userKey);
+            if (pbxip == IPAddress.None)
+            {
+                return BadRequest(new Response<bool>(false, "PbxIp Not Found. User may be offline"));
+            }
+
+            var ret = await _us.ManualEndWrap(pbxip, userKey, reason);
+
+            return ret ? Ok(new Response<bool>(ret, "Wrap Timer Ended")) :
+                BadRequest(new Response<bool>(ret, "Wrap Timer Not Ended"));
+
+        }
+
+        /// <summary>
+        /// Toggles Follow Me for the user if there are Follow Me Dial Strings otherwise only disables Follow Me
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <returns></returns>
+        [HttpPost("FollowMeToggle/{userKey}")]
+        public async Task<ActionResult<bool>> FollowMeToggle([FromRoute] Guid userKey)
+        {
+            var pbxip = await _pcs.GetPbxIpByUserKey(userKey);
+            if (pbxip == IPAddress.None)
+            {
+                return BadRequest(new Response<bool>(false, "PbxIp Not Found. User may be offline"));
+            }
+
+            var ret = await _us.FollowMeToggle(userKey);
+
+            return ret ? Ok(new Response<bool>(ret, "Follow Me Enabled")) :
+                Ok(new Response<bool>(ret, "Follow Me Disaled"));
+        }
+
+        /// <summary>
+        /// Initiates a normal call to the dial string and an auto answer call to the user
+        /// </summary>
+        /// <param name="autoAnswerDial"></param>
+        /// <returns>ChannelID or Guid.Empty</returns>
+        [HttpPost("AutoAnswerDial/{userKey}")]
+        public async Task<ActionResult<Guid>> AutoAnswerDial(AutoAnswerDial autoAnswerDial)
+        {
+            var pbxip = await _pcs.GetPbxIpByUserKey(autoAnswerDial.UserKey);
+            if (pbxip == IPAddress.None)
+            {
+                return BadRequest(new Response<Guid>(Guid.Empty, "PbxIp Not Found"));
+            }
+
+            var ret = await _us.ApiDialPhone(pbxip, autoAnswerDial);
+
+            return ret != Guid.Empty ? Ok(new Response<Guid>(ret, "Call Initiated")) :
+                BadRequest(new Response<Guid>(ret, "Call not Initiated User May be Offline"));
+        }
+
+        /// <summary>
+        /// End a call for the specified channel
+        /// </summary>
+        /// <param name="channelKey">The ChannelKey of the call you want to end</param>
+        /// <returns></returns>
+        [HttpPost("CloseChannel/{channelKey}")]
+        public async Task<ActionResult<bool>> CloseChannel([FromRoute] Guid channelKey)
+        {
+            var pbxip = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (pbxip == IPAddress.None)
+            {
+                return BadRequest(new Response<bool>(false, "Unable to Find Active Channel"));
+            }
+
+            var ret = await _us.ApiEndCall(pbxip, channelKey);
+
+            return ret ? Ok(new Response<bool>(ret, "Channel Close Called")) :
+                BadRequest(new Response<bool>(ret, "Channel Not Closed"));
+        }
+
+        /// <summary>
+        /// Toggles DND state for the user
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <returns>
+        /// User Not Found,
+        /// No active registration for this peer,
+        /// DND Enabled,
+        /// DND Disabled,
+        /// DND Not Allowed
+        /// </returns>
+        [HttpPost("CloseChannel/{userKey}")]
+        public async Task<ActionResult<string>> ToggleDnd([FromRoute] Guid userKey)
+        {
+            var pbxip = await _pcs.GetPbxIpByUserKey(userKey);
+            if (pbxip == IPAddress.None)
+            {
+                return BadRequest(new Response<string>(null, "User Not Found"));
+            }
+
+            var ret = await _us.ToggleDnd(pbxip, userKey);
+
+            return string.IsNullOrEmpty(ret) ? Ok(new Response<string>(ret)) :
+                BadRequest(new Response<string>(ret, "UnspecifiedError"));
+        }
+
+        /// <summary>
+        /// Returns a list of users
+        /// </summary>
+        /// /// <param name="userKey"></param>
+        /// <returns></returns>
+        [HttpGet("GetDirectory")]
+        public async Task<ActionResult<List<DestinationType>>> GetDirectory(Guid userKey) =>
+            Ok(await _us.GetDirectory(userKey));
+
 
     }
 }
