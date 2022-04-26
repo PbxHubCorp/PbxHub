@@ -149,7 +149,10 @@
                                                Value="UserModel.licenseTypeName">
                                         @foreach (var type in LicenseTypes)
                                         {
-                                            <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                                            @if (!String.Equals(type.name, "none", StringComparison.InvariantCultureIgnoreCase))
+                                            {
+                                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                                            }
                                         }
                                     </MudSelect>
                                 </MudTooltip>
