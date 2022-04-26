@@ -75,23 +75,32 @@ namespace PbxHub.Admin.App.Pages.Users
             }
         }
 
-        protected override async Task OnParametersSetAsync()
+        protected override void OnInitialized()
         {
             IsProcessing = true;
             ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
-            try
+            base.OnInitialized();
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
             {
-                LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
-                AuthLevels = await AuthService.GetAuthLevelsAsync();
-                DestinationTypes = (await UsersService.GetCallForwardDestinationTypes()).Data;
-                await InitUser();
+                try
+                {
+                    LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
+                    AuthLevels = await AuthService.GetAuthLevelsAsync();
+                    DestinationTypes = (await UsersService.GetCallForwardDestinationTypes()).Data;
+                    await InitUser();
+                }
+                catch (Exception ex)
+                {
+                    await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+                    Error.ProcessError(ex);
+                }
+                IsProcessing = false;
+                StateHasChanged();
             }
-            catch (Exception ex)
-            {
-                await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-                Error.ProcessError(ex);
-            }
-            IsProcessing = false;
         }
 
         private void OnShowPassword()
