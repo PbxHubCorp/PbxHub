@@ -47,7 +47,6 @@ namespace PbxHub.Admin.App.Pages.Users
         private InputType PasswordInput = InputType.Password;
         private string PasswordInputIcon = Icons.Material.Outlined.VisibilityOff;
 
-        private User User { get; set; }
         private User UserModel { get; set; }
         private bool IsEditPage { get => Id > 0; }
         private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
@@ -119,23 +118,34 @@ namespace PbxHub.Admin.App.Pages.Users
             }
         }
 
-        private void OnLicenseChangedHandler(string value)
+        private async Task OnLicenseChangedHandler(string value)
         {
             LicenseType type = LicenseTypes.Find(x => x.name == value);
-            UserModel.licenseType = type;
-            UserModel.licenseLevel = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), value);
-
-            if (UserModel.licenseLevel == LicenseLevel.LowLevel)
+            LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), value);
+            
+            if (level == LicenseLevel.LowLevel)
             {
-                UserModel.voiceMailEmail = User.voiceMailEmail;
-                UserModel.portalEmail = User.portalEmail;
-                UserModel.followMes = User.followMes;
-                UserModel.didList = User.didList;
-                UserModel.callerIdPool = User.callerIdPool;
-                UserModel.voiceMail = User.voiceMail;
-                UserModel.followMe = User.followMe;
-                UserModel.dndAllowed = User.dndAllowed;
+                User _user = UserModel;
+                
+                await InitUser();
+
+                UserModel.firstName = _user.firstName;
+                UserModel.lastName = _user.lastName;
+                UserModel.ringTime = _user.ringTime;
+                UserModel.extension = _user.extension;
+                UserModel.sipUserName = _user.sipUserName;
+                UserModel.authLevel = _user.authLevel;
+                UserModel.sipPassword = _user.sipPassword;
+                UserModel.callerId = _user.callerId;
+                UserModel.CallForwarding = _user.CallForwarding;
+                UserModel.enabled = _user.enabled;
+                UserModel.portalLocked = _user.portalLocked;
+                UserModel.CallForwarding = _user.CallForwarding;
+                UserModel.recordCalls = _user.recordCalls;
             }
+
+            UserModel.licenseType = type;
+            UserModel.licenseLevel = level;
 
             StateHasChanged();
         }
@@ -144,7 +154,7 @@ namespace PbxHub.Admin.App.Pages.Users
         {
             if (!IsEditPage)
             {
-                User = new User();
+                UserModel = new User();
                 return;
             }
             else
@@ -152,22 +162,20 @@ namespace PbxHub.Admin.App.Pages.Users
                 var response = await UsersService.GetUserAsync(Id);
                 if (!response.Succeeded)
                 {
-                    User = new User();
+                    UserModel = new User();
                     await Layout.AddNotification(response.Error, NotificationType.Error);
                     return;
                 }
                 else
                 {
-                    User = response.Data;
+                    UserModel = response.Data;
                 }
             }
 
-            if (User.licenseType == null)
+            if (UserModel.licenseType == null)
             {
-                User.licenseType = new LicenseType();
+                UserModel.licenseType = new LicenseType();
             }
-
-            UserModel = User.Clone();
         }
 
         private void GotoList()
@@ -306,9 +314,9 @@ namespace PbxHub.Admin.App.Pages.Users
         {
             int userId = 0;
 
-            if (User.CallForwarding.Destination.type.name.ToLower() == "user")
+            if (UserModel.CallForwarding.Destination.type.name.ToLower() == "user")
             {
-                userId = User.CallForwarding.Destination.id;
+                userId = UserModel.CallForwarding.Destination.id;
             }
 
             List<int> UserIds = new List<int>();
@@ -324,8 +332,8 @@ namespace PbxHub.Admin.App.Pages.Users
             }
 
             User user = (User)result.Data;
-            User.CallForwarding.Destination.name = user.fullName;
-            User.CallForwarding.Destination.id = user.userId;
+            UserModel.CallForwarding.Destination.name = user.fullName;
+            UserModel.CallForwarding.Destination.id = user.userId;
             StateHasChanged();
         }
 
@@ -333,9 +341,9 @@ namespace PbxHub.Admin.App.Pages.Users
         {
             int autoAttendantId = 0;
 
-            if (User.CallForwarding.Destination.type.name.ToLower() == "autoattendant")
+            if (UserModel.CallForwarding.Destination.type.name.ToLower() == "autoattendant")
             {
-                autoAttendantId = User.CallForwarding.Destination.id;
+                autoAttendantId = UserModel.CallForwarding.Destination.id;
             }
 
             List<int> autoAttendantIds = new List<int>();
@@ -351,8 +359,8 @@ namespace PbxHub.Admin.App.Pages.Users
             }
 
             AutoAttendant attendant = (AutoAttendant)result.Data;
-            User.CallForwarding.Destination.name = attendant.planName;
-            User.CallForwarding.Destination.id = attendant.id;
+            UserModel.CallForwarding.Destination.name = attendant.planName;
+            UserModel.CallForwarding.Destination.id = attendant.id;
             StateHasChanged();
         }
 
@@ -360,9 +368,9 @@ namespace PbxHub.Admin.App.Pages.Users
         {
             int callFlowId = 0;
 
-            if (User.CallForwarding.Destination.type.name.ToLower() == "callflow")
+            if (UserModel.CallForwarding.Destination.type.name.ToLower() == "callflow")
             {
-                callFlowId = User.CallForwarding.Destination.id;
+                callFlowId = UserModel.CallForwarding.Destination.id;
             }
 
             List<int> callFlowIds = new List<int>();
@@ -378,8 +386,8 @@ namespace PbxHub.Admin.App.Pages.Users
             }
 
             CallFlow callFlow = (CallFlow)result.Data;
-            User.CallForwarding.Destination.name = callFlow.name;
-            User.CallForwarding.Destination.id = callFlow.id;
+            UserModel.CallForwarding.Destination.name = callFlow.name;
+            UserModel.CallForwarding.Destination.id = callFlow.id;
             StateHasChanged();
         }
 
@@ -399,7 +407,7 @@ namespace PbxHub.Admin.App.Pages.Users
 
                     if (response.Succeeded)
                     {
-                        User = response.Data;
+                        UserModel = response.Data;
 
                         if (IsEditPage)
                         {
@@ -407,10 +415,8 @@ namespace PbxHub.Admin.App.Pages.Users
                         }
                         else
                         {
-                            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
+                            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{UserModel.userId}");
                         }
-
-                        UserModel = User;
                     }
 
                     await Layout.AddNotification(

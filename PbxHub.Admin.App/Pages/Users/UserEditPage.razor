@@ -269,7 +269,7 @@
                         <MudGrid Justify="Justify.Center">
                             <MudItem xs="12" sm="8" md="6">
                                 <MudGrid Justify="Justify.Center">
-                                    <MudItem xs="4">
+                                    <MudItem xs="3">
                                         <MudTooltip Text="@GetToolTip("VoiceMail")">
                                             <MudCheckBox @bind-Checked="@UserModel.voiceMail"
                                                          Label="VoiceMail"
@@ -277,21 +277,21 @@
                                                          Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
-                                    <MudItem xs="4">
+                                    <MudItem xs="3">
                                         <MudTooltip Text="@GetToolTip("Portal Locked")">
                                             <MudCheckBox @bind-Checked="@UserModel.portalLocked"
                                                          Label="Portal Locked"
                                                          Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
-                                    <MudItem>
+                                    <MudItem xs="3">
                                         <MudTooltip Text="@GetToolTip("Call Forwarding")">
                                             <MudCheckBox @bind-Checked="@UserModel.CallForwarding.Enabled"
                                                          Label="Call Forwarding"
                                                          Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
-                                    <MudItem xs="4">
+                                    <MudItem xs="3">
                                         <MudTooltip Text="@GetToolTip("Enabled")">
                                             <MudCheckBox @bind-Checked="@UserModel.enabled"
                                                          Label="Enabled"
