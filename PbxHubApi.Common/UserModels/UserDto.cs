@@ -29,8 +29,7 @@ namespace PbxHubApi.Common.UserModels
         public bool PortalLocked { get; set; }
         public long CallerId { get; set; }
         public CallerIdPool CallerIdPool { get; set; }
-      //public string CallForwardDestinationName { get; set; }
-      //public bool CallForwardDestinationId { get; set; }
+        public CallForwarding CallForwarding { get; set; }
 
         public static UserDto ToDto(PhoneUser p) =>
             new UserDto

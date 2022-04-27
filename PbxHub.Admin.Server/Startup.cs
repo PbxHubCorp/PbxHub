@@ -51,9 +51,7 @@ namespace PbxHub.Admin.Server
             services.AddBlazoredLocalStorage();
             services.AddAuthorizationCore();
             services.AddScoped<AuthenticationStateProvider, AuthStateProvider>();
-
-            services.AddScoped<IRefreshToken, RefreshToken>();
-            services.AddHostedService<BackgroundRefreshToken>();
+            services.AddScoped<IRefreshTokenService, RefreshTokenService>();
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)

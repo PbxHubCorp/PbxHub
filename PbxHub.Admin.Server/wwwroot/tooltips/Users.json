@@ -196,5 +196,23 @@
     "category": "Users",
     "name": "Delete FollowMe",
     "description": "Delete FollowMe"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Call Forward Destination Type",
+    "description": "The type of Destination you want to forward calls too"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Call Forward Destination Name",
+    "description": "Destination you want to forward calls too"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Call Forwarding",
+    "description": "Determines if Call Forwarding is enabled or not"
   }
 ]

@@ -28,6 +28,7 @@ namespace PbxHub.Common.Users
         public bool portalLocked { get; set; }
         public long callerId { get; set; }
         public CallerIdPool callerIdPool { get; set; }
+        public CallForwarding CallForwarding { get; set; }
 
         public User()
         {
@@ -35,6 +36,7 @@ namespace PbxHub.Common.Users
             sipUserName = g.ToString();
             didList = new List<Did>();
             followMes = new List<FollowMe>();
+            CallForwarding = new CallForwarding();
         }
 
         public string licenseTypeName
