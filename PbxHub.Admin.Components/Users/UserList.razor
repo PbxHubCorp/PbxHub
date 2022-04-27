@@ -1,42 +1,50 @@
 ﻿@using PbxHub.Common.Users
 
-<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-          ServerData="@(new Func<TableState, Task<TableData<User>>>(Reload))" @ref="table">
-    <ToolBarContent>
-        <MudText Typo="Typo.h6">User List</MudText>
-        <MudSpacer />
-        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined"
-                      Margin="Margin.Dense" Immediate="true" Clearable="true" DebounceInterval="1000"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
-    </ToolBarContent>
-    <HeaderContent>
-        <MudTh><MudTableSortLabel SortLabel="user_name" T="User">Name</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortLabel="license_name" T="User">License Type</MudTableSortLabel></MudTh>
-        <MudTh><MudTableSortLabel SortLabel="user_email" T="User">Email</MudTableSortLabel></MudTh>
-        <MudTh>DID</MudTh>
-        <MudTh><MudTableSortLabel SortLabel="extension" T="User">Extension</MudTableSortLabel></MudTh>
-        <MudTh>Call Recording</MudTh>
-        <MudTh />
-    </HeaderContent>
-    <RowTemplate>
-        <MudTd DataLabel="Name">
-            <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">@context.fullName</MudLink>
-        </MudTd>
-        <MudTd DataLabel="License Type">@context.licenseTypeName</MudTd>
-        <MudTd DataLabel="Email">@context.voiceMailEmail</MudTd>
-        <MudTd DataLabel="DID">@context.didListStr</MudTd>
-        <MudTd DataLabel="Extension">@context.extension</MudTd>
-        <MudTd DataLabel="Call Recording">@(context.recordCalls? "Yes" : "No")</MudTd>
-        <MudTd Class="action">
-            <MudTooltip Text="@GetToolTip("Edit User")">
-                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-            </MudTooltip>
-            <MudTooltip Text="@GetToolTip("Delete User")">
-                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-            </MudTooltip>
-        </MudTd>
-    </RowTemplate>
-    <PagerContent>
-        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-    </PagerContent>
-</MudTable>
+<MudGrid>
+    <MudItem xs="12">
+        <MudGrid>
+            <MudItem xs="12" sm="6"><MudText Typo="Typo.h6">User List</MudText></MudItem>
+            <MudItem xs="12" sm="6"><SearchBar OnSearchCallback="OnSearch" /></MudItem>
+        </MudGrid>
+    </MudItem>
+    <MudItem xs="12">
+        <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+                  ServerData="@(new Func<TableState, Task<TableData<User>>>(Reload))" @ref="table">
+            <HeaderContent>
+                <MudTh><MudTableSortLabel SortLabel="user_name" T="User">Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="license_name" T="User">License Type</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="user_email" T="User">Email</MudTableSortLabel></MudTh>
+                <MudTh>DID</MudTh>
+                <MudTh><MudTableSortLabel SortLabel="extension" T="User">Extension</MudTableSortLabel></MudTh>
+                <MudTh>Call Recording</MudTh>
+                <MudTh />
+            </HeaderContent>
+
+            <RowTemplate>
+                <MudTd DataLabel="Name">
+                    <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">@context.fullName</MudLink>
+                </MudTd>
+                <MudTd DataLabel="License Type">@context.licenseTypeName</MudTd>
+                <MudTd DataLabel="Email">@context.voiceMailEmail</MudTd>
+                <MudTd DataLabel="DID">@context.didListStr</MudTd>
+                <MudTd DataLabel="Extension">@context.extension</MudTd>
+                <MudTd DataLabel="Call Recording">@(context.recordCalls? "Yes" : "No")</MudTd>
+                <MudTd Class="action">
+                    <MudTooltip Text="@GetToolTip("Edit User")">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+                    </MudTooltip>
+                    <MudTooltip Text="@GetToolTip("Delete User")">
+                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+                    </MudTooltip>
+                </MudTd>
+            </RowTemplate>
+
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+            </PagerContent>
+        </MudTable>
+    </MudItem>
+</MudGrid>
+<MudScrollToTop>
+    <MudFab Color="Color.Tertiary" Icon="@Icons.Material.Filled.KeyboardArrowUp" />
+</MudScrollToTop>

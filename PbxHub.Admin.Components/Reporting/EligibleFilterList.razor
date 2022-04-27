@@ -4,9 +4,7 @@
           MultiSelection="true" SelectedItemsChanged="@((HashSet<Filter> selectedFilters) => OnSelectedItemsChanged(selectedFilters))"
           ServerData="@(new Func<TableState, Task<TableData<Filter>>>(Reload))" @ref="table">
     <ToolBarContent>
-        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined"
-                      Margin="Margin.Dense" Immediate="true" Clearable="true" DebounceInterval="1000"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearchHandler" />
     </ToolBarContent>
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="filter_name" T="Filter">Name</MudTableSortLabel></MudTh>

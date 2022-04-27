@@ -14,9 +14,7 @@
                       Loading="@_isLoading"
                       ServerData="@(new Func<TableState, Task<TableData<PhoneNumber>>>(Reload))" @ref="_table">
                 <ToolBarContent>
-                    <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined"
-                                  Margin="Margin.Dense" Immediate="true" Clearable="true" DebounceInterval="1000"
-                                  Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+                    <SearchBar OnSearchCallback="OnSearch" />
                 </ToolBarContent>
             
                 <HeaderContent>

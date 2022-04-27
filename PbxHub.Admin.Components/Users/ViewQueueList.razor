@@ -3,15 +3,15 @@
 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
           ServerData="@(new Func<TableState, Task<TableData<Queue>>>(Reload))" @ref="table">
     <ToolBarContent>
-        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined"
-                      Margin="Margin.Dense" Immediate="true" Clearable="true" DebounceInterval="1000"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearchHandler" />
     </ToolBarContent>
+
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="queue_name" T="Queue">Name</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="queue_type_name" T="Queue">QueueType</MudTableSortLabel></MudTh>
         <MudTh />
     </HeaderContent>
+
     <RowTemplate>
         <MudTd DataLabel="Name">@context.queueName</MudTd>
         <MudTd DataLabel="QueueType">@context.queueTypeName</MudTd>
@@ -20,6 +20,7 @@
             <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
         </MudTd>
     </RowTemplate>
+
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
     </PagerContent>
