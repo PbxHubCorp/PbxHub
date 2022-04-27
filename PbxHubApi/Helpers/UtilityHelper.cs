@@ -43,7 +43,7 @@ namespace PbxHubApi.Helpers
             var error = true;
             switch (destinationtype.ToLower())
             {
-                case "unnasigned":
+                case "unassigned":
                     specialargs = "voice=Amy;text=Invalid option, please try again";
                     error = false;
                     break;

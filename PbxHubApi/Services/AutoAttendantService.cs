@@ -784,7 +784,7 @@ namespace PbxHubApi.Services
                             {
                                 if (ln == 2)
                                 {
-                                    dr.DestinationType = "unnasigned";
+                                    dr.DestinationType = "unassigned";
                                     dr.DestinationName = "Replay";
                                 }
                             }
