@@ -70,7 +70,7 @@
                                  AdornmentStartIcon="@Icons.Material.Outlined.Edit" OnAdornmentStartClick="@(() => SetTransferSoundSoundHandler())" AdornmentEnd="Adornment.End"
                                  AdornmentEndColor="Color.Error" AdornmentEndIcon="@Icons.Material.Outlined.Delete" OnAdornmentEndClick="@(() => OnDeleteSoundFile())" />
                 }
-                <MudText>Leave this feild empty for if you don't want a transfer message.</MudText>
+                <MudText>Leave this field empty for if you don't want a transfer message.</MudText>
                 <MudCheckBox Disabled="!Client.tts" T="bool" Checked="@RoutingModel.ttsEnabled" CheckedChanged="@(OnTtsChanged)" Label="TTS Enabled" Color="Color.Info" />
                 <MudSpacer />
                 <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnRestoreDefaultHandler">
@@ -94,8 +94,6 @@
     [Parameter] public List<CallFlow> CallFlows { get; set; }
 
     [Parameter] public List<ToolTip> ToolTips { get; set; }
-
-    [Parameter] public int ClientId { get; set; }
 
     [Parameter] public Client Client { get; set; }
 
@@ -221,7 +219,7 @@
     {
         TransferMessage = "";
         var curSound = RoutingModel.transferSound;
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentSound"] = curSound != null ? curSound.soundId : null };
+        var parameters = new DialogParameters { ["ClientId"] = Client.clientId, ["CurrentSound"] = curSound != null ? curSound.soundId : null };
         var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters);
         var result = await dialog.Result;
         if (result.Cancelled)
