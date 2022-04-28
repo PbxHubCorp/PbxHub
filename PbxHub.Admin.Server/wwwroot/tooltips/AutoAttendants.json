@@ -78,6 +78,12 @@
     "description": "Change the TTS Type"
   },
   {
+    "type": "CheckField",
+    "category": "AutoAttendants",
+    "name": "Disabled TTS Feature",
+    "description": "TTS Feature not enabled for client"
+  },
+  {
     "type": "Button",
     "category": "AutoAttendants",
     "name": "Submit Changes",

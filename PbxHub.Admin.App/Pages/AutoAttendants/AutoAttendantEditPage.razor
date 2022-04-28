@@ -5,6 +5,7 @@
 @using PbxHub.Admin.App.Dialogs.AutoAttendants
 @using PbxHub.Admin.Components.AutoAttendants
 @using PbxHub.Common.AutoAttendant
+@using PbxHub.Common.Clients
 @using PbxHub.Common.Sounds
 @using PbxHub.Shared
 
@@ -32,6 +33,8 @@
         <MudGrid Justify="Justify.Center">
             <MudItem xs="12" sm="12" md="8">
                 <AutoAttendantEdit AttendantModel="@AutoAttendant" ToolTips="@ToolTips"
+                                   AutoAttendantDefaults="AutoAttendantDefaults"
+                                   Client="@_client"
                                    OnSelectPbxTimeZone="SelectPbxTimeZone"
                                    OnShowDids="ShowDids"
                                    OnEditOpenHours="@((args) => EditOpenHours(args.Item1, args.Item2))"
@@ -43,7 +46,7 @@
                                    OnSaveAutoAttendant="SaveAutoAttendant"
                                    OnDiscardAutoAttendant="DiscardAutoAttendant" />
             </MudItem>
-
+            <MudSpacer></MudSpacer>
             <MudItem xs="12" sm="12" md="4">
                 <DigitRouteList DigitRoutes="@DigitRoutes"
                                 TotalItems="@TotalItems"
@@ -82,18 +85,35 @@
     [Parameter] public int Id { get; set; }
 
     private AutoAttendant AutoAttendant { get; set; }
+    private AutoAttendantDefaults AutoAttendantDefaults { get; set; }
+    public DigitRouteDefaults digitRouteDefaults { get; set; }
     private List<DigitRoute> DigitRoutes { get; set; } = new List<DigitRoute>();
     private int TotalItems { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private string SoundPath { get; set; }
     private List<ToolTip> ToolTips { get; set; }
+    private Client _client;
 
     protected override async Task OnParametersSetAsync()
     {
         ToolTips = (ToolTipService.GetToolTipsByCategory("AutoAttendants")).ToList();
+        GetClientInfo();
         await InitAttendantModel();
     }
+
+    private void GetClientInfo()
+    {
+        try
+        {
+            _client = Layout.Clients.Find(c => c.clientId == ClientId);
+        }
+        catch (Exception e)
+        {
+            Error.ProcessError(e);
+        }
+    }
+
 
     private void GotoList()
     {
@@ -230,6 +250,8 @@
                 ? await AutoAttendantsService.GetAutoAttendantAsync(Id)
                 : await AutoAttendantsService.GetTemplateAutoAttendantAsync(ClientId);
 
+            await GetDefaults();
+
             if (!response.Succeeded)
             {
                 AutoAttendant = new AutoAttendant();
@@ -238,6 +260,15 @@
             else
             {
                 AutoAttendant = response.Data;
+                if (!IsEditPage)
+                {
+                    if (!_client.tts)
+                    {
+                        AutoAttendant.closedGreetingSoundFile = AutoAttendantDefaults.ClosedGreetingSound;
+                        AutoAttendant.openGreetingSoundFile = AutoAttendantDefaults.OpenGreetingSound;
+                        AutoAttendant.ttsForGreeting = false;
+                    }
+                }
             }
         }
         catch (Exception ex)
@@ -246,6 +277,19 @@
             Error.ProcessError(ex);
         }
         IsProcessing = false;
+    }
+
+    private async Task GetDefaults()
+    {
+        var response = await AutoAttendantsService.GetDefaultsAsync(ClientId);
+
+        if (!response.Succeeded)
+        {
+            await Layout.AddNotification(response.Error, NotificationType.Error);
+            return;
+        }
+
+        AutoAttendantDefaults = response.Data;
     }
 
     private async Task SetGreetingSound(GreetingType type)
@@ -419,9 +463,21 @@
         IsProcessing = false;
     }
 
+    public async Task GetDigitRouteDefaults()
+    {
+        var response = await AutoAttendantsService.GetDigitRouteDefaultsAsync(ClientId);
+        if (!response.Succeeded)
+        {
+            await Layout.AddNotification(response.Error, NotificationType.Error);
+            return;
+        }
+        digitRouteDefaults = response.Data;
+    }
+
     private async Task EditRouting(DigitRoute routing)
     {
-        var parameters = new DialogParameters { ["RoutingModel"] = routing, ["ClientId"] = ClientId };
+        await GetDigitRouteDefaults();
+        var parameters = new DialogParameters { ["RoutingModel"] = routing, ["ClientId"] = ClientId, ["Client"] = _client, ["DigitRouteDefaults"] = digitRouteDefaults};
         var dialog = DialogService.Show<EditRoutingDlg>(null, parameters);
         var result = await dialog.Result;
 
