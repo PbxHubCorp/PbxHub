@@ -44,12 +44,28 @@ namespace PbxHub.Admin.App.Pages.Clients
         private bool ValidSuccess { get; set; }
         private DateTime ClientEntryDate { get; set; }
 
-        protected override async Task OnParametersSetAsync()
+        protected override void OnInitialized()
         {
             IsProcessing = true;
-            await InitClient();
             ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
+            base.OnInitialized();
+        }
 
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (firstRender)
+            {
+                await InitClient();
+                await GetClientIdFromUser();
+                IsProcessing = false;
+                StateHasChanged();
+            }
+        
+            await base.OnAfterRenderAsync(firstRender);
+        }
+
+        private async Task GetClientIdFromUser()
+        {
             var AuthState = await AuthenticationState;
             var user = AuthState.User;
 
@@ -60,8 +76,6 @@ namespace PbxHub.Admin.App.Pages.Clients
             {
                 ClientId = 0;
             }
-
-            IsProcessing = false;
         }
 
         private static UserRole GetPermission(IPrincipal principal)
