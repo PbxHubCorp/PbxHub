@@ -66,10 +66,23 @@
     private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
     private bool IsProcessing { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
+        IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
-        await InitStepModel();
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitStepModel();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
     }
 
     private async Task InitStepModel()

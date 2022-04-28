@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using FluentValidation;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Shared;
@@ -47,7 +48,7 @@ namespace PbxHub.Common.NumberRoutes
                 }
                 else
                 {
-                    var names = value.Split(" ");
+                    var names = value?.Split(" ") ?? Array.Empty<string>();
                     UserFirst.firstName = names.Length > 0 ? names[0] : null;
                     UserFirst.lastName = names.Length > 1 ? names[1] : null;
                 }
