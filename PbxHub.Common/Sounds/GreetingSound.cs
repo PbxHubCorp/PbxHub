@@ -1,7 +1,15 @@
-﻿namespace PbxHub.Common.Sounds
+﻿using System;
+
+namespace PbxHub.Common.Sounds
 {
     public class GreetingSound
     {
+        public GreetingSound()
+        {
+            soundId = Guid.Empty.ToString();
+            soundFile = "";
+        }
+
         public string soundId { get; set; }
         public string soundFile { get; set; }
 

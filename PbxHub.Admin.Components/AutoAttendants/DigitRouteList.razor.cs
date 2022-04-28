@@ -46,20 +46,6 @@ namespace PbxHub.Admin.Components.AutoAttendants
         private async Task<TableData<DigitRoute>> Reload(TableState state)
         {
             await OnReloadTable.InvokeAsync(new ListParameters());
-
-            switch (state.SortLabel)
-            {
-                case "digit_name":
-                    DigitRoutes = (DigitRoutes.OrderByDirection(state.SortDirection, o => o.digit)).ToList();
-                    break;
-                case "destination_type":
-                    DigitRoutes = (DigitRoutes.OrderByDirection(state.SortDirection, o => o.destinationType)).ToList();
-                    break;
-                case "destination_name":
-                    DigitRoutes = (DigitRoutes.OrderByDirection(state.SortDirection, o => o.destinationName)).ToList();
-                    break;
-            }
-
             return new TableData<DigitRoute> { TotalItems = TotalItems, Items = DigitRoutes };
         }
 

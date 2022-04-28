@@ -72,6 +72,8 @@ namespace PbxHub.Admin.App.Services
             ListParameters param);
 
         public Task<Response<List<PbxTimeZone>>> GetTimeZonesAsync();
+
+        public Task<Response<bool>> CheckForTts(int clientId);
     }
 
     public class ClientsService : IClientsService
@@ -174,5 +176,8 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<Response<List<PbxTimeZone>>> GetTimeZonesAsync()
             => await _httpClient.GetJsonAsync<Response<List<PbxTimeZone>>>(ClientsEndpoints.GetPbxTimeZones(null));
+
+        public async Task<Response<bool>> CheckForTts(int clientId)
+             => await _httpClient.GetJsonAsync<Response<bool>>(ClientsEndpoints.CheckForTts(clientId));
     }
 }

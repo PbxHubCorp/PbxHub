@@ -220,5 +220,19 @@ namespace PbxHubApi.Controllers
 
             return ret == true ? Ok(new Response<List<DigitRoute>>(routes, "DigitRoutes was Updated Successfully.")) : BadRequest();
         }
+
+        [HttpGet("Defaults/{clientId:int}")]
+        public async Task<ActionResult<AutoAttendantDefaults>> GetDefaultsAsync([FromRoute] int clientId)
+        {
+            var response = await _aas.GetDefaultsAsync(clientId);
+            return Ok(response);
+        }
+
+        [HttpGet("DigitRouteDefaults/{clientId:int}")]
+        public async Task<ActionResult<DigitRouteDefaults>> GetRouteDefaultsAsync([FromRoute] int clientId)
+        {
+            var response = await _aas.GetDigitRoutesDefaultsAsync(clientId);
+            return Ok(response);
+        }
     }
 }
