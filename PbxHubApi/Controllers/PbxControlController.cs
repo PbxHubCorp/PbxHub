@@ -19,20 +19,18 @@ namespace PbxHubApi.Controllers
     public class PbxControlController : Controller
     {
         private readonly IPbxControlService _pcs;
-        private readonly IClientService _cs;
-        private readonly IUriService _uris;
         private readonly IPbxServerService _pss;
+        private readonly ICallRecordingService _crs;
 
         /// <summary>
         /// Allows Customers to use the PbxControl Methods
         /// </summary>
         public PbxControlController(
-            IPbxControlService pcs, IClientService cs, IUriService uris, IPbxServerService pss)
+            IPbxControlService pcs, IPbxServerService pss, ICallRecordingService crs)
         {
             _pcs = pcs;
-            _cs = cs;
-            _uris = uris;
             _pss = pss;
+            _crs = crs;
         }
 
 
@@ -82,8 +80,21 @@ namespace PbxHubApi.Controllers
             var endpoint = HttpContext.Connection.RemoteIpAddress;
             var ret = await _pcs.StartOutboundDialPlan(outboundDialPlanInformation, endpoint);
 
-            return ret.Succeeded ? Ok(ret) :
-                BadRequest(ret);
+            return ret.Succeeded ? Ok(ret) : BadRequest(ret);
+        }
+
+        /// <summary>
+        /// get call recording 
+        /// </summary>
+        /// <param name="cdrid"></param>
+        /// <param name="ChannelId"></param>
+        /// <returns></returns>
+        [HttpGet("channelid={ChannelId}/cdrid={cdrid}")]
+        public async Task<IActionResult> GetCallRecordings([FromRoute] int cdrid, [FromRoute] Guid ChannelId)
+        {
+            var downloadname = ChannelId.ToString().Replace("-", "").Replace(" ", "_").Replace(".", "_");
+            var data = await _crs.GetCallRecording(cdrid, ChannelId, downloadname);
+            return data.Length == 0 ? BadRequest() : File(data, "audio/wav", $"{downloadname}.wav");
         }
     }
 }

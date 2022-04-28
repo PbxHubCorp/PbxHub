@@ -17,6 +17,7 @@ using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
+using PbxHubApi.Database.Repos;
 using PbxHubApi.Repositories;
 using Serilog;
 
@@ -156,6 +157,10 @@ namespace PbxHubApi
             services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
 
             services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
+
+            services.AddScoped<ICallRecordingService, CallRecordingService>();
+
+            services.AddScoped<ICallRecordingRepo, CallRecordingRepo>();
 
             services.AddFeatureAppSettings(Configuration);
             services.AddRouteDefaultAppSettings(Configuration);

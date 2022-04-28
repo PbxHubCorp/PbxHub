@@ -407,5 +407,84 @@ namespace PbxHubApi.Helpers
                 return IPAddress.None;
             }
         }
+        
+        /// <summary>
+        /// Converts Sound Data from short[] to byte[].  This one doesn't allocate with memory with Marshal, Buffer.BlockCopy 
+        /// has better perfomance with smaller audio packets than Marshal.Copy
+        /// </summary>
+        /// <param name="data"></param>
+        /// <returns></returns>
+        public static byte[] ConvertSoundData(short[] data)
+        {
+            var bytes = data.Length * 2;
+            var output = new byte[bytes];
+            Buffer.BlockCopy(data, 0, output, 0, bytes);
+            return output;
+        }
+
+        /// <summary>
+        /// Mixes two PCM 16-bit streams together.  The length must be equal.  Suggested to be 160 bytes (20ms of 8k 16bit mono)
+        /// </summary>
+        /// <param name="Source1"></param>
+        /// <param name="Source2"></param>
+        public static short[] MixAudio(short[] Source1, short[] Source2)
+        {
+            return MixAudio(Source1, 0, Source2, 0, Source1.Length);
+        }
+
+        public static short[] MixAudio(short[] Source1, int Source1Index, short[] Source2, int Source2Index, int Length)
+        {
+            //System.Diagnostics.Stopwatch sw = new System.Diagnostics.Stopwatch();
+            //sw.Start();
+            short[] ret = new short[Length];
+
+            for (int x = 0; x < Length; x++)
+            {
+
+                if (Source2[x + Source2Index] < -20 || Source2[x + Source2Index] > 20) // source 2 has some noise.  Let's mix it if source 1 is noisy too
+                {
+                    if (Source1[x + Source1Index] < -20 || Source1[x + Source1Index] > 20)
+                    {
+                        int a = Source2[x + Source2Index] + 32768;
+                        int b = Source1[x + Source1Index] + 32768;
+
+                        if (a < 32768 && b < 32768)
+                        {
+                            ret[x] = (short)(((a * b) / 32768) - 32768);
+                        }
+                        else
+                        {
+                            ret[x] = (short)((2 * (a + b) - (a * b) / 32768 - 65535) - 32768); // c1 contains mixed value now
+                            //Source1[x] = (short)((a + b) / 2); // c1 contains mixed value now
+                        }
+
+
+                    }
+                    else
+                    {
+                        ret[x] = Source2[x];
+                    }
+                }
+                else
+                {
+                    ret[x] = Source1[x];
+                }
+
+            }
+            //sw.Stop();
+            //Console.WriteLine(sw.ElapsedTicks.ToString());
+
+            return ret;
+        }
+
+        public static Int16[] UlawDecodeToInt16(byte[] arr)
+        {
+            Int16[] ret = new Int16[arr.Length];
+            for (int i = 0; i < arr.Length; i++)
+            {
+                ret[i] = AudioCodecs.MuLawDecoder.MuLawDecompressTable[arr[i]];
+            }
+            return ret;
+        }
     }
 }
