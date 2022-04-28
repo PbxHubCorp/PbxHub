@@ -1,48 +1,41 @@
 ﻿@using PbxHub.Common.PbxServers
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudGrid>
-            <MudItem xs="12" sm="6"><MudText Typo="Typo.h6">PbxServer List</MudText></MudItem>
-            <MudItem xs="12" sm="6"><SearchBar OnSearchCallback="OnSearch" /></MudItem>
-        </MudGrid>
-    </MudItem>
-    <MudItem xs="12">
-        <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-                  ServerData="@(new Func<TableState, Task<TableData<PbxServer>>>(Reload))" @ref="table">
-            <HeaderContent>
-                <MudTh><MudTableSortLabel SortLabel="host_name" T="PbxServer">Host Name</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="ip_address" T="PbxServer">IP Address</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="cdr_server" T="PbxServer">CDR Server</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="log_server" T="PbxServer">Log Server</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="active" T="PbxServer">Active</MudTableSortLabel></MudTh>
-                <MudTh />
-            </HeaderContent>
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+            ServerData="@(new Func<TableState, Task<TableData<PbxServer>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">PbxServers</MudText>
+        <MudSpacer />
+        <SearchBar OnSearchCallback="OnSearch" />
+    </ToolBarContent>
 
-            <RowTemplate>
-                <MudTd DataLabel="Host Name">
-                    <MudLink Href="@($"/pbxservers/{context.hostName}")" Underline="Underline.None" Color="Color.Info">@context.hostName</MudLink>
-                </MudTd>
-                <MudTd DataLabel="IP Address">@context.pbxIp</MudTd>
-                <MudTd DataLabel="CDR Server">@context.cdrserver</MudTd>
-                <MudTd DataLabel="Log Server">@context.logServer</MudTd>
-                <MudTd DataLabel="Active">@context.active</MudTd>
-                <MudTd Class="action">
-                    <MudTooltip Text="@GetToolTip("Edit PbxServer")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-                    </MudTooltip>
-                    <MudTooltip Text="@GetToolTip("Delete PbxServer")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-                    </MudTooltip>
-                </MudTd>
-            </RowTemplate>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="host_name" T="PbxServer">Host Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="ip_address" T="PbxServer">IP Address</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="cdr_server" T="PbxServer">CDR Server</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="log_server" T="PbxServer">Log Server</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="active" T="PbxServer">Active</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
 
-            <PagerContent>
-                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-            </PagerContent>
-        </MudTable>
-    </MudItem>
-</MudGrid>
-<MudScrollToTop>
-    <MudFab Color="Color.Tertiary" Icon="@Icons.Material.Filled.KeyboardArrowUp" />
-</MudScrollToTop>
+    <RowTemplate>
+        <MudTd DataLabel="Host Name">
+            <MudLink Href="@($"/pbxservers/{context.hostName}")" Underline="Underline.None" Color="Color.Info">@context.hostName</MudLink>
+        </MudTd>
+        <MudTd DataLabel="IP Address">@context.pbxIp</MudTd>
+        <MudTd DataLabel="CDR Server">@context.cdrserver</MudTd>
+        <MudTd DataLabel="Log Server">@context.logServer</MudTd>
+        <MudTd DataLabel="Active">@context.active</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit PbxServer")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete PbxServer")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

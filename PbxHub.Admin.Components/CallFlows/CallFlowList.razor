@@ -1,46 +1,39 @@
 ﻿@using PbxHub.Common.CallFlows
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudGrid>
-            <MudItem xs="12" sm="6"><MudText Typo="Typo.h6">CallFlows</MudText></MudItem>
-            <MudItem xs="12" sm="6"><SearchBar OnSearchCallback="OnSearch" /></MudItem>
-        </MudGrid>
-    </MudItem>
-    <MudItem xs="12">
-        <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-                  ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
-            <HeaderContent>
-                <MudTh><MudTableSortLabel SortLabel="name" T="CallFlow">Name</MudTableSortLabel></MudTh>
-                <MudTh>Extensions</MudTh>
-                <MudTh>Steps</MudTh>
-                <MudTh><MudTableSortLabel SortLabel="time_zone_name" T="CallFlow">Time Zone</MudTableSortLabel></MudTh>
-                <MudTh />
-            </HeaderContent>
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+            ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">CallFlows</MudText>
+        <MudSpacer />
+        <SearchBar OnSearchCallback="OnSearch" />
+    </ToolBarContent>
 
-            <RowTemplate>
-                <MudTd DataLabel="Name">
-                    <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.name</MudLink>
-                </MudTd>
-                <MudTd DataLabel="Extensions">@context.extensionsCount</MudTd>
-                <MudTd DataLabel="Steps">@context.stepsCount</MudTd>
-                <MudTd DataLabel="Time Zone">@context.timeZoneName</MudTd>
-                <MudTd Class="action">
-                    <MudTooltip Text="@GetToolTip("Edit CallFlow")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-                    </MudTooltip>
-                    <MudTooltip Text="@GetToolTip("Delete CallFlow")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-                    </MudTooltip>
-                </MudTd>
-            </RowTemplate>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="name" T="CallFlow">Name</MudTableSortLabel></MudTh>
+        <MudTh>Extensions</MudTh>
+        <MudTh>Steps</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="time_zone_name" T="CallFlow">Time Zone</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
 
-            <PagerContent>
-                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-            </PagerContent>
-        </MudTable>
-    </MudItem>
-</MudGrid>
-<MudScrollToTop>
-    <MudFab Color="Color.Tertiary" Icon="@Icons.Material.Filled.KeyboardArrowUp" />
-</MudScrollToTop>
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.name</MudLink>
+        </MudTd>
+        <MudTd DataLabel="Extensions">@context.extensionsCount</MudTd>
+        <MudTd DataLabel="Steps">@context.stepsCount</MudTd>
+        <MudTd DataLabel="Time Zone">@context.timeZoneName</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit CallFlow")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete CallFlow")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

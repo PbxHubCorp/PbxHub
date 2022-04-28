@@ -1,48 +1,41 @@
 ﻿@using PbxHub.Common.Reporting
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudGrid>
-            <MudItem xs="12" sm="6"><MudText Typo="Typo.h6">Reports</MudText></MudItem>
-            <MudItem xs="12" sm="6"><SearchBar OnSearchCallback="OnSearch" /></MudItem>
-        </MudGrid>
-    </MudItem>
-    <MudItem xs="12">
-        <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-                  ServerData="@(new Func<TableState, Task<TableData<Report>>>(Reload))" @ref="table">
-            <HeaderContent>
-                <MudTh><MudTableSortLabel SortLabel="queue_name" T="Report">Name</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="delivery" T="Report">Delivery</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="type" T="Report">Type</MudTableSortLabel></MudTh>
-                <MudTh>FilterName</MudTh>
-                <MudTh><MudTableSortLabel SortLabel="schedule" T="Report">Schedule</MudTableSortLabel></MudTh>
-                <MudTh />
-            </HeaderContent>
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+            ServerData="@(new Func<TableState, Task<TableData<Report>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Reports</MudText>
+        <MudSpacer />
+        <SearchBar OnSearchCallback="OnSearch" />
+    </ToolBarContent>
 
-            <RowTemplate>
-                <MudTd DataLabel="Name">
-                    <MudLink Href="@($"/{ClientId}/reports/{context.reportId}")" Underline="Underline.None" Color="Color.Info">@context.reportName</MudLink>
-                </MudTd>
-                <MudTd DataLabel="Delivery">@context.deliveryStr</MudTd>
-                <MudTd DataLabel="Type">@context.typeStr</MudTd>
-                <MudTd DataLabel="FilterName">@context.filterName</MudTd>
-                <MudTd DataLabel="Schedule">@context.scheduleStr</MudTd>
-                <MudTd Class="action">
-                    <MudTooltip Text="@GetToolTip("Edit Report")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-                    </MudTooltip>
-                    <MudTooltip Text="@GetToolTip("Delete Report")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-                    </MudTooltip>
-                </MudTd>
-            </RowTemplate>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="queue_name" T="Report">Name</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="delivery" T="Report">Delivery</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="type" T="Report">Type</MudTableSortLabel></MudTh>
+        <MudTh>FilterName</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="schedule" T="Report">Schedule</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
 
-            <PagerContent>
-                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-            </PagerContent>
-        </MudTable>
-    </MudItem>
-</MudGrid>
-<MudScrollToTop>
-    <MudFab Color="Color.Tertiary" Icon="@Icons.Material.Filled.KeyboardArrowUp" />
-</MudScrollToTop>
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"/{ClientId}/reports/{context.reportId}")" Underline="Underline.None" Color="Color.Info">@context.reportName</MudLink>
+        </MudTd>
+        <MudTd DataLabel="Delivery">@context.deliveryStr</MudTd>
+        <MudTd DataLabel="Type">@context.typeStr</MudTd>
+        <MudTd DataLabel="FilterName">@context.filterName</MudTd>
+        <MudTd DataLabel="Schedule">@context.scheduleStr</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit Report")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete Report")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

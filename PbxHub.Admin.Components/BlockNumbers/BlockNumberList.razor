@@ -1,46 +1,39 @@
 ﻿@using PbxHub.Common.BlockNumber
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudGrid>
-            <MudItem xs="12" sm="6"><MudText Typo="Typo.h6">BlockNumbers</MudText></MudItem>
-            <MudItem xs="12" sm="6"><SearchBar OnSearchCallback="OnSearch" /></MudItem>
-        </MudGrid>
-    </MudItem>
-    <MudItem xs="12">
-        <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-                  ServerData="@(new Func<TableState, Task<TableData<BlockNumber>>>(Reload))" @ref="table">
-            <HeaderContent>
-                <MudTh><MudTableSortLabel SortLabel="phone_number" T="BlockNumber">Number</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="block_direction" T="BlockNumber">Direction</MudTableSortLabel></MudTh>
-                <MudTh>Description</MudTh>
-                <MudTh><MudTableSortLabel SortLabel="block_expiration" T="BlockNumber">Expiration</MudTableSortLabel></MudTh>
-                <MudTh />
-            </HeaderContent>
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+            ServerData="@(new Func<TableState, Task<TableData<BlockNumber>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">BlockNumbers</MudText>
+        <MudSpacer />
+        <SearchBar OnSearchCallback="OnSearch" />
+    </ToolBarContent>
 
-            <RowTemplate>
-                <MudTd DataLabel="Number">
-                    <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.phoneNumber.ToString("+# (###) ###-####")</MudLink>
-                </MudTd>
-                <MudTd DataLabel="Direction">@context.direction</MudTd>
-                <MudTd DataLabel="Description">@context.description</MudTd>
-                <MudTd DataLabel="Expiration">@(context.expiration != null ? context.expirationDate.ToString("yyyy-MM-dd") : "Never")</MudTd>
-                <MudTd Class="action">
-                    <MudTooltip Text="@GetToolTip("Edit BlockNumber")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-                    </MudTooltip>
-                    <MudTooltip Text="@GetToolTip("Delete BlockNumber")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-                    </MudTooltip>
-                </MudTd>
-            </RowTemplate>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="phone_number" T="BlockNumber">Number</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="block_direction" T="BlockNumber">Direction</MudTableSortLabel></MudTh>
+        <MudTh>Description</MudTh>
+        <MudTh><MudTableSortLabel SortLabel="block_expiration" T="BlockNumber">Expiration</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
 
-            <PagerContent>
-                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-            </PagerContent>
-        </MudTable>
-    </MudItem>
-</MudGrid>
-<MudScrollToTop>
-    <MudFab Color="Color.Tertiary" Icon="@Icons.Material.Filled.KeyboardArrowUp" />
-</MudScrollToTop>
+    <RowTemplate>
+        <MudTd DataLabel="Number">
+            <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.phoneNumber.ToString("+# (###) ###-####")</MudLink>
+        </MudTd>
+        <MudTd DataLabel="Direction">@context.direction</MudTd>
+        <MudTd DataLabel="Description">@context.description</MudTd>
+        <MudTd DataLabel="Expiration">@(context.expiration != null ? context.expirationDate.ToString("yyyy-MM-dd") : "Never")</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit BlockNumber")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete BlockNumber")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

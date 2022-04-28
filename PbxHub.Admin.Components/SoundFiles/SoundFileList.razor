@@ -1,55 +1,48 @@
 ﻿@using PbxHub.Common.Sounds
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudGrid>
-            <MudItem xs="12" sm="6"><MudText Typo="Typo.h6">SoundFiles</MudText></MudItem>
-            <MudItem xs="12" sm="6"><SearchBar OnSearchCallback="OnSearch" /></MudItem>
-        </MudGrid>
-    </MudItem>
-    <MudItem xs="12">
-        <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-                  ServerData="@(new Func<TableState, Task<TableData<SoundFile>>>(Reload))" @ref="table">
-            <HeaderContent>
-                <MudTh><MudTableSortLabel SortLabel="sound_id" T="SoundFile">ID</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="sound_file" T="SoundFile">File Name</MudTableSortLabel></MudTh>
-                <MudTh />
-            </HeaderContent>
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+            ServerData="@(new Func<TableState, Task<TableData<SoundFile>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">SoundFiles</MudText>
+        <MudSpacer />
+        <SearchBar OnSearchCallback="OnSearch" />
+    </ToolBarContent>
 
-            <RowTemplate>
-                <MudTd DataLabel="ID">@context.soundId</MudTd>
-                <MudTd DataLabel="Name">@context.soundFile</MudTd>
-                <MudTd Class="action">
-                    <MudTooltip Text="@GetToolTip("Edit SoundFile")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" Class="mr-2" OnClick="@(() => OnEditHandler(context))" />
-                    </MudTooltip>
-                    @if (!context.playStatus)
-                    {
-                        <MudTooltip Text="@GetToolTip("Play SoundFile")">
-                            <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
-                        </MudTooltip>
-                    }
-                    else
-                    {
-                        <MudTooltip Text="@GetToolTip("Stop SoundFile")">
-                            <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
-                        </MudTooltip>
-                    }
-                    <MudTooltip Text="@GetToolTip("Download SoundFile")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Download" Color="Color.Info" Class="mr-2" OnClick="@(() => OnDownloadHandler(context))" />
-                    </MudTooltip>
-                    <MudTooltip Text="@GetToolTip("Delete SoundFile")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-                    </MudTooltip>
-                </MudTd>
-            </RowTemplate>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="sound_id" T="SoundFile">ID</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="sound_file" T="SoundFile">File Name</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
 
-            <PagerContent>
-                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-            </PagerContent>
-        </MudTable>
-    </MudItem>
-</MudGrid>
-<MudScrollToTop>
-    <MudFab Color="Color.Tertiary" Icon="@Icons.Material.Filled.KeyboardArrowUp" />
-</MudScrollToTop>
+    <RowTemplate>
+        <MudTd DataLabel="ID">@context.soundId</MudTd>
+        <MudTd DataLabel="Name">@context.soundFile</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" Class="mr-2" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            @if (!context.playStatus)
+            {
+                <MudTooltip Text="@GetToolTip("Play SoundFile")">
+                    <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+                </MudTooltip>
+            }
+            else
+            {
+                <MudTooltip Text="@GetToolTip("Stop SoundFile")">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Stop" Color="Color.Info" Class="mr-2" OnClick="@(() => OnPlaySoundHandler(context))" />
+                </MudTooltip>
+            }
+            <MudTooltip Text="@GetToolTip("Download SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Download" Color="Color.Info" Class="mr-2" OnClick="@(() => OnDownloadHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete SoundFile")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>

@@ -1,44 +1,37 @@
 ﻿@using PbxHub.Common.NumberRoutes
 
-<MudGrid>
-    <MudItem xs="12">
-        <MudGrid>
-            <MudItem xs="12" sm="6"><MudText Typo="Typo.h6">Root PhoneNumber List</MudText></MudItem>
-            <MudItem xs="12" sm="6"><SearchBar OnSearchCallback="OnSearch" /></MudItem>
-        </MudGrid>
-    </MudItem>
-    <MudItem xs="12">
-        <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-                  ServerData="@(new Func<TableState, Task<TableData<RootPhoneNumber>>>(Reload))" @ref="table">
-            <HeaderContent>
-                <MudTh><MudTableSortLabel SortLabel="phone_number" T="RootPhoneNumber">Phone Number</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="client_name" T="RootPhoneNumber">Client</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="has_route" T="RootPhoneNumber">Has Route?</MudTableSortLabel></MudTh>
-                <MudTh />
-            </HeaderContent>
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+            ServerData="@(new Func<TableState, Task<TableData<RootPhoneNumber>>>(Reload))" @ref="table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Root PhoneNumber List</MudText>
+        <MudSpacer />
+        <SearchBar OnSearchCallback="OnSearch" />
+    </ToolBarContent>
 
-            <RowTemplate>
-                <MudTd DataLabel="Phone Number">
-                    <MudLink Underline="Underline.None" Color="Color.Info" @onclick="@(() => OnEditHandler(context))">@context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")</MudLink>
-                </MudTd>
-                <MudTd DataLabel="Phone Number">@context.clientName</MudTd>
-                <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>
-                <MudTd Class="action">
-                    <MudTooltip Text="@GetToolTip("Edit RootPhoneNumber")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
-                    </MudTooltip>
-                    <MudTooltip Text="@GetToolTip("Delete RootPhoneNumber")">
-                        <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
-                    </MudTooltip>
-                </MudTd>
-            </RowTemplate>
+    <HeaderContent>
+        <MudTh><MudTableSortLabel SortLabel="phone_number" T="RootPhoneNumber">Phone Number</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="client_name" T="RootPhoneNumber">Client</MudTableSortLabel></MudTh>
+        <MudTh><MudTableSortLabel SortLabel="has_route" T="RootPhoneNumber">Has Route?</MudTableSortLabel></MudTh>
+        <MudTh />
+    </HeaderContent>
 
-            <PagerContent>
-                <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-            </PagerContent>
-        </MudTable>
-    </MudItem>
-</MudGrid>
-<MudScrollToTop>
-    <MudFab Color="Color.Tertiary" Icon="@Icons.Material.Filled.KeyboardArrowUp" />
-</MudScrollToTop>
+    <RowTemplate>
+        <MudTd DataLabel="Phone Number">
+            <MudLink Underline="Underline.None" Color="Color.Info" @onclick="@(() => OnEditHandler(context))">@context.phoneNumber.phoneNumber1.ToString("+# (###) ###-####")</MudLink>
+        </MudTd>
+        <MudTd DataLabel="Phone Number">@context.clientName</MudTd>
+        <MudTd DataLabel="Has Route?">@context.hasRoute</MudTd>
+        <MudTd Class="action">
+            <MudTooltip Text="@GetToolTip("Edit RootPhoneNumber")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditHandler(context))" />
+            </MudTooltip>
+            <MudTooltip Text="@GetToolTip("Delete RootPhoneNumber")">
+                <MudIconButton Icon="@Icons.Material.Outlined.Delete" Color="Color.Error" OnClick="@(() => OnDeleteHandler(context))" />
+            </MudTooltip>
+        </MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
+    </PagerContent>
+</MudTable>
