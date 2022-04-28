@@ -144,7 +144,6 @@ namespace PbxHub.Admin.App.Pages.Users
             }
 
             UserModel.licenseType = type;
-            //UserModel.licenseLevel = level;
 
             StateHasChanged();
         }
