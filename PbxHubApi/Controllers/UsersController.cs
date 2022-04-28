@@ -220,19 +220,19 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Pauses call recording for the channel
         /// </summary>
-        /// <param name="channelid"></param>
+        /// <param name="channelKey"></param>
         /// <returns></returns>
-        [HttpPost("PauseMonitor/{channelid}")]
+        [HttpPost("PauseMonitor/{channelKey}")]
         public async Task<ActionResult<bool>> PauseChannelMonitor(
-            [FromRoute] Guid channelid)
+            [FromRoute] Guid channelKey)
         {
-            var pbxip = await _pcs.GetPbxIpByChannelKey(channelid);
+            var pbxip = await _pcs.GetPbxIpByChannelKey(channelKey);
             if (pbxip == IPAddress.None)
             {
                 return BadRequest(new Response<bool>(false, "Channel Not Found"));
             }
 
-            var ret = await _us.PauseChannelMonitor(pbxip, channelid);
+            var ret = await _us.PauseChannelMonitor(pbxip, channelKey);
 
             return ret ? Ok(new Response<bool>(ret, "Channel Monitor Paused")) :
                 BadRequest(new Response<bool>(ret, "Channel Monitor Not Paused"));
@@ -355,7 +355,7 @@ namespace PbxHubApi.Controllers
         /// DND Disabled,
         /// DND Not Allowed
         /// </returns>
-        [HttpPost("CloseChannel/{userKey}")]
+        [HttpPost("ToggleDnd/{userKey}")]
         public async Task<ActionResult<string>> ToggleDnd([FromRoute] Guid userKey)
         {
             var pbxip = await _pcs.GetPbxIpByUserKey(userKey);

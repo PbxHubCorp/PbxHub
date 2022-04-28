@@ -18,7 +18,7 @@ namespace PbxHubApi.Database.Repos
             var ret = new ConcurrentQueue<ChannelSoundArray>();
             var schemaExists = false;
             var year = monitorInfo.CallStart.ToString("yyyy");
-            var cprServer1 = $"Host={monitorInfo.IPAddress};Username=postgres;Password=xxx;Database=pCPR{year};ApplicationName=pbxhubapi";
+            var cprServer1 = $"Host={monitorInfo.IPAddress};Username=postgres;Password=znix^390;Database=pCPR{year};ApplicationName=pbxhubapi";
             using (var pc = new NpgsqlConnection(cprServer1))
             {
                 pc.Open();
