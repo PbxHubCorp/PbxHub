@@ -1,13 +1,13 @@
 ﻿@using PbxHub.Common.CallFlows
 
 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-          ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
+            ServerData="@(new Func<TableState, Task<TableData<CallFlow>>>(Reload))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">CallFlows</MudText>
         <MudSpacer />
-        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearch" />
     </ToolBarContent>
+
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="name" T="CallFlow">Name</MudTableSortLabel></MudTh>
         <MudTh>Extensions</MudTh>
@@ -15,6 +15,7 @@
         <MudTh><MudTableSortLabel SortLabel="time_zone_name" T="CallFlow">Time Zone</MudTableSortLabel></MudTh>
         <MudTh />
     </HeaderContent>
+
     <RowTemplate>
         <MudTd DataLabel="Name">
             <MudLink Href="@($"{ClientId}/callflows/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.name</MudLink>
@@ -31,6 +32,7 @@
             </MudTooltip>
         </MudTd>
     </RowTemplate>
+
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
     </PagerContent>

@@ -7,9 +7,7 @@
           Loading="@_isLoading" @ref="_table">
 
     <ToolBarContent>
-        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined"
-                              Margin="Margin.Dense" Immediate="true" DebounceInterval="500" Clearable="true"
-                              Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearchHandler" />
     </ToolBarContent>
     
     <HeaderContent>

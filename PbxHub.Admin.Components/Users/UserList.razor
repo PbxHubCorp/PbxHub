@@ -1,13 +1,13 @@
 ﻿@using PbxHub.Common.Users
 
 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-          ServerData="@(new Func<TableState, Task<TableData<User>>>(Reload))" @ref="table">
+            ServerData="@(new Func<TableState, Task<TableData<User>>>(Reload))" @ref="table">
     <ToolBarContent>
-        <MudText Typo="Typo.h6">User List</MudText>
+        <MudText Typo="Typo.h6">Users</MudText>
         <MudSpacer />
-        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearch" />
     </ToolBarContent>
+
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="user_name" T="User">Name</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="license_name" T="User">License Type</MudTableSortLabel></MudTh>
@@ -17,6 +17,7 @@
         <MudTh>Call Recording</MudTh>
         <MudTh />
     </HeaderContent>
+
     <RowTemplate>
         <MudTd DataLabel="Name">
             <MudLink Href="@($"/{ClientId}/users/{context.userId}")" Underline="Underline.None" Color="Color.Info">@context.fullName</MudLink>
@@ -35,6 +36,7 @@
             </MudTooltip>
         </MudTd>
     </RowTemplate>
+
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
     </PagerContent>

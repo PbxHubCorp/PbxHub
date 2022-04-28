@@ -28,7 +28,7 @@ namespace PbxHub.Admin.App.Components.Shared
         private string _searchText = null;
         private HashSet<PhoneNumber> _selectedNumbers = new();
 
-        private void OnSearch(string text)
+        private void OnSearchHandler(string text)
         {
             _searchText = text;
             _table.ReloadServerData();
