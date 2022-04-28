@@ -125,27 +125,26 @@ namespace PbxHub.Admin.App.Pages.Users
             
             if (level == LicenseLevel.LowLevel)
             {
-                User _user = UserModel;
-                
-                await InitUser();
-
-                UserModel.firstName = _user.firstName;
-                UserModel.lastName = _user.lastName;
-                UserModel.ringTime = _user.ringTime;
-                UserModel.extension = _user.extension;
-                UserModel.sipUserName = _user.sipUserName;
-                UserModel.authLevel = _user.authLevel;
-                UserModel.sipPassword = _user.sipPassword;
-                UserModel.callerId = _user.callerId;
-                UserModel.CallForwarding = _user.CallForwarding;
-                UserModel.enabled = _user.enabled;
-                UserModel.portalLocked = _user.portalLocked;
-                UserModel.CallForwarding = _user.CallForwarding;
-                UserModel.recordCalls = _user.recordCalls;
+                var scopedCache = UserModel;
+                UserModel = new User
+                {
+                    firstName = scopedCache.firstName,
+                    lastName = scopedCache.lastName,
+                    ringTime = scopedCache.ringTime,
+                    extension = scopedCache.extension,
+                    sipUserName = scopedCache.sipUserName,
+                    authLevel = scopedCache.authLevel,
+                    sipPassword = scopedCache.sipPassword,
+                    callerId = scopedCache.callerId,
+                    CallForwarding = scopedCache.CallForwarding,
+                    enabled = scopedCache.enabled,
+                    portalLocked = scopedCache.portalLocked,
+                    recordCalls = scopedCache.recordCalls,
+                };
             }
 
             UserModel.licenseType = type;
-            UserModel.licenseLevel = level;
+            //UserModel.licenseLevel = level;
 
             StateHasChanged();
         }
