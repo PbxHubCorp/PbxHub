@@ -76,7 +76,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
             _ = table.ReloadServerData();
         }
 
-        private void OnSearchHandler(string text)
+        private void OnSearch(string text)
         {
             SearchText = text;
             _ = table.ReloadServerData();

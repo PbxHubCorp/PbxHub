@@ -46,7 +46,7 @@ namespace PbxHub.Admin.Components.ToolTips
             _ = table.ReloadServerData();
         }
 
-        private void OnSearchHandler(string text)
+        private void OnSearch(string text)
         {
             SearchText = text;
             _ = table.ReloadServerData();

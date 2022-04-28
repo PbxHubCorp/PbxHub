@@ -73,12 +73,23 @@
     private bool IsProcessing { get; set; }
     private bool IsEditPage { get => Id > 0; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
-        await InitCallStateModel();
-        IsProcessing = false;
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitCallStateModel();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
     }
 
     private async Task InitCallStateModel()

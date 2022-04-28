@@ -65,7 +65,7 @@ namespace PbxHub.Admin.Components.Reporting
             }
         }
 
-        private void OnSearchHandler(string text)
+        private void OnSearch(string text)
         {
             SearchText = text;
             table.ReloadServerData();
