@@ -22,6 +22,7 @@ namespace PbxHubApi.Services
         Task<bool> ClientExistsById(int clientId);
         Task<List<DestinationType>> GetDestinationTypes();
         Task<(List<PbxTimeZoneDto>, int)> GetAllTimeZones(int pageNumber, int pageSize, string searchText);
+        Task<bool> CheckForTts(int clientId);
     }
 
     public class ClientService : IClientService
@@ -305,6 +306,26 @@ namespace PbxHubApi.Services
         {
             return await _context.Clients
                 .AnyAsync(e => e.ParentClient == clientId && !e.Archive);
+        }
+
+        public async Task<bool> CheckForTts(int clientId)
+        {
+            var dialplanids = await _context.DialPlans
+                .Where(x => x.ClientId == clientId
+                && x.Type != (int)DialplanType.Custom)
+                .Select(x => x.DialPlanId)
+                .ToListAsync();
+
+            if (dialplanids?.Count > 0)
+            {
+                var dialplanmembers = await _context.DialPlanMembers
+                    .Where(x => dialplanids.Contains(x.DialPlanId) 
+                    && x.ApplicationId == (int)Applications.Sound_PlayTTS)
+                    .ToListAsync();
+                return dialplanmembers.Count > 0;
+            }
+
+            return false;
         }
     }
 }

@@ -6,18 +6,20 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
     </MudItem>
     <MudItem xs="12">
-        <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
+        <MudTable Items="@DigitRoutes" Dense="true" Hover="true" Bordered="true" Striped="true" FixedHeader="true" Style="width:100%;"
                   ServerData="@(new Func<TableState, Task<TableData<DigitRoute>>>(Reload))" @ref="table">
             <HeaderContent>
-                <MudTh><MudTableSortLabel SortLabel="digit_name" T="DigitRoute">Digit</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="destination_type" T="DigitRoute">Destination Type</MudTableSortLabel></MudTh>
-                <MudTh><MudTableSortLabel SortLabel="destination_name" T="DigitRoute">Destination</MudTableSortLabel></MudTh>
+                <MudTh>Digit</MudTh>
+                <MudTh>Destination Type</MudTh>
+                <MudTh>Destination</MudTh>
+                <MudTh>TTS Enabled</MudTh>
                 <MudTh />
             </HeaderContent>
             <RowTemplate>
                 <MudTd DataLabel="Digit">@context.digit</MudTd>
                 <MudTd DataLabel="Destination Type">@context.destinationType</MudTd>
                 <MudTd DataLabel="Destination">@context.destinationName</MudTd>
+                <MudTd DataLabel="TtsEnabled">@context.ttsEnabled</MudTd>
                 <MudTd>
                     <MudTooltip Text="@GetToolTip("Edit Routing")">
                         <MudIconButton Icon="@Icons.Material.Outlined.Edit" Color="Color.Info" OnClick="@(() => OnEditRoutingHandler(context))" />

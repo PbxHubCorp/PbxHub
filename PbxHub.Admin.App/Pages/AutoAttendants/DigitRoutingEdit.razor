@@ -1,0 +1,254 @@
+﻿@using Microsoft.AspNetCore.Components;
+@using System.Collections.Generic;
+@using MudBlazor;
+@using PbxHub.Common.AutoAttendant;
+@using PbxHub.Common.CallFlows;
+@using PbxHub.Common.Shared;
+@using PbxHub.Common.Sounds
+@using PbxHub.Common.Users;
+@using PbxHub.Common.ToolTip;
+@using PbxHub.Common.Clients;
+@using PbxHub.Admin.Components.Custom;
+
+<MudForm @ref="@form" @bind-IsValid="@ValidSuccess">
+    <MudGrid Justify="Justify.Center">
+        <MudItem xs="12">
+            <MudTooltip Text="@GetToolTip("Destination Type")">
+                <MudSelect T="string" Label="Destination Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationTypeName">
+                    @foreach (var type in DestinationTypes)
+                    {
+                        <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                    }
+                </MudSelect>
+            </MudTooltip>
+        </MudItem>
+        <MudItem xs="12">
+            <MudTooltip Text="@GetToolTip("Destination")">
+                @if (DestinationTypeName.ToLower() == "unassigned")
+                {
+                    <MudTextField @bind-Value="@DestinationName" Label="Destination" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                }
+                else
+                {
+                    <MudSelect T="string" Label="Destination" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@DestinationName">
+                        @if (DestinationTypeName.ToLower() == "user")
+                        {
+                            @foreach (var user in Users)
+                            {
+                                <MudSelectItem Value="@user.fullName">@user.fullName</MudSelectItem>
+                            }
+                        }
+                        @if (DestinationTypeName.ToLower() == "autoattendant")
+                        {
+                            @foreach (var attendant in AutoAttendants)
+                            {
+                                <MudSelectItem Value="@attendant.planName">@attendant.planName</MudSelectItem>
+                            }
+                        }
+                        @if (DestinationTypeName.ToLower() == "callflow")
+                        {
+                            @foreach (var callflow in CallFlows)
+                            {
+                                <MudSelectItem Value="@callflow.name">@callflow.name</MudSelectItem>
+                            }
+                        }
+                    </MudSelect>
+                }
+            </MudTooltip>
+        </MudItem>
+        <MudItem xs="12">
+            <MudTooltip Text="@GetToolTip("TransferMessage")">
+                @if (RoutingModel.ttsEnabled)
+                {
+                    <MudTextField @bind-Value="@TransferMessage" Label="Transfer Message" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
+                              AdornmentIcon="@Icons.Material.Outlined.Delete" AdornmentColor="Color.Error" OnAdornmentClick="@(() => { TransferMessage = ""; })" />
+                }
+                else
+                {
+                    <CustomTextField @bind-Value="@RoutingModel.transferSound.soundFile" Margin="Margin.Dense" Variant="Variant.Outlined"
+                                 ReadOnly="true" AdornmentStart="Adornment.Start" AdornmentStartColor="Color.Info"
+                                 AdornmentStartIcon="@Icons.Material.Outlined.Edit" OnAdornmentStartClick="@(() => SetTransferSoundSoundHandler())" AdornmentEnd="Adornment.End"
+                                 AdornmentEndColor="Color.Error" AdornmentEndIcon="@Icons.Material.Outlined.Delete" OnAdornmentEndClick="@(() => OnDeleteSoundFile())" />
+                }
+                <MudText>Leave this field empty for if you don't want a transfer message.</MudText>
+                <MudCheckBox Disabled="!Client.tts" T="bool" Checked="@RoutingModel.ttsEnabled" CheckedChanged="@(OnTtsChanged)" Label="TTS Enabled" Color="Color.Info" />
+                <MudSpacer />
+                <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnRestoreDefaultHandler">
+                    Restore Default Transfer Message
+                </MudButton>
+            </MudTooltip>
+        </MudItem>
+    </MudGrid>
+</MudForm>
+
+@code
+{
+    [Parameter] public DigitRoute RoutingModel { get; set; }
+
+    [Parameter] public List<DestinationType> DestinationTypes { get; set; }
+
+    [Parameter] public List<User> Users { get; set; }
+
+    [Parameter] public List<AutoAttendant> AutoAttendants { get; set; }
+
+    [Parameter] public List<CallFlow> CallFlows { get; set; }
+
+    [Parameter] public List<ToolTip> ToolTips { get; set; }
+
+    [Parameter] public Client Client { get; set; }
+
+    [Parameter] public DigitRouteDefaults digitRouteDefaults { get; set; }
+
+    private string DestinationTypeName { get; set; }
+    private string DestinationName { get; set; }
+    private string TransferMessage { get; set; }
+
+    private MudForm form { get; set; }
+    private bool ValidSuccess { get; set; }
+    [CascadingParameter] public MainLayout Layout { get; set; }
+    [CascadingParameter] public Error Error { get; set; }
+    [Inject] private IDialogService DialogService { get; set; }
+    private bool IsProcessing { get; set; }
+
+    public bool Validate()
+    {
+        form.Validate();
+        return ValidSuccess;
+    }
+
+    public DigitRoute OnSubmitHandler()
+    {
+        RoutingModel.destinationType = DestinationTypeName;
+
+        RoutingModel.destinationName = DestinationName;
+        if (DestinationTypeName.ToLower() == "user")
+        {
+            User user = Users.Find(x => x.fullName == DestinationName);
+            RoutingModel.destinationId = user.userId;
+        }
+        else if (DestinationTypeName.ToLower() == "autoattendant")
+        {
+            AutoAttendant autoAttendant = AutoAttendants.Find(x => x.planName == DestinationName);
+            RoutingModel.destinationId = autoAttendant.id;
+        }
+        else if (DestinationTypeName.ToLower() == "callflow")
+        {
+            CallFlow callFlow = CallFlows.Find(x => x.name == DestinationName);
+            RoutingModel.destinationId = callFlow.id;
+        }
+        else
+        {
+            RoutingModel.destinationId = 0;
+        }
+        RoutingModel.transferMessage = TransferMessage;
+        return RoutingModel;
+    }
+
+    protected override void OnParametersSet()
+    {
+        DestinationTypeName = RoutingModel.destinationType;
+        DestinationName = RoutingModel.destinationName;
+        TransferMessage = string.IsNullOrEmpty(RoutingModel.transferMessage) ? digitRouteDefaults.TtsText : RoutingModel.transferMessage;
+        if (!Client.tts)
+        {
+            if (RoutingModel.transferSound == null)
+            {
+                RoutingModel.transferSound = digitRouteDefaults.TransferSound;
+            }
+            RoutingModel.ttsEnabled = false;
+        }
+
+
+        base.OnParametersSet();
+    }
+
+    private string GetToolTip(string name)
+    {
+        if (ToolTips == null)
+        {
+            return string.Empty;
+        }
+
+        var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+        if (tooltip == null)
+        {
+            return string.Empty;
+        }
+        else
+        {
+            return tooltip.description;
+        }
+    }
+
+    private void OnTypeChangedHandler(string value)
+    {
+        DestinationTypeName = value;
+    }
+
+    private void OnDestinationChangedHandler(string value)
+    {
+        DestinationName = value;
+    }
+
+    private void OnTransferMessageChangedHandler(string value)
+    {
+        TransferMessage = value;
+    }
+
+    private void OnTtsChanged()
+    {
+        if (RoutingModel.ttsEnabled)
+        {
+            TransferMessage = "";
+            if (RoutingModel.transferSound == null)
+            {
+                RoutingModel.transferSound = digitRouteDefaults.TransferSound;
+            }
+            RoutingModel.ttsEnabled = !RoutingModel.ttsEnabled;
+        }
+        else
+        {
+            RoutingModel.transferSound = null;
+            TransferMessage = string.IsNullOrEmpty(RoutingModel.transferMessage) ? digitRouteDefaults.TtsText : RoutingModel.transferMessage;
+            RoutingModel.ttsEnabled = !RoutingModel.ttsEnabled;
+        }
+    }
+
+    private async Task SetTransferSoundSoundHandler()
+    {
+        TransferMessage = "";
+        var curSound = RoutingModel.transferSound;
+        var parameters = new DialogParameters { ["ClientId"] = Client.clientId, ["CurrentSound"] = curSound != null ? curSound.soundId : null };
+        var dialog = DialogService.Show<SelectSoundFileDlg>(null, parameters);
+        var result = await dialog.Result;
+        if (result.Cancelled)
+        {
+            return;
+        }
+
+        RoutingModel.transferSound = (GreetingSound)result.Data;
+
+    }
+
+    private async Task OnDeleteSoundFile()
+    {
+        await Task.CompletedTask;
+        RoutingModel.transferSound = new GreetingSound();
+    }
+
+    public async Task OnRestoreDefaultHandler()
+    {
+        await Task.CompletedTask;
+        if (RoutingModel.ttsEnabled)
+        {
+            TransferMessage = digitRouteDefaults.TtsText;
+        }
+        else
+        {
+            RoutingModel.transferSound = digitRouteDefaults.TransferSound;
+        }
+    }
+
+}
+

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.Clients;
 using PbxHub.Common.Shared;
 using PbxHub.Common.ToolTip;
 
@@ -14,6 +15,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
     public partial class AutoAttendantEdit
     {
         [Parameter] public AutoAttendant AttendantModel { get; set; }
+        [Parameter] public AutoAttendantDefaults AutoAttendantDefaults { get; set; }
 
         [Parameter] public EventCallback OnSelectPbxTimeZone { get; set; }
 
@@ -36,6 +38,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
         [Parameter] public EventCallback OnPauseSound { get; set; }
 
         [Parameter] public List<ToolTip> ToolTips { get; set; }
+        [Parameter] public Client Client { get; set; } = null!;
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
@@ -122,7 +125,6 @@ namespace PbxHub.Admin.Components.AutoAttendants
             {
                 AttendantModel.ttsForOpenGreeting = AttendantModel.ttsForGreeting;
                 AttendantModel.ttsForClosedGreeting = AttendantModel.ttsForGreeting;
-
                 await OnSaveAutoAttendant.InvokeAsync(AttendantModel);
             }
         }
@@ -194,6 +196,47 @@ namespace PbxHub.Admin.Components.AutoAttendants
                     await OnPauseSound.InvokeAsync();
                 }
             }
+        }
+
+        private Task OnTtsChanged(bool isChecked)
+        {
+            AttendantModel.ttsForGreeting = isChecked;
+            if (!isChecked)
+            {
+                if (string.IsNullOrEmpty(AttendantModel.openGreetingSoundFile?.soundId) &&
+                    AutoAttendantDefaults.OpenGreetingSound != null)
+                {
+                    AttendantModel.openGreetingSoundFile = AutoAttendantDefaults.OpenGreetingSound;
+                }
+
+                if (string.IsNullOrEmpty(AttendantModel.closedGreetingSoundFile?.soundId) &&
+                    AutoAttendantDefaults.ClosedGreetingSound != null)
+                {
+                    AttendantModel.closedGreetingSoundFile = AutoAttendantDefaults.ClosedGreetingSound;
+                }
+
+                //clear tts fields - sound is selected
+                AttendantModel.openGreetingText = null;
+                AttendantModel.closedGreetingText = null;
+            }
+            else
+            {
+                if (string.IsNullOrEmpty(AttendantModel.openGreetingText))
+                {
+                    AttendantModel.openGreetingText = AutoAttendantDefaults.OpenTtsGreetingText;
+                }
+                
+                if (string.IsNullOrEmpty(AttendantModel.closedGreetingText))
+                {
+                    AttendantModel.closedGreetingText = AutoAttendantDefaults.ClosedTtsGreetingText;
+                }
+
+                // clear sound fields - tts is selected
+                AttendantModel.openGreetingSoundFile = null;
+                AttendantModel.closedGreetingSoundFile = null;
+            }
+            
+            return Task.CompletedTask;
         }
     }
 }
