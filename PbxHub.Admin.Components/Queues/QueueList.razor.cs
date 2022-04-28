@@ -76,7 +76,7 @@ namespace PbxHub.Admin.Components.Queues
             _ = table.ReloadServerData();
         }
 
-        private void OnSearchHandler(string text)
+        private void OnSearch(string text)
         {
             SearchText = text;
             table.ReloadServerData();

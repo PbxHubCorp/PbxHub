@@ -72,7 +72,23 @@
     private List<ToolTip> ToolTips { get; set; }
     private int ClientId { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await GetClientIdFromAuthState();
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private async Task GetClientIdFromAuthState()
     {
         var AuthState = await AuthenticationState;
         var user = AuthState.User;
@@ -84,8 +100,6 @@
         {
             ClientId = 0;
         }
-
-        ToolTips = (ToolTipService.GetToolTipsByCategory("Clients")).ToList();
     }
 
     private async Task ReloadTable(ListParameters param)

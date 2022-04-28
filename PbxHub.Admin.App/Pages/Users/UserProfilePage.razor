@@ -41,13 +41,25 @@
 
     protected override void OnInitialized()
     {
+        IsProcessing = true;
         UserId = Layout.UserId;
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
     }
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        IsProcessing = true;
-        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
+        if (firstRender)
+        {
+            await LoadDataAsync();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private async Task LoadDataAsync()
+    {
         try
         {
             await InitUser();
@@ -57,7 +69,6 @@
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private async Task InitUser()

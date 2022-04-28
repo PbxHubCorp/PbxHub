@@ -6,9 +6,7 @@
           ServerData="@(new Func<TableState, Task<TableData<AutoAttendant>>>(Reload))">
 
     <ToolBarContent>
-        <MudTextField T="string" Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Placeholder="Search..." ValueChanged="@(s => OnSearchHandler(s))"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearchHandler" />
     </ToolBarContent>
 
     <HeaderContent>

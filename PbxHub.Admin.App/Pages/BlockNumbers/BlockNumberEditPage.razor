@@ -49,12 +49,23 @@
     private bool IsProcessing { get; set; }
     private List<ToolTip> ToolTips { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("BlockNumbers")).ToList();
-        await InitBlockNumberModel();
-        IsProcessing = false;
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitBlockNumberModel();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+        
+        await base.OnAfterRenderAsync(firstRender);
     }
 
     private void GotoList()

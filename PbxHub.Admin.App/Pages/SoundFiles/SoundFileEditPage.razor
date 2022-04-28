@@ -66,10 +66,23 @@
     private string SoundPath { get; set; }
     private List<ToolTip> ToolTips { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
+        IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("SoundFiles")).ToList();
-        await InitSoundFileModel();
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitSoundFileModel();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
     }
 
     private async Task InitSoundFileModel()

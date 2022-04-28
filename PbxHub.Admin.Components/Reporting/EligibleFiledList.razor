@@ -4,8 +4,7 @@
           MultiSelection="true" SelectedItemsChanged="@((HashSet<string> selectedFields) => OnSelectedItemsChanged(selectedFields))"
           ServerData="@(new Func<TableState, Task<TableData<string>>>(Reload))" @ref="table">
     <ToolBarContent>
-        <MudTextField T="string" ValueChanged="@(s => OnSearchHandler(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearchHandler" />
     </ToolBarContent>
     <HeaderContent>
         <MudTh>Name</MudTh>
