@@ -66,8 +66,7 @@
                                     <MudTextField @bind-Value="@UserModel.voiceMailEmail"
                                                   Label="Voicemail Email"
                                                   Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                  Variant="Variant.Outlined"                                                  
                                                   Required="true"
                                                   RequiredError="Voicemail Email is required!"
                                                   Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
@@ -80,7 +79,6 @@
                                                   Label="Portal Email"
                                                   Margin="Margin.Dense"
                                                   Variant="Variant.Outlined"
-                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
                                                   Required="true"
                                                   RequiredError="Portal Email is required!"
                                                   Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />

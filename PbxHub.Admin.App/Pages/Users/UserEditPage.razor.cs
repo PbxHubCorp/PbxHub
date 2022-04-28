@@ -118,7 +118,7 @@ namespace PbxHub.Admin.App.Pages.Users
             }
         }
 
-        private async Task OnLicenseChangedHandler(string value)
+        private void OnLicenseChangedHandler(string value)
         {
             LicenseType type = LicenseTypes.Find(x => x.name == value);
             LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), value);
@@ -128,8 +128,11 @@ namespace PbxHub.Admin.App.Pages.Users
                 var scopedCache = UserModel;
                 UserModel = new User
                 {
+                    userId = scopedCache.userId,
                     firstName = scopedCache.firstName,
                     lastName = scopedCache.lastName,
+                    voiceMailEmail = scopedCache.voiceMailEmail,
+                    portalEmail = scopedCache.portalEmail,
                     ringTime = scopedCache.ringTime,
                     extension = scopedCache.extension,
                     sipUserName = scopedCache.sipUserName,
@@ -141,6 +144,10 @@ namespace PbxHub.Admin.App.Pages.Users
                     portalLocked = scopedCache.portalLocked,
                     recordCalls = scopedCache.recordCalls,
                 };
+
+                UserModel.voiceMail = false;
+                UserModel.followMe = false;
+                UserModel.dndAllowed = false;
             }
 
             UserModel.licenseType = type;
