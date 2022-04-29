@@ -53,7 +53,7 @@ namespace PbxHubApi.Common.ClientModels
             u.MidLevelUsers = x.MidLevelUsers;
             u.BasicLevelUsers = x.BasicLevelUsers;
             u.Reporting = u.Reporting == x.Reporting ? u.Reporting : x.Reporting;
-            u.CallRecording = u.CallRecording == x.CallRecording ? u.CallRecording : u.CallRecording;
+            u.CallRecording = u.CallRecording == x.CallRecording ? u.CallRecording : x.CallRecording;
             u.Tts = u.Tts == x.Tts ? u.Tts : x.Tts;
             u.Sms = u.Sms == x.Sms ? u.Sms : x.Sms;
             u.KeyEnabled = u.KeyEnabled == x.KeyEnabled ? u.KeyEnabled : x.KeyEnabled;
