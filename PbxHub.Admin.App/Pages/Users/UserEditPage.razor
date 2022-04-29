@@ -322,7 +322,8 @@
                                         <MudTooltip Text="@GetToolTip("Record Calls")">
                                             <MudCheckBox @bind-Checked="@UserModel.recordCalls"
                                                          Label="Record Calls"
-                                                         Color="Color.Info" />
+                                                         Color="Color.Info" 
+                                                         Disabled="@(!_client.callRecording)"/>
                                         </MudTooltip>
                                     </MudItem>
                                 </MudGrid>
