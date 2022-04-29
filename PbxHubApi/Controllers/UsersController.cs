@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.QueueModels;
@@ -162,7 +161,7 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Gets a users information needed for registereing their webrtc softphone
+        /// Gets a users information needed for registering their webrtc softphone
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
@@ -175,12 +174,30 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
-            var webPhoneInfo = await _us.GetWebPhoneInfo(userId);
+            var webPhoneInfo = await _us.GetWebPhoneInfoById(userId);
             return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
         }
 
         /// <summary>
-        /// Gets all eligable license types for a user
+        /// Gets a users information needed for registering their webrtc softphone
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <returns></returns>
+        [HttpGet("WebPhoneInfoByKey/{userKey}")]
+        public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfoByKey(
+            [FromRoute] Guid userKey)
+        {
+            if (!await _us.PhoneUserExistsByKey(userKey))
+            {
+                return NotFound();
+            }
+
+            var webPhoneInfo = await _us.GetWebPhoneInfoByKey(userKey);
+            return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
+        }
+
+        /// <summary>
+        /// Gets all eligible license types for a user
         /// </summary>
         /// <returns></returns>
         [HttpGet("LicenseTypes")]
@@ -376,9 +393,19 @@ namespace PbxHubApi.Controllers
         /// /// <param name="userKey"></param>
         /// <returns></returns>
         [HttpGet("GetDirectory")]
-        public async Task<ActionResult<List<DestinationType>>> GetDirectory(Guid userKey) =>
+        public async Task<ActionResult<List<DirectoryUser>>> GetDirectory(Guid userKey) =>
             Ok(await _us.GetDirectory(userKey));
 
-
+        /// <summary>
+        /// If you pass in a matching user key and extension then this will get the State of that user.
+        /// if you pass in a User Key and someone else's extension, then it will return the Directory User info for that extension number
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <param name="extension"></param>
+        /// <returns></returns>
+        [HttpGet("GetUserState")]
+        public async Task<ActionResult<DirectoryUser>> GetUserState(Guid userKey, int extension) =>
+            Ok(await _us.GetUserState(userKey, extension));
+        
     }
 }

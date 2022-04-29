@@ -27,9 +27,11 @@ namespace PbxHubApi.Services
         Task<UserDto> UpdatePhoneUser(int userId, UserDto phoneUserDto);
         Task<bool> ArchivePhoneUser(int userId);
         Task<bool> PhoneUserExistsById(int userId);
+        Task<bool> PhoneUserExistsByKey(Guid userKey);
         Task<List<LicenseType>> GetLicenseTypes();
         Task<List<UserDto>> GetVoicemailUsers(int clientId);
-        Task<WebPhoneInfo> GetWebPhoneInfo(int userId);
+        Task<WebPhoneInfo> GetWebPhoneInfoById(int userId);
+        Task<WebPhoneInfo> GetWebPhoneInfoByKey(Guid userKey);
         Task<bool> CreateWebServiceLogins(int clientId);
         Task<(List<QueueDto>, int)> GetQueues(int userId, int pageNumber, int pageSize, string searchText);
         Task<List<DestinationType>> GetCallForwardDestinationTypes();
@@ -41,6 +43,7 @@ namespace PbxHubApi.Services
         Task<bool> ManualEndWrap(IPAddress pbxIp, Guid userKey, string reason = "Default");
         Task<bool> FollowMeToggle(Guid UserKey);
         Task<Response<List<DirectoryUser>>> GetDirectory(Guid UserKey);
+        Task<Response<DirectoryUser>> GetUserState(Guid UserKey, int Extension);
     }
 
     public class UserService : IUserService
@@ -704,6 +707,11 @@ namespace PbxHubApi.Services
                 .AnyAsync(e => e.UserId == userId && !e.Archive);
         }
 
+        public async Task<bool> PhoneUserExistsByKey(Guid userKey)
+        => await _context.PhoneUsers
+                .AnyAsync(e => e.UserKey == userKey && !e.Archive);
+        
+
         public async Task<List<LicenseType>> GetLicenseTypes()
         {
             return await _context.UserLicenseTypes
@@ -730,7 +738,18 @@ namespace PbxHubApi.Services
             return ret;
         }
 
-        public async Task<WebPhoneInfo> GetWebPhoneInfo(int userId)
+        public async Task<WebPhoneInfo> GetWebPhoneInfoByKey(Guid userKey)
+        {
+            var userid = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.UserKey == userKey)
+                .Select(x => x.UserId)
+                .FirstOrDefaultAsync();
+
+            return await GetWebPhoneInfoById(userid);
+        }
+
+        public async Task<WebPhoneInfo> GetWebPhoneInfoById(int userId)
         {
             var phoneUser = await _context.PhoneUsers
                 .FindAsync(userId);
@@ -1019,6 +1038,68 @@ namespace PbxHubApi.Services
 
             ret.Data = DirectoryUsers;
             ret.Succeeded = true;
+
+            return ret;
+        }
+
+        public async Task<Response<DirectoryUser>> GetUserState(Guid UserKey, int Extension)
+        {
+            var ret = new Response<DirectoryUser>();
+            var pu = await _context.PhoneUsers
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UserKey == UserKey && x.Archive == false);
+
+            if (pu == null)
+            {
+                ret.Succeeded = false;
+                ret.Error = $"User with UserKey {UserKey} Not Found";
+                return ret;
+            }
+
+            if (pu.Extension != Extension)
+            {
+                var tui = await (from a in _context.Set<PhoneUser>()
+                            .Where(x => x.Extension == pu.Extension
+                                        && x.ClientId == Extension
+                                        && x.Archive == false)
+                                 join b in _context.Set<UserState>()
+                                     on a.UserId equals b.UserId
+                                 select new DirectoryUser
+                                 {
+                                     FirstName = a.FirstName,
+                                     LastName = a.LastName,
+                                     Extension = a.Extension,
+                                     State = (State)b.UserState1
+                                 })
+                    .FirstOrDefaultAsync();
+
+                if (tui == null)
+                {
+                    ret.Succeeded = false;
+                    ret.Error = $"User with Extension {Extension} Not Found";
+                    return ret;
+                }
+
+                ret.Data = tui;
+                ret.Succeeded = true;
+                ret.Message = $"User {tui.FirstName} {tui.LastName} state retrieved successfully";
+            }
+            else
+            {
+                ret.Data = new DirectoryUser
+                {
+                    FirstName = pu.FirstName,
+                    LastName = pu.LastName,
+                    Extension = pu.Extension,
+                    State = (State)await _context.UserStates
+                        .AsNoTracking()
+                        .Where(x => x.UserId == pu.UserId)
+                        .Select(x => x.UserState1)
+                        .FirstOrDefaultAsync()
+                };
+                ret.Succeeded = true;
+                ret.Message = $"User {pu.FirstName} {pu.LastName} state retrieved successfully";
+            }
 
             return ret;
         }
