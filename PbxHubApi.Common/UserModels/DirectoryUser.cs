@@ -8,6 +8,8 @@ namespace PbxHubApi.Common.UserModels
 {
     public class DirectoryUser
     {
+        public int UserId { get; set; }
+
         public string FirstName { get; set; }
 
         public string LastName { get; set; }
@@ -16,7 +18,7 @@ namespace PbxHubApi.Common.UserModels
 
         public State State { get; set; }
     }
-
+    
     public enum State
     {
         Offline = 0,

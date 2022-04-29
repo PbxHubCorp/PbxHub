@@ -162,6 +162,8 @@ namespace PbxHubApi
 
             services.AddScoped<ICallRecordingRepo, CallRecordingRepo>();
 
+            services.AddScoped<IMessagingService, MessagingService>();
+
             services.AddFeatureAppSettings(Configuration);
             services.AddRouteDefaultAppSettings(Configuration);
             services.AddScoped<IPbxControlService, PbxControlService>();
