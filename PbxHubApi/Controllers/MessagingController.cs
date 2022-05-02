@@ -1,14 +1,10 @@
-﻿using System;
+﻿using Microsoft.AspNetCore.Mvc;
+using PbxHubApi.Common.MessagingModels;
+using PbxHubApi.Filters;
+using PbxHubApi.Services;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
-using PbxHub.Shared.Wrappers;
-using PbxHubApi.Common.MessagingModels;
-using PbxHubApi.Common.ReportingModels;
-using PbxHubApi.Common.UserModels;
-using PbxHubApi.Services;
-using PbxHubApi.Services.Reporting;
 
 namespace PbxHubApi.Controllers
 {
@@ -22,12 +18,14 @@ namespace PbxHubApi.Controllers
     {
         private readonly IMessagingService _ms;
         private readonly IClientService _cs;
+        private readonly IUriService _uris;
 
         public MessagingController(
-            IMessagingService ms, IClientService cs)
+            IMessagingService ms, IClientService cs, IUriService uris)
         {
             _ms = ms;
             _cs = cs;
+            _uris = uris;
         }
 
         /// <summary>
@@ -37,11 +35,12 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [HttpGet("GetActiveConversations/{userKey}")]
         public async Task<ActionResult<List<ConversationDto>>> GetActiveConversations([FromRoute] Guid userKey)
-            =>Ok(await _ms.GetActiveConversations(userKey));
+            => Ok(await _ms.GetActiveConversations(userKey));
 
         /// <summary>
         /// Should be used to mark a Conversation as Active or inactive.
         /// </summary>
+        /// <param name="id"></param>
         /// <param name="conversation">
         /// OwnerUserKey is the user key of the user to hide the conversation for.
         /// ToUser should be the Directory Entry for the user the conversation with null if using ToPhoneNumber
@@ -54,6 +53,14 @@ namespace PbxHubApi.Controllers
         [HttpPost("ShowOrHideConversation")]
         public async Task<ActionResult<List<ConversationDto>>> ShowOrHideConversation(ConversationDto conversation)
             => Ok(await _ms.ShowOrHideConversation(conversation));
-        
+
+        [HttpGet("GetMessages/{conversationId}")]
+        public async Task<ActionResult<List<SipMessage>>> GetMessages([FromRoute] int conversationId,
+            [FromQuery] PaginationFilter pageFilter)
+        {
+            var route = Request.Path.Value;
+            return Ok(await _ms.GetMessages(conversationId, pageFilter, route, _uris));
+        }
+
     }
 }

@@ -1,24 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Runtime.InteropServices;
-using System.Security.Cryptography.X509Certificates;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Conventions;
+﻿using Microsoft.EntityFrameworkCore;
 using PbxHub.Shared.Wrappers;
-using PbxHubApi.Common.CallFlowModels;
 using PbxHubApi.Common.MessagingModels;
 using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
+using PbxHubApi.Filters;
+using PbxHubApi.Helpers;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace PbxHubApi.Services
 {
     public interface IMessagingService
     {
         Task<Response<List<ConversationDto>>> GetActiveConversations(Guid userKey);
+        Task<PagedResponse<List<SipMessage>>> GetMessages(int conversationId, PaginationFilter paginationFilter, string route, IUriService _uris);
         Task<Response<List<ConversationDto>>> ShowOrHideConversation(ConversationDto conversation);
     }
 
@@ -33,12 +31,15 @@ namespace PbxHubApi.Services
 
         public async Task<Response<List<ConversationDto>>> GetActiveConversations(Guid userKey)
         {
-            var ret = new Response<List<ConversationDto>>();
+            var ret = new Response<List<ConversationDto>>()
+            {
+                Data = new List<ConversationDto>()
+            };
 
             var user = await _context.PhoneUsers
                 .Where(x => x.UserKey == userKey)
                 .FirstOrDefaultAsync();
-            
+
             if (user == null)
             {
                 ret.Succeeded = false;
@@ -55,7 +56,8 @@ namespace PbxHubApi.Services
                                         join c in _context.Set<Conversation>()
                                                 .Where(x => x.Active == true)
                                         on a.UserId equals c.FromUserId
-                                        select new {
+                                        select new
+                                        {
                                             a.UserId,
                                             a.FirstName,
                                             a.LastName,
@@ -119,7 +121,10 @@ namespace PbxHubApi.Services
 
         public async Task<Response<List<ConversationDto>>> ShowOrHideConversation(ConversationDto convo)
         {
-            var ret = new Response<List<ConversationDto>>();
+            var ret = new Response<List<ConversationDto>>()
+            {
+                Data = new List<ConversationDto>()
+            };
 
             var fromUser = await _context.PhoneUsers
                 .AsNoTracking()
@@ -147,8 +152,8 @@ namespace PbxHubApi.Services
             {
                 toUser = null;
             }
-            
-            
+
+
             Conversation conversation;
 
             if (toUser == null)
@@ -180,10 +185,69 @@ namespace PbxHubApi.Services
             return await GetActiveConversations(convo.OwnerUserKey);
         }
 
-        public async Task<Response<List<SipMessage>>> GetMessages(ConversationDto convo)
+        public async Task<PagedResponse<List<SipMessage>>> GetMessages(int conversationId, PaginationFilter pageFilter, string route, IUriService uris)
         {
-            var ret = new Response<List<SipMessage>>();
-            
+            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
+
+            var data = new List<SipMessage>();
+
+            var conversation = await _context.Conversations.Where(x => x.ConversationId == conversationId)
+                .FirstOrDefaultAsync();
+
+            var fromUser = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.UserId == conversation.FromUserId
+                            && !x.Archive)
+                .FirstOrDefaultAsync();
+
+            var toUser = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.UserId == conversation.ToUserId)
+                .FirstOrDefaultAsync();
+
+            var key = await _context.Clients
+                .Where(x => x.ClientId == fromUser.ClientId)
+                .Select(x => x.LicenseKey)
+                .FirstOrDefaultAsync();
+
+
+            if (string.IsNullOrEmpty(conversation.ToNumber))
+            {
+                data = await (from a in _context.Messages1
+                        .Where(x => x.FromUserId == fromUser.UserId && x.ToUserId == toUser.UserId
+                                    || x.ToUserId == fromUser.UserId && x.FromUserId == toUser.UserId)
+                        .Skip((validPageFilter.PageNumber - 1) * validPageFilter.PageSize)
+                        .Take(validPageFilter.PageSize)
+                              select new SipMessage
+                              {
+                                  MessageId = a.MessageId,
+                                  Body = UtilityHelper.DecryptData(a.Body, key.ToString()),
+                                  EntryDate = a.EntryDate,
+                                  Sent = a.FromUserId == fromUser.UserId
+
+                              }).ToListAsync();
+            }
+            else
+            {
+                data = await (from a in _context.Messages1
+                        .Where(x => x.FromUserId == fromUser.UserId && x.ToNumber == conversation.ToNumber
+                                    || x.FromNumber == conversation.ToNumber && x.ToUserId == fromUser.UserId)
+                        .Skip((validPageFilter.PageNumber - 1) * validPageFilter.PageSize)
+                        .Take(validPageFilter.PageSize)
+                              select new SipMessage
+                              {
+                                  MessageId = a.MessageId,
+                                  Body = UtilityHelper.DecryptData(a.Body, key.ToString()),
+                                  EntryDate = a.EntryDate,
+                                  Sent = a.FromUserId == fromUser.UserId
+
+                              }).ToListAsync();
+            }
+
+            var ret = PaginationHelper.CreatePagedReponse<SipMessage>(data, validPageFilter, data.Count, uris, route);
+            ret.Succeeded = true;
+            ret.Message = $"Sent Messages: {data.Count(x => x.Sent)} Received Messages: {data.Count(x => !x.Sent)}";
+
             return ret;
         }
     }

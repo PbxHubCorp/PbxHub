@@ -8,6 +8,7 @@ using PbxHubApi.Database.PbxModels;
 using System.Threading.Tasks;
 using PbxHubApi.Database.Contexts.SqlServer;
 using System.Linq;
+using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 
 namespace PbxHubApi.Helpers
@@ -485,6 +486,29 @@ namespace PbxHubApi.Helpers
                 ret[i] = AudioCodecs.MuLawDecoder.MuLawDecompressTable[arr[i]];
             }
             return ret;
+        }
+
+        public static string DecryptData(string encryptedText, string encryptionKey)
+        {
+            var objrij = new RijndaelManaged();
+            objrij.Mode = CipherMode.CBC;
+            objrij.Padding = PaddingMode.PKCS7;
+
+            objrij.KeySize = 0x80;
+            objrij.BlockSize = 0x80;
+            var encryptedTextByte = Convert.FromBase64String(encryptedText);
+            var passBytes = Encoding.UTF8.GetBytes(encryptionKey);
+            var encryptionKeyBytes = new byte[0x10]; 
+            var len = passBytes.Length;
+            if (len > encryptionKeyBytes.Length)
+            {
+                len = encryptionKeyBytes.Length;
+            }
+            Array.Copy(passBytes, encryptionKeyBytes, len);
+            objrij.Key = encryptionKeyBytes;
+            objrij.IV = encryptionKeyBytes;
+            var textByte = objrij.CreateDecryptor().TransformFinalBlock(encryptedTextByte, 0, encryptedTextByte.Length);
+            return Encoding.UTF8.GetString(textByte);  //it will return readable string  
         }
     }
 }
