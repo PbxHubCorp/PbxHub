@@ -40,7 +40,6 @@ namespace PbxHubApi.Controllers
         /// <summary>
         /// Should be used to mark a Conversation as Active or inactive.
         /// </summary>
-        /// <param name="id"></param>
         /// <param name="conversation">
         /// OwnerUserKey is the user key of the user to hide the conversation for.
         /// ToUser should be the Directory Entry for the user the conversation with null if using ToPhoneNumber
@@ -54,6 +53,12 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<List<ConversationDto>>> ShowOrHideConversation(ConversationDto conversation)
             => Ok(await _ms.ShowOrHideConversation(conversation));
 
+        /// <summary>
+        /// Gets All Messages for a conversation
+        /// </summary>
+        /// <param name="conversationId"></param>
+        /// <param name="pageFilter"></param>
+        /// <returns></returns>
         [HttpGet("GetMessages/{conversationId}")]
         public async Task<ActionResult<List<SipMessage>>> GetMessages([FromRoute] int conversationId,
             [FromQuery] PaginationFilter pageFilter)

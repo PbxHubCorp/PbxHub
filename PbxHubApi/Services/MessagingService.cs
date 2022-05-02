@@ -194,25 +194,42 @@ namespace PbxHubApi.Services
             var conversation = await _context.Conversations.Where(x => x.ConversationId == conversationId)
                 .FirstOrDefaultAsync();
 
+            if (conversation == null)
+            {
+                return new PagedResponse<List<SipMessage>>(data, 0, 0)
+                {
+                    Succeeded = false,
+                    Error = "Conversation Not Found"
+                };
+            }
+
             var fromUser = await _context.PhoneUsers
                 .AsNoTracking()
                 .Where(x => x.UserId == conversation.FromUserId
                             && !x.Archive)
                 .FirstOrDefaultAsync();
 
-            var toUser = await _context.PhoneUsers
-                .AsNoTracking()
-                .Where(x => x.UserId == conversation.ToUserId)
-                .FirstOrDefaultAsync();
+            if (fromUser == null)
+            {
+                return new PagedResponse<List<SipMessage>>(data, 0, 0)
+                {
+                    Succeeded = false,
+                    Error = "From User Not Found. User May be Archived"
+                };
+            }
 
             var key = await _context.Clients
                 .Where(x => x.ClientId == fromUser.ClientId)
                 .Select(x => x.LicenseKey)
                 .FirstOrDefaultAsync();
-
-
+            
             if (string.IsNullOrEmpty(conversation.ToNumber))
             {
+                var toUser = await _context.PhoneUsers
+                    .AsNoTracking()
+                    .Where(x => x.UserId == conversation.ToUserId)
+                    .FirstOrDefaultAsync();
+
                 data = await (from a in _context.Messages1
                         .Where(x => x.FromUserId == fromUser.UserId && x.ToUserId == toUser.UserId
                                     || x.ToUserId == fromUser.UserId && x.FromUserId == toUser.UserId)
