@@ -16,7 +16,7 @@ namespace PbxHubApi.Controllers
     /// <summary>
     /// Allows the user to route inbound calls based on the callerid and phone number dialed. As well as created outbound callerid pools to be used by dialplans or users.
     /// </summary>
-    //[Authorize]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class NumberRoutesController : ControllerBase

@@ -5,13 +5,14 @@ using PbxHubApi.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PbxHubApi.Controllers
 {
     /// <summary>
     /// Allows the user send/retrieve messages and conversations
     /// </summary>
-    //[Authorize]
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class MessagingController : Controller
