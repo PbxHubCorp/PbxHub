@@ -7,6 +7,7 @@
 @using PbxHub.Common.AutoAttendant
 @using PbxHub.Common.Clients
 @using PbxHub.Common.Sounds
+@using PbxHub.Shared
 
 @page "/{ClientId:int}/autoattendants/{Id:int}"
 @page "/{ClientId:int}/autoattendants/new"
@@ -110,7 +111,7 @@
         {
             await InitAttendantModel();            
             IsProcessing = false;
-            StateHasChanged();
+            //StateHasChanged();
         }
 
         await base.OnAfterRenderAsync(firstRender);
@@ -448,14 +449,14 @@
         await JSRuntime.InvokeAsync<string>("PauseSound", "sound");
     }
 
-    private async Task ReloadDigitRoutesTable()
+    private async Task ReloadDigitRoutesTable(ListParameters param)
     {
         IsProcessing = true;
         try
         {
             var response = IsEditPage
-                ? await AutoAttendantsService.GetDigitRoutesAsync(Id)
-                : await AutoAttendantsService.GetTemplateDigitRoutesAsync();
+                ? await AutoAttendantsService.GetDigitRoutesAsync(Id, param)
+                : await AutoAttendantsService.GetTemplateDigitRoutesAsync(param);
 
             if (response.Succeeded)
             {
