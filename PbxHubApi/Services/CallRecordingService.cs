@@ -57,7 +57,7 @@ namespace PbxHubApi.Services
             }
 
             var location = new MonitorStorageLocation();
-            if (li.Count > 1)
+            if (li.Count > 0)
             {
                 foreach (var item in li)
                 {
@@ -75,6 +75,8 @@ namespace PbxHubApi.Services
                     }
                 }
             }
+
+            var ip = UtilityHelper.IntToIPString(location.MonitorServerIp);
 
             var queue = _callrecrepo.GetCallRecording(
                 new MonitorInfo(location.Unclocation,
@@ -171,20 +173,20 @@ namespace PbxHubApi.Services
 
                 GC.Collect();
 
-                short[] mixedShorts = UtilityHelper.MixAudio(saInTotal, saOutTotal);
+                var mixedShorts = UtilityHelper.MixAudio(saInTotal, saOutTotal);
 
                 GC.Collect();
 
-                var SoundBinary = UtilityHelper.ConvertSoundData(mixedShorts);
+                var soundBinary = UtilityHelper.ConvertSoundData(mixedShorts);
 
-                if (SoundBinary != null)
+                if (soundBinary != null)
                 {
-                    if (SoundBinary.Length > 100)
+                    if (soundBinary.Length > 100)
                     {
-                        MemoryStream ms = new MemoryStream();
-                        BinaryWriter writer = new BinaryWriter(ms, Encoding.ASCII);
+                        var ms = new MemoryStream();
+                        var writer = new BinaryWriter(ms, Encoding.ASCII);
                         writer.Write(ASCIIEncoding.ASCII.GetBytes("RIFF"));
-                        writer.Write(SoundBinary.Length + 36);
+                        writer.Write(soundBinary.Length + 36);
                         writer.Write(ASCIIEncoding.ASCII.GetBytes("WAVE"));
                         writer.Write(ASCIIEncoding.ASCII.GetBytes("fmt "));
                         writer.Write(16); // subchunk size: 16 for pcm
@@ -195,8 +197,8 @@ namespace PbxHubApi.Services
                         writer.Write((short)2); // (short)(channels * (bits / 8));
                         writer.Write((short)16);
                         writer.Write(ASCIIEncoding.ASCII.GetBytes("data"));
-                        writer.Write(SoundBinary.Length);
-                        writer.Write(SoundBinary);
+                        writer.Write(soundBinary.Length);
+                        writer.Write(soundBinary);
                         writer.Flush();
                         ms.Position = 0;
                         var data = ms.ToArray();
