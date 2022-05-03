@@ -108,7 +108,7 @@
         {
             await InitAttendantModel();
             IsProcessing = false;
-            //StateHasChanged();
+            StateHasChanged();
         }
 
         await base.OnAfterRenderAsync(firstRender);
