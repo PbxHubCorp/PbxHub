@@ -18,6 +18,7 @@ using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Queues;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.CallFlows;
+using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.App.Pages.Users
 {
@@ -32,6 +33,8 @@ namespace PbxHub.Admin.App.Pages.Users
         [Inject] private IDialogService DialogService { get; set; }
 
         [Inject] private NavigationManager Nav { get; set; }
+
+        [Inject] private IClientsService ClientsService { get; set; }
 
         [CascadingParameter] public MainLayout Layout { get; set; }
 
@@ -54,6 +57,7 @@ namespace PbxHub.Admin.App.Pages.Users
         private List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
         private bool IsProcessing { get; set; }
         private List<ToolTip> ToolTips { get; set; }
+        private Client _client = new();
 
         private string GetToolTip(string name)
         {
@@ -90,6 +94,7 @@ namespace PbxHub.Admin.App.Pages.Users
                     LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
                     AuthLevels = await AuthService.GetAuthLevelsAsync();
                     DestinationTypes = (await UsersService.GetCallForwardDestinationTypes()).Data;
+                    _client = (await ClientsService.GetClientAsync(ClientId)).Data;
                     await InitUser();
                 }
                 catch (Exception ex)

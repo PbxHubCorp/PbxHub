@@ -8,6 +8,7 @@ using PbxHubApi.Common.AuthModels;
 using PbxHubApi.Common.Constants;
 using PbxHubApi.Common.SharedModels;
 using PbxHubApi.Database.Contexts.SqlServer;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Services
 {
@@ -127,6 +128,9 @@ namespace PbxHubApi.Services
             {
                 var client = ClientDto.FromDto(clientDto);
                 var clienttoupdate = _context.Clients.FindAsync(clientId).Result;
+                
+                //do work for client feature changes
+                await HandleClientFeatureChangesAsync(client);
 
                 // by reference because the entity obj is tracked
                 if (ClientDto.Merge(client, ref clienttoupdate))
@@ -141,7 +145,7 @@ namespace PbxHubApi.Services
                 return null;
             }
         }
-        
+
         public async Task<bool> Archive(int clientId)
         {
             try
@@ -326,6 +330,23 @@ namespace PbxHubApi.Services
             }
 
             return false;
+        }
+
+        private async Task HandleClientFeatureChangesAsync(Client client)
+        {
+            //Call Recording feature is disabled - disable for client users
+            if (client.CallRecording.HasValue && !client.CallRecording.Value)
+            {
+                var clientUsers = await _context.PhoneUsers
+                    .Where(u => u.ClientId == client.ClientId &&
+                                u.MonitorCalls.HasValue && u.MonitorCalls.Value)
+                    .ToListAsync();
+
+                foreach (var user in clientUsers)
+                {
+                    user.MonitorCalls = false;
+                }
+            }
         }
     }
 }
