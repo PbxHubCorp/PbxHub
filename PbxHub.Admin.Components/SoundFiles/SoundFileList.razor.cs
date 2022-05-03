@@ -92,7 +92,7 @@ namespace PbxHub.Admin.Components.SoundFiles
             return new TableData<SoundFile> { TotalItems = TotalItems, Items = SoundFiles };
         }
 
-        private void OnSearchHandler(string text)
+        private void OnSearch(string text)
         {
             SearchText = text;
             table.ReloadServerData();

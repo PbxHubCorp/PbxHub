@@ -53,12 +53,23 @@
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
-        await InitReportModel();
-        IsProcessing = false;
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitReportModel();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
     }
 
     private void GotoList()

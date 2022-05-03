@@ -9,7 +9,16 @@
 
     [CascadingParameter] public Task<AuthenticationState> authenticationStateTask { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await NavigateFromRoleAsync();
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private async Task NavigateFromRoleAsync()
     {
         var authState = await authenticationStateTask;
         var user = authState.User;

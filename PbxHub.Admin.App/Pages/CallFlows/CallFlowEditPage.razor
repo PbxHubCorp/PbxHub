@@ -60,10 +60,23 @@
     private string MessageText { get; set; }
     private List<ToolTip> ToolTips { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    protected override void OnInitialized()
     {
+        IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("CallFlows")).ToList();
-        await InitCallFlowModel();
+        base.OnInitialized();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitCallFlowModel();
+            IsProcessing = false;
+            StateHasChanged();
+        }
+
+        await base.OnAfterRenderAsync(firstRender);
     }
 
     private async Task InitCallFlowModel()

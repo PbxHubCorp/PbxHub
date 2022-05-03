@@ -1,13 +1,13 @@
 ﻿@using PbxHub.Common.BlockNumber
 
 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-          ServerData="@(new Func<TableState, Task<TableData<BlockNumber>>>(Reload))" @ref="table">
+            ServerData="@(new Func<TableState, Task<TableData<BlockNumber>>>(Reload))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">BlockNumbers</MudText>
         <MudSpacer />
-        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearch" />
     </ToolBarContent>
+
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="phone_number" T="BlockNumber">Number</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="block_direction" T="BlockNumber">Direction</MudTableSortLabel></MudTh>
@@ -15,6 +15,7 @@
         <MudTh><MudTableSortLabel SortLabel="block_expiration" T="BlockNumber">Expiration</MudTableSortLabel></MudTh>
         <MudTh />
     </HeaderContent>
+
     <RowTemplate>
         <MudTd DataLabel="Number">
             <MudLink Href="@($"{ClientId}/blocknumbers/{context.id}")" Underline="Underline.None" Color="Color.Info">@context.phoneNumber.ToString("+# (###) ###-####")</MudLink>
@@ -31,6 +32,7 @@
             </MudTooltip>
         </MudTd>
     </RowTemplate>
+
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
     </PagerContent>

@@ -1,13 +1,13 @@
 ﻿@using PbxHub.Common.StaticPeers
 
 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-          ServerData="@(new Func<TableState, Task<TableData<StaticPeer>>>(Reload))" @ref="table">
+            ServerData="@(new Func<TableState, Task<TableData<StaticPeer>>>(Reload))" @ref="table">
     <ToolBarContent>
-        <MudText Typo="Typo.h6">StaticPeer List</MudText>
+        <MudText Typo="Typo.h6">StaticPeers</MudText>
         <MudSpacer />
-        <MudTextField T="string" ValueChanged="@(s => OnSearch(s))" Placeholder="Search..." Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true"
-                      Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Search" AdornmentColor="Color.Info" />
+        <SearchBar OnSearchCallback="OnSearch" />
     </ToolBarContent>
+
     <HeaderContent>
         <MudTh><MudTableSortLabel SortLabel="peer_name" T="StaticPeer">Name</MudTableSortLabel></MudTh>
         <MudTh><MudTableSortLabel SortLabel="peer_address" T="StaticPeer">Address</MudTableSortLabel></MudTh>
@@ -17,6 +17,7 @@
         <MudTh><MudTableSortLabel SortLabel="enabled" T="StaticPeer">Enabled</MudTableSortLabel></MudTh>
         <MudTh />
     </HeaderContent>
+
     <RowTemplate>
         <MudTd DataLabel="Name">
             <MudLink Href="@($"/staticpeers/{context.staticPeerId}")" Underline="Underline.None" Color="Color.Info">@context.staticPeerName</MudLink>
@@ -35,6 +36,7 @@
             </MudTooltip>
         </MudTd>
     </RowTemplate>
+
     <PagerContent>
         <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
     </PagerContent>

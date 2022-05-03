@@ -9,8 +9,13 @@
 @code {
     [Inject] private IJSRuntime JSRuntime { get; set; }
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        await JSRuntime.InvokeVoidAsync("OpenWebPhone");
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("OpenWebPhone");
+            await InvokeAsync(StateHasChanged);
+        }
     }
+
 }
