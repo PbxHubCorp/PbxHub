@@ -34,13 +34,8 @@ namespace PbxHub.Admin.App.Services
         public Task<PagedResponse<List<DigitRoute>>> GetDigitRoutesAsync(
             int autoAttendantId, ListParameters param);
 
-        public Task<PagedResponse<List<DigitRoute>>> GetDigitRoutesAsync(
-            int autoAttendantId);
-
         public Task<PagedResponse<List<DigitRoute>>> GetTemplateDigitRoutesAsync(
             ListParameters param);
-
-        public Task<PagedResponse<List<DigitRoute>>> GetTemplateDigitRoutesAsync();
 
         public Task<Response<List<DigitRoute>>> UpdateDigitRoutesAsync(
             int autoAttendantId, List<DigitRoute> routes);
@@ -94,19 +89,10 @@ namespace PbxHub.Admin.App.Services
             => await _httpClient.GetJsonAsync<PagedResponse<List<DigitRoute>>>(
                 AutoAttendantsEndpoints.GetDigitRoutes(autoAttendantId, param));
 
-        public async Task<PagedResponse<List<DigitRoute>>> GetDigitRoutesAsync(
-            int autoAttendantId)
-            => await _httpClient.GetJsonAsync<PagedResponse<List<DigitRoute>>>(
-                AutoAttendantsEndpoints.GetDigitRoutes(autoAttendantId));
-
         public async Task<PagedResponse<List<DigitRoute>>> GetTemplateDigitRoutesAsync(
             ListParameters param)
             => await _httpClient.GetJsonAsync<PagedResponse<List<DigitRoute>>>(
                 AutoAttendantsEndpoints.GetTemplateDigitRoutes(param));
-
-        public async Task<PagedResponse<List<DigitRoute>>> GetTemplateDigitRoutesAsync()
-            => await _httpClient.GetJsonAsync<PagedResponse<List<DigitRoute>>>(
-                AutoAttendantsEndpoints.GetTemplateDigitRoutes());
 
         public async Task<Response<List<DigitRoute>>> UpdateDigitRoutesAsync(
             int autoAttendantId, List<DigitRoute> routes)

@@ -29,15 +29,9 @@ namespace PbxHub.Admin.App.Routes
             $"{ApiUrlBase}/DigitRoutes/{autoAttendantId}" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
 
-        public static string GetDigitRoutes(int autoAttendantId) =>
-            $"{ApiUrlBase}/DigitRoutes/{autoAttendantId}";
-
         public static string GetTemplateDigitRoutes(ListParameters param) =>
             $"{ApiUrlBase}/TemplateDigitRoutes" +
             $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}&SearchText={param.SearchText}";
-
-        public static string GetTemplateDigitRoutes() =>
-            $"{ApiUrlBase}/TemplateDigitRoutes";
 
         public static string UpdateDigitRoutes(int autoAttendantId) =>
             $"{ApiUrlBase}/UpdateDigitRoutes/{autoAttendantId}";

@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.ToolTip;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.Components.AutoAttendants
 {
@@ -13,7 +14,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
 
         [Parameter] public int TotalItems { get; set; }
 
-        [Parameter] public EventCallback OnReloadTable { get; set; }
+        [Parameter] public EventCallback<ListParameters> OnReloadTable { get; set; }
 
         [Parameter] public EventCallback<DigitRoute> OnEditRouting { get; set; }
 
@@ -42,7 +43,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
 
         private async Task<TableData<DigitRoute>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync();
+            await OnReloadTable.InvokeAsync(ListParameters.Indeterminate());
             return new TableData<DigitRoute> { TotalItems = TotalItems, Items = DigitRoutes };
         }
 
