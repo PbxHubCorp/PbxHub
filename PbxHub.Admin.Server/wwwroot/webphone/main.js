@@ -7,7 +7,7 @@
 /*! no static exports found */
 /***/ (function(module, exports, __webpack_require__) {
 
-module.exports = __webpack_require__(/*! E:\WebRtcPhone\src\main.ts */"zUnb");
+module.exports = __webpack_require__(/*! E:\PbxHubPhone\src\main.ts */"zUnb");
 
 
 /***/ }),
@@ -23,8 +23,8 @@ module.exports = __webpack_require__(/*! E:\WebRtcPhone\src\main.ts */"zUnb");
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "PbxControlEffects", function() { return PbxControlEffects; });
 /* harmony import */ var tslib__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! tslib */ "mrSG");
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/core */ "fXoL");
-/* harmony import */ var _ngrx_effects__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @ngrx/effects */ "9jGm");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/core */ "8Y7J");
+/* harmony import */ var _ngrx_effects__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @ngrx/effects */ "7bNT");
 /* harmony import */ var rxjs_operators__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! rxjs/operators */ "kU1M");
 /* harmony import */ var rxjs__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! rxjs */ "qCKp");
 /* harmony import */ var _actions_phonecontacts_actions__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../actions/phonecontacts.actions */ "leLN");
@@ -231,8 +231,8 @@ const getPhoneContacts = (state) => state.contacts;
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "PhoneControlComponent", function() { return PhoneControlComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "ofXK");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common */ "SVse");
 /* harmony import */ var _dial_pad_dial_pad_component__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../dial-pad/dial-pad.component */ "kXkJ");
 
 
@@ -380,7 +380,7 @@ PhoneControlComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵde
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "PopupPhoneComponent", function() { return PopupPhoneComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _environments_environment__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../environments/environment */ "AytR");
 /* harmony import */ var _utilities_ui_utils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../utilities/ui-utils */ "vQMo");
 /* harmony import */ var _utilities_end_user__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../utilities/end-user */ "mbZo");
@@ -391,7 +391,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _line_info_line_info_component__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../line-info/line-info.component */ "hOYA");
 /* harmony import */ var _phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../phone-control/phone-control.component */ "4QAd");
 /* harmony import */ var _misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../misc-control/misc-control.component */ "QBJJ");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @angular/common */ "ofXK");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @angular/common */ "SVse");
 /* harmony import */ var _message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../message-panel/message-panel.component */ "T66i");
 
 
@@ -447,10 +447,8 @@ class PopupPhoneComponent {
         this.endBtnDisabled = true;
         this.holdStatus = false;
         this.muteStatus = false;
-        this.axferBtnDisabled = true;
-        this.bxferBtnDisabled = true;
-        this.transferStateA = false;
-        this.transferStateB = false;
+        this.xferBtnDisabled = true;
+        this.transferState = false;
         this.monitorBtnDisabled = true;
         this.messageBtnDisabled = true;
         this.confState = false;
@@ -549,8 +547,7 @@ class PopupPhoneComponent {
             this.dndBtnDisabled = false;
             this.beginBtnDisabled = false;
             this.endBtnDisabled = true;
-            this.axferBtnDisabled = true;
-            this.bxferBtnDisabled = true;
+            this.xferBtnDisabled = true;
             this.monitorBtnDisabled = false;
             this.messageBtnDisabled = false;
             this.confBtnDisabled = true;
@@ -573,8 +570,7 @@ class PopupPhoneComponent {
             this.dndBtnDisabled = true;
             this.beginBtnDisabled = true;
             this.endBtnDisabled = true;
-            this.axferBtnDisabled = true;
-            this.bxferBtnDisabled = true;
+            this.xferBtnDisabled = true;
             this.monitorBtnDisabled = true;
             this.messageBtnDisabled = true;
             this.confBtnDisabled = true;
@@ -619,8 +615,7 @@ class PopupPhoneComponent {
             this.muteBtnDisabled = true;
             this.beginBtnDisabled = false;
             this.endBtnDisabled = false;
-            this.axferBtnDisabled = true;
-            this.bxferBtnDisabled = true;
+            this.xferBtnDisabled = true;
             this.confBtnDisabled = true;
         };
     }
@@ -643,8 +638,7 @@ class PopupPhoneComponent {
             this.muteBtnDisabled = false;
             this.beginBtnDisabled = true;
             this.endBtnDisabled = false;
-            this.axferBtnDisabled = false;
-            this.bxferBtnDisabled = false;
+            this.xferBtnDisabled = false;
             this.confBtnDisabled = invitationState;
             var AudioContext = window.AudioContext;
             this.audioContext = new AudioContext();
@@ -668,8 +662,7 @@ class PopupPhoneComponent {
             this.muteBtnDisabled = true;
             this.beginBtnDisabled = false;
             this.endBtnDisabled = false;
-            this.axferBtnDisabled = true;
-            this.bxferBtnDisabled = true;
+            this.xferBtnDisabled = true;
             this.confBtnDisabled = true;
             if (autoAnswer == true) {
                 this.onMakeCall();
@@ -701,12 +694,16 @@ class PopupPhoneComponent {
             if (this.lineCount > 0) {
                 this.selectLine = this.selectLine === `1` ? `2` : `1`;
                 this.changeLine(this.selectLine);
-                this.transferStateA = false;
-                this.transferStateB = false;
-                this.endBtnDisabled = this.confState === true ? false : this.endBtnDisabled;
+                if (this.transferState === true) {
+                    this.transferState = false;
+                }
+                if (this.confState === true) {
+                    this.endBtnDisabled = false;
+                }
             }
             else {
                 this.selectLine = `1`;
+                this.changeLine(this.selectLine);
                 this.callerId = ``;
                 this.callStatus = `Call Ended`;
                 this.holdStatus = false;
@@ -715,8 +712,7 @@ class PopupPhoneComponent {
                 this.muteBtnDisabled = true;
                 this.beginBtnDisabled = false;
                 this.endBtnDisabled = true;
-                this.axferBtnDisabled = true;
-                this.bxferBtnDisabled = true;
+                this.xferBtnDisabled = true;
                 this.confBtnDisabled = true;
                 this.handleMeterStop();
             }
@@ -753,11 +749,7 @@ class PopupPhoneComponent {
             this.muteBtnDisabled = !sessionEstablished;
             this.endBtnDisabled = !sessionEstablished;
             this.beginBtnDisabled = sessionEstablished;
-            if (this.transferStateA === true) {
-                this.transferStateA = false;
-            }
-            this.axferBtnDisabled = this.transferStateA;
-            this.bxferBtnDisabled = this.transferStateB;
+            this.xferBtnDisabled = this.transferState;
             this.confBtnDisabled = this.confState;
         };
     }
@@ -996,44 +988,28 @@ class PopupPhoneComponent {
     }
     ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // Misc Controller Events
-    onMakeTransferA(completed) {
+    onMakeTransfer(completed) {
         if (completed === false) {
             const changeLineNumber = this.selectLine === `1` ? 1 : 0;
             this.selectLine = this.selectLine === `1` ? `2` : `1`;
             this.endUser
                 .initTransfer(changeLineNumber)
                 .then(() => {
-                this.transferStateA = true;
+                this.transferState = true;
                 return;
             })
                 .catch((error) => {
-                this.transferStateA = false;
+                this.transferState = false;
                 console.error(`[${this.endUser.id}] failed to change line`);
                 console.error(error);
             });
         }
         else {
-            this.transferStateA = false;
+            this.transferState = false;
             this.selectLine = this.selectLine === `1` ? `2` : `1`;
             this.lineCount = this.lineCount - 1;
             this.endUser
-                .completeTransferA()
-                .catch((error) => {
-                console.error(`[${this.endUser.id}] failed to complete transfer call`);
-                console.error(error);
-            });
-        }
-        return;
-    }
-    onMakeTransferB(completed) {
-        if (completed === false) {
-            this.transferStateB = true;
-        }
-        else {
-            this.transferStateB = false;
-            const target = `sip:${this.targetNum}@${this.hostURL}`;
-            this.endUser
-                .completeTransferB(target)
+                .completeTransfer()
                 .catch((error) => {
                 console.error(`[${this.endUser.id}] failed to complete transfer call`);
                 console.error(error);
@@ -1191,7 +1167,7 @@ class PopupPhoneComponent {
     }
 }
 PopupPhoneComponent.ɵfac = function PopupPhoneComponent_Factory(t) { return new (t || PopupPhoneComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdirectiveInject"](_services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_4__["PbxControlService"])); };
-PopupPhoneComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineComponent"]({ type: PopupPhoneComponent, selectors: [["app-popup-phone"]], decls: 24, vars: 27, consts: [[1, "container-fluid"], [1, "col", "phone"], [1, "row"], [2, "width", "100%", 3, "callerId", "callStatus", "registerStatus", "register", "unregister"], [2, "width", "100%", 3, "selectLine", "micMeter", "receiverMeter", "lineStatusOne", "lineStatusTwo", "changeReceiverVolume", "changeLine"], [3, "holdBtnDisabled", "muteBtnDisabled", "dndBtnDisabled", "beginBtnDisabled", "endBtnDisabled", "dndStatus", "holdToggle", "muteToggle", "phoneContacts", "clickNumber", "changeNumber", "hold", "mute", "dnd", "hangupCall", "makeCall"], [3, "transferStateA", "transferStateB", "axferBtnDisabled", "bxferBtnDisabled", "monitorBtnDisabled", "messageBtnDisabled", "receivedMessages", "confState", "confBtnDisabled", "transferA", "transferB", "monitor", "message", "conference"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel", 4, "ngIf"], ["id", "remoteAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "remoteAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel"]], template: function PopupPhoneComponent_Template(rf, ctx) { if (rf & 1) {
+PopupPhoneComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineComponent"]({ type: PopupPhoneComponent, selectors: [["app-popup-phone"]], decls: 24, vars: 25, consts: [[1, "container-fluid"], [1, "col", "phone"], [1, "row"], [2, "width", "100%", 3, "callerId", "callStatus", "registerStatus", "register", "unregister"], [2, "width", "100%", 3, "selectLine", "micMeter", "receiverMeter", "lineStatusOne", "lineStatusTwo", "changeReceiverVolume", "changeLine"], [3, "holdBtnDisabled", "muteBtnDisabled", "dndBtnDisabled", "beginBtnDisabled", "endBtnDisabled", "dndStatus", "holdToggle", "muteToggle", "phoneContacts", "clickNumber", "changeNumber", "hold", "mute", "dnd", "hangupCall", "makeCall"], [3, "transferState", "xferBtnDisabled", "monitorBtnDisabled", "messageBtnDisabled", "receivedMessages", "confState", "confBtnDisabled", "transfer", "monitor", "message", "conference"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel", 4, "ngIf"], ["id", "remoteAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "remoteAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", "hidePanel"]], template: function PopupPhoneComponent_Template(rf, ctx) { if (rf & 1) {
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](0, "div", 0);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](1, "div", 1);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](2, "div", 2);
@@ -1211,7 +1187,7 @@ PopupPhoneComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefi
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](8, "div", 2);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](9, "app-misc-control", 6);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("transferA", function PopupPhoneComponent_Template_app_misc_control_transferA_9_listener($event) { return ctx.onMakeTransferA($event); })("transferB", function PopupPhoneComponent_Template_app_misc_control_transferB_9_listener($event) { return ctx.onMakeTransferB($event); })("monitor", function PopupPhoneComponent_Template_app_misc_control_monitor_9_listener() { return ctx.onDialMonitor(); })("message", function PopupPhoneComponent_Template_app_misc_control_message_9_listener() { return ctx.onMessageDialog(); })("conference", function PopupPhoneComponent_Template_app_misc_control_conference_9_listener($event) { return ctx.onMakeConference($event); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("transfer", function PopupPhoneComponent_Template_app_misc_control_transfer_9_listener($event) { return ctx.onMakeTransfer($event); })("monitor", function PopupPhoneComponent_Template_app_misc_control_monitor_9_listener() { return ctx.onDialMonitor(); })("message", function PopupPhoneComponent_Template_app_misc_control_message_9_listener() { return ctx.onMessageDialog(); })("conference", function PopupPhoneComponent_Template_app_misc_control_conference_9_listener($event) { return ctx.onMakeConference($event); });
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
@@ -1247,7 +1223,7 @@ PopupPhoneComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefi
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("holdBtnDisabled", ctx.holdBtnDisabled)("muteBtnDisabled", ctx.muteBtnDisabled)("dndBtnDisabled", ctx.dndBtnDisabled)("beginBtnDisabled", ctx.beginBtnDisabled)("endBtnDisabled", ctx.endBtnDisabled)("dndStatus", ctx.dndStatus)("holdToggle", ctx.holdStatus)("muteToggle", ctx.muteStatus)("phoneContacts", ctx.phoneContacts);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("transferStateA", ctx.transferStateA)("transferStateB", ctx.transferStateB)("axferBtnDisabled", ctx.axferBtnDisabled)("bxferBtnDisabled", ctx.bxferBtnDisabled)("monitorBtnDisabled", ctx.monitorBtnDisabled)("messageBtnDisabled", ctx.messageBtnDisabled)("receivedMessages", ctx.receivedMessages)("confState", ctx.confState)("confBtnDisabled", ctx.confBtnDisabled);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("transferState", ctx.transferState)("xferBtnDisabled", ctx.xferBtnDisabled)("monitorBtnDisabled", ctx.monitorBtnDisabled)("messageBtnDisabled", ctx.messageBtnDisabled)("receivedMessages", ctx.receivedMessages)("confState", ctx.confState)("confBtnDisabled", ctx.confBtnDisabled);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("ngIf", ctx.isMessage);
     } }, directives: [_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_7__["UserInfoComponent"], _line_info_line_info_component__WEBPACK_IMPORTED_MODULE_8__["LineInfoComponent"], _phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_9__["PhoneControlComponent"], _misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_10__["MiscControlComponent"], _angular_common__WEBPACK_IMPORTED_MODULE_11__["NgIf"], _message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_12__["MessagePanelComponent"]], styles: [".container-fluid[_ngcontent-%COMP%] {\n  padding: 3px;\n  width: 320px;\n  margin: 0px;\n}\n\n.phone[_ngcontent-%COMP%] {\n  align-items: center;\n  background-color: #1d1d1d;\n  border: 2px solid #c5c5c5;\n  margin: 0;\n  font-size: 0.75rem;\n}\n\ndiv.row[_ngcontent-%COMP%] {\n  justify-content: center;\n  margin-left: 0px;\n  margin-right: 0px;\n}\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi4uXFwuLlxcLi5cXC4uXFxwb3B1cC1waG9uZS5jb21wb25lbnQuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFLFlBQUE7RUFDQSxZQUFBO0VBQ0EsV0FBQTtBQUNGOztBQUVBO0VBQ0UsbUJBQUE7RUFDQSx5QkFBQTtFQUNBLHlCQUFBO0VBQ0EsU0FBQTtFQUNBLGtCQUFBO0FBQ0Y7O0FBRUE7RUFDRSx1QkFBQTtFQUNBLGdCQUFBO0VBQ0EsaUJBQUE7QUFDRiIsImZpbGUiOiJwb3B1cC1waG9uZS5jb21wb25lbnQuc2NzcyIsInNvdXJjZXNDb250ZW50IjpbIi5jb250YWluZXItZmx1aWQge1xyXG4gIHBhZGRpbmc6IDNweDtcclxuICB3aWR0aDogMzIwcHg7XHJcbiAgbWFyZ2luOiAwcHg7XHJcbn1cclxuXHJcbi5waG9uZSB7XHJcbiAgYWxpZ24taXRlbXM6IGNlbnRlcjtcclxuICBiYWNrZ3JvdW5kLWNvbG9yOiAjMWQxZDFkO1xyXG4gIGJvcmRlcjogMnB4IHNvbGlkICNjNWM1YzU7XHJcbiAgbWFyZ2luOiAwO1xyXG4gIGZvbnQtc2l6ZTogMC43NXJlbTtcclxufVxyXG5cclxuZGl2LnJvdyB7XHJcbiAganVzdGlmeS1jb250ZW50OiBjZW50ZXI7XHJcbiAgbWFyZ2luLWxlZnQ6IDBweDtcclxuICBtYXJnaW4tcmlnaHQ6IDBweDtcclxufSJdfQ== */"] });
@@ -1366,6 +1342,837 @@ const environment = {
  * on performance if an error is thrown.
  */
 // import 'zone.js/dist/zone-error';  // Included with Angular CLI.
+
+
+/***/ }),
+
+/***/ "Bkfa":
+/*!*****************************************************************!*\
+  !*** ./src/app/components/phone-panel/phone-panel.component.ts ***!
+  \*****************************************************************/
+/*! exports provided: PhonePanelComponent */
+/***/ (function(module, __webpack_exports__, __webpack_require__) {
+
+"use strict";
+__webpack_require__.r(__webpack_exports__);
+/* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "PhonePanelComponent", function() { return PhonePanelComponent; });
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
+/* harmony import */ var _environments_environment__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../../environments/environment */ "AytR");
+/* harmony import */ var _utilities_ui_utils__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../utilities/ui-utils */ "vQMo");
+/* harmony import */ var _utilities_end_user__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../../utilities/end-user */ "mbZo");
+/* harmony import */ var _services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../../services/pbxcontrol.service */ "mH+t");
+/* harmony import */ var _utilities_parse_utils__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! ../../utilities/parse-utils */ "OEVN");
+/* harmony import */ var _utilities_sound_meter__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../../utilities/sound-meter */ "mQzw");
+/* harmony import */ var _user_info_user_info_component__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../user-info/user-info.component */ "hrvI");
+/* harmony import */ var _line_info_line_info_component__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../line-info/line-info.component */ "hOYA");
+/* harmony import */ var _phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! ../phone-control/phone-control.component */ "4QAd");
+/* harmony import */ var _misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! ../misc-control/misc-control.component */ "QBJJ");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! @angular/common */ "SVse");
+/* harmony import */ var _message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ../message-panel/message-panel.component */ "T66i");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function PhonePanelComponent_app_message_panel_11_Template(rf, ctx) { if (rf & 1) {
+    const _r2 = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵgetCurrentView"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](0, "app-message-panel", 15);
+    _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("changeSelExtension", function PhonePanelComponent_app_message_panel_11_Template_app_message_panel_changeSelExtension_0_listener($event) { _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵrestoreView"](_r2); const ctx_r1 = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵnextContext"](); return ctx_r1.onChangeSelExtension($event); })("sendMessage", function PhonePanelComponent_app_message_panel_11_Template_app_message_panel_sendMessage_0_listener($event) { _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵrestoreView"](_r2); const ctx_r3 = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵnextContext"](); return ctx_r3.onSendMessage($event); });
+    _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+} if (rf & 2) {
+    const ctx_r0 = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵnextContext"]();
+    _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("messageContacts", ctx_r0.messageContacts)("phoneContacts", ctx_r0.phoneContacts)("extensionsForReceived", ctx_r0.extensionsForReceived)("selectedExtension", ctx_r0.selectedExtension);
+} }
+const webSocketServer = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].socketServer;
+const hostURL = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].hostURL;
+const userAgent = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].userAgent;
+const monitorTarget = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].monitorTarget;
+const confTarget = _environments_environment__WEBPACK_IMPORTED_MODULE_1__["environment"].confTarget;
+const incomingRing = new Audio(`assets/sound/incoming_ring.mp3`);
+const outgoingRing = new Audio(`assets/sound/outgoing_ring.mp3`);
+const hangupRing = new Audio(`assets/sound/hangup.mp3`);
+const constraints = {
+    audio: true,
+    video: false
+};
+class PhonePanelComponent {
+    constructor(pbxControlService) {
+        this.pbxControlService = pbxControlService;
+        this.callerId = null;
+        this.oldCallerId = null;
+        this.callStatus = `Unregistered`;
+        this.oldCallStatus = ``;
+        this.registerStatus = false;
+        this.selectLine = `1`;
+        this.micLiveMeter = 100;
+        this.receiverLiveMeter = 100;
+        this.lineStatusOne = `CallerID Info`;
+        this.lineStatusTwo = `CallerID Info`;
+        this.dndStatus = false;
+        this.holdBtnDisabled = true;
+        this.muteBtnDisabled = true;
+        this.dndBtnDisabled = true;
+        this.beginBtnDisabled = true;
+        this.endBtnDisabled = true;
+        this.holdStatus = false;
+        this.muteStatus = false;
+        this.xferBtnDisabled = true;
+        this.transferState = false;
+        this.monitorBtnDisabled = true;
+        this.messageBtnDisabled = true;
+        this.confState = false;
+        this.confBtnDisabled = true;
+        this.isMessage = false;
+        this.selectedExtension = ``;
+        this.extensionsForReceived = [];
+        this.receivedMessages = 0;
+        this.messageContacts = [];
+        this.phoneContacts = [];
+        this.endUser = null;
+        this.invitationState = false;
+        this.targetNum = null;
+        this.lineCount = 0;
+        this._phoneUser = undefined;
+        this.micMeterRefresh = null;
+        this.receiverMeterRefresh = null;
+        this.userGetRefresh = null;
+        this.localSoundMeter = undefined;
+        this.remoteSoundMeter = undefined;
+        this.audioContext = undefined;
+        this.phoneUserSubscribe = null;
+    }
+    get phoneUser() {
+        return this._phoneUser;
+    }
+    set phoneUser(phoneUser) {
+        this._phoneUser = phoneUser;
+    }
+    ngOnInit() { }
+    // EndUser Callback functions
+    makeServerConnectCallback() {
+        return () => {
+            console.log(`[${this.endUser.id}] connected`);
+            this.callStatus = "Connected to Server";
+        };
+    }
+    makeServerDisconnectCallback() {
+        return (error) => {
+            console.log(`[${this.endUser.id}] disconnected`);
+            this.callStatus = "Disconnected";
+            if (error) {
+                console.error(`[${this.endUser.id}] Server disconnected.\n` + error.message);
+            }
+        };
+    }
+    makeRegisteredCallback() {
+        return () => {
+            console.log(`[${this.endUser.id}] registered`);
+            this.userGetRefresh = setInterval(() => {
+                this.pbxControlService.loadPhoneContacts();
+            }, 3000);
+            this.pbxControlService.getPhoneContacts().subscribe(phonecontacts => {
+                this.phoneContacts = phonecontacts.contacts;
+            });
+            this.pbxControlService.loadMessageContacts();
+            this.pbxControlService.getMessageContacts().subscribe(messagecontacts => {
+                this.messageContacts = messagecontacts.contacts;
+            });
+            this.pbxControlService.toggleDnd().then(response => {
+                //call twice because status get toggled when call api
+                this.pbxControlService.toggleDnd().then(response => {
+                    const dndStatus = Object(_utilities_parse_utils__WEBPACK_IMPORTED_MODULE_5__["parseDnd"])(response);
+                    this.dndStatus = dndStatus === _services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_4__["DndState"].Enabled ? true : false;
+                });
+            });
+            this.registerStatus = true;
+            this.callStatus = `Welcome ` + this.phoneUser.displayName;
+            this.holdBtnDisabled = true;
+            this.muteBtnDisabled = true;
+            this.dndBtnDisabled = false;
+            this.beginBtnDisabled = false;
+            this.endBtnDisabled = true;
+            this.xferBtnDisabled = true;
+            this.monitorBtnDisabled = false;
+            this.messageBtnDisabled = false;
+            this.confBtnDisabled = true;
+        };
+    }
+    makeUnregisteredCallback() {
+        return () => {
+            console.log(`[${this.endUser.id}] unregistered`);
+            clearInterval(this.userGetRefresh);
+            localStorage.removeItem(`user_name`);
+            localStorage.removeItem(`user_id`);
+            this.pbxControlService.updatePhoneUser(null);
+            this.phoneUser = null;
+            this.disconnect();
+            this.callStatus = "Unregistered";
+            this.registerStatus = false;
+            this.holdBtnDisabled = true;
+            this.muteBtnDisabled = true;
+            this.dndBtnDisabled = true;
+            this.beginBtnDisabled = true;
+            this.endBtnDisabled = true;
+            this.xferBtnDisabled = true;
+            this.monitorBtnDisabled = true;
+            this.messageBtnDisabled = true;
+            this.confBtnDisabled = true;
+        };
+    }
+    makeMessageReceivedCallback() {
+        return (fromUser, messageStr) => {
+            console.log(`[${this.endUser.id}] received message`);
+            if (this.isMessage === false) {
+                this.receivedMessages++;
+            }
+            if (this.extensionsForReceived.indexOf(fromUser) === -1 && this.selectedExtension !== fromUser) {
+                this.extensionsForReceived.push(fromUser);
+            }
+            else if (this.selectedExtension === fromUser) {
+                this.pbxControlService.addMessageHistory({
+                    body: messageStr,
+                    datetime: new Date(),
+                    messageId: 0,
+                    sent: false
+                });
+            }
+            const activeContact = this.messageContacts.find(e => e.extension === fromUser);
+            if (activeContact === undefined) {
+                const phoneContact = this.phoneContacts.find(e => e.extension === fromUser);
+                const addContact = {
+                    extension: phoneContact.extension,
+                    firstName: phoneContact.firstName,
+                    lastName: phoneContact.lastName
+                };
+                this.pbxControlService.addMessageContact(addContact);
+            }
+        };
+    }
+    makeCallCreatedCallback() {
+        return () => {
+            console.log(`[${this.endUser.id}] call created`);
+            this.callStatus = `Dialing`;
+            this.selectLine === `1` ? this.lineStatusOne = this.targetNum : this.lineStatusTwo = this.targetNum;
+            this.lineCount = this.lineCount + 1;
+            this.holdBtnDisabled = true;
+            this.muteBtnDisabled = true;
+            this.beginBtnDisabled = false;
+            this.endBtnDisabled = false;
+            this.xferBtnDisabled = true;
+            this.confBtnDisabled = true;
+        };
+    }
+    makeCallAnsweredCallback() {
+        return () => {
+            console.log(`[${this.endUser.id}] call answered`);
+            const invitationState = this.invitationState;
+            if (invitationState === true) {
+                incomingRing.pause();
+                incomingRing.currentTime = 0;
+            }
+            else {
+                outgoingRing.pause();
+                outgoingRing.currentTime = 0;
+            }
+            this.invitationState = false;
+            this.callStatus = `Connected`;
+            this.selectLine === `1` ? this.lineStatusOne = this.targetNum : this.lineStatusTwo = this.targetNum;
+            this.holdBtnDisabled = false;
+            this.muteBtnDisabled = false;
+            this.beginBtnDisabled = true;
+            this.endBtnDisabled = false;
+            this.xferBtnDisabled = false;
+            this.confBtnDisabled = invitationState;
+            var AudioContext = window.AudioContext;
+            this.audioContext = new AudioContext();
+            if (this.endUser.localMediaStream !== undefined) {
+                this.handleMeterLocal(this.endUser.localMediaStream);
+            }
+            if (this.endUser.remoteMediaStream !== undefined) {
+                this.handleMeterRemote(this.endUser.remoteMediaStream);
+            }
+        };
+    }
+    makeCallReceivedCallback() {
+        return (displayName, target, autoAnswer) => {
+            console.log(`[${this.endUser.id}] call received`);
+            this.invitationState = true;
+            this.targetNum = target;
+            this.callerId = `${displayName} ${target}`;
+            this.callStatus = `Ringing`;
+            this.selectLine === `1` ? this.lineStatusOne = this.targetNum : this.lineStatusTwo = this.targetNum;
+            this.holdBtnDisabled = true;
+            this.muteBtnDisabled = true;
+            this.beginBtnDisabled = false;
+            this.endBtnDisabled = false;
+            this.xferBtnDisabled = true;
+            this.confBtnDisabled = true;
+            if (autoAnswer == true) {
+                this.onMakeCall();
+            }
+            else {
+                incomingRing.loop = true;
+                incomingRing.play();
+            }
+        };
+    }
+    makeCallHangupCallback() {
+        return () => {
+            console.log(`[${this.endUser.id}] call hangup`);
+            if (this.invitationState === true) {
+                incomingRing.pause();
+                incomingRing.currentTime = 0;
+            }
+            else {
+                outgoingRing.pause();
+                outgoingRing.currentTime = 0;
+            }
+            hangupRing.loop = false;
+            hangupRing.play();
+            this.invitationState = false;
+            this.selectLine === `1` ? this.lineStatusOne = `CallerID Info` : this.lineStatusTwo = `CallerID Info`;
+            this.lineCount = this.lineCount - 1;
+            if (this.lineCount > 0) {
+                this.selectLine = this.selectLine === `1` ? `2` : `1`;
+                this.changeLine(this.selectLine);
+                if (this.transferState === true) {
+                    this.transferState = false;
+                }
+                if (this.confState === true) {
+                    this.endBtnDisabled = false;
+                }
+            }
+            else {
+                this.selectLine = `1`;
+                this.changeLine(this.selectLine);
+                this.callerId = ``;
+                this.callStatus = `Call Ended`;
+                this.holdStatus = false;
+                this.muteStatus = false;
+                this.holdBtnDisabled = true;
+                this.muteBtnDisabled = true;
+                this.beginBtnDisabled = false;
+                this.endBtnDisabled = true;
+                this.xferBtnDisabled = true;
+                this.confBtnDisabled = true;
+                this.handleMeterStop();
+            }
+        };
+    }
+    makeCallHoldCallback() {
+        return (held, lineNumber) => {
+            console.log(`[${this.endUser.id}], [${lineNumber + 1}] call hold.`);
+            this.holdStatus = this.endUser.isHeld();
+            if (held == false) {
+                var AudioContext = window.AudioContext;
+                this.audioContext = new AudioContext();
+                if (this.endUser.localMediaStream !== undefined) {
+                    this.handleMeterLocal(this.endUser.localMediaStream);
+                }
+                if (this.endUser.remoteMediaStream !== undefined) {
+                    this.handleMeterRemote(this.endUser.remoteMediaStream);
+                }
+            }
+            else {
+                this.handleMeterStop();
+            }
+        };
+    }
+    makeLineChangedCallback() {
+        return () => {
+            console.log(`[${this.endUser.id}] line changed.`);
+            this.callerId = this.oldCallerId;
+            this.callStatus = this.oldCallStatus;
+            this.holdStatus = this.endUser.isHeld();
+            this.muteStatus = this.endUser.isMuted();
+            const sessionEstablished = this.endUser.isEstablished();
+            this.holdBtnDisabled = !sessionEstablished;
+            this.muteBtnDisabled = !sessionEstablished;
+            this.endBtnDisabled = !sessionEstablished;
+            this.beginBtnDisabled = sessionEstablished;
+            this.xferBtnDisabled = this.transferState;
+            this.confBtnDisabled = this.confState;
+        };
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // UserInfo Event Emitter
+    onRegister(email) {
+        this.callStatus = "Registering";
+        this.pbxControlService.loadPhoneUser(email);
+        this.phoneUserSubscribe = this.pbxControlService.getPhoneUser().subscribe(userState => {
+            this.phoneUser = userState.user;
+            if (this.phoneUser) {
+                // set user information to localstorage
+                localStorage.setItem(`user_name`, this.phoneUser.authName);
+                localStorage.setItem(`user_id`, this.phoneUser.clientId);
+                this.connect();
+            }
+        });
+    }
+    onUnregister() {
+        this.callStatus = "Unregistering";
+        this.phoneUserSubscribe.unsubscribe();
+        this.unregister();
+    }
+    connect() {
+        const remoteAudio1 = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_2__["getAudio"])(`remoteAudio1`);
+        const remoteAudio2 = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_2__["getAudio"])(`remoteAudio2`);
+        const localAudio1 = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_2__["getAudio"])(`localAudio1`);
+        const localAudio2 = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_2__["getAudio"])(`localAudio2`);
+        const endUserOptions = {
+            media: {
+                constraints: constraints,
+                local1: {
+                    audio: localAudio1
+                },
+                local2: {
+                    audio: localAudio2
+                },
+                remote1: {
+                    audio: remoteAudio1
+                },
+                remote2: {
+                    audio: remoteAudio2
+                }
+            },
+            userAgentOptions: {
+                authorizationPassword: this.phoneUser.authPassword,
+                authorizationUsername: this.phoneUser.authName,
+                forceRport: true,
+                contactName: this.phoneUser.displayName,
+                userAgentString: userAgent,
+            },
+            aor: `sip:${this.phoneUser.extenNumber}@${hostURL}`
+        };
+        this.endUser = new _utilities_end_user__WEBPACK_IMPORTED_MODULE_3__["EndUser"](webSocketServer, endUserOptions);
+        const delegate = {
+            onCallCreated: this.makeCallCreatedCallback(),
+            onCallAnswered: this.makeCallAnsweredCallback(),
+            onCallReceived: this.makeCallReceivedCallback(),
+            onCallHangup: this.makeCallHangupCallback(),
+            onRegistered: this.makeRegisteredCallback(),
+            onUnregistered: this.makeUnregisteredCallback(),
+            onServerConnect: this.makeServerConnectCallback(),
+            onServerDisconnect: this.makeServerDisconnectCallback(),
+            onMessageReceived: this.makeMessageReceivedCallback(),
+            onCallHold: this.makeCallHoldCallback(),
+            onLineChanged: this.makeLineChangedCallback(),
+        };
+        this.endUser.delegate = delegate;
+        this.endUser
+            .connect()
+            .then(() => {
+            this.register();
+        })
+            .catch((error) => {
+            console.error(`Failed to connect`);
+            console.error(error);
+        });
+    }
+    register() {
+        this.endUser
+            .register(undefined)
+            .then(() => {
+        })
+            .catch((error) => {
+            console.error(`[${this.endUser.id}] failed to register`);
+            console.error(error);
+        });
+    }
+    unregister() {
+        this.endUser
+            .unregister()
+            .then(() => {
+        })
+            .catch((error) => {
+            console.error(`[${this.endUser.id}] failed to unregister`);
+            console.error(error);
+        });
+    }
+    disconnect() {
+        this.endUser
+            .disconnect()
+            .then(() => {
+        })
+            .catch((error) => {
+            console.error(`[${this.endUser.id}] failed to disconnect`);
+            console.error(error);
+        });
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Phone Control Events Emitter
+    onChangeNumber(value) {
+        this.targetNum = value;
+    }
+    onClickNumber(toneNum) {
+        if (toneNum && this.endUser.isEstablished()) {
+            this.endUser
+                .sendDTMF(toneNum)
+                .then(() => {
+            })
+                .catch((error) => {
+                console.error(`[${this.endUser.id}] failed to send DTMF`);
+                console.error(error);
+            });
+        }
+    }
+    onHold(value) {
+        if (this.endUser === null) {
+            return;
+        }
+        if (value) {
+            this.endUser.hold()
+                .catch((error) => {
+                console.error(`[${this.endUser.id}] failed to hold call`);
+                console.error(error);
+            });
+        }
+        else {
+            this.endUser.unhold()
+                .catch((error) => {
+                console.error(`[${this.endUser.id}] failed to unhold call`);
+                console.error(error);
+            });
+        }
+    }
+    onMute(value) {
+        if (this.endUser === null) {
+            return;
+        }
+        if (value) {
+            this.endUser.mute();
+            if (this.endUser.isMuted() === false) {
+                console.error(`[${this.endUser.id}] failed to mute call`);
+            }
+        }
+        else {
+            this.endUser.unmute();
+            if (this.endUser.isMuted() === true) {
+                console.error(`[${this.endUser.id}] failed to unmute call`);
+            }
+        }
+        this.muteStatus = this.endUser.isMuted();
+    }
+    onDnd() {
+        this.pbxControlService.toggleDnd().then(response => {
+            const dndStatus = Object(_utilities_parse_utils__WEBPACK_IMPORTED_MODULE_5__["parseDnd"])(response);
+            this.dndStatus = dndStatus === _services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_4__["DndState"].Enabled ? true : false;
+        });
+    }
+    onHangupCall() {
+        if (this.invitationState === true) {
+            this.endUser
+                .decline()
+                .catch((err) => {
+                console.error(`[${this.endUser.id}] failed to decline call`);
+                console.error(err);
+            });
+        }
+        else if (this.confState === true) {
+            this.endUser.terminateConference()
+                .then(() => {
+                this.confState = false;
+            })
+                .catch((err) => {
+                console.error(`Failed to terminate conference call`);
+                console.error(err);
+            });
+        }
+        else {
+            this.endUser.hangup().catch((err) => {
+                console.error(`Failed to hangup call`);
+                console.error(err);
+            });
+        }
+    }
+    onMakeCall() {
+        if (!this.endUser.registerer.registered) {
+            console.error(`Failed to call, have to register`);
+            return;
+        }
+        if (this.invitationState === true) {
+            this.endUser
+                .answer(undefined)
+                .catch((err) => {
+                console.error(`[${this.endUser.id}] failed to answer call`);
+                console.error(err);
+                return;
+            });
+        }
+        else {
+            const target = `sip:${this.targetNum}@${hostURL}`;
+            outgoingRing.loop = true;
+            outgoingRing.play();
+            this.endUser
+                .call(target, undefined, {
+                requestDelegate: {
+                    onReject: (response) => {
+                        console.warn(`[${this.endUser.id}] INVITE rejected`);
+                        let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                        message += `Reason: ${response.message.reasonPhrase}\n`;
+                        message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                        message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                        console.warn(message);
+                    }
+                }
+            })
+                .catch((err) => {
+                console.error(`Failed to place call`);
+                console.error(err);
+                return;
+            });
+        }
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Misc Controller Events
+    onMakeTransfer(completed) {
+        if (completed === false) {
+            const changeLineNumber = this.selectLine === `1` ? 1 : 0;
+            this.selectLine = this.selectLine === `1` ? `2` : `1`;
+            this.endUser
+                .initTransfer(changeLineNumber)
+                .then(() => {
+                this.transferState = true;
+                return;
+            })
+                .catch((error) => {
+                this.transferState = false;
+                console.error(`[${this.endUser.id}] failed to change line`);
+                console.error(error);
+            });
+        }
+        else {
+            this.transferState = false;
+            this.selectLine = this.selectLine === `1` ? `2` : `1`;
+            this.lineCount = this.lineCount - 1;
+            this.endUser
+                .completeTransfer()
+                .catch((error) => {
+                console.error(`[${this.endUser.id}] failed to complete transfer call`);
+                console.error(error);
+            });
+        }
+        return;
+    }
+    onMakeConference(completed) {
+        if (completed === false) {
+            const changeLineNumber = this.selectLine === `1` ? 1 : 0;
+            this.selectLine = this.selectLine === `1` ? `2` : `1`;
+            this.confState = true;
+            this.endUser
+                .initConference(changeLineNumber)
+                .then(() => {
+                this.confState = true;
+                return;
+            })
+                .catch((error) => {
+                this.confState = false;
+                console.error(`[${this.endUser.id}] failed to change line`);
+                console.error(error);
+            });
+        }
+        else {
+            this.confState = true;
+            this.selectLine = this.selectLine === `1` ? `2` : `1`;
+            const target = `sip:${confTarget}@${hostURL}`;
+            this.endUser
+                .completeConference(target, undefined, {
+                requestDelegate: {
+                    onReject: (response) => {
+                        console.warn(`[${this.endUser.id}] INVITE rejected`);
+                        let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                        message += `Reason: ${response.message.reasonPhrase}\n`;
+                        message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                        message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                        console.warn(message);
+                    }
+                }
+            })
+                .catch((err) => {
+                this.confState = false;
+                console.error(`[${this.endUser.id}] failed to complete conference call`);
+                console.error(err);
+            });
+        }
+        return;
+    }
+    onDialMonitor() {
+        if (this.endUser === null) {
+            return;
+        }
+        const target = `sip:${monitorTarget}@${hostURL}`;
+        this.endUser
+            .call(target, undefined, {
+            requestDelegate: {
+                onReject: (response) => {
+                    console.warn(`[${this.endUser.id}] INVITE rejected`);
+                    let message = `Session invitation to "${this.targetNum}" rejected.\n`;
+                    message += `Reason: ${response.message.reasonPhrase}\n`;
+                    message += `Perhaps "${this.targetNum}" is not connected or registered?\n`;
+                    message += `Or perhaps "${this.targetNum}" did not grant access to video?\n`;
+                    console.warn(message);
+                }
+            }
+        })
+            .catch((err) => {
+            console.error(`Failed to place call`);
+            console.error(err);
+            return;
+        });
+    }
+    onMessageDialog() {
+        this.isMessage = !this.isMessage;
+        this.receivedMessages = 0;
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Line Info Events
+    changeLine(selectLine) {
+        this.selectLine = selectLine;
+        const lineNumber = this.selectLine === `1` ? 0 : 1;
+        if (this.endUser === null) {
+            return;
+        }
+        this.oldCallerId = this.callerId;
+        this.oldCallStatus = this.callStatus;
+        this.endUser
+            .changeLine(lineNumber)
+            .catch((error) => {
+            console.error(`[${this.endUser.id}] failed to change line`);
+            console.error(error);
+        });
+    }
+    changeReceiverVolume(volume) {
+        const remoteAudio = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_2__["getAudio"])(`remoteAudio`);
+        remoteAudio.volume = volume;
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    // Message Panel Events
+    onSendMessage(messageObj) {
+        const extensionNum = messageObj.extension;
+        const messageStr = messageObj.message;
+        if (this.endUser === null) {
+            return;
+        }
+        const target = `sip:${extensionNum}@${hostURL}`;
+        this.endUser
+            .message(target, messageStr)
+            .catch((error) => {
+            console.error(`[${this.endUser.id}] failed to send message`);
+            console.error(error);
+        });
+    }
+    onChangeSelExtension(extension) {
+        this.selectedExtension = extension;
+    }
+    ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+    handleMeterLocal(stream) {
+        this.localSoundMeter = new _utilities_sound_meter__WEBPACK_IMPORTED_MODULE_6__["LocalSoundMeter"](this.audioContext);
+        this.localSoundMeter.connectToSource(stream, (e) => {
+            this.micMeterRefresh = setInterval(() => {
+                this.micLiveMeter = this.localSoundMeter.inputInstant;
+            }, 1000 / 15);
+        });
+    }
+    handleMeterRemote(stream) {
+        this.remoteSoundMeter = new _utilities_sound_meter__WEBPACK_IMPORTED_MODULE_6__["RemoteSoundMeter"](this.audioContext);
+        this.remoteSoundMeter.connectToSource(stream, (e) => {
+            this.receiverMeterRefresh = setInterval(() => {
+                this.receiverLiveMeter = this.remoteSoundMeter.calculateAudioLevels();
+            }, 1000 / 15);
+        });
+    }
+    handleMeterStop() {
+        if (this.remoteSoundMeter !== undefined) {
+            this.remoteSoundMeter.stop();
+        }
+        if (this.localSoundMeter !== undefined) {
+            this.localSoundMeter.stop();
+        }
+        clearInterval(this.micMeterRefresh);
+        clearInterval(this.receiverMeterRefresh);
+        this.micLiveMeter = 100;
+        this.receiverLiveMeter = 100;
+    }
+}
+PhonePanelComponent.ɵfac = function PhonePanelComponent_Factory(t) { return new (t || PhonePanelComponent)(_angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdirectiveInject"](_services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_4__["PbxControlService"])); };
+PhonePanelComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineComponent"]({ type: PhonePanelComponent, selectors: [["app-phone-panel"]], decls: 24, vars: 25, consts: [[1, "container-fluid"], [1, "row", "phone-panel"], [1, "col-lg-3", "col-md-6", "col-sm-12"], [3, "callerId", "callStatus", "registerStatus", "register", "unregister"], [1, "col-lg-2", "col-md-6", "col-sm-12", "control-pad"], [3, "selectLine", "micMeter", "receiverMeter", "lineStatusOne", "lineStatusTwo", "changeReceiverVolume", "changeLine"], [1, "col-lg-4", "col-md-6", "col-sm-12", "control-pad"], [3, "holdBtnDisabled", "muteBtnDisabled", "dndBtnDisabled", "beginBtnDisabled", "endBtnDisabled", "dndStatus", "holdToggle", "muteToggle", "phoneContacts", "clickNumber", "changeNumber", "hold", "mute", "dnd", "hangupCall", "makeCall"], [1, "col-lg-3", "col-md-6", "col-sm-12", "control-pad"], [3, "transferState", "xferBtnDisabled", "monitorBtnDisabled", "messageBtnDisabled", "receivedMessages", "confState", "confBtnDisabled", "transfer", "monitor", "message", "conference"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage", 4, "ngIf"], ["id", "remoteAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "remoteAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio1", "controls", "", "hidden", "", 2, "margin-top", "50px"], ["id", "localAudio2", "controls", "", "hidden", "", 2, "margin-top", "50px"], [3, "messageContacts", "phoneContacts", "extensionsForReceived", "selectedExtension", "changeSelExtension", "sendMessage"]], template: function PhonePanelComponent_Template(rf, ctx) { if (rf & 1) {
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](0, "div", 0);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](1, "div", 1);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](2, "div", 2);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](3, "app-user-info", 3);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("register", function PhonePanelComponent_Template_app_user_info_register_3_listener($event) { return ctx.onRegister($event); })("unregister", function PhonePanelComponent_Template_app_user_info_unregister_3_listener() { return ctx.onUnregister(); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](4, "div", 4);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](5, "app-line-info", 5);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("changeReceiverVolume", function PhonePanelComponent_Template_app_line_info_changeReceiverVolume_5_listener($event) { return ctx.changeReceiverVolume($event); })("changeLine", function PhonePanelComponent_Template_app_line_info_changeLine_5_listener($event) { return ctx.changeLine($event); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](6, "div", 6);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](7, "app-phone-control", 7);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("clickNumber", function PhonePanelComponent_Template_app_phone_control_clickNumber_7_listener($event) { return ctx.onClickNumber($event); })("changeNumber", function PhonePanelComponent_Template_app_phone_control_changeNumber_7_listener($event) { return ctx.onChangeNumber($event); })("hold", function PhonePanelComponent_Template_app_phone_control_hold_7_listener($event) { return ctx.onHold($event); })("mute", function PhonePanelComponent_Template_app_phone_control_mute_7_listener($event) { return ctx.onMute($event); })("dnd", function PhonePanelComponent_Template_app_phone_control_dnd_7_listener() { return ctx.onDnd(); })("hangupCall", function PhonePanelComponent_Template_app_phone_control_hangupCall_7_listener() { return ctx.onHangupCall(); })("makeCall", function PhonePanelComponent_Template_app_phone_control_makeCall_7_listener() { return ctx.onMakeCall(); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](8, "div", 8);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](9, "app-misc-control", 9);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("transfer", function PhonePanelComponent_Template_app_misc_control_transfer_9_listener($event) { return ctx.onMakeTransfer($event); })("monitor", function PhonePanelComponent_Template_app_misc_control_monitor_9_listener() { return ctx.onDialMonitor(); })("message", function PhonePanelComponent_Template_app_misc_control_message_9_listener() { return ctx.onMessageDialog(); })("conference", function PhonePanelComponent_Template_app_misc_control_conference_9_listener($event) { return ctx.onMakeConference($event); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](10, "div");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtemplate"](11, PhonePanelComponent_app_message_panel_11_Template, 1, 4, "app-message-panel", 10);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](12, "audio", 11);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](13, "p");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](14, "Your browser doesn't support HTML5 audio.");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](15, "audio", 12);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](16, "p");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](17, "Your browser doesn't support HTML5 audio.");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](18, "audio", 13);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](19, "p");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](20, "Your browser doesn't support HTML5 audio.");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](21, "audio", 14);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](22, "p");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](23, "Your browser doesn't support HTML5 audio.");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
+    } if (rf & 2) {
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](3);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("callerId", ctx.callerId)("callStatus", ctx.callStatus)("registerStatus", ctx.registerStatus);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("selectLine", ctx.selectLine)("micMeter", ctx.micLiveMeter)("receiverMeter", ctx.receiverLiveMeter)("lineStatusOne", ctx.lineStatusOne)("lineStatusTwo", ctx.lineStatusTwo);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("holdBtnDisabled", ctx.holdBtnDisabled)("muteBtnDisabled", ctx.muteBtnDisabled)("dndBtnDisabled", ctx.dndBtnDisabled)("beginBtnDisabled", ctx.beginBtnDisabled)("endBtnDisabled", ctx.endBtnDisabled)("dndStatus", ctx.dndStatus)("holdToggle", ctx.holdStatus)("muteToggle", ctx.muteStatus)("phoneContacts", ctx.phoneContacts);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("transferState", ctx.transferState)("xferBtnDisabled", ctx.xferBtnDisabled)("monitorBtnDisabled", ctx.monitorBtnDisabled)("messageBtnDisabled", ctx.messageBtnDisabled)("receivedMessages", ctx.receivedMessages)("confState", ctx.confState)("confBtnDisabled", ctx.confBtnDisabled);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("ngIf", ctx.isMessage);
+    } }, directives: [_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_7__["UserInfoComponent"], _line_info_line_info_component__WEBPACK_IMPORTED_MODULE_8__["LineInfoComponent"], _phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_9__["PhoneControlComponent"], _misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_10__["MiscControlComponent"], _angular_common__WEBPACK_IMPORTED_MODULE_11__["NgIf"], _message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_12__["MessagePanelComponent"]], styles: [".container-fluid[_ngcontent-%COMP%] {\n  padding: 3px;\n}\n\n.phone-panel[_ngcontent-%COMP%] {\n  display: flex;\n  align-items: center;\n  background-color: #1d1d1d;\n  border: 2px solid #c5c5c5;\n  border-bottom: 1px solid #1d1d1d;\n  margin: 0;\n}\n/*# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbIi4uXFwuLlxcLi5cXC4uXFxwaG9uZS1wYW5lbC5jb21wb25lbnQuc2NzcyJdLCJuYW1lcyI6W10sIm1hcHBpbmdzIjoiQUFBQTtFQUNFLFlBQUE7QUFDRjs7QUFFQTtFQUNFLGFBQUE7RUFDQSxtQkFBQTtFQUNBLHlCQUFBO0VBQ0EseUJBQUE7RUFDQSxnQ0FBQTtFQUNBLFNBQUE7QUFDRiIsImZpbGUiOiJwaG9uZS1wYW5lbC5jb21wb25lbnQuc2NzcyIsInNvdXJjZXNDb250ZW50IjpbIi5jb250YWluZXItZmx1aWQge1xyXG4gIHBhZGRpbmc6IDNweDtcclxufVxyXG5cclxuLnBob25lLXBhbmVsIHtcclxuICBkaXNwbGF5OiBmbGV4O1xyXG4gIGFsaWduLWl0ZW1zOiBjZW50ZXI7XHJcbiAgYmFja2dyb3VuZC1jb2xvcjogIzFkMWQxZDtcclxuICBib3JkZXI6IDJweCBzb2xpZCAjYzVjNWM1O1xyXG4gIGJvcmRlci1ib3R0b206IDFweCBzb2xpZCAjMWQxZDFkO1xyXG4gIG1hcmdpbjogMDtcclxufSJdfQ== */"] });
+/*@__PURE__*/ (function () { _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵsetClassMetadata"](PhonePanelComponent, [{
+        type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Component"],
+        args: [{
+                selector: 'app-phone-panel',
+                templateUrl: './phone-panel.component.html',
+                styleUrls: ['./phone-panel.component.scss']
+            }]
+    }], function () { return [{ type: _services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_4__["PbxControlService"] }]; }, null); })();
 
 
 /***/ }),
@@ -3016,8 +3823,8 @@ class EndUser {
             return Promise.resolve();
         });
     }
-    completeTransferA() {
-        this.logger.log(`[${this.id}] Completing Attended Transfer...`);
+    completeTransfer() {
+        this.logger.log(`[${this.id}] Completing Transfer...`);
         if (!this.session && this.session.state !== sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Established) {
             return Promise.reject(new Error(`Session does not exists.`));
         }
@@ -3031,19 +3838,6 @@ class EndUser {
             return Promise.reject(new Error(`Current session does not exists.`));
         }
         return oldSession.refer(curLine.target);
-    }
-    completeTransferB(destination) {
-        this.logger.log(`[${this.id}] Completing Blind Transfer...`);
-        const target = sip_js__WEBPACK_IMPORTED_MODULE_1__["UserAgent"].makeURI(destination);
-        if (!this.session && this.session.state !== sip_js__WEBPACK_IMPORTED_MODULE_1__["SessionState"].Established) {
-            return Promise.reject(new Error(`Session does not exists.`));
-        }
-        const oldLine = this.getLine(this.curLineNumber);
-        const oldSession = oldLine.session;
-        if (!oldSession) {
-            return Promise.reject(new Error(`Old Session does not exists.`));
-        }
-        return oldSession.refer(target);
     }
     initConference(lineNumber) {
         return Object(tslib__WEBPACK_IMPORTED_MODULE_0__["__awaiter"])(this, void 0, void 0, function* () {
@@ -3484,15 +4278,15 @@ function parseMessageContact(data) {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MiscControlComponent", function() { return MiscControlComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/ui-utils */ "vQMo");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/common */ "ofXK");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/common */ "SVse");
 
 
 
 
-function MiscControlComponent_div_14_Template(rf, ctx) { if (rf & 1) {
-    _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](0, "div", 7);
+function MiscControlComponent_div_12_Template(rf, ctx) { if (rf & 1) {
+    _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](0, "div", 6);
     _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](1, "span");
     _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](2);
     _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
@@ -3504,34 +4298,22 @@ function MiscControlComponent_div_14_Template(rf, ctx) { if (rf & 1) {
 } }
 class MiscControlComponent {
     constructor() {
-        this.transferA = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"]();
-        this.transferB = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"]();
+        this.transfer = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"]();
         this.monitor = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"]();
         this.message = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"]();
         this.conference = new _angular_core__WEBPACK_IMPORTED_MODULE_0__["EventEmitter"]();
     }
     ngOnInit() { }
-    onMakeTransferA() {
+    onMakeTransfer() {
         let completed = false;
-        const btnText = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__["getButtonText"])('transfer-call-a').toLowerCase();
-        if (btnText === `attended x-fer`) {
+        const btnText = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__["getButtonText"])('transfer-call').toLowerCase();
+        if (btnText === `x-fer`) {
             completed = false;
         }
         else if (btnText === `complete x-fer`) {
             completed = true;
         }
-        this.transferA.emit(completed);
-    }
-    onMakeTransferB() {
-        let completed = false;
-        const btnText = Object(_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__["getButtonText"])('transfer-call-b').toLowerCase();
-        if (btnText === `blind x-fer`) {
-            completed = false;
-        }
-        else if (btnText === `complete x-fer`) {
-            completed = true;
-        }
-        this.transferB.emit(completed);
+        this.transfer.emit(completed);
     }
     onDialMonitor() {
         this.monitor.emit();
@@ -3552,45 +4334,37 @@ class MiscControlComponent {
     }
 }
 MiscControlComponent.ɵfac = function MiscControlComponent_Factory(t) { return new (t || MiscControlComponent)(); };
-MiscControlComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineComponent"]({ type: MiscControlComponent, selectors: [["app-misc-control"]], inputs: { axferBtnDisabled: "axferBtnDisabled", bxferBtnDisabled: "bxferBtnDisabled", transferStateA: "transferStateA", transferStateB: "transferStateB", monitorBtnDisabled: "monitorBtnDisabled", messageBtnDisabled: "messageBtnDisabled", receivedMessages: "receivedMessages", confBtnDisabled: "confBtnDisabled", confState: "confState" }, outputs: { transferA: "transferA", transferB: "transferB", monitor: "monitor", message: "message", conference: "conference" }, decls: 15, vars: 9, consts: [[1, "row"], [1, "btns-panel"], ["id", "transfer-call-a", 1, "btn", "btn-fill", "btn-normal", "phone-ctrlbtn", 3, "disabled", "click"], ["id", "transfer-call-b", 1, "btn", "btn-fill", "btn-normal", "phone-ctrlbtn", 3, "disabled", "click"], [1, "btn", "btn-fill", "btn-normal", "phone-ctrlbtn", 3, "disabled", "click"], ["id", "conf-call", 1, "btn", "btn-fill", "btn-normal", "phone-ctrlbtn", 3, "disabled", "click"], ["class", " received-number", 4, "ngIf"], [1, "received-number"]], template: function MiscControlComponent_Template(rf, ctx) { if (rf & 1) {
+MiscControlComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineComponent"]({ type: MiscControlComponent, selectors: [["app-misc-control"]], inputs: { xferBtnDisabled: "xferBtnDisabled", transferState: "transferState", monitorBtnDisabled: "monitorBtnDisabled", messageBtnDisabled: "messageBtnDisabled", receivedMessages: "receivedMessages", confBtnDisabled: "confBtnDisabled", confState: "confState" }, outputs: { transfer: "transfer", monitor: "monitor", message: "message", conference: "conference" }, decls: 13, vars: 7, consts: [[1, "row"], [1, "btns-panel"], ["id", "transfer-call", 1, "btn", "btn-fill", "btn-normal", "phone-ctrlbtn", 3, "disabled", "click"], [1, "btn", "btn-fill", "btn-normal", "phone-ctrlbtn", 3, "disabled", "click"], ["id", "conf-call", 1, "btn", "btn-fill", "btn-normal", "phone-ctrlbtn", 3, "disabled", "click"], ["class", " received-number", 4, "ngIf"], [1, "received-number"]], template: function MiscControlComponent_Template(rf, ctx) { if (rf & 1) {
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](0, "div", 0);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](1, "div", 1);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](2, "button", 2);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_2_listener() { return ctx.onMakeTransferA(); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_2_listener() { return ctx.onMakeTransfer(); });
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](3);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](4, "button", 3);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_4_listener() { return ctx.onMakeTransferB(); });
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](5);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](6, "button", 4);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_6_listener() { return ctx.onDialMonitor(); });
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](7, "Monitor");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_4_listener() { return ctx.onDialMonitor(); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](5, "Monitor");
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](8, "div", 0);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](9, "div", 1);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](6, "div", 0);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](7, "div", 1);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](8, "button", 3);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_8_listener() { return ctx.onMessage(); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](9, "Message");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](10, "button", 4);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_10_listener() { return ctx.onMessage(); });
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](11, "Message");
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementStart"](12, "button", 5);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_12_listener() { return ctx.onMakeConference(); });
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](13);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵlistener"]("click", function MiscControlComponent_Template_button_click_10_listener() { return ctx.onMakeConference(); });
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtext"](11);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵelementEnd"]();
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtemplate"](14, MiscControlComponent_div_14_Template, 3, 1, "div", 6);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtemplate"](12, MiscControlComponent_div_12_Template, 3, 1, "div", 5);
     } if (rf & 2) {
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](2);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("disabled", ctx.axferBtnDisabled);
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("disabled", ctx.xferBtnDisabled);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](1);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtextInterpolate"](ctx.transferStateA ? "Complete X-fer" : "Attended X-fer");
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](1);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("disabled", ctx.bxferBtnDisabled);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](1);
-        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtextInterpolate"](ctx.transferStateB ? "Complete X-fer" : "Blind X-fer");
+        _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵtextInterpolate"](ctx.transferState ? "Complete X-fer" : "X-fer");
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](1);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵproperty"]("disabled", ctx.monitorBtnDisabled);
         _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵadvance"](4);
@@ -3609,9 +4383,7 @@ MiscControlComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdef
                 templateUrl: './misc-control.component.html',
                 styleUrls: ['./misc-control.component.scss']
             }]
-    }], function () { return []; }, { transferA: [{
-            type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"]
-        }], transferB: [{
+    }], function () { return []; }, { transfer: [{
             type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"]
         }], monitor: [{
             type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"]
@@ -3619,13 +4391,9 @@ MiscControlComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdef
             type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"]
         }], conference: [{
             type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Output"]
-        }], axferBtnDisabled: [{
+        }], xferBtnDisabled: [{
             type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"]
-        }], bxferBtnDisabled: [{
-            type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"]
-        }], transferStateA: [{
-            type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"]
-        }], transferStateB: [{
+        }], transferState: [{
             type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"]
         }], monitorBtnDisabled: [{
             type: _angular_core__WEBPACK_IMPORTED_MODULE_0__["Input"]
@@ -3666,9 +4434,9 @@ __webpack_require__.r(__webpack_exports__);
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "AppComponent", function() { return AppComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _components_popup_phone_popup_phone_component__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./components/popup-phone/popup-phone.component */ "5iaO");
-/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "tyNb");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/router */ "iInd");
 
 
 
@@ -3709,16 +4477,16 @@ AppComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineCompo
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MessagePanelComponent", function() { return MessagePanelComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/ui-utils */ "vQMo");
 /* harmony import */ var _services_pbxcontrol_service__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../../services/pbxcontrol.service */ "mH+t");
-/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/forms */ "3Pt+");
-/* harmony import */ var _angular_material_icon__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/material/icon */ "NFeN");
-/* harmony import */ var _angular_material_button__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/button */ "bTqV");
-/* harmony import */ var _angular_material_form_field__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/form-field */ "kmnG");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/common */ "ofXK");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/forms */ "s7LF");
+/* harmony import */ var _angular_material_icon__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/material/icon */ "Tj54");
+/* harmony import */ var _angular_material_button__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/button */ "Dxy4");
+/* harmony import */ var _angular_material_form_field__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/form-field */ "Q2Ze");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/common */ "SVse");
 /* harmony import */ var ng_click_outside__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ng-click-outside */ "Hicy");
-/* harmony import */ var _angular_material_menu__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material/menu */ "STbY");
+/* harmony import */ var _angular_material_menu__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material/menu */ "rJgo");
 
 
 
@@ -4171,26 +4939,28 @@ const getPhoneUser = (state) => state.user;
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "AppModule", function() { return AppModule; });
-/* harmony import */ var _angular_platform_browser__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/platform-browser */ "jhN1");
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_platform_browser__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/platform-browser */ "cUpR");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _app_routing_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./app-routing.module */ "vY5A");
 /* harmony import */ var _app_component__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ./app.component */ "Sy1n");
-/* harmony import */ var _ngrx_store__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @ngrx/store */ "l7P3");
-/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/common/http */ "tk/3");
-/* harmony import */ var _ngrx_effects__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @ngrx/effects */ "9jGm");
+/* harmony import */ var _ngrx_store__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @ngrx/store */ "tqRt");
+/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/common/http */ "IheW");
+/* harmony import */ var _ngrx_effects__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @ngrx/effects */ "7bNT");
 /* harmony import */ var _reducers__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ./reducers */ "IGZg");
 /* harmony import */ var _effects__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ./effects */ "h6ZN");
-/* harmony import */ var _angular_platform_browser_animations__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/platform-browser/animations */ "R1ws");
-/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @angular/forms */ "3Pt+");
+/* harmony import */ var _angular_platform_browser_animations__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/platform-browser/animations */ "omvX");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_10__ = __webpack_require__(/*! @angular/forms */ "s7LF");
 /* harmony import */ var _material_module__WEBPACK_IMPORTED_MODULE_11__ = __webpack_require__(/*! ./material.module */ "vvyD");
 /* harmony import */ var ng_click_outside__WEBPACK_IMPORTED_MODULE_12__ = __webpack_require__(/*! ng-click-outside */ "Hicy");
-/* harmony import */ var _components_line_info_line_info_component__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ./components/line-info/line-info.component */ "hOYA");
-/* harmony import */ var _components_phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ./components/phone-control/phone-control.component */ "4QAd");
-/* harmony import */ var _components_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./components/user-info/user-info.component */ "hrvI");
-/* harmony import */ var _components_dial_pad_dial_pad_component__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./components/dial-pad/dial-pad.component */ "kXkJ");
-/* harmony import */ var _components_misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./components/misc-control/misc-control.component */ "QBJJ");
-/* harmony import */ var _components_message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./components/message-panel/message-panel.component */ "T66i");
-/* harmony import */ var _components_popup_phone_popup_phone_component__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./components/popup-phone/popup-phone.component */ "5iaO");
+/* harmony import */ var _components_phone_panel_phone_panel_component__WEBPACK_IMPORTED_MODULE_13__ = __webpack_require__(/*! ./components/phone-panel/phone-panel.component */ "Bkfa");
+/* harmony import */ var _components_line_info_line_info_component__WEBPACK_IMPORTED_MODULE_14__ = __webpack_require__(/*! ./components/line-info/line-info.component */ "hOYA");
+/* harmony import */ var _components_phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_15__ = __webpack_require__(/*! ./components/phone-control/phone-control.component */ "4QAd");
+/* harmony import */ var _components_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_16__ = __webpack_require__(/*! ./components/user-info/user-info.component */ "hrvI");
+/* harmony import */ var _components_dial_pad_dial_pad_component__WEBPACK_IMPORTED_MODULE_17__ = __webpack_require__(/*! ./components/dial-pad/dial-pad.component */ "kXkJ");
+/* harmony import */ var _components_misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_18__ = __webpack_require__(/*! ./components/misc-control/misc-control.component */ "QBJJ");
+/* harmony import */ var _components_message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_19__ = __webpack_require__(/*! ./components/message-panel/message-panel.component */ "T66i");
+/* harmony import */ var _components_popup_phone_popup_phone_component__WEBPACK_IMPORTED_MODULE_20__ = __webpack_require__(/*! ./components/popup-phone/popup-phone.component */ "5iaO");
+
 
 
 
@@ -4229,13 +4999,14 @@ AppModule.ɵinj = _angular_core__WEBPACK_IMPORTED_MODULE_1__["ɵɵdefineInjector
             ng_click_outside__WEBPACK_IMPORTED_MODULE_12__["ClickOutsideModule"],
         ]] });
 (function () { (typeof ngJitMode === "undefined" || ngJitMode) && _angular_core__WEBPACK_IMPORTED_MODULE_1__["ɵɵsetNgModuleScope"](AppModule, { declarations: [_app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"],
-        _components_line_info_line_info_component__WEBPACK_IMPORTED_MODULE_13__["LineInfoComponent"],
-        _components_phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_14__["PhoneControlComponent"],
-        _components_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_15__["UserInfoComponent"],
-        _components_dial_pad_dial_pad_component__WEBPACK_IMPORTED_MODULE_16__["DialPadComponent"],
-        _components_misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_17__["MiscControlComponent"],
-        _components_message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_18__["MessagePanelComponent"],
-        _components_popup_phone_popup_phone_component__WEBPACK_IMPORTED_MODULE_19__["PopupPhoneComponent"]], imports: [_angular_platform_browser__WEBPACK_IMPORTED_MODULE_0__["BrowserModule"],
+        _components_phone_panel_phone_panel_component__WEBPACK_IMPORTED_MODULE_13__["PhonePanelComponent"],
+        _components_line_info_line_info_component__WEBPACK_IMPORTED_MODULE_14__["LineInfoComponent"],
+        _components_phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_15__["PhoneControlComponent"],
+        _components_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_16__["UserInfoComponent"],
+        _components_dial_pad_dial_pad_component__WEBPACK_IMPORTED_MODULE_17__["DialPadComponent"],
+        _components_misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_18__["MiscControlComponent"],
+        _components_message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_19__["MessagePanelComponent"],
+        _components_popup_phone_popup_phone_component__WEBPACK_IMPORTED_MODULE_20__["PopupPhoneComponent"]], imports: [_angular_platform_browser__WEBPACK_IMPORTED_MODULE_0__["BrowserModule"],
         _app_routing_module__WEBPACK_IMPORTED_MODULE_2__["AppRoutingModule"],
         _angular_common_http__WEBPACK_IMPORTED_MODULE_5__["HttpClientModule"], _ngrx_store__WEBPACK_IMPORTED_MODULE_4__["StoreRootModule"], _ngrx_effects__WEBPACK_IMPORTED_MODULE_6__["EffectsRootModule"], _angular_platform_browser_animations__WEBPACK_IMPORTED_MODULE_9__["BrowserAnimationsModule"],
         _angular_forms__WEBPACK_IMPORTED_MODULE_10__["FormsModule"],
@@ -4246,13 +5017,14 @@ AppModule.ɵinj = _angular_core__WEBPACK_IMPORTED_MODULE_1__["ɵɵdefineInjector
         args: [{
                 declarations: [
                     _app_component__WEBPACK_IMPORTED_MODULE_3__["AppComponent"],
-                    _components_line_info_line_info_component__WEBPACK_IMPORTED_MODULE_13__["LineInfoComponent"],
-                    _components_phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_14__["PhoneControlComponent"],
-                    _components_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_15__["UserInfoComponent"],
-                    _components_dial_pad_dial_pad_component__WEBPACK_IMPORTED_MODULE_16__["DialPadComponent"],
-                    _components_misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_17__["MiscControlComponent"],
-                    _components_message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_18__["MessagePanelComponent"],
-                    _components_popup_phone_popup_phone_component__WEBPACK_IMPORTED_MODULE_19__["PopupPhoneComponent"],
+                    _components_phone_panel_phone_panel_component__WEBPACK_IMPORTED_MODULE_13__["PhonePanelComponent"],
+                    _components_line_info_line_info_component__WEBPACK_IMPORTED_MODULE_14__["LineInfoComponent"],
+                    _components_phone_control_phone_control_component__WEBPACK_IMPORTED_MODULE_15__["PhoneControlComponent"],
+                    _components_user_info_user_info_component__WEBPACK_IMPORTED_MODULE_16__["UserInfoComponent"],
+                    _components_dial_pad_dial_pad_component__WEBPACK_IMPORTED_MODULE_17__["DialPadComponent"],
+                    _components_misc_control_misc_control_component__WEBPACK_IMPORTED_MODULE_18__["MiscControlComponent"],
+                    _components_message_panel_message_panel_component__WEBPACK_IMPORTED_MODULE_19__["MessagePanelComponent"],
+                    _components_popup_phone_popup_phone_component__WEBPACK_IMPORTED_MODULE_20__["PopupPhoneComponent"],
                 ],
                 imports: [
                     _angular_platform_browser__WEBPACK_IMPORTED_MODULE_0__["BrowserModule"],
@@ -4314,14 +5086,14 @@ const effects = [_pbxcontrol_effects__WEBPACK_IMPORTED_MODULE_0__["PbxControlEff
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "LineInfoComponent", function() { return LineInfoComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/ui-utils */ "vQMo");
-/* harmony import */ var _angular_material_progress_bar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/material/progress-bar */ "bv9b");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/common */ "ofXK");
-/* harmony import */ var _angular_material_radio__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/material/radio */ "QibW");
-/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/forms */ "3Pt+");
+/* harmony import */ var _angular_material_progress_bar__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/material/progress-bar */ "BTe0");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/common */ "SVse");
+/* harmony import */ var _angular_material_radio__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/material/radio */ "zQhy");
+/* harmony import */ var _angular_forms__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/forms */ "s7LF");
 /* harmony import */ var ng_click_outside__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ng-click-outside */ "Hicy");
-/* harmony import */ var _angular_material_slider__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/material/slider */ "5RNC");
+/* harmony import */ var _angular_material_slider__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/material/slider */ "mPVK");
 
 
 
@@ -4470,7 +5242,7 @@ LineInfoComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefine
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "UserInfoComponent", function() { return UserInfoComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var src_app_utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! src/app/utilities/ui-utils */ "vQMo");
 
 
@@ -4553,10 +5325,10 @@ UserInfoComponent.ɵcmp = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefine
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "DialPadComponent", function() { return DialPadComponent; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _utilities_ui_utils__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ../../utilities/ui-utils */ "vQMo");
 /* harmony import */ var ng_click_outside__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ng-click-outside */ "Hicy");
-/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/common */ "ofXK");
+/* harmony import */ var _angular_common__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/common */ "SVse");
 
 
 
@@ -4840,8 +5612,8 @@ class LoadPhoneContactsFailer {
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "DndState", function() { return DndState; });
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "PbxControlService", function() { return PbxControlService; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
-/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common/http */ "tk/3");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
+/* harmony import */ var _angular_common_http__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/common/http */ "IheW");
 /* harmony import */ var _actions_phonecontacts_actions__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ../actions/phonecontacts.actions */ "leLN");
 /* harmony import */ var _actions_phoneuser_actions__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! ../actions/phoneuser.actions */ "7qFf");
 /* harmony import */ var _actions_messagehistories_actions__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! ../actions/messagehistories.actions */ "0ZPA");
@@ -4849,7 +5621,7 @@ __webpack_require__.r(__webpack_exports__);
 /* harmony import */ var _actions_phonestate_actions__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! ../actions/phonestate.actions */ "H+lm");
 /* harmony import */ var _reducers__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! ../reducers */ "IGZg");
 /* harmony import */ var _environments_environment__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! ../../environments/environment */ "AytR");
-/* harmony import */ var _ngrx_store__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @ngrx/store */ "l7P3");
+/* harmony import */ var _ngrx_store__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @ngrx/store */ "tqRt");
 
 
 
@@ -5371,8 +6143,8 @@ function getButton(id) {
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "AppRoutingModule", function() { return AppRoutingModule; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
-/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/router */ "tyNb");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
+/* harmony import */ var _angular_router__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/router */ "iInd");
 
 
 
@@ -5404,16 +6176,16 @@ AppRoutingModule.ɵinj = _angular_core__WEBPACK_IMPORTED_MODULE_0__["ɵɵdefineI
 "use strict";
 __webpack_require__.r(__webpack_exports__);
 /* harmony export (binding) */ __webpack_require__.d(__webpack_exports__, "MaterialModule", function() { return MaterialModule; });
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
-/* harmony import */ var _angular_material_radio__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/material/radio */ "QibW");
-/* harmony import */ var _angular_material_slider__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/material/slider */ "5RNC");
-/* harmony import */ var _angular_material_progress_bar__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/material/progress-bar */ "bv9b");
-/* harmony import */ var _angular_material_icon__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/material/icon */ "NFeN");
-/* harmony import */ var _angular_material_form_field__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/form-field */ "kmnG");
-/* harmony import */ var _angular_material_input__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/input */ "qFsG");
-/* harmony import */ var _angular_material_button__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/material/button */ "bTqV");
-/* harmony import */ var _angular_material_divider__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @angular/material/divider */ "f0Cb");
-/* harmony import */ var _angular_material_menu__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material/menu */ "STbY");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
+/* harmony import */ var _angular_material_radio__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! @angular/material/radio */ "zQhy");
+/* harmony import */ var _angular_material_slider__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! @angular/material/slider */ "mPVK");
+/* harmony import */ var _angular_material_progress_bar__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/material/progress-bar */ "BTe0");
+/* harmony import */ var _angular_material_icon__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(/*! @angular/material/icon */ "Tj54");
+/* harmony import */ var _angular_material_form_field__WEBPACK_IMPORTED_MODULE_5__ = __webpack_require__(/*! @angular/material/form-field */ "Q2Ze");
+/* harmony import */ var _angular_material_input__WEBPACK_IMPORTED_MODULE_6__ = __webpack_require__(/*! @angular/material/input */ "e6WT");
+/* harmony import */ var _angular_material_button__WEBPACK_IMPORTED_MODULE_7__ = __webpack_require__(/*! @angular/material/button */ "Dxy4");
+/* harmony import */ var _angular_material_divider__WEBPACK_IMPORTED_MODULE_8__ = __webpack_require__(/*! @angular/material/divider */ "BSbQ");
+/* harmony import */ var _angular_material_menu__WEBPACK_IMPORTED_MODULE_9__ = __webpack_require__(/*! @angular/material/menu */ "rJgo");
 
 
 
@@ -5518,10 +6290,10 @@ __webpack_require__.r(__webpack_exports__);
 
 "use strict";
 __webpack_require__.r(__webpack_exports__);
-/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "fXoL");
+/* harmony import */ var _angular_core__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(/*! @angular/core */ "8Y7J");
 /* harmony import */ var _environments_environment__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(/*! ./environments/environment */ "AytR");
 /* harmony import */ var _app_app_module__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(/*! ./app/app.module */ "ZAI4");
-/* harmony import */ var _angular_platform_browser__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/platform-browser */ "jhN1");
+/* harmony import */ var _angular_platform_browser__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(/*! @angular/platform-browser */ "cUpR");
 
 
 
