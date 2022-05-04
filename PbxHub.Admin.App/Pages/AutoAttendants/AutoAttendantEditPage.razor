@@ -99,6 +99,9 @@
     {
         IsProcessing = true;
         ToolTips = (ToolTipService.GetToolTipsByCategory("AutoAttendants")).ToList();
+        
+        GetClientInfo();
+
         base.OnInitialized();
     }
 
@@ -260,8 +263,7 @@
             var response = IsEditPage
                 ? await AutoAttendantsService.GetAutoAttendantAsync(Id)
                 : await AutoAttendantsService.GetTemplateAutoAttendantAsync(ClientId);
-
-            GetClientInfo();
+            
             await GetDefaults();            
 
             if (!response.Succeeded)
