@@ -14,7 +14,7 @@ using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
-    public class AddEditCampaignBase : ComponentBase
+    public partial class AddEditCampaignComponent
     {
         [CascadingParameter]
         public MainLayout Layout { get; set; }
@@ -29,9 +29,9 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         [Inject] private ICampaignService CampaignService { get; set; }
         public AddEditCampaignCommand AddEditModel { get; set; } = new();
 
-        protected bool IsLoading = true;
-        protected MudForm Form { get; set; }
-        protected readonly AddEditCampaignValidator AddEditCampaignValidator = new();
+        private bool IsLoading = true;
+        private MudForm Form { get; set; }
+        private readonly AddEditCampaignValidator AddEditCampaignValidator = new();
         private static DialogOptions DefaultDialogOptions =>  new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
         
         protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -71,7 +71,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             await InvokeAsync(StateHasChanged);
         }
 
-        protected async Task OnSubmitHandler()
+        private async Task OnSubmitHandler()
         {
             await Form.Validate();
             if (!Form.IsValid) return;
@@ -101,13 +101,13 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             await InvokeAsync(StateHasChanged);
         }
 
-        protected Task OnCancelHandler()
+        private Task OnCancelHandler()
         {
             Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/");
             return Task.CompletedTask;
         }
 
-        protected async Task OnSelectSoundFile()
+        private async Task OnSelectSoundFile()
         {
             var parameters = new DialogParameters
                 { ["ClientId"] = AddEditModel.ClientId, ["CurrentSound"] = AddEditModel.SoundFile?.soundId };
@@ -119,7 +119,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             AddEditModel.SoundFile = (GreetingSound)result.Data;
         }
 
-        protected async Task OnSelectCallerIdPool()
+        private async Task OnSelectCallerIdPool()
         {
             var callerIdPoolIds = new List<int>();
             if (AddEditModel.CallerIdPool != null)
@@ -137,7 +137,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             AddEditModel.CallerIdPool = (CallerIdPool)result.Data;
         }
 
-        protected async Task OnSelectQueue()
+        private async Task OnSelectQueue()
         {
             var queueIds = new List<int>();
             if (AddEditModel.Queue != null)

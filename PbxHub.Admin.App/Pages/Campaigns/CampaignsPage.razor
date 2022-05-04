@@ -1,6 +1,5 @@
 ﻿@page "/client/{ClientId:int}/campaigns"
 @using PbxHub.Common.Campaigns
-@inherits CampaignBase
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
@@ -12,12 +11,12 @@
         <MudDivider DividerType="DividerType.FullWidth" Class="separate-line"/>
     </MudItem>
     <MudItem xs="12" Class="sub-content">
-        <MudDrawer @bind-Open="@ShowFilters" Anchor="Anchor.End" Elevation="1" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary">
+        <MudDrawer @bind-Open="@_showFilters" Anchor="Anchor.End" Elevation="1" ClipMode="DrawerClipMode.Always" Variant="@DrawerVariant.Temporary">
             <MudDrawerHeader>
                 <MudText Typo="Typo.h6">Filters</MudText>
             </MudDrawerHeader>
-            <MudCheckBox T="bool?" Checked="@ShowCompleted" CheckedChanged="@(HandleShowCompletedCheckedChanged)" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
-            <MudCheckBox T="bool?" Checked="@ShowArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
+            <MudCheckBox T="bool?" Checked="@_showCompleted" CheckedChanged="@(HandleShowCompletedCheckedChanged)" Label="Show Completed" Color="Color.Primary"></MudCheckBox>
+            <MudCheckBox T="bool?" Checked="@_showArchived" CheckedChanged="@(HandleShowArchivedCheckedChanged)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
             <div Class="d-flex justify-space-around">
                 <MudButton StartIcon="@Icons.Filled.Undo" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small" OnClick="@(OnResetFilters)">Reset</MudButton>
                 <MudButton StartIcon="@Icons.Filled.Clear" Color="Color.Info" Variant="Variant.Outlined" Size="Size.Small" OnClick="@(OnShowFilters)">Close</MudButton>
@@ -39,8 +38,8 @@
         <MudTable FixedHeader="true" RowsPerPage="5"
                   Breakpoint="Breakpoint.Sm"
                   Virtualize="true"
-                  Loading="@IsLoading"
-                  ServerData="@(new Func<TableState, Task<TableData<Campaign>>>(ServerReload))" @ref="Table">
+                  Loading="@_isLoading"
+                  ServerData="@(new Func<TableState, Task<TableData<Campaign>>>(ServerReload))" @ref="_table">
             
             <HeaderContent>
                 <MudTh>Name</MudTh>
@@ -92,7 +91,7 @@
                 <MudText>Loading...</MudText>
             </LoadingContent>
             <PagerContent>
-                <MudTablePager PageSizeOptions="@PageSizeOptions"/>
+                <MudTablePager PageSizeOptions="@_pageSizeOptions"/>
             </PagerContent>
         </MudTable>
 

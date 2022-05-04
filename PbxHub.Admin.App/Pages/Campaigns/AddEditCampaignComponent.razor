@@ -4,7 +4,6 @@
 @page "/client/{ClientId:int}/campaigns/new"
 @page "/client/{ClientId:int}/campaigns/{campaignId:int}"
 
-@inherits AddEditCampaignBase
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
