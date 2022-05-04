@@ -106,7 +106,7 @@
     {
         if (firstRender)
         {
-            await InitAttendantModel();
+            await InitAttendantModel();            
             IsProcessing = false;
             StateHasChanged();
         }
@@ -255,14 +255,14 @@
 
     private async Task InitAttendantModel()
     {
-        IsProcessing = true;
         try
         {
             var response = IsEditPage
                 ? await AutoAttendantsService.GetAutoAttendantAsync(Id)
                 : await AutoAttendantsService.GetTemplateAutoAttendantAsync(ClientId);
 
-            await GetDefaults();
+            GetClientInfo();
+            await GetDefaults();            
 
             if (!response.Succeeded)
             {
@@ -288,7 +288,6 @@
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private async Task GetDefaults()
