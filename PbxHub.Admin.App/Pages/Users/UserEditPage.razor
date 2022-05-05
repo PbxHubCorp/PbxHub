@@ -144,6 +144,7 @@
                                                Dense="true" Margin="Margin.Dense"
                                                Variant="Variant.Outlined"
                                                ValueChanged="@((v) => OnLicenseChangedHandler(v))"
+                                               Validation="@(new Func<string, string>(ValidateLevel))"
                                                Value="UserModel.licenseTypeName">
                                         @foreach (var type in LicenseTypes)
                                         {
