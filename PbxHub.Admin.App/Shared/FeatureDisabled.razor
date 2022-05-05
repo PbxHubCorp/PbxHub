@@ -12,7 +12,7 @@
     <MudItem xs="12">
         <div id="colorlib-notfound">
             <div class="colorlib-notfound">
-                <MudText Typo="Typo.h3" Class="colorlib_404_customizer_page_heading">Feature Not Enabled</MudText>
+                <MudText Typo="Typo.h3" Class="colorlib_404_customizer_page_heading">@_heading</MudText>
                 <MudText Typo="Typo.h2" Class="colorlib_404_customizer_content">@_supportText</MudText>
             </div>
         </div>
@@ -21,14 +21,13 @@
 
 @code
 {
-    [Parameter]
-    public string Info { get; set; }
 
     [Inject]
     NavigationManager Nav { get; set; }
 
+    private string _heading = "Feature Not Enabled";
     private string _supportText = "Please contact support to see what permissions are needed to access this feature!";
-
+    
     private void GotoHome()
     {
         Nav.NavigateTo($"{Nav.BaseUri}");
