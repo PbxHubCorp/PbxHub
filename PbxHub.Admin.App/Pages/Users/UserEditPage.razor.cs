@@ -19,6 +19,7 @@ using PbxHub.Common.Queues;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.Clients;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Pages.Users
 {
@@ -59,6 +60,10 @@ namespace PbxHub.Admin.App.Pages.Users
         private List<ToolTip> ToolTips { get; set; }
         private Client _client = new();
 
+        private int _topUserCount = 0;
+        private int _midUserCount = 0;
+        private int _lowUserCount = 0;
+
         private string GetToolTip(string name)
         {
             if (ToolTips == null)
@@ -82,6 +87,7 @@ namespace PbxHub.Admin.App.Pages.Users
         {
             IsProcessing = true;
             ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
+
             base.OnInitialized();
         }
 
@@ -95,6 +101,7 @@ namespace PbxHub.Admin.App.Pages.Users
                     AuthLevels = await AuthService.GetAuthLevelsAsync();
                     DestinationTypes = (await UsersService.GetCallForwardDestinationTypes()).Data;
                     _client = (await ClientsService.GetClientAsync(ClientId)).Data;
+                    await GetUsersPerLevel(ClientId);
                     await InitUser();
                 }
                 catch (Exception ex)
@@ -105,6 +112,15 @@ namespace PbxHub.Admin.App.Pages.Users
                 IsProcessing = false;
                 StateHasChanged();
             }
+        }
+
+        private async Task GetUsersPerLevel(int clientId)
+        {
+            List<User> users = (await ClientsService.GetUsersAsync(clientId, ListParameters.Indeterminate())).Data;
+
+            _topUserCount = users.FindAll(x => x.licenseLevel == LicenseLevel.TopLevel).Count();
+            _midUserCount = users.FindAll(x => x.licenseLevel == LicenseLevel.MidLevel).Count();
+            _lowUserCount = users.FindAll(x => x.licenseLevel == LicenseLevel.LowLevel).Count();
         }
 
         private void OnShowPassword()
@@ -404,8 +420,14 @@ namespace PbxHub.Admin.App.Pages.Users
         private async Task OnSaveHandler()
         {
             await form.Validate();
+
             if (ValidSuccess)
             {
+                if (!IsEditPage)
+                {
+                    
+                }
+
                 IsProcessing = true;
                 try
                 {
@@ -476,6 +498,31 @@ namespace PbxHub.Admin.App.Pages.Users
         private void OnSendMailHandler()
         {
 
+        }
+
+        private string ValidateLevel(string type)
+        {
+            if (IsEditPage)
+            {
+                return null;
+            }
+
+            LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), type);
+
+            if (level == LicenseLevel.TopLevel && _client.advancedUsers > _topUserCount)
+            {
+                return null;
+            }
+            else if (level == LicenseLevel.MidLevel && _client.midLevelUsers > _midUserCount)
+            {
+                return null;
+            }
+            else if (level == LicenseLevel.LowLevel && _client.basicLevelUsers > _lowUserCount)
+            {
+                return null;
+            }
+
+            return "Can't create the user with this level because the count reached to limit.";
         }
     }
 }
