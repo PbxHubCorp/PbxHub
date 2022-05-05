@@ -1,11 +1,9 @@
 ﻿using Microsoft.AspNetCore.Components;
-using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using MudBlazor;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.ToolTip;
-using PbxHub.Common.Shared;
 using PbxHub.Shared;
 
 namespace PbxHub.Admin.Components.AutoAttendants
@@ -45,7 +43,7 @@ namespace PbxHub.Admin.Components.AutoAttendants
 
         private async Task<TableData<DigitRoute>> Reload(TableState state)
         {
-            await OnReloadTable.InvokeAsync(new ListParameters());
+            await OnReloadTable.InvokeAsync(ListParameters.Indeterminate());
             return new TableData<DigitRoute> { TotalItems = TotalItems, Items = DigitRoutes };
         }
 
