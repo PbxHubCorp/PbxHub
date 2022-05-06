@@ -125,6 +125,11 @@ namespace PbxHubApi.Services
         {
             try
             {
+                if (await CheckLevelCounts(clientId, phoneUserDto.LicenseType) == false)
+                {
+                    return null;
+                }
+
                 if (phoneUserDto.AuthLevel < 1 || phoneUserDto.AuthLevel > 4)
                 {
                     phoneUserDto.AuthLevel = 4;
@@ -261,6 +266,60 @@ namespace PbxHubApi.Services
             {
                 return null;
             }
+        }
+
+        private async Task<bool> CheckLevelCounts(int clientId, LicenseType licenseType)
+        {
+            var _client = await _context.Clients
+                .Where(x => x.ClientId == clientId)
+                .FirstOrDefaultAsync();
+
+            int lowLevelCount = _client.BasicLevelUsers;
+            int midLevelCount = _client.MidLevelUsers;
+            int topLevelCount = _client.AdvancedUsers;
+
+            var pUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.Archive == false && x.ClientId == clientId )
+                .ToListAsync();
+
+            int curLowLevelCount = pUsers.FindAll(x => x.LicenseType == 3).Count();
+            int curMidLevelCount = pUsers.FindAll(x => x.LicenseType == 2).Count();
+            int curTopLevelCount = pUsers.FindAll(x => x.LicenseType == 1).Count();
+
+            bool ret = false;
+
+
+            if (licenseType != null && licenseType.id == 0)
+            {
+                licenseType.id = 3;
+            }
+            else
+            {
+                licenseType = new LicenseType
+                {
+                    id = 3
+                };
+            }
+
+            if (licenseType.id == 1 && curTopLevelCount < topLevelCount)
+            {
+                ret = true;
+            } 
+            else if (licenseType.id == 2 && curMidLevelCount < midLevelCount)
+            {
+                ret = true;
+            }
+            else if (licenseType.id == 3 && curLowLevelCount < lowLevelCount)
+            {
+                ret = true;
+            }
+            else
+            {
+                ret = false;
+            }
+
+            return ret;
         }
 
         private async Task<bool> ProcessCallForwarding(UserDto phoneUserDto, PhoneUser phoneUser)
