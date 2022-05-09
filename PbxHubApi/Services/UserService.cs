@@ -287,9 +287,6 @@ namespace PbxHubApi.Services
             int curMidLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.MidLevel).Count();
             int curTopLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.TopLevel).Count();
 
-            bool ret = false;
-
-
             if (licenseType != null && licenseType.id == 0)
             {
                 licenseType.id = (int)LicenseLevel.LowLevel;
@@ -304,22 +301,20 @@ namespace PbxHubApi.Services
 
             if (licenseType.id == (int)LicenseLevel.TopLevel && curTopLevelCount < topLevelCount)
             {
-                ret = true;
-            } 
-            else if (licenseType.id == (int)LicenseLevel.MidLevel && curMidLevelCount < midLevelCount)
-            {
-                ret = true;
-            }
-            else if (licenseType.id == (int)LicenseLevel.LowLevel && curLowLevelCount < lowLevelCount)
-            {
-                ret = true;
-            }
-            else
-            {
-                ret = false;
+                return true;
             }
 
-            return ret;
+            if (licenseType.id == (int)LicenseLevel.MidLevel && curMidLevelCount < midLevelCount)
+            {
+                return true;
+            }
+
+            if (licenseType.id == (int)LicenseLevel.LowLevel && curLowLevelCount < lowLevelCount)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         private async Task<bool> ProcessCallForwarding(UserDto phoneUserDto, PhoneUser phoneUser)
