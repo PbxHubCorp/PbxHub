@@ -423,11 +423,6 @@ namespace PbxHub.Admin.App.Pages.Users
 
             if (ValidSuccess)
             {
-                if (!IsEditPage)
-                {
-                    
-                }
-
                 IsProcessing = true;
                 try
                 {
@@ -507,22 +502,29 @@ namespace PbxHub.Admin.App.Pages.Users
                 return null;
             }
 
-            LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), type);
+            try
+            {
+                LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), type);
 
-            if (level == LicenseLevel.TopLevel && _client.advancedUsers > _topUserCount)
-            {
-                return null;
-            }
-            else if (level == LicenseLevel.MidLevel && _client.midLevelUsers > _midUserCount)
-            {
-                return null;
-            }
-            else if (level == LicenseLevel.LowLevel && _client.basicLevelUsers > _lowUserCount)
-            {
-                return null;
-            }
+                if (level == LicenseLevel.TopLevel && _client.advancedUsers > _topUserCount)
+                {
+                    return null;
+                }
+                else if (level == LicenseLevel.MidLevel && _client.midLevelUsers > _midUserCount)
+                {
+                    return null;
+                }
+                else if (level == LicenseLevel.LowLevel && _client.basicLevelUsers > _lowUserCount)
+                {
+                    return null;
+                }
 
-            return "Can't create the user with this level because the count reached to limit.";
+                return "Can't create the user with this level because the count reached to limit.";
+            }
+            catch (Exception)
+            {
+                return "License Type is required!";
+            }
         }
     }
 }
