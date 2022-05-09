@@ -283,34 +283,34 @@ namespace PbxHubApi.Services
                 .Where(x => x.Archive == false && x.ClientId == clientId )
                 .ToListAsync();
 
-            int curLowLevelCount = pUsers.FindAll(x => x.LicenseType == 3).Count();
-            int curMidLevelCount = pUsers.FindAll(x => x.LicenseType == 2).Count();
-            int curTopLevelCount = pUsers.FindAll(x => x.LicenseType == 1).Count();
+            int curLowLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.LowLevel).Count();
+            int curMidLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.MidLevel).Count();
+            int curTopLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.TopLevel).Count();
 
             bool ret = false;
 
 
             if (licenseType != null && licenseType.id == 0)
             {
-                licenseType.id = 3;
+                licenseType.id = (int)LicenseLevel.LowLevel;
             }
             else
             {
                 licenseType = new LicenseType
                 {
-                    id = 3
+                    id = (int)LicenseLevel.LowLevel
                 };
             }
 
-            if (licenseType.id == 1 && curTopLevelCount < topLevelCount)
+            if (licenseType.id == (int)LicenseLevel.TopLevel && curTopLevelCount < topLevelCount)
             {
                 ret = true;
             } 
-            else if (licenseType.id == 2 && curMidLevelCount < midLevelCount)
+            else if (licenseType.id == (int)LicenseLevel.MidLevel && curMidLevelCount < midLevelCount)
             {
                 ret = true;
             }
-            else if (licenseType.id == 3 && curLowLevelCount < lowLevelCount)
+            else if (licenseType.id == (int)LicenseLevel.LowLevel && curLowLevelCount < lowLevelCount)
             {
                 ret = true;
             }
