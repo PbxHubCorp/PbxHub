@@ -1,5 +1,6 @@
 ﻿@using PbxHub.Admin.App.Dialogs.Reporting
 @using PbxHub.Admin.Components.Reporting
+@using PbxHub.Common.Clients
 @using PbxHub.Common.Reporting
 @using PbxHub.Shared
 
@@ -7,11 +8,21 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
+@if (IsProcessing)
+{
+    <DataLoading/>
+    return;
+}
+    
+@if (!_isFeatureEnabled)
+{
+    <FeatureDisabled/>
+    return;
+}
+
+
+
 <MudGrid Class="sub-content">
-    @if (IsProcessing)
-    {
-        <DataLoading />
-    }
 
     <MudItem xs="12" sm="6" md="8">
         <MudGrid>
@@ -79,9 +90,13 @@
 
     [Inject] private NavigationManager Nav { get; set; }
 
+    [Inject] private IClientsService ClientsService { get; set; }
+
     [CascadingParameter] public MainLayout Layout { get; set; }
 
     [CascadingParameter] public Error Error { get; set; }
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationStateTask { get; set; }
 
     [Parameter] public int ClientId { get; set; }
 
@@ -93,11 +108,36 @@
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
     private List<ToolTip> ToolTips { get; set; }
+    private Client _client = new();
+    private bool _isFeatureEnabled;
 
-    protected override void OnParametersSet()
+    protected override async Task OnInitializedAsync()
     {
+        IsProcessing = true;
+        await GetClientInfoAsync();
         ToolTips = (ToolTipService.GetToolTipsByCategory("Reporting")).ToList();
-        base.OnParametersSet();
+        await base.OnInitializedAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var user = (await AuthenticationStateTask).User;
+        _isFeatureEnabled = FeaturePermissions.CanAccessReporting(IdentityHelpers.GetUserRole(user), _client);
+        IsProcessing = false;
+        StateHasChanged();
+    }
+
+    private async Task GetClientInfoAsync()
+    {
+        try
+        {
+            _client = (await ClientsService.GetClientAsync(ClientId)).Data;
+        }
+        catch (Exception e)
+        {
+            Error.ProcessError(e);
+        }
     }
 
     private void GotoNewReportURL()
@@ -107,7 +147,6 @@
 
     private async Task ReloadReportTable(ListParameters param)
     {
-        IsProcessing = true;
         try
         {
             var response = await ReportingService.GetReportsAsync(ClientId, param);
@@ -127,7 +166,6 @@
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private void EditReport(Report report)
@@ -188,7 +226,6 @@
 
     private async Task ReloadFilterTable(ListParameters param)
     {
-        IsProcessing = true;
         try
         {
             var response = await ReportingService.GetFiltersAsync(ClientId, param);
@@ -208,7 +245,6 @@
             await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
             Error.ProcessError(ex);
         }
-        IsProcessing = false;
     }
 
     private void EditFilter(Filter filter)
