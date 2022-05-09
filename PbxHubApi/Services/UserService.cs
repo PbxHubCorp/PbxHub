@@ -192,7 +192,7 @@ namespace PbxHubApi.Services
                 {
                     phoneUserDto.LicenseType.id = 3;
                 }
-                else
+                else if (phoneUserDto.LicenseType == null)
                 {
                     phoneUserDto.LicenseType = new LicenseType
                     {
@@ -290,8 +290,8 @@ namespace PbxHubApi.Services
             if (licenseType != null && licenseType.id == 0)
             {
                 licenseType.id = (int)LicenseLevel.LowLevel;
-            }
-            else
+            }            
+            else if (licenseType == null)
             {
                 licenseType = new LicenseType
                 {
