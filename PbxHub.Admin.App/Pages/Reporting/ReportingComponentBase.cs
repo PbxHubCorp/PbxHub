@@ -9,7 +9,7 @@ using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.App.Pages.Reporting;
 
-public class ReportingBase : ComponentBase
+public class ReportingComponentBase : ComponentBase
 {
     [CascadingParameter] protected Error Error { get; set; }
 

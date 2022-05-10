@@ -8,7 +8,7 @@
 @page "/{ClientId:int}/userstates/{Id:int}"
 @page "/{ClientId:int}/userstates/new/{FilterName}"
 
-@inherits ReportingBase;
+@inherits ReportingComponentBase;
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
