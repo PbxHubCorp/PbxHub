@@ -8,7 +8,21 @@
 @page "/{ClientId:int}/userstates/{Id:int}"
 @page "/{ClientId:int}/userstates/new/{FilterName}"
 
+@inherits ReportingBase;
+
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@if (IsProcessing)
+{
+    <DataLoading />
+    return;
+}
+
+@if (!IsFeatureEnabled)
+{
+    <FeatureDisabled/>
+    return;
+}
 
 <MudGrid>
     <MudItem xs="12">
@@ -28,10 +42,6 @@
     }
 
     <MudItem xs="12" Class="sub-content">
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
 
         <UserStateFilterEdit UserStateModel="@UserStateModel"
                              ToolTips="@ToolTips"
@@ -55,8 +65,6 @@
 
     [CascadingParameter] public MainLayout Layout { get; set; }
 
-    [CascadingParameter] public Error Error { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
     [Parameter] public int Id { get; set; }
@@ -79,6 +87,7 @@
     {
         if (firstRender)
         {
+            await AuthorizeFeature(ClientId);
             await InitUserStateModel();
             IsProcessing = false;
             StateHasChanged();
