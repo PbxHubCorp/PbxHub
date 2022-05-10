@@ -538,9 +538,12 @@ namespace PbxHubApi.Services
             {
                 var utoupdate = await _context.PhoneUsers.FindAsync(userId);
 
-                if (await CheckLevelCounts(utoupdate.ClientId.Value, phoneUserdto.LicenseType) == false)
+                if (phoneUserdto.LicenseType != null && utoupdate.LicenseType != phoneUserdto.LicenseType.id)
                 {
-                    return null;
+                    if (await CheckLevelCounts(utoupdate.ClientId.Value, phoneUserdto.LicenseType) == false)
+                    {
+                        return null;
+                    }
                 }
 
                 bool updateluser = false;
