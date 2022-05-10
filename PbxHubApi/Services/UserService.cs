@@ -537,6 +537,12 @@ namespace PbxHubApi.Services
             try
             {
                 var utoupdate = await _context.PhoneUsers.FindAsync(userId);
+
+                if (await CheckLevelCounts(utoupdate.ClientId.Value, phoneUserdto.LicenseType) == false)
+                {
+                    return null;
+                }
+
                 bool updateluser = false;
                 var lusertoupdate = await _context.LoginUsers
                     .Where(x => x.UserId == userId)

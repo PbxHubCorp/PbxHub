@@ -63,6 +63,7 @@ namespace PbxHub.Admin.App.Pages.Users
         private int _topUserCount = 0;
         private int _midUserCount = 0;
         private int _lowUserCount = 0;
+        private LicenseLevel _currentLevel = LicenseLevel.None;
 
         private string GetToolTip(string name)
         {
@@ -143,7 +144,7 @@ namespace PbxHub.Admin.App.Pages.Users
         {
             LicenseType type = LicenseTypes.Find(x => x.name == value);
             LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), value);
-            
+
             if (level == LicenseLevel.LowLevel)
             {
                 var scopedCache = UserModel;
@@ -169,6 +170,22 @@ namespace PbxHub.Admin.App.Pages.Users
                 UserModel.voiceMail = false;
                 UserModel.followMe = false;
                 UserModel.dndAllowed = false;
+            }
+
+            if (IsEditPage && level != _currentLevel)
+            {
+                if (_currentLevel == LicenseLevel.TopLevel)
+                {
+                    _topUserCount--;
+                }
+                if (_currentLevel == LicenseLevel.MidLevel)
+                {
+                    _midUserCount--;
+                }
+                if (_currentLevel == LicenseLevel.LowLevel)
+                {
+                    _lowUserCount--;
+                }
             }
 
             UserModel.licenseType = type;
@@ -202,6 +219,8 @@ namespace PbxHub.Admin.App.Pages.Users
             {
                 UserModel.licenseType = new LicenseType();
             }
+
+            _currentLevel = UserModel.licenseLevel;
         }
 
         private void GotoList()
@@ -497,11 +516,6 @@ namespace PbxHub.Admin.App.Pages.Users
 
         private string ValidateLevel(string type)
         {
-            if (IsEditPage)
-            {
-                return null;
-            }
-
             try
             {
                 LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), type);
