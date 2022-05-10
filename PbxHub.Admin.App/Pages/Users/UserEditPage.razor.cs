@@ -172,22 +172,6 @@ namespace PbxHub.Admin.App.Pages.Users
                 UserModel.dndAllowed = false;
             }
 
-            if (IsEditPage && level != _currentLevel)
-            {
-                if (_currentLevel == LicenseLevel.TopLevel)
-                {
-                    _topUserCount--;
-                }
-                if (_currentLevel == LicenseLevel.MidLevel)
-                {
-                    _midUserCount--;
-                }
-                if (_currentLevel == LicenseLevel.LowLevel)
-                {
-                    _lowUserCount--;
-                }
-            }
-
             UserModel.licenseType = type;
 
             StateHasChanged();
@@ -519,6 +503,11 @@ namespace PbxHub.Admin.App.Pages.Users
             try
             {
                 LicenseLevel level = (LicenseLevel)Enum.Parse(typeof(LicenseLevel), type);
+
+                if (IsEditPage && _currentLevel == level)
+                {
+                    return null;
+                }
 
                 if (level == LicenseLevel.TopLevel && _client.advancedUsers > _topUserCount)
                 {
