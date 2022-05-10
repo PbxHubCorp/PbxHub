@@ -93,8 +93,8 @@
     {
         if (firstRender)
         {
-            await InitCallStateModel();
             await AuthorizeFeature(ClientId);
+            await InitCallStateModel();
             IsProcessing = false;
             StateHasChanged();
         }

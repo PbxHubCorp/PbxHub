@@ -71,8 +71,8 @@
     {
         if (firstRender)
         {
-            await InitReportModel();
             await AuthorizeFeature(ClientId);
+            await InitReportModel();
             IsProcessing = false;
             StateHasChanged();
         }
