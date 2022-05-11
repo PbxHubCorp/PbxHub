@@ -143,8 +143,9 @@
                                     <MudSelect T="string" Label="License Type"
                                                Dense="true" Margin="Margin.Dense"
                                                Variant="Variant.Outlined"
+                                               Value="UserModel.licenseTypeName"
                                                ValueChanged="@((v) => OnLicenseChangedHandler(v))"
-                                               Value="UserModel.licenseTypeName">
+                                               Validation="@(new Func<string, string>(ValidateLevel))">
                                         @foreach (var type in LicenseTypes)
                                         {
                                             @if (!String.Equals(type.name, "none", StringComparison.InvariantCultureIgnoreCase))
