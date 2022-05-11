@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using MudBlazor;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Shared;
@@ -11,8 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Principal;
 using System.Threading.Tasks;
-using MudBlazor;
-using PbxHub.Shared;
+using PbxHub.Common.Shared.Validation;
 
 namespace PbxHub.Admin.App.Pages.Clients
 {
@@ -43,6 +43,7 @@ namespace PbxHub.Admin.App.Pages.Clients
         private UserRole Permission { get; set; }
         private bool ValidSuccess { get; set; }
         private DateTime ClientEntryDate { get; set; }
+        private readonly FluentValueValidator<string> _uriValidator = new(uri => uri.AbsoluteUri());
 
         protected override void OnInitialized()
         {
@@ -60,7 +61,7 @@ namespace PbxHub.Admin.App.Pages.Clients
                 IsProcessing = false;
                 StateHasChanged();
             }
-        
+
             await base.OnAfterRenderAsync(firstRender);
         }
 
@@ -219,7 +220,7 @@ namespace PbxHub.Admin.App.Pages.Clients
             {
                 //they are attempting to disable tts - check that we can based on rules (autoattendants dont exist with tts)
                 var CheckForTtsResponse = await ClientsService.CheckForTts(Client.clientId);
-                
+
                 if (CheckForTtsResponse != null)
                 {
                     if (CheckForTtsResponse.Data)
