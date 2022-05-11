@@ -64,12 +64,12 @@
                                 </MudItem>
                                 <MudItem xs="12" sm="12" md="6">
                                     <MudTooltip Text="@GetToolTip("Call Status Postback")">
-                                        <MudTextField @bind-Value="@Client.callStatusPostback" Validation="@(new Func<string, bool>(ValidateUri))" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                                        <MudTextField @bind-Value="@Client.callStatusPostback" Validation="@_uriValidator.Validation" Immediate="true" Label="Call Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
                                     </MudTooltip>
                                 </MudItem>
                                 <MudItem xs="12" sm="12" md="6">
                                     <MudTooltip Text="@GetToolTip("Agent Status Postback")">
-                                        <MudTextField @bind-Value="@Client.agentStatusPostback" Validation="@(new Func<string, bool>(ValidateUri))" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
+                                        <MudTextField @bind-Value="@Client.agentStatusPostback"  Validation="@_uriValidator.Validation" Immediate="true" Label="Agent Status Postback" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="@ReadOnly" />
                                     </MudTooltip>
                                 </MudItem>
                                 <MudItem xs="12" sm="12" md="6">

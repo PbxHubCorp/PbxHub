@@ -12,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Principal;
 using System.Threading.Tasks;
+using PbxHub.Common.Shared.Validation;
 
 namespace PbxHub.Admin.App.Pages.Clients
 {
@@ -42,6 +43,7 @@ namespace PbxHub.Admin.App.Pages.Clients
         private UserRole Permission { get; set; }
         private bool ValidSuccess { get; set; }
         private DateTime ClientEntryDate { get; set; }
+        private readonly FluentValueValidator<string> _uriValidator = new(uri => uri.AbsoluteUri());
 
         protected override void OnInitialized()
         {
@@ -233,11 +235,6 @@ namespace PbxHub.Admin.App.Pages.Clients
 
             //toggle model value
             Client.tts = isChecked;
-        }
-
-        private bool ValidateUri(string uri)
-        {
-            return UriValidator.ValidateUri(uri);
         }
     }
 }
