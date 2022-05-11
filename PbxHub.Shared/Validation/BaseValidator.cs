@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentValidation;
 
-namespace PbxHub.Common.Shared.Validation
+namespace PbxHub.Shared.Validation
 {
     public class BaseValidator<T> : AbstractValidator<T>
     {
