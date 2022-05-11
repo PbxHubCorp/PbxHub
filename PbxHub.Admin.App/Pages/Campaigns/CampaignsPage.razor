@@ -3,6 +3,18 @@
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
+@if (_isPageLoading)
+{
+    <DataLoading />
+    return;
+}
+
+@if (!_isFeatureEnabled)
+{
+    <FeatureDisabled />
+    return;
+}
+
 <MudGrid>
     <MudItem xs="12" sm="6">
         <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(OnAddCampaign)">New Dialer Campaign</MudButton>
@@ -38,7 +50,7 @@
         <MudTable FixedHeader="true" RowsPerPage="5"
                   Breakpoint="Breakpoint.Sm"
                   Virtualize="true"
-                  Loading="@_isLoading"
+                  Loading="@_isTableLoading"
                   ServerData="@(new Func<TableState, Task<TableData<Campaign>>>(ServerReload))" @ref="_table">
             
             <HeaderContent>

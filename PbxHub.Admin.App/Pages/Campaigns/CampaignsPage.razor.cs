@@ -2,12 +2,15 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components.Authorization;
 using MudBlazor;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.MessageBoxes;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Shared;
+using PbxHub.Common.Auth;
 using PbxHub.Common.Campaigns;
+using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
@@ -18,25 +21,59 @@ namespace PbxHub.Admin.App.Pages.Campaigns
         
         [CascadingParameter]
         public Error Error { get; set; }
+
+        [CascadingParameter]
+        private Task<AuthenticationState> AuthenticationStateTask { get; set; }
         [Parameter] public int ClientId { get; set; }
 
         [Inject] private ICampaignService CampaignService { get; set; } = null!;
         [Inject] private NavigationManager Nav { get; set; }
+        [Inject] private IClientsService ClientsService { get; set; }
 
         private MudTable<Campaign> _table;
         private readonly int[] _pageSizeOptions = { 5, 10, 25, 50, 100 };
         private DeleteMessageBox MessageBox { get; set; }
         private string MessageText { get; set; }
-        private bool _isLoading;
+        private bool _isPageLoading = true;
+        private bool _isTableLoading;
         private string _searchString;
         private bool? _showCompleted;
         private bool? _showArchived;
         private bool _showFilters;
+        private bool _isFeatureEnabled;
+        private Client _client = new();
+
+        protected override async Task OnInitializedAsync()
+        {
+            await GetClientInfoAsync();
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (!firstRender) return;
+
+            var user = (await AuthenticationStateTask).User;
+            _isFeatureEnabled = FeaturePermissions.CanAccessDialer(IdentityHelpers.GetUserRole(user), _client);
+            _isPageLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task GetClientInfoAsync()
+        {
+            try
+            {
+                _client = (await ClientsService.GetClientAsync(ClientId)).Data;
+            }
+            catch (Exception e)
+            {
+                Error.ProcessError(e);
+            }
+        }
 
         private void OnShowFilters() => _showFilters = !_showFilters;
         private async Task<TableData<Campaign>> ServerReload(TableState state)
         {
-            _isLoading = true;
+            _isTableLoading = true;
             int totalItems = default;
             var campaigns = new List<Campaign>();
             
@@ -71,7 +108,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 Error.ProcessError(e);
             }
             
-            _isLoading = false;
+            _isTableLoading = false;
             return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
         }
         
