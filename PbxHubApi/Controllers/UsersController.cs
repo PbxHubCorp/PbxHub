@@ -244,16 +244,13 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<bool>> PauseChannelMonitor(
             [FromRoute] Guid channelKey)
         {
-            var pbxip = await _pcs.GetPbxIpByChannelKey(channelKey);
-            if (pbxip == IPAddress.None)
+            var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (Equals(pbxIp, IPAddress.None))
             {
-                return BadRequest(new Response<bool>(false, "Channel Not Found"));
+                return NotFound(Response<bool>.Failed("Channel Not Found"));
             }
 
-            var ret = await _us.PauseChannelMonitor(pbxip, channelKey);
-
-            return ret ? Ok(new Response<bool>(ret, "Channel Monitor Paused")) :
-                BadRequest(new Response<bool>(ret, "Channel Monitor Not Paused"));
+            return Ok(await _us.PauseChannelMonitor(pbxIp, channelKey));
         }
 
         /// <summary>
@@ -265,16 +262,13 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<bool>> ResumeChannelMonitor(
             [FromRoute] Guid channelKey)
         {
-            var pbxip = await _pcs.GetPbxIpByChannelKey(channelKey);
-            if (pbxip == IPAddress.None)
+            var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (Equals(pbxIp, IPAddress.None))
             {
-                return BadRequest(new Response<bool>(false, "Channel Not Found"));
+                return NotFound(Response<bool>.Failed("Channel Not Found"));
             }
-
-            var ret = await _us.ResumeChannelMonitor(pbxip, channelKey);
-
-            return ret ? Ok(new Response<bool>(ret, "Channel Monitor Resumed")) :
-                BadRequest(new Response<bool>(ret, "Channel Monitor Not Resumed"));
+            
+            return Ok(await _us.ResumeChannelMonitor(pbxIp, channelKey));
         }
 
         /// <summary>
@@ -289,17 +283,13 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<bool>> ManualEndWrap(
             [FromRoute] Guid userKey, [FromRoute] string reason)
         {
-            var pbxip = await _pcs.GetPbxIpByUserKey(userKey);
-            if (pbxip == IPAddress.None)
+            var pbxIp = await _pcs.GetPbxIpByUserKey(userKey);
+            if (Equals(pbxIp, IPAddress.None))
             {
-                return BadRequest(new Response<bool>(false, "PbxIp Not Found. User may be offline"));
+                return NotFound(new Response<bool>(false, "PbxIp Not Found. User May Be Offline"));
             }
 
-            var ret = await _us.ManualEndWrap(pbxip, userKey, reason);
-
-            return ret ? Ok(new Response<bool>(ret, "Wrap Timer Ended")) :
-                BadRequest(new Response<bool>(ret, "Wrap Timer Not Ended"));
-
+            return Ok(await _us.ManualEndWrap(pbxIp, userKey, reason));
         }
 
         /// <summary>
@@ -310,16 +300,13 @@ namespace PbxHubApi.Controllers
         [HttpPost("FollowMeToggle/{userKey}")]
         public async Task<ActionResult<bool>> FollowMeToggle([FromRoute] Guid userKey)
         {
-            var pbxip = await _pcs.GetPbxIpByUserKey(userKey);
-            if (pbxip == IPAddress.None)
+            var pbxIp = await _pcs.GetPbxIpByUserKey(userKey);
+            if (Equals(pbxIp, IPAddress.None))
             {
-                return BadRequest(new Response<bool>(false, "PbxIp Not Found. User may be offline"));
+                return BadRequest(Response<bool>.Failed("PbxIp Not Found. User may be offline"));
             }
-
-            var ret = await _us.FollowMeToggle(userKey);
-
-            return ret ? Ok(new Response<bool>(ret, "Follow Me Enabled")) :
-                Ok(new Response<bool>(ret, "Follow Me Disaled"));
+            
+            return Ok(await _us.FollowMeToggle(userKey));
         }
 
         /// <summary>
@@ -330,16 +317,13 @@ namespace PbxHubApi.Controllers
         [HttpPost("AutoAnswerDial/{userKey}")]
         public async Task<ActionResult<Guid>> AutoAnswerDial(AutoAnswerDial autoAnswerDial)
         {
-            var pbxip = await _pcs.GetPbxIpByUserKey(autoAnswerDial.UserKey);
-            if (pbxip == IPAddress.None)
+            var pbxIp = await _pcs.GetPbxIpByUserKey(autoAnswerDial.UserKey);
+            if (Equals(pbxIp, IPAddress.None))
             {
-                return BadRequest(new Response<Guid>(Guid.Empty, "PbxIp Not Found"));
+                return NotFound(Response<Guid>.Failed("PbxIp Not Found. User may be offline"));
             }
-
-            var ret = await _us.ApiDialPhone(pbxip, autoAnswerDial);
-
-            return ret != Guid.Empty ? Ok(new Response<Guid>(ret, "Call Initiated")) :
-                BadRequest(new Response<Guid>(ret, "Call not Initiated User May be Offline"));
+            
+            return Ok(await _us.ApiDialPhone(pbxIp, autoAnswerDial));
         }
 
         /// <summary>
@@ -350,16 +334,13 @@ namespace PbxHubApi.Controllers
         [HttpPost("CloseChannel/{channelKey}")]
         public async Task<ActionResult<bool>> CloseChannel([FromRoute] Guid channelKey)
         {
-            var pbxip = await _pcs.GetPbxIpByChannelKey(channelKey);
-            if (pbxip == IPAddress.None)
+            var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (Equals(pbxIp, IPAddress.None))
             {
-                return BadRequest(new Response<bool>(false, "Unable to Find Active Channel"));
+                return NotFound(Response<bool>.Failed("Unable to Find Active Channel"));
             }
-
-            var ret = await _us.ApiEndCall(pbxip, channelKey);
-
-            return ret ? Ok(new Response<bool>(ret, "Channel Close Called")) :
-                BadRequest(new Response<bool>(ret, "Channel Not Closed"));
+            
+            return Ok(await _us.ApiEndCall(pbxIp, channelKey));
         }
 
         /// <summary>
@@ -376,16 +357,13 @@ namespace PbxHubApi.Controllers
         [HttpPost("ToggleDnd/{userKey}")]
         public async Task<ActionResult<string>> ToggleDnd([FromRoute] Guid userKey)
         {
-            var pbxip = await _pcs.GetPbxIpByUserKey(userKey);
-            if (pbxip == IPAddress.None)
+            var pbxIp = await _pcs.GetPbxIpByUserKey(userKey);
+            if (Equals(pbxIp, IPAddress.None))
             {
-                return BadRequest(new Response<string>(null, "User Not Found"));
+                return NotFound(Response<string>.Failed("PbxIp Not Found. User may be offline"));
             }
-
-            var ret = await _us.ToggleDnd(pbxip, userKey);
-
-            return string.IsNullOrEmpty(ret) ? Ok(new Response<string>(ret)) :
-                BadRequest(new Response<string>(ret, "UnspecifiedError"));
+            
+            return Ok(await _us.ToggleDnd(pbxIp, userKey));
         }
 
         /// <summary>

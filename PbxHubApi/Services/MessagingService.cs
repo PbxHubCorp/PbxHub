@@ -36,10 +36,7 @@ namespace PbxHubApi.Services
         {
             try
             {
-                var ret = new Response<List<ConversationDto>>()
-                {
-                    Data = new List<ConversationDto>()
-                };
+                var ret = new List<ConversationDto>();
 
                 var user = await _context.PhoneUsers
                     .Where(x => x.UserKey == userKey)
@@ -47,9 +44,7 @@ namespace PbxHubApi.Services
 
                 if (user == null)
                 {
-                    ret.Succeeded = false;
-                    ret.Error = "User not Found";
-                    return ret;
+                    return Response<List<ConversationDto>>.Failed("User not Found");
                 }
 
                 var directoryUsers = await (from a in _context.Set<PhoneUser>()
@@ -73,61 +68,56 @@ namespace PbxHubApi.Services
 
                 var otherConversations =
                     await _context.Conversations
-                        .Where(x => x.FromUserId == x.FromUserId
+                        .Where(x => x.FromUserId == user.UserId
                                     && x.Active == true
                                     && x.ToUserId == null)
                         .ToListAsync();
 
                 if (directoryUsers.Count == 0 && otherConversations.Count == 0)
                 {
-                    ret.Succeeded = true;
-                    ret.Message = $"No Active Conversations found for {user.FirstName} {user.LastName}";
-                    return ret;
+                    return Response<List<ConversationDto>>.Success(new List<ConversationDto>(), $"No Active Conversations found for {user.FirstName} {user.LastName}");
                 }
 
                 if (directoryUsers.Count > 0)
                 {
-                    ret.Data.AddRange(from x in directoryUsers
-                                      let convo = new ConversationDto
-                                      {
-                                          Id = x.Id,
-                                          OwnerUserKey = user.UserKey,
-                                          ToUser = new DirectoryUser
-                                          {
-                                              UserId = x.UserId,
-                                              FirstName = x.FirstName,
-                                              LastName = x.LastName,
-                                              Extension = x.Extension,
-                                              State = x.State
-                                          },
-                                          Active = true,
-                                      }
-                                      select convo);
+                    ret.AddRange(from x in directoryUsers
+                                 let convo = new ConversationDto
+                                 {
+                                     Id = x.Id,
+                                     OwnerUserKey = user.UserKey,
+                                     ToUser = new DirectoryUser
+                                     {
+                                         UserId = x.UserId,
+                                         FirstName = x.FirstName,
+                                         LastName = x.LastName,
+                                         Extension = x.Extension,
+                                         State = x.State
+                                     },
+                                     Active = true,
+                                 }
+                                 select convo);
                 }
 
                 if (otherConversations.Count > 0)
                 {
-                    ret.Data.AddRange(from x in otherConversations
-                                      let convo = new ConversationDto
-                                      {
-                                          Id = x.ConversationId,
-                                          OwnerUserKey = user.UserKey,
-                                          ToPhoneNumber = x.ToNumber,
-                                          Active = true,
-                                      }
-                                      select convo);
+                    ret.AddRange(from x in otherConversations
+                                 let convo = new ConversationDto
+                                 {
+                                     Id = x.ConversationId,
+                                     OwnerUserKey = user.UserKey,
+                                     ToPhoneNumber = x.ToNumber,
+                                     Active = true,
+                                 }
+                                 select convo);
                 }
 
-                ret.Succeeded = true;
-                ret.Message = $"{directoryUsers.Count + otherConversations.Count} active conversations found for {user.FirstName} {user.LastName}";
-
-                return ret;
+                return Response<List<ConversationDto>>.Success(ret, $"{directoryUsers.Count + otherConversations.Count} active conversations found for {user.FirstName} {user.LastName}");
             }
             catch (Exception e)
             {
                 const string error = "Failed to Get Active Conversations";
                 _logger.Error(e, error);
-                return new Response<List<ConversationDto>>(){Succeeded = false, Error = error};
+                return Response<List<ConversationDto>>.Failed(error);
             }
         }
 
@@ -135,38 +125,22 @@ namespace PbxHubApi.Services
         {
             try
             {
-                var ret = new Response<List<ConversationDto>>()
-                {
-                    Data = new List<ConversationDto>()
-                };
-
                 var fromUser = await _context.PhoneUsers
                     .AsNoTracking()
                     .Where(x => x.UserKey == convo.OwnerUserKey)
                     .FirstOrDefaultAsync();
-
-
+                
                 if (fromUser == null)
                 {
-                    ret.Succeeded = false;
-                    ret.Error = "User not Found";
-                    return ret;
+                    return Response<List<ConversationDto>>.Failed("User not Found");
                 }
 
-                PhoneUser toUser;
-
-                if (convo.ToUser != null)
-                {
-                    toUser = await _context.PhoneUsers
+                var toUser = convo.ToUser != null
+                    ? await _context.PhoneUsers
                         .AsNoTracking()
                         .Where(x => x.UserId == convo.ToUser.UserId)
-                        .FirstOrDefaultAsync();
-                }
-                else
-                {
-                    toUser = null;
-                }
-
+                        .FirstOrDefaultAsync()
+                    : null;
 
                 Conversation conversation;
 
@@ -182,28 +156,24 @@ namespace PbxHubApi.Services
                         .Where(x => x.FromUserId == fromUser.UserId && x.ToUserId == toUser.UserId)
                         .FirstOrDefaultAsync();
                 }
-
+                
                 if (conversation == null)
                 {
-                    ret = await GetActiveConversations(convo.OwnerUserKey);
-                    ret.Succeeded = false;
-                    ret.Error = "Conversation not found";
-                }
-                else
-                {
-                    conversation.Active = convo.Active;
-                    _context.Entry(conversation).State = EntityState.Modified;
-                    await _context.SaveChangesAsync();
+                    var convos = await GetActiveConversations(convo.OwnerUserKey);
+                    return Response<List<ConversationDto>>.Failed(convos.Data, "Conversation not found");
                 }
 
+                conversation.Active = convo.Active;
+                _context.Entry(conversation).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
+                
                 return await GetActiveConversations(convo.OwnerUserKey);
             }
             catch (Exception e)
             {
-
                 const string error = "Failed To Update Conversation";
                 _logger.Error(e, error);
-                return new Response<List<ConversationDto>>() { Succeeded = false, Error = error };
+                return Response<List<ConversationDto>>.Failed(error);
             }
         }
 

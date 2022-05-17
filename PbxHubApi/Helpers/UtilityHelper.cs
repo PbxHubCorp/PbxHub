@@ -372,42 +372,6 @@ namespace PbxHubApi.Helpers
             baIP[2] = tB;
             return BitConverter.ToInt32(baIP, 0);
         }
-
-        public static async Task<IPAddress> FindPBXByUser(SCdynePBXContext context, Guid UserKey)
-        {
-            var pbxiptint = await context.PhoneUsers
-                .AsNoTracking()
-                .Where(x => x.UserKey == UserKey)
-                .Select(x => x.PbxIp)
-                .FirstOrDefaultAsync();
-
-            if (IPAddress.TryParse(Helpers.UtilityHelper.IntToIPString(pbxiptint), out IPAddress pbxIP))
-            {
-                return pbxIP;
-            }
-            else
-            {
-                return IPAddress.None;
-            }
-        }
-
-        public static async Task<IPAddress> FindPBXByChannelKey(SCdynePBXContext context, Guid channelKey)
-        {
-            var pbxiptint = await context.CurrentChannels
-                .AsNoTracking()
-                .Where(x => x.ChannelId == channelKey)
-                .Select(x => x.PbxIp)
-                .FirstOrDefaultAsync();
-
-            if (IPAddress.TryParse(Helpers.UtilityHelper.IntToIPString(pbxiptint), out IPAddress pbxIP))
-            {
-                return pbxIP;
-            }
-            else
-            {
-                return IPAddress.None;
-            }
-        }
         
         /// <summary>
         /// Converts Sound Data from short[] to byte[].  This one doesn't allocate with memory with Marshal, Buffer.BlockCopy 

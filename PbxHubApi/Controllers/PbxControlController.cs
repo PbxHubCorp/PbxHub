@@ -40,16 +40,15 @@ namespace PbxHubApi.Controllers
         /// <param name="machineName"></param>
         /// <returns></returns>
         [HttpGet("Peers/{machineName}")]
-        public async Task<ActionResult<List<string>>> Getpeers(
+        public async Task<ActionResult<List<string>>> GetPeers(
             [FromRoute] string machineName)
         {
             if (!await _pss.PbxServerExistsByName(machineName))
             {
-                return NotFound();
+                return NotFound(Response<List<string>>.Failed($"{machineName} Not Found"));
             }
-            var ret = await _pcs.GetPeers(machineName);
-
-            return ret != null ? Ok(new Response<List<string>>(ret, "Pbx Peers Returned Successfully")) : BadRequest();
+           
+            return Ok(await _pcs.GetPeers(machineName));
         }
 
         /// <summary>
@@ -61,10 +60,9 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<List<long>>> OutboundDialPlanAddNumbers(
            InsertOutboundDialPlanPhoneNumbers insertOutboundDialPlanPhoneNumbers)
         {
-            var endppoint = HttpContext.GetEndpoint();
             var ret = await _pcs.InsertOutboundDialPlanPhoneNumbers(insertOutboundDialPlanPhoneNumbers);
 
-            return ret.Count > 1 ? Ok(new Response<List<long>>(ret, "Numbers Added")) :
+            return ret.Count > 1 ? Ok(Response<List<long>>.Success(ret, "Numbers Added")) :
                 BadRequest(new Response<List<long>>(ret, "No Numbers Added"));
         }
 
@@ -84,16 +82,17 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// get call recording 
+        /// gets a call recording 
         /// </summary>
         /// <param name="cdrid"></param>
         /// <param name="ChannelId"></param>
         /// <returns></returns>
         [HttpGet("channelid={ChannelId}/cdrid={cdrid}")]
-        public async Task<IActionResult> GetCallRecordings([FromRoute] int cdrid, [FromRoute] Guid ChannelId)
+        public async Task<IActionResult> GetCallRecording([FromRoute] int cdrid, [FromRoute] Guid ChannelId)
         {
             var downloadname = ChannelId.ToString().Replace("-", "").Replace(" ", "_").Replace(".", "_");
             var data = await _crs.GetCallRecording(cdrid, ChannelId, downloadname);
+
             return data.Length == 0 ? BadRequest() : File(data, "audio/wav", $"{downloadname}.wav");
         }
     }

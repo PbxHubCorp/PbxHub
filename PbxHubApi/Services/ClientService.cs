@@ -17,7 +17,7 @@ namespace PbxHubApi.Services
         Task<ClientDto> CreateClient(ClientDto clientDto);
         Task<ClientDto> GetClientById(int clientId);
         Task<ClientDto> UpdateClient(int clientId, ClientDto clientDto);
-        Task<bool> Archive(int cid);
+        Task<bool> Archive(int clientId, IUserService us);
         Task<(bool, string)> GetPermission(LoginInfo loginInfo);
         Task<bool> ClientExistsById(int clientId);
         Task<List<DestinationType>> GetDestinationTypes();
@@ -142,7 +142,7 @@ namespace PbxHubApi.Services
             }
         }
         
-        public async Task<bool> Archive(int clientId)
+        public async Task<bool> Archive(int clientId, IUserService us)
         {
             try
             {
@@ -169,15 +169,14 @@ namespace PbxHubApi.Services
                 client.KeyEnabled = false;
                 _context.Entry(client).State = EntityState.Modified;
                 await _context.SaveChangesAsync();
-
-                var _us = new UserService(_context);
+                
                 var userlist = await _context.PhoneUsers
                     .Where(x => x.ClientId == clientId)
                     .ToListAsync();
 
                 foreach (var user in userlist)
                 {
-                    await _us.ArchivePhoneUser(user.UserId);
+                    await us.ArchivePhoneUser(user.UserId);
                 }
 
                 var qlist = await _context.Pbxqueues

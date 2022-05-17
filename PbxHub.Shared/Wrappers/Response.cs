@@ -48,5 +48,13 @@
             Error = error,
             Message = null
         };
+
+        public static Response<T> Failed(T data, string error) => new (data, error)
+        {
+            Data = data,
+            Succeeded = false,
+            Error = error,
+            Message = null
+        };
     }
 }

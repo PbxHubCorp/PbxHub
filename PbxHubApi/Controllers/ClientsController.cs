@@ -177,7 +177,7 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
-            return await _cs.Archive(clientId) ? NoContent() : BadRequest();
+            return await _cs.Archive(clientId, _us) ? NoContent() : BadRequest();
         }
 
         /// <summary>

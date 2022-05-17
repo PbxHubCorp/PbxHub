@@ -14,6 +14,7 @@ using PbxHubApi.Database.PbxModels;
 using System.Net;
 using PbxHubApi.Helpers;
 using PbxHub.Shared.Wrappers;
+using Serilog;
 
 namespace PbxHubApi.Services
 {
@@ -21,47 +22,51 @@ namespace PbxHubApi.Services
     {
         Task<IPAddress> GetPbxIpByChannelKey(Guid channelKey);
         Task<IPAddress> GetPbxIpByUserKey(Guid userKey);
-        Task<List<string>> GetPeers(string machineName);
+        Task<Response<List<string>>> GetPeers(string machineName);
         Task<List<long>> InsertOutboundDialPlanPhoneNumbers(InsertOutboundDialPlanPhoneNumbers iodppn);
         Task<Response> StartOutboundDialPlan(OutboundDialPlanInformation planInformation, IPAddress remoteIp);
-        Task<bool> StartDialPlanOnChannel(Guid channelKey, Guid DialPlanID, Dictionary<string, string> sessionVariables);
+        Task<Response<bool>> StartDialPlanOnChannel(Guid channelKey, Guid DialPlanID, Dictionary<string, string> sessionVariables);
     }
 
     public class PbxControlService : IPbxControlService
     {
         private readonly SCdynePBXContext _context;
         public IConfiguration Configuration { get; }
+        private readonly ILogger _logger;
 
-        public PbxControlService(SCdynePBXContext context)
+        public PbxControlService(SCdynePBXContext context, ILogger logger)
         {
             _context = context;
+            _logger = logger.ForContext<PbxControlService>();
         }
-
-        public async Task<IPAddress> GetPbxIpByChannelKey(Guid channelKey) => await UtilityHelper.FindPBXByChannelKey(_context, channelKey);
-        
-        public async Task<IPAddress> GetPbxIpByUserKey(Guid UserKey) => await Helpers.UtilityHelper.FindPBXByUser(_context, UserKey);
-
-        public async Task<List<string>> GetPeers(string machineName)
+     
+        public async Task<Response<List<string>>> GetPeers(string machineName)
         {
-            using (PBXControlWCFClient pc = new(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
-                new EndpointAddress(new Uri($"net.tcp://{machineName}:8523/PBXControl"), new System.ServiceModel.DnsEndpointIdentity("localhost"))))
+            try
             {
-                var peers = await pc.GetPeersAsync();
-                return peers.ToList();
+                var response = await new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+                       new EndpointAddress(new Uri($"net.tcp://{machineName}:8523/PBXControl"), new DnsEndpointIdentity("localhost")))
+                    .GetPeersAsync();
+                var peers = response.ToList();
+                return peers.Count > 0 ? Response<List<string>>.Success(peers, "Peers Returned Successfully") : Response<List<string>>.Failed("No Peers Returned");
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed to get Peers!";
+                _logger.Error(e, error);
+                return Response<List<string>>.Failed(error);
             }
         }
 
         public async Task<List<long>> InsertOutboundDialPlanPhoneNumbers(InsertOutboundDialPlanPhoneNumbers iodppn)
         {
-            await Task.CompletedTask;
-            List<long> ret = new List<long>();
+            var ret = new List<long>();
+            var serverTime = _context.SqlTimes.FromSqlRaw("SELECT GETUTCDATE() as ServerTime").First();
+            var sqlTime = serverTime.ServerTime;
 
-            var ServerTime = _context.SqlTimes.FromSqlRaw("SELECT GETUTCDATE() as ServerTime").First();
-            var SqlTime = ServerTime.ServerTime;
-
-            if (iodppn.StartTime < SqlTime)
+            if (iodppn.StartTime < sqlTime)
             {
-                iodppn.StartTime = (DateTime)SqlTime;
+                iodppn.StartTime = (DateTime)sqlTime;
             }
 
             // Get Information For Dialing
@@ -76,10 +81,10 @@ namespace PbxHubApi.Services
                 iodppn.CallsPerMinute = 100;
             }
 
-            byte Attempts = 1;
-            int MillisecondsBetweenCalls = 60000 / iodppn.CallsPerMinute;
+            byte attempts = 1;
+            var millisecondsBetweenCalls = 60000 / iodppn.CallsPerMinute;
 
-            var client = _context.Clients
+            var client = await _context.Clients
                 .AsNoTracking()
                 .Where(x => x.LicenseKey == iodppn.ClientID)
                 .FirstOrDefaultAsync();
@@ -91,7 +96,7 @@ namespace PbxHubApi.Services
 
             var outboundDialPlan = await _context.OutboundDialPlans
                 .AsNoTracking().
-                Where(x => x.OutboundDialPlanId == iodppn.OutboundDialPlanID && x.ClientId == client.Id)
+                Where(x => x.OutboundDialPlanId == iodppn.OutboundDialPlanID && x.ClientId == client.ClientId)
                 .FirstOrDefaultAsync();
 
             if (outboundDialPlan == null)
@@ -99,68 +104,65 @@ namespace PbxHubApi.Services
                 return ret;
             }
 
-            DataTable dtPhoneNumbers = new DataTable();
+            var dtPhoneNumbers = new DataTable();
             dtPhoneNumbers.Columns.Add(new DataColumn("OutboundDialPlanID", typeof(int)));
             dtPhoneNumbers.Columns.Add(new DataColumn("PhoneNumber", typeof(long)));
             dtPhoneNumbers.Columns.Add(new DataColumn("AttemptsRemaining", typeof(byte)));
             dtPhoneNumbers.Columns.Add(new DataColumn("NextDialAttempt", typeof(DateTime)));
             dtPhoneNumbers.Columns.Add(new DataColumn("MiscInfo", typeof(string)));
 
-            string tempMiscInfo = "";
-            for (int i = 0; i < iodppn.PhoneNumbers.Length; i++)
+            var tempMiscInfo = "";
+            for (var i = 0; i < iodppn.PhoneNumbers.Length; i++)
             {
-                long tP = 0;
 
                 if (iodppn.MiscInfo.Length == iodppn.PhoneNumbers.Length)
                 {
                     tempMiscInfo = iodppn.MiscInfo[i];
                 }
 
-                if (long.TryParse(Helpers.UtilityHelper.CleanPhone(iodppn.PhoneNumbers[i]), out tP))
+                if (!long.TryParse(Helpers.UtilityHelper.CleanPhone(iodppn.PhoneNumbers[i]), out var tP)) continue;
+                // Only add a number once per iteration.  This is purely a safety precaution.
+                if (ret.Contains(tP)) continue;
+
+                var dr = dtPhoneNumbers.NewRow();
+                dr[0] = iodppn.OutboundDialPlanID;
+                dr[1] = tP;
+                dr[2] = attempts;
+                dr[3] = iodppn.StartTime;
+                if (tempMiscInfo.Length > 0)
                 {
-                    // Only add a number once per iteration.  This is purely a saftey precaution.
-                    if (!ret.Contains(tP))
-                    {
-                        DataRow dr = dtPhoneNumbers.NewRow();
-                        dr[0] = iodppn.OutboundDialPlanID;
-                        dr[1] = tP;
-                        dr[2] = Attempts;
-                        dr[3] = iodppn.StartTime;
-                        if (tempMiscInfo.Length > 0)
-                            dr[4] = tempMiscInfo;
-                        else
-                            dr[4] = DBNull.Value;
-                        ret.Add(tP);
-                        dtPhoneNumbers.Rows.Add(dr);
-                        iodppn.StartTime = iodppn.StartTime.AddMilliseconds(MillisecondsBetweenCalls);
-                    }
+                    dr[4] = tempMiscInfo;
                 }
+                else
+                {
+                    dr[4] = DBNull.Value;
+                }
+                ret.Add(tP);
+                dtPhoneNumbers.Rows.Add(dr);
+                iodppn.StartTime = iodppn.StartTime.AddMilliseconds(millisecondsBetweenCalls);
             }
 
-            if (dtPhoneNumbers.Rows.Count > 0)
+            if (dtPhoneNumbers.Rows.Count <= 0) return ret;
+
+            await using var c = new SqlConnection(Configuration.GetConnectionString("PBXDbConnection"));
+            c.Open();
+            using (var sbc = new SqlBulkCopy(c))
             {
-                using (SqlConnection c = new SqlConnection(Configuration.GetConnectionString("PBXDbConnection")))
-                {
-                    c.Open();
-                    using (SqlBulkCopy sbc = new SqlBulkCopy(c))
-                    {
-                        sbc.DestinationTableName = "[Dialer].[PhoneNumber]";
-                        sbc.ColumnMappings.Add(0, 2);
-                        sbc.ColumnMappings.Add(1, 3);
-                        sbc.ColumnMappings.Add(2, 4);
-                        sbc.ColumnMappings.Add(3, 5);
-                        sbc.ColumnMappings.Add(4, 6);
-                        sbc.WriteToServer(dtPhoneNumbers);
-                        sbc.Close();
-                    }
-
-                    // Reactivates a dialplan since new numbers were inserted.
-                    SqlCommand cmd = new SqlCommand("[Dialer].[sp_ReactivateOutboundDialplan]", c);
-                    cmd.CommandType = CommandType.StoredProcedure;
-                    cmd.Parameters.Add("@OutboundDialPlanID", SqlDbType.Int).Value = iodppn.OutboundDialPlanID;
-                    cmd.ExecuteNonQuery();
-                }
+                sbc.DestinationTableName = "[Dialer].[PhoneNumber]";
+                sbc.ColumnMappings.Add(0, 2);
+                sbc.ColumnMappings.Add(1, 3);
+                sbc.ColumnMappings.Add(2, 4);
+                sbc.ColumnMappings.Add(3, 5);
+                sbc.ColumnMappings.Add(4, 6);
+                await sbc.WriteToServerAsync(dtPhoneNumbers);
+                sbc.Close();
             }
+
+            // Reactivates a dial plan since new numbers were inserted.
+            var cmd = new SqlCommand("[Dialer].[sp_ReactivateOutboundDialPlan]", c);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.Add("@OutboundDialPlanID", SqlDbType.Int).Value = iodppn.OutboundDialPlanID;
+            cmd.ExecuteNonQuery();
 
             return ret;
         }
@@ -169,16 +171,16 @@ namespace PbxHubApi.Services
         {
             var ret = new Response<int>();
             // Pass to Database Table that PBX Servers can query
-            Dictionary<string, string> dialPlanVariables = new Dictionary<string, string>();
+            var dialPlanVariables = new Dictionary<string, string>();
             foreach (var item in PlanInformation.DialPlanVariables)
             {
                 dialPlanVariables.Add(item.VariableName.Trim(), item.VariableValue.Trim());
             }
 
-            int OutboundDialPlanID = await InsertOutboundDialPlan(PlanInformation.ClientKey, PlanInformation.DialPlanID, PlanInformation.Attempts, PlanInformation.CallerID, dialPlanVariables, PlanInformation.ReferenceID, remoteip, PlanInformation.NextAttemptInSeconds);
-            
-           
-            switch (OutboundDialPlanID)
+            var outboundDialPlanId = await InsertOutboundDialPlan(PlanInformation.ClientKey, PlanInformation.DialPlanID, PlanInformation.Attempts, PlanInformation.CallerID, dialPlanVariables, PlanInformation.ReferenceID, remoteip, PlanInformation.NextAttemptInSeconds);
+
+
+            switch (outboundDialPlanId)
             {
                 case -1:
                     ret.Error = "Bad Dialplan ID";
@@ -188,7 +190,7 @@ namespace PbxHubApi.Services
                     break;
             }
 
-            if (OutboundDialPlanID == 0)
+            if (outboundDialPlanId == 0)
             {
                 ret.Error = "No valid Phone Numbers";
                 ret.Succeeded = false;
@@ -197,7 +199,7 @@ namespace PbxHubApi.Services
             {
                 ret.Error = "No valid Phone Numbers";
                 ret.Succeeded = true;
-                ret.Data = OutboundDialPlanID;
+                ret.Data = outboundDialPlanId;
             }
 
             return ret;
@@ -205,10 +207,9 @@ namespace PbxHubApi.Services
 
         private async Task<int> InsertOutboundDialPlan(Guid ClientKey, Guid DialPlanKey, int Attempts, string CallerID, Dictionary<string, string> dialPlanVariables, string ReferenceID, IPAddress EndpointAddress, int nextAttemptInSeconds)
         {
-            int OutboundDialPlanID = 0;
+            var outboundDialPlanId = 0;
 
-            long lCallerID = 0;
-            if (!long.TryParse(CallerID, out lCallerID))
+            if (!long.TryParse(CallerID, out var lCallerID))
             {
                 lCallerID = 0;
             }
@@ -230,26 +231,28 @@ namespace PbxHubApi.Services
                 }
             }
 
-            if (ReferenceID != null && ReferenceID.Length > 100)
+            if (ReferenceID?.Length > 100)
             {
                 ReferenceID = ReferenceID.Substring(0, 100);
             }
-            var clientid = await _context.Clients.Where(x => x.LicenseKey == ClientKey).Select(x => x.ClientId).FirstOrDefaultAsync();
-            if (clientid == default)
+
+            var clientId = await _context.Clients.Where(x => x.LicenseKey == ClientKey).Select(x => x.ClientId).FirstOrDefaultAsync();
+            if (clientId == default)
             {
-                return -1; //bad clientid
+                return -1; //bad clientId
             }
 
-            var diaplanid = await _context.DialPlans.Where(x => x.DialPlanKey == DialPlanKey && x.ClientId == clientid).Select(x => x.DialPlanId).FirstOrDefaultAsync();
-            if (diaplanid == default)
+            var diaPlanId = await _context.DialPlans.Where(x => x.DialPlanKey == DialPlanKey && x.ClientId == clientId).Select(x => x.DialPlanId).FirstOrDefaultAsync();
+            if (diaPlanId == default)
             {
                 return -2; //bad
             }
-            var outbounddialplan = new OutboundDialPlan
+
+            var outboundDialPlan = new OutboundDialPlan
             {
-                ClientId = clientid,
+                ClientId = clientId,
                 RemoteIp = Helpers.UtilityHelper.IPtoInt(EndpointAddress),
-                DialPlanId = diaplanid,
+                DialPlanId = diaPlanId,
                 CallerId = lCallerID,
                 AttemptsPerNumber = (byte)Attempts,
                 NextAttemptInSeconds = (short)nextAttemptInSeconds,
@@ -257,69 +260,95 @@ namespace PbxHubApi.Services
             };
 
             // insert into db
-            _context.OutboundDialPlans.Add(outbounddialplan);
+            _context.OutboundDialPlans.Add(outboundDialPlan);
             await _context.SaveChangesAsync();
 
-            if (outbounddialplan.OutboundDialPlanId > 0)
+            if (outboundDialPlan.OutboundDialPlanId > 0)
             {
-                OutboundDialPlanID = outbounddialplan.OutboundDialPlanId;
+                outboundDialPlanId = outboundDialPlan.OutboundDialPlanId;
 
-                var dialplanvars = new List<OutboundDialPlanVariable>();
+                var dialPlanVars = new List<OutboundDialPlanVariable>();
                 foreach (var item in dialPlanVariables)
                 {
-
                     var variable = new OutboundDialPlanVariable
                     {
-                        OutboundDialPlanId = outbounddialplan.OutboundDialPlanId
+                        OutboundDialPlanId = outboundDialPlan.OutboundDialPlanId,
+                        Name = item.Key.Length <= 50 ? item.Key : item.Key.Substring(0, 50),
+                        Value = item.Value.Length <= 4000 ? item.Value : item.Value.Substring(0, 4000)
                     };
 
-                    if (item.Key.Length <= 50)
-                    {
-                        variable.Name = item.Key;
-
-                    }
-                    else
-                    {
-                        variable.Name = item.Key.Substring(0, 50);
-                    }
-
-                    if (item.Value.Length <= 4000)
-                    {
-                        variable.Value = item.Value;
-                    }
-                    else
-                    {
-                        variable.Value = item.Value.Substring(0, 4000);
-                    }
-
-                    dialplanvars.Add(variable);
-                    variable = null;
+                    dialPlanVars.Add(variable);
                 }
-                await _context.OutboundDialPlanVariables.AddRangeAsync(dialplanvars);
+                await _context.OutboundDialPlanVariables.AddRangeAsync(dialPlanVars);
             }
 
-            return OutboundDialPlanID;
+            return outboundDialPlanId;
         }
 
         /// <summary>
-        /// Starts a Dialplan on an already running channel.
+        /// Starts a DialPlan on an already running channel.
         /// </summary>
         /// <param name="ChannelID"></param>
         /// <param name="DialPlanID"></param>
         /// <param name="SessionVariables"></param>
         /// <returns></returns>
-        public async Task<bool> StartDialPlanOnChannel(Guid ChannelID, Guid DialPlanID, System.Collections.Generic.Dictionary<string, string> SessionVariables)
+        public async Task<Response<bool>> StartDialPlanOnChannel(Guid ChannelID, Guid DialPlanID, System.Collections.Generic.Dictionary<string, string> SessionVariables)
         {
-            IPAddress pbxIP = await UtilityHelper.FindPBXByChannelKey(_context, ChannelID);
-            if (pbxIP != IPAddress.None)
+            try
             {
-                using (PBXControlWCFClient pc = new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
-                   new EndpointAddress(new Uri($"net.tcp://{pbxIP}:8523/PBXControl"))))
+                var pbxIp = await GetPbxIpByChannelKey(ChannelID);
+                if (Equals(pbxIp, IPAddress.None))
                 {
-                    return await pc.StartDialPlanOnChannelAsync(ChannelID, DialPlanID, SessionVariables);
+                    return Response<bool>.Failed("Channel Not Found");
                 }
+
+                return await new PBXControlWCFClient(PBXControlWCFClient.EndpointConfiguration.NetTcpBinding_IPBXControlWCF,
+                   new EndpointAddress(new Uri($"net.tcp://{pbxIp}:8523/PBXControl")))
+                    .StartDialPlanOnChannelAsync(ChannelID, DialPlanID, SessionVariables)
+                    ? Response<bool>.Success(true, "Dial Plan Started") : Response<bool>.Failed("Dial Plan Not Started");
             }
-            return false;
+            catch (Exception e)
+            {
+                const string error = "Failed To Start Dial Plan on Channel!";
+                _logger.Error(e, error);
+                return Response<bool>.Failed(error);
+            }
+        }
+
+        public async Task<IPAddress> GetPbxIpByUserKey(Guid UserKey)
+        {
+            var pbxIptInt = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.UserKey == UserKey)
+                .Select(x => x.PbxIp)
+                .FirstOrDefaultAsync();
+
+            if (IPAddress.TryParse(Helpers.UtilityHelper.IntToIPString(pbxIptInt), out IPAddress pbxIP))
+            {
+                return pbxIP;
+            }
+            else
+            {
+                return IPAddress.None;
+            }
+        }
+
+        public async Task<IPAddress> GetPbxIpByChannelKey(Guid channelKey)
+        {
+            var pbxIptInt = await _context.CurrentChannels
+                .AsNoTracking()
+                .Where(x => x.ChannelId == channelKey)
+                .Select(x => x.PbxIp)
+                .FirstOrDefaultAsync();
+
+            if (IPAddress.TryParse(Helpers.UtilityHelper.IntToIPString(pbxIptInt), out IPAddress pbxIP))
+            {
+                return pbxIP;
+            }
+            else
+            {
+                return IPAddress.None;
+            }
         }
     }
 }
