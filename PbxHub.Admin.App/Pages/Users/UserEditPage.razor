@@ -1,11 +1,5 @@
-﻿@using PbxHub.Admin.App.Dialogs.Users
-@using PbxHub.Admin.Components.Users
-@using PbxHub.Common.AutoAttendant
-@using PbxHub.Common.CallFlows
-@using PbxHub.Common.CallerIdPools
-@using PbxHub.Common.NumberRoutes
+﻿@using PbxHub.Admin.Components.Custom
 @using PbxHub.Common.Users
-@using PbxHub.Common.Queues
 
 @page "/{ClientId:int}/users/{Id:int}"
 @page "/{ClientId:int}/users/new"
@@ -28,370 +22,360 @@
             <DataLoading />
         }
 
-        <UserEdit UserModel="@User" LicenseTypes="@LicenseTypes"
-                  AuthLevels="@AuthLevels" ToolTips="@ToolTips"
-                  DestinationTypes="@DestinationTypes"
-                  OnEditFollowMes="EditFollowMes"
-                  OnShowDids="ShowDids"
-                  OnEditSipPassword="EditSipPassword"
-                  OnSelectCallerId="SelectCallerId"
-                  OnSelectCallerIdPool="SelectCallerIdPool"
-                  OnEditUserPassword="EditUserPassword"
-                  OnSaveUser="SaveUser"
-                  OnDiscardUser="DiscardUser"
-                  OnViewQueues="ViewQueues"
-                  OnSelectUser="SelectUser"
-                  OnSelectAutoAttendant="SelectAutoAttendant"
-                  OnSelectCallFlow="SelectCallFlow" />
+        @if (UserModel != null && UserModel.userId > 0)
+        {
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">@UserModel.firstName @UserModel.lastName</MudText>
+        }
+        else
+        {
+            <MudText Typo="Typo.h5" Color="Color.Info" Align="Align.Center">New User</MudText>
+        }
+
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+
+        @if (UserModel != null)
+        {
+            <MudCard Style="width:100%;">
+                <MudCardContent>
+                    <MudForm @ref="form" @bind-IsValid="@ValidSuccess">
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("First Name")">
+                                    <MudTextField @bind-Value="@UserModel.firstName"
+                                                  Label="First Name"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Required="true"
+                                                  RequiredError="First name is required!" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Last Name")">
+                                    <MudTextField @bind-Value="@UserModel.lastName"
+                                                  Label="Last Name"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Required="true"
+                                                  RequiredError="Last name is required!" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Voicemail Email")">
+                                    <MudTextField @bind-Value="@UserModel.voiceMailEmail"
+                                                  Label="Voicemail Email"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"                                                  
+                                                  Required="true"
+                                                  RequiredError="Voicemail Email is required!"
+                                                  Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Portal Email")">
+                                    <MudTextField @bind-Value="@UserModel.portalEmail"
+                                                  Label="Portal Email"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Required="true"
+                                                  RequiredError="Portal Email is required!"
+                                                  Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Follow Me#")">
+                                    <MudTextField Value="@UserModel.followMesStr"
+                                                  Label="Follow Me#"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  ReadOnly="true"
+                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                  Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.ViewList"
+                                                  AdornmentColor="Color.Info"
+                                                  OnAdornmentClick="@(() => OnEditFollowMeListHandler())" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Ring Time")">
+                                    <MudNumericField @bind-Value="@UserModel.ringTime"
+                                                     Label="Ring Time"
+                                                     Margin="Margin.Dense"
+                                                     Variant="Variant.Outlined"
+                                                     Min="0"
+                                                     Adornment="Adornment.End"
+                                                     AdornmentText="Second" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("DID")">
+                                    <MudTextField Value="@UserModel.didListStr"
+                                                  Label="DID"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  ReadOnly="true"
+                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                  Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.ViewList"
+                                                  AdornmentColor="Color.Info"
+                                                  OnAdornmentClick="@(() => OnShowDidListHandler())" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Extension")">
+                                    <MudTextField @bind-Value="@UserModel.extension"
+                                                  Label="Extension"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Required="true"
+                                                  RequiredError="Extension is required!" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("License Type")">
+                                    <MudSelect T="string" Label="License Type"
+                                               Dense="true" Margin="Margin.Dense"
+                                               Variant="Variant.Outlined"
+                                               Value="UserModel.licenseTypeName"
+                                               ValueChanged="@((v) => OnLicenseChangedHandler(v))"
+                                               Validation="@(new Func<string, string>(ValidateLevel))">
+                                        @foreach (var type in LicenseTypes)
+                                        {
+                                            @if (!String.Equals(type.name, "none", StringComparison.InvariantCultureIgnoreCase))
+                                            {
+                                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                                            }
+                                        }
+                                    </MudSelect>
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("SIP User Name")">
+                                    <MudTextField @bind-Value="@UserModel.sipUserName"
+                                                  Label="SIP User Name"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Required="true"
+                                                  RequiredError="Sip user name is required!" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Permission Level")">
+                                    <MudSelect T="int" Label="Permission Level"
+                                               Dense="true"
+                                               Margin="Margin.Dense"
+                                               Variant="Variant.Outlined"
+                                               @bind-Value="UserModel.authLevel">
+                                        @foreach (var level in AuthLevels)
+                                        {
+                                            <MudSelectItem Value="@level.authLevel1">@level.description</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("SIP Password")">
+                                    <CustomTextField @bind-Value="@UserModel.sipPassword"
+                                                     Label="SIP Password"
+                                                     Margin="Margin.Dense"
+                                                     Variant="Variant.Outlined"
+                                                     InputType="@PasswordInput"
+                                                     ReadOnly="true"
+                                                     Required="true"
+                                                     RequiredError="SIP password is required!"
+                                                     AdornmentStart="Adornment.Start"
+                                                     AdornmentStartColor="Color.Info"
+                                                     AdornmentStartIcon="@Icons.Material.Outlined.Edit"
+                                                     OnAdornmentStartClick="@(() => OnEditSipPwdHandler())"
+                                                     AdornmentEnd="Adornment.End"
+                                                     AdornmentEndColor="Color.Info"
+                                                     AdornmentEndIcon="@PasswordInputIcon"
+                                                     OnAdornmentEndClick="@(() => OnShowPassword())" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Caller ID")">
+                                    <MudTextField @bind-Value="@UserModel.callerId"
+                                                  Label="Caller ID"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Format="+0 (000) 000-0000"
+                                                  Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                                  AdornmentColor="Color.Info"
+                                                  OnAdornmentClick="@(() => OnSelectCallerIdHandler())" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Caller ID Pool")">
+                                    <MudTextField @bind-Value="@UserModel.callerIdPoolName"
+                                                  Label="Caller ID Pool"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                  Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                                  AdornmentColor="Color.Info"
+                                                  OnAdornmentClick="@(() => OnSelectCallerIdPoolHandler())" />
+                                </MudTooltip>
+                            </MudItem>
+
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Call Forward Destination Type")">
+                                    <MudSelect T="string"
+                                               Label="Call Forwarding Destination Type"
+                                               Dense="true"
+                                               Margin="Margin.Dense"
+                                               Variant="Variant.Outlined"
+                                               ValueChanged="@((v) => OnTypeChangedHandler(v))"
+                                               Value="UserModel.CallForwarding.Destination.type.name">
+                                        @foreach (var type in DestinationTypes)
+                                        {
+                                            @if (type.name == "User" || type.name == "AutoAttendant" || type.name == "CallFlow")
+                                            {
+                                                <MudSelectItem Value="@type.name">@type.name</MudSelectItem>
+                                            }
+                                        }
+                                    </MudSelect>
+                                </MudTooltip>
+                            </MudItem>
+                            <MudItem xs="12" sm="6" md="6">
+                                <MudTooltip Text="@GetToolTip("Call Forward Destination Name")">
+                                    <MudTextField @bind-Value="@UserModel.CallForwarding.Destination.name"
+                                                  Label="Call Forwarding Destination Name"
+                                                  Margin="Margin.Dense"
+                                                  Variant="Variant.Outlined"
+                                                  Adornment="Adornment.End"
+                                                  AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                                  AdornmentColor="Color.Info"
+                                                  OnAdornmentClick="@(() => OnSelectDestinationHandler())" />
+                                </MudTooltip>
+                            </MudItem>
+                        </MudGrid>
+
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="10" md="6">
+                                <MudGrid Justify="Justify.Center">
+                                    <MudItem xs="12" sm="3">
+                                        <MudTooltip Text="@GetToolTip("VoiceMail")">
+                                            <MudCheckBox @bind-Checked="@UserModel.voiceMail"
+                                                         Label="VoiceMail"
+                                                         Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                         Color="Color.Info" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="3">
+                                        <MudTooltip Text="@GetToolTip("Portal Locked")">
+                                            <MudCheckBox @bind-Checked="@UserModel.portalLocked"
+                                                         Label="Portal Locked"
+                                                         Color="Color.Info" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="3">
+                                        <MudTooltip Text="@GetToolTip("Call Forwarding")">
+                                            <MudCheckBox @bind-Checked="@UserModel.CallForwarding.Enabled"
+                                                         Label="Call Forwarding"
+                                                         Color="Color.Info" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="3">
+                                        <MudTooltip Text="@GetToolTip("Enabled")">
+                                            <MudCheckBox @bind-Checked="@UserModel.enabled"
+                                                         Label="Enabled"
+                                                         Color="Color.Info" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudItem>
+                        </MudGrid>
+                        <MudGrid Justify="Justify.Center">
+                            <MudItem xs="12" sm="10" md="6">
+                                <MudGrid Justify="Justify.Center">
+                                    <MudItem xs="12" sm="4">
+                                        <MudTooltip Text="@GetToolTip("FollowMe")">
+                                            <MudCheckBox @bind-Checked="@UserModel.followMe"
+                                                         Label="FollowMe"
+                                                         Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                         Color="Color.Info" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="4">
+                                        <MudTooltip Text="@GetToolTip("DND Allowed")">
+                                            <MudCheckBox @bind-Checked="@UserModel.dndAllowed"
+                                                         Label="DND Allowed"
+                                                         Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                         Color="Color.Info" />
+                                        </MudTooltip>
+                                    </MudItem>
+                                    <MudItem xs="12" sm="4">
+                                        <MudTooltip Text="@GetToolTip("Record Calls")">
+                                            <MudCheckBox @bind-Checked="@UserModel.recordCalls"
+                                                         Label="Record Calls"
+                                                         Color="Color.Info" 
+                                                         Disabled="@(!_client.callRecording)"/>
+                                        </MudTooltip>
+                                    </MudItem>
+                                </MudGrid>
+                            </MudItem>
+                        </MudGrid>
+                    </MudForm>
+                </MudCardContent>
+                <MudCardActions>
+                    <MudGrid Spacing="6" Justify="Justify.Center">
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("View Queues")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Queue" OnClick="@(() => OnViewQueuesHandler())">
+                                    View Queues
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Submit Changes")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
+                                    Submit Changes
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Discard Changes")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                                    Discard Changes
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Set Password")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Security" OnClick="@(() => OnEditUserPwdHandler())">
+                                    Set Password
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Send Welcome Email")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Send" OnClick="@(() => OnSendMailHandler())">
+                                    Send Welcome Email
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                    </MudGrid>
+                </MudCardActions>
+            </MudCard>
+        }
     </MudItem>
 </MudGrid>
 
 @code {
-    [Inject] private IAuthService AuthService { get; set; }
 
-    [Inject] private IUsersService UsersService { get; set; }
-
-    [Inject] private IToolTipService ToolTipService { get; set; }
-
-    [Inject] private IDialogService DialogService { get; set; }
-
-    [Inject] private NavigationManager Nav { get; set; }
-
-    [CascadingParameter] public MainLayout Layout { get; set; }
-
-    [CascadingParameter] public Error Error { get; set; }
-
-    [Parameter] public int Id { get; set; }
-
-    [Parameter] public int ClientId { get; set; }
-
-    private User User { get; set; }
-    private bool IsEditPage { get => Id > 0; }
-    private List<LicenseType> LicenseTypes { get; set; } = new List<LicenseType>();
-    private List<AuthLevel> AuthLevels { get; set; } = new List<AuthLevel>();
-    private bool IsProcessing { get; set; }
-    private List<ToolTip> ToolTips { get; set; }
-    public List<DestinationType> DestinationTypes { get; set; } = new List<DestinationType>();
-
-    protected override void OnInitialized()
-    {
-        IsProcessing = true;
-        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
-        base.OnInitialized();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await LoadDataAsync();
-            StateHasChanged();
-        }
-
-        await base.OnAfterRenderAsync(firstRender);
-    }
-
-    private async Task LoadDataAsync()
-    {
-        try
-        {
-            LicenseTypes = (await UsersService.GetLicenseTypesAsync()).Data;
-            AuthLevels = await AuthService.GetAuthLevelsAsync();
-            DestinationTypes = (await UsersService.GetCallForwardDestinationTypes()).Data;
-            await InitUser();
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task InitUser()
-    {
-        if (!IsEditPage)
-        {
-            User = new User();
-            return;
-        }
-        else
-        {
-            var response = await UsersService.GetUserAsync(Id);
-            if (!response.Succeeded)
-            {
-                User = new User();
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-                return;
-            }
-            else
-            {
-                User = response.Data;
-            }
-        }
-
-        if (User.licenseType == null)
-        {
-            User.licenseType = new LicenseType();
-        }
-    }
-
-    private void GotoList()
-    {
-        Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
-    }
-
-    private async Task EditFollowMes()
-    {
-        var parameters = new DialogParameters { ["FollowMes"] = User.followMes == null ? new List<FollowMe>() : User.followMes };
-        var dialog = DialogService.Show<EditFollowMesDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        User.followMes = (List<FollowMe>)result.Data;
-        StateHasChanged();
-    }
-
-    private void ShowDids()
-    {
-        var parameters = new DialogParameters { ["Dids"] = User.didList == null ? new List<Did>() : User.didList };
-        DialogService.Show<ShowDidsDlg>(null, parameters);
-    }
-
-    private async Task EditSipPassword()
-    {
-        var dialog = DialogService.Show<EditSipPasswordDlg>(null);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        User.sipPassword = result.Data.ToString();
-        StateHasChanged();
-    }
-
-    private async Task SelectCallerId()
-    {
-        List<long> numbers = new List<long>();
-        numbers.Add(User.callerId);
-
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentNumbers"] = numbers, ["IsMultiple"] = false };
-        var dialog = DialogService.Show<SelectPhoneNumbersDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        PhoneNumber number = (PhoneNumber)result.Data;
-        if (number != null)
-        {
-            User.callerId = number.phoneNumber1;
-        }
-        StateHasChanged();
-    }
-
-    private async Task SelectCallerIdPool()
-    {
-        List<int> CallerIdPoolIds = new List<int>();
-
-        if (User.callerIdPool != null)
-        {
-            CallerIdPoolIds.Add(User.callerIdPool.poolId);
-        }
-
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CallerIds"] = CallerIdPoolIds, ["IsMultiple"] = false };
-        var dialog = DialogService.Show<SelectCallerIdPoolsDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        User.callerIdPool = (CallerIdPool)result.Data;
-        StateHasChanged();
-    }
-
-    private async Task EditUserPassword()
-    {
-        var parameters = new DialogParameters { ["Email"] = User.portalEmail };
-        var dialog = DialogService.Show<EditUserPasswordDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        IsProcessing = true;
-        try
-        {
-            LoginInfo loginInfo = (LoginInfo)result.Data;
-            await AuthService.SetUserPasswordAsync(Id, loginInfo);
-            await Layout.AddNotification("The user password was set successfully.", NotificationType.Success);
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to set the password of the user.", NotificationType.Success);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task SaveUser(User user)
-    {
-        IsProcessing = true;
-        try
-        {
-            string message = string.Empty;
-
-            var response = IsEditPage
-                ? await UsersService.UpdateUserAsync(Id, user)
-                : await UsersService.CreateUserAsync(ClientId, user);
-
-            if (response.Succeeded)
-            {
-                User = response.Data;
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/users/{User.userId}");
-                }
-            }
-
-            await Layout.AddNotification(
-                response.Succeeded ? response.Message : response.Error,
-                response.Succeeded ? NotificationType.Success : NotificationType.Error);
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task DiscardUser()
-    {
-        IsProcessing = true;
-        try
-        {
-            await InitUser();
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task ViewQueues()
-    {
-        var parameters = new DialogParameters { ["UserId"] = User.userId };
-        var dialog = DialogService.Show<ViewQueuesDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        var queue = (Queue)result.Data;
-        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/{queue.queueId}");
-    }
-
-    private async Task SelectUser()
-    {
-        int userId = 0;
-
-        if (User.CallForwarding.Destination.type.name.ToLower() == "user")
-        {
-            userId = User.CallForwarding.Destination.id;
-        }
-
-        List<int> UserIds = new List<int>();
-        UserIds.Add(userId);
-
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = UserIds, ["IsMultiple"] = false };
-        var dialog = DialogService.Show<SelectUsersDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        User user = (User)result.Data;
-        User.CallForwarding.Destination.name = user.fullName;
-        User.CallForwarding.Destination.id = user.userId;
-        StateHasChanged();
-    }
-
-    private async Task SelectAutoAttendant()
-    {
-        int autoAttendantId = 0;
-
-        if (User.CallForwarding.Destination.type.name.ToLower() == "autoattendant")
-        {
-            autoAttendantId = User.CallForwarding.Destination.id;
-        }
-
-        List<int> autoAttendantIds = new List<int>();
-        autoAttendantIds.Add(autoAttendantId);
-
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentAttendants"] = autoAttendantIds, ["IsMultiple"] = false };
-        var dialog = DialogService.Show<SelectAutoAttendantsDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        AutoAttendant attendant = (AutoAttendant)result.Data;
-        User.CallForwarding.Destination.name = attendant.planName;
-        User.CallForwarding.Destination.id = attendant.id;
-        StateHasChanged();
-    }
-
-    private async Task SelectCallFlow()
-    {
-        int callFlowId = 0;
-
-        if (User.CallForwarding.Destination.type.name.ToLower() == "callflow")
-        {
-            callFlowId = User.CallForwarding.Destination.id;
-        }
-
-        List<int> callFlowIds = new List<int>();
-        callFlowIds.Add(callFlowId);
-
-        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentCallFlows"] = callFlowIds, ["IsMultiple"] = false };
-        var dialog = DialogService.Show<SelectCallFlowsDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        CallFlow callFlow = (CallFlow)result.Data;
-        User.CallForwarding.Destination.name = callFlow.name;
-        User.CallForwarding.Destination.id = callFlow.id;
-        StateHasChanged();
-    }
 }

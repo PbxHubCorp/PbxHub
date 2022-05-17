@@ -39,6 +39,16 @@ namespace PbxHub.Common.Users
             CallForwarding = new CallForwarding();
         }
 
+        public User Clone()
+        {
+            return (User)this.MemberwiseClone();
+        }
+
+        public LicenseLevel licenseLevel =>
+            licenseType != null
+            ? (LicenseLevel)Enum.Parse(typeof(LicenseLevel), licenseType.name)
+            : LicenseLevel.None;
+
         public string licenseTypeName
         {
             get

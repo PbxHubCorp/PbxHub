@@ -2,42 +2,78 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Components.Authorization;
 using MudBlazor;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.MessageBoxes;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Shared;
+using PbxHub.Common.Auth;
 using PbxHub.Common.Campaigns;
+using PbxHub.Common.Clients;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
-    public class CampaignBase : ComponentBase
+    public partial class CampaignsPage
     {
         [CascadingParameter]
         public MainLayout Layout { get; set; }
         
         [CascadingParameter]
         public Error Error { get; set; }
+
+        [CascadingParameter]
+        private Task<AuthenticationState> AuthenticationStateTask { get; set; }
         [Parameter] public int ClientId { get; set; }
-        
-        [Inject] private IDialogService DialogService { get; set; }
+
         [Inject] private ICampaignService CampaignService { get; set; } = null!;
         [Inject] private NavigationManager Nav { get; set; }
+        [Inject] private IClientsService ClientsService { get; set; }
 
-        protected MudTable<Campaign> Table;
-        protected readonly int[] PageSizeOptions = { 5, 10, 25, 50, 100 };
-        protected DeleteMessageBox MessageBox { get; set; }
-        protected string MessageText { get; set; }
-        protected bool IsLoading;
+        private MudTable<Campaign> _table;
+        private readonly int[] _pageSizeOptions = { 5, 10, 25, 50, 100 };
+        private DeleteMessageBox MessageBox { get; set; }
+        private string MessageText { get; set; }
+        private bool _isPageLoading = true;
+        private bool _isTableLoading;
         private string _searchString;
-        protected bool? ShowCompleted;
-        protected bool? ShowArchived;
-        protected bool ShowFilters;
+        private bool? _showCompleted;
+        private bool? _showArchived;
+        private bool _showFilters;
+        private bool _isFeatureEnabled;
+        private Client _client = new();
 
-        protected void OnShowFilters() => ShowFilters = !ShowFilters;
-        protected async Task<TableData<Campaign>> ServerReload(TableState state)
+        protected override async Task OnInitializedAsync()
         {
-            IsLoading = true;
+            await GetClientInfoAsync();
+        }
+
+        protected override async Task OnAfterRenderAsync(bool firstRender)
+        {
+            if (!firstRender) return;
+
+            var user = (await AuthenticationStateTask).User;
+            _isFeatureEnabled = FeaturePermissions.CanAccessDialer(IdentityHelpers.GetUserRole(user), _client);
+            _isPageLoading = false;
+            StateHasChanged();
+        }
+
+        private async Task GetClientInfoAsync()
+        {
+            try
+            {
+                _client = (await ClientsService.GetClientAsync(ClientId)).Data;
+            }
+            catch (Exception e)
+            {
+                Error.ProcessError(e);
+            }
+        }
+
+        private void OnShowFilters() => _showFilters = !_showFilters;
+        private async Task<TableData<Campaign>> ServerReload(TableState state)
+        {
+            _isTableLoading = true;
             int totalItems = default;
             var campaigns = new List<Campaign>();
             
@@ -47,8 +83,8 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 SearchTerm = _searchString,
                 PageNumber = state.Page + 1,
                 PageSize = state.PageSize,
-                ShowArchived = ShowArchived,
-                ShowCompleted = ShowCompleted
+                ShowArchived = _showArchived,
+                ShowCompleted = _showCompleted
             };
             
             try
@@ -72,33 +108,33 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 Error.ProcessError(e);
             }
             
-            IsLoading = false;
+            _isTableLoading = false;
             return new TableData<Campaign> { TotalItems = totalItems, Items = campaigns };
         }
         
-        protected void OnResetFilters()
+        private void OnResetFilters()
         {
             _searchString = null;
-            ShowCompleted = null;
-            ShowArchived = null;
-            Table.ReloadServerData();
+            _showCompleted = null;
+            _showArchived = null;
+            _table.ReloadServerData();
         }
 
-        protected static string ToYesNo(bool value) => value ? "YES" : "NO";
+        private static string ToYesNo(bool value) => value ? "YES" : "NO";
 
-        protected Task OnAddCampaign()
+        private Task OnAddCampaign()
         {
             Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/new");
             return Task.CompletedTask;
         }
         
-        protected Task OnEditCampaign(Campaign context)
+        private Task OnEditCampaign(Campaign context)
         {
             Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/{context.Id}");
             return Task.CompletedTask;
         }
 
-        protected async Task OnDeleteCampaign(Campaign context)
+        private async Task OnDeleteCampaign(Campaign context)
         {
             MessageText = $"Are you sure you want to archive this Campaign? \"{context.Name}\"?";
             var result = await MessageBox.Show();
@@ -114,7 +150,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
                 else
                 {
                     await Layout.AddNotification("Campaign removed successfully!", NotificationType.Success);
-                    _ = Table.ReloadServerData();
+                    _ = _table.ReloadServerData();
                 }
             }
             catch (Exception e)
@@ -125,22 +161,22 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             }
         }
 
-        protected void OnSearch(string searchText)
+        private void OnSearch(string searchText)
         {
             _searchString = searchText;
-            Table.ReloadServerData();
+            _table.ReloadServerData();
         }
         
-        protected void HandleShowCompletedCheckedChanged (bool? isChecked)
+        private void HandleShowCompletedCheckedChanged (bool? isChecked)
         {
-            ShowCompleted = isChecked;
-            Table.ReloadServerData();
+            _showCompleted = isChecked;
+            _table.ReloadServerData();
         }
         
-        protected void HandleShowArchivedCheckedChanged (bool? isChecked)
+        private void HandleShowArchivedCheckedChanged (bool? isChecked)
         {
-            ShowArchived = isChecked;
-            Table.ReloadServerData();
+            _showArchived = isChecked;
+            _table.ReloadServerData();
         }
     }
 }

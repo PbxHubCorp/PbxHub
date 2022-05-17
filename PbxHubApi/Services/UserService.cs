@@ -144,6 +144,11 @@ namespace PbxHubApi.Services
         {
             try
             {
+                if (await CheckLevelCounts(clientId, phoneUserDto.LicenseType) == false)
+                {
+                    return null;
+                }
+
                 if (phoneUserDto.AuthLevel < 1 || phoneUserDto.AuthLevel > 4)
                 {
                     phoneUserDto.AuthLevel = 4;
@@ -206,7 +211,7 @@ namespace PbxHubApi.Services
                 {
                     phoneUserDto.LicenseType.id = 3;
                 }
-                else
+                else if (phoneUserDto.LicenseType == null)
                 {
                     phoneUserDto.LicenseType = new LicenseType
                     {
@@ -280,6 +285,55 @@ namespace PbxHubApi.Services
             {
                 return null;
             }
+        }
+
+        private async Task<bool> CheckLevelCounts(int clientId, LicenseType licenseType)
+        {
+            var _client = await _context.Clients
+                .Where(x => x.ClientId == clientId)
+                .FirstOrDefaultAsync();
+
+            int lowLevelCount = _client.BasicLevelUsers;
+            int midLevelCount = _client.MidLevelUsers;
+            int topLevelCount = _client.AdvancedUsers;
+
+            var pUsers = await _context.PhoneUsers
+                .AsNoTracking()
+                .Where(x => x.Archive == false && x.ClientId == clientId )
+                .ToListAsync();
+
+            int curLowLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.LowLevel).Count();
+            int curMidLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.MidLevel).Count();
+            int curTopLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.TopLevel).Count();
+
+            if (licenseType != null && licenseType.id == 0)
+            {
+                licenseType.id = (int)LicenseLevel.LowLevel;
+            }            
+            else if (licenseType == null)
+            {
+                licenseType = new LicenseType
+                {
+                    id = (int)LicenseLevel.LowLevel
+                };
+            }
+
+            if (licenseType.id == (int)LicenseLevel.TopLevel && curTopLevelCount < topLevelCount)
+            {
+                return true;
+            }
+
+            if (licenseType.id == (int)LicenseLevel.MidLevel && curMidLevelCount < midLevelCount)
+            {
+                return true;
+            }
+
+            if (licenseType.id == (int)LicenseLevel.LowLevel && curLowLevelCount < lowLevelCount)
+            {
+                return true;
+            }
+
+            return false;
         }
 
         private async Task<bool> ProcessCallForwarding(UserDto phoneUserDto, PhoneUser phoneUser)
@@ -502,6 +556,15 @@ namespace PbxHubApi.Services
             try
             {
                 var utoupdate = await _context.PhoneUsers.FindAsync(userId);
+
+                if (phoneUserdto.LicenseType != null && utoupdate.LicenseType != phoneUserdto.LicenseType.id)
+                {
+                    if (await CheckLevelCounts(utoupdate.ClientId.Value, phoneUserdto.LicenseType) == false)
+                    {
+                        return null;
+                    }
+                }
+
                 bool updateluser = false;
                 var lusertoupdate = await _context.LoginUsers
                     .Where(x => x.UserId == userId)

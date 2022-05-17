@@ -36,6 +36,7 @@ namespace PbxHub.Admin.App.Services
 
         public Task<PagedResponse<List<DigitRoute>>> GetTemplateDigitRoutesAsync(
             ListParameters param);
+
         public Task<Response<List<DigitRoute>>> UpdateDigitRoutesAsync(
             int autoAttendantId, List<DigitRoute> routes);
 

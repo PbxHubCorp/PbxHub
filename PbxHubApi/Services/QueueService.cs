@@ -365,10 +365,17 @@ namespace PbxHubApi.Services
                 .Select(x => x.UserId)
                 .ToListAsync();
 
+            int lt_id = _context.UserLicenseTypes
+                .AsNoTracking()
+                .Where(x => x.Description == "MidLevel")
+                .Select(x => x.LicenseTypeId)
+                .FirstOrDefault();
+
             var userlist = await _context.PhoneUsers
                 .Where(
                     x => !memberList.Contains(x.UserId) &&
                     x.ClientId == clientId &&
+                    x.LicenseType != lt_id &&
                     (string.IsNullOrEmpty(searchText) || x.FirstName.ToLower().Contains(searchText.ToLower()) || x.LastName.ToLower().Contains(searchText.ToLower())))
                 .Select(x => UserDto.ToDto(x))
                 .ToListAsync();

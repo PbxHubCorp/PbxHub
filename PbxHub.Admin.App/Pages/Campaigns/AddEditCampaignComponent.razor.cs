@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using MudBlazor;
 using PbxHub.Admin.App.Dialogs.Shared;
 using PbxHub.Admin.App.Helpers;
@@ -9,36 +10,69 @@ using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Shared;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Campaigns;
+using PbxHub.Common.Clients;
 using PbxHub.Common.Queues;
 using PbxHub.Common.Sounds;
 
 namespace PbxHub.Admin.App.Pages.Campaigns
 {
-    public class AddEditCampaignBase : ComponentBase
+    public partial class AddEditCampaignComponent
     {
         [CascadingParameter]
         public MainLayout Layout { get; set; }
         
         [CascadingParameter]
         public Error Error { get; set; }
+
+        [CascadingParameter]
+        private Task<AuthenticationState> AuthenticationStateTask { get; set; }
+
         [Parameter] public int ClientId { get; set; }
         [Parameter] public int CampaignId { get; set; } = 0;
         
         [Inject] private NavigationManager Nav { get; set; }
         [Inject] private IDialogService DialogService { get; set; }
         [Inject] private ICampaignService CampaignService { get; set; }
+        [Inject] private IClientsService ClientsService { get; set; }
         public AddEditCampaignCommand AddEditModel { get; set; } = new();
 
-        protected bool IsLoading = true;
-        protected MudForm Form { get; set; }
-        protected readonly AddEditCampaignValidator AddEditCampaignValidator = new();
+        private bool IsLoading = true;
+        private MudForm Form { get; set; }
+        private readonly AddEditCampaignValidator AddEditCampaignValidator = new();
         private static DialogOptions DefaultDialogOptions =>  new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
+        private bool _isFeatureEnabled;
+        private Client _client = new();
         
+        protected override async Task OnInitializedAsync()
+        {
+            await GetClientInfoAsync();
+        }
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
             if (!firstRender) return;
 
-            await GetModel();    
+            var user = (await AuthenticationStateTask).User;
+            _isFeatureEnabled = FeaturePermissions.CanAccessDialer(IdentityHelpers.GetUserRole(user), _client);
+            
+            if (_isFeatureEnabled)
+            {
+                await GetModel();       
+            }
+            IsLoading = false;
+
+            StateHasChanged();
+        }
+
+        private async Task GetClientInfoAsync()
+        {
+            try
+            {
+                _client = (await ClientsService.GetClientAsync(ClientId)).Data;
+            }
+            catch (Exception e)
+            {
+                Error.ProcessError(e);
+            }
         }
 
         private async Task GetModel()
@@ -71,7 +105,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             await InvokeAsync(StateHasChanged);
         }
 
-        protected async Task OnSubmitHandler()
+        private async Task OnSubmitHandler()
         {
             await Form.Validate();
             if (!Form.IsValid) return;
@@ -101,13 +135,13 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             await InvokeAsync(StateHasChanged);
         }
 
-        protected Task OnCancelHandler()
+        private Task OnCancelHandler()
         {
             Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/campaigns/");
             return Task.CompletedTask;
         }
 
-        protected async Task OnSelectSoundFile()
+        private async Task OnSelectSoundFile()
         {
             var parameters = new DialogParameters
                 { ["ClientId"] = AddEditModel.ClientId, ["CurrentSound"] = AddEditModel.SoundFile?.soundId };
@@ -119,7 +153,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             AddEditModel.SoundFile = (GreetingSound)result.Data;
         }
 
-        protected async Task OnSelectCallerIdPool()
+        private async Task OnSelectCallerIdPool()
         {
             var callerIdPoolIds = new List<int>();
             if (AddEditModel.CallerIdPool != null)
@@ -137,7 +171,7 @@ namespace PbxHub.Admin.App.Pages.Campaigns
             AddEditModel.CallerIdPool = (CallerIdPool)result.Data;
         }
 
-        protected async Task OnSelectQueue()
+        private async Task OnSelectQueue()
         {
             var queueIds = new List<int>();
             if (AddEditModel.Queue != null)
