@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using FluentValidation;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Shared;
-using PbxHub.Common.Shared.Validation;
 using PbxHub.Common.Users;
+using PbxHub.Shared.Validation;
 
 namespace PbxHub.Common.NumberRoutes
 {

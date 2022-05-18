@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using FluentValidation;
 
-namespace PbxHub.Common.Shared.Validation
+namespace PbxHub.Shared.Validation
 {
     public class FluentValueValidator<T> : AbstractValidator<T>
     {

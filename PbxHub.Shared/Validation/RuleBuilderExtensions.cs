@@ -1,10 +1,8 @@
 using FluentValidation;
-using PbxHub.Shared;
-using FluentValidation.Validators;
 
-namespace PbxHub.Common.Shared.Validation
+namespace PbxHub.Shared.Validation
 {
-    public static class CustomValidators
+    public static class RuleBuilderExtensions
     {
         public static IRuleBuilderOptions<T, string> AbsoluteUri<T>(this IRuleBuilder<T, string> ruleBuilder)
             => ruleBuilder.SetValidator(new UriValidator());
