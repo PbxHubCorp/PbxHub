@@ -5,7 +5,21 @@
 @page "/{ClientId:int}/reports/{Id:int}"
 @page "/{ClientId:int}/reports/new"
 
+@inherits ReportingComponentBase;
+
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+@if (IsProcessing)
+{
+    <DataLoading/>
+    return;
+}
+    
+@if (!IsFeatureEnabled)
+{
+    <FeatureDisabled/>
+    return;
+}
 
 <MudGrid>
     <MudItem xs="12">
@@ -18,11 +32,6 @@
     </MudItem>
 
     <MudItem xs="12" Class="sub-content">
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
-
         <ReportEdit ReportModel="@Report"
                     ToolTips="@ToolTips"
                     OnSelectFilter="SelectFilter"
@@ -41,8 +50,6 @@
     [Inject] private NavigationManager Nav { get; set; }
 
     [CascadingParameter] public MainLayout Layout { get; set; }
-
-    [CascadingParameter] public Error Error { get; set; }
 
     [Parameter] public int ClientId { get; set; }
 
@@ -64,6 +71,7 @@
     {
         if (firstRender)
         {
+            await AuthorizeFeature(ClientId);
             await InitReportModel();
             IsProcessing = false;
             StateHasChanged();
