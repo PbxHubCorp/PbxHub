@@ -1,8 +1,10 @@
 ﻿using Npgsql;
 using System.Collections.Concurrent;
 using System.Data;
+using Microsoft.Extensions.Options;
 using PbxHubApi.Database.CallRecordingModels;
 using NpgsqlTypes;
+using PbxHubApi.Database.Settings;
 
 namespace PbxHubApi.Database.Repos
 {
@@ -13,13 +15,28 @@ namespace PbxHubApi.Database.Repos
 
     public class CallRecordingRepo : ICallRecordingRepo
     {
+        private CprServerSettings _cprDb;
+        public CallRecordingRepo(IOptionsMonitor<CprServerSettings> settings)
+        {
+            _cprDb = settings.CurrentValue;
+        }
+
         public ConcurrentQueue<ChannelSoundArray> GetCallRecording(MonitorInfo monitorInfo)
         {
             var ret = new ConcurrentQueue<ChannelSoundArray>();
             var schemaExists = false;
             var year = monitorInfo.CallStart.ToString("yyyy");
-            var cprServer1 = $"Host={monitorInfo.IPAddress};Username=postgres;Password=znix^390;Database=pCPR{year};ApplicationName=pbxhubapi";
-            using (var pc = new NpgsqlConnection(cprServer1))
+            
+            var connectionString = new NpgsqlConnectionStringBuilder
+            {
+                Database = _cprDb.DataBaseNameBase + year,
+                Password = _cprDb.Password,
+                ApplicationName = _cprDb.ApplicationName,
+                Username = _cprDb.Username,
+                Host = monitorInfo.IPAddress
+            }.ToString();
+            
+            using (var pc = new NpgsqlConnection(connectionString))
             {
                 pc.Open();
                 using (var cmd = new NpgsqlCommand("public.schemaexists", pc))
@@ -40,7 +57,7 @@ namespace PbxHubApi.Database.Repos
                 return ret;
             }
             
-            using (var pc = new NpgsqlConnection(cprServer1))
+            using (var pc = new NpgsqlConnection(connectionString))
             {
                 pc.Open();
                 using (var cmd = new NpgsqlCommand(" public.getcallrecording", pc))

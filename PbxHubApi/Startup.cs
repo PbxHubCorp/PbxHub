@@ -18,6 +18,7 @@ using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
 using PbxHubApi.Database.Repos;
+using PbxHubApi.Database.Settings;
 using PbxHubApi.Repositories;
 using Serilog;
 
@@ -163,9 +164,10 @@ namespace PbxHubApi
             services.AddScoped<ICallRecordingRepo, CallRecordingRepo>();
 
             services.AddScoped<IMessagingService, MessagingService>();
-
+            
             services.AddFeatureAppSettings(Configuration);
             services.AddRouteDefaultAppSettings(Configuration);
+            services.AddCprServerSettings(Configuration);
             services.AddScoped<IPbxControlService, PbxControlService>();
 
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
@@ -232,7 +234,7 @@ namespace PbxHubApi
         {
             return services.Configure<DigitRouteDefaults>(configuration.GetSection("Features:DigitRoute:Defaults"));
         }
-
+        
         internal static IServiceCollection AddAppServices(this IServiceCollection services)
         {
             return services
@@ -243,6 +245,11 @@ namespace PbxHubApi
         {
             return services
                 .AddScoped<ICampaignRepository, CampaignRepository>();
+        }
+
+        internal static IServiceCollection AddCprServerSettings(this IServiceCollection services, IConfiguration configuration)
+        {
+            return services.Configure<CprServerSettings>(configuration.GetSection("CprServerSettings"));
         }
     }
 }
