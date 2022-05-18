@@ -10,7 +10,22 @@
 @page "/{ClientId:int}/callstates/{Id:int}"
 @page "/{ClientId:int}/callstates/new/{FilterName}"
 
+@inherits ReportingComponentBase;
+
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
+
+
+@if (IsProcessing)
+{
+    <DataLoading/>
+    return;
+}
+    
+@if (!IsFeatureEnabled)
+{
+    <FeatureDisabled/>
+    return;
+}
 
 <MudGrid>
     <MudItem xs="12">
@@ -30,10 +45,6 @@
     }
 
     <MudItem xs="12" Class="sub-content">
-        @if (IsProcessing)
-        {
-            <DataLoading />
-        }
 
         <CallStateFilterEdit CallStateModel="@CallStateModel"
                              ToolTips="@ToolTips"
@@ -60,8 +71,6 @@
 
     [CascadingParameter] public MainLayout Layout { get; set; }
 
-    [CascadingParameter] public Error Error { get; set; }
-
     [Parameter] public int ClientId { get; set; }
 
     [Parameter] public int Id { get; set; }
@@ -84,6 +93,7 @@
     {
         if (firstRender)
         {
+            await AuthorizeFeature(ClientId);
             await InitCallStateModel();
             IsProcessing = false;
             StateHasChanged();
