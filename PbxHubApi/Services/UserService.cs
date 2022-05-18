@@ -299,7 +299,7 @@ namespace PbxHubApi.Services
 
             var pUsers = await _context.PhoneUsers
                 .AsNoTracking()
-                .Where(x => x.Archive == false && x.ClientId == clientId )
+                .Where(x => x.Archive == false && x.ClientId == clientId)
                 .ToListAsync();
 
             int curLowLevelCount = pUsers.FindAll(x => x.LicenseType == (int)LicenseLevel.LowLevel).Count();
@@ -309,7 +309,7 @@ namespace PbxHubApi.Services
             if (licenseType != null && licenseType.id == 0)
             {
                 licenseType.id = (int)LicenseLevel.LowLevel;
-            }            
+            }
             else if (licenseType == null)
             {
                 licenseType = new LicenseType
@@ -1139,9 +1139,9 @@ namespace PbxHubApi.Services
                 var user = await _context.PhoneUsers
                        .Where(x => x.UserKey == UserKey)
                        .FirstOrDefaultAsync();
-               
+
                 if (user == null) return Response<List<DirectoryUser>>.Failed("User Not Found");
-                
+
                 var directoryUsers = await (from a in _context.Set<PhoneUser>()
                                             .Where(x => x.UserKey != UserKey
                                             && x.ClientId == user.ClientId
@@ -1158,7 +1158,7 @@ namespace PbxHubApi.Services
                                             .ToListAsync();
 
                 return directoryUsers.Count == 0
-                    ? Response<List<DirectoryUser>>.Success(directoryUsers,"No Users Found")
+                    ? Response<List<DirectoryUser>>.Success(directoryUsers, "No Users Found")
                     : Response<List<DirectoryUser>>.Success(directoryUsers, $"{directoryUsers.Count} Users Found");
             }
             catch (Exception e)
@@ -1171,49 +1171,41 @@ namespace PbxHubApi.Services
 
         public async Task<Response<DirectoryUser>> GetUserState(Guid UserKey, int Extension)
         {
-            var ret = new Response<DirectoryUser>();
-            var pu = await _context.PhoneUsers
-                .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.UserKey == UserKey && x.Archive == false);
-
-            if (pu == null)
+            try
             {
-                ret.Succeeded = false;
-                ret.Error = $"User with UserKey {UserKey} Not Found";
-                return ret;
-            }
 
-            if (pu.Extension != Extension)
-            {
-                var tui = await (from a in _context.Set<PhoneUser>()
-                            .Where(x => x.Extension == pu.Extension
-                                        && x.ClientId == Extension
-                                        && x.Archive == false)
-                                 join b in _context.Set<UserState>()
-                                     on a.UserId equals b.UserId
-                                 select new DirectoryUser
-                                 {
-                                     FirstName = a.FirstName,
-                                     LastName = a.LastName,
-                                     Extension = a.Extension,
-                                     State = (State)b.UserState1
-                                 })
-                    .FirstOrDefaultAsync();
+                var pu = await _context.PhoneUsers
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.UserKey == UserKey && x.Archive == false);
 
-                if (tui == null)
+                if (pu == null)
                 {
-                    ret.Succeeded = false;
-                    ret.Error = $"User with Extension {Extension} Not Found";
-                    return ret;
+                    return Response<DirectoryUser>.Failed($"User with UserKey {UserKey} Not Found");
                 }
 
-                ret.Data = tui;
-                ret.Succeeded = true;
-                ret.Message = $"User {tui.FirstName} {tui.LastName} state retrieved successfully";
-            }
-            else
-            {
-                ret.Data = new DirectoryUser
+                if (pu.Extension != Extension)
+                {
+                    var tui = await (from a in _context.Set<PhoneUser>()
+                                .Where(x => x.Extension == pu.Extension
+                                            && x.ClientId == Extension
+                                            && x.Archive == false)
+                                     join b in _context.Set<UserState>()
+                                         on a.UserId equals b.UserId
+                                     select new DirectoryUser
+                                     {
+                                         FirstName = a.FirstName,
+                                         LastName = a.LastName,
+                                         Extension = a.Extension,
+                                         State = (State)b.UserState1
+                                     })
+                        .FirstOrDefaultAsync();
+
+                    return tui == null
+                        ? Response<DirectoryUser>.Failed($"User with Extension {Extension} Not Found")
+                        : Response<DirectoryUser>.Success(tui, $"User {tui.FirstName} {tui.LastName} state retrieved successfully");
+                }
+
+                var user = new DirectoryUser
                 {
                     FirstName = pu.FirstName,
                     LastName = pu.LastName,
@@ -1224,11 +1216,15 @@ namespace PbxHubApi.Services
                         .Select(x => x.UserState1)
                         .FirstOrDefaultAsync()
                 };
-                ret.Succeeded = true;
-                ret.Message = $"User {pu.FirstName} {pu.LastName} state retrieved successfully";
-            }
 
-            return ret;
+                return Response<DirectoryUser>.Success(user, $"User {pu.FirstName} {pu.LastName} state retrieved successfully");
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed to Get User State!";
+                _logger.Error(e, error);
+                return Response<DirectoryUser>.Failed(error);
+            }
         }
     }
 }
