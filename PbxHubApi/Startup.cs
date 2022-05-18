@@ -12,7 +12,12 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using Hangfire;
+using Hangfire.Dashboard;
+using Hangfire.PostgreSql;
+using PbxHub.Hangfire;
 using PbxHubApi.Common.AutoAttendantModels;
+using PbxHubApi.Common.Constants;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
@@ -161,6 +166,7 @@ namespace PbxHubApi
             services.AddRouteDefaultAppSettings(Configuration);
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
             services.AddRepositories();
+            services.AddPbxHubHangfire();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -177,12 +183,11 @@ namespace PbxHubApi
             app.UseSwaggerUI(c => c.SwaggerEndpoint("./v1/swagger.json", "PbxHubApi v1"));
 
             app.UseHttpsRedirection();
-
             app.UseRouting();
-
+            
             app.UseAuthentication();
             app.UseAuthorization();
-
+            
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapControllers();

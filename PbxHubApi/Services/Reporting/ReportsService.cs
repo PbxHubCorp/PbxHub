@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using PbxHub.Portal.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 
@@ -20,10 +21,12 @@ namespace PbxHubApi.Services.Reporting
     public class ReportsService : IReportsService
     {
         private readonly SCdynePBXContext _context;
+        private readonly IReportScheduler _reportScheduler;
 
-        public ReportsService(SCdynePBXContext context)
+        public ReportsService(SCdynePBXContext context, IReportScheduler reportScheduler)
         {
             _context = context;
+            _reportScheduler = reportScheduler;
         }
 
         public async Task<(List<ReportDto>, int)> GetReportsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -69,6 +72,8 @@ namespace PbxHubApi.Services.Reporting
                 report.ClientId = clientId;
 
                 _context.Reports.Add(report);
+
+                await _reportScheduler.AddRecurring();
 
                 await _context.SaveChangesAsync();
 

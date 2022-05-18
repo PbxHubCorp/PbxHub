@@ -2,5 +2,5 @@
 
 public interface IReportScheduler
 {
-    
+    Task AddRecurring();
 }

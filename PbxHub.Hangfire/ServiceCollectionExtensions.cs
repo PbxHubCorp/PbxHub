@@ -3,11 +3,18 @@ using Hangfire.PostgreSql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PbxHub.Hangfire.Reporting;
+using PbxHub.Portal.Features.Reporting;
 
 namespace PbxHub.Hangfire;
 
-internal static class ServiceCollectionExtensions
+public static class ServiceCollectionExtensions
 {
+    public static void AddPbxHubHangfire(this IServiceCollection services)
+    {
+        services.AddScoped<IReportScheduler, ReportScheduler>();
+    }
+
     internal static IServiceCollection InstallAppServices(this IServiceCollection services, IConfiguration configuration)
         => services
             .AddHangfire(x =>
