@@ -1,3 +1,4 @@
+using System;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Collections.Generic;
@@ -276,5 +277,48 @@ namespace PbxHubApi.Controllers
             var response = await _nrs.CreateNumberRoutes(clientId, numberRoutes);
             return Ok(response);
         }
+
+        /// <summary>
+        /// Gets a list of numbers that aren't in use
+        /// </summary>
+        /// <param name="clientId"></param>
+        /// <param name="filter"></param>
+        /// <returns></returns>
+        [HttpGet("GetAvailableNumbers/{clientId:int}")]
+        public async Task<ActionResult<List<PhoneNumberDto>>> GetAvailableNumbers(
+            [FromRoute] int clientId, [FromQuery] SearchFilter filter)
+        {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return BadRequest(new Response
+                {
+                    Succeeded = false,
+                    Error = "ClientId Not Found"
+                });
+            }
+
+            var validSearchFilter = new SearchFilter(filter.SearchText);
+            return Ok(await _nrs.GetAvailableNumbers(clientId, validSearchFilter));
+        }
+
+        /// <summary>
+        /// Gets a list of numbers assigned to this user
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <returns></returns>
+        [HttpGet("GetAssignedNumbers/{userKey:Guid}")]
+        public async Task<ActionResult<List<PhoneNumberDto>>> GetAssignedNumbers(
+            [FromRoute] Guid userKey) => Ok(await _nrs.GetAssignedNumbers(userKey));
+
+        /// <summary>
+        /// Creates a custom number route
+        /// Note: This only works with 1 client key
+        /// </summary>
+        /// <param name="customRoute"></param>
+        /// <returns></returns>
+        [HttpGet("CreateRouteCustom")]
+        public async Task<ActionResult<bool>> CreateRouteCustom(
+            [FromQuery] CustomRoute customRoute) => Ok(await _nrs.CreateRouteCustom(customRoute));
+
     }
 }
