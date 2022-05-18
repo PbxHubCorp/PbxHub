@@ -11,132 +11,138 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using PbxHub.Shared.Wrappers;
+using Serilog;
 
 namespace PbxHubApi.Services
 {
     public interface ICallRecordingService
     {
-        Task<byte[]> GetCallRecording(int cdrId, Guid channelId, string fileName);
+        Task<Response<byte[]>> GetCallRecording(int cdrId, Guid channelId, string fileName);
     }
 
     public class CallRecordingService : ICallRecordingService
     {
         public IConfiguration Configuration { get; }
         private readonly SCdynePBXContext _pbxContext;
-        private readonly ICallRecordingRepo _callrecrepo;
+        private readonly ICallRecordingRepo _callRecRepo;
+        private readonly ILogger _logger;
 
-        public CallRecordingService(SCdynePBXContext pbxContext, ICallRecordingRepo crr)
+        public CallRecordingService(SCdynePBXContext pbxContext, ICallRecordingRepo crr, ILogger logger)
         {
             _pbxContext = pbxContext;
-            _callrecrepo = crr;
+            _callRecRepo = crr;
+            _logger = logger.ForContext<CallRecordingService>();
         }
 
-        public async Task<byte[]> GetCallRecording(int cdrId, Guid channelId, string fileName)
+        public async Task<Response<byte[]>> GetCallRecording(int cdrId, Guid channelId, string fileName)
         {
-            var cdrInfo = await _pbxContext.CallRecords
-                 .AsNoTracking()
-                 .Where(x => x.CdrId == cdrId 
-                             && x.ChannelId == channelId)
-                 .FirstOrDefaultAsync();
-
-            if (cdrInfo == default)
+            try
             {
-                return Array.Empty<byte>();
-            }
+                var cdrInfo = await _pbxContext.CallRecords
+                         .AsNoTracking()
+                         .Where(x => x.CdrId == cdrId
+                                     && x.ChannelId == channelId)
+                         .FirstOrDefaultAsync();
 
-
-            var li = await _pbxContext.MonitorStorageLocations
-                   .AsNoTracking()
-                   .Where(x => x.MonitorStorageLocationId == cdrInfo.MonitorStorageLocationId 
-                               || x.Parent == cdrInfo.MonitorStorageLocationId)
-                   .ToListAsync();
-
-            if (li == null || li.Count == 0)
-            {
-                return Array.Empty<byte>();
-            }
-
-            var location = new MonitorStorageLocation();
-            if (li.Count > 0)
-            {
-                foreach (var item in li)
+                if (cdrInfo == default)
                 {
-                    if (item.LocationId == cdrInfo.MonitorStorageLocationId)
+                    return Response<byte[]>.Failed(Array.Empty<byte>(), "CdrId or Channel Id Not Found");
+                }
+
+
+                var li = await _pbxContext.MonitorStorageLocations
+                       .AsNoTracking()
+                       .Where(x => x.MonitorStorageLocationId == cdrInfo.MonitorStorageLocationId
+                                   || x.Parent == cdrInfo.MonitorStorageLocationId)
+                       .ToListAsync();
+
+                if (li == null || li.Count == 0)
+                {
+                    return Response<byte[]>.Failed(Array.Empty<byte>(), "Call Recording Storage Location Not Found");
+                }
+
+                var location = new MonitorStorageLocation();
+                if (li.Count > 0)
+                {
+                    foreach (var item in li)
                     {
-                        location = item;
-                        break;
-                    }
-                    else
-                    {
+                        if (item.LocationId == cdrInfo.MonitorStorageLocationId)
+                        {
+                            location = item;
+                            break;
+                        }
+
                         if (item.Available)
                         {
                             location = item;
                         }
                     }
                 }
-            }
 
-            var ip = UtilityHelper.IntToIPString(location.MonitorServerIp);
+                var ip = UtilityHelper.IntToIPString(location.MonitorServerIp);
 
-            var queue = _callrecrepo.GetCallRecording(
-                new MonitorInfo(location.Unclocation,
-                    cdrInfo.CallStart,
-                    UtilityHelper.IntToIPString(location.MonitorServerIp),
-                    location.Available,
-                    cdrInfo.ClientId,
-                    channelId,
-                    cdrId));
+                var queue = _callRecRepo.GetCallRecording(
+                    new MonitorInfo(location.Unclocation,
+                        cdrInfo.CallStart,
+                        UtilityHelper.IntToIPString(location.MonitorServerIp),
+                        location.Available,
+                        cdrInfo.ClientId,
+                        channelId,
+                        cdrId));
 
-            if (queue.IsEmpty)
-            {
-                return Array.Empty<byte>();
-            }
-
-            var inSa = new Dictionary<uint, short[]>();
-            var outSa = new Dictionary<uint, short[]>();
-            uint timeStampStart = 0;
-            uint timeStampEnd = 0;
-
-            while (queue.TryDequeue(out var sa))
-            {
-                if (sa.Outgoing)
+                if (queue.IsEmpty)
                 {
-                    outSa[(uint)sa.TimeStamp] = UtilityHelper.UlawDecodeToInt16(sa.SoundArray);
-                }
-                else
-                {
-                    inSa[(uint)sa.TimeStamp] = UtilityHelper.UlawDecodeToInt16(sa.SoundArray);
+                    return Response<byte[]>.Failed(Array.Empty<byte>(), "Could Not Get Sound Data");
                 }
 
-                if (outSa.Count == 0 && inSa.Count == 0)
+                var inSa = new Dictionary<uint, short[]>();
+                var outSa = new Dictionary<uint, short[]>();
+                uint timeStampStart = 0;
+                uint timeStampEnd = 0;
+
+                while (queue.TryDequeue(out var sa))
                 {
-                    //Response.Write("-No Data-");
-                    return Array.Empty<byte>();
+                    if (sa.Outgoing)
+                    {
+                        outSa[(uint)sa.TimeStamp] = UtilityHelper.UlawDecodeToInt16(sa.SoundArray);
+                    }
+                    else
+                    {
+                        inSa[(uint)sa.TimeStamp] = UtilityHelper.UlawDecodeToInt16(sa.SoundArray);
+                    }
+
+                    if (outSa.Count == 0 && inSa.Count == 0)
+                    {
+                        return Response<byte[]>.Failed(Array.Empty<byte>(), "Could Not Get Sound Data");
+                    }
+
+                    timeStampStart = outSa.Count > 0 ? outSa.Keys.Min() : inSa.Keys.Min();
+
+                    if (inSa.Count > 0 && inSa.Keys.Min() < timeStampStart)
+                    {
+                        timeStampStart = inSa.Keys.Min();
+                    }
+
+                    if (outSa.Count > 0)
+                    {
+                        timeStampEnd = outSa.Keys.Max();
+                        timeStampEnd += (uint)outSa[outSa.Keys.Max()].Length;
+                    }
+
+                    if (inSa.Count > 0 && inSa.Keys.Max() > timeStampEnd)
+                    {
+                        timeStampEnd = inSa.Keys.Max();
+                        timeStampEnd += (uint)inSa[inSa.Keys.Max()].Length;
+                    }
                 }
 
-                timeStampStart = outSa.Count > 0 ? outSa.Keys.Min() : inSa.Keys.Min();
-
-                if (inSa.Count > 0 && inSa.Keys.Min() < timeStampStart)
+                // Let's process
+                if (outSa.Count <= 0 && inSa.Count <= 0)
                 {
-                    timeStampStart = inSa.Keys.Min();
+                    return Response<byte[]>.Failed(Array.Empty<byte>(), "No Sound Data");
                 }
 
-                if (outSa.Count > 0)
-                {
-                    timeStampEnd = outSa.Keys.Max();
-                    timeStampEnd += (uint)outSa[outSa.Keys.Max()].Length;
-                }
-
-                if (inSa.Count > 0 && inSa.Keys.Max() > timeStampEnd)
-                {
-                    timeStampEnd = inSa.Keys.Max();
-                    timeStampEnd += (uint)inSa[inSa.Keys.Max()].Length;
-                }
-            }
-
-            // Let's process
-            if (outSa.Count > 0 || inSa.Count > 0)
-            {
                 long length = timeStampEnd - timeStampStart + 320;
                 var saInTotal = new short[length];
                 var saOutTotal = new short[length];
@@ -152,7 +158,11 @@ namespace PbxHubApi.Services
                         }
 
                     }
-                    catch { }
+                    catch (Exception e)
+                    {
+                        const string error = "OutSa Block Copy Error!";
+                        _logger.Error(e, error);
+                    }
                 }
 
                 GC.Collect();
@@ -168,7 +178,11 @@ namespace PbxHubApi.Services
                         }
 
                     }
-                    catch { }
+                    catch (Exception e)
+                    {
+                        const string error = "InSa Block Copy Error!";
+                        _logger.Error(e, error);
+                    }
                 }
 
                 GC.Collect();
@@ -179,47 +193,41 @@ namespace PbxHubApi.Services
 
                 var soundBinary = UtilityHelper.ConvertSoundData(mixedShorts);
 
-                if (soundBinary != null)
-                {
-                    if (soundBinary.Length > 100)
-                    {
-                        var ms = new MemoryStream();
-                        var writer = new BinaryWriter(ms, Encoding.ASCII);
-                        writer.Write(ASCIIEncoding.ASCII.GetBytes("RIFF"));
-                        writer.Write(soundBinary.Length + 36);
-                        writer.Write(ASCIIEncoding.ASCII.GetBytes("WAVE"));
-                        writer.Write(ASCIIEncoding.ASCII.GetBytes("fmt "));
-                        writer.Write(16); // subchunk size: 16 for pcm
-                        writer.Write((short)1); // pcm
-                        writer.Write((short)1); // mono
-                        writer.Write(8000); // 8000 hz
-                        writer.Write(16000); // sample times BlockAlign
-                        writer.Write((short)2); // (short)(channels * (bits / 8));
-                        writer.Write((short)16);
-                        writer.Write(ASCIIEncoding.ASCII.GetBytes("data"));
-                        writer.Write(soundBinary.Length);
-                        writer.Write(soundBinary);
-                        writer.Flush();
-                        ms.Position = 0;
-                        var data = ms.ToArray();
+                if (soundBinary == null) return Response<byte[]>.Failed(Array.Empty<byte>(), "Could Not Convert Sound Data");
 
-                        ms.DisposeAsync();
-                        writer.DisposeAsync();
+                if (soundBinary.Length <= 100) return Response<byte[]>.Failed(Array.Empty<byte>(), "Sound Data is not Long Enough");
 
-                        return data;
-                    }
-                    else
-                    {
-                        return Array.Empty<byte>();
-                    }
-                }
-                else
-                {
-                    return Array.Empty<byte>();
-                }
+                var ms = new MemoryStream();
+                var writer = new BinaryWriter(ms, Encoding.ASCII);
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("RIFF"));
+                writer.Write(soundBinary.Length + 36);
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("WAVE"));
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("fmt "));
+                writer.Write(16); // subchunk size: 16 for pcm
+                writer.Write((short)1); // pcm
+                writer.Write((short)1); // mono
+                writer.Write(8000); // 8000 hz
+                writer.Write(16000); // sample times BlockAlign
+                writer.Write((short)2); // (short)(channels * (bits / 8));
+                writer.Write((short)16);
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("data"));
+                writer.Write(soundBinary.Length);
+                writer.Write(soundBinary);
+                writer.Flush();
+                ms.Position = 0;
+                var data = ms.ToArray();
 
+                ms.DisposeAsync();
+                writer.DisposeAsync();
+
+                return Response<byte[]>.Success(data, "Call Recording Found");
             }
-            return Array.Empty<byte>();
+            catch (Exception e)
+            {
+                const string error = "Failed To Get Call Recording!";
+                _logger.Error(e, error);
+                return Response<byte[]>.Failed(Array.Empty<byte>(), error);
+            }
         }
     }
 }

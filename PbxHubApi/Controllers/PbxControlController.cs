@@ -88,12 +88,13 @@ namespace PbxHubApi.Controllers
         /// <param name="ChannelId"></param>
         /// <returns></returns>
         [HttpGet("channelid={ChannelId}/cdrid={cdrid}")]
-        public async Task<IActionResult> GetCallRecording([FromRoute] int cdrid, [FromRoute] Guid ChannelId)
+        public async Task<ActionResult> GetCallRecording([FromRoute] int cdrid, [FromRoute] Guid ChannelId)
         {
-            var downloadname = ChannelId.ToString().Replace("-", "").Replace(" ", "_").Replace(".", "_");
-            var data = await _crs.GetCallRecording(cdrid, ChannelId, downloadname);
-
-            return data.Length == 0 ? BadRequest() : File(data, "audio/wav", $"{downloadname}.wav");
+            var downloadName = ChannelId.ToString().Replace("-", "").Replace(" ", "_").Replace(".", "_");
+            var response = await _crs.GetCallRecording(cdrid, ChannelId, downloadName);
+            return response.Succeeded
+                ? File(response.Data, "audio/wav", $"{downloadName}.wav")
+                : Ok(response);
         }
     }
 }
