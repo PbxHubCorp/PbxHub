@@ -1,5 +1,6 @@
 ﻿@using Microsoft.JSInterop
 @using Blazored.LocalStorage
+@using PbxHub.Admin.App.Settings
 @using PbxHub.Common.Clients
 @using PbxHub.Common.Users
 @using PbxHub.Shared
@@ -93,58 +94,7 @@
 
     MudTheme CurrentTheme = new MudTheme();
 
-    MudTheme DefaultTheme = new MudTheme()
-    {
-        Palette = new Palette()
-        {
-            Black = "#272c34",
-            Background = "#cfcfcf",
-            Surface = "#ffffff",
-            DrawerBackground = "#e5e5e5",
-            DrawerText = "rgba(23, 102, 155, 0.70)",
-            DrawerIcon = "rgba(23, 102, 155, 0.70)",
-            AppbarBackground = "#bbbbbb",
-            AppbarText = "rgba(0, 0, 0, 0.70)",
-            TextPrimary = "rgba(0, 0, 0, 1.0)",
-            TextSecondary = "rgba(0, 0, 0, 1.0)",
-            ActionDefault = "#adadb1",
-            ActionDisabled = "rgba(0, 0, 0, 0.26)",
-            ActionDisabledBackground = "rgba(0, 0, 0, 0.12)",
-            Divider = "rgba(0, 0, 0, 0.12)",
-            DividerLight = "rgba(0, 0, 0, 0.06)",
-            TableLines = "rgba(0, 0, 0, 0.12)",
-            LinesDefault = "rgba(0, 0, 0, 0.12)",
-            LinesInputs = "rgba(0, 0, 0, 0.3)",
-            TextDisabled = "rgba(0, 0, 0, 0.2)"
-        }
-    };
-
-    MudTheme DarkTheme = new MudTheme()
-    {
-        Palette = new Palette()
-        {
-            Black = "#27272f",
-            Background = "#32333d",
-            BackgroundGrey = "#27272f",
-            Surface = "#373740",
-            DrawerBackground = "#27272f",
-            DrawerText = "rgba(255, 255, 255, 0.50)",
-            DrawerIcon = "rgba(255, 255, 255, 0.50)",
-            AppbarBackground = "#27272f",
-            AppbarText = "rgba(255, 255, 255, 0.70)",
-            TextPrimary = "rgba(255, 255, 255, 0.70)",
-            TextSecondary = "rgba(255, 255, 255, 0.50)",
-            ActionDefault = "#adadb1",
-            ActionDisabled = "rgba(255, 255, 255, 0.26)",
-            ActionDisabledBackground = "rgba(255, 255, 255, 0.12)",
-            Divider = "rgba(255, 255, 255, 0.12)",
-            DividerLight = "rgba(255, 255, 255, 0.06)",
-            TableLines = "rgba(255,255,255, 0.12)",
-            LinesDefault = "rgba(255, 255, 255, 0.12)",
-            LinesInputs = "rgba(255, 255, 255, 0.3)",
-            TextDisabled = "rgba(255,255,255, 0.2)"
-        }
-    };
+    
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -183,16 +133,8 @@
 
             await LoadClients(ClientId);
 
-            if (user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString)
-            {
-                ThemeIcon = Icons.Material.Filled.Brightness5;
-                CurrentTheme = DarkTheme;
-            }
-            else
-            {
-                ThemeIcon = Icons.Material.Filled.Brightness4;
-                CurrentTheme = DefaultTheme;
-            }
+            var darkMode = user.FindFirst("DarkMode") != null && user.FindFirst("DarkMode").Value == bool.TrueString;
+            SetTheme(darkMode);
 
             NotificationService.CollectionChanged += NotificationServiceOnCollectionChanged;
             await NotificationService.InitFromLocalStorage();
@@ -247,20 +189,28 @@
         var authState = await AuthState;
         var user = authState.User;
 
-        if (user == null)
-        {
-            return;
-        }
-
-        bool darkMode = CurrentTheme == DefaultTheme;
+        bool darkMode = CurrentTheme == PbxHubTheme.Default.MudTheme;
         var userId = Int32.Parse(user.FindFirst("UserId").Value);
 
         var ret = await AuthService.ChangeThemeAsync(userId, darkMode);
 
-        if (ret == true)
+        if (ret)
         {
-            ThemeIcon = darkMode ? Icons.Material.Filled.Brightness5 : Icons.Material.Filled.Brightness4;
-            CurrentTheme = darkMode ? DarkTheme : DefaultTheme;
+            SetTheme(darkMode);
+        }
+    }
+
+    private void SetTheme(bool darkMode)
+    {
+        if (darkMode)
+        {
+            ThemeIcon = PbxHubTheme.Dark.ThemeIcon;
+            CurrentTheme = PbxHubTheme.Dark.MudTheme;
+        }
+        else
+        {
+            ThemeIcon = PbxHubTheme.Default.ThemeIcon;
+            CurrentTheme = PbxHubTheme.Default.MudTheme;
         }
     }
 
