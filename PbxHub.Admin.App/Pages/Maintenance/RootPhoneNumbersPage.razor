@@ -108,6 +108,11 @@
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
 
+            if (phoneNumber is null)
+            {
+                return;
+            }
+
             var response = await MaintenanceService.UpdateRootPhoneNumberAsync(phoneNumber);
 
             await Layout.AddNotification(
@@ -168,6 +173,11 @@
         try
         {
             PhoneNumber phoneNumber = (PhoneNumber)result.Data;
+
+            if (phoneNumber is null)
+            {
+                return;
+            }
 
             var response = await MaintenanceService.CreateRootPhoneNumberAsync(phoneNumber);
 
