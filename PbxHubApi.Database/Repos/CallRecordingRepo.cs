@@ -19,6 +19,7 @@ namespace PbxHubApi.Database.Repos
         public CallRecordingRepo(IOptionsMonitor<CprServerSettings> settings)
         {
             _cprDb = settings.CurrentValue;
+            settings.OnChange(updatedSettings => _cprDb = updatedSettings);
         }
 
         public ConcurrentQueue<ChannelSoundArray> GetCallRecording(MonitorInfo monitorInfo)
@@ -60,7 +61,7 @@ namespace PbxHubApi.Database.Repos
             using (var pc = new NpgsqlConnection(connectionString))
             {
                 pc.Open();
-                using (var cmd = new NpgsqlCommand(" public.getcallrecording", pc))
+                using (var cmd = new NpgsqlCommand("public.getcallrecording", pc))
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.Add("_cdrid", NpgsqlDbType.Integer).Value = monitorInfo.CdrId;
