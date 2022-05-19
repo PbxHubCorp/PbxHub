@@ -7,10 +7,13 @@ using Microsoft.Extensions.Hosting;
 using System;
 using System.Net.Http;
 using Blazored.LocalStorage;
+using Hangfire;
+using Hangfire.PostgreSql;
 using MudBlazor;
 using MudBlazor.Services;
 using PbxHub.Admin.App.Services;
 using PbxHub.Admin.App.Middlewares;
+using PbxHub.Hangfire;
 
 namespace PbxHub.Admin.Server
 {
@@ -52,6 +55,7 @@ namespace PbxHub.Admin.Server
             services.AddAuthorizationCore();
             services.AddScoped<AuthenticationStateProvider, AuthStateProvider>();
             services.AddScoped<IRefreshTokenService, RefreshTokenService>();
+            services.AddHangfireServerConnection(Configuration.GetConnectionString("SchedulerConnection")); //used for fetching dashboard
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
@@ -73,6 +77,7 @@ namespace PbxHub.Admin.Server
 
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseHangfireDashboard("/admin/hangfire");
 
             app.UseEndpoints(endpoints =>
             {

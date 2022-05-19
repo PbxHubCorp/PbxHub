@@ -1,4 +1,5 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Hangfire;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PbxHub.Hangfire;
@@ -21,8 +22,7 @@ builder.ConfigureAppConfiguration((hostingContext, config) =>
 
 builder.ConfigureServices((context, collection)
     => collection
-        .InstallAppServices(context.Configuration)
-        .InstallDbContexts(context.Configuration)
-        .BuildServiceProvider());
+        .RegisterHangfireServer(context.Configuration)
+        .RegisterStorage(context.Configuration));
 
 builder.Build().Run();

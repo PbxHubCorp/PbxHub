@@ -15,7 +15,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IReportScheduler, ReportScheduler>();
     }
 
-    internal static IServiceCollection InstallAppServices(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddHangfireServerConnection(this IServiceCollection services,
+        string hangfireServerConnectionString)
+        => services.AddHangfire(config =>
+            config.UsePostgreSqlStorage(hangfireServerConnectionString));
+
+    internal static IServiceCollection RegisterHangfireServer(this IServiceCollection services, IConfiguration configuration)
         => services
             .AddHangfire(x =>
                 x.SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
@@ -24,8 +29,8 @@ public static class ServiceCollectionExtensions
                     .UseRecommendedSerializerSettings()
                     .UsePostgreSqlStorage(configuration.GetConnectionString("SchedulerConnection")))
             .AddHangfireServer();
-
-    internal static IServiceCollection InstallDbContexts(this IServiceCollection services, IConfiguration configuration)
+    
+    internal static IServiceCollection RegisterStorage(this IServiceCollection services, IConfiguration configuration)
         => services.AddEntityFrameworkNpgsql()
             .AddDbContext<DefaultDbContext>(options =>
             {
