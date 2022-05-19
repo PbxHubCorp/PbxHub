@@ -12,12 +12,9 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using Hangfire;
-using Hangfire.Dashboard;
-using Hangfire.PostgreSql;
 using PbxHub.Hangfire;
+using PbxHub.Infrastructure;
 using PbxHubApi.Common.AutoAttendantModels;
-using PbxHubApi.Common.Constants;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
@@ -166,7 +163,7 @@ namespace PbxHubApi
             services.AddRouteDefaultAppSettings(Configuration);
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
             services.AddRepositories();
-            services.AddPbxHubHangfire();
+            services.AddReporting();
             services.AddHangfireWithStorage(Configuration.GetConnectionString("SchedulerConnection"));
         }
 
