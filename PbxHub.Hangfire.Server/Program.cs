@@ -11,6 +11,6 @@ var app = builder.Build();
 
 app.UseHangfireDashboard(); // url/hangfire
 
-app.MapGet("/", () => "Hello World!");
+//app.MapGet("/", () => "Hello World!");
 
 app.Run();

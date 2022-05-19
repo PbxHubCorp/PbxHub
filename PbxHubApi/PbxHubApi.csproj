@@ -41,7 +41,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\PbxHub.Hangfire.Server\PbxHub.Hangfire.Server.csproj" />
     <ProjectReference Include="..\PbxHub.PbxControl\PbxHub.PbxControl.csproj" />
+    <ProjectReference Include="..\PbxHub.Portal\PbxHub.Portal.csproj" />
     <ProjectReference Include="..\PbxHubApi.Common\PbxHubApi.Common.csproj" />
   </ItemGroup>
 

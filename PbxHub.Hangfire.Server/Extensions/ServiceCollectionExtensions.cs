@@ -1,15 +1,16 @@
 ﻿using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.EntityFrameworkCore;
+using PbxHub.Portal;
 
 namespace PbxHub.Hangfire.Server.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    //public static void AddPbxHubHangfire(this IServiceCollection services)
-    //{
-    //    services.AddScoped<IReportScheduler, ReportScheduler>();
-    //}
+    public static void AddPbxHubHangfire(this IServiceCollection services)
+    {
+        services.AddScoped<IReportScheduler, ReportScheduler>();
+    }
 
     public static IServiceCollection AddHangfireServerConnection(this IServiceCollection services,
         string hangfireServerConnectionString)
