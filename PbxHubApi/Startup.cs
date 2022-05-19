@@ -121,7 +121,7 @@ namespace PbxHubApi
 
 
             });
-
+            
             services.AddTransient<ILogger>(_ => logger);
 
             services.AddScoped<IAuthService, AuthService>();
@@ -167,6 +167,7 @@ namespace PbxHubApi
             services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
             services.AddRepositories();
             services.AddPbxHubHangfire();
+            services.AddHangfireWithStorage(Configuration.GetConnectionString("SchedulerConnection"));
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

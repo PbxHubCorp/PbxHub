@@ -1,14 +1,19 @@
-﻿using System.Diagnostics;
-using Hangfire;
+﻿using Hangfire;
 using PbxHub.Portal.Features.Reporting;
 
 namespace PbxHub.Hangfire.Reporting;
 
 public class ReportScheduler : IReportScheduler
 {
-    public Task AddRecurring()
+    private readonly IBackgroundJobClient  _backgroundJobClient;
+
+    public ReportScheduler(IBackgroundJobClient  backgroundJobClient)
     {
-        RecurringJob.AddOrUpdate("job1-test", () => Debug.WriteLine("Minutely Job"), Cron.Minutely);
-        return Task.CompletedTask;
+        _backgroundJobClient = backgroundJobClient;
+    }
+
+    public void Execute(Report report)
+    {
+        var _ = _backgroundJobClient.Schedule(() => Console.WriteLine("my first job"), TimeSpan.FromSeconds(2));
     }
 }

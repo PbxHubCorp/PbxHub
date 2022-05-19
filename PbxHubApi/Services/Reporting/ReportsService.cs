@@ -73,7 +73,7 @@ namespace PbxHubApi.Services.Reporting
 
                 _context.Reports.Add(report);
 
-                await _reportScheduler.AddRecurring();
+                _reportScheduler.Execute(new Report(){ReportName="test report"});
 
                 await _context.SaveChangesAsync();
 

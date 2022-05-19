@@ -55,7 +55,7 @@ namespace PbxHub.Admin.Server
             services.AddAuthorizationCore();
             services.AddScoped<AuthenticationStateProvider, AuthStateProvider>();
             services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-            services.AddHangfireServerConnection(Configuration.GetConnectionString("SchedulerConnection")); //used for fetching dashboard
+            services.AddHangfireWithStorage(Configuration.GetConnectionString("SchedulerConnection")); //used for fetching dashboard
         }
 
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
