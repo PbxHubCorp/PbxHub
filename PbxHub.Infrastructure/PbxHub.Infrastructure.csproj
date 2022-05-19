@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net6.0</TargetFramework>
@@ -8,7 +8,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PbxHub.Hangfire\PbxHub.Hangfire.csproj" />
-    <ProjectReference Include="..\PbxHub.Portal\PbxHub.Portal.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Reporting\" />
   </ItemGroup>
 
 </Project>

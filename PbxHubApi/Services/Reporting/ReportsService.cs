@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using PbxHub.Portal.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 
@@ -73,7 +72,7 @@ namespace PbxHubApi.Services.Reporting
 
                 _context.Reports.Add(report);
 
-                _reportScheduler.Execute(new Report(){ReportName="test report"});
+                _reportScheduler.Execute();// TODO: implement after testing
 
                 await _context.SaveChangesAsync();
 

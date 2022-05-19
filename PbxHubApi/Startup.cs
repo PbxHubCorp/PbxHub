@@ -12,8 +12,8 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
+using Hangfire;
 using PbxHub.Hangfire;
-using PbxHub.Infrastructure;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
@@ -22,48 +22,48 @@ using PbxHubApi.Database.Contexts.Postgresql;
 using PbxHubApi.Repositories;
 using Serilog;
 
-namespace PbxHubApi
+namespace PbxHubApi;
+
+public class Startup
 {
-    public class Startup
+    public Startup(IConfiguration configuration)
     {
-        public Startup(IConfiguration configuration)
-        {
-            Configuration = configuration;
-        }
+        Configuration = configuration;
+    }
 
-        public IConfiguration Configuration { get; }
+    public IConfiguration Configuration { get; }
 
-        // This method gets called by the runtime. Use this method to add services to the container.
-        public void ConfigureServices(IServiceCollection services)
-        {
+    // This method gets called by the runtime. Use this method to add services to the container.
+    public void ConfigureServices(IServiceCollection services)
+    {
 
 #if (DEBUG)
-            services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
-            services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
-            services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
+        services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
+        services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
+        services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
 #else
             //contractor specific database connections
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
             services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
 #endif
-            var logger = CreateLogger(Configuration);
+        var logger = CreateLogger(Configuration);
 
-            var tokenValidationParameters = new TokenValidationParameters()
-            {
-                ValidateIssuer = true,
-                ValidateAudience = true,
-                ValidateIssuerSigningKey = true,
-                ValidateLifetime = true,
-                ValidAudience = Configuration["JWT:ValidAudience"],
-                ValidIssuer = Configuration["JWT:ValidIssuer"],
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"])),
-                ClockSkew = TimeSpan.Zero
-            };
+        var tokenValidationParameters = new TokenValidationParameters()
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateIssuerSigningKey = true,
+            ValidateLifetime = true,
+            ValidAudience = Configuration["JWT:ValidAudience"],
+            ValidIssuer = Configuration["JWT:ValidIssuer"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(Configuration["Jwt:Key"])),
+            ClockSkew = TimeSpan.Zero
+        };
 
-            services.AddSingleton(tokenValidationParameters);
+        services.AddSingleton(tokenValidationParameters);
 
-            services.AddAuthentication(options =>
+        services.AddAuthentication(options =>
             {
                 options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
                 options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
@@ -75,168 +75,171 @@ namespace PbxHubApi
                 options.TokenValidationParameters = tokenValidationParameters;
             });
 
-            services.AddHttpContextAccessor();
+        services.AddHttpContextAccessor();
 
-            services.AddSingleton<IUriService>(o =>
+        services.AddSingleton<IUriService>(o =>
+        {
+            var accessor = o.GetRequiredService<IHttpContextAccessor>();
+            var request = accessor.HttpContext.Request;
+            var uri = string.Concat(request.Scheme, "://", request.Host.ToUriComponent());
+            return new UriService(uri);
+        });
+
+        services.AddControllers();
+
+        services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc("v1", new OpenApiInfo { Title = "PbxHubApi", Version = "v1" });
+            var filePath = Path.Combine(AppContext.BaseDirectory, "PbxHubApi.xml");
+            c.IncludeXmlComments(filePath);
+            c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
-                var accessor = o.GetRequiredService<IHttpContextAccessor>();
-                var request = accessor.HttpContext.Request;
-                var uri = string.Concat(request.Scheme, "://", request.Host.ToUriComponent());
-                return new UriService(uri);
+                In = ParameterLocation.Header,
+                Description = "Please enter token",
+                Name = "Authorization",
+                Type = SecuritySchemeType.Http,
+                BearerFormat = "JWT",
+                Scheme = "bearer"
             });
-
-            services.AddControllers();
-
-            services.AddSwaggerGen(c =>
+            c.AddSecurityRequirement(new OpenApiSecurityRequirement
             {
-                c.SwaggerDoc("v1", new OpenApiInfo { Title = "PbxHubApi", Version = "v1" });
-                var filePath = Path.Combine(AppContext.BaseDirectory, "PbxHubApi.xml");
-                c.IncludeXmlComments(filePath);
-                c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
-                    In = ParameterLocation.Header,
-                    Description = "Please enter token",
-                    Name = "Authorization",
-                    Type = SecuritySchemeType.Http,
-                    BearerFormat = "JWT",
-                    Scheme = "bearer"
-                });
-                c.AddSecurityRequirement(new OpenApiSecurityRequirement
-                {
-                  {
                     new OpenApiSecurityScheme
                     {
-                      Reference = new OpenApiReference
-                      {
-                        Type=ReferenceType.SecurityScheme,
-                        Id="Bearer"
-                      }
+                        Reference = new OpenApiReference
+                        {
+                            Type=ReferenceType.SecurityScheme,
+                            Id="Bearer"
+                        }
                     },
-                      new string[]{}
-                  }
-                });
-
-
-            });
-            
-            services.AddTransient<ILogger>(_ => logger);
-
-            services.AddScoped<IAuthService, AuthService>();
-
-            services.AddScoped<IClientService, ClientService>();
-
-            services.AddScoped<IAutoAttendantService, AutoAttendantService>();
-
-            services.AddScoped<IBlockNumberService, BlockNumberService>();
-
-            services.AddScoped<ICallerIdPoolService, CallerIdPoolService>();
-
-            services.AddScoped<ICallFlowService, CallFlowService>();
-
-            services.AddScoped<INumberRoutingService, NumberRoutingService>();
-
-            services.AddScoped<IQueueMemberService, QueueMemberService>();
-
-            services.AddScoped<IQueueService, QueueService>();
-
-            services.AddScoped<IRootPhoneNumberService, RootPhoneNumberService>();
-
-            services.AddScoped<IUserService, UserService>();
-
-            services.AddScoped<ISoundFileService, SoundFileService>();
-
-            services.AddScoped<IPbxServerService, PbxServerService>();
-
-            services.AddScoped<IStaticPeerService, StaticPeerService>();
-
-            services.AddScoped<IMonitorStorageLocatioinService, MonitorStorageLocationService>();
-
-            services.AddScoped<IReportsService, ReportsService>();
-
-            services.AddScoped<IFiltersService, FiltersService>();
-
-            services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
-
-            services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
-
-            services.AddFeatureAppSettings(Configuration);
-            services.AddRouteDefaultAppSettings(Configuration);
-            services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
-            services.AddRepositories();
-            services.AddReporting();
-            services.AddHangfireWithStorage(Configuration.GetConnectionString("SchedulerConnection"));
-        }
-
-        // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-        public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
-        {
-            if (env.IsDevelopment())
-            {
-                app.UseDeveloperExceptionPage();
-                app.UseSwagger();
-                app.UseSwaggerUI(c => { c.DefaultModelsExpandDepth(1); c.SwaggerEndpoint("/swagger/v1/swagger.json", "PbxHubApi v1"); });
-            }
-            app.UseDeveloperExceptionPage();
-            app.UseSwagger();
-            app.UseSwaggerUI(c => c.SwaggerEndpoint("./v1/swagger.json", "PbxHubApi v1"));
-
-            app.UseHttpsRedirection();
-            app.UseRouting();
-            
-            app.UseAuthentication();
-            app.UseAuthorization();
-            
-            app.UseEndpoints(endpoints =>
-            {
-                endpoints.MapControllers();
-            });
-        }
-
-        private static ILogger CreateLogger(IConfiguration configuration)
-        {
-            Serilog.Debugging.SelfLog.Enable(msg =>
-            {
-                Debug.Print(msg);
-                Debugger.Break();
+                    new string[]{}
+                }
             });
 
-            var logConfig = new LoggerConfiguration()
-                .ReadFrom.Configuration(configuration)
-                .WriteTo.Debug();
 
-            logConfig
-                .Enrich.FromLogContext()
-                .Enrich.WithMachineName()
-                .Enrich.WithThreadId();
+        });
+            
+        services.AddTransient<ILogger>(_ => logger);
 
-            Log.Logger = logConfig.CreateLogger();
-            return Log.Logger;
-        }
+        services.AddScoped<IAuthService, AuthService>();
 
+        services.AddScoped<IClientService, ClientService>();
+
+        services.AddScoped<IAutoAttendantService, AutoAttendantService>();
+
+        services.AddScoped<IBlockNumberService, BlockNumberService>();
+
+        services.AddScoped<ICallerIdPoolService, CallerIdPoolService>();
+
+        services.AddScoped<ICallFlowService, CallFlowService>();
+
+        services.AddScoped<INumberRoutingService, NumberRoutingService>();
+
+        services.AddScoped<IQueueMemberService, QueueMemberService>();
+
+        services.AddScoped<IQueueService, QueueService>();
+
+        services.AddScoped<IRootPhoneNumberService, RootPhoneNumberService>();
+
+        services.AddScoped<IUserService, UserService>();
+
+        services.AddScoped<ISoundFileService, SoundFileService>();
+
+        services.AddScoped<IPbxServerService, PbxServerService>();
+
+        services.AddScoped<IStaticPeerService, StaticPeerService>();
+
+        services.AddScoped<IMonitorStorageLocatioinService, MonitorStorageLocationService>();
+
+        services.AddFeatureAppSettings(Configuration);
+        services.AddRouteDefaultAppSettings(Configuration);
+        services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
+        services.AddRepositories();
+        services.AddReporting();
+        services.AddHangfireWithStorage(Configuration.GetConnectionString("SchedulerConnection"));
     }
 
-    internal static class Installer
+    // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
+    public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
-        internal static IServiceCollection AddFeatureAppSettings(this IServiceCollection services, IConfiguration configuration)
+        if (env.IsDevelopment())
         {
-            return services.Configure<AutoAttendantDefaults>(configuration.GetSection("Features:AutoAttendant:Defaults"));
+            app.UseDeveloperExceptionPage();
+            app.UseSwagger();
+            app.UseSwaggerUI(c => { c.DefaultModelsExpandDepth(1); c.SwaggerEndpoint("/swagger/v1/swagger.json", "PbxHubApi v1"); });
         }
+        app.UseDeveloperExceptionPage();
+        app.UseSwagger();
+        app.UseSwaggerUI(c => c.SwaggerEndpoint("./v1/swagger.json", "PbxHubApi v1"));
 
-        internal static IServiceCollection AddRouteDefaultAppSettings(this IServiceCollection services, IConfiguration configuration)
+        app.UseHttpsRedirection();
+        app.UseRouting();
+            
+        app.UseAuthentication();
+        app.UseAuthorization();
+        app.UseHangfireDashboard("/admin/hangfire");
+        app.UseEndpoints(endpoints =>
         {
-            return services.Configure<DigitRouteDefaults>(configuration.GetSection("Features:DigitRoute:Defaults"));
-        }
+            endpoints.MapControllers();
+        });
+    }
 
-        internal static IServiceCollection AddAppServices(this IServiceCollection services)
+    private static ILogger CreateLogger(IConfiguration configuration)
+    {
+        Serilog.Debugging.SelfLog.Enable(msg =>
         {
-            return services
-                .AddScoped<ICampaignService, CampaignService>();
-        }
+            Debug.Print(msg);
+            Debugger.Break();
+        });
 
-        internal static IServiceCollection AddRepositories(this IServiceCollection services)
-        {
-            return services
-                .AddScoped<ICampaignRepository, CampaignRepository>();
-        }
+        var logConfig = new LoggerConfiguration()
+            .ReadFrom.Configuration(configuration)
+            .WriteTo.Debug();
+
+        logConfig
+            .Enrich.FromLogContext()
+            .Enrich.WithMachineName()
+            .Enrich.WithThreadId();
+
+        Log.Logger = logConfig.CreateLogger();
+        return Log.Logger;
+    }
+
+}
+
+internal static class Installer
+{
+    internal static IServiceCollection AddFeatureAppSettings(this IServiceCollection services, IConfiguration configuration)
+    {
+        return services.Configure<AutoAttendantDefaults>(configuration.GetSection("Features:AutoAttendant:Defaults"));
+    }
+
+    internal static IServiceCollection AddRouteDefaultAppSettings(this IServiceCollection services, IConfiguration configuration)
+    {
+        return services.Configure<DigitRouteDefaults>(configuration.GetSection("Features:DigitRoute:Defaults"));
+    }
+
+    internal static IServiceCollection AddAppServices(this IServiceCollection services)
+    {
+        return services
+            .AddScoped<ICampaignService, CampaignService>()
+            .AddReporting();
+    }
+
+    internal static IServiceCollection AddRepositories(this IServiceCollection services)
+    {
+        return services
+            .AddScoped<ICampaignRepository, CampaignRepository>();
+    }
+
+    internal static IServiceCollection AddReporting(this IServiceCollection services)
+    {
+        services.AddScoped<IReportScheduler, ReportScheduler>();
+        services.AddScoped<IReportsService, ReportsService>();
+        services.AddScoped<IFiltersService, FiltersService>();
+        services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
+        services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
+
+        return services;
     }
 }

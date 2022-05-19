@@ -1,7 +1,12 @@
-﻿using Hangfire;
-using PbxHub.Portal.Features.Reporting;
+﻿using System;
+using Hangfire;
 
-namespace PbxHub.Infrastructure.Reporting;
+namespace PbxHubApi.Services.Reporting;
+
+public interface IReportScheduler
+{
+    void Execute();
+}
 
 public class ReportScheduler : IReportScheduler
 {
@@ -12,8 +17,16 @@ public class ReportScheduler : IReportScheduler
         _backgroundJobClient = backgroundJobClient;
     }
 
-    public void Execute(Report report)
+    public void Execute()
     {
         var _ = _backgroundJobClient.Schedule(() => Console.WriteLine("my first job"), TimeSpan.FromSeconds(2));
     }
+}
+
+public interface IScheduledReport
+{
+}
+
+public class ScheduledReport : IScheduledReport
+{
 }

@@ -7,8 +7,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PbxHub.Admin.App\PbxHub.Admin.App.csproj" />
-    <ProjectReference Include="..\PbxHub.Infrastructure\PbxHub.Infrastructure.csproj" />
-    <ProjectReference Include="..\PbxHub.Portal\PbxHub.Portal.csproj" />
   </ItemGroup>
 
   <ItemGroup>

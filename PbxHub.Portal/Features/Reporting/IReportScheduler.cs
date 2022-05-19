@@ -9,7 +9,3 @@ public class Report : IReport
     public string ReportName { get; set; }
 }
 
-public interface IReportScheduler
-{
-    void Execute(Report report);
-}
