@@ -7,6 +7,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Hangfire.AspNetCore" Version="1.7.28" />
+    <PackageReference Include="Hangfire.PostgreSql" Version="1.9.7" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\PbxHub.Portal\PbxHub.Portal.csproj" />
     <ProjectReference Include="..\PbxHubApi.Database\PbxHubApi.Database.csproj" />
   </ItemGroup>
