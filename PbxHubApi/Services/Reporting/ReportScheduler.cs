@@ -1,32 +1,69 @@
 ﻿using System;
+using System.Threading.Tasks;
 using Hangfire;
+using Hangfire.Common;
 
 namespace PbxHubApi.Services.Reporting;
 
 public interface IReportScheduler
 {
-    void Execute();
+    public IBackgroundJobClient BackgroundJobClient { get; }
+    public IRecurringJobManager RecurringJobManager { get; }
+    //Task EnqueueJobAsync(Guid jobGuid);
+    Task GenerateReportAsync();
+    //Task AddUpdateRecurringJobAsync(Guid jobGuid);
+
 }
 
 public class ReportScheduler : IReportScheduler
 {
-    private readonly IBackgroundJobClient  _backgroundJobClient;
+    public IBackgroundJobClient BackgroundJobClient { get; }
 
-    public ReportScheduler(IBackgroundJobClient  backgroundJobClient)
+    public IRecurringJobManager RecurringJobManager { get; }
+
+    public ReportScheduler(IBackgroundJobClient  backgroundJobClient, IRecurringJobManager recurringJobManager)
     {
-        _backgroundJobClient = backgroundJobClient;
+        BackgroundJobClient = backgroundJobClient;
+        RecurringJobManager = recurringJobManager;
     }
 
-    public void Execute()
+    public Task GenerateReportAsync()
     {
-        var _ = _backgroundJobClient.Schedule(() => Console.WriteLine("my first job"), TimeSpan.FromSeconds(2));
+
+        return Task.CompletedTask;
     }
+    //public Task EnqueueJobAsync(Guid jobGuid)
+    //{
+    //    var job = new BackgroundReportJob();
+    //    var jobId = _backgroundJobClient.Enqueue(() => job.ExecuteAsync(new Guid()));
+    //    return Task.CompletedTask;
+    //}
+
+    //public Task AddUpdateRecurringJobAsync(Guid jobGuid)
+    //{
+        
+    //    _recurringJobManager.AddOrUpdate(jobGuid, Job.FromExpression(() => ), );
+    //}
 }
 
-public interface IScheduledReport
+public interface IPbxHubJobAsync
 {
+    Task ExecuteAsync(string jobName);
+    Task ExecuteAsync(Guid jobGuid);
 }
 
-public class ScheduledReport : IScheduledReport
+public class BackgroundReportJob : IPbxHubJobAsync
 {
+    public BackgroundReportJob()
+    {
+        
+    }
+    public Task ExecuteAsync(string jobName)
+    {
+        throw new NotImplementedException();
+    }
+    public Task ExecuteAsync(Guid jobGuid)
+    {
+        throw new NotImplementedException();
+    }
 }

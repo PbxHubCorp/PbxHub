@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Hangfire;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 
@@ -72,7 +73,14 @@ namespace PbxHubApi.Services.Reporting
 
                 _context.Reports.Add(report);
 
-                _reportScheduler.Execute();// TODO: implement after testing
+                if (reportDto.Delivery is Delivery.Email)
+                {
+                    //create cron from schedule
+
+                    var jobUid = _reportScheduler.BackgroundJobClient.Enqueue(() => _reportScheduler.GenerateReportAsync()); // TODO: implement after testing    
+                    //store jobid with reportid in pbxContext
+                }
+                
 
                 await _context.SaveChangesAsync();
 
@@ -85,6 +93,8 @@ namespace PbxHubApi.Services.Reporting
                 return null;
             }
         }
+
+       
 
         public async Task<ReportDto> GetReportById(int reportId)
         {
