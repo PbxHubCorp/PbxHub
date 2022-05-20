@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Reporting\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\PbxHub.Shared\PbxHub.Shared.csproj" />
   </ItemGroup>
 

@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 using Hangfire;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
+using PbxHub.Infrastructure;
+using PbxHub.Portal.Features.Reporting;
 
 namespace PbxHubApi.Services.Reporting
 {
@@ -21,12 +23,14 @@ namespace PbxHubApi.Services.Reporting
     public class ReportsService : IReportsService
     {
         private readonly SCdynePBXContext _context;
-        private readonly IReportScheduler _reportScheduler;
+        private readonly IBackgroundJobClient _backgroundJobClient;
+        private readonly IReportProcessor _reportProcessor;
 
-        public ReportsService(SCdynePBXContext context, IReportScheduler reportScheduler)
+        public ReportsService(SCdynePBXContext context, IBackgroundJobClient backgroundJobClient, IReportProcessor reportProcessor)
         {
             _context = context;
-            _reportScheduler = reportScheduler;
+            _backgroundJobClient = backgroundJobClient;
+            _reportProcessor = reportProcessor;
         }
 
         public async Task<(List<ReportDto>, int)> GetReportsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -77,7 +81,7 @@ namespace PbxHubApi.Services.Reporting
                 {
                     //create cron from schedule
 
-                    var jobUid = _reportScheduler.BackgroundJobClient.Enqueue(() => _reportScheduler.GenerateReportAsync()); // TODO: implement after testing    
+                    var jobUid = _backgroundJobClient.Enqueue(() => _reportProcessor.GenerateReportAsync()); // TODO: implement after testing    
                     //store jobid with reportid in pbxContext
                 }
                 

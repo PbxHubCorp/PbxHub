@@ -17,8 +17,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\PbxHub.Shared\PbxHub.Shared.csproj" />
-    <ProjectReference Include="..\PbxHubApi.Database\PbxHubApi.Database.csproj" />
+    <ProjectReference Include="..\PbxHub.Infrastructure\PbxHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\PbxHub.Portal\PbxHub.Portal.csproj" />
   </ItemGroup>
 
 </Project>

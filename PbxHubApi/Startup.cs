@@ -14,6 +14,8 @@ using System.IO;
 using System.Text;
 using Hangfire;
 using PbxHub.Hangfire;
+using PbxHub.Infrastructure;
+using PbxHub.Portal.Features.Reporting;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
@@ -234,7 +236,7 @@ internal static class Installer
 
     internal static IServiceCollection AddReporting(this IServiceCollection services)
     {
-        services.AddScoped<IReportScheduler, ReportScheduler>();
+        services.AddScoped<IReportProcessor, ReportProcessor>();
         services.AddScoped<IReportsService, ReportsService>();
         services.AddScoped<IFiltersService, FiltersService>();
         services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
