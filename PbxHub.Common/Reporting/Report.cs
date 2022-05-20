@@ -6,7 +6,7 @@ namespace PbxHub.Common.Reporting
     {
         Email = 1,
         Folder,
-        Manual
+        Browser
     }
 
     public enum ReportType
@@ -21,7 +21,7 @@ namespace PbxHub.Common.Reporting
         Daily = 1,
         Weekly,
         Monthly,
-        Mannual
+        Once
     }
 
     public class Report

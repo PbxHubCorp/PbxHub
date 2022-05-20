@@ -1,12 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System;
+using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using Hangfire;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
-using PbxHub.Infrastructure;
 using PbxHub.Portal.Features.Reporting;
+using PbxHub.Portal.Features.Reporting.Enums;
 
 namespace PbxHubApi.Services.Reporting
 {
@@ -77,15 +79,21 @@ namespace PbxHubApi.Services.Reporting
 
                 _context.Reports.Add(report);
 
-                if (reportDto.Delivery is Delivery.Email)
+                switch (reportDto.Delivery)
                 {
-                    //create cron from schedule
-
-                    var jobUid = _backgroundJobClient.Enqueue(() => _reportProcessor.GenerateReportAsync()); // TODO: implement after testing    
-                    //store jobid with reportid in pbxContext
+                    case Delivery.Email:
+                    case Delivery.Folder:
+                        //create cron from schedule
+                        //store jobid with reportid in pbxContext
+                        var cron = ConvertScheduleToCron(reportDto.Time, reportDto.Schedule);
+                        var jobUid = _backgroundJobClient.Enqueue(() => _reportProcessor.GenerateReportAsync(new ReportRequest("test"))); // TODO: implement after testing    
+                        break;
+                    case Delivery.Browser:
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException();
                 }
-                
-
+              
                 await _context.SaveChangesAsync();
 
                 var id = report.Id;
@@ -98,7 +106,7 @@ namespace PbxHubApi.Services.Reporting
             }
         }
 
-       
+
 
         public async Task<ReportDto> GetReportById(int reportId)
         {

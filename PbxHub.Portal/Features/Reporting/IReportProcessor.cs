@@ -3,6 +3,6 @@
 public interface IReportProcessor
 {
     //Task EnqueueJobAsync(Guid jobGuid);
-    Task GenerateReportAsync();
+    Task GenerateReportAsync(ReportRequest request);
     //Task AddUpdateRecurringJobAsync(Guid jobGuid);
 }

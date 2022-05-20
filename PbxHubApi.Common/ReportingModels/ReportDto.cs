@@ -1,31 +1,10 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
+using PbxHub.Portal.Features.Reporting.Enums;
 using PbxHubApi.Database.PbxModels;
 
 namespace PbxHubApi.Common.ReportingModels
 {
-    public enum Delivery
-    {
-        Email = 1,
-        Folder,
-        Manual
-    }
-
-    public enum ReportType
-    {
-        Excel = 1,
-        CSV,
-        Graph
-    }
-
-    public enum Schedule
-    {
-        Daily = 1,
-        Weekly,
-        Monthly,
-        Manual
-    }
-
     public class ReportDto
     {
         public int ReportId { get; set; }
