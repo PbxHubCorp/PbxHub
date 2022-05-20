@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace PbxHub.Hangfire;
+namespace PbxHub.Hangfire.Server;
 
 public class DefaultDbContext : DbContext
 {

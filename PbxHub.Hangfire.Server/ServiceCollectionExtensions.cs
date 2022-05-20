@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace PbxHub.Hangfire;
+namespace PbxHub.Hangfire.Server;
 
 public static class ServiceCollectionExtensions
 {

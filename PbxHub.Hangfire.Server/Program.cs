@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
-using PbxHub.Hangfire;
+using PbxHub.Hangfire.Server;
 
 // See https://aka.ms/new-console-template for more information
 Console.WriteLine("Starting Hangfire Server");

@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection.Metadata;
 using System.Threading.Tasks;
 using Hangfire;
+using Hangfire.Common;
+using PbxHub.Infrastructure.Reporting.Utilities;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHub.Portal.Features.Reporting;
@@ -26,12 +28,14 @@ namespace PbxHubApi.Services.Reporting
     {
         private readonly SCdynePBXContext _context;
         private readonly IBackgroundJobClient _backgroundJobClient;
+        private readonly IRecurringJobManager _recurringJobManager;
         private readonly IReportProcessor _reportProcessor;
 
-        public ReportsService(SCdynePBXContext context, IBackgroundJobClient backgroundJobClient, IReportProcessor reportProcessor)
+        public ReportsService(SCdynePBXContext context, IBackgroundJobClient backgroundJobClient, IRecurringJobManager recurringJobManager, IReportProcessor reportProcessor)
         {
             _context = context;
             _backgroundJobClient = backgroundJobClient;
+            _recurringJobManager = recurringJobManager;
             _reportProcessor = reportProcessor;
         }
 
@@ -79,20 +83,28 @@ namespace PbxHubApi.Services.Reporting
 
                 _context.Reports.Add(report);
 
-                switch (reportDto.Delivery)
+                var jobReportGuid = Guid.NewGuid();
+
+                var jobTask = reportDto.Delivery switch
                 {
-                    case Delivery.Email:
-                    case Delivery.Folder:
-                        //create cron from schedule
-                        //store jobid with reportid in pbxContext
-                        var cron = ConvertScheduleToCron(reportDto.Time, reportDto.Schedule);
-                        var jobUid = _backgroundJobClient.Enqueue(() => _reportProcessor.GenerateReportAsync(new ReportRequest("test"))); // TODO: implement after testing    
-                        break;
-                    case Delivery.Browser:
-                        break;
-                    default:
-                        throw new ArgumentOutOfRangeException();
+                    Delivery.Email => _reportProcessor.EmailReportAsync(new ReportRequest("test-emailer")),
+                    Delivery.Folder => _reportProcessor.ExportReportToFolderAsync(new ReportRequest("test-folder")),
+                    Delivery.Browser => throw new NotImplementedException(),
+                    _ => throw new ArgumentOutOfRangeException()
+                };
+                
+                if (reportDto.Schedule != Schedule.Once)
+                {
+                    var cronExpression = reportDto.Schedule.ToCron(reportDto.Time);
+
+                    _recurringJobManager.AddOrUpdate(jobReportGuid.ToString(), Job.FromExpression(() => jobTask), cronExpression);
                 }
+                else
+                {
+                    _backgroundJobClient.Enqueue(() => _reportProcessor.GenerateReportAsync(new ReportRequest("test one-time-run")));   
+                }
+
+                //store jobid with reportid in pbxContext
               
                 await _context.SaveChangesAsync();
 
