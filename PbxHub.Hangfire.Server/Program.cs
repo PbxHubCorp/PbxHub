@@ -18,7 +18,8 @@ using IHost host = Host.CreateDefaultBuilder(args)
     .ConfigureServices((context, services) => 
         services
             .RegisterHangfireServer(context.Configuration)
-            .RegisterDbContext(context.Configuration))
+            .RegisterDbContext(context.Configuration)
+            .RegisterServices(context.Configuration))
     .Build();
 
 await host.RunAsync();

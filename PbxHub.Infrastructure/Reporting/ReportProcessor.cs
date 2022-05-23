@@ -1,15 +1,13 @@
-﻿using PbxHub.Portal.Features.Reporting;
-using PbxHubApi.Database.Contexts.SqlServer;
+﻿using Microsoft.Extensions.DependencyInjection;
+using PbxHub.Portal.Features.Reporting;
 
 namespace PbxHub.Infrastructure.Reporting;
 
 public class ReportProcessor : IReportProcessor
 {
-    private readonly SCdynePBXContext _context;
 
-    public ReportProcessor(SCdynePBXContext context)
+    public ReportProcessor()
     {
-        _context = context;
     }
 
     public Task GenerateReportAsync(ReportRequest request)

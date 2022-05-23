@@ -3,6 +3,7 @@ using Hangfire.PostgreSql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using PbxHub.Infrastructure;
 
 namespace PbxHub.Hangfire.Server;
 
@@ -29,4 +30,7 @@ public static class ServiceCollectionExtensions
             {
                 options.UseNpgsql(configuration.GetConnectionString("SchedulerConnection"));
             });
+
+    internal static IServiceCollection RegisterServices(this IServiceCollection services, IConfiguration configuration)
+        => services.AddReportProcessing();
 }

@@ -29,14 +29,12 @@ namespace PbxHubApi.Services.Reporting
         private readonly SCdynePBXContext _context;
         private readonly IBackgroundJobClient _backgroundJobClient;
         private readonly IRecurringJobManager _recurringJobManager;
-        private readonly IReportProcessor _reportProcessor;
 
-        public ReportsService(SCdynePBXContext context, IBackgroundJobClient backgroundJobClient, IRecurringJobManager recurringJobManager, IReportProcessor reportProcessor)
+        public ReportsService(SCdynePBXContext context, IBackgroundJobClient backgroundJobClient, IRecurringJobManager recurringJobManager)
         {
             _context = context;
             _backgroundJobClient = backgroundJobClient;
             _recurringJobManager = recurringJobManager;
-            _reportProcessor = reportProcessor;
         }
 
         public async Task<(List<ReportDto>, int)> GetReportsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -85,27 +83,27 @@ namespace PbxHubApi.Services.Reporting
 
                 var jobReportGuid = Guid.NewGuid();
 
-                var jobTask = reportDto.Delivery switch
-                {
-                    Delivery.Email => _reportProcessor.EmailReportAsync(new ReportRequest("test-emailer")),
-                    Delivery.Folder => _reportProcessor.ExportReportToFolderAsync(new ReportRequest("test-folder")),
-                    Delivery.Browser => throw new NotImplementedException(),
-                    _ => throw new ArgumentOutOfRangeException()
-                };
-                
+                //var jobTask = reportDto.Delivery switch
+                //{
+                //    Delivery.Email => _reportProcessor.EmailReportAsync(new ReportRequest("test-emailer")),
+                //    Delivery.Folder => _reportProcessor.ExportReportToFolderAsync(new ReportRequest("test-folder")),
+                //    Delivery.Browser => throw new NotImplementedException(),
+                //    _ => throw new ArgumentOutOfRangeException()
+                //};
+
                 if (reportDto.Schedule != Schedule.Once)
                 {
-                    var cronExpression = reportDto.Schedule.ToCron(reportDto.Time);
+                    var cronExpression = reportDto.Schedule.ToCron(reportDto.Time.AddSeconds(10));
 
-                    _recurringJobManager.AddOrUpdate(jobReportGuid.ToString(), Job.FromExpression(() => jobTask), cronExpression);
+                    _recurringJobManager.AddOrUpdate<IReportProcessor>(jobReportGuid.ToString(), x => x.EmailReportAsync(new ReportRequest("test-emailer")), cronExpression);
                 }
                 else
                 {
-                    _backgroundJobClient.Enqueue(() => _reportProcessor.GenerateReportAsync(new ReportRequest("test one-time-run")));   
+                    _backgroundJobClient.Enqueue<IReportProcessor>(x => x.GenerateReportAsync(new ReportRequest("test one-time-run"))); //notify UI that it's done
                 }
 
                 //store jobid with reportid in pbxContext
-              
+
                 await _context.SaveChangesAsync();
 
                 var id = report.Id;
@@ -113,6 +111,10 @@ namespace PbxHubApi.Services.Reporting
                 return await GetReportById(id);
             }
             catch (DbUpdateConcurrencyException)
+            {
+                return null;
+            }
+            catch (Exception e)
             {
                 return null;
             }

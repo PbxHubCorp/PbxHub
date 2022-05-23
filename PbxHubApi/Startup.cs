@@ -236,7 +236,7 @@ internal static class Installer
 
     internal static IServiceCollection AddReporting(this IServiceCollection services)
     {
-        services.AddScoped<IReportProcessor, ReportProcessor>();
+        //services.AddScoped<IReportProcessor, ReportProcessor>();
         services.AddScoped<IReportsService, ReportsService>();
         services.AddScoped<IFiltersService, FiltersService>();
         services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
