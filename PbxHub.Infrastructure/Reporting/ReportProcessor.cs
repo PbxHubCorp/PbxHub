@@ -1,5 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using PbxHub.Portal.Features.Reporting;
+﻿using PbxHub.Portal.Features.Reporting;
 
 namespace PbxHub.Infrastructure.Reporting;
 
@@ -17,6 +16,7 @@ public class ReportProcessor : IReportProcessor
         Console.ForegroundColor = ConsoleColor.Green;
         Console.WriteLine("Running report in background");
         Console.ResetColor();
+        //notify UI that it's done
         return Task.CompletedTask;
     }
 
@@ -40,3 +40,5 @@ public class ReportProcessor : IReportProcessor
         return Task.CompletedTask;
     }
 }
+
+
