@@ -25,7 +25,7 @@
 
     public static class FiltersEndpoints
     {
-        private const string ApiUrlBase = @"​/api​/Filters​";
+        private const string ApiUrlBase = @"/api/Filters";
 
         public static string Create(int clientId) =>
             $"{ApiUrlBase}/{clientId}";
