@@ -1,7 +1,7 @@
 using System;
 using FluentValidation;
 
-namespace PbxHub.Common.Shared.Validation;
+namespace PbxHub.Shared.Validation;
 
 public class UriValidator : AbstractValidator<string>
 {

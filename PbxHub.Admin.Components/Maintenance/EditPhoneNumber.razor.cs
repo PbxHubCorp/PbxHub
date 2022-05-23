@@ -50,6 +50,11 @@ namespace PbxHub.Admin.Components.Maintenance
         {
             Client client = Clients.Find(x => x.clientName == ClientName);
 
+            if (client is null)
+            {
+                return null;
+            }
+
             if (IsEdit)
             {
                 RootPhoneNumber.phoneNumber.clientId = client.clientId;

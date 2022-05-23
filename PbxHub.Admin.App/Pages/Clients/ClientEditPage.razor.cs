@@ -12,7 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Security.Principal;
 using System.Threading.Tasks;
-using PbxHub.Common.Shared.Validation;
+using PbxHub.Shared.Validation;
 
 namespace PbxHub.Admin.App.Pages.Clients
 {

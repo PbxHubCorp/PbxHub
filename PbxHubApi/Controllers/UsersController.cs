@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.QueueModels;
@@ -7,8 +6,11 @@ using PbxHubApi.Common.UserModels;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
 using PbxHubApi.Services;
+using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Authorization;
 
 namespace PbxHubApi.Controllers
 {
@@ -23,16 +25,18 @@ namespace PbxHubApi.Controllers
         private readonly IUserService _us;
         private readonly IClientService _cs;
         private readonly IUriService _uris;
+        private readonly IPbxControlService _pcs;
 
         /// <summary>
         /// Allows the user to adjust user settings as well as add/remove users
         /// </summary>
         public UsersController(
-            IUserService us, IClientService cs, IUriService uris)
+            IUserService us, IClientService cs, IUriService uris, IPbxControlService pcs)
         {
             _us = us;
             _cs = cs;
             _uris = uris;
+            _pcs = pcs;
         }
 
         [HttpGet]
@@ -158,7 +162,7 @@ namespace PbxHubApi.Controllers
         }
 
         /// <summary>
-        /// Gets a users information needed for registereing their webrtc softphone
+        /// Gets a users information needed for registering their webrtc softphone
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
@@ -171,12 +175,30 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
-            var webPhoneInfo = await _us.GetWebPhoneInfo(userId);
+            var webPhoneInfo = await _us.GetWebPhoneInfoById(userId);
             return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
         }
 
         /// <summary>
-        /// Gets all eligable license types for a user
+        /// Gets a users information needed for registering their webrtc softphone
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <returns></returns>
+        [HttpGet("WebPhoneInfoByKey/{userKey}")]
+        public async Task<ActionResult<WebPhoneInfo>> GetWebPhoneInfoByKey(
+            [FromRoute] Guid userKey)
+        {
+            if (!await _us.PhoneUserExistsByKey(userKey))
+            {
+                return NotFound();
+            }
+
+            var webPhoneInfo = await _us.GetWebPhoneInfoByKey(userKey);
+            return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
+        }
+
+        /// <summary>
+        /// Gets all eligible license types for a user
         /// </summary>
         /// <returns></returns>
         [HttpGet("LicenseTypes")]
@@ -213,5 +235,156 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<List<DestinationType>>> GetCallForwardDestinationTypes() =>
             Ok(new Response<List<DestinationType>>(await _us.GetCallForwardDestinationTypes()));
 
+        /// <summary>
+        /// Pauses call recording for the channel
+        /// </summary>
+        /// <param name="channelKey"></param>
+        /// <returns></returns>
+        [HttpPost("PauseMonitor/{channelKey}")]
+        public async Task<ActionResult<bool>> PauseChannelMonitor(
+            [FromRoute] Guid channelKey)
+        {
+            var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (Equals(pbxIp, IPAddress.None))
+            {
+                return NotFound(Response<bool>.Failed("Channel Not Found"));
+            }
+
+            return Ok(await _us.PauseChannelMonitor(pbxIp, channelKey));
+        }
+
+        /// <summary>
+        /// Resumes call recording for the channel
+        /// </summary>
+        /// <param name="channelKey"></param>
+        /// <returns></returns>
+        [HttpPost("ResumeMonitor/{channelKey}")]
+        public async Task<ActionResult<bool>> ResumeChannelMonitor(
+            [FromRoute] Guid channelKey)
+        {
+            var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (Equals(pbxIp, IPAddress.None))
+            {
+                return NotFound(Response<bool>.Failed("Channel Not Found"));
+            }
+            
+            return Ok(await _us.ResumeChannelMonitor(pbxIp, channelKey));
+        }
+
+        /// <summary>
+        /// Allows the User to manually end their wrap timer and return to idle
+        /// Note: If the user has DND enabled then this method will set them to DND instead of idle.
+        /// Only works if the user is actively registered to a PBX.
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <param name="reason"></param>
+        /// <returns></returns>
+        [HttpPost("EndWrap/{userKey}/{reason}")]
+        public async Task<ActionResult<bool>> ManualEndWrap(
+            [FromRoute] Guid userKey, [FromRoute] string reason)
+        {
+            var pbxIp = await _pcs.GetPbxIpByUserKey(userKey);
+            if (Equals(pbxIp, IPAddress.None))
+            {
+                return NotFound(new Response<bool>(false, "PbxIp Not Found. User May Be Offline"));
+            }
+
+            return Ok(await _us.ManualEndWrap(pbxIp, userKey, reason));
+        }
+
+        /// <summary>
+        /// Toggles Follow Me for the user if there are Follow Me Dial Strings otherwise only disables Follow Me
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <returns></returns>
+        [HttpPost("FollowMeToggle/{userKey}")]
+        public async Task<ActionResult<bool>> FollowMeToggle([FromRoute] Guid userKey)
+        {
+            var pbxIp = await _pcs.GetPbxIpByUserKey(userKey);
+            if (Equals(pbxIp, IPAddress.None))
+            {
+                return BadRequest(Response<bool>.Failed("PbxIp Not Found. User may be offline"));
+            }
+            
+            return Ok(await _us.FollowMeToggle(userKey));
+        }
+
+        /// <summary>
+        /// Initiates a normal call to the dial string and an auto answer call to the user
+        /// </summary>
+        /// <param name="autoAnswerDial"></param>
+        /// <returns>ChannelID or Guid.Empty</returns>
+        [HttpPost("AutoAnswerDial/{userKey}")]
+        public async Task<ActionResult<Guid>> AutoAnswerDial(AutoAnswerDial autoAnswerDial)
+        {
+            var pbxIp = await _pcs.GetPbxIpByUserKey(autoAnswerDial.UserKey);
+            if (Equals(pbxIp, IPAddress.None))
+            {
+                return NotFound(Response<Guid>.Failed("PbxIp Not Found. User may be offline"));
+            }
+            
+            return Ok(await _us.ApiDialPhone(pbxIp, autoAnswerDial));
+        }
+
+        /// <summary>
+        /// End a call for the specified channel
+        /// </summary>
+        /// <param name="channelKey">The ChannelKey of the call you want to end</param>
+        /// <returns></returns>
+        [HttpPost("CloseChannel/{channelKey}")]
+        public async Task<ActionResult<bool>> CloseChannel([FromRoute] Guid channelKey)
+        {
+            var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
+            if (Equals(pbxIp, IPAddress.None))
+            {
+                return NotFound(Response<bool>.Failed("Unable to Find Active Channel"));
+            }
+            
+            return Ok(await _us.ApiEndCall(pbxIp, channelKey));
+        }
+
+        /// <summary>
+        /// Toggles DND state for the user
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <returns>
+        /// User Not Found,
+        /// No active registration for this peer,
+        /// DND Enabled,
+        /// DND Disabled,
+        /// DND Not Allowed
+        /// </returns>
+        [HttpPost("ToggleDnd/{userKey}")]
+        public async Task<ActionResult<string>> ToggleDnd([FromRoute] Guid userKey)
+        {
+            var pbxIp = await _pcs.GetPbxIpByUserKey(userKey);
+            if (Equals(pbxIp, IPAddress.None))
+            {
+                return NotFound(Response<string>.Failed("PbxIp Not Found. User may be offline"));
+            }
+            
+            return Ok(await _us.ToggleDnd(pbxIp, userKey));
+        }
+
+        /// <summary>
+        /// Returns a list of users
+        /// </summary>
+        /// /// <param name="userKey"></param>
+        /// <returns></returns>
+        [HttpGet("GetDirectory")]
+        public async Task<ActionResult<List<DirectoryUser>>> GetDirectory(Guid userKey) =>
+            Ok(await _us.GetDirectory(userKey));
+
+        /// <summary>
+        /// If you pass in a matching user key and extension then this will get the State of that user.
+        /// if you pass in a User Key and someone else's extension, then it will return the Directory User info for that extension number
+        /// </summary>
+        /// <param name="userKey"></param>
+        /// <param name="extension"></param>
+        /// <returns></returns>
+        [HttpGet("GetUserState")]
+        public async Task<ActionResult<DirectoryUser>> GetUserState(Guid userKey, int extension) =>
+            Ok(await _us.GetUserState(userKey, extension));
+        
     }
 }

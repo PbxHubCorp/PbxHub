@@ -4,8 +4,8 @@ using FluentValidation;
 using PbxHub.Common.CallerIdPools;
 using PbxHub.Common.Campaigns.Enums;
 using PbxHub.Common.Queues;
-using PbxHub.Common.Shared.Validation;
 using PbxHub.Common.Sounds;
+using PbxHub.Shared.Validation;
 
 namespace PbxHub.Common.Campaigns
 {
