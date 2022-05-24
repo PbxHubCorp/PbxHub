@@ -35,6 +35,10 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Portal", "PbxHub.Por
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Hangfire.Server", "PbxHub.Hangfire.Server\PbxHub.Hangfire.Server.csproj", "{D93DAC38-EEF8-4A5E-A161-12BE2272BBB0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PbxHub.Shared.Tests", "tests\PbxHub.Shared.Tests\PbxHub.Shared.Tests.csproj", "{E3FDEF16-517B-442C-BAF5-641972018360}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B0E4D5A0-7AB9-422A-8DF3-4F6A7100A74A}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +89,10 @@ Global
 		{D93DAC38-EEF8-4A5E-A161-12BE2272BBB0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D93DAC38-EEF8-4A5E-A161-12BE2272BBB0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D93DAC38-EEF8-4A5E-A161-12BE2272BBB0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E3FDEF16-517B-442C-BAF5-641972018360}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E3FDEF16-517B-442C-BAF5-641972018360}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E3FDEF16-517B-442C-BAF5-641972018360}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E3FDEF16-517B-442C-BAF5-641972018360}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -105,6 +113,7 @@ Global
 		{74257D3B-62E7-4712-92DB-405C2F858496} = {701BD39E-4D58-491B-AC05-C34179A312BC}
 		{8849E224-CBA7-4D61-8F6F-108B309DD30E} = {ACD14FB7-81C5-43C3-A495-75F805C866B8}
 		{D93DAC38-EEF8-4A5E-A161-12BE2272BBB0} = {701BD39E-4D58-491B-AC05-C34179A312BC}
+		{E3FDEF16-517B-442C-BAF5-641972018360} = {B0E4D5A0-7AB9-422A-8DF3-4F6A7100A74A}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {B7C5D0D1-F5CD-49A4-8A18-A704C3D9C36C}
