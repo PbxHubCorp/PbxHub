@@ -1,12 +1,19 @@
-﻿using PbxHub.Portal.Features.Reporting;
+﻿
+using Microsoft.AspNetCore.Http;
+using MimeKit;
+using MimeKit.Text;
+using PbxHub.Portal.Features.Reporting;
+using PbxHub.Shared.Utilities.Email;
 
 namespace PbxHub.Infrastructure.Reporting;
 
 public class ReportProcessor : IReportProcessor
 {
+    //private readonly IEmailService _emailService;
 
     public ReportProcessor()
     {
+        //_emailService = emailService;
     }
 
     public Task GenerateReportAsync(ReportRequest request)
@@ -20,14 +27,42 @@ public class ReportProcessor : IReportProcessor
         return Task.CompletedTask;
     }
 
-    public Task EmailReportAsync(ReportRequest reportRequest)
+    public async Task EmailReportAsync(EmailReportRequest request)
     {
+        //var file = GetFile();
+        
+
+        //var email = new MimeMessage()
+        //{
+        //    From = { new MailboxAddress("PbxHub Reporting", "reporting@pbxhub.com") },
+        //    To = { new MailboxAddress("TODO", "todo@pbxhub.com") },
+        //    Subject = "Report Name here"
+        //};
+
+        //var builder = new BodyBuilder();
+        //builder.TextBody = "Report attached";
+
+
+        //var file = await _someFileService.ExportToFilAsync();
+        //byte[] fileBytes;
+
+        //await using (MemoryStream memoryStream = new MemoryStream())
+        //{
+        //    await file.CopyToAsync(memoryStream);
+        //    builder.Attachments.Add(file.FileName, memoryStream.ToArray());
+        //    //builder.Attachments.Add(ContentType.Parse());
+        //}
+
+        //email.Body = builder.ToMessageBody();
+
+        //_emailService.Send(email);
+
         // pull data for report
         //cache datatable
         Console.ForegroundColor = ConsoleColor.Blue;
         Console.WriteLine("Emailing report!");
         Console.ResetColor();
-        return Task.CompletedTask;
+        
     }
 
     public Task ExportReportToFolderAsync(ReportRequest reportRequest)
@@ -40,5 +75,4 @@ public class ReportProcessor : IReportProcessor
         return Task.CompletedTask;
     }
 }
-
 

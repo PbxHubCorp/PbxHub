@@ -128,8 +128,9 @@ namespace PbxHubApi.Services.Reporting
                         
                         return;
                     }
+
                     _recurringJobManager.AddOrUpdate<IReportProcessor>(reportJobGuid.ToString(),
-                        x => x.EmailReportAsync(new ReportRequest("test-emailer")), cronExpression);
+                        x => x.EmailReportAsync(new EmailReportRequest()), cronExpression);
                 
                     break;
                 case Delivery.Folder:
