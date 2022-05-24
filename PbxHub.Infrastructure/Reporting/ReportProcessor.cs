@@ -1,9 +1,12 @@
 ﻿
 using Microsoft.AspNetCore.Http;
+using Microsoft.VisualBasic;
+using Microsoft.VisualBasic.CompilerServices;
 using MimeKit;
 using MimeKit.Text;
 using PbxHub.Portal.Features.Reporting;
 using PbxHub.Shared.Utilities.Email;
+using PbxHubApi.Database.Contexts.SqlServer;
 
 namespace PbxHub.Infrastructure.Reporting;
 
@@ -31,6 +34,7 @@ public class ReportProcessor : IReportProcessor
     {
         //var file = GetFile();
         
+        //need some data (ienumerable<T>, datatable?) what am i getting back
 
         //var email = new MimeMessage()
         //{

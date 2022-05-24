@@ -13,8 +13,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using Hangfire;
-using PbxHub.Hangfire.Server;
-using PbxHub.Portal.Features.Reporting;
+using Hangfire.PostgreSql;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
@@ -22,7 +21,6 @@ using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
 using PbxHubApi.Repositories;
 using Serilog;
-using PbxHub.Infrastructure.Reporting;
 
 namespace PbxHubApi;
 
@@ -158,7 +156,7 @@ public class Startup
         services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
         services.AddRepositories();
         services.AddReporting();
-        services.AddHangfireWithStorage(Configuration.GetConnectionString("SchedulerConnection"));
+        services.AddHangfire(config => config.UsePostgreSqlStorage(Configuration.GetConnectionString("SchedulerConnection")));
     }
 
     // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.

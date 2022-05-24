@@ -31,6 +31,14 @@ public static class ServiceCollectionExtensions
                 options.UseNpgsql(configuration.GetConnectionString("SchedulerConnection"));
             });
 
+    /// <summary>
+    /// used to keep program file simple. Register IoC services here
+    /// </summary>
+    /// <param name="services"></param>
+    /// <param name="configuration"></param>
+    /// <returns></returns>
     internal static IServiceCollection RegisterServices(this IServiceCollection services, IConfiguration configuration)
-        => services.AddReportProcessing();
+        => services
+            .AddReportProcessing()
+            .AddDatabases(configuration);
 }
