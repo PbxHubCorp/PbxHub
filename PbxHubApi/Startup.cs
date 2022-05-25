@@ -14,6 +14,7 @@ using System.IO;
 using System.Text;
 using Hangfire;
 using Hangfire.PostgreSql;
+using PbxHub.Infrastructure;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
@@ -166,8 +167,8 @@ public class Startup
         services.AddScoped<IPbxControlService, PbxControlService>();
 
         services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
+        services.AddInfrastructure(Configuration);
         services.AddRepositories();
-        services.AddReporting();
         services.AddHangfire(config => config.UsePostgreSqlStorage(Configuration.GetConnectionString("SchedulerConnection")));
     }
 
