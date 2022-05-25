@@ -115,7 +115,7 @@ namespace PbxHubApi.Services.Reporting
             //};
             var isRecurring = reportDto.Schedule != Schedule.Once;
 
-            var cronExpression = reportDto.Schedule.ToCron(reportDto.Time.AddSeconds(10));
+            var cronExpression = reportDto.Schedule.ToCron(reportDto.Time.AddSeconds(60));
 
             switch (reportDto.Delivery)
             {

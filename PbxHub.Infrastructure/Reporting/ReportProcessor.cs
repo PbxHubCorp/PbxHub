@@ -4,6 +4,7 @@ using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.CompilerServices;
 using MimeKit;
 using MimeKit.Text;
+using Npgsql;
 using PbxHub.Portal.Features.Reporting;
 using PbxHub.Shared.Utilities.Email;
 using PbxHubApi.Database.Contexts.SqlServer;
@@ -32,6 +33,19 @@ public class ReportProcessor : IReportProcessor
 
     public async Task EmailReportAsync(EmailReportRequest request)
     {
+        var cs = "Host=postgresdev;Username=test;Password=test;Database=cdynepbx";
+
+        await using var con = new NpgsqlConnection(cs);
+        con.Open();
+
+        var sql = "SELECT channelid FROM cdr.callrecord LIMIT 5;";
+        await using var cmd = new NpgsqlCommand(sql, con);
+        await using NpgsqlDataReader rdr = cmd.ExecuteReader();
+        while (rdr.Read())
+        {
+            Console.WriteLine("{0}", rdr.GetGuid(0));
+        }
+        
         //var file = GetFile();
         
         //need some data (ienumerable<T>, datatable?) what am i getting back
