@@ -146,30 +146,25 @@ public class Startup
 
         services.AddScoped<IMonitorStorageLocatioinService, MonitorStorageLocationService>();
 
-            services.AddScoped<IReportsService, ReportsService>();
+        services.AddScoped<IReportsService, ReportsService>();
 
-            services.AddScoped<IFiltersService, FiltersService>();
+        services.AddScoped<IFiltersService, FiltersService>();
 
-            services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
+        services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
 
-            services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
+        services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
 
-            services.AddScoped<ICallRecordingService, CallRecordingService>();
+        services.AddScoped<ICallRecordingService, CallRecordingService>();
 
-            services.AddScoped<ICallRecordingRepo, CallRecordingRepo>();
+        services.AddScoped<ICallRecordingRepo, CallRecordingRepo>();
 
-            services.AddScoped<IMessagingService, MessagingService>();
-            
-            services.AddFeatureAppSettings(Configuration);
-            services.AddRouteDefaultAppSettings(Configuration);
-            services.AddCprServerSettings(Configuration);
-            services.AddScoped<IPbxControlService, PbxControlService>();
-
-            services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
-            services.AddRepositories();
-        }
+        services.AddScoped<IMessagingService, MessagingService>();
+        
         services.AddFeatureAppSettings(Configuration);
         services.AddRouteDefaultAppSettings(Configuration);
+        services.AddCprServerSettings(Configuration);
+        services.AddScoped<IPbxControlService, PbxControlService>();
+
         services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
         services.AddRepositories();
         services.AddReporting();
@@ -247,6 +242,11 @@ internal static class Installer
     {
         return services
             .AddScoped<ICampaignRepository, CampaignRepository>();
+    }
+
+    internal static IServiceCollection AddCprServerSettings(this IServiceCollection services, IConfiguration configuration)
+    {
+        return services.Configure<CprServerSettings>(configuration.GetSection("CprServerSettings"));
     }
 
     internal static IServiceCollection AddReporting(this IServiceCollection services)
