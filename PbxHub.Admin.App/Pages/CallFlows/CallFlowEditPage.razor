@@ -36,6 +36,8 @@
 
 <DeleteMessageBox @ref="@MBox" MessageText="@MessageText" />
 
+<WarningMessageBox @ref="@WarningBox" MessageText="@WarningText" />
+
 @code {
     [Inject] private ICallFlowsService CallFlowsService { get; set; }
 
@@ -58,6 +60,8 @@
     private CallFlow CallFlowModel { get; set; }
     private DeleteMessageBox MBox { get; set; }
     private string MessageText { get; set; }
+    private WarningMessageBox WarningBox  { get; set; }
+    private string WarningText { get; set; }
     private List<ToolTip> ToolTips { get; set; }
 
     protected override void OnInitialized()
@@ -159,6 +163,13 @@
 
     private async Task EditExtension(Extension extension)
     {
+        if (CallFlowModel.id == 0)
+        {
+            WarningText = $"This is template and you must create the CallFlow before editing the flow.";
+            await WarningBox.Show();
+            return;
+        }
+
         var parameters = new DialogParameters { ["ExtensionName"] = extension != null ? extension.name : null };
         var dialog = DialogService.Show<EditExtensionDlg>(null, parameters);
         var result = await dialog.Result;
@@ -229,12 +240,28 @@
 
     private void NewStep(string extensionName)
     {
-        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{extensionName}/new");
+        if (CallFlowModel.id == 0)
+        {
+            WarningText = $"This is template and you must create the CallFlow before creating new step.";
+            WarningBox.Show();
+        }
+        else
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{extensionName}/new");    
+        }
     }
 
     private void EditStep(Step step)
     {
-        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{step.id}");
+        if (CallFlowModel.id == 0)
+        {
+            WarningText = $"This is template and you must create the CallFlow before editing the step.";
+            WarningBox.Show();
+        }
+        else
+        {
+            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{step.id}");    
+        }
     }
 
     private async Task DeleteStep(Step step)
