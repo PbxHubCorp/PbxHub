@@ -27,7 +27,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.Shared", "PbxHub.Sha
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Api", "Api", "{C1F8DE76-78B9-4468-AE2D-1D950175D262}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PbxHub.PbxControl", "PbxHub.PbxControl\PbxHub.PbxControl.csproj", "{DAC35420-790A-48F5-A3E2-B29910EB0312}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "PbxHub.PbxControl", "PbxHub.PbxControl\PbxHub.PbxControl.csproj", "{DAC35420-790A-48F5-A3E2-B29910EB0312}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

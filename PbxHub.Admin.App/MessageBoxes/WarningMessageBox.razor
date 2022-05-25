@@ -1,0 +1,28 @@
+﻿<MudMessageBox @ref="@MBox" Title="Warning">
+    <MessageContent>
+        <MudIcon Icon="@Icons.Material.Outlined.Warning"
+                 Color="Color.Warning"
+                 Size="Size.Small"
+                 Class="mr-1" />
+        @MessageText
+    </MessageContent>
+
+    <CancelButton>
+        <MudButton Variant="Variant.Outlined"
+                   Color="Color.Info"
+                   StartIcon="@Icons.Material.Outlined.Warning">
+            OK
+        </MudButton>
+    </CancelButton>
+</MudMessageBox>
+
+@code {
+    [Parameter] public MudMessageBox MBox { get; set; }
+
+    [Parameter] public string @MessageText { get; set; }
+
+    public Task<bool?> Show()
+    {
+        return MBox.Show();
+    }
+}
