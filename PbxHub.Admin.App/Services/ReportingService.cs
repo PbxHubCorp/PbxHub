@@ -116,7 +116,7 @@ namespace PbxHub.Admin.App.Services
 
         #endregion
 
-        #region Filter
+        #region ReportFilter
 
         public async Task<PagedResponse<List<Filter>>> GetFiltersAsync(
             int clientId, ListParameters param)
