@@ -19,6 +19,8 @@ using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.Contexts.Postgresql;
+using PbxHubApi.Database.Repos;
+using PbxHubApi.Database.Settings;
 using PbxHubApi.Repositories;
 using Serilog;
 
@@ -33,21 +35,14 @@ public class Startup
 
     public IConfiguration Configuration { get; }
 
-    // This method gets called by the runtime. Use this method to add services to the container.
-    public void ConfigureServices(IServiceCollection services)
-    {
-
-#if (DEBUG)
-        services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
-        services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
-        services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
-#else
-            //contractor specific database connections
+        // This method gets called by the runtime. Use this method to add services to the container.
+        public void ConfigureServices(IServiceCollection services)
+        {
             services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("PBXDbConnection")));
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
             services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
-#endif
-        var logger = CreateLogger(Configuration);
+
+            var logger = CreateLogger(Configuration);
 
         var tokenValidationParameters = new TokenValidationParameters()
         {
@@ -151,6 +146,28 @@ public class Startup
 
         services.AddScoped<IMonitorStorageLocatioinService, MonitorStorageLocationService>();
 
+            services.AddScoped<IReportsService, ReportsService>();
+
+            services.AddScoped<IFiltersService, FiltersService>();
+
+            services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();
+
+            services.AddScoped<IUserStateFiltersService, UserStateFiltersService>();
+
+            services.AddScoped<ICallRecordingService, CallRecordingService>();
+
+            services.AddScoped<ICallRecordingRepo, CallRecordingRepo>();
+
+            services.AddScoped<IMessagingService, MessagingService>();
+            
+            services.AddFeatureAppSettings(Configuration);
+            services.AddRouteDefaultAppSettings(Configuration);
+            services.AddCprServerSettings(Configuration);
+            services.AddScoped<IPbxControlService, PbxControlService>();
+
+            services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
+            services.AddRepositories();
+        }
         services.AddFeatureAppSettings(Configuration);
         services.AddRouteDefaultAppSettings(Configuration);
         services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.

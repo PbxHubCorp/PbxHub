@@ -4,12 +4,15 @@
     <MudGrid Justify="Justify.Center">
         <MudItem xs="8">
             <MudTooltip Text="@GetToolTip("FilterName")">
-                <MudTextField @bind-Value="@FilterName" Label="Name" Margin="Margin.Dense" Variant="Variant.Outlined" />
+                <MudTextField @bind-Value="@FilterName" Label="Name" Margin="Margin.Dense"
+                              Variant="Variant.Outlined" Required="true" RequiredError="Filter Name is required!" />
             </MudTooltip>
         </MudItem>
         <MudItem xs="8">
             <MudTooltip Text="@GetToolTip("FilterType")">
-                <MudSelect T="string" Label="Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@TypeValue">
+                <MudSelect T="string" Label="Type" Dense="true" Margin="Margin.Dense"
+                           Variant="Variant.Outlined" @bind-Value="@TypeValue"
+                           Required="true" RequiredError="Filter Type is required!">
                 @foreach (var type in Enum.GetNames(typeof(FilterType)))
                 {
                     <MudSelectItem Value="@type">@type</MudSelectItem>

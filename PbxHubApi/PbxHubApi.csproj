@@ -42,6 +42,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\PbxHub.Infrastructure\PbxHub.Infrastructure.csproj" />
+    <ProjectReference Include="..\PbxHub.PbxControl\PbxHub.PbxControl.csproj" />
   </ItemGroup>
 
   <ItemGroup>
