@@ -1,4 +1,5 @@
 ﻿
+using System.Data;
 using Microsoft.AspNetCore.Http;
 using Microsoft.VisualBasic;
 using Microsoft.VisualBasic.CompilerServices;
@@ -33,19 +34,14 @@ public class ReportProcessor : IReportProcessor
 
     public async Task EmailReportAsync(EmailReportRequest request)
     {
-        var cs = "Host=postgresdev;Username=test;Password=test;Database=cdynepbx";
+        Console.ForegroundColor = ConsoleColor.Blue;
 
-        await using var con = new NpgsqlConnection(cs);
-        con.Open();
+        var dt = await GetReportDataAsync();
 
-        var sql = "SELECT channelid FROM cdr.callrecord LIMIT 5;";
-        await using var cmd = new NpgsqlCommand(sql, con);
-        await using NpgsqlDataReader rdr = cmd.ExecuteReader();
-        while (rdr.Read())
+        foreach (DataColumn dataColumn in dt.Columns)
         {
-            Console.WriteLine("{0}", rdr.GetGuid(0));
+            Console.WriteLine($"{dataColumn.ColumnName}");
         }
-        
         //var file = GetFile();
         
         //need some data (ienumerable<T>, datatable?) what am i getting back
@@ -77,7 +73,7 @@ public class ReportProcessor : IReportProcessor
 
         // pull data for report
         //cache datatable
-        Console.ForegroundColor = ConsoleColor.Blue;
+        
         Console.WriteLine("Emailing report!");
         Console.ResetColor();
         
@@ -91,6 +87,26 @@ public class ReportProcessor : IReportProcessor
         Console.WriteLine("Exporting report to folder!");
         Console.ResetColor();
         return Task.CompletedTask;
+    }
+
+    private async Task<DataTable> GetReportDataAsync()
+    {
+        
+        var cs = "Host=postgresdev;Username=ksurring;Password=todo;Database=cdynepbx";
+
+        await using var con = new NpgsqlConnection(cs);
+        con.Open();
+
+        var sql = "SELECT cdrid, channelid FROM cdr.callrecord LIMIT 5;";
+        await using var cmd = new NpgsqlCommand(sql, con);
+        await using NpgsqlDataReader reader = cmd.ExecuteReader();
+
+        var dataTable = new DataTable();
+        dataTable.Load(reader);
+
+        await con.CloseAsync();
+        
+        return dataTable;
     }
 }
 
