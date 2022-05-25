@@ -21,12 +21,12 @@
 {
     <CascadingValue Value="this">
         <MudLayout>
-            <MudAppBar Elevation="1">
+            <MudAppBar Elevation="4">
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit"
                                Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
 
                 <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
-
+                
                 <MudSpacer />
                 <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone"
                                Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />

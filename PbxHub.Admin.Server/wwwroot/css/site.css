@@ -36,7 +36,6 @@ app {
 
 .separate-line {
     height: 2px;
-    background-color: #2196f3;
 }
 
 .internal-line {
@@ -77,6 +76,7 @@ app {
     position: absolute;
     right: 0.75rem;
     top: 0.5rem;
+    color: #adadb1
 }
 
 .colorlib-body #colorlib-notfound {
@@ -172,6 +172,7 @@ app {
 
 .dlg-table .mud-table-container {
     max-height: 420px;
+    color: #000000
 }
 
 @media (min-width: 576px) {

@@ -14,16 +14,16 @@
                            IsMultiple="@IsMultiple"
                            SelectedFields="@SelectedFields"
                            OnSelectedFields="SelectFields"
-                           OnReloadTable="ReloadTable" />
+                           OnReloadTable="ReloadTable"/>
 
-        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line"/>
     </DialogContent>
 
     <DialogActions>
         <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>

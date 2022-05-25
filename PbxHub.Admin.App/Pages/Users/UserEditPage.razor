@@ -335,13 +335,6 @@
                 <MudCardActions>
                     <MudGrid Spacing="6" Justify="Justify.Center">
                         <MudItem>
-                            <MudTooltip Text="@GetToolTip("View Queues")">
-                                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Queue" OnClick="@(() => OnViewQueuesHandler())">
-                                    View Queues
-                                </MudButton>
-                            </MudTooltip>
-                        </MudItem>
-                        <MudItem>
                             <MudTooltip Text="@GetToolTip("Submit Changes")">
                                 <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
                                     Submit Changes
@@ -350,7 +343,7 @@
                         </MudItem>
                         <MudItem>
                             <MudTooltip Text="@GetToolTip("Discard Changes")">
-                                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
                                     Discard Changes
                                 </MudButton>
                             </MudTooltip>
@@ -366,6 +359,13 @@
                             <MudTooltip Text="@GetToolTip("Send Welcome Email")">
                                 <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Send" OnClick="@(() => OnSendMailHandler())">
                                     Send Welcome Email
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("View Queues")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Queue" OnClick="@(() => OnViewQueuesHandler())">
+                                    View Queues
                                 </MudButton>
                             </MudTooltip>
                         </MudItem>

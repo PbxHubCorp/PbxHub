@@ -13,7 +13,7 @@ namespace PbxHub.Admin.Components.Auth
         [Parameter] public EventCallback<LoginInfo> OnLogined { get; set; }
 
         [Parameter] public string ErrorMessage { get; set; }
-
+        
         private LoginInfo LoginModel { get; set; } = new LoginInfo();
         private bool IsProcessing { get; set; }
         private bool IsShowPassword { get; set; }
