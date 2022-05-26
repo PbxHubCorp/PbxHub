@@ -3,8 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using PbxHub.Infrastructure.Reporting;
-using PbxHub.Portal.Features.Reporting;
+using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 

@@ -1,8 +1,8 @@
 ﻿using System.Data;
 using ClosedXML.Excel;
-using PbxHub.Portal;
+using PbxHub.Infrastructure.Abstraction;
 
-namespace PbxHub.Infrastructure.FileIO;
+namespace PbxHub.Infrastructure.Utilities;
 
 public class FileUtilityService : IFileUtilityService
 {

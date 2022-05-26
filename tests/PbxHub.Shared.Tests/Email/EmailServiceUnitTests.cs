@@ -14,18 +14,11 @@ public class EmailServiceUnitTests
     private const string TestMessage = "This is a test!";
     private const int SimpleSmtpTestPort = 9009;
 
-
-    public EmailServiceUnitTests()
-    {
-    }
-
-    private SimpleSmtpServer GetTestSmtpServer() => SimpleSmtpServer.Start(SimpleSmtpTestPort);
     
-
     [Fact]
     public void SendInternalEmail_with_no_credentials()
     {
-        var server = GetTestSmtpServer();
+        using var server = SimpleSmtpServer.Start(SimpleSmtpTestPort);
 
         var emailSettings = new EmailSettings()
         {
@@ -52,7 +45,7 @@ public class EmailServiceUnitTests
     [Fact]
     public void SendEmailInternal_with_credentials_and_html_text()
     {
-        var server = GetTestSmtpServer();
+        using var server = SimpleSmtpServer.Start(SimpleSmtpTestPort);
 
         var emailSettings = new EmailSettings()
         {
@@ -78,7 +71,7 @@ public class EmailServiceUnitTests
     [Fact]
     public void SendEmailInternal_with_credentials()
     {
-        var server = GetTestSmtpServer();
+        using var server = SimpleSmtpServer.Start(SimpleSmtpTestPort);
 
         var emailSettings = new EmailSettings()
         {
@@ -108,7 +101,7 @@ public class EmailServiceUnitTests
     public void SendEmailInternal_multiple_to()
     {
         var secondRecipient = "test-toB@pbxhub.com";
-        var server = GetTestSmtpServer();
+        using var server = SimpleSmtpServer.Start(SimpleSmtpTestPort);
 
         var emailSettings = new EmailSettings()
         {
@@ -136,7 +129,7 @@ public class EmailServiceUnitTests
     public void SendEmailTo_with_credentials()
     {
         var testRecipient = "some-email@pbxhub.com";
-        var server = GetTestSmtpServer();
+        using var server = SimpleSmtpServer.Start(SimpleSmtpTestPort);
 
         var emailSettings = new EmailSettings()
         {

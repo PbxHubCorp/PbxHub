@@ -14,7 +14,6 @@ using System.IO;
 using System.Text;
 using Hangfire;
 using Hangfire.PostgreSql;
-using PbxHub.Infrastructure;
 using PbxHubApi.Common.AutoAttendantModels;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
@@ -24,6 +23,7 @@ using PbxHubApi.Database.Repos;
 using PbxHubApi.Database.Settings;
 using PbxHubApi.Repositories;
 using Serilog;
+using PbxHub.Infrastructure.Extensions;
 
 namespace PbxHubApi;
 

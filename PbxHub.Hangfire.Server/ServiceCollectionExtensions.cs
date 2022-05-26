@@ -3,7 +3,7 @@ using Hangfire.PostgreSql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PbxHub.Infrastructure;
+using PbxHub.Infrastructure.Extensions;
 
 namespace PbxHub.Hangfire.Server;
 

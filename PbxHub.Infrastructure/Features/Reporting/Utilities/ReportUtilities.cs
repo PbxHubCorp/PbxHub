@@ -1,7 +1,7 @@
 ﻿using Hangfire;
 using PbxHubApi.Common.ReportingModels;
 
-namespace PbxHub.Infrastructure.Reporting.Utilities;
+namespace PbxHub.Infrastructure.Features.Reporting.Utilities;
 
 public static class ReportUtilities
 {

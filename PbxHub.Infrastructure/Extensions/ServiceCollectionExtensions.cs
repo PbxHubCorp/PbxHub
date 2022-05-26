@@ -1,13 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using PbxHub.Infrastructure.FileIO;
-using PbxHub.Infrastructure.Reporting;
-using PbxHub.Portal;
-using PbxHub.Portal.Features.Reporting;
+using PbxHub.Infrastructure.Abstraction;
+using PbxHub.Infrastructure.Abstraction.Features.Reporting;
+using PbxHub.Infrastructure.Features.Reporting;
+using PbxHub.Infrastructure.Utilities;
 using PbxHubApi.Database.Contexts.SqlServer;
 
-namespace PbxHub.Infrastructure;
+namespace PbxHub.Infrastructure.Extensions;
 
 public static class ServiceCollectionExtensions
 {

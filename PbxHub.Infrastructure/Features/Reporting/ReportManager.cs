@@ -1,11 +1,10 @@
-﻿
-using System.Data;
+﻿using System.Data;
 using Npgsql;
-using PbxHub.Infrastructure.Reporting.Utilities;
-using PbxHub.Portal.Features.Reporting;
+using PbxHub.Infrastructure.Abstraction.Features.Reporting;
+using PbxHub.Infrastructure.Features.Reporting.Utilities;
 using PbxHubApi.Common.ReportingModels;
 
-namespace PbxHub.Infrastructure.Reporting;
+namespace PbxHub.Infrastructure.Features.Reporting;
 
 public class ReportManager : IReportManager
 {

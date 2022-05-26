@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace PbxHub.Portal.Features.Reporting;
+namespace PbxHub.Infrastructure.Abstraction.Features.Reporting;
 
 public interface IReportManager
 {

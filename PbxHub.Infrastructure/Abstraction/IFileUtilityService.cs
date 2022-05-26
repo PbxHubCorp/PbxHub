@@ -1,6 +1,6 @@
 ﻿using System.Data;
 
-namespace PbxHub.Portal;
+namespace PbxHub.Infrastructure.Abstraction;
 
 public interface IFileUtilityService
 {
