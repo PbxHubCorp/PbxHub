@@ -3,7 +3,6 @@
 @using PbxHub.Common.CallFlows
 
 @page "/{ClientId:int}/callflows/{Id:int}"
-@page "/{ClientId:int}/callflows/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
@@ -53,7 +52,6 @@
 
     [Parameter] public int ClientId { get; set; }
 
-    private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
     private DeleteMessageBox MBox { get; set; }
@@ -84,9 +82,7 @@
         IsProcessing = true;
         try
         {
-            var response = IsEditPage
-                ? await CallFlowsService.GetCallFlowAsync(Id)
-                : await CallFlowsService.GetTemplateCallFlowAsync(ClientId);
+            var response = await CallFlowsService.GetCallFlowAsync(Id);
 
             if (response.Succeeded)
             {
@@ -95,11 +91,6 @@
             else
             {
                 await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
-
-            if (!IsEditPage)
-            {
-                await EditCallFlowName();
             }
         }
         catch (Exception ex)
@@ -123,12 +114,6 @@
 
         if (result.Cancelled)
         {
-            if (!IsEditPage)
-            {
-                Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/callflows");
-                return;
-            }
-
             await InitCallFlowModel();
             return;
         }
@@ -138,22 +123,12 @@
         IsProcessing = true;
         try
         {
-            var response = IsEditPage
-                ? await CallFlowsService.UpdateCallFlowAsync(Id, CallFlowModel)
-                : await CallFlowsService.CreateCallFlowAsync(ClientId, CallFlowModel);
+            var response = await CallFlowsService.UpdateCallFlowAsync(Id, CallFlowModel);
 
             if (response.Succeeded)
             {
                 CallFlowModel = response.Data;
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
-                }
+                StateHasChanged();
             }
 
             await Layout.AddNotification(
@@ -185,9 +160,9 @@
         try
         {
             var newExtension = new Extension
-                {
-                    name = (string)result.Data
-                };
+            {
+                name = (string)result.Data
+            };
 
             var extensions = new List<Extension>
             {
@@ -248,7 +223,7 @@
 
     private void EditStep(Step step)
     {
-            Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{step.id}");
+        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/steps/{Id}/{step.id}");
     }
 
     private async Task DeleteStep(Step step)
