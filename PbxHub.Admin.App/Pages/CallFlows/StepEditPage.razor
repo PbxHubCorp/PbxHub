@@ -260,12 +260,18 @@
             await Layout.AddNotification(
                 response.Succeeded ? response.Message : response.Error,
                 response.Succeeded ? NotificationType.Success : NotificationType.Error);
+
+            if (response.Succeeded)
+            {
+                GotoBack();
+            }
         }
         catch (Exception ex)
         {
             await Layout.AddNotification("Failed to save the step.", NotificationType.Error);
             Error.ProcessError(ex);
         }
+        IsProcessing = false;
     }
 
     private async Task DiscardStep()
