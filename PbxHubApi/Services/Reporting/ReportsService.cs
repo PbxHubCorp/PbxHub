@@ -2,17 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection.Metadata;
 using System.Threading.Tasks;
-using Hangfire;
-using Hangfire.Client;
-using Hangfire.Common;
 using PbxHub.Infrastructure.Reporting;
-using PbxHub.Infrastructure.Reporting.Utilities;
+using PbxHub.Portal.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
-using PbxHub.Portal.Features.Reporting;
-using PbxHub.Portal.Features.Reporting.Enums;
 
 namespace PbxHubApi.Services.Reporting
 {
@@ -29,14 +23,12 @@ namespace PbxHubApi.Services.Reporting
     public class ReportsService : IReportsService
     {
         private readonly SCdynePBXContext _context;
-        private readonly IBackgroundJobClient _backgroundJobClient;
-        private readonly IRecurringJobManager _recurringJobManager;
+        private readonly IReportManager _reportManager;
 
-        public ReportsService(SCdynePBXContext context, IBackgroundJobClient backgroundJobClient, IRecurringJobManager recurringJobManager)
+        public ReportsService(SCdynePBXContext context, IReportManager reportManager)
         {
             _context = context;
-            _backgroundJobClient = backgroundJobClient;
-            _recurringJobManager = recurringJobManager;
+            _reportManager = reportManager;
         }
 
         public async Task<(List<ReportDto>, int)> GetReportsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -84,7 +76,9 @@ namespace PbxHubApi.Services.Reporting
                 _context.Reports.Add(report);
 
                 var reportJobGuid = Guid.NewGuid();
-                await ScheduleReport(reportJobGuid, reportDto);
+                
+                await _reportManager.ProcessRequest(new CreateReportRequest(reportJobGuid, reportDto));
+                //store jobid with reportid in pbxContext
 
                 await _context.SaveChangesAsync();
 
@@ -102,53 +96,7 @@ namespace PbxHubApi.Services.Reporting
             }
         }
 
-        private async Task ScheduleReport(Guid reportJobGuid, ReportDto reportDto)
-        {
-
-
-            //var x = reportDto.Delivery switch
-            //{
-            //    Delivery.Email => throw new NotImplementedException(),
-            //    Delivery.Folder => throw new NotImplementedException(),
-            //    Delivery.Browser => throw new NotImplementedException(),
-            //    _ => throw new ArgumentOutOfRangeException()
-            //};
-            var isRecurring = reportDto.Schedule != Schedule.Once;
-
-            var cronExpression = reportDto.Schedule.ToCron(reportDto.Time.AddSeconds(60));
-
-            switch (reportDto.Delivery)
-            {
-                case Delivery.Email:
-
-                    if (!isRecurring)
-                    {
-                        _backgroundJobClient.Enqueue<IReportProcessor>(x =>
-                            x.GenerateReportAsync(new ReportRequest("test one-time-run")));
-                        
-                        return;
-                    }
-
-                    _recurringJobManager.AddOrUpdate<IReportProcessor>(reportJobGuid.ToString(),
-                        x => x.EmailReportAsync(new EmailReportRequest()), cronExpression);
-                
-                    break;
-                case Delivery.Folder:
-                case Delivery.Browser:
-                    throw new NotImplementedException();
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-
-
-            
-           
-
-            //store jobid with reportid in pbxContext
-        }
-
-
-
+        
         public async Task<ReportDto> GetReportById(int reportId)
         {
             var reportDto = new ReportDto();

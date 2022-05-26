@@ -18,7 +18,7 @@ public static class ServiceCollectionExtensions
         => services.AddDbContext<SCdynePBXContext>(opt => opt.UseSqlServer(configuration.GetConnectionString("PBXDbConnection")));
 
     public static IServiceCollection AddReportProcessing(this IServiceCollection services)
-        => services.AddScoped<IReportProcessor, ReportProcessor>();
+        => services.AddScoped<IReportManager, ReportManager>();
 
     public static IServiceCollection AddFileServices(this IServiceCollection services)
         => services.AddScoped<IFileUtilityService, FileUtilityService>();

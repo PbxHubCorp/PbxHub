@@ -1,5 +1,5 @@
 ﻿using Hangfire;
-using PbxHub.Portal.Features.Reporting.Enums;
+using PbxHubApi.Common.ReportingModels;
 
 namespace PbxHub.Infrastructure.Reporting.Utilities;
 

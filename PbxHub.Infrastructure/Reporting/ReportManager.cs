@@ -1,24 +1,60 @@
 ﻿
 using System.Data;
-using Microsoft.AspNetCore.Http;
-using Microsoft.VisualBasic;
-using Microsoft.VisualBasic.CompilerServices;
-using MimeKit;
-using MimeKit.Text;
 using Npgsql;
+using PbxHub.Infrastructure.Reporting.Utilities;
 using PbxHub.Portal.Features.Reporting;
-using PbxHub.Shared.Utilities.Email;
-using PbxHubApi.Database.Contexts.SqlServer;
+using PbxHubApi.Common.ReportingModels;
 
 namespace PbxHub.Infrastructure.Reporting;
 
-public class ReportProcessor : IReportProcessor
+public class ReportManager : IReportManager
 {
     //private readonly IEmailService _emailService;
-
-    public ReportProcessor()
+    
+    public ReportManager()
     {
         //_emailService = emailService;
+    }
+
+    public async Task ProcessRequest(CreateReportRequest request)
+    {
+        await Task.CompletedTask;
+        //var bytes = await GetReportAsFile(reportDto.ReportId); // todo: just for testing
+        //var x = reportDto.Delivery switch
+        //{
+        //    Delivery.Email => throw new NotImplementedException(),
+        //    Delivery.Folder => throw new NotImplementedException(),
+        //    Delivery.Browser => throw new NotImplementedException(),
+        //    _ => throw new ArgumentOutOfRangeException()
+        //};
+        var isRecurring = request.ReportDto.Schedule != Schedule.Once;
+
+        var cronExpression = request.ReportDto.Schedule.ToCron(request.ReportDto.Time.AddSeconds(60));
+
+        switch (request.ReportDto.Delivery)
+        {
+            case Delivery.Email:
+
+                if (!isRecurring)
+                {
+                    //_backgroundJobClient.Enqueue<IReportManager>(x =>
+                    //    x.GenerateReportAsync(new ReportRequest("test one-time-run")));
+                        
+                    return;
+                }
+
+                //_recurringJobManager.AddOrUpdate<IReportManager>(request.ReportGuid.ToString(),
+                //    x => x.EmailReportAsync(new EmailReportRequest()), cronExpression);
+                
+                break;
+            case Delivery.Folder:
+            case Delivery.Browser:
+                throw new NotImplementedException();
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+
+
     }
 
     public Task GenerateReportAsync(ReportRequest request)
@@ -89,10 +125,10 @@ public class ReportProcessor : IReportProcessor
         return Task.CompletedTask;
     }
 
-    private async Task<DataTable> GetReportDataAsync()
+    public async Task<DataTable> GetReportDataAsync()
     {
         
-        var cs = "Host=postgresdev;Username=ksurring;Password=todo;Database=cdynepbx";
+        var cs = "Host=postgresdev;Username=ksurring;Password=]gP8({?j=4KgK^B%;Database=cdynepbx";
 
         await using var con = new NpgsqlConnection(cs);
         con.Open();
