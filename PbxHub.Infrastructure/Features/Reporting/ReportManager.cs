@@ -1,4 +1,5 @@
 ﻿using System.Data;
+using Hangfire;
 using Npgsql;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
@@ -7,16 +8,22 @@ namespace PbxHub.Infrastructure.Features.Reporting;
 
 public class ReportManager : IReportManager
 {
+    private readonly IBackgroundJobClient _backgroundJobClient;
     //private readonly IEmailService _emailService;
     
-    public ReportManager()
+    public ReportManager(IBackgroundJobClient backgroundJobClient)
     {
+        _backgroundJobClient = backgroundJobClient;
         //_emailService = emailService;
     }
 
     public async Task ProcessRequest(CreateReportRequest request)
     {
+
         await Task.CompletedTask;
+
+        _backgroundJobClient.Schedule<IReportingJobCarrier>(j => j.EmailReport(), TimeSpan.FromSeconds(30));
+
         //var bytes = await GetReportAsFile(reportDto.ReportId); // todo: just for testing
         //var x = reportDto.Delivery switch
         //{
@@ -28,6 +35,7 @@ public class ReportManager : IReportManager
         var isRecurring = request.ReportDto.Schedule != Schedule.Once;
 
         var cronExpression = request.ReportDto.Schedule.ToCron(request.ReportDto.Time.AddSeconds(60));
+        
 
         switch (request.ReportDto.Delivery)
         {
@@ -68,7 +76,7 @@ public class ReportManager : IReportManager
 
     public async Task EmailReportAsync(EmailReportRequest request)
     {
-        Console.ForegroundColor = ConsoleColor.Blue;
+        
 
         var dt = await GetReportDataAsync();
 
@@ -108,8 +116,6 @@ public class ReportManager : IReportManager
         // pull data for report
         //cache datatable
         
-        Console.WriteLine("Emailing report!");
-        Console.ResetColor();
         
     }
 
@@ -144,3 +150,26 @@ public class ReportManager : IReportManager
     }
 }
 
+
+public interface IReportingJobCarrier
+{
+    public Task EmailReport();
+    public Task DropReportInFolder();
+}
+
+public class ReportingJobCarrier : IReportingJobCarrier
+{
+    //[AutomaticRetry(Attempts = 3, DelaysInSeconds = new[]{300}, OnAttemptsExceeded = AttemptsExceededAction.Delete)]
+    public Task EmailReport()
+    {
+        Console.ForegroundColor = ConsoleColor.Blue;
+        Console.WriteLine("Emailing job hit!");
+        Console.ResetColor();
+        return Task.CompletedTask;
+    }
+
+    public Task DropReportInFolder()
+    {
+        throw new NotImplementedException();
+    }
+}

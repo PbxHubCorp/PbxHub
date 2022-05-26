@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Hangfire;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PbxHub.Infrastructure.Abstraction;
@@ -23,4 +24,3 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddFileServices(this IServiceCollection services)
         => services.AddScoped<IFileUtilityService, FileUtilityService>();
 }
-

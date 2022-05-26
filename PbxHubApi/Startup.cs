@@ -167,9 +167,11 @@ public class Startup
         services.AddScoped<IPbxControlService, PbxControlService>();
 
         services.AddAppServices(); // TODO: move all above DI statements to extensions to clean up this method.
-        services.AddInfrastructure(Configuration);
         services.AddRepositories();
-        services.AddHangfire(config => config.UsePostgreSqlStorage(Configuration.GetConnectionString("SchedulerConnection")));
+        
+        services.AddInfrastructure(Configuration)
+            .AddReportProcessing()
+            .AddHangfire(config => config.UsePostgreSqlStorage(Configuration.GetConnectionString("SchedulerConnection")));
     }
 
     // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -252,7 +254,6 @@ internal static class Installer
 
     internal static IServiceCollection AddReporting(this IServiceCollection services)
     {
-        //services.AddScoped<IReportManager, ReportManager>();
         services.AddScoped<IReportsService, ReportsService>();
         services.AddScoped<IFiltersService, FiltersService>();
         services.AddScoped<ICallStateFiltersService, CallStateFiltersService>();

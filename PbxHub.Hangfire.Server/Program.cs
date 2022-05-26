@@ -1,4 +1,8 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Hangfire;
+using Hangfire.PostgreSql;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PbxHub.Hangfire.Server;
 
@@ -15,11 +19,22 @@ using IHost host = Host.CreateDefaultBuilder(args)
             //.AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: false, reloadOnChange: true)
             .AddUserSecrets<Program>(optional: false);
     })
-    .ConfigureServices((context, services) => 
+    .ConfigureServices((context, services) =>
+    {
+        var hangfirePersistence = context.Configuration.GetConnectionString("SchedulerConnection");
         services
-            .RegisterHangfireServer(context.Configuration)
-            .RegisterDbContext(context.Configuration)
-            .RegisterServices(context.Configuration))
+            .AddHangfire(config =>
+                config
+                    .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
+                    .UseColouredConsoleLogProvider()
+                    .UseSimpleAssemblyNameTypeSerializer()
+                    .UseRecommendedSerializerSettings()
+                    .UsePostgreSqlStorage(hangfirePersistence))
+            .AddHangfireServer()
+            .AddEntityFrameworkNpgsql()
+            .AddDbContext<DefaultDbContext>(options => options.UseNpgsql(hangfirePersistence))
+            .RegisterDependencies(context.Configuration);
+    })
     .Build();
 
 await host.RunAsync();
