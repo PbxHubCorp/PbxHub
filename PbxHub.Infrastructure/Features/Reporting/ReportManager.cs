@@ -1,7 +1,6 @@
 ﻿using System.Data;
 using Npgsql;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
-using PbxHub.Infrastructure.Features.Reporting.Utilities;
 using PbxHubApi.Common.ReportingModels;
 
 namespace PbxHub.Infrastructure.Features.Reporting;

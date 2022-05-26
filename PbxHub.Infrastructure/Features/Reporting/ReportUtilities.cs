@@ -1,7 +1,7 @@
 ﻿using Hangfire;
 using PbxHubApi.Common.ReportingModels;
 
-namespace PbxHub.Infrastructure.Features.Reporting.Utilities;
+namespace PbxHub.Infrastructure.Features.Reporting;
 
 public static class ReportUtilities
 {
@@ -11,7 +11,7 @@ public static class ReportUtilities
         var hour = dateTimeUtc.Hour;
         var minute = dateTimeUtc.Minute;
         var dow = dateTime.DayOfWeek;
-        
+
         return schedule switch
         {
             Schedule.Daily => Cron.Daily(hour, minute),
