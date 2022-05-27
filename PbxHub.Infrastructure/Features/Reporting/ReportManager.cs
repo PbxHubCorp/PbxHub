@@ -64,17 +64,6 @@ public class ReportManager : IReportManager
         }
     }
 
-    public Task GenerateReportAsync(ReportRequest request)
-    {
-        // pull data for report
-        //cache datatable
-        Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("Running report in background");
-        Console.ResetColor();
-        //notify UI that it's done
-        return Task.CompletedTask;
-    }
-
     public async Task EmailReportAsync(EmailReportRequest request)
     {
         var dt = await GetReportDataAsync();
@@ -117,16 +106,6 @@ public class ReportManager : IReportManager
 
 
 
-    }
-
-    public Task ExportReportToFolderAsync(ReportRequest reportRequest)
-    {
-        // pull data for report
-        //cache datatable
-        Console.ForegroundColor = ConsoleColor.DarkCyan;
-        Console.WriteLine("Exporting report to folder!");
-        Console.ResetColor();
-        return Task.CompletedTask;
     }
 
     public async Task<DataTable> GetReportDataAsync()
