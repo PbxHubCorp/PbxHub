@@ -5,6 +5,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using PbxHub.Hangfire.Server;
+using PbxHub.Infrastructure.Extensions;
+using PbxHub.Infrastructure.Features.Reporting;
 
 // See https://aka.ms/new-console-template for more information
 Console.WriteLine("Starting Hangfire Server");
@@ -32,8 +34,10 @@ using IHost host = Host.CreateDefaultBuilder(args)
                     .UsePostgreSqlStorage(hangfirePersistence))
             .AddHangfireServer()
             .AddEntityFrameworkNpgsql()
-            .AddDbContext<DefaultDbContext>(options => options.UseNpgsql(hangfirePersistence))
-            .RegisterDependencies(context.Configuration);
+            .AddDbContext<DefaultDbContext>(options => options.UseNpgsql(hangfirePersistence));
+
+        services.AddPersistence(context.Configuration);
+        services.AddScoped<IEmailReportJob, EmailReportJob>();
     })
     .Build();
 

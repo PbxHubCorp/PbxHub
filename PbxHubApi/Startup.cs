@@ -170,7 +170,6 @@ public class Startup
         services.AddRepositories();
         
         services.AddInfrastructure(Configuration)
-            .AddReportProcessing()
             .AddHangfire(config => config.UsePostgreSqlStorage(Configuration.GetConnectionString("SchedulerConnection")));
     }
 

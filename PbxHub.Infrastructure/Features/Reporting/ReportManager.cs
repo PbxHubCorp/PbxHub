@@ -9,20 +9,23 @@ namespace PbxHub.Infrastructure.Features.Reporting;
 public class ReportManager : IReportManager
 {
     private readonly IBackgroundJobClient _backgroundJobClient;
+
+    private readonly IRecurringJobManager _recurringJobManager;
     //private readonly IEmailService _emailService;
-    
-    public ReportManager(IBackgroundJobClient backgroundJobClient)
+
+    public ReportManager(IBackgroundJobClient backgroundJobClient, IRecurringJobManager recurringJobManager)
     {
         _backgroundJobClient = backgroundJobClient;
+        _recurringJobManager = recurringJobManager;
         //_emailService = emailService;
     }
 
     public async Task ProcessRequest(CreateReportRequest request)
     {
-
         await Task.CompletedTask;
 
-        _backgroundJobClient.Schedule<IReportingJobCarrier>(j => j.EmailReport(), TimeSpan.FromSeconds(30));
+
+        //_backgroundJobClient.Schedule<IReportingJobCarrier>(j => j.EmailReport(), TimeSpan.FromSeconds(30));
 
         //var bytes = await GetReportAsFile(reportDto.ReportId); // todo: just for testing
         //var x = reportDto.Delivery switch
@@ -35,7 +38,8 @@ public class ReportManager : IReportManager
         var isRecurring = request.ReportDto.Schedule != Schedule.Once;
 
         var cronExpression = request.ReportDto.Schedule.ToCron(request.ReportDto.Time.AddSeconds(60));
-        
+
+        //generate report if it's not already in cache
 
         switch (request.ReportDto.Delivery)
         {
@@ -43,15 +47,14 @@ public class ReportManager : IReportManager
 
                 if (!isRecurring)
                 {
-                    //_backgroundJobClient.Enqueue<IReportManager>(x =>
-                    //    x.GenerateReportAsync(new ReportRequest("test one-time-run")));
-                        
+                    var uUid = _backgroundJobClient.Enqueue<IEmailReportJob>(x => x.InvokeAsync(request.ReportGuid));
+
                     return;
                 }
 
-                //_recurringJobManager.AddOrUpdate<IReportManager>(request.ReportGuid.ToString(),
-                //    x => x.EmailReportAsync(new EmailReportRequest()), cronExpression);
-                
+                _recurringJobManager.AddOrUpdate<IEmailReportJob>(request.ReportGuid.ToString(),
+                    x => x.InvokeAsync(request.ReportGuid), cronExpression);
+
                 break;
             case Delivery.Folder:
             case Delivery.Browser:
@@ -59,8 +62,6 @@ public class ReportManager : IReportManager
             default:
                 throw new ArgumentOutOfRangeException();
         }
-
-
     }
 
     public Task GenerateReportAsync(ReportRequest request)
@@ -76,8 +77,6 @@ public class ReportManager : IReportManager
 
     public async Task EmailReportAsync(EmailReportRequest request)
     {
-        
-
         var dt = await GetReportDataAsync();
 
         foreach (DataColumn dataColumn in dt.Columns)
@@ -85,7 +84,7 @@ public class ReportManager : IReportManager
             Console.WriteLine($"{dataColumn.ColumnName}");
         }
         //var file = GetFile();
-        
+
         //need some data (ienumerable<T>, datatable?) what am i getting back
 
         //var email = new MimeMessage()
@@ -115,8 +114,9 @@ public class ReportManager : IReportManager
 
         // pull data for report
         //cache datatable
-        
-        
+
+
+
     }
 
     public Task ExportReportToFolderAsync(ReportRequest reportRequest)
@@ -131,7 +131,6 @@ public class ReportManager : IReportManager
 
     public async Task<DataTable> GetReportDataAsync()
     {
-        
         var cs = "Host=postgresdev;Username=ksurring;Password=]gP8({?j=4KgK^B%;Database=cdynepbx";
 
         await using var con = new NpgsqlConnection(cs);
@@ -145,31 +144,7 @@ public class ReportManager : IReportManager
         dataTable.Load(reader);
 
         await con.CloseAsync();
-        
+
         return dataTable;
-    }
-}
-
-
-public interface IReportingJobCarrier
-{
-    public Task EmailReport();
-    public Task DropReportInFolder();
-}
-
-public class ReportingJobCarrier : IReportingJobCarrier
-{
-    //[AutomaticRetry(Attempts = 3, DelaysInSeconds = new[]{300}, OnAttemptsExceeded = AttemptsExceededAction.Delete)]
-    public Task EmailReport()
-    {
-        Console.ForegroundColor = ConsoleColor.Blue;
-        Console.WriteLine("Emailing job hit!");
-        Console.ResetColor();
-        return Task.CompletedTask;
-    }
-
-    public Task DropReportInFolder()
-    {
-        throw new NotImplementedException();
     }
 }
