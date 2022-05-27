@@ -18,7 +18,7 @@ public static class ReportUtilities
             Schedule.Weekly => Cron.Weekly(dow, hour, minute),
             Schedule.Monthly => Cron.Monthly(dateTime.Day, dateTimeUtc.Hour, dateTimeUtc.Minute),
             Schedule.Once => throw new ArgumentOutOfRangeException(nameof(schedule), schedule, "Cannot assign cron schedule for fire-and-forget"),
-            _ => throw new ArgumentOutOfRangeException(nameof(schedule), schedule, null)
+            _ => throw new ArgumentOutOfRangeException(nameof(schedule), schedule, "Unknown schedule")
         };
     }
 }
