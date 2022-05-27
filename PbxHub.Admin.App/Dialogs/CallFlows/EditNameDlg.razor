@@ -5,7 +5,7 @@
 
 <MudDialog>
     <TitleContent>
-        <MudText Typo="Typo.h6" Align="Align.Center">CallFlow Edit</MudText>
+        <MudText Typo="Typo.h6" Align="Align.Center">Call Flow Name and Time Zone</MudText>
         <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
     </TitleContent>
 
@@ -72,11 +72,10 @@
 
     private void OnSubmitHandler()
     {
-        if (EditCallFlowName.Validate() == true)
-        {
-            CallFlowModel = EditCallFlowName.OnSubmitHandler();
-            MudDialog.Close(DialogResult.Ok<CallFlow>(CallFlowModel));
-        }
+        if (!EditCallFlowName.Validate()) return;
+
+        CallFlowModel = EditCallFlowName.OnSubmitHandler();
+        MudDialog.Close(DialogResult.Ok<CallFlow>(CallFlowModel));
     }
 
     private void OnCancelHandler()
