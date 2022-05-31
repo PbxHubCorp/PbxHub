@@ -77,6 +77,7 @@ namespace PbxHubApi.Database.Contexts.SqlServer
         public virtual DbSet<UserStateFilter> UserStateFilters { get; set; }
 
         public virtual DbSet<SqlTime> SqlTimes { get; set; }
+        public virtual DbSet<ReportProcessing> ReportProcessing { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -658,6 +659,7 @@ namespace PbxHubApi.Database.Contexts.SqlServer
                 entity.Property(e => e.Name).IsUnicode(false);
 
                 entity.Property(e => e.Time).HasDefaultValueSql("(getutcdate())");
+                entity.Property(e => e.ReportGuid).IsRequired(false);
             });
 
             modelBuilder.Entity<Filter>(entity =>
@@ -704,6 +706,9 @@ namespace PbxHubApi.Database.Contexts.SqlServer
             });
 
             OnModelCreatingPartial(modelBuilder);
+
+            modelBuilder.ApplyConfigurationsFromAssembly(typeof(SCdynePBXContext).Assembly);
+            base.OnModelCreating(modelBuilder);
         }
 
         partial void OnModelCreatingPartial(ModelBuilder modelBuilder);

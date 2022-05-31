@@ -28,5 +28,6 @@ namespace PbxHubApi.Database.PbxModels
         public DateTime Time { get; set; }
         [Column(TypeName = "bit")]
         public bool? IsDeleted { get; set; }
+        public Guid? ReportGuid { get; set; }
     }
 }

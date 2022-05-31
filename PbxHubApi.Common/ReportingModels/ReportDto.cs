@@ -45,6 +45,7 @@ namespace PbxHubApi.Common.ReportingModels
         public string FilterName { get; set; }
         public DateTime Time { get; set; }
         public int ClientId { get; set; }
+        public Guid? ReportGuid { get; set; }
 
         public static ReportDto ToDto(Report _report) =>
             new ReportDto
@@ -56,7 +57,8 @@ namespace PbxHubApi.Common.ReportingModels
                 Schedule = (Schedule)_report.Schedule,
                 FilterId = _report.FilterId,
                 Time = _report.Time,
-                ClientId = _report.ClientId
+                ClientId = _report.ClientId,
+                ReportGuid = _report.ReportGuid
             };
 
         public static Report FromDto(ReportDto _reportDto) =>
