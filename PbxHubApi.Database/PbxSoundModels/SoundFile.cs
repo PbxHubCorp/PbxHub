@@ -15,24 +15,24 @@ namespace PbxHubApi.Database.PbxSoundModels
         [Column("id")]
         public int Id { get; set; }
         [Column("soundid")]
-        public Guid? Soundid { get; set; }
+        public Guid SoundId { get; set; }
         [Column("clientid")]
-        public int Clientid { get; set; }
+        public int ClientId { get; set; }
         [Column("entrydate", TypeName = "timestamp without time zone")]
-        public DateTime? Entrydate { get; set; }
+        public DateTime EntryDate { get; set; }
         [Required]
         [Column("soundfileid")]
         [StringLength(255)]
-        public string Soundfileid { get; set; }
+        public string SoundFileId { get; set; }
         [Column("lastaccessdate", TypeName = "timestamp without time zone")]
-        public DateTime? Lastaccessdate { get; set; }
+        public DateTime LastAccessDate { get; set; }
         [Column("soundlength")]
-        public int Soundlength { get; set; }
+        public int SoundLength { get; set; }
         [Column("expirationdate", TypeName = "timestamp without time zone")]
-        public DateTime? Expirationdate { get; set; }
+        public DateTime ExpirationDate { get; set; }
         [Column("soundbinary")]
-        public byte[] Soundbinary { get; set; }
+        public byte[] SoundBinary { get; set; }
         [Column("systemsound")]
-        public bool? Systemsound { get; set; }
+        public bool SystemSound { get; set; }
     }
 }
