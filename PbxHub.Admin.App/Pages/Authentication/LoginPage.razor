@@ -20,16 +20,7 @@
     [CascadingParameter] public Task<AuthenticationState> AuthState { get; set; }
 
     private string ErrorMessage { get; set; }
-
-    MudTheme CurrentTheme = new MudTheme();
-
-    protected override Task OnInitializedAsync()
-    {
-        CurrentTheme = PbxHubTheme.Dark.MudTheme;
-        StateHasChanged();
-        return base.OnInitializedAsync();
-    } 
-
+    
     private async Task Login(LoginInfo model)
     {
         try

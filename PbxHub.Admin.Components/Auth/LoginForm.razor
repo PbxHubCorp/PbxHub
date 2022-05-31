@@ -1,18 +1,20 @@
 ﻿<MudCard Class="login-card">
     <MudCardHeader>
         <CardHeaderContent>
-            <MudText Typo="Typo.h5" Align="Align.Left" Color="Color.Info">PBX Login</MudText>
+
+            <MudImage Src="assets/images/PbxHubLogoGreenBlack.png" ObjectPosition="ObjectPosition.Center" Fluid="true" Width="400" Height="200" Alt="Pbx Hub" />
+
         </CardHeaderContent>
     </MudCardHeader>
     <MudDivider DividerType="DividerType.FullWidth" Class="separate-line" />
     <MudCardContent>
         @if (ErrorMessage != null && ErrorMessage.Length > 0)
         {
-        <MudGrid Justify="Justify.Center">
-            <MudItem>
-                <MudText Align="Align.Center" Color="Color.Error">@ErrorMessage</MudText>
-            </MudItem>
-        </MudGrid>
+            <MudGrid Justify="Justify.Center">
+                <MudItem>
+                    <MudText Align="Align.Center" Color="Color.Error">@ErrorMessage</MudText>
+                </MudItem>
+            </MudGrid>
         }
         <EditForm Model="@LoginModel" OnValidSubmit="OnSubmit">
             <DataAnnotationsValidator />
@@ -32,7 +34,7 @@
                         Login
                         @if (IsProcessing)
                         {
-                        <span class="spinner-border spinner-border-sm ml-1"></span>
+                            <span class="spinner-border spinner-border-sm ml-1"></span>
                         }
                     </MudButton>
                 </MudItem>

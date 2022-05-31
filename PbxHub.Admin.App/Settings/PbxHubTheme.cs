@@ -5,10 +5,12 @@ namespace PbxHub.Admin.App.Settings;
 
 public static class PbxHubTheme
 {
+    public static MudColor Primary = "#49B265";
+
     public static class Default
     {
         public static string ThemeIcon = Icons.Material.Filled.Brightness4;
-
+       
         public static MudTheme MudTheme = new()
         {
             Palette = new Palette()
@@ -46,10 +48,7 @@ public static class PbxHubTheme
         public static MudColor GreyDark2 = Colors.Grey.Darken2;
         public static MudColor GreyDark3 = Colors.Grey.Darken3;
         public static MudColor GreyDark4 = Colors.Grey.Darken4;
- 
-        public static MudColor Primary = "#49B265";
-
-
+        
         public static MudTheme MudTheme = new()
         {
             Palette = new Palette
@@ -58,68 +57,25 @@ public static class PbxHubTheme
                 
                 Background = Black,
                 BackgroundGrey = Black,
-                Surface = Colors.Grey.Darken4,
+                Surface = GreyDark4,
                 DrawerBackground = Black,
                 DrawerText = GreyLight1,
                 DrawerIcon = Primary,
                 AppbarBackground = Black,
                 AppbarText = Primary,
                 TextPrimary = GreyLight1,
-                TextSecondary = "rgba(255, 255, 255, 0.50)",
-                ActionDefault = GreyDark3,
-                ActionDisabled = "rgba(255, 255, 255, 0.26)",
-                ActionDisabledBackground = "rgba(255, 255, 255, 0.12)",
-                Divider = GreyDark2,
-                DividerLight = GreyDark2,
-                TableLines = GreyDark4,
-                LinesDefault = GreyDark2,
-                LinesInputs = GreyDark2,
-                TextDisabled = "rgba(255,255,255, 0.2)",
+                TextSecondary = GreyLight1,
+                ActionDefault = Primary,
+                ActionDisabled = GreyDark2,
+                ActionDisabledBackground = GreyDark2,
+                Divider = GreyDark1,
+                DividerLight = GreyDark1,
+                TableLines = GreyDark3,
+                LinesDefault = GreyDark1,
+                LinesInputs = GreyDark1,
+                TextDisabled = GreyDark2,
                 Primary = Primary,
                 Info = Primary,
-                //White = null,
-                //PrimaryDarken = null,
-                //PrimaryLighten = null,
-                //SecondaryDarken = null,
-                //SecondaryLighten = null,
-                //TertiaryDarken = null,
-                //TertiaryLighten = null,
-                //InfoDarken = null,
-                //InfoLighten = null,
-                //SuccessDarken = null,
-                //SuccessLighten = null,
-                //WarningDarken = null,
-                //WarningLighten = null,
-                //ErrorDarken = null,
-                //ErrorLighten = null,
-                //DarkDarken = null,
-                //DarkLighten = null,
-                //HoverOpacity = 0,
-                //GrayDefault = null,
-                //GrayLight = null,
-                //GrayLighter = null,
-                //GrayDark = null,
-                //GrayDarker = null,
-                //OverlayDark = null,
-                //OverlayLight = null,
-                //TableStriped = null,
-                //TableHover = null,
-                //PrimaryContrastText = null,
-                //Secondary = Color3,
-                //SecondaryContrastText = null,
-                //Tertiary = Color3,
-                //TertiaryContrastText = null,
-                
-                //InfoContrastText = null,
-                //Success = null,
-                //SuccessContrastText = null,
-                //Warning = null,
-                //WarningContrastText = null,
-                //Error = null,
-                //ErrorContrastText = null,
-                //Dark = null,
-                //DarkContrastText = null,
-
             }
         };
     }

@@ -21,25 +21,23 @@
 {
     <CascadingValue Value="this">
         <MudLayout>
-            <MudAppBar Elevation="4">
+            <MudAppBar Elevation="1">
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit"
-                               Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
-
-                <MudText Typo="Typo.h5" Class="ml-3">@Constant.APP_NAME</MudText>
-                
+                           Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
+                <MudImage Src="assets/images/PbxHubLogoGreenBlack.png" ObjectPosition="ObjectPosition.Center" ObjectFit="ObjectFit.Contain"  Fluid="true" Width="200" Height="100" Alt="Pbx Hub" />
                 <MudSpacer />
                 <MudIconButton Size="Size.Medium" Icon="@Icons.Material.Outlined.Phone"
-                               Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
+                           Color="Color.Inherit" OnClick="@(() => ShowPhoneDlg())" />
                 <MudIconButton Size="Size.Medium" Icon="@ThemeIcon"
-                               Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
+                           Color="Color.Inherit" OnClick="@(() => ChangeTheme())" />
                 <MudBadge Content="@NotificationService.Total" Color="Color.Info"
-                          Overlap="true" Class="mx-4 my-4">
+                      Overlap="true" Class="mx-4 my-4">
                     <MudIcon Size="Size.Medium" Icon="@Icons.Material.Outlined.Notifications"
-                             Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
+                         Color="Color.Inherit" @onclick="@(() => NotificationsToggle())" />
                 </MudBadge>
 
                 <MudButton Size="Size.Medium" EndIcon="@Icons.Material.Filled.Logout"
-                           Color="Color.Inherit" OnClick="@(() => Logout())">
+                       Color="Color.Inherit" OnClick="@(() => Logout())">
                     Logout
                 </MudButton>
             </MudAppBar>
@@ -49,7 +47,7 @@
             </MudDrawer>
 
             <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="2"
-                       Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
+                   Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
                 <NotificationList />
             </MudDrawer>
 
@@ -94,7 +92,7 @@
 
     MudTheme CurrentTheme = new MudTheme();
 
-    
+
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
