@@ -50,14 +50,14 @@ namespace PbxHubApi.Controllers
             //AUTH: Add Client Check Here
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "Client cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Client cannot be found."));
             }
 
             var autoAttendant = await _aas.CreateAutoAttendant(aa);
 
             return autoAttendant != null
-                ? Ok(WrappedResponse<AutoAttendant>.Success(autoAttendant, "New AutoAttendant was Created Successfully.")) 
-                : StatusCode(HttpStatusCode.Status500InternalServerError, "An error occurred on the server. Unable to create the AutoAttendant.");
+                ? Ok(new Response<AutoAttendant>(autoAttendant, "New AutoAttendant was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the AutoAttendant."));
         }
 
         /// <summary>
@@ -71,14 +71,14 @@ namespace PbxHubApi.Controllers
         {
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "AutoAttendant cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
             }
 
             var autoAttendant = await _aas.GetAutoAttendantById(autoAttendantId);
 
             return autoAttendant != null 
-                ? Ok(new WrappedResponse<AutoAttendant>(autoAttendant, HttpStatusCode.Status200OK)) 
-                : StatusCode(HttpStatusCode.Status500InternalServerError, "An error occurred on the server. Unable to get the AutoAttendant.");
+                ? Ok(new Response<AutoAttendant>(autoAttendant))
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the AutoAttendant."));
         }
 
         /// <summary>
@@ -93,19 +93,19 @@ namespace PbxHubApi.Controllers
         {
             if (autoAttendantId != aa.id)
             {
-                return BadRequest(WrappedResponse.Failed(HttpStatusCode.Status400BadRequest, "The Id is not matching."));
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Id is not matching."));
             }
 
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "AutoAttendant cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
             }
 
             var autoAttendant = await _aas.UpdateAutoAttendant(autoAttendantId, aa);
 
             return autoAttendant != null 
-                ? Ok(new WrappedResponse<AutoAttendant>(autoAttendant, HttpStatusCode.Status200OK, "AutoAttendant was Updated Successfully."))
-                : StatusCode(HttpStatusCode.Status500InternalServerError, "An error occurred on the server. Unable to update the AutoAttendant.");
+                ? Ok(new Response<AutoAttendant>(autoAttendant, "AutoAttendant was Updated Successfully."))
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the AutoAttendant."));
         }
 
         /// <summary>
@@ -119,12 +119,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "AutoAttendant cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
             }
 
             return await _aas.DeleteAutoAttendant(autoAttendantId) 
                 ? NoContent() 
-                : StatusCode(HttpStatusCode.Status500InternalServerError, "An error occurred on the server. Unable to delete the AutoAttendant.");
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the AutoAttendant."));
         }
 
         /// <summary>
@@ -139,14 +139,14 @@ namespace PbxHubApi.Controllers
             //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "Client cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Client cannot be found."));
             }
 
             var autoAttendant = await _aas.GetTemplate(clientId);
 
             return autoAttendant != null 
-                ? Ok(new WrappedResponse<AutoAttendant>(autoAttendant, HttpStatusCode.Status200OK))
-                : StatusCode(HttpStatusCode.Status500InternalServerError, "An error occurred on the server. Unable to get the template.");
+                ? Ok(new Response<AutoAttendant>(autoAttendant))
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the template."));
         }
 
         /// <summary>
@@ -162,19 +162,19 @@ namespace PbxHubApi.Controllers
         {
             if (!await _sfs.SoundFileExist(soundFile))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "SoundFile cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("SoundFile cannot be found."));
             }
 
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "AutoAttendant cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
             }
 
             var greetingSound = await _aas.SetGreetingSound(autoAttendantId, type, soundFile);
 
             return greetingSound != null 
-                ? Ok(new WrappedResponse<GreetingSound>(greetingSound, HttpStatusCode.Status200OK, "SoundFile was assigned to the AutoAttendant."))
-                : StatusCode(HttpStatusCode.Status500InternalServerError, "An error occurred on the server. Unable to assign the sound.");
+                ? Ok(new Response<GreetingSound>(greetingSound, "SoundFile was assigned to the AutoAttendant."))
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to assign the sound."));
         }
 
         /// <summary>
@@ -222,19 +222,19 @@ namespace PbxHubApi.Controllers
         {
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(WrappedResponse.Failed(HttpStatusCode.Status404NotFound, "AutoAttendant cannot be found."));
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
             }
 
             if (routes.Count == 0 || routes.Count < 0)
             {
-                return BadRequest(WrappedResponse.Failed(HttpStatusCode.Status400BadRequest, "The count of routes is bigger than zero."));
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The count of routes is bigger than zero."));
             }
 
             var ret = await _aas.UpdateDigitRoutes(autoAttendantId, routes);
 
             return ret == true 
-                ? Ok(new WrappedResponse<List<DigitRoute>>(routes, HttpStatusCode.Status200OK, "DigitRoutes was Updated Successfully."))
-                : StatusCode(HttpStatusCode.Status500InternalServerError, "An error occurred on the server. Unable to update the DigitRoutes.");
+                ? Ok(new Response<List<DigitRoute>>(routes, "DigitRoutes was Updated Successfully."))
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the DigitRoutes."));
         }
 
         [HttpGet("Defaults/{clientId:int}")]
