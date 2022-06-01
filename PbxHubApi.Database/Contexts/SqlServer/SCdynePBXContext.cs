@@ -659,7 +659,7 @@ namespace PbxHubApi.Database.Contexts.SqlServer
                 entity.Property(e => e.Name).IsUnicode(false);
 
                 entity.Property(e => e.Time).HasDefaultValueSql("(getutcdate())");
-                entity.Property(e => e.ReportGuid).IsRequired(false);
+                entity.Property(e => e.ReportGuid).IsRequired(true);
             });
 
             modelBuilder.Entity<Filter>(entity =>

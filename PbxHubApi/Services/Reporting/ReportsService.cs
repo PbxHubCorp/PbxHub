@@ -68,17 +68,24 @@ namespace PbxHubApi.Services.Reporting
         {
             try
             {
+                var reportGuid = Guid.NewGuid();
                 var report = ReportDto.FromDto(reportDto);
 
                 report.ClientId = clientId;
+                report.ReportGuid = reportGuid;
 
                 _context.Reports.Add(report);
-
-                var reportJobGuid = Guid.NewGuid();
                 
-                await _reportManager.ProcessRequest(new CreateReportRequest(reportJobGuid, reportDto));
-                //store jobid with reportid in pbxContext
-
+                if (reportDto.Schedule == Schedule.Once)
+                {
+                    await _reportManager.GenerateReportNowAsync(new BackgroundReportRequest(reportGuid, reportDto));
+                }
+                else
+                {
+                    await _reportManager.ScheduleReportAsync(new ScheduleReportRequest(reportGuid, reportDto));    
+                }
+                
+                
                 await _context.SaveChangesAsync();
 
                 var id = report.Id;

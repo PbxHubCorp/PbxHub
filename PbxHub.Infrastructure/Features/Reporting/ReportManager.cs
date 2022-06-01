@@ -3,58 +3,38 @@ using Hangfire;
 using Npgsql;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
+using PbxHubApi.Database.Contexts.SqlServer;
 
 namespace PbxHub.Infrastructure.Features.Reporting;
 
 public class ReportManager : IReportManager
 {
+    private readonly SCdynePBXContext _pbxContext;
     private readonly IBackgroundJobClient _backgroundJobClient;
 
     private readonly IRecurringJobManager _recurringJobManager;
     //private readonly IEmailService _emailService;
 
-    public ReportManager(IBackgroundJobClient backgroundJobClient, IRecurringJobManager recurringJobManager)
+    public ReportManager(SCdynePBXContext pbxContext, IBackgroundJobClient backgroundJobClient,
+        IRecurringJobManager recurringJobManager)
     {
+        _pbxContext = pbxContext;
         _backgroundJobClient = backgroundJobClient;
         _recurringJobManager = recurringJobManager;
         //_emailService = emailService;
     }
 
-    public async Task ProcessRequest(CreateReportRequest request)
+    public async Task ScheduleReportAsync(ScheduleReportRequest request)
     {
         await Task.CompletedTask;
 
-
-        //_backgroundJobClient.Schedule<IReportingJobCarrier>(j => j.EmailReport(), TimeSpan.FromSeconds(30));
-
-        //var bytes = await GetReportAsFile(reportDto.ReportId); // todo: just for testing
-        //var x = reportDto.Delivery switch
-        //{
-        //    Delivery.Email => throw new NotImplementedException(),
-        //    Delivery.Folder => throw new NotImplementedException(),
-        //    Delivery.Browser => throw new NotImplementedException(),
-        //    _ => throw new ArgumentOutOfRangeException()
-        //};
-        var isRecurring = request.ReportDto.Schedule != Schedule.Once;
-
-        var cronExpression = request.ReportDto.Schedule.ToCron(request.ReportDto.Time.AddSeconds(60));
-
-        //generate report if it's not already in cache
+        var cronExpression = request.ReportDto.Schedule.ToCron(request.ReportDto.Time.AddSeconds(60));// TODO: may need to add time to UI so can determine whether to run now + schedule or on schedule
 
         switch (request.ReportDto.Delivery)
         {
             case Delivery.Email:
-
-                if (!isRecurring)
-                {
-                    var uUid = _backgroundJobClient.Enqueue<IEmailReportJob>(x => x.InvokeAsync(request.ReportGuid));
-
-                    return;
-                }
-
                 _recurringJobManager.AddOrUpdate<IEmailReportJob>(request.ReportGuid.ToString(),
                     x => x.InvokeAsync(request.ReportGuid), cronExpression);
-
                 break;
             case Delivery.Folder:
             case Delivery.Browser:
@@ -103,9 +83,6 @@ public class ReportManager : IReportManager
 
         // pull data for report
         //cache datatable
-
-
-
     }
 
     public async Task<DataTable> GetReportDataAsync()
@@ -125,5 +102,22 @@ public class ReportManager : IReportManager
         await con.CloseAsync();
 
         return dataTable;
+    }
+
+    public async Task GenerateReportNowAsync(BackgroundReportRequest request)
+    {
+        //generate report if it's not already in cache
+
+        switch (request.ReportDto.Delivery)
+        {
+            case Delivery.Email:
+                _backgroundJobClient.Enqueue<IEmailReportJob>(x => x.InvokeAsync(request.ReportGuid)); //persist the uUid into the report-processing
+                break;
+            case Delivery.Folder:
+            case Delivery.Browser:
+                throw new NotImplementedException();
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
     }
 }

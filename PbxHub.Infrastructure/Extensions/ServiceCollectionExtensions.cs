@@ -20,8 +20,4 @@ public static class ServiceCollectionExtensions
         => services
             .AddDbContext<SCdynePBXContext>(opt =>
                 opt.UseSqlServer(configuration.GetConnectionString("PBXDbConnection")));
-    //.AddDbContext<ReportManagerDbContext>(opt =>
-    //        opt.UseNpgsql(configuration.GetConnectionString("ReportManagerConnection"),
-    //            b => b.MigrationsAssembly(typeof(ReportManagerDbContext).Assembly.FullName)), ServiceLifetime.Transient)
-    //.AddScoped<IReportManagerDbContext, ReportManagerDbContext>(p => p.GetService<ReportManagerDbContext>());
 }

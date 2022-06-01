@@ -4,6 +4,7 @@ namespace PbxHub.Infrastructure.Abstraction.Features.Reporting;
 
 public interface IReportManager
 {
-    Task ProcessRequest(CreateReportRequest request);
+    Task ScheduleReportAsync(ScheduleReportRequest request);
     Task<DataTable> GetReportDataAsync();
+    Task GenerateReportNowAsync(BackgroundReportRequest request);
 }
