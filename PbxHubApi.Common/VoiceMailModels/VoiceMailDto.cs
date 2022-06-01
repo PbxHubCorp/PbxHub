@@ -19,7 +19,6 @@ namespace PbxHubApi.Common.VoiceMailModels
         public bool? Played { get; set; }
         public bool? Emailed { get; set; }
         public int SoundLength { get; set; }
-        public byte[] SoundBinary { get; set; }
         public Guid? SoundKey { get; set; }
 
         public static VoiceMailDto ToDto(Message m) =>
@@ -35,7 +34,6 @@ namespace PbxHubApi.Common.VoiceMailModels
                 Played = m.Played,
                 Emailed = m.Emailed,
                 SoundLength = m.Soundlength,
-                SoundBinary = m.Soundbinary,
                 SoundKey = m.Soundkey,
             };
     }
