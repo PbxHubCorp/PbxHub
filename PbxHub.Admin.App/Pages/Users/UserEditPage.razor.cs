@@ -19,6 +19,7 @@ using PbxHub.Common.Queues;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.CallFlows;
 using PbxHub.Common.Clients;
+using PbxHub.Common.VoiceMails;
 using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Pages.Users
@@ -36,6 +37,8 @@ namespace PbxHub.Admin.App.Pages.Users
         [Inject] private NavigationManager Nav { get; set; }
 
         [Inject] private IClientsService ClientsService { get; set; }
+
+        [Inject] private IVoiceMailsService VoiceMailsService { get; set; }
 
         [CascadingParameter] public MainLayout Layout { get; set; }
 
@@ -64,6 +67,10 @@ namespace PbxHub.Admin.App.Pages.Users
         private int _midUserCount = 0;
         private int _lowUserCount = 0;
         private LicenseLevel _currentLevel = LicenseLevel.None;
+
+        private List<VoiceMail> VoiceMails { get; set; } = new List<VoiceMail>();
+        private int TotalVoices { get; set; }
+        private MudTable<VoiceMail> _table;
 
         private string GetToolTip(string name)
         {
@@ -527,6 +534,42 @@ namespace PbxHub.Admin.App.Pages.Users
             catch (Exception)
             {
                 return "License Type is required!";
+            }
+        }
+
+        private async Task<TableData<VoiceMail>> ReloadVoiceMails(TableState state)
+        {
+            try
+            {
+                var response = await VoiceMailsService.GetVoiceMailsAsync(Id, new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize                    
+                });
+
+                if (!response.Succeeded)
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                }
+
+                VoiceMails = response.Data;
+                TotalVoices = response.TotalRecords;
+
+                switch (state.SortLabel)
+                {
+                    case "sound_key":
+                        VoiceMails = (VoiceMails.OrderByDirection(state.SortDirection, o => o.soundKey)).ToList();
+                        break;
+                    case "sound_length":
+                        VoiceMails = (VoiceMails.OrderByDirection(state.SortDirection, o => o.soundLength)).ToList();
+                        break;
+                }
+
+                return new TableData<VoiceMail> { TotalItems = TotalVoices, Items = VoiceMails };
+            }
+            catch (Exception ex)
+            {
+                return null;
             }
         }
     }
