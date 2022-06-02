@@ -35,7 +35,7 @@ namespace PbxHub.Common.Reporting
         public string filterName { get; set; }
         public DateTime time { get; set; }
         public int clientId { get; set; }
-        public Guid? ReportGuid { get; set; }
+        public Guid reportGuid { get; set; }
 
         public string deliveryStr
         {
