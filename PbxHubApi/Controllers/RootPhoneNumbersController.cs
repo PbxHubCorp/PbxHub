@@ -62,16 +62,18 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(phoneNumber.ClientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             if (await _rns.RootPhoneNumberExists(phoneNumber))
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The PhoneNumber is already exist."));
             }
 
             var rootPhoneNumber = await _rns.CreateRootPhoneNumber(phoneNumber);
-            return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "New RootPhoneNumber was Created Successfully.")) : BadRequest();
+            return rootPhoneNumber != null 
+                ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "New RootPhoneNumber was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the PhoneNumber."));
         }
 
         /// <summary>
@@ -86,11 +88,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _rns.RootPhoneNumberExists(phoneNumber))
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the PhoneNumber."));
             }
 
             var rootPhoneNumber = await _rns.UpdateRootPhoneNumber(phoneNumber);
-            return rootPhoneNumber != null ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "RootPhoneNumber was Updated Successfully.")) : BadRequest();
+            return rootPhoneNumber != null 
+                ? Ok(new Response<RootPhoneNumber>(rootPhoneNumber, "RootPhoneNumber was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the PhoneNumber."));
         }
 
         /// <summary>
@@ -107,10 +111,12 @@ namespace PbxHubApi.Controllers
             
             if (!await _rns.RootPhoneNumberExistsById(rootPhoneNumberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the PhoneNumber."));
             }
 
-            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) ? NoContent() : BadRequest();
+            return await _rns.DeleteRootPhoneNumber(rootPhoneNumberId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the PhoneNumber."));
         }
     }
 }

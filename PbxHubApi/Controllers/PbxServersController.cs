@@ -60,11 +60,13 @@ namespace PbxHubApi.Controllers
         {
             if (await _pss.PbxServerExists(pbxServer))
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The PbxServer is already exist."));
             }
 
             var _pbxServer = await _pss.CreatePbxServer(pbxServer);
-            return _pbxServer != null ? Ok(new Response<PbxServerDto>(_pbxServer, "New PbxServer was Created Successfully.")) : BadRequest();
+            return _pbxServer != null 
+                ? Ok(new Response<PbxServerDto>(_pbxServer, "New PbxServer was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the PbxServer."));
         }
 
         /// <summary>
@@ -78,11 +80,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _pss.PbxServerExistsByName(machineName))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the PbxServer."));
             }
 
             var pbxServer = await _pss.GetPbxServerByName(machineName);
-            return pbxServer != null ? Ok(new Response<PbxServerDto>(pbxServer)) : NotFound();
+            return pbxServer != null 
+                ? Ok(new Response<PbxServerDto>(pbxServer)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the PbxServer."));
         }
 
         /// <summary>
@@ -97,16 +101,18 @@ namespace PbxHubApi.Controllers
         {
             if (!await _pss.PbxServerExistsByName(machineName))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the PbxServer."));
             }
 
             if (machineName != pbxServer.HostName)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The HostName is not match."));
             }
 
             var server = await _pss.UpdatePbxServer(machineName, pbxServer);
-            return server != null ? Ok(new Response<PbxServerDto>(server, "PbxServer was Updated Successfully.")) : BadRequest();
+            return server != null 
+                ? Ok(new Response<PbxServerDto>(server, "PbxServer was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the PbxServer."));
         }
 
         /// <summary>
@@ -120,10 +126,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _pss.PbxServerExistsByName(machineName))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the PbxServer."));
             }
 
-            return await _pss.DeletePbxServer(machineName) ? NoContent() : BadRequest();
+            return await _pss.DeletePbxServer(machineName) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the PbxServer."));
         }
     }
 }

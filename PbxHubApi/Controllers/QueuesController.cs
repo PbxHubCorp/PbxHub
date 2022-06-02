@@ -47,11 +47,13 @@ namespace PbxHubApi.Controllers
             //AUTH User should have permission for this client
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var queue = await _qs.CreateQueue(clientId, queueDto);
-            return  queue != null ? Ok(new Response<QueueDto>(queue, "New Queue was Created Successfully.")) : BadRequest();
+            return  queue != null 
+                ? Ok(new Response<QueueDto>(queue, "New Queue was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the Queue."));
         }
 
         /// <summary>
@@ -65,11 +67,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var queue = await _qs.GetQueueById(queueId);
-            return queue != null ? Ok(new Response<QueueDto>(queue)) : NotFound() ;
+            return queue != null 
+                ? Ok(new Response<QueueDto>(queue)) 
+                : NotFound(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the Queue.")) ;
         }
 
         /// <summary>
@@ -84,11 +88,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var queue = await _qs.UpdateQueue(queueId, queueDto);
-            return queue != null ? Ok(new Response<QueueDto>(queue, "Queue was Updated Successfully.")) : BadRequest();
+            return queue != null 
+                ? Ok(new Response<QueueDto>(queue, "Queue was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the Queue."));
         }
 
         /// <summary>
@@ -102,10 +108,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
-            return await _qs.DeleteQueue(queueId) ? NoContent() : BadRequest();
+            return await _qs.DeleteQueue(queueId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the Queue."));
         }
 
         /// <summary>
@@ -131,7 +139,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var route = Request.Path.Value;
@@ -154,7 +162,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var route = Request.Path.Value;
@@ -177,7 +185,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var members = await _qs.AddMembers(queueId, Users);
@@ -195,10 +203,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueMemberExistsById(memberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the QueueMember."));
             }
 
-            return await _qs.DeleteMember(memberId) ? NoContent() : BadRequest();
+            return await _qs.DeleteMember(memberId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the QueueMember."));
         }
 
         /// <summary>
@@ -211,7 +221,14 @@ namespace PbxHubApi.Controllers
         public async Task<IActionResult> DeleteMember(
             [FromRoute] int queueId, [FromRoute] int userId)
         {
-            return await _qs.DeleteMember(queueId, userId) ? NoContent() : BadRequest() ;
+            if (!await _qs.QueueExistsById(queueId))
+            {
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
+            }
+
+            return await _qs.DeleteMember(queueId, userId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the QueueMember."));
         }
 
         /// <summary>
@@ -226,7 +243,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var route = Request.Path.Value;
@@ -249,7 +266,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var route = Request.Path.Value;
@@ -272,7 +289,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qs.QueueExistsById(queueId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Queue."));
             }
 
             var supervisors = await _qs.AddSupervisors(queueId, Users);
@@ -291,10 +308,12 @@ namespace PbxHubApi.Controllers
             //AUTH: Need to add a verification for all Deletes. Even though its by primary key, to avoid bugs on the interfaceing causing damage. 
             if (!await _qs.QueueSupervisorExistsById(supervisorId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the QueueSupervisor."));
             }
 
-            return await _qs.DeleteSupervisor(supervisorId) ? NoContent() : BadRequest();
+            return await _qs.DeleteSupervisor(supervisorId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the QueueSupervisor."));
         }
     }
 }

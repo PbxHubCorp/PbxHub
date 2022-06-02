@@ -45,7 +45,7 @@ namespace PbxHubApi.Controllers
             //auth check if the authinticated user has permission to manage this client
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the client"));
             }
 
             if (CF.ClientId != clientId)
@@ -55,7 +55,9 @@ namespace PbxHubApi.Controllers
 
             var callFlow = await _cfs.CreateCallFlow(CF);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "New CallFlow was Created Successfully.")) : BadRequest();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow, "New CallFlow was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the CallFlow."));
         }
 
         /// <summary>
@@ -69,11 +71,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
             }
 
             var callFlow = await _cfs.GetCallFlowById(callFlowId);
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow)) : NotFound();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the CallFlow."));
         }
 
         /// <summary>
@@ -89,12 +93,14 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
             }
 
             var callFlow = await _cfs.UpdateCallFlow(callFlowId, cf);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "CallFlow was Updated Successfully.")) : BadRequest();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow, "CallFlow was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the CallFlow."));
         }
 
         /// <summary>
@@ -108,10 +114,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
             }
 
-            return await _cfs.DeleteCallFlow(callFlowId) ? NoContent() : BadRequest();
+            return await _cfs.DeleteCallFlow(callFlowId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the CallFlow."));
         }
 
         /// <summary>
@@ -124,19 +132,21 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<CallFlow>> CreateExtension(
             [FromRoute] int callFlowId, [FromBody] Extension ext)
         {
-            if (ext.Name.Contains(" "))
+            if (ext.Name.Any(Char.IsWhiteSpace))
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The name cannot contain the space."));
             }
 
             if (await _cfs.ExtensionExistsByName(callFlowId, ext.Name))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Extension."));
             }
 
             var callFlow = await _cfs.AddExtension(callFlowId, ext);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "New Extension was Created Successfully.")) : BadRequest();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow, "New Extension was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the Extension."));
         }
 
         /// <summary>
@@ -149,27 +159,34 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<CallFlow>> UpdateExtensions(
             [FromRoute] int callFlowId, [FromBody] List<Extension> extList)
         {
+            if (!await _cfs.CallFlowExistsById(callFlowId))
+            {
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
+            }
+
             if (extList.Count != 2)
             {
-                return NotFound();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The extension count is not valid."));
             }
 
             if (!await _cfs.ExtensionExistsByName(callFlowId, extList[0].Name))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Extension."));
             }
 
             foreach (var ext in extList)
             {
                 if (ext.Name.Any(Char.IsWhiteSpace))
                 {
-                    return BadRequest();
+                    return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The name cannot contain the space."));
                 }
             }
             
             var callFlow = await _cfs.UpdateExtension(callFlowId, extList);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Extension was Updated Successfully.")) : BadRequest();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow, "Extension was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the Extension."));
         }
 
         /// <summary>
@@ -184,17 +201,19 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
             }
 
             if (!await _cfs.ExtensionExistsByName(callFlowId, extensionName))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Extension."));
             }
 
             var callFlow = await _cfs.DeleteExtension(callFlowId, extensionName);
 
-            return callFlow != null ? NoContent() : BadRequest();
+            return callFlow != null 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the Extension."));
         }
 
         /// <summary>
@@ -209,17 +228,19 @@ namespace PbxHubApi.Controllers
         {
             if (s.StepExtension == null)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Extension is not set."));
             }
 
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
             }
 
             var callFlow = await _cfs.AddStep(callFlowId, s);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "New Step was Created Successfully.")) : BadRequest();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow, "New Step was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the Step."));
         }
 
 
@@ -233,24 +254,26 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<CallFlow>> UpdateStep(
             [FromRoute] int callFlowId, [FromBody] Step s)
         {
+            if (!await _cfs.CallFlowExistsById(callFlowId))
+            {
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
+            }
+
             if (!await _cfs.StepExistsById(s.Id))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Step."));
             }
 
             if (s.StepExtension == null)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Extension is not set."));
             }
 
-            if (!await _cfs.CallFlowExistsById(callFlowId))
-            {
-                return NotFound();
-            }
-                        
             var callFlow = await _cfs.UpdateStep(callFlowId, s);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow, "Step was Updated Successfully.")) : BadRequest();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow, "Step was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the Step."));
         }
 
         /// <summary>
@@ -265,17 +288,19 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cfs.CallFlowExistsById(callFlowId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallFlow."));
             }
 
             if (!await _cfs.StepExistsById(stepId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Step."));
             }
 
             var callFlow = await _cfs.DeleteStep(callFlowId, stepId);
 
-            return callFlow != null ? NoContent() : BadRequest();
+            return callFlow != null 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the Step."));
         }
 
         /// <summary>
@@ -290,12 +315,14 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var callFlow = await _cfs.GetCallFlowTemplate(clientId);
 
-            return callFlow != null ? Ok(new Response<CallFlow>(callFlow)) : BadRequest();
+            return callFlow != null 
+                ? Ok(new Response<CallFlow>(callFlow)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the template of the CallFlow."));
         }
 
         /// <summary>

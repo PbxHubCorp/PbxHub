@@ -60,11 +60,13 @@ namespace PbxHubApi.Controllers
         {
             if (await _msls.MonitorStorageLocationExists(monitorStorageLocationDto))
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("This MonitorStorageLocation is already exist."));
             }
 
             var _monitorStorageLocationDto = await _msls.CreateMonitorStorageLocation(monitorStorageLocationDto);
-            return _monitorStorageLocationDto != null ? Ok(new Response<MonitorStorageLocationDto>(_monitorStorageLocationDto, "New MonitorStorageLocation was Created Succesffuly.")) : BadRequest();
+            return _monitorStorageLocationDto != null 
+                ? Ok(new Response<MonitorStorageLocationDto>(_monitorStorageLocationDto, "New MonitorStorageLocation was Created Succesffuly.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the MonitorStorageLoaction."));
         }
 
         /// <summary>
@@ -78,11 +80,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _msls.MonitorStorageLocationExistsById(monitorStorageLocationId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the MonitorStorageLoaction."));
             }
 
             var monitorStorageLocation = await _msls.GetMonitorStorageLocationById(monitorStorageLocationId);
-            return monitorStorageLocation != null ? Ok(new Response<MonitorStorageLocationDto>(monitorStorageLocation)) : NotFound();
+            return monitorStorageLocation != null 
+                ? Ok(new Response<MonitorStorageLocationDto>(monitorStorageLocation)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the MonitorStorageLoaction."));
         }
 
         /// <summary>
@@ -97,16 +101,18 @@ namespace PbxHubApi.Controllers
         {
             if (!await _msls.MonitorStorageLocationExistsById(monitorStorageLocationId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the MonitorStorageLoaction."));
             }
 
             if (monitorStorageLocationId != monitorStorageLocationDto.MonitorStorageLocationId)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("MonitorStorageLoaction is not match."));
             }
 
             var _monitorStorageLocationDto = await _msls.UpdateMonitorStorageLocation(monitorStorageLocationId, monitorStorageLocationDto);
-            return _monitorStorageLocationDto != null ? Ok(new Response<MonitorStorageLocationDto>(_monitorStorageLocationDto, "MonitorStorageLocation was Updated Successfully.")) : BadRequest();
+            return _monitorStorageLocationDto != null 
+                ? Ok(new Response<MonitorStorageLocationDto>(_monitorStorageLocationDto, "MonitorStorageLocation was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the MonitorStorageLoaction."));
         }
 
         /// <summary>
@@ -120,10 +126,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _msls.MonitorStorageLocationExistsById(monitorStorageLocationId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the MonitorStorageLoaction."));
             }
 
-            return await _msls.DeleteMonitorStorageLocation(monitorStorageLocationId) ? NoContent() : BadRequest();
+            return await _msls.DeleteMonitorStorageLocation(monitorStorageLocationId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the MonitorStorageLoaction."));
         }
     }
 }

@@ -48,7 +48,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             if (nr.UserFirst != null)
@@ -77,12 +77,14 @@ namespace PbxHubApi.Controllers
 
             if (await _nrs.NumberRouteExistsByNumberAndCallerId(nr.PhoneNumber, nr.CallerId))
             {
-                return Ok(Response<NumberRoute>.Failed("The NumberRoute is already existing."));
+                return BadRequest(Response<NumberRoute>.Failed("The NumberRoute is already existing."));
             }
 
             var numberRoute = await _nrs.CreateNumberRoute(clientId, nr);
 
-            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Created Successfully.")) : BadRequest();
+            return numberRoute != null 
+                ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the NumberRoute."));
         }
 
         /// <summary>
@@ -96,11 +98,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the NumberRoute."));
             }
 
             var nr = await _nrs.GetNumberRouteById(numberRouteId);
-            return nr != null ? Ok(new Response<NumberRoute>(nr)) : NotFound();
+            return nr != null 
+                ? Ok(new Response<NumberRoute>(nr)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the NumbrRoute."));
         }
 
         /// <summary>
@@ -115,7 +119,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the NumberRoute."));
             }
 
             if (nr.UserFirst != null)
@@ -144,12 +148,14 @@ namespace PbxHubApi.Controllers
 
             if (await _nrs.NumberRouteExistsByNumberAndCallerId(nr.PhoneNumber, nr.CallerId))
             {
-                return Ok(Response<NumberRoute>.Failed("The NumberRoute is already existing."));
+                return BadRequest(Response<NumberRoute>.Failed("The NumberRoute is already existing."));
             }
 
             var numberRoute = await _nrs.UpdateNumberRoute(numberRouteId, nr);
 
-            return numberRoute != null ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Updated Successfully.")) : BadRequest();
+            return numberRoute != null 
+                ? Ok(new Response<NumberRoute>(numberRoute, "The NumberRoute was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the NumbrRoute."));
         }
 
         /// <summary>
@@ -163,15 +169,17 @@ namespace PbxHubApi.Controllers
         {
             if (!await _nrs.NumberRouteExistsById(numberRouteId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the NumbrRoute."));
             }
 
             if (numberRouteId <= 6)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Id of the NumbrRout is not valid."));
             }
 
-            return await _nrs.DeleteNumberRoute(numberRouteId) ? NoContent() : BadRequest();
+            return await _nrs.DeleteNumberRoute(numberRouteId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the NumbrRoute."));
         }
 
         /// <summary>
@@ -187,7 +195,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -210,7 +218,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to get the Client."));
             }
             var result = await _nrs.GetEligibleDefaultNumberRoutePhoneNumbers(clientId, listParameters); 
             return Ok(result);
@@ -229,7 +237,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
             var result = await _nrs.GetEligibleCallerIdNumberRoutePhoneNumbers(clientId, listParameters, callerId);
             return Ok(result);
@@ -290,11 +298,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest(new Response
-                {
-                    Succeeded = false,
-                    Error = "ClientId Not Found"
-                });
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var validSearchFilter = new SearchFilter(filter.SearchText);

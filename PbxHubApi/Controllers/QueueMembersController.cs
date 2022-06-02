@@ -36,7 +36,9 @@ namespace PbxHubApi.Controllers
             [FromBody] QueueMemberDto queueMemberdto)
         {
             var queueMember = await _qms.CreateQueueMember(queueMemberdto);
-            return queueMember != null ? Ok(new Response<QueueMemberDto>(queueMember, "New QueueMember was Created Successfully.")) : BadRequest();
+            return queueMember != null 
+                ? Ok(new Response<QueueMemberDto>(queueMember, "New QueueMember was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the QueueMember."));
         }
 
         /// <summary>
@@ -50,11 +52,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qms.QueueMemberExistsById(memberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the QueueMember."));
             }
 
             var pbxQueueMember = await _qms.GetQueueMemberById(memberId);            
-            return pbxQueueMember != null ? Ok(new Response<QueueMemberDto>(pbxQueueMember)) : NotFound();
+            return pbxQueueMember != null 
+                ? Ok(new Response<QueueMemberDto>(pbxQueueMember)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the QueueMember."));
         }
 
         /// <summary>
@@ -69,16 +73,18 @@ namespace PbxHubApi.Controllers
         {
             if (memberId != pbxqueueMemberdto.QueueMemberId)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Id of the QueueMember is not match."));
             }
 
             if (!await _qms.QueueMemberExistsById(memberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the QueueMember."));
             }
 
             var pbxQueueMember = await _qms.UpdateQueueMember(memberId, pbxqueueMemberdto);
-            return pbxQueueMember != null ? Ok(new Response<QueueMemberDto>(pbxQueueMember, "QueueMember was Updated Successfully.")) : BadRequest();
+            return pbxQueueMember != null 
+                ? Ok(new Response<QueueMemberDto>(pbxQueueMember, "QueueMember was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the QueueMember."));
         }
 
         /// <summary>
@@ -92,9 +98,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _qms.QueueMemberExistsById(memberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the QueueMember."));
             }
-            return await _qms.DeleteQueueMember(memberId) ? NoContent() : BadRequest();
+
+            return await _qms.DeleteQueueMember(memberId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the QueueMember."));
         }
     }
 }

@@ -88,7 +88,9 @@ namespace PbxHubApi.Controllers
             }
 
             var callerIdPool = await _cips.GetCallerIdPoolById(poolId);
-            return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool)) : NotFound();
+            return callerIdPool != null 
+                ? Ok(new Response<CallerIdPool>(callerIdPool)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the CallerIdPool."));
         }
 
         /// <summary>
