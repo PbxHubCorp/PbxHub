@@ -1,6 +1,9 @@
 ﻿using System.Data;
+using DocumentFormat.OpenXml.Presentation;
 using Hangfire;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using PbxHub.Infrastructure.Abstraction;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
@@ -13,14 +16,17 @@ public class ReportManager : IReportManager
     private readonly IBackgroundJobClient _backgroundJobClient;
 
     private readonly IRecurringJobManager _recurringJobManager;
+
+    private readonly IFileUtilityService _fileUtility;
     //private readonly IEmailService _emailService;
 
     public ReportManager(SCdynePBXContext pbxContext, IBackgroundJobClient backgroundJobClient,
-        IRecurringJobManager recurringJobManager)
+        IRecurringJobManager recurringJobManager, IFileUtilityService fileUtility)
     {
         _pbxContext = pbxContext;
         _backgroundJobClient = backgroundJobClient;
         _recurringJobManager = recurringJobManager;
+        _fileUtility = fileUtility;
         //_emailService = emailService;
     }
 
@@ -29,6 +35,9 @@ public class ReportManager : IReportManager
         await Task.CompletedTask;
 
         var cronExpression = request.ReportDto.Schedule.ToCron(request.ReportDto.Time.AddSeconds(60));// TODO: may need to add time to UI so can determine whether to run now + schedule or on schedule
+
+        
+        await ExportReportToFileAsync(request.ReportGuid); //should generate and store in cache, whether that's database or memory. Job should go get report by guid
 
         switch (request.ReportDto.Delivery)
         {
@@ -44,47 +53,44 @@ public class ReportManager : IReportManager
         }
     }
 
-    public async Task EmailReportAsync(EmailReportRequest request)
+    public async Task<byte[]> ExportReportToFileAsync(Guid reportGuid)
     {
-        var dt = await GetReportDataAsync();
-
-        foreach (DataColumn dataColumn in dt.Columns)
+        //mockdata for now until there are some reports to pull or how to pull...
+        var queueCdrs = new object[]
         {
-            Console.WriteLine($"{dataColumn.ColumnName}");
-        }
-        //var file = GetFile();
+            new { CdrDetailId = 101, CdrId = 2, ParentCdrId = 1, QueueId = 1, SegmentStarted = "6-2022" },
+            new { CdrDetailId = 102, CdrId = 4, ParentCdrId = 3, QueueId = 1, SegmentStarted = "6-2022" },
+            new { CdrDetailId = 103, CdrId = 6, ParentCdrId = 5, QueueId = 1, SegmentStarted = "7-2022" }
+        };
 
-        //need some data (ienumerable<T>, datatable?) what am i getting back
+        //var report = await _pbxContext.Reports.AsNoTracking()
+        //    .FirstAsync(x => x.ReportGuid == reportGuid);
 
-        //var email = new MimeMessage()
-        //{
-        //    From = { new MailboxAddress("PbxHub Reporting", "reporting@pbxhub.com") },
-        //    To = { new MailboxAddress("TODO", "todo@pbxhub.com") },
-        //    Subject = "Report Name here"
-        //};
+        //var reportDto = ReportDto.ToDto(report);
 
-        //var builder = new BodyBuilder();
-        //builder.TextBody = "Report attached";
+        //var queues = await _pbxContext.Pbxqueues.AsNoTracking()
+        //    .Where(x => x.ClientId == reportDto.ClientId)
+        //    .ToListAsync();
+
+        //var bom = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        //var rangeEnd = bom.AddMonths(1);
+
+        //var queueCdrs = await _pbxContext.CdrDetails.AsNoTracking()
+        //    .Where(cdrd =>
+        //        queues.Any(q =>
+        //            q.QueueId == cdrd.QueueId && cdrd.SegmentStarted >= bom && cdrd.SegmentStarted < rangeEnd) &&
+        //        cdrd.ParentCdrId == null && cdrd.QueueId != null
+        //        && cdrd.SegmentStarted.HasValue)
+        //    .Select(x => new { x.CdrDetailId, x.CdrId, x.ParentCdrId, x.QueueId, SegmentStarted = x.SegmentStarted.Value })
+        //    .Select(x => new { x.CdrDetailId, x.CdrId, x.ParentCdrId, x.QueueId, SegmentStarted = $"{x.SegmentStarted.Month:MMM}-{x.SegmentStarted.Year}" })
+        //    .ToListAsync();
 
 
-        //var file = await _someFileService.ExportToFilAsync();
-        //byte[] fileBytes;
-
-        //await using (MemoryStream memoryStream = new MemoryStream())
-        //{
-        //    await file.CopyToAsync(memoryStream);
-        //    builder.Attachments.Add(file.FileName, memoryStream.ToArray());
-        //    //builder.Attachments.Add(ContentType.Parse());
-        //}
-
-        //email.Body = builder.ToMessageBody();
-
-        //_emailService.Send(email);
-
-        // pull data for report
-        //cache datatable
+        var dataTable = DataTableUtils.CreateDataTable(queueCdrs); //so i will convert this with excelservice and convert to bytes, then return
+        var bytes = await _fileUtility.ExportToExcelAsync(dataTable); //where do i cache this?????
+        return bytes;
     }
-
+    
     public async Task<DataTable> GetReportDataAsync()
     {
         var cs = "Host=postgresdev;Username=ksurring;Password=]gP8({?j=4KgK^B%;Database=cdynepbx";
@@ -120,4 +126,40 @@ public class ReportManager : IReportManager
                 throw new ArgumentOutOfRangeException();
         }
     }
+}
+
+public static class DataTableUtils
+{
+    public static DataTable CreateDataTable<T>(IEnumerable<T> entities)
+    {
+        var dt = new DataTable();
+
+        //creating columns
+        foreach (var prop in typeof(T).GetProperties())
+        {
+            dt.Columns.Add(prop.Name, prop.PropertyType);
+        }
+
+        //creating rows
+        foreach (var entity in entities)
+        {
+            var values = GetObjectValues(entity);
+            dt.Rows.Add(values);
+        }
+
+
+        return dt;
+    }
+
+    public static object[] GetObjectValues<T>(T entity)
+    {
+        var values = new List<object>();
+        foreach (var prop in typeof(T).GetProperties())
+        {
+            values.Add(prop.GetValue(entity));
+        }
+
+        return values.ToArray();
+    }
+
 }
