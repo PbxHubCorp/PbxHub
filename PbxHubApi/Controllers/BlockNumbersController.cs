@@ -42,12 +42,14 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Client cannot be found."));
             }
 
             var blockNumber = await _bns.CreateBlockNumber(clientId, bn);
 
-            return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber, "New BlockNumber war Created Successfully.")) : BadRequest();
+            return blockNumber != null 
+                ? Ok(new Response<BlockNumber>(blockNumber, "New BlockNumber war Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the BlockNumber."));
         }
 
         /// <summary>
@@ -61,11 +63,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _bns.BlockNumberExistsById(blockNumberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the BlockNumber"));
             }
 
             var blockNumber = await _bns.GetBlockNumberById(blockNumberId);
-            return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber)) : NotFound();
+            return blockNumber != null 
+                ? Ok(new Response<BlockNumber>(blockNumber)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the BlockNumber."));
         }
 
         /// <summary>
@@ -80,17 +84,19 @@ namespace PbxHubApi.Controllers
         {
             if (blockNumberId != bn.Id)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Id is not matching."));
             }
 
             if (!await _bns.BlockNumberExistsById(blockNumberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the BlockNumber."));
             }
 
             var blockNumber = await _bns.UpdateBlockNumber(blockNumberId, bn);
 
-            return blockNumber != null ? Ok(new Response<BlockNumber>(blockNumber, "BlockNumber was Updated Successfully.")) : BadRequest();
+            return blockNumber != null 
+                ? Ok(new Response<BlockNumber>(blockNumber, "BlockNumber was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the BlockNumber."));
         }
 
         /// <summary>
@@ -104,10 +110,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _bns.BlockNumberExistsById(blockNumberId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the BlockNumber."));
             }
 
-            return await _bns.DeleteBlockNumber(blockNumberId) ? NoContent() : BadRequest();
+            return await _bns.DeleteBlockNumber(blockNumberId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the BlockNumber."));
         }
     }
 }
