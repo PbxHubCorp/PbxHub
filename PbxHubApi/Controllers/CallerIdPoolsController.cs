@@ -41,7 +41,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the client"));
             }
 
             if (pool.ClientId != clientId)
@@ -52,23 +52,25 @@ namespace PbxHubApi.Controllers
                 }
                 else
                 {
-                    return BadRequest();
+                    return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The client is not match."));
                 }
             }
 
             if (pool.PoolType == null)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("PoolType cannot be null."));
             }
 
             if (string.IsNullOrEmpty(pool.PoolName))
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("Pool's name is not set."));
             }
 
             var callerIdPool = await _cips.CreateCallerIdPool(pool);
 
-            return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool, "New CallerIdPool was Created Successfully.")) : BadRequest();
+            return callerIdPool != null 
+                ? Ok(new Response<CallerIdPool>(callerIdPool, "New CallerIdPool was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the CallerIdPool."));
         }
 
         /// <summary>
@@ -82,7 +84,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cips.CallerIdPoolExistsById(poolId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallerIdPool."));
             }
 
             var callerIdPool = await _cips.GetCallerIdPoolById(poolId);
@@ -101,12 +103,14 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cips.CallerIdPoolExistsById(poolId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallerIdPool."));
             }
 
             var callerIdPool = await _cips.UpdateCallerIdPool(poolId, pool);
 
-            return callerIdPool != null ? Ok(new Response<CallerIdPool>(callerIdPool, "CallerIdPool was Updated Successfully.")) : BadRequest();
+            return callerIdPool != null 
+                ? Ok(new Response<CallerIdPool>(callerIdPool, "CallerIdPool was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the CallerIdPool."));
         }
 
         /// <summary>
@@ -120,10 +124,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cips.CallerIdPoolExistsById(poolId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the CallerIdPool."));
             }
 
-            return await _cips.DeleteCallerIdPool(poolId) ? NoContent() : BadRequest();
+            return await _cips.DeleteCallerIdPool(poolId) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the CallerIdPool."));
         }
 
         /// <summary>
