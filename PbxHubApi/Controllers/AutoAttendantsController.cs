@@ -49,14 +49,14 @@ namespace PbxHubApi.Controllers
             //AUTH: Add Client Check Here
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Client cannot be found."));
+                return NotFound(Response<AutoAttendant>.Failed("Unable to find the Client."));
             }
 
             var autoAttendant = await _aas.CreateAutoAttendant(aa);
 
             return autoAttendant != null
                 ? Ok(new Response<AutoAttendant>(autoAttendant, "New AutoAttendant was Created Successfully.")) 
-                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the AutoAttendant."));
+                : BadRequest(Response<AutoAttendant>.Failed("An error occurred on the server. Unable to create the AutoAttendant."));
         }
 
         /// <summary>
@@ -70,14 +70,14 @@ namespace PbxHubApi.Controllers
         {
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
+                return NotFound(Response<AutoAttendant>.Failed("Unable to find the AutoAttendant."));
             }
 
             var autoAttendant = await _aas.GetAutoAttendantById(autoAttendantId);
 
             return autoAttendant != null 
                 ? Ok(new Response<AutoAttendant>(autoAttendant))
-                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the AutoAttendant."));
+                : BadRequest(Response<AutoAttendant>.Failed("An error occurred on the server. Unable to get the AutoAttendant."));
         }
 
         /// <summary>
@@ -92,19 +92,19 @@ namespace PbxHubApi.Controllers
         {
             if (autoAttendantId != aa.id)
             {
-                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Id is not matching."));
+                return BadRequest(Response<AutoAttendant>.Failed("The Id is not matching."));
             }
 
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
+                return NotFound(Response<AutoAttendant>.Failed("Unable to find the AutoAttendant."));
             }
 
             var autoAttendant = await _aas.UpdateAutoAttendant(autoAttendantId, aa);
 
             return autoAttendant != null 
                 ? Ok(new Response<AutoAttendant>(autoAttendant, "AutoAttendant was Updated Successfully."))
-                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the AutoAttendant."));
+                : BadRequest(Response<AutoAttendant>.Failed("An error occurred on the server. Unable to update the AutoAttendant."));
         }
 
         /// <summary>
@@ -118,12 +118,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
+                return NotFound(Response<bool>.Failed(false, "Unable to find the AutoAttendant."));
             }
 
             return await _aas.DeleteAutoAttendant(autoAttendantId) 
                 ? NoContent() 
-                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the AutoAttendant."));
+                : BadRequest(Response<bool>.Failed(false, "An error occurred on the server. Unable to delete the AutoAttendant."));
         }
 
         /// <summary>
@@ -138,14 +138,14 @@ namespace PbxHubApi.Controllers
             //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Client cannot be found."));
+                return NotFound(Response<AutoAttendant>.Failed("Unable to find the Client."));
             }
 
             var autoAttendant = await _aas.GetTemplate(clientId);
 
             return autoAttendant != null 
                 ? Ok(new Response<AutoAttendant>(autoAttendant))
-                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the template."));
+                : BadRequest(Response<AutoAttendant>.Failed("An error occurred on the server. Unable to get the template."));
         }
 
         /// <summary>
@@ -161,19 +161,19 @@ namespace PbxHubApi.Controllers
         {
             if (!await _sfs.SoundFileExist(soundFile))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("SoundFile cannot be found."));
+                return NotFound(Response<GreetingSound>.Failed("SoundFile cannot be found."));
             }
 
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
+                return NotFound(Response<GreetingSound>.Failed("Unable to find the AutoAttendant."));
             }
 
             var greetingSound = await _aas.SetGreetingSound(autoAttendantId, type, soundFile);
 
             return greetingSound != null 
                 ? Ok(new Response<GreetingSound>(greetingSound, "SoundFile was assigned to the AutoAttendant."))
-                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to assign the sound."));
+                : BadRequest(Response<GreetingSound>.Failed("An error occurred on the server. Unable to assign the sound."));
         }
 
         /// <summary>
@@ -186,6 +186,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<DigitRoute>>> GetDigitRoutes(
             [FromRoute] int autoAttendantId, [FromQuery] PaginationFilter pageFilter)
         {
+            if (!await _aas.AutoAttendantExistsById(autoAttendantId))
+            {
+                return NotFound(Response<IEnumerable<DigitRoute>>.Failed("Unable to find the AutoAttendant."));
+            }
+
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var (pagedData, totalRecords) = await _aas.GetDigitRoutesById(autoAttendantId, validPageFilter.PageNumber, validPageFilter.PageSize);
@@ -221,19 +226,19 @@ namespace PbxHubApi.Controllers
         {
             if (!await _aas.AutoAttendantExistsById(autoAttendantId))
             {
-                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("AutoAttendant cannot be found."));
+                return NotFound(Response<IEnumerable<DigitRoute>>.Failed("Unable to find the AutoAttendant."));
             }
 
             if (routes.Count == 0 || routes.Count < 0)
             {
-                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The count of routes is bigger than zero."));
+                return BadRequest(Response<IEnumerable<DigitRoute>>.Failed("The count of routes is bigger than zero."));
             }
 
             var ret = await _aas.UpdateDigitRoutes(autoAttendantId, routes);
 
             return ret == true 
                 ? Ok(new Response<List<DigitRoute>>(routes, "DigitRoutes was Updated Successfully."))
-                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the DigitRoutes."));
+                : BadRequest(Response<IEnumerable<DigitRoute>>.Failed("An error occurred on the server. Unable to update the DigitRoutes."));
         }
 
         [HttpGet("Defaults/{clientId:int}")]

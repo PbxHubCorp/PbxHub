@@ -63,11 +63,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
-                return NotFound();
+                return NotFound(Response<UserDto>.Failed("Unable to find the Client."));
             }
 
             var user = await _us.CreatePhoneUser(clientId, phoneUserDto);
-            return user != null ? Ok(new Response<UserDto>(user, "New User was Created Successfully.")) : BadRequest();
+            return user != null 
+                ? Ok(new Response<UserDto>(user, "New User was Created Successfully.")) 
+                : BadRequest(Response<UserDto>.Failed("An error occurred on the server. Unable to create the User."));
         }
 
         /// <summary>
@@ -81,11 +83,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _us.PhoneUserExistsById(userId))
             {
-                return NotFound();
+                return NotFound(Response<UserDto>.Failed("Unable to find the User."));
             }
 
             var user = await _us.GetPhoneUserById(userId);
-            return user != null ? Ok(new Response<UserDto>(user)) : NotFound();
+            return user != null 
+                ? Ok(new Response<UserDto>(user)) 
+                : BadRequest(Response<UserDto>.Failed("An error occurred on the server. Unable to get the User."));
         }
 
         /// <summary>
@@ -100,16 +104,18 @@ namespace PbxHubApi.Controllers
         {
             if (userId != phoneUserDto.UserId)
             {
-                return BadRequest();
+                return BadRequest(Response<UserDto>.Failed("The user's Id is not matching."));
             }
 
             if (!await _us.PhoneUserExistsById(userId))
             {
-                return NotFound();
+                return NotFound(Response<UserDto>.Failed("Unable to find the User."));
             }
 
             var user = await _us.UpdatePhoneUser(userId, phoneUserDto);
-            return user != null ? Ok(new Response<UserDto>(user, "User was Updated Successfully.")) : BadRequest();
+            return user != null 
+                ? Ok(new Response<UserDto>(user, "User was Updated Successfully.")) 
+                : BadRequest(Response<UserDto>.Failed("An error occurred on the server. Unable to update the User."));
         }
 
         /// <summary>
@@ -123,10 +129,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _us.PhoneUserExistsById(userId))
             {
-                return NotFound();
+                return NotFound(Response<bool>.Failed(false, "Unable to find the User."));
             }
 
-            return await _us.ArchivePhoneUser(userId) ? NoContent() : BadRequest();
+            return await _us.ArchivePhoneUser(userId) 
+                ? NoContent() 
+                : BadRequest(Response<bool>.Failed(false, "An error occurred on the server. Unable to delete the User."));
         }
 
         /// <summary>
@@ -142,23 +150,25 @@ namespace PbxHubApi.Controllers
 
             if (string.IsNullOrEmpty(password))
             {
-                return NotFound();
+                return BadRequest(Response<bool>.Failed(false, "The password is invalid."));
             }
             else
             {
                 if (password != "newusers")
                 {
-                    return BadRequest();
+                    return BadRequest(Response<bool>.Failed(false, "The password is invalid."));
                 }
             }
 
             if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
-                return NotFound();
+                return NotFound(Response<bool>.Failed(false, "Unable to find the Client."));
             }
 
             bool result = await _us.CreateWebServiceLogins(clientId);
-            return result == true ? Ok(new Response<bool>(result, "Password was Changed Successfully")) : BadRequest();
+            return result == true 
+                ? Ok(new Response<bool>(result, "Password was Changed Successfully")) 
+                : BadRequest(Response<bool>.Failed(false, "An error occurred on the server. Unable to change the password."));
         }
 
         /// <summary>
@@ -172,11 +182,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _us.PhoneUserExistsById(userId))
             {
-                return NotFound();
+                return NotFound(Response<WebPhoneInfo>.Failed("Unable to find the User."));
             }
 
             var webPhoneInfo = await _us.GetWebPhoneInfoById(userId);
-            return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
+            return webPhoneInfo != null 
+                ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) 
+                : BadRequest(Response<WebPhoneInfo>.Failed("An error occurred on the server. Unable to get the phone information."));
         }
 
         /// <summary>
@@ -190,11 +202,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _us.PhoneUserExistsByKey(userKey))
             {
-                return NotFound();
+                return NotFound(Response<WebPhoneInfo>.Failed("Unable to find the User."));
             }
 
             var webPhoneInfo = await _us.GetWebPhoneInfoByKey(userKey);
-            return webPhoneInfo != null ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) : BadRequest();
+            return webPhoneInfo != null 
+                ? Ok(new Response<WebPhoneInfo>(webPhoneInfo)) 
+                : BadRequest(Response<WebPhoneInfo>.Failed("An error occurred on the server. Unable to get the phone information."));
         }
 
         /// <summary>
@@ -219,6 +233,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<QueueDto>>> GetQueues(
             [FromRoute] int userId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
+            if (!await _us.PhoneUserExistsById(userId))
+            {
+                return NotFound(Response<IEnumerable<QueueDto>>.Failed("Unable to find the User."));
+            }
+
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
@@ -247,7 +266,7 @@ namespace PbxHubApi.Controllers
             var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
             if (Equals(pbxIp, IPAddress.None))
             {
-                return NotFound(Response<bool>.Failed("Channel Not Found"));
+                return NotFound(Response<bool>.Failed("Unable to fine the Channel."));
             }
 
             return Ok(await _us.PauseChannelMonitor(pbxIp, channelKey));
@@ -265,7 +284,7 @@ namespace PbxHubApi.Controllers
             var pbxIp = await _pcs.GetPbxIpByChannelKey(channelKey);
             if (Equals(pbxIp, IPAddress.None))
             {
-                return NotFound(Response<bool>.Failed("Channel Not Found"));
+                return NotFound(Response<bool>.Failed("Unable to find the Channel."));
             }
             
             return Ok(await _us.ResumeChannelMonitor(pbxIp, channelKey));
@@ -360,7 +379,7 @@ namespace PbxHubApi.Controllers
             var pbxIp = await _pcs.GetPbxIpByUserKey(userKey);
             if (Equals(pbxIp, IPAddress.None))
             {
-                return NotFound(Response<string>.Failed("PbxIp Not Found. User may be offline"));
+                return NotFound(Response<bool>.Failed("PbxIp Not Found. User may be offline"));
             }
             
             return Ok(await _us.ToggleDnd(pbxIp, userKey));
@@ -384,7 +403,6 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [HttpGet("GetUserState")]
         public async Task<ActionResult<DirectoryUser>> GetUserState(Guid userKey, int extension) =>
-            Ok(await _us.GetUserState(userKey, extension));
-        
+            Ok(await _us.GetUserState(userKey, extension));        
     }
 }
