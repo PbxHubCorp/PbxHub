@@ -45,13 +45,17 @@ namespace PbxHubApi.Services
             var messages = await _pcontext.Messages
                 .AsNoTracking()
                 .Where(x => x.Userkey == userKey)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
                 .ToListAsync();
 
-            totalCount = _pcontext.Messages
-                .Where(x => x.Userkey == userKey)
-                .Count();
+            totalCount = messages.Count;
+
+            if (pageSize > 0)
+            {
+                messages = messages
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToList();
+            }
 
             foreach (var message in messages)
             {

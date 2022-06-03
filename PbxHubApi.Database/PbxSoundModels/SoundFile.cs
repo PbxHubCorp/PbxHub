@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace PbxHubApi.Database.PbxSoundModels
 {
     [Table("SoundFile")]
-    [Index("Soundid", "Clientid", Name = "idxClientIDSoundID", IsUnique = true)]
-    [Index("Soundid", Name = "soundfile_soundid_key", IsUnique = true)]
+    [Index("SoundId", "ClientId", Name = "idxClientIDSoundID", IsUnique = true)]
+    [Index("SoundId", Name = "soundfile_soundid_key", IsUnique = true)]
     public partial class SoundFile
     {
         [Key]
