@@ -5,19 +5,19 @@ namespace PbxHub.Admin.App.Settings;
 
 public static class PbxHubTheme
 {
-    public static string ThemeIcon = Icons.Material.Filled.Brightness5;
-    public static MudColor Primary = "#49B265";
-    public static MudColor Grey = Colors.Grey.Default;
-    public static MudColor Black = Colors.Shades.Black;
-    public static MudColor GreyLight1 = Colors.Grey.Lighten1;
-    public static MudColor GreyDark1 = Colors.Grey.Darken1;
-    public static MudColor GreyDark2 = Colors.Grey.Darken2;
-    public static MudColor GreyDark3 = Colors.Grey.Darken3;
-    public static MudColor GreyDark4 = Colors.Grey.Darken4;
-    public static MudColor BlueDark3 = Colors.Blue.Darken3;
-    public static MudColor Orange = Colors.Orange.Default;
-    public static MudColor Red = Colors.Red.Darken3;
-    public static MudColor White = Colors.Shades.White;
+    internal static string ThemeIcon = Icons.Material.Filled.Brightness5;
+    internal static MudColor Primary = "#49B265";
+    internal static MudColor Grey = Colors.Grey.Default;
+    internal static MudColor Black = Colors.Shades.Black;
+    internal static MudColor GreyLight1 = Colors.Grey.Lighten1;
+    internal static MudColor GreyDark1 = Colors.Grey.Darken1;
+    internal static MudColor GreyDark2 = Colors.Grey.Darken2;
+    internal static MudColor GreyDark3 = Colors.Grey.Darken3;
+    internal static MudColor GreyDark4 = Colors.Grey.Darken4;
+    internal static MudColor BlueDark3 = Colors.Blue.Darken3;
+    internal static MudColor Orange = Colors.Orange.Default;
+    internal static MudColor Red = Colors.Red.Darken3;
+    internal static MudColor White = Colors.Shades.White;
 
     public static class Default
     {

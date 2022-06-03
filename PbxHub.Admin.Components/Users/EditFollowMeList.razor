@@ -6,7 +6,7 @@
             <MudTextField T="string" Placeholder="Dial String" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="@DialString" Class="mr-2" />
         </MudTooltip>
         <MudTooltip Text="@GetToolTip("Add FollowMe")">
-            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
+            <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnAddHandler())">
                 Add
             </MudButton>
         </MudTooltip>

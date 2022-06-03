@@ -17,11 +17,11 @@
     </DialogContent>
 
     <DialogActions>
-        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler"
+        <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnAssignHandler"
                    Disabled="@(SelectedUsers == null || SelectedUsers.Count == 0)">
             Assign Selected
         </MudButton>
-        <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+        <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
             Cancel
         </MudButton>
     </DialogActions>
