@@ -28,7 +28,7 @@ namespace PbxHubApi.Controllers
             _uris = uris;
         }
 
-        [HttpGet]
+        [HttpGet("{userId}")]
         public async Task<ActionResult<IEnumerable<VoiceMailDto>>> GetList(
             [FromRoute] int userId, [FromQuery] PaginationFilter pageFilter)
         {
