@@ -54,14 +54,13 @@ public static class PbxHubTheme
             Palette = new Palette
             {
                 Black = "#27272f",
-                
-                Background = Black,
-                BackgroundGrey = Black,
+                Background = GreyDark3,
+                BackgroundGrey = GreyDark4,
                 Surface = GreyDark4,
-                DrawerBackground = Black,
+                DrawerBackground = GreyDark4,
                 DrawerText = GreyLight1,
-                DrawerIcon = Primary,
-                AppbarBackground = Black,
+                DrawerIcon = GreyLight1,
+                AppbarBackground = GreyDark4,
                 AppbarText = Primary,
                 TextPrimary = GreyLight1,
                 TextSecondary = GreyLight1,

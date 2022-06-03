@@ -21,7 +21,7 @@
 {
     <CascadingValue Value="this">
         <MudLayout>
-            <MudAppBar Elevation="1">
+            <MudAppBar Elevation="25">
                 <MudIconButton Icon="@Icons.Material.Outlined.Menu" Color="Color.Inherit"
                            Edge="Edge.Start" OnClick="@(() => NavMenuToggle())" />
                 <MudImage Src="assets/images/PbxHubLogoGreenBlack.png" ObjectPosition="ObjectPosition.Center" ObjectFit="ObjectFit.Contain"  Fluid="true" Width="200" Height="100" Alt="Pbx Hub" />
@@ -42,11 +42,11 @@
                 </MudButton>
             </MudAppBar>
 
-            <MudDrawer @bind-Open="_navMenuOpen" ClipMode="DrawerClipMode.Always" Elevation="2">
+            <MudDrawer @bind-Open="_navMenuOpen" ClipMode="DrawerClipMode.Always" Elevation="25">
                 <NavMenu Clients="@Clients" />
             </MudDrawer>
 
-            <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="2"
+            <MudDrawer @bind-Open="_notificationsOpen" ClipMode="DrawerClipMode.Always" Elevation="25"
                    Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary">
                 <NotificationList />
             </MudDrawer>
