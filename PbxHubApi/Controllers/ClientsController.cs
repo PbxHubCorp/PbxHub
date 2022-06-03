@@ -96,7 +96,7 @@ namespace PbxHubApi.Controllers
             //(based on client parentid column)
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -117,7 +117,9 @@ namespace PbxHubApi.Controllers
             [FromBody] ClientDto clientDto)
         {
             var client = await _cs.CreateClient(clientDto);
-            return client != null ? Ok(new Response<ClientDto>(client, "New Client was Created Successfully.")) : BadRequest();
+            return client != null 
+                ? Ok(new Response<ClientDto>(client, "New Client was Created Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to create the Client."));
         }
 
         /// <summary>
@@ -131,11 +133,13 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var client = await _cs.GetClientById(clientId);
-            return client != null ? Ok(new Response<ClientDto>(client)) : NotFound();
+            return client != null 
+                ? Ok(new Response<ClientDto>(client)) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to get the Client."));
         }
 
         /// <summary>
@@ -150,17 +154,19 @@ namespace PbxHubApi.Controllers
         {
             if (clientId != clientDto.ClientId)
             {
-                return BadRequest();
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed("The Id of the Client is not matching."));
             }
 
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var client = await _cs.UpdateClient(clientId, clientDto);
 
-            return client != null ? Ok(new Response<ClientDto>(client, "Client was Updated Successfully.")) : BadRequest();
+            return client != null 
+                ? Ok(new Response<ClientDto>(client, "Client was Updated Successfully.")) 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to update the Client."));
         }
 
         /// <summary>
@@ -174,10 +180,12 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
-            return await _cs.Archive(clientId, _us) ? NoContent() : BadRequest();
+            return await _cs.Archive(clientId, _us) 
+                ? NoContent() 
+                : BadRequest(PbxHub.Shared.Wrappers.Response.Failed("An error occurred on the server. Unable to delete the Client."));
         }
 
         /// <summary>
@@ -213,7 +221,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH: Check auth user has permission to manage this client and apply to every method that has client id
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -237,7 +245,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -261,7 +269,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId)) //AUTH Check that the authinticated user has permission to manage this client
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -285,7 +293,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -309,7 +317,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -333,7 +341,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -357,7 +365,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest("Client Not Found");
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var route = Request.Path.Value;
@@ -379,6 +387,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<SoundFileDto>>> GetSoundFiles(
             [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
+            }
+
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
@@ -398,6 +411,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<ReportDto>>> GetReports(
             [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
+            }
+
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
@@ -417,6 +435,11 @@ namespace PbxHubApi.Controllers
         public async Task<ActionResult<IEnumerable<FilterDto>>> GetReportFilters(
             [FromRoute] int clientId, [FromQuery] PaginationFilter pageFilter, [FromQuery] SearchFilter searchFilter)
         {
+            if (!await _cs.ClientExistsById(clientId))
+            {
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
+            }
+
             var route = Request.Path.Value;
             var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
             var validSearchFilter = new SearchFilter(searchFilter.SearchText);
@@ -436,7 +459,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return BadRequest();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             var users = await _us.GetVoicemailUsers(clientId);
@@ -482,7 +505,7 @@ namespace PbxHubApi.Controllers
         {
             if (!await _cs.ClientExistsById(clientId))
             {
-                return NotFound();
+                return NotFound(PbxHub.Shared.Wrappers.Response.Failed("Unable to find the Client."));
             }
 
             return Ok(new Response<bool>(await _cs.CheckForTts(clientId)));
