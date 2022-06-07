@@ -36,3 +36,17 @@ function base64DecToArr(sBase64, nBlocksSize) {
     }
     return taBytes;
 }
+
+function downloadFile(fileName, contentType, content) {
+    var url = typeof(content) === 'string'
+        ? "data:" + contentType + ";base64," + content
+        : URL.createObjectURL(new Blob([content], { type: contentType }));
+
+    const anchorElement = document.createElement('a');
+    anchorElement.href = url;
+    anchorElement.download = fileName ?? '';
+    anchorElement.click();
+    anchorElement.remove();
+
+    URL.revokeObjectURL(url);
+}

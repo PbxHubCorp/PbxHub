@@ -1,0 +1,40 @@
+﻿@using PbxHub.Common.Reporting
+
+@page "/client/{ClientId:int}/reporting/files"
+
+@inherits ReportingComponentBase
+
+
+<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width: 100%;"
+          ServerData="@(new Func<TableState, Task<TableData<ReportFileInfo>>>(ServerReload))" @ref="_table">
+    <ToolBarContent>
+        <MudText Typo="Typo.h6">Report Files</MudText>
+    </ToolBarContent>
+
+    <HeaderContent>
+        <MudTh>
+            <MudTableSortLabel SortLabel="report_name" T="ReportFileInfo">ReportName</MudTableSortLabel>
+        </MudTh>
+        <MudTh>FileName</MudTh>
+        <MudTh>
+            <MudTableSortLabel SortLabel="create_date" T="ReportFileInfo">CreateDateTime</MudTableSortLabel>
+        </MudTh>
+    </HeaderContent>
+
+    <RowTemplate>
+        <MudTd DataLabel="Name">
+            <MudLink Href="@($"/{ClientId}/reports/{context.ReportId}")" Underline="Underline.None" Color="Color.Info">@context.ReportName</MudLink>
+        </MudTd>
+        <MudTd>@context.FileName</MudTd>
+        <MudTd>@context.CreateDateTimeUtc.ToLocalTime()</MudTd>
+        <MudTd Class="action">
+            @*<MudTooltip Text="@GetToolTip("Edit Report")">*@
+            <MudIconButton Icon="@Icons.Material.Outlined.Download" OnClick="@(() => OnDownload(context))"/>
+            @*</MudTooltip>*@
+        </MudTd>
+    </RowTemplate>
+
+    <PagerContent>
+        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }"/>
+    </PagerContent>
+</MudTable>

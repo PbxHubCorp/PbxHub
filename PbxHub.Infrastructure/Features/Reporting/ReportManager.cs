@@ -1,12 +1,11 @@
 ﻿using System.Data;
-using DocumentFormat.OpenXml.Presentation;
 using Hangfire;
-using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using PbxHub.Infrastructure.Abstraction;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
+using PbxHubApi.Database.PbxModels;
 
 namespace PbxHub.Infrastructure.Features.Reporting;
 
@@ -38,6 +37,7 @@ public class ReportManager : IReportManager
 
         
         await ExportReportToFileAsync(request.ReportGuid); //should generate and store in cache, whether that's database or memory. Job should go get report by guid
+        
 
         switch (request.ReportDto.Delivery)
         {
@@ -56,11 +56,11 @@ public class ReportManager : IReportManager
     public async Task<byte[]> ExportReportToFileAsync(Guid reportGuid)
     {
         //mockdata for now until there are some reports to pull or how to pull...
-        var queueCdrs = new object[]
+        var queueCdrs = new Foo[]
         {
-            new { CdrDetailId = 101, CdrId = 2, ParentCdrId = 1, QueueId = 1, SegmentStarted = "6-2022" },
-            new { CdrDetailId = 102, CdrId = 4, ParentCdrId = 3, QueueId = 1, SegmentStarted = "6-2022" },
-            new { CdrDetailId = 103, CdrId = 6, ParentCdrId = 5, QueueId = 1, SegmentStarted = "7-2022" }
+            new() { CdrDetailId = 101, CdrId = 2, ParentCdrId = 1, QueueId = 1, SegmentStarted = "6-2022" },
+            new() { CdrDetailId = 102, CdrId = 4, ParentCdrId = 3, QueueId = 1, SegmentStarted = "6-2022" },
+            new() { CdrDetailId = 103, CdrId = 6, ParentCdrId = 5, QueueId = 1, SegmentStarted = "7-2022" }
         };
 
         //var report = await _pbxContext.Reports.AsNoTracking()
@@ -85,9 +85,17 @@ public class ReportManager : IReportManager
         //    .Select(x => new { x.CdrDetailId, x.CdrId, x.ParentCdrId, x.QueueId, SegmentStarted = $"{x.SegmentStarted.Month:MMM}-{x.SegmentStarted.Year}" })
         //    .ToListAsync();
 
+        var fileName = $"test-foo{DateTime.Now:yyyyddMM_THHmmss}.xlsx";
+        var contentType = "application/octet-stream";
+
 
         var dataTable = DataTableUtils.CreateDataTable(queueCdrs); //so i will convert this with excelservice and convert to bytes, then return
         var bytes = await _fileUtility.ExportToExcelAsync(dataTable); //where do i cache this?????
+        
+        _pbxContext.ReportFiles.Add(new ReportFile()
+        { Content = bytes, ContentType = contentType, FileName = fileName, ReportGuid = reportGuid });
+        await _pbxContext.SaveChangesAsync();
+        
         return bytes;
     }
     
@@ -162,4 +170,13 @@ public static class DataTableUtils
         return values.ToArray();
     }
 
+}
+
+public class Foo
+{
+    public int CdrDetailId { get; set; }
+    public int CdrId { get; set; }
+    public int ParentCdrId { get; set; }
+    public int QueueId { get; set; }
+    public string SegmentStarted { get; set; }
 }

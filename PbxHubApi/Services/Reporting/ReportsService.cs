@@ -1,11 +1,16 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
+using FluentValidation.Results;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
+using PbxHub.Shared;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
+using Serilog;
 
 namespace PbxHubApi.Services.Reporting
 {
@@ -17,17 +22,21 @@ namespace PbxHubApi.Services.Reporting
         Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto);
         Task<bool> DeleteReport(int reportId);
         Task<bool> ReportExistsById(int reportId);
+        Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters);
+        Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid);
     }
 
     public class ReportsService : IReportsService
     {
         private readonly SCdynePBXContext _context;
         private readonly IReportManager _reportManager;
+        private readonly ILogger _logger;
 
-        public ReportsService(SCdynePBXContext context, IReportManager reportManager)
+        public ReportsService(SCdynePBXContext context, IReportManager reportManager, ILogger logger)
         {
             _context = context;
             _reportManager = reportManager;
+            _logger = logger.ForContext<ReportsService>();
         }
 
         public async Task<(List<ReportDto>, int)> GetReportsByClientId(int clientId, int pageNumber, int pageSize, string searchText)
@@ -186,6 +195,54 @@ namespace PbxHubApi.Services.Reporting
         {
             return await _context.Reports
                 .AnyAsync(x => (x.Id == reportId && x.IsDeleted != true));
+        }
+
+        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters)
+        {
+            try
+            {
+                var reportFiles = await (from file in _context.ReportFiles.AsNoTracking()
+                    join report in _context.Reports.AsNoTracking() on file.ReportGuid equals report.ReportGuid
+                    where report.ClientId == clientId && (report.IsDeleted == null || report.IsDeleted == false)
+                    select new ReportFileInfo()
+                    {
+                        ReportId = report.Id, ReportGuid = report.ReportGuid, ReportName = report.Name,
+                        FileName = file.FileName, CreateDateTimeUtc = file.CreateDateTimeUtc
+                    })
+                    .OrderByDescending(r => r.CreateDateTimeUtc)
+                    //.SkipWhile((info, i) => listParameters.PageSize == 0 || i < (listParameters.PageNumber - 1) * listParameters.PageSize)
+                    //.TakeWhile((info, i) => listParameters.PageSize == 0 || i <= listParameters.PageSize)
+                    .ToListAsync();
+
+
+                var response = new PagedList<ReportFileInfo>() { Items = reportFiles, TotalItems = reportFiles.Count };
+                return Response<PagedList<ReportFileInfo>>.Success(response);
+        
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to fetch report files for client: {clientId}", clientId);
+                return Response<PagedList<ReportFileInfo>>.Failed("Failed to fetch report files");
+            }
+        }
+
+        public async Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid)
+        {
+            try
+            {
+                var reportFile = await _context.ReportFiles.AsNoTracking()
+                    .FirstAsync(x => x.ReportGuid == reportGuid && x.CreateDateTimeUtc >= DateTime.UtcNow.AddDays(-2)); // todo: change to 90 days?
+                
+                return Response<FileMetaData>.Success(new FileMetaData
+                {
+                    FileName = reportFile.FileName, ContentType = reportFile.ContentType, Bytes = reportFile.Content
+                });
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to fetch report file for reportGuid: {reportGuid", reportGuid);
+                return Response<FileMetaData>.Failed("Failed to fetch report file");
+            }
         }
     }
 }

@@ -78,6 +78,7 @@ namespace PbxHubApi.Database.Contexts.SqlServer
 
         public virtual DbSet<SqlTime> SqlTimes { get; set; }
         public virtual DbSet<ReportProcessing> ReportProcessing { get; set; }
+        public virtual DbSet<ReportFile> ReportFiles { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

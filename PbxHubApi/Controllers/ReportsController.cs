@@ -1,6 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
+using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
 using PbxHubApi.Services;
 using PbxHubApi.Services.Reporting;
@@ -104,6 +106,21 @@ namespace PbxHubApi.Controllers
             }
 
             return await _rs.DeleteReport(reportId) ? NoContent() : BadRequest();
+        }
+
+        [HttpGet("getReportFiles/{clientId:int}")]
+        public async Task<IActionResult> GetReportFiles([FromRoute] int clientId,
+            [FromQuery] ListParameters listParameters)
+        {
+            return Ok(await _rs.GetReportFilesAsync(clientId, listParameters));
+        }
+
+        [HttpGet("download/{reportGuid:guid}")]
+        //[Produces(typeof(Response<FileMetaData>))]
+        public async Task<IActionResult> Download([FromRoute] Guid reportGuid)
+        {
+            var response = await _rs.DownloadReportAsync(reportGuid);
+            return Ok(response);
         }
     }
 }

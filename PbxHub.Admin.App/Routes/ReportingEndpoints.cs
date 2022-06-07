@@ -17,6 +17,10 @@
 
         public static string Delete(int reportId) =>
             $"{ApiUrlBase}/{reportId}";
+
+        public static string GetReportFiles => $"{ApiUrlBase}/getReportFiles";
+
+        public static string Download => $"{ApiUrlBase}/download";
     }
     
     #endregion

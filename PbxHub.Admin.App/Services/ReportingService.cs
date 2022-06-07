@@ -1,7 +1,10 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System;
+using Microsoft.AspNetCore.Components;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Net.Http;
+using Microsoft.AspNetCore.WebUtilities;
+using PbxHub.Admin.App.Extensions;
 using PbxHub.Admin.App.Routes;
 using PbxHub.Common.Reporting;
 using PbxHub.Shared;
@@ -27,6 +30,9 @@ namespace PbxHub.Admin.App.Services
 
         public Task DeleteReportAsync(
             int reportId);
+
+        public Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters);
+        public Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid);
 
         #endregion
 
@@ -74,7 +80,6 @@ namespace PbxHub.Admin.App.Services
             int stateId);
 
         #endregion
-
     }
 
     public class ReportingService : IReportingService
@@ -113,6 +118,16 @@ namespace PbxHub.Admin.App.Services
             int reportId)
             => await _httpClient.DeleteAsync(
                 ReportsEndpoints.Delete(reportId));
+
+        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters)
+        {
+            var query = QueryHelpers.AddQueryString($"{ReportsEndpoints.GetReportFiles}/{clientId}",
+                listParameters.ToQueryParameters());
+            return await _httpClient.GetJsonAsync<Response<PagedList<ReportFileInfo>>>(query);
+        }
+
+        public async Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid)
+            => await _httpClient.GetJsonAsync<Response<FileMetaData>>($"{ReportsEndpoints.Download}/{reportGuid}");
 
         #endregion
 

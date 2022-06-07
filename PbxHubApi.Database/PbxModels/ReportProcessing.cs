@@ -12,7 +12,7 @@ public class ReportProcessing : BaseEntity<int>
     public bool Success { get; set; }
 }
 
-public class ReportDataConfiguration : IEntityTypeConfiguration<ReportProcessing>
+public class ReportProcessingConfiguration : IEntityTypeConfiguration<ReportProcessing>
 {
     public void Configure(EntityTypeBuilder<ReportProcessing> builder)
     {
