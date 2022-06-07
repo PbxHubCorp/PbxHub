@@ -28,9 +28,9 @@
         <MudTd>@context.FileName</MudTd>
         <MudTd>@context.CreateDateTimeUtc.ToLocalTime()</MudTd>
         <MudTd Class="action">
-            @*<MudTooltip Text="@GetToolTip("Edit Report")">*@
-            <MudIconButton Icon="@Icons.Material.Outlined.Download" OnClick="@(() => OnDownload(context))"/>
-            @*</MudTooltip>*@
+            <MudTooltip Text="Download">
+                <MudIconButton Icon="@Icons.Material.Outlined.Download" OnClick="@(() => OnDownload(context))"/>
+            </MudTooltip>
         </MudTd>
     </RowTemplate>
 

@@ -1,5 +1,6 @@
 ﻿using System.Data;
 using Hangfire;
+using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using PbxHub.Infrastructure.Abstraction;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
@@ -34,11 +35,7 @@ public class ReportManager : IReportManager
         await Task.CompletedTask;
 
         var cronExpression = request.ReportDto.Schedule.ToCron(request.ReportDto.Time.AddSeconds(60));// TODO: may need to add time to UI so can determine whether to run now + schedule or on schedule
-
-        
-        await ExportReportToFileAsync(request.ReportGuid); //should generate and store in cache, whether that's database or memory. Job should go get report by guid
-        
-
+      
         switch (request.ReportDto.Delivery)
         {
             case Delivery.Email:
@@ -118,7 +115,7 @@ public class ReportManager : IReportManager
         return dataTable;
     }
 
-    public async Task GenerateReportNowAsync(BackgroundReportRequest request)
+    public Task GenerateReportNowAsync(BackgroundReportRequest request)
     {
         //generate report if it's not already in cache
 
@@ -133,6 +130,8 @@ public class ReportManager : IReportManager
             default:
                 throw new ArgumentOutOfRangeException();
         }
+
+        return Task.CompletedTask;
     }
 }
 
@@ -172,7 +171,7 @@ public static class DataTableUtils
 
 }
 
-public class Foo
+public class Foo //todo: remove after testing
 {
     public int CdrDetailId { get; set; }
     public int CdrId { get; set; }

@@ -201,17 +201,20 @@ namespace PbxHubApi.Services.Reporting
         {
             try
             {
+                var skip = (listParameters.PageNumber - 1) * listParameters.PageSize;
+                
                 var reportFiles = await (from file in _context.ReportFiles.AsNoTracking()
                     join report in _context.Reports.AsNoTracking() on file.ReportGuid equals report.ReportGuid
-                    where report.ClientId == clientId && (report.IsDeleted == null || report.IsDeleted == false)
+                    where report.ClientId == clientId && (report.IsDeleted == null || report.IsDeleted == false) &&
+                          (string.IsNullOrEmpty(listParameters.SearchText) || report.Name == listParameters.SearchText)
                     select new ReportFileInfo()
                     {
                         ReportId = report.Id, ReportGuid = report.ReportGuid, ReportName = report.Name,
                         FileName = file.FileName, CreateDateTimeUtc = file.CreateDateTimeUtc
                     })
                     .OrderByDescending(r => r.CreateDateTimeUtc)
-                    //.SkipWhile((info, i) => listParameters.PageSize == 0 || i < (listParameters.PageNumber - 1) * listParameters.PageSize)
-                    //.TakeWhile((info, i) => listParameters.PageSize == 0 || i <= listParameters.PageSize)
+                    .Skip(skip)
+                    .Take(listParameters.PageSize)
                     .ToListAsync();
 
 
