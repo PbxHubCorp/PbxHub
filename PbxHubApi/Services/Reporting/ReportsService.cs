@@ -5,7 +5,9 @@ using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentValidation.Results;
+using Hangfire;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
+using PbxHub.Infrastructure.Features.Reporting;
 using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.ReportingModels;
@@ -29,13 +31,11 @@ namespace PbxHubApi.Services.Reporting
     public class ReportsService : IReportsService
     {
         private readonly SCdynePBXContext _context;
-        private readonly IReportManager _reportManager;
         private readonly ILogger _logger;
 
-        public ReportsService(SCdynePBXContext context, IReportManager reportManager, ILogger logger)
+        public ReportsService(SCdynePBXContext context, ILogger logger)
         {
             _context = context;
-            _reportManager = reportManager;
             _logger = logger.ForContext<ReportsService>();
         }
 
@@ -87,11 +87,11 @@ namespace PbxHubApi.Services.Reporting
                 
                 if (reportDto.Schedule == Schedule.Once)
                 {
-                    await _reportManager.GenerateReportNowAsync(new BackgroundReportRequest(reportGuid, reportDto));
+                    await GenerateReportNowAsync(reportGuid, reportDto);
                 }
                 else
                 {
-                    await _reportManager.ScheduleReportAsync(new ScheduleReportRequest(reportGuid, reportDto));    
+                    await ScheduleReportAsync(reportGuid, reportDto);    
                 }
                 
                 
@@ -179,7 +179,7 @@ namespace PbxHubApi.Services.Reporting
 
                 report.IsDeleted = true;
 
-                await _reportManager.DeleteReportJobAsync(report.ReportGuid);
+                await DeleteReportJobAsync(report.ReportGuid);
 
                 _context.Entry(report).State = EntityState.Modified;
 
@@ -248,6 +248,49 @@ namespace PbxHubApi.Services.Reporting
                 _logger.Error(e, "Failed to fetch report file for reportGuid: {reportGuid", reportGuid);
                 return Response<FileMetaData>.Failed("Failed to fetch report file");
             }
+        }
+
+        private static Task ScheduleReportAsync(Guid reportGuid, ReportDto reportDto)
+        {
+            var cronExpression = reportDto.Schedule.ToCron(reportDto.Time.AddSeconds(60));// TODO: may need to add time to UI so can determine whether to run now + schedule or on schedule
+      
+            switch (reportDto.Delivery)
+            {
+                case Delivery.Email:
+                    RecurringJob.AddOrUpdate<IEmailReportJob>(reportGuid.ToString(),
+                        x => x.InvokeAsync(reportGuid), cronExpression);
+                    break;
+                case Delivery.Folder:
+                case Delivery.Browser:
+                    throw new NotImplementedException();
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+
+            return Task.CompletedTask;
+        }
+
+        private static Task GenerateReportNowAsync(Guid reportGuid, ReportDto reportDto)
+        {
+            switch (reportDto.Delivery)
+            {
+                case Delivery.Email:
+                    BackgroundJob.Enqueue<IEmailReportJob>(x => x.InvokeAsync(reportGuid)); //persist the uUid into the report-processing
+                    break;
+                case Delivery.Folder:
+                case Delivery.Browser:
+                    throw new NotImplementedException();
+                default:
+                    throw new ArgumentOutOfRangeException();
+            }
+
+            return Task.CompletedTask;
+        }
+
+        private Task DeleteReportJobAsync(Guid reportGuid)
+        {
+            RecurringJob.RemoveIfExists(reportGuid.ToString());
+            return Task.CompletedTask;
         }
     }
 }

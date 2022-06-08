@@ -4,9 +4,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using PbxHub.Hangfire.Server;
+using PbxHub.Infrastructure.Abstraction;
+using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Extensions;
 using PbxHub.Infrastructure.Features.Reporting;
+using PbxHub.Infrastructure.Utilities;
+using PbxHub.Shared.Utilities.Email;
 
 // See https://aka.ms/new-console-template for more information
 Console.WriteLine("Starting Hangfire Server");
@@ -37,7 +42,16 @@ using IHost host = Host.CreateDefaultBuilder(args)
             .AddDbContext<DefaultDbContext>(options => options.UseNpgsql(hangfirePersistence));
 
         services.AddPersistence(context.Configuration);
-        services.AddScoped<IEmailReportJob, EmailReportJob>();
+        services.AddScoped<IFileUtilityService, FileUtilityService>();
+        services.AddScoped<IReportManager, ReportManager>();
+        services.Configure<EmailSettings>(context.Configuration.GetSection("EmailSettings"))
+                .AddScoped(x => x.GetRequiredService<IOptions<EmailSettings>>().Value)
+                .AddScoped<IEmailService, EmailService>();
+
+        #region Jobs
+            services.AddScoped<IEmailReportJob, EmailReportJob>();
+        #endregion
+        
     })
     .Build();
 

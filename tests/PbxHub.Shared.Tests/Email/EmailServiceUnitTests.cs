@@ -1,5 +1,8 @@
-﻿using netDumbster.smtp;
+﻿using System.Net.Mime;
+using MimeKit;
+using netDumbster.smtp;
 using PbxHub.Shared.Utilities.Email;
+using ContentType = MimeKit.ContentType;
 
 namespace PbxHub.Shared.Tests.Email;
 
@@ -152,5 +155,49 @@ public class EmailServiceUnitTests
         Assert.Equal(Subject, mail.Subject);
         Assert.Equal(testRecipient, mail.ToAddresses[0].Address);
         
+    }
+
+    [Fact]
+    public void Send_should_pass()
+    {
+        var testRecipient = "some-email@pbxhub.com";
+        var testSenderAddress = "shared-tests@pbxhub.com";
+        var testSubject = "TEST";
+
+        var emailSettings = new EmailSettings()
+        {
+            From = FromAddresses,
+            To = To,
+            SmtpHost = SmtpHost,
+            SmtpPort = SimpleSmtpTestPort,
+            UseSsl = false
+        };
+
+        var service = new EmailService(emailSettings);
+
+        using var server = SimpleSmtpServer.Start(SimpleSmtpTestPort);
+
+        var message = new MimeMessage();
+        message.From.Add (new MailboxAddress ("TestSender", testSenderAddress));
+        message.To.Add (new MailboxAddress ("TestRecipient", testRecipient));
+        message.Subject = testSubject;
+
+        var builder = new BodyBuilder
+        {
+            TextBody = @"Testing testing email job!"
+        };
+        
+        // Now we just need to set the message body and we're done
+        message.Body = builder.ToMessageBody();
+        
+        service.Send(message);
+
+        // Assert
+        var emails = server.ReceivedEmail;
+        var mail = emails.First();
+
+        Assert.Equal(expected: 1, emails.Length);
+        Assert.Equal(testSubject, mail.Subject);
+        Assert.Equal(testRecipient, mail.ToAddresses[0].Address);
     }
 }
