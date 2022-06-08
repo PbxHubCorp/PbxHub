@@ -179,6 +179,8 @@ namespace PbxHubApi.Services.Reporting
 
                 report.IsDeleted = true;
 
+                await _reportManager.DeleteReportJobAsync(report.ReportGuid);
+
                 _context.Entry(report).State = EntityState.Modified;
 
                 await _context.SaveChangesAsync();

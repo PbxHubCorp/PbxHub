@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -18,36 +17,22 @@ public partial class ReportFiles
     [Inject] private IJSRuntime JsRuntime { get; set; }
 
     private bool _isLoading = true;
-    private Report _report;
     private MudTable<ReportFileInfo> _table;
     private bool _isTableLoading;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        await SetReportAsync();
         _isLoading = false;
     }
 
-    private async Task SetReportAsync()
-    {
-        var response = await ReportingService.GetReportAsync(ReportId);
-
-        if (!response.Succeeded)
-        {
-            _snackBar.Add("Failed to fetch report", Severity.Error);
-        }
-        else
-        {
-            _report = response.Data;    
-        }
-    }
 
     private async Task<TableData<ReportFileInfo>> ServerReload(TableState state)
     {
         _isTableLoading = true;
-        int totalItems = default;
-        var dataItems = new List<ReportFileInfo>();
-            
+        var tableData = new TableData<ReportFileInfo>();
+
+        if (ReportId == 0) return tableData;
+
         try
         {
             var response = await ReportingService.GetReportFilesAsync(ReportId, state.ToBaseListParameters(string.Empty));
@@ -55,11 +40,18 @@ public partial class ReportFiles
             if (!response.Succeeded)
             {
                 _snackBar.Add(response.Error, Severity.Error);
-                return new TableData<ReportFileInfo>();
+                return tableData;
             }
-                
-            dataItems = response.Data.Items;
-            totalItems = response.Data.TotalItems;
+
+            var items = response.Data.Items;
+
+            tableData.Items = state.SortLabel switch
+            {
+                "create_date" => items.OrderByDirection(state.SortDirection, o => o.CreateDateTimeUtc),
+                _ => items
+            };
+
+            tableData.TotalItems = response.Data.TotalItems;
         }
         catch (Exception e)
         {
@@ -68,7 +60,7 @@ public partial class ReportFiles
         }
             
         _isTableLoading = false;
-        return new TableData<ReportFileInfo> { TotalItems = totalItems, Items = dataItems };
+        return tableData;
     }
 
     private async Task OnDownload(ReportFileInfo context)

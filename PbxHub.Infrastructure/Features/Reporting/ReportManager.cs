@@ -133,6 +133,12 @@ public class ReportManager : IReportManager
 
         return Task.CompletedTask;
     }
+
+    public Task DeleteReportJobAsync(Guid reportGuid)
+    {
+        _recurringJobManager.RemoveIfExists(reportGuid.ToString());
+        return Task.CompletedTask;
+    }
 }
 
 public static class DataTableUtils

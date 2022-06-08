@@ -1,17 +1,17 @@
 ﻿@using PbxHub.Common.Reporting
 
-@if (_isLoading)
-{
-    <DataLoading/>
-    return;
-}
-
 <MudCard>
+    @if (_isLoading)
+    {
+        <DataLoading/>
+        return;
+    }
+
     <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="height: 500px;"
-              ServerData="@(new Func<TableState, Task<TableData<ReportFileInfo>>>(ServerReload))" @ref="_table" Loading="@_isTableLoading">
-        
+              ServerData="@(new Func<TableState, Task<TableData<ReportFileInfo>>>(ServerReload))" @ref="_table" Loading="true" LoadingProgressColor="Color.Default">
+
         <ToolBarContent>
-            <MudText Typo="Typo.h6">Processing</MudText>
+            <MudText Typo="Typo.h6">Report Files</MudText>
         </ToolBarContent>
 
         <HeaderContent>
@@ -26,10 +26,18 @@
             <MudTd>@context.CreateDateTimeUtc.ToLocalTime()</MudTd>
             <MudTd Class="action">
                 <MudTooltip Text="Download">
-                    <MudIconButton Icon="@Icons.Material.Outlined.Download" Color="Color.Tertiary" OnClick="@(() => OnDownload(context))"/>
+                    <MudIconButton Icon="@Icons.Material.Outlined.Download" Size="Size.Small" Color="Color.Tertiary" OnClick="@(() => OnDownload(context))"/>
                 </MudTooltip>
             </MudTd>
         </RowTemplate>
+        
+        <LoadingContent>
+            <MudText>Loading...</MudText>
+        </LoadingContent>
+        
+        <NoRecordsContent>
+            <MudText>No report files found!</MudText>
+        </NoRecordsContent>
 
         <PagerContent>
             <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }"/>
