@@ -1,27 +1,46 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Components;
-using Microsoft.AspNetCore.Http;
 using Microsoft.JSInterop;
 using MudBlazor;
 using PbxHub.Admin.App.Helpers;
 using PbxHub.Admin.App.Services;
 using PbxHub.Common.Reporting;
-using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Pages.Reporting;
 
 public partial class ReportFiles
 {
     [Parameter] public int ClientId { get; set; }
-    [Inject] private IReportingService _reportingService { get; set; }
-    [Inject] private IJSRuntime _jsRuntime { get; set; }
+    [Parameter] public int ReportId { get; set; }
+    [Inject] private IReportingService ReportingService { get; set; }
+    [Inject] private IJSRuntime JsRuntime { get; set; }
 
+    private bool _isLoading = true;
+    private Report _report;
     private MudTable<ReportFileInfo> _table;
     private bool _isTableLoading;
 
+    protected override async Task OnInitializedAsync()
+    {
+        await SetReportAsync();
+        _isLoading = false;
+    }
+
+    private async Task SetReportAsync()
+    {
+        var response = await ReportingService.GetReportAsync(ReportId);
+
+        if (!response.Succeeded)
+        {
+            _snackBar.Add("Failed to fetch report", Severity.Error);
+        }
+        else
+        {
+            _report = response.Data;    
+        }
+    }
 
     private async Task<TableData<ReportFileInfo>> ServerReload(TableState state)
     {
@@ -31,7 +50,7 @@ public partial class ReportFiles
             
         try
         {
-            var response = await _reportingService.GetReportFilesAsync(ClientId, state.ToBaseListParameters(string.Empty));
+            var response = await ReportingService.GetReportFilesAsync(ReportId, state.ToBaseListParameters(string.Empty));
                 
             if (!response.Succeeded)
             {
@@ -45,7 +64,7 @@ public partial class ReportFiles
         catch (Exception e)
         {
             _snackBar.Add("Unable to get report files.", Severity.Error);
-            Error.ProcessError(e);
+            //Error.ProcessError(e);
         }
             
         _isTableLoading = false;
@@ -56,12 +75,12 @@ public partial class ReportFiles
     {
         try
         {
-            var response = await _reportingService.DownloadReportAsync(context.ReportGuid);
+            var response = await ReportingService.DownloadReportAsync(context.ReportGuid);
             if (!response.Succeeded) throw new Exception();
 
             var fileMetaData = response.Data;
 
-            await _jsRuntime.DownloadFile(fileMetaData.FileName, fileMetaData.ContentType, fileMetaData.Bytes);
+            await JsRuntime.DownloadFile(fileMetaData.FileName, fileMetaData.ContentType, fileMetaData.Bytes);
 
         }
         catch (Exception e)

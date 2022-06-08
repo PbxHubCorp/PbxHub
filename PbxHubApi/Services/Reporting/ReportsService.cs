@@ -22,7 +22,7 @@ namespace PbxHubApi.Services.Reporting
         Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto);
         Task<bool> DeleteReport(int reportId);
         Task<bool> ReportExistsById(int reportId);
-        Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters);
+        Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int reportId, ListParameters listParameters);
         Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid);
     }
 
@@ -197,7 +197,7 @@ namespace PbxHubApi.Services.Reporting
                 .AnyAsync(x => (x.Id == reportId && x.IsDeleted != true));
         }
 
-        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters)
+        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int reportId, ListParameters listParameters)
         {
             try
             {
@@ -205,7 +205,7 @@ namespace PbxHubApi.Services.Reporting
                 
                 var reportFiles = await (from file in _context.ReportFiles.AsNoTracking()
                     join report in _context.Reports.AsNoTracking() on file.ReportGuid equals report.ReportGuid
-                    where report.ClientId == clientId && (report.IsDeleted == null || report.IsDeleted == false) &&
+                    where report.Id == reportId && (report.IsDeleted == null || report.IsDeleted == false) &&
                           (string.IsNullOrEmpty(listParameters.SearchText) || report.Name == listParameters.SearchText)
                     select new ReportFileInfo()
                     {
@@ -224,7 +224,7 @@ namespace PbxHubApi.Services.Reporting
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to fetch report files for client: {clientId}", clientId);
+                _logger.Error(e, "Failed to fetch report files for report: {reportId}", reportId);
                 return Response<PagedList<ReportFileInfo>>.Failed("Failed to fetch report files");
             }
         }

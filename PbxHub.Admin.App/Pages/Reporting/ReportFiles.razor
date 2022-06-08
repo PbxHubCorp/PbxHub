@@ -1,40 +1,38 @@
 ﻿@using PbxHub.Common.Reporting
 
-@page "/client/{ClientId:int}/reporting/files"
+@if (_isLoading)
+{
+    <DataLoading/>
+    return;
+}
 
-@inherits ReportingComponentBase
+<MudCard>
+    <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="height: 500px;"
+              ServerData="@(new Func<TableState, Task<TableData<ReportFileInfo>>>(ServerReload))" @ref="_table" Loading="@_isTableLoading">
+        
+        <ToolBarContent>
+            <MudText Typo="Typo.h6">Processing</MudText>
+        </ToolBarContent>
 
+        <HeaderContent>
+            <MudTh>FileName</MudTh>
+            <MudTh>
+                <MudTableSortLabel SortLabel="create_date" T="ReportFileInfo">CreateDateTime</MudTableSortLabel>
+            </MudTh>
+        </HeaderContent>
 
-<MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width: 100%;"
-          ServerData="@(new Func<TableState, Task<TableData<ReportFileInfo>>>(ServerReload))" @ref="_table">
-    <ToolBarContent>
-        <MudText Typo="Typo.h6">Report Files</MudText>
-    </ToolBarContent>
+        <RowTemplate>
+            <MudTd>@context.FileName</MudTd>
+            <MudTd>@context.CreateDateTimeUtc.ToLocalTime()</MudTd>
+            <MudTd Class="action">
+                <MudTooltip Text="Download">
+                    <MudIconButton Icon="@Icons.Material.Outlined.Download" Color="Color.Tertiary" OnClick="@(() => OnDownload(context))"/>
+                </MudTooltip>
+            </MudTd>
+        </RowTemplate>
 
-    <HeaderContent>
-        <MudTh>
-            <MudTableSortLabel SortLabel="report_name" T="ReportFileInfo">ReportName</MudTableSortLabel>
-        </MudTh>
-        <MudTh>FileName</MudTh>
-        <MudTh>
-            <MudTableSortLabel SortLabel="create_date" T="ReportFileInfo">CreateDateTime</MudTableSortLabel>
-        </MudTh>
-    </HeaderContent>
-
-    <RowTemplate>
-        <MudTd DataLabel="Name">
-            <MudLink Href="@($"/{ClientId}/reports/{context.ReportId}")" Underline="Underline.None" Color="Color.Info">@context.ReportName</MudLink>
-        </MudTd>
-        <MudTd>@context.FileName</MudTd>
-        <MudTd>@context.CreateDateTimeUtc.ToLocalTime()</MudTd>
-        <MudTd Class="action">
-            <MudTooltip Text="Download">
-                <MudIconButton Icon="@Icons.Material.Outlined.Download" OnClick="@(() => OnDownload(context))"/>
-            </MudTooltip>
-        </MudTd>
-    </RowTemplate>
-
-    <PagerContent>
-        <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }"/>
-    </PagerContent>
-</MudTable>
+        <PagerContent>
+            <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }"/>
+        </PagerContent>
+    </MudTable>
+</MudCard>

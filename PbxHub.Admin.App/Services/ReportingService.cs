@@ -31,7 +31,7 @@ namespace PbxHub.Admin.App.Services
         public Task DeleteReportAsync(
             int reportId);
 
-        public Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters);
+        public Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int reportId, ListParameters listParameters);
         public Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid);
 
         #endregion
@@ -119,9 +119,9 @@ namespace PbxHub.Admin.App.Services
             => await _httpClient.DeleteAsync(
                 ReportsEndpoints.Delete(reportId));
 
-        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int clientId, ListParameters listParameters)
+        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int reportId, ListParameters listParameters)
         {
-            var query = QueryHelpers.AddQueryString($"{ReportsEndpoints.GetReportFiles}/{clientId}",
+            var query = QueryHelpers.AddQueryString($"{ReportsEndpoints.GetReportFiles}/{reportId}",
                 listParameters.ToQueryParameters());
             return await _httpClient.GetJsonAsync<Response<PagedList<ReportFileInfo>>>(query);
         }

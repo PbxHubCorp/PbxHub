@@ -14,7 +14,7 @@
     <DataLoading/>
     return;
 }
-    
+
 @if (!IsFeatureEnabled)
 {
     <FeatureDisabled/>
@@ -36,7 +36,12 @@
                     ToolTips="@ToolTips"
                     OnSelectFilter="SelectFilter"
                     OnSaveReport="SaveReport"
-                    OnDiscardReport="DiscardReport" />
+                    OnDiscardReport="DiscardReport"/>
+
+    </MudItem>
+    
+    <MudItem md="12">
+        <ReportFiles ClientId="ClientId" ReportId="Id"/>
     </MudItem>
 </MudGrid>
 
