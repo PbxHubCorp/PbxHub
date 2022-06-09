@@ -1,34 +1,42 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using PbxHub.Shared.Wrappers;
+using PbxHubApi.Common.SoundModels;
+using PbxHubApi.Common.VoiceMailModels;
+using PbxHubApi.Database.Contexts.Postgresql;
+using PbxHubApi.Database.Contexts.SqlServer;
+using PbxHubApi.Helpers;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using PbxHubApi.Common.VoiceMailModels;
-using PbxHubApi.Database.Contexts.Postgresql;
-using PbxHubApi.Database.Contexts.SqlServer;
-using PbxHubApi.Database.PbxSoundModels;
 
 namespace PbxHubApi.Services
 {
     public interface IVoiceMailService
     {
-        Task<(List<VoiceMailDto>, int)> GetVoiceMailList(int userId, int pageNumber, int pageSize);
+        Task<Response<bool>> ArchiveVoiceMail(Guid soundKey);
+        Task<(List<VoiceMailDto>, int)> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived);
+        Task<Response<SoundData>> GetSoundData(Guid soundKey);
+        Task<Response<SoundData>> GetSoundFile(Guid soundKey);
     }
 
     public class VoiceMailService : IVoiceMailService
     {
         private readonly SCdynePBXContext _context;
         private readonly PCdynePBXSoundContext _pcontext;
+        private readonly ILogger _logger;
 
-        public VoiceMailService(SCdynePBXContext context, PCdynePBXSoundContext pcontext)
+        public VoiceMailService(SCdynePBXContext context, PCdynePBXSoundContext pcontext, ILogger logger)
         {
             _context = context;
             _pcontext = pcontext;
+            _logger = logger.ForContext<VoiceMailService>();
         }
 
-        public async Task<(List<VoiceMailDto>, int)> GetVoiceMailList(int userId, int pageNumber, int pageSize)
+        public async Task<(List<VoiceMailDto>, int)> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived)
         {
             var list = new List<VoiceMailDto>();
             int totalCount = 0;
@@ -40,14 +48,16 @@ namespace PbxHubApi.Services
                 return (null, 0);
             }
 
-            Guid userKey = phoneUser.UserKey;
+            var userKey = phoneUser.UserKey;
 
             var messages = await _pcontext.Messages
                 .AsNoTracking()
-                .Where(x => x.Userkey == userKey)
+                .Where(x => x.Userkey == userKey && x.Archived == showArchived)
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
-            totalCount = messages.Count;
+            totalCount = _pcontext.Messages.Count(x => x.Userkey == userKey && x.Archived == showArchived);
 
             if (pageSize > 0)
             {
@@ -57,12 +67,114 @@ namespace PbxHubApi.Services
                     .ToList();
             }
 
+            var callerDialed = "N/A";
+            var callerIdNumber = "NotFound";
+            var callerIdName = "NotFound";
+
+            //Lets Get Some more useful info
             foreach (var message in messages)
             {
-                list.Add(VoiceMailDto.ToDto(message));
+                var args = UtilityHelper.ParseSpecialArgs(message.Callinfo);
+                if (args.TryGetValue("cdrid", out var cdrValue))
+                {
+                    if (int.TryParse(cdrValue, out var cdrId))
+                    {
+                        var cdr = await _context.CallRecords.FirstOrDefaultAsync(x => x.CdrId == cdrId);
+
+                        if (cdr == null) continue;
+
+                        callerIdNumber = cdr.CallerId;
+                        callerDialed = cdr.ToDial;
+
+                        var user2 = await _context.PhoneUsers.FirstOrDefaultAsync(a => a.UserId == cdr.UserId);
+                        if (user2 != null)
+                        {
+                            callerIdName = $"{user2.FirstName} {user2.LastName}";
+                        }
+                        else
+                        {
+                            callerIdName = cdr.CallerIdname;
+                        }
+                    }
+                }
+
+                var vm = VoiceMailDto.ToDto(message, callerIdNumber, callerIdName, callerDialed);
+                vm.SoundDuration = UtilityHelper.GetTimeFromLength(message.Soundlength);
+                list.Add(vm);
             }
 
             return (list, totalCount);
+        }
+
+        public async Task<Response<bool>> ArchiveVoiceMail(Guid soundKey)
+        {
+            var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
+            if (message == null) return Response<bool>.Failed($"VoiceMail {soundKey} NotFound");
+
+            message.Archived = !message.Archived;
+            await _pcontext.SaveChangesAsync();
+
+            return Response<bool>.Success(false, $"VoiceMail {soundKey} NotFound");
+        }
+
+        public async Task<Response<SoundData>> GetSoundData(Guid soundKey)
+        {
+            var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
+
+            return message == null ? Response<SoundData>.Failed($"VoiceMail {soundKey} NotFound") : Response<SoundData>.Success(new SoundData { Data = message.Soundbinary, Length = message.Soundlength }, $"Sound Data Retrieved for sound key {soundKey}");
+        }
+
+        public async Task<Response<SoundData>> GetSoundFile(Guid soundKey)
+        {
+            try
+            {
+                var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
+
+
+                if (message == default)
+                {
+                    return Response<SoundData>.Failed("SoundData Not Found");
+                }
+
+                if (message.Soundbinary == null)
+                {
+                    return Response<SoundData>.Failed("Could Not Get Sound Data");
+                }
+
+                message.Played = true;
+                await _context.SaveChangesAsync();
+
+                var ms = new MemoryStream();
+                var writer = new BinaryWriter(ms, Encoding.ASCII);
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("RIFF"));
+                writer.Write(message.Soundbinary.Length + 36);
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("WAVE"));
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("fmt "));
+                writer.Write(16); // subchunk size: 16 for pcm
+                writer.Write((short)1); // pcm
+                writer.Write((short)1); // mono
+                writer.Write(8000); // 8000 hz
+                writer.Write(16000); // sample times BlockAlign
+                writer.Write((short)2); // (short)(channels * (bits / 8));
+                writer.Write((short)16);
+                writer.Write(ASCIIEncoding.ASCII.GetBytes("data"));
+                writer.Write(message.Soundbinary.Length);
+                writer.Write(message.Soundbinary);
+                writer.Flush();
+                ms.Position = 0;
+                var data = ms.ToArray();
+
+                await ms.DisposeAsync();
+                await writer.DisposeAsync();
+
+                return Response<SoundData>.Success(new SoundData { Data = data, Length = data.Length }, "SoundData Found");
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed To Get SoundData!";
+                _logger.Error(e, error);
+                return Response<SoundData>.Failed(error);
+            }
         }
     }
 }

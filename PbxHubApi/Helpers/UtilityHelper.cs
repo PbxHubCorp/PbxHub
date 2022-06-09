@@ -8,6 +8,7 @@ using PbxHubApi.Database.PbxModels;
 using System.Threading.Tasks;
 using PbxHubApi.Database.Contexts.SqlServer;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 
@@ -387,6 +388,28 @@ namespace PbxHubApi.Helpers
             return output;
         }
 
+        public static short[] ConvertSoundData(byte[] data)
+        {
+            IntPtr heapSound = Marshal.AllocHGlobal(data.Length);
+            short[] output = ConvertSoundData(data, heapSound);
+            Marshal.FreeHGlobal(heapSound);
+            return output;
+
+        }
+
+        public static short[] ConvertSoundData(byte[] data, IntPtr soundHeap)
+        {
+            int shorts = data.Length / 2;
+            //Copy sound to unmanaged space
+            Marshal.Copy(data, 0, soundHeap, data.Length);
+            //Create byte array with enough space to hold data
+            short[] output = new short[shorts];
+            //Copy sound data from unmanaged space into byte array
+            Marshal.Copy(soundHeap, output, 0, shorts);
+            //Free the unmanaged space
+            return output;
+        }
+
         /// <summary>
         /// Mixes two PCM 16-bit streams together.  The length must be equal.  Suggested to be 160 bytes (20ms of 8k 16bit mono)
         /// </summary>
@@ -474,5 +497,18 @@ namespace PbxHubApi.Helpers
             var textByte = objrij.CreateDecryptor().TransformFinalBlock(encryptedTextByte, 0, encryptedTextByte.Length);
             return Encoding.UTF8.GetString(textByte);  //it will return readable string  
         }
+
+        /// <summary>
+        /// Only works if the sample tate is 8000 with Sample Times block align 16000
+        /// </summary>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static string GetTimeFromLength(int length)
+        {
+            var seconds = length / 16000;
+            var time = TimeSpan.FromSeconds(seconds);
+            return time.ToString(@"hh\:mm\:ss");
+        }
+
     }
 }

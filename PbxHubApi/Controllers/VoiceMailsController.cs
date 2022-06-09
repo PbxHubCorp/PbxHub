@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using PbxHub.Shared.Wrappers;
+using PbxHubApi.Common.SoundModels;
 using PbxHubApi.Common.VoiceMailModels;
-using PbxHubApi.Services;
 using PbxHubApi.Filters;
 using PbxHubApi.Helpers;
+using PbxHubApi.Services;
 using System;
 using System.Collections.Generic;
-using System.Net;
 using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
@@ -30,7 +30,7 @@ namespace PbxHubApi.Controllers
 
         [HttpGet("{userId}")]
         public async Task<ActionResult<IEnumerable<VoiceMailDto>>> GetList(
-            [FromRoute] int userId, [FromQuery] PaginationFilter pageFilter)
+            [FromRoute] int userId, [FromQuery] VoiceMailListParameters parameters)
         {
             if (!await _us.PhoneUserExistsById(userId))
             {
@@ -38,10 +38,30 @@ namespace PbxHubApi.Controllers
             }
 
             var route = Request.Path.Value;
-            var validPageFilter = new PaginationFilter(pageFilter.PageNumber, pageFilter.PageSize);
-            var (pagedData, totalRecords) = await _vms.GetVoiceMailList(userId, validPageFilter.PageNumber, validPageFilter.PageSize);
+            var validPageFilter = new PaginationFilter(parameters.PageNumber, parameters.PageSize);
+            var (pagedData, totalRecords) = await _vms.GetVoiceMailList(userId, validPageFilter.PageNumber, validPageFilter.PageSize, parameters.ShowArchived);
             var pagedResponse = PaginationHelper.CreatePagedReponse<VoiceMailDto>(pagedData, validPageFilter, totalRecords, _uris, route);
             return Ok(pagedResponse);
+        }
+
+        [HttpPut("{soundKey}")]
+        public async Task<ActionResult<Response<bool>>> ArchiveVoiceMail(Guid soundKey)
+        {
+            var response = await _vms.ArchiveVoiceMail(soundKey);
+
+            if (response.Succeeded) return Ok(response);
+
+            return NotFound(response);
+        }
+
+        [HttpGet("GetSoundData/{soundKey}")]
+        public async Task<ActionResult<Response<SoundData>>> GetSoundData([FromRoute] Guid soundKey)
+        {
+            var response = await _vms.GetSoundFile(soundKey);
+
+            if (response.Succeeded) return Ok(response);
+
+            return NotFound(response);
         }
     }
 }

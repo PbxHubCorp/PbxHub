@@ -1,4 +1,6 @@
-﻿using PbxHub.Shared;
+﻿using System;
+using PbxHub.Common.VoiceMails;
+using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Routes
 {
@@ -6,8 +8,16 @@ namespace PbxHub.Admin.App.Routes
     {
         private const string ApiUrlBase = @"/api/VoiceMails";
 
-        public static string GetVoiceMails(int userId, ListParameters param) =>
+        public static string GetVoiceMails(int userId, VoiceMailListParameters param) =>
             $"{ApiUrlBase}/{userId}" +
-            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}";
+            $"?PageNumber={param.PageNumber}&PageSize={param.PageSize}+ " +
+            $"&SearchText={param.SearchTerm}" +
+            $"&ShowArchived={param.ShowArchived}";
+
+        public static string ArchiveVoiceMail(Guid userKey) =>
+            $"{ApiUrlBase}/{userKey}";
+
+        public static string GetSoundData(Guid soundKey) =>
+            $"{ApiUrlBase}/GetSoundData/{soundKey}";
     }
 }

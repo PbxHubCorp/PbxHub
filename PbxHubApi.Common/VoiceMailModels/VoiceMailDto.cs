@@ -1,9 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using PbxHubApi.Database.PbxSoundModels;
+﻿using PbxHubApi.Database.PbxSoundModels;
+using System;
 
 namespace PbxHubApi.Common.VoiceMailModels
 {
@@ -13,28 +9,35 @@ namespace PbxHubApi.Common.VoiceMailModels
         public Guid UserKey { get; set; }
         public Guid ClientKey { get; set; }
         public DateTime? EntryDate { get; set; }
-        public string CallInfo { get; set; }
+        public string CallerId { get; set; }
+        public string CallerIdName { get; set; }
+        public string CallerDialed { get; set; }
         public DateTime? LastAccessDate { get; set; }
         public DateTime? ExpirationDate { get; set; }
         public bool? Played { get; set; }
         public bool? Emailed { get; set; }
         public int SoundLength { get; set; }
+        public string SoundDuration { get; set; }
         public Guid? SoundKey { get; set; }
+        public bool? Archived { get; set; }
 
-        public static VoiceMailDto ToDto(Message m) =>
+        public static VoiceMailDto ToDto(Message m, string callerId, string callerIdName, string callerDialed) =>
             new VoiceMailDto
             {
                 Id = m.Id,
                 UserKey = m.Userkey,
                 ClientKey = m.Clientkey,
                 EntryDate = m.Entrydate,
-                CallInfo = m.Callinfo,
+                CallerId = callerId,
+                CallerIdName = callerIdName,
+                CallerDialed = callerDialed,
                 LastAccessDate = m.Lastaccessdate,
                 ExpirationDate = m.Expirationdate,
                 Played = m.Played,
                 Emailed = m.Emailed,
                 SoundLength = m.Soundlength,
                 SoundKey = m.Soundkey,
+                Archived = m.Archived
             };
     }
 }

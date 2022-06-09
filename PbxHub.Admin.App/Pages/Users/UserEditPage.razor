@@ -13,7 +13,7 @@
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Outlined.List"
                    OnClick="GotoList">
-               List
+            List
         </MudButton>
     </MudItem>
 
@@ -43,110 +43,110 @@
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("First Name")">
                                     <MudTextField @bind-Value="@UserModel.firstName"
-                                                  Label="First Name"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Required="true"
-                                                  RequiredError="First name is required!" />
+                                              Label="First Name"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Required="true"
+                                              RequiredError="First name is required!" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Last Name")">
                                     <MudTextField @bind-Value="@UserModel.lastName"
-                                                  Label="Last Name"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Required="true"
-                                                  RequiredError="Last name is required!" />
+                                              Label="Last Name"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Required="true"
+                                              RequiredError="Last name is required!" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Voicemail Email")">
                                     <MudTextField @bind-Value="@UserModel.voiceMailEmail"
-                                                  Label="Voicemail Email"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"                                                  
-                                                  Required="true"
-                                                  RequiredError="Voicemail Email is required!"
-                                                  Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
+                                              Label="Voicemail Email"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Required="true"
+                                              RequiredError="Voicemail Email is required!"
+                                              Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Portal Email")">
                                     <MudTextField @bind-Value="@UserModel.portalEmail"
-                                                  Label="Portal Email"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Required="true"
-                                                  RequiredError="Portal Email is required!"
-                                                  Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
+                                              Label="Portal Email"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Required="true"
+                                              RequiredError="Portal Email is required!"
+                                              Validation="@(new EmailAddressAttribute() {ErrorMessage = "The email address is invalid"})" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Follow Me#")">
                                     <MudTextField Value="@UserModel.followMesStr"
-                                                  Label="Follow Me#"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  ReadOnly="true"
-                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
-                                                  Adornment="Adornment.End"
-                                                  AdornmentIcon="@Icons.Material.Outlined.ViewList"
-                                                  AdornmentColor="Color.Info"
-                                                  OnAdornmentClick="@(() => OnEditFollowMeListHandler())" />
+                                              Label="Follow Me#"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              ReadOnly="true"
+                                              Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                              Adornment="Adornment.End"
+                                              AdornmentIcon="@Icons.Material.Outlined.ViewList"
+                                              AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => OnEditFollowMeListHandler())" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Ring Time")">
                                     <MudNumericField @bind-Value="@UserModel.ringTime"
-                                                     Label="Ring Time"
-                                                     Margin="Margin.Dense"
-                                                     Variant="Variant.Outlined"
-                                                     Min="0"
-                                                     Adornment="Adornment.End"
-                                                     AdornmentText="Second" />
+                                                 Label="Ring Time"
+                                                 Margin="Margin.Dense"
+                                                 Variant="Variant.Outlined"
+                                                 Min="0"
+                                                 Adornment="Adornment.End"
+                                                 AdornmentText="Second" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("DID")">
                                     <MudTextField Value="@UserModel.didListStr"
-                                                  Label="DID"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  ReadOnly="true"
-                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
-                                                  Adornment="Adornment.End"
-                                                  AdornmentIcon="@Icons.Material.Outlined.ViewList"
-                                                  AdornmentColor="Color.Info"
-                                                  OnAdornmentClick="@(() => OnShowDidListHandler())" />
+                                              Label="DID"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              ReadOnly="true"
+                                              Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                              Adornment="Adornment.End"
+                                              AdornmentIcon="@Icons.Material.Outlined.ViewList"
+                                              AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => OnShowDidListHandler())" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Extension")">
                                     <MudTextField @bind-Value="@UserModel.extension"
-                                                  Label="Extension"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Required="true"
-                                                  RequiredError="Extension is required!" />
+                                              Label="Extension"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Required="true"
+                                              RequiredError="Extension is required!" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("License Type")">
                                     <MudSelect T="string" Label="License Type"
-                                               Dense="true" Margin="Margin.Dense"
-                                               Variant="Variant.Outlined"
-                                               Value="UserModel.licenseTypeName"
-                                               ValueChanged="@((v) => OnLicenseChangedHandler(v))"
-                                               Validation="@(new Func<string, string>(ValidateLevel))">
+                                           Dense="true" Margin="Margin.Dense"
+                                           Variant="Variant.Outlined"
+                                           Value="UserModel.licenseTypeName"
+                                           ValueChanged="@((v) => OnLicenseChangedHandler(v))"
+                                           Validation="@(new Func<string, string>(ValidateLevel))">
                                         @foreach (var type in LicenseTypes)
                                         {
                                             @if (!String.Equals(type.name, "none", StringComparison.InvariantCultureIgnoreCase))
@@ -161,21 +161,21 @@
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("SIP User Name")">
                                     <MudTextField @bind-Value="@UserModel.sipUserName"
-                                                  Label="SIP User Name"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Required="true"
-                                                  RequiredError="Sip user name is required!" />
+                                              Label="SIP User Name"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Required="true"
+                                              RequiredError="Sip user name is required!" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Permission Level")">
                                     <MudSelect T="int" Label="Permission Level"
-                                               Dense="true"
-                                               Margin="Margin.Dense"
-                                               Variant="Variant.Outlined"
-                                               @bind-Value="UserModel.authLevel">
+                                           Dense="true"
+                                           Margin="Margin.Dense"
+                                           Variant="Variant.Outlined"
+                                           @bind-Value="UserModel.authLevel">
                                         @foreach (var level in AuthLevels)
                                         {
                                             <MudSelectItem Value="@level.authLevel1">@level.description</MudSelectItem>
@@ -187,61 +187,61 @@
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("SIP Password")">
                                     <CustomTextField @bind-Value="@UserModel.sipPassword"
-                                                     Label="SIP Password"
-                                                     Margin="Margin.Dense"
-                                                     Variant="Variant.Outlined"
-                                                     InputType="@PasswordInput"
-                                                     ReadOnly="true"
-                                                     Required="true"
-                                                     RequiredError="SIP password is required!"
-                                                     AdornmentStart="Adornment.Start"
-                                                     AdornmentStartColor="Color.Info"
-                                                     AdornmentStartIcon="@Icons.Material.Outlined.Edit"
-                                                     OnAdornmentStartClick="@(() => OnEditSipPwdHandler())"
-                                                     AdornmentEnd="Adornment.End"
-                                                     AdornmentEndColor="Color.Info"
-                                                     AdornmentEndIcon="@PasswordInputIcon"
-                                                     OnAdornmentEndClick="@(() => OnShowPassword())" />
+                                                 Label="SIP Password"
+                                                 Margin="Margin.Dense"
+                                                 Variant="Variant.Outlined"
+                                                 InputType="@PasswordInput"
+                                                 ReadOnly="true"
+                                                 Required="true"
+                                                 RequiredError="SIP password is required!"
+                                                 AdornmentStart="Adornment.Start"
+                                                 AdornmentStartColor="Color.Info"
+                                                 AdornmentStartIcon="@Icons.Material.Outlined.Edit"
+                                                 OnAdornmentStartClick="@(() => OnEditSipPwdHandler())"
+                                                 AdornmentEnd="Adornment.End"
+                                                 AdornmentEndColor="Color.Info"
+                                                 AdornmentEndIcon="@PasswordInputIcon"
+                                                 OnAdornmentEndClick="@(() => OnShowPassword())" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Caller ID")">
                                     <MudTextField @bind-Value="@UserModel.callerId"
-                                                  Label="Caller ID"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Format="+0 (000) 000-0000"
-                                                  Adornment="Adornment.End"
-                                                  AdornmentIcon="@Icons.Material.Outlined.Edit"
-                                                  AdornmentColor="Color.Info"
-                                                  OnAdornmentClick="@(() => OnSelectCallerIdHandler())" />
+                                              Label="Caller ID"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Format="+0 (000) 000-0000"
+                                              Adornment="Adornment.End"
+                                              AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                              AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => OnSelectCallerIdHandler())" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Caller ID Pool")">
                                     <MudTextField @bind-Value="@UserModel.callerIdPoolName"
-                                                  Label="Caller ID Pool"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
-                                                  Adornment="Adornment.End"
-                                                  AdornmentIcon="@Icons.Material.Outlined.Edit"
-                                                  AdornmentColor="Color.Info"
-                                                  OnAdornmentClick="@(() => OnSelectCallerIdPoolHandler())" />
+                                              Label="Caller ID Pool"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                              Adornment="Adornment.End"
+                                              AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                              AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => OnSelectCallerIdPoolHandler())" />
                                 </MudTooltip>
                             </MudItem>
 
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Call Forward Destination Type")">
                                     <MudSelect T="string"
-                                               Label="Call Forwarding Destination Type"
-                                               Dense="true"
-                                               Margin="Margin.Dense"
-                                               Variant="Variant.Outlined"
-                                               ValueChanged="@((v) => OnTypeChangedHandler(v))"
-                                               Value="UserModel.CallForwarding.Destination.type.name">
+                                           Label="Call Forwarding Destination Type"
+                                           Dense="true"
+                                           Margin="Margin.Dense"
+                                           Variant="Variant.Outlined"
+                                           ValueChanged="@((v) => OnTypeChangedHandler(v))"
+                                           Value="UserModel.CallForwarding.Destination.type.name">
                                         @foreach (var type in DestinationTypes)
                                         {
                                             @if (type.name == "User" || type.name == "AutoAttendant" || type.name == "CallFlow")
@@ -255,13 +255,13 @@
                             <MudItem xs="12" sm="6" md="6">
                                 <MudTooltip Text="@GetToolTip("Call Forward Destination Name")">
                                     <MudTextField @bind-Value="@UserModel.CallForwarding.Destination.name"
-                                                  Label="Call Forwarding Destination Name"
-                                                  Margin="Margin.Dense"
-                                                  Variant="Variant.Outlined"
-                                                  Adornment="Adornment.End"
-                                                  AdornmentIcon="@Icons.Material.Outlined.Edit"
-                                                  AdornmentColor="Color.Info"
-                                                  OnAdornmentClick="@(() => OnSelectDestinationHandler())" />
+                                              Label="Call Forwarding Destination Name"
+                                              Margin="Margin.Dense"
+                                              Variant="Variant.Outlined"
+                                              Adornment="Adornment.End"
+                                              AdornmentIcon="@Icons.Material.Outlined.Edit"
+                                              AdornmentColor="Color.Info"
+                                              OnAdornmentClick="@(() => OnSelectDestinationHandler())" />
                                 </MudTooltip>
                             </MudItem>
                         </MudGrid>
@@ -272,30 +272,30 @@
                                     <MudItem xs="12" sm="3">
                                         <MudTooltip Text="@GetToolTip("VoiceMail")">
                                             <MudCheckBox @bind-Checked="@UserModel.voiceMail"
-                                                         Label="VoiceMail"
-                                                         Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
-                                                         Color="Color.Info" />
+                                                     Label="VoiceMail"
+                                                     Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                     Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
                                     <MudItem xs="12" sm="3">
                                         <MudTooltip Text="@GetToolTip("Portal Locked")">
                                             <MudCheckBox @bind-Checked="@UserModel.portalLocked"
-                                                         Label="Portal Locked"
-                                                         Color="Color.Info" />
+                                                     Label="Portal Locked"
+                                                     Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
                                     <MudItem xs="12" sm="3">
                                         <MudTooltip Text="@GetToolTip("Call Forwarding")">
                                             <MudCheckBox @bind-Checked="@UserModel.CallForwarding.Enabled"
-                                                         Label="Call Forwarding"
-                                                         Color="Color.Info" />
+                                                     Label="Call Forwarding"
+                                                     Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
                                     <MudItem xs="12" sm="3">
                                         <MudTooltip Text="@GetToolTip("Enabled")">
                                             <MudCheckBox @bind-Checked="@UserModel.enabled"
-                                                         Label="Enabled"
-                                                         Color="Color.Info" />
+                                                     Label="Enabled"
+                                                     Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
                                 </MudGrid>
@@ -307,25 +307,25 @@
                                     <MudItem xs="12" sm="4">
                                         <MudTooltip Text="@GetToolTip("FollowMe")">
                                             <MudCheckBox @bind-Checked="@UserModel.followMe"
-                                                         Label="FollowMe"
-                                                         Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
-                                                         Color="Color.Info" />
+                                                     Label="FollowMe"
+                                                     Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                     Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
                                     <MudItem xs="12" sm="4">
                                         <MudTooltip Text="@GetToolTip("DND Allowed")">
                                             <MudCheckBox @bind-Checked="@UserModel.dndAllowed"
-                                                         Label="DND Allowed"
-                                                         Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
-                                                         Color="Color.Info" />
+                                                     Label="DND Allowed"
+                                                     Disabled="@(UserModel.licenseLevel == LicenseLevel.LowLevel)"
+                                                     Color="Color.Info" />
                                         </MudTooltip>
                                     </MudItem>
                                     <MudItem xs="12" sm="4">
                                         <MudTooltip Text="@GetToolTip("Record Calls")">
                                             <MudCheckBox @bind-Checked="@UserModel.recordCalls"
-                                                         Label="Record Calls"
-                                                         Color="Color.Info" 
-                                                         Disabled="@(!_client.callRecording)"/>
+                                                     Label="Record Calls"
+                                                     Color="Color.Info"
+                                                     Disabled="@(!_client.callRecording)" />
                                         </MudTooltip>
                                     </MudItem>
                                 </MudGrid>
@@ -375,43 +375,72 @@
             </MudCard>
         }
     </MudItem>
-
+    <MudSpacer></MudSpacer>
     <MudItem xs="12">
-        @if (VoiceMails.Count > 0)
-        {
+
+        <audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@VmSoundPath" hidden></audio>
+
+        <MudItem>
+            <MudText Typo="Typo.h6" Align="Align.Center" Color="Color.Info">Voice Mails</MudText>
             <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+        </MudItem>
+        <MudGrid Spacing="6" Justify="Justify.FlexStart">
+            <MudItem>
+                <MudCheckBox T="bool?" Checked="@_showArchivedVoiceMails" CheckedChanged="@(OnShowArchivedVoiceMails)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
+            </MudItem>
+        </MudGrid>
 
-            <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-                        ServerData="@(new Func<TableState, Task<TableData<VoiceMail>>>(ReloadVoiceMails))" @ref="_table">
+        <MudTable Dense="true" SortLabel="entry_date" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width: 100%;"
+                  ServerData="@(new Func<TableState, Task<TableData<VoiceMail>>>(ReloadVoiceMails))" @ref="_table">
 
-                <ToolBarContent>
-                    <MudText Typo="Typo.h6">Voice Mails</MudText>
-                    <MudSpacer />
-                </ToolBarContent>
-                
-                <HeaderContent>
-                    <MudTh><MudTableSortLabel SortLabel="sound_key" T="Sound">Sound</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortLabel="call_info" T="Call Info">Call Info</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortLabel="entry_date" T="Entry Date">Entry Date</MudTableSortLabel></MudTh>
-                    <MudTh><MudTableSortLabel SortLabel="sound_length" T="Size">Size</MudTableSortLabel></MudTh>
-                    <MudTh />
-                </HeaderContent>
 
-                <RowTemplate>
-                    <MudTd DataLabel="Sound">@context.soundKey</MudTd>
-                    <MudTd DataLabel="Call Info">@context.callInfo</MudTd>
-                    <MudTd DataLabel="Entry Date">@context.entryDate</MudTd>
-                    <MudTd DataLabel="Size">@context.soundLength</MudTd>
-                    <MudTd Class="action">
-                        <MudIconButton Icon="@Icons.Material.Outlined.PlayArrow" Color="Color.Info" />
-                    </MudTd>
-                </RowTemplate>
+            <HeaderContent>
+                <MudTh><MudTableSortLabel SortLabel="caller_id" T="VoiceMail">Caller ID</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="caller_id_name" T="VoiceMail">Caller Id Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="caller_dialed" T="VoiceMail">Caller Dialed</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="entry_date" T="VoiceMail">Entry Date</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="new" T="VoiceMail">New</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="sound_length" T="VoiceMail">Duration</MudTableSortLabel></MudTh>
+                <MudHidden IsHidden="_showArchivedVoiceMails">
+                    <MudTh><MudTableSortLabel SortLabel="archived" T="VoiceMail">Archived</MudTableSortLabel></MudTh>
+                </MudHidden>
+                <MudTh><MudTableSortLabel SortLabel="expiration_date" T="VoiceMail">Expiration</MudTableSortLabel></MudTh>
+                <MudTh>play</MudTh>
+                @if (_showArchivedVoiceMails)
+                {
+                    <MudTh>Un-Archive</MudTh>
+                }
+                else
+                {
+                    <MudTh>Archive</MudTh>
+                }
+            </HeaderContent>
 
-                <PagerContent>
-                    <MudTablePager PageSizeOptions="new int[] { 5, 10, 25, 50, 100 }" />
-                </PagerContent>
-            </MudTable>
-        }
+            <RowTemplate>
+                <MudTd DataLabel="Caller Id">@context.CallerId</MudTd>
+                <MudTd DataLabel="Caller Id Name">@context.CallerIdName</MudTd>
+                <MudTd DataLabel="Caller Dialed">@context.CallerDialed</MudTd>
+                <MudTd DataLabel="Entry Date">@context.EntryDate.ToLocalTime().ToString("MM/dd/yy hh:mm:ss tt")</MudTd>
+                <MudTd DataLabel="New">@context.Played</MudTd>
+                <MudTd DataLabel="Duration">@context.SoundDuration</MudTd>
+                <MudHidden IsHidden="_showArchivedVoiceMails">
+                    <MudTd DataLabel="Archived">@context.Archived</MudTd>
+                    <MudTd DataLabel="Expiration">@context.ExpirationDate.ToLocalTime().ToString("MM/dd/yy hh:mm:ss tt")</MudTd>
+                </MudHidden>
+                <MudTd DataLabel="Play">
+                    <MudIconButton Icon="@(context.playStatus ? Icons.Material.Outlined.Stop : Icons.Outlined.PlayArrow)" Color="Color.Info" OnClick="@(() => PlayVoiceMail(context))" />
+                </MudTd>
+                <MudTd DataLabel="Archive">
+                    <MudIconButton Icon="@(context.Archived ? Icons.Material.Outlined.Restore : Icons.Outlined.Delete)" Color="Color.Error" OnClick="@(() => ArchiveVoiceMail(context.SoundKey))" />
+                </MudTd>
+
+            </RowTemplate>
+
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] {5, 10, 25, 50, 100}" />
+            </PagerContent>
+        </MudTable>
+
     </MudItem>
 </MudGrid>
 
