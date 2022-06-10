@@ -1,12 +1,9 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using FluentValidation.Results;
 using Hangfire;
-using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Features.Reporting;
 using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
@@ -31,11 +28,13 @@ namespace PbxHubApi.Services.Reporting
     public class ReportsService : IReportsService
     {
         private readonly SCdynePBXContext _context;
+        private readonly IRecurringJobManager _recurringJobManager;
         private readonly ILogger _logger;
 
-        public ReportsService(SCdynePBXContext context, ILogger logger)
+        public ReportsService(SCdynePBXContext context, ILogger logger, IRecurringJobManager recurringJobManager)
         {
             _context = context;
+            _recurringJobManager = recurringJobManager;
             _logger = logger.ForContext<ReportsService>();
         }
 
@@ -179,7 +178,7 @@ namespace PbxHubApi.Services.Reporting
 
                 report.IsDeleted = true;
 
-                await DeleteReportJobAsync(report.ReportGuid);
+                RecurringJob.RemoveIfExists(report.ReportGuid.ToString());
 
                 _context.Entry(report).State = EntityState.Modified;
 
@@ -250,14 +249,19 @@ namespace PbxHubApi.Services.Reporting
             }
         }
 
-        private static Task ScheduleReportAsync(Guid reportGuid, ReportDto reportDto)
+        private Task ScheduleReportAsync(Guid reportGuid, ReportDto reportDto)
         {
+            _logger.Debug("Scheduling report");
+
             var cronExpression = reportDto.Schedule.ToCron(reportDto.Time.AddSeconds(60));// TODO: may need to add time to UI so can determine whether to run now + schedule or on schedule
-      
+
+            _logger.Information("Scheduling report {reportName}, guid: {reportGuid} with cron: {cron}",
+                reportDto.ReportName, reportGuid, cronExpression);
+
             switch (reportDto.Delivery)
             {
                 case Delivery.Email:
-                    RecurringJob.AddOrUpdate<IEmailReportJob>(reportGuid.ToString(),
+                    _recurringJobManager.AddOrUpdate<IEmailReportJob>(reportGuid.ToString(),
                         x => x.InvokeAsync(reportGuid), cronExpression);
                     break;
                 case Delivery.Folder:
@@ -267,11 +271,14 @@ namespace PbxHubApi.Services.Reporting
                     throw new ArgumentOutOfRangeException();
             }
 
+            _logger.Debug("Finished Scheduling report");
             return Task.CompletedTask;
         }
 
-        private static Task GenerateReportNowAsync(Guid reportGuid, ReportDto reportDto)
+        private Task GenerateReportNowAsync(Guid reportGuid, ReportDto reportDto)
         {
+            _logger.Debug("Generating report now");
+
             switch (reportDto.Delivery)
             {
                 case Delivery.Email:
@@ -284,13 +291,9 @@ namespace PbxHubApi.Services.Reporting
                     throw new ArgumentOutOfRangeException();
             }
 
+            _logger.Debug("Finished generating report now");
             return Task.CompletedTask;
         }
 
-        private Task DeleteReportJobAsync(Guid reportGuid)
-        {
-            RecurringJob.RemoveIfExists(reportGuid.ToString());
-            return Task.CompletedTask;
-        }
     }
 }

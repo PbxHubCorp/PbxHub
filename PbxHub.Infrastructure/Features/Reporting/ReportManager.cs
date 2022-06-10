@@ -1,26 +1,35 @@
 ﻿using System.Data;
+using System.Net.Mime;
+using MailKit;
+using MailKit.Net.Smtp;
+using MimeKit;
 using PbxHub.Infrastructure.Abstraction;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Utilities;
 using PbxHub.Shared;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
+using Serilog;
 
 namespace PbxHub.Infrastructure.Features.Reporting;
 
 public class ReportManager : IReportManager
 {
+    private readonly ILogger _logger;
     private readonly SCdynePBXContext _pbxContext;
     private readonly IFileUtilityService _fileUtility;
 
-    public ReportManager(SCdynePBXContext pbxContext, IFileUtilityService fileUtility)
+    public ReportManager(Serilog.ILogger logger, SCdynePBXContext pbxContext, IFileUtilityService fileUtility)
     {
+        _logger = logger;
         _pbxContext = pbxContext;
         _fileUtility = fileUtility;
     }
     
     public async Task<FileMetaData> ExportReportToFileAsync(Guid reportGuid)
     {
+        _logger.Debug("Exporting report to file");
+
         var fileName = $"test-foo{DateTime.Now:yyyyddMM_THHmmss}.xlsx";
         var contentType = "application/octet-stream";
 
@@ -38,6 +47,7 @@ public class ReportManager : IReportManager
     
     public async Task<DataTable> GetReportDataAsync(Guid reportGuid)
     {
+        _logger.Debug("Fetching report data");
         //here you would go get the report filters
 
         //mockdata for now until there are some reports to pull or how to pull...
@@ -76,7 +86,41 @@ public class ReportManager : IReportManager
 
         return dataTable;
     }
-    
+
+    public async Task EmailReportAsync(FileMetaData fileMetaData)
+    {
+        _logger.Debug("Building email message for report");
+
+        var message = new MimeMessage();
+        
+        message.From.Add(new MailboxAddress ("PbxHub Reporting", "pbxhub-reporting@cdyne.com"));
+        message.To.Add (new MailboxAddress ("Kevin", "ksurring@cdyne.com"));
+        message.Subject = "TEST";
+
+        var builder = new BodyBuilder { TextBody = @"Testing testing email job!" };
+        
+        builder.Attachments.Add(fileMetaData.FileName, fileMetaData.Bytes, MimeKit.ContentType.Parse(MediaTypeNames.Application.Octet));
+
+        message.Body = builder.ToMessageBody();
+        
+        using var client = new SmtpClient();
+
+        client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+
+        _logger.Debug("Connecting to smtp...");
+        await client.ConnectAsync("orf1svpex190.cdyne.net", 0, useSsl: false);
+        
+        _logger.Information("Sending Email...");
+
+        await client.SendAsync(message);
+
+        _logger.Information("Email sent!");
+
+        _logger.Debug("Disconnecting smtp client...");
+
+        await client.DisconnectAsync(true);
+    }
+
 }
 
 public class Foo //todo: remove after testing

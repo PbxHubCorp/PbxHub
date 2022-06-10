@@ -1,8 +1,6 @@
-﻿using System.Net.Mime;
-using MimeKit;
+﻿using MimeKit;
 using netDumbster.smtp;
 using PbxHub.Shared.Utilities.Email;
-using ContentType = MimeKit.ContentType;
 
 namespace PbxHub.Shared.Tests.Email;
 

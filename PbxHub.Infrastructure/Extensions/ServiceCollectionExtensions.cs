@@ -6,6 +6,7 @@ using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Features.Reporting;
 using PbxHub.Infrastructure.Utilities;
 using PbxHubApi.Database.Contexts.SqlServer;
+using Serilog;
 
 namespace PbxHub.Infrastructure.Extensions;
 
@@ -15,6 +16,12 @@ public static class ServiceCollectionExtensions
         => services
             .AddScoped<IFileUtilityService, FileUtilityService>()
             .AddScoped<IReportManager, ReportManager>();
+
+    public static void AddSerilogLogging(this IServiceCollection services, IConfiguration configuration)
+    {
+        var logger = SerilogHelper.CreateLogger(configuration);
+        services.AddTransient(_ => logger);
+    }
 
     public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
         => services

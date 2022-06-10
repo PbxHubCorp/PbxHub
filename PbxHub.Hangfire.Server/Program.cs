@@ -12,9 +12,12 @@ using PbxHub.Infrastructure.Extensions;
 using PbxHub.Infrastructure.Features.Reporting;
 using PbxHub.Infrastructure.Utilities;
 using PbxHub.Shared.Utilities.Email;
+using Serilog;
 
 // See https://aka.ms/new-console-template for more information
-Console.WriteLine("Starting Hangfire Server");
+Console.WriteLine(ConsoleArt.PbxHub);
+Console.WriteLine(ConsoleArt.HangfireServer);
+Console.WriteLine("Starting server...");
 
 using IHost host = Host.CreateDefaultBuilder(args)
     .ConfigureAppConfiguration((hostingContext, config) =>
@@ -26,6 +29,7 @@ using IHost host = Host.CreateDefaultBuilder(args)
             //.AddJsonFile($"appsettings.{env.EnvironmentName}.json", optional: false, reloadOnChange: true)
             .AddUserSecrets<Program>(optional: false);
     })
+    .UseSerilog()
     .ConfigureServices((context, services) =>
     {
         var hangfirePersistence = context.Configuration.GetConnectionString("SchedulerConnection");
@@ -41,6 +45,7 @@ using IHost host = Host.CreateDefaultBuilder(args)
             .AddEntityFrameworkNpgsql()
             .AddDbContext<DefaultDbContext>(options => options.UseNpgsql(hangfirePersistence));
 
+        services.AddSerilogLogging(context.Configuration);
         services.AddPersistence(context.Configuration);
         services.AddScoped<IFileUtilityService, FileUtilityService>();
         services.AddScoped<IReportManager, ReportManager>();
@@ -51,7 +56,7 @@ using IHost host = Host.CreateDefaultBuilder(args)
         #region Jobs
             services.AddScoped<IEmailReportJob, EmailReportJob>();
         #endregion
-        
+
     })
     .Build();
 

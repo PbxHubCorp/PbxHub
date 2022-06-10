@@ -1,14 +1,11 @@
-﻿using System.Net.Mime;
+﻿using Hangfire;
 using Microsoft.EntityFrameworkCore;
-using MimeKit;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Hangfire;
-using PbxHub.Shared;
-using PbxHub.Shared.Utilities.Email;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
-using ContentType = MimeKit.ContentType;
+using Serilog;
 
 namespace PbxHub.Infrastructure.Features.Reporting;
 
@@ -19,77 +16,68 @@ public interface IEmailReportJob : IJob
 
 public class EmailReportJob : IEmailReportJob
 {
+    private readonly ILogger _logger;
     private readonly SCdynePBXContext _pbxContext;
     private readonly IReportManager _reportManager;
-    private readonly IEmailService _emailService;
 
-    public EmailReportJob(SCdynePBXContext pbxContext, IReportManager reportManager, IEmailService emailService)
+    public EmailReportJob(Serilog.ILogger logger, SCdynePBXContext pbxContext, IReportManager reportManager)
     {
+        _logger = logger.ForContext<EmailReportJob>();
         _pbxContext = pbxContext;
         _reportManager = reportManager;
-        _emailService = emailService;
     }
 
-    //[AutomaticRetry(Attempts = 3, DelaysInSeconds = new[]{300}, OnAttemptsExceeded = AttemptsExceededAction.Delete)]
+    [AutomaticRetry(Attempts = 5, DelaysInSeconds = new[]{120}, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
     public async Task InvokeAsync(Guid reportGuid)
     {
+        _logger.Information("Starting Email report job for {reportGuid}", reportGuid);
+
         var reportProcessing = new ReportProcessing { ReportGuid = reportGuid, Delivery = (int)Delivery.Email };
+
         try
         {
-            var hasProcessed = false; // todo: create function or procedure in database ( look into if you can create them in EF as code-first)
+            // ensure reentrant that it hasnt been processed!
+            var reportEntity = await _pbxContext.Reports.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.ReportGuid == reportGuid && r.IsDeleted != true);
 
-            //var report = await _pbxContext.Reports.AsNoTracking()
-            //    .FirstAsync(r => r.ReportGuid == reportGuid && r.IsDeleted == false);
+            if (reportEntity == null)
+            {
+                _logger.Warning("Report not found or is deleted: {reportGuid}", reportGuid);
+                return;
+            }
 
-            //var lastProcessed = await _pbxContext.ReportProcessing.AsNoTracking()
-            //    .LastOrDefaultAsync(x => x.ReportGuid == reportGuid);
+            var reportDto = ReportDto.ToDto(reportEntity);
 
-            if (hasProcessed) return;
+            if (reportDto.Delivery != Delivery.Email)
+            {
+                _logger.Warning("Report delivery is no longer Email: {reportGuid}", reportGuid);
+                return;
+            }
 
-            var fileMetaData = await _reportManager.ExportReportToFileAsync(reportGuid);
+            var lastProcessed = await _pbxContext.ReportProcessing.AsNoTracking()
+                .OrderByDescending(x => x.ProcessingDateTimeUtc)
+                .FirstOrDefaultAsync(x => x.ReportGuid == reportGuid && x.Success);
 
-            //email the file here
+            if (lastProcessed == null || ReportUtilities.CanProcess(reportDto.Schedule, lastProcessed.ProcessingDateTimeUtc))
+            {
+                var fileMetaData = await _reportManager.ExportReportToFileAsync(reportGuid);
 
-            Console.ForegroundColor = ConsoleColor.Blue;
-            Console.WriteLine("Emailing job hit!");
-            Console.ResetColor();
+                //email the file
+                await _reportManager.EmailReportAsync(fileMetaData);
+            
 
-            SendReport(fileMetaData);
-
-            await PersistProcessing(reportProcessing);
+                await _pbxContext.ReportProcessing.AddAsync(reportProcessing);
+                await _pbxContext.SaveChangesAsync();
+            }
         }
         catch (Exception e)
         {
+            _logger.Error(e, "Failed to email report: {reportGuid}", reportGuid);
             reportProcessing.Success = false;
-            await PersistProcessing(reportProcessing);
+            await _pbxContext.ReportProcessing.AddAsync(reportProcessing);
+            await _pbxContext.SaveChangesAsync();
 
             throw;
         }
-    }
-
-    private void SendReport(FileMetaData fileMetaData)
-    {
-        var message = new MimeMessage();
-        message.From.Add (new MailboxAddress ("PbxReporting", "reporting@pbxhub.com"));
-        message.To.Add (new MailboxAddress ("kevin", "ksurring@pbxhub.com"));
-        message.Subject = "TEST";
-
-        var builder = new BodyBuilder
-        {
-            TextBody = @"Testing testing email job!"
-        };
-        
-        builder.Attachments.Add(fileMetaData.FileName, fileMetaData.Bytes, ContentType.Parse(MediaTypeNames.Application.Octet));
-
-        // Now we just need to set the message body and we're done
-        message.Body = builder.ToMessageBody();
-        
-        _emailService.Send(message);
-    }
-
-    private async Task PersistProcessing(ReportProcessing reportProcessing)
-    {
-        await _pbxContext.ReportProcessing.AddAsync(reportProcessing);
-        await _pbxContext.SaveChangesAsync();
     }
 }

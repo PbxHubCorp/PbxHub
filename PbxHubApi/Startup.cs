@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Text;
 using Hangfire;
@@ -22,7 +21,6 @@ using PbxHubApi.Database.Contexts.Postgresql;
 using PbxHubApi.Database.Repos;
 using PbxHubApi.Database.Settings;
 using PbxHubApi.Repositories;
-using Serilog;
 using PbxHub.Infrastructure.Extensions;
 
 namespace PbxHubApi;
@@ -43,9 +41,7 @@ public class Startup
             services.AddDbContext<SCdynePBXSoundContext>(opt => opt.UseSqlServer(Configuration.GetConnectionString("SoundDbConnection")));
             services.AddDbContext<PCdynePBXSoundContext>(opt => opt.UseNpgsql(Configuration.GetConnectionString("PostgresConnection")));
 
-            var logger = CreateLogger(Configuration);
-
-        var tokenValidationParameters = new TokenValidationParameters()
+            var tokenValidationParameters = new TokenValidationParameters()
         {
             ValidateIssuer = true,
             ValidateAudience = true,
@@ -114,8 +110,8 @@ public class Startup
 
 
         });
-            
-        services.AddTransient<ILogger>(_ => logger);
+
+        services.AddSerilogLogging(Configuration);
 
         services.AddScoped<IAuthService, AuthService>();
 
@@ -196,27 +192,6 @@ public class Startup
         {
             endpoints.MapControllers();
         });
-    }
-
-    private static ILogger CreateLogger(IConfiguration configuration)
-    {
-        Serilog.Debugging.SelfLog.Enable(msg =>
-        {
-            Debug.Print(msg);
-            Debugger.Break();
-        });
-
-        var logConfig = new LoggerConfiguration()
-            .ReadFrom.Configuration(configuration)
-            .WriteTo.Debug();
-
-        logConfig
-            .Enrich.FromLogContext()
-            .Enrich.WithMachineName()
-            .Enrich.WithThreadId();
-
-        Log.Logger = logConfig.CreateLogger();
-        return Log.Logger;
     }
 
 }
