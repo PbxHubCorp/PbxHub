@@ -19,6 +19,7 @@ public partial class ReportFiles
     private bool _isLoading = true;
     private MudTable<ReportFileInfo> _table;
     private bool _isTableLoading;
+    private bool _isDownloading;
 
     protected override void OnInitialized()
     {
@@ -28,11 +29,11 @@ public partial class ReportFiles
 
     private async Task<TableData<ReportFileInfo>> ServerReload(TableState state)
     {
-        _isTableLoading = true;
         var tableData = new TableData<ReportFileInfo>();
-
         if (ReportId == 0) return tableData;
 
+        _isTableLoading = true;
+        StateHasChanged();
         try
         {
             var response = await ReportingService.GetReportFilesAsync(ReportId, state.ToBaseListParameters(string.Empty));
@@ -60,6 +61,7 @@ public partial class ReportFiles
         }
             
         _isTableLoading = false;
+        StateHasChanged();
         return tableData;
     }
 
@@ -67,6 +69,9 @@ public partial class ReportFiles
     {
         try
         {
+            _isDownloading = true;
+            StateHasChanged();
+            await Task.Delay(3000);
             var response = await ReportingService.DownloadReportAsync(context.ReportGuid);
             if (!response.Succeeded) throw new Exception();
 
@@ -81,5 +86,7 @@ public partial class ReportFiles
             Console.WriteLine(e);
 
         }
+        _isDownloading = false;
+        StateHasChanged();
     }
 }
