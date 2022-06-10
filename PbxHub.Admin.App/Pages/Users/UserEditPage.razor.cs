@@ -105,7 +105,6 @@ namespace PbxHub.Admin.App.Pages.Users
         {
             IsProcessing = true;
             ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
-
             base.OnInitialized();
         }
 
@@ -574,7 +573,6 @@ namespace PbxHub.Admin.App.Pages.Users
             {
                 await VoiceMailsService.ToggleArchiveVoiceMailAsync(context.SoundKey, context);
                 await _table.ReloadServerData();
-                await Layout.AddNotification("The Voice Mail was deleted successfully.", NotificationType.Success);
             }
             catch (Exception ex)
             {
@@ -589,14 +587,12 @@ namespace PbxHub.Admin.App.Pages.Users
             try
             {
                 await VoiceMailsService.MarkAsPlayedAsync(context.SoundKey, context);
-
                 var vm = _table.Context.Rows.FirstOrDefault(x => x.Key.playStatus == true);
                 if (vm.Key != default)
                 {
                     vm.Key.New = false;
                     _table.TableContext.TableStateHasChanged();
                 }
-                
             }
             catch (Exception ex)
             {
