@@ -44,20 +44,48 @@ namespace PbxHubApi.Controllers
             return Ok(pagedResponse);
         }
 
-        [HttpPut("{soundKey}")]
-        public async Task<ActionResult<Response<bool>>> ArchiveVoiceMail(Guid soundKey)
+
+        /// <summary>
+        /// Allows the user to change the archive value for a voice mail.
+        /// </summary>
+        /// <param name="soundKey"></param>
+        /// <param name="voiceMail"></param>
+        /// <returns></returns>
+        [HttpPut("ToggleArchive/{soundKey}")]
+        public async Task<ActionResult<Response<bool>>> ToggleArchive([FromRoute]Guid soundKey, [FromBody] VoiceMailDto voiceMail)
         {
-            var response = await _vms.ArchiveVoiceMail(soundKey);
+            var response = await _vms.ToggleArchiveVoiceMail(soundKey);
 
             if (response.Succeeded) return Ok(response);
 
             return NotFound(response);
         }
 
+        /// <summary>
+        /// Returns The SoundData in .Wav Format with an 8000Hz SampleRate 
+        /// </summary>
+        /// <param name="soundKey"></param>
+        /// <returns></returns>
         [HttpGet("GetSoundData/{soundKey}")]
         public async Task<ActionResult<Response<SoundData>>> GetSoundData([FromRoute] Guid soundKey)
         {
             var response = await _vms.GetSoundFile(soundKey);
+
+            if (response.Succeeded) return Ok(response);
+
+            return NotFound(response);
+        }
+
+        /// <summary>
+        /// Allows the user to mark a voice mail as played. (no longer new)
+        /// </summary>
+        /// <param name="soundKey"></param>
+        /// <param name="voiceMail"></param>
+        /// <returns></returns>
+        [HttpPut("MarkAsPlayed/{soundKey}")]
+        public async Task<ActionResult<Response<bool>>> MarkAsPlayed([FromRoute] Guid soundKey, [FromBody] VoiceMailDto voiceMail)
+        {
+            var response = await _vms.MarkAsPlayed(soundKey);
 
             if (response.Succeeded) return Ok(response);
 

@@ -17,10 +17,10 @@ namespace PbxHubApi.Services
 {
     public interface IVoiceMailService
     {
-        Task<Response<bool>> ArchiveVoiceMail(Guid soundKey);
+        Task<Response<bool>> ToggleArchiveVoiceMail(Guid soundKey);
         Task<(List<VoiceMailDto>, int)> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived);
-        Task<Response<SoundData>> GetSoundData(Guid soundKey);
         Task<Response<SoundData>> GetSoundFile(Guid soundKey);
+        Task<Response<bool>> MarkAsPlayed(Guid soundKey);
     }
 
     public class VoiceMailService : IVoiceMailService
@@ -106,7 +106,7 @@ namespace PbxHubApi.Services
             return (list, totalCount);
         }
 
-        public async Task<Response<bool>> ArchiveVoiceMail(Guid soundKey)
+        public async Task<Response<bool>> ToggleArchiveVoiceMail(Guid soundKey)
         {
             var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
             if (message == null) return Response<bool>.Failed($"VoiceMail {soundKey} NotFound");
@@ -114,14 +114,7 @@ namespace PbxHubApi.Services
             message.Archived = !message.Archived;
             await _pcontext.SaveChangesAsync();
 
-            return Response<bool>.Success(false, $"VoiceMail {soundKey} NotFound");
-        }
-
-        public async Task<Response<SoundData>> GetSoundData(Guid soundKey)
-        {
-            var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
-
-            return message == null ? Response<SoundData>.Failed($"VoiceMail {soundKey} NotFound") : Response<SoundData>.Success(new SoundData { Data = message.Soundbinary, Length = message.Soundlength }, $"Sound Data Retrieved for sound key {soundKey}");
+            return Response<bool>.Success(false, $"VoiceMail {soundKey} Archive = {message.Archived}");
         }
 
         public async Task<Response<SoundData>> GetSoundFile(Guid soundKey)
@@ -175,6 +168,17 @@ namespace PbxHubApi.Services
                 _logger.Error(e, error);
                 return Response<SoundData>.Failed(error);
             }
+        }
+
+        public async Task<Response<bool>> MarkAsPlayed(Guid soundKey)
+        {
+            var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
+            if (message == null) return Response<bool>.Failed($"VoiceMail {soundKey} NotFound");
+
+            message.Played = true;
+            await _pcontext.SaveChangesAsync();
+
+            return Response<bool>.Success(false, $"VoiceMail {soundKey} Marked as played");
         }
     }
 }

@@ -1,30 +1,29 @@
 ﻿using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.JSInterop;
+using MudBlazor;
+using PbxHub.Admin.App.Dialogs.Shared;
+using PbxHub.Admin.App.Dialogs.Users;
+using PbxHub.Admin.App.Helpers;
+using PbxHub.Admin.App.Services;
+using PbxHub.Admin.App.Shared;
+using PbxHub.Common.Auth;
+using PbxHub.Common.AutoAttendant;
+using PbxHub.Common.CallerIdPools;
+using PbxHub.Common.CallFlows;
+using PbxHub.Common.Clients;
+using PbxHub.Common.NumberRoutes;
+using PbxHub.Common.Queues;
+using PbxHub.Common.Shared;
+using PbxHub.Common.ToolTip;
+using PbxHub.Common.Users;
+using PbxHub.Common.VoiceMails;
+using PbxHub.Shared;
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.JSInterop;
-using MudBlazor;
-using PbxHub.Admin.App.Services;
-using PbxHub.Admin.App.Shared;
-using PbxHub.Admin.App.Helpers;
-using PbxHub.Admin.App.Dialogs.Users;
-using PbxHub.Admin.App.Dialogs.Shared;
-using PbxHub.Common.Users;
-using PbxHub.Common.Auth;
-using PbxHub.Common.ToolTip;
-using PbxHub.Common.Shared;
-using PbxHub.Common.NumberRoutes;
-using PbxHub.Common.CallerIdPools;
-using PbxHub.Common.Queues;
-using PbxHub.Common.AutoAttendant;
-using PbxHub.Common.CallFlows;
-using PbxHub.Common.Clients;
-using PbxHub.Common.VoiceMails;
-using PbxHub.Shared;
 
 namespace PbxHub.Admin.App.Pages.Users
 {
@@ -80,7 +79,8 @@ namespace PbxHub.Admin.App.Pages.Users
         private MudTable<VoiceMail> _table;
         private bool _showArchivedVoiceMails = false;
         private string VmSoundPath { get; set; }
-        public bool playstatus;
+        private string FolderName => Path.Combine("assets", "sound");
+        private string PathToSave => Path.Combine(WebHostEnvironment.WebRootPath, FolderName);
 
         private string GetToolTip(string name)
         {
@@ -213,12 +213,12 @@ namespace PbxHub.Admin.App.Pages.Users
             }
 
             UserModel = response.Data;
-            
+
             UserModel.licenseType ??= new LicenseType();
 
             _currentLevel = UserModel.licenseLevel;
         }
-        
+
         private void GotoList()
         {
             Nav.NavigateTo($"{Nav.BaseUri}client/{ClientId}/users");
@@ -549,7 +549,7 @@ namespace PbxHub.Admin.App.Pages.Users
                 VoiceMails = new List<VoiceMail>();
                 return;
             }
-            
+
             var response = await VoiceMailsService.GetVoiceMailsAsync(Id, new VoiceMailListParameters
             {
                 PageNumber = 1,
@@ -567,12 +567,12 @@ namespace PbxHub.Admin.App.Pages.Users
             TotalVoices = response.TotalRecords;
         }
 
-        private async Task ArchiveVoiceMail(Guid soundKey)
+        private async Task ArchiveVoiceMail(VoiceMail context)
         {
             IsProcessing = true;
             try
             {
-                await VoiceMailsService.ArchiveVoiceMailAsync(soundKey);
+                await VoiceMailsService.ToggleArchiveVoiceMailAsync(context.SoundKey, context);
                 await _table.ReloadServerData();
                 await Layout.AddNotification("The Voice Mail was deleted successfully.", NotificationType.Success);
             }
@@ -584,89 +584,122 @@ namespace PbxHub.Admin.App.Pages.Users
             IsProcessing = false;
         }
 
-        private async Task StopSound(VoiceMail voiceMail)
+        private async Task MarkVoiceMailAsPlayed(VoiceMail context)
         {
-            voiceMail.playStatus = !voiceMail.playStatus;
-            await JsRuntime.InvokeVoidAsync("StopSound", "sound");
-        }
+            try
+            {
+                await VoiceMailsService.MarkAsPlayedAsync(context.SoundKey, context);
 
+                var vm = _table.Context.Rows.FirstOrDefault(x => x.Key.playStatus == true);
+                if (vm.Key != default)
+                {
+                    vm.Key.New = false;
+                    _table.TableContext.TableStateHasChanged();
+                }
+                
+            }
+            catch (Exception ex)
+            {
+                await Layout.AddNotification("Failed to mark the Voice Mail as not new.", NotificationType.Error);
+                Error.ProcessError(ex);
+            }
+        }
+        
         private async Task PlayVoiceMail(VoiceMail voiceMail)
         {
             IsProcessing = true;
-            
             try
             {
-                //check for other playing files
-                var sound = VoiceMails.Where(x => x.playStatus).ToList();
-                if (sound.Count > 0)
+                var fileName = voiceMail.SoundKey + ".wav";
+                var inputPath = Path.Combine(PathToSave, fileName);
+                if (Directory.Exists(PathToSave) == false)
                 {
-                    await JsRuntime.InvokeVoidAsync("StopSound", "sound");
-                    foreach (var x in sound)
-                    {
-                        if (x.SoundKey == voiceMail.SoundKey)
-                        {
-                            continue;
-                        }
-                        x.playStatus = false;
-                    }
+                    Directory.CreateDirectory(PathToSave);
                 }
-
-                voiceMail.playStatus = !voiceMail.playStatus;
 
                 if (voiceMail.playStatus)
                 {
-                    var wwwPath = WebHostEnvironment.WebRootPath;
+                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
+                    IsProcessing = false;
+                    return;
+                }
 
-                    var folderName = Path.Combine("assets", "sound");
-                    var pathToSave = Path.Combine(WebHostEnvironment.WebRootPath, folderName);
-                    if (Directory.Exists(pathToSave) == false)
-                    {
-                        Directory.CreateDirectory(pathToSave);
-                    }
+                //check for other playing files
+                var vm = _table.Context.Rows.FirstOrDefault(x => x.Key.playStatus == true);
+                if (vm.Key != default)
+                {
+                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
+                }
 
-                    var fileName = voiceMail.SoundKey + ".wav";
-                    var inputPath = Path.Combine(pathToSave, fileName);
+                voiceMail.playStatus = true;
 
-                    if (File.Exists(inputPath))
-                    {
-                        File.Delete(inputPath);
-                    }
+                if (File.Exists(inputPath))
+                {
+                    File.Delete(inputPath);
+                }
 
-                    if (!File.Exists(inputPath))
-                    {
-                        var response = await VoiceMailsService.GetSoundDataAsync(voiceMail.SoundKey);
+                var response = await VoiceMailsService.GetSoundDataAsync(voiceMail.SoundKey);
 
-                        if (response.Succeeded)
-                        {
-                            await using var stream = new FileStream(inputPath, FileMode.Create);
-                            stream.Write(response.Data.data);
-                            stream.Close();
-                        }
-                        else
-                        {
-                            await Layout.AddNotification(response.Error, NotificationType.Error);
-                        }
-                    }
-
-                    VmSoundPath = "\\assets\\sound\\" + fileName;
-                    StateHasChanged();
-                    await JsRuntime.InvokeVoidAsync("PlaySound", "sound");
+                if (response.Succeeded)
+                {
+                    await using var stream = new FileStream(inputPath, FileMode.Create);
+                    stream.Write(response.Data.data);
+                    stream.Close();
+                    await stream.DisposeAsync();
                 }
                 else
                 {
-                    await JsRuntime.InvokeVoidAsync("PauseSound", "sound");
+                    await Layout.AddNotification("Could not get audio file from server", NotificationType.Error);
+                    voiceMail.playStatus = false;
+                    VmSoundPath = default;
+                    StateHasChanged();
+                    return;
                 }
 
+                if (voiceMail.New)
+                {
+                    await MarkVoiceMailAsPlayed(voiceMail);
+                }
+
+                VmSoundPath = "\\assets\\sound\\" + fileName;
+                StateHasChanged();
+                var dotNetReference = DotNetObjectReference.Create(this);
+                await JsRuntime.InvokeVoidAsync("PlaySoundWithCallBack", "sound", dotNetReference, voiceMail, "PlaySoundCallBack");
                
             }
             catch (Exception ex)
             {
-                await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+                await Layout.AddNotification("Failed To Play Sound", NotificationType.Error);
+                voiceMail.playStatus = false;
+                VmSoundPath = default;
                 Error.ProcessError(ex);
             }
             IsProcessing = false;
         }
 
+        [JSInvokable]
+        public async Task PlaySoundCallBack(VoiceMail voiceMail)
+        {
+            while (await JsRuntime.InvokeAsync<bool>("IsPlaying", "sound"))
+            {
+                await Task.Delay(10);
+            }
+            var vm = _table.Context.Rows.FirstOrDefault(x => x.Key.SoundKey == voiceMail.SoundKey);
+            if (vm.Key != default)
+            {
+                vm.Key.playStatus = false;
+                _table.TableContext.TableStateHasChanged();
+                var fileName = voiceMail.SoundKey + ".wav";
+                var inputPath = Path.Combine(PathToSave, fileName);
+                if (File.Exists(inputPath))
+                {
+                    File.Delete(inputPath);
+                }
+                VmSoundPath = default;
+                StateHasChanged();
+            }
+        }
+        
         private async Task OnShowArchivedVoiceMails()
         {
             _showArchivedVoiceMails = !_showArchivedVoiceMails;
@@ -706,7 +739,7 @@ namespace PbxHub.Admin.App.Pages.Users
                         .ToList(),
                     "caller_dialed" => (VoiceMails.OrderByDirection(state.SortDirection, o => o.CallerDialed)).ToList(),
                     "entry_date" => (VoiceMails.OrderByDirection(state.SortDirection, o => o.EntryDate)).ToList(),
-                    "new" => (VoiceMails.OrderByDirection(state.SortDirection, o => o.Played)).ToList(),
+                    "new" => (VoiceMails.OrderByDirection(state.SortDirection, o => o.New)).ToList(),
                     "sound_length" => (VoiceMails.OrderByDirection(state.SortDirection, o => o.SoundLength)).ToList(),
                     "archived" => (VoiceMails.OrderByDirection(state.SortDirection, o => o.Archived)).ToList(),
                     "expiration_date" => (VoiceMails.OrderByDirection(state.SortDirection, o => o.Archived)).ToList(),

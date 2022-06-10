@@ -16,9 +16,10 @@ namespace PbxHub.Admin.App.Services
 {
     public interface IVoiceMailsService
     {
-        Task ArchiveVoiceMailAsync(Guid soundKey);
         public Task<PagedResponse<List<VoiceMail>>> GetVoiceMailsAsync(int userId, VoiceMailListParameters param);
+        Task ToggleArchiveVoiceMailAsync(Guid soundKey, VoiceMail voiceMail);
         Task<Response<SoundData>> GetSoundDataAsync(Guid soundKey);
+        Task MarkAsPlayedAsync(Guid soundKey, VoiceMail voiceMail);
     }
 
     public class VoiceMailsService : IVoiceMailsService
@@ -35,11 +36,15 @@ namespace PbxHub.Admin.App.Services
             => await _httpClient.GetJsonAsync<PagedResponse<List<VoiceMail>>>(
                 VoiceMailsEndpoints.GetVoiceMails(userId, param));
 
-        public async Task ArchiveVoiceMailAsync(
-            Guid soundKey)
-            => await _httpClient.PutJsonAsync(VoiceMailsEndpoints.ArchiveVoiceMail(soundKey), soundKey);
+        public async Task ToggleArchiveVoiceMailAsync(
+            Guid soundKey, VoiceMail voiceMail)
+            => await _httpClient.PutJsonAsync(VoiceMailsEndpoints.ToggleArchiveVoiceMail(soundKey), voiceMail);
 
         public async Task<Response<SoundData>> GetSoundDataAsync(Guid soundKey)
             => await _httpClient.GetJsonAsync<Response<SoundData>>(VoiceMailsEndpoints.GetSoundData(soundKey));
+
+        public async Task MarkAsPlayedAsync(
+            Guid soundKey, VoiceMail voiceMail)
+            => await _httpClient.PutJsonAsync(VoiceMailsEndpoints.MarkAsPlayed(soundKey), voiceMail);
     }
 }

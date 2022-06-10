@@ -14,7 +14,7 @@ namespace PbxHubApi.Common.VoiceMailModels
         public string CallerDialed { get; set; }
         public DateTime? LastAccessDate { get; set; }
         public DateTime? ExpirationDate { get; set; }
-        public bool? Played { get; set; }
+        public bool? New { get; set; }
         public bool? Emailed { get; set; }
         public int SoundLength { get; set; }
         public string SoundDuration { get; set; }
@@ -33,7 +33,7 @@ namespace PbxHubApi.Common.VoiceMailModels
                 CallerDialed = callerDialed,
                 LastAccessDate = m.Lastaccessdate,
                 ExpirationDate = m.Expirationdate,
-                Played = m.Played,
+                New = m.Played != true,
                 Emailed = m.Emailed,
                 SoundLength = m.Soundlength,
                 SoundKey = m.Soundkey,

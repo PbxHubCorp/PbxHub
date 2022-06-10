@@ -13,7 +13,7 @@ namespace PbxHub.Common.VoiceMails
         public string CallerDialed { get; set; }
         public string lastAccessDate { get; set; }
         public DateTime ExpirationDate { get; set; }
-        public bool Played { get; set; }
+        public bool New { get; set; }
         public bool Emailed { get; set; }
         public int SoundLength { get; set; }
         public string SoundDuration { get; set; }
