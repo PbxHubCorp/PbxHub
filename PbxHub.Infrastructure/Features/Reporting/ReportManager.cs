@@ -2,11 +2,13 @@
 using System.Net.Mime;
 using MailKit;
 using MailKit.Net.Smtp;
+using Microsoft.EntityFrameworkCore;
 using MimeKit;
 using PbxHub.Infrastructure.Abstraction;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Utilities;
 using PbxHub.Shared;
+using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
 using Serilog;
@@ -30,15 +32,41 @@ public class ReportManager : IReportManager
     {
         _logger.Debug("Exporting report to file");
 
-        var fileName = $"test-foo{DateTime.Now:yyyyddMM_THHmmss}.xlsx";
+        var fileName = $"test-foo{DateTime.Now:yyyyddMM_THHmmss}";
         var contentType = "application/octet-stream";
 
         var dataTable = await GetReportDataAsync(reportGuid);
 
-        //so i will convert this with excelservice and convert to bytes, then return
-        var bytes = await _fileUtility.ExportToExcelAsync(dataTable); //where do i cache this?????
+        var report = await _pbxContext.Reports.AsNoTracking()
+            .FirstOrDefaultAsync(x => x.ReportGuid == reportGuid && x.IsDeleted != true);
+        
+        var reportDto = ReportDto.ToDto(report); //let it throw exception if null
 
-        _pbxContext.ReportFiles.Add(new ReportFile
+        byte[] bytes;
+
+        switch (reportDto.Type)
+        {
+            case ReportType.Excel:
+                bytes = await _fileUtility.ExportToExcelAsync(dataTable);
+                fileName += ".xlsx";
+                break;
+            case ReportType.CSV:
+                bytes = await _fileUtility.ExportToCsvAsync(dataTable);
+                fileName += ".csv";
+                break;
+            case ReportType.Graph:
+                throw new NotImplementedException();
+            default:
+                throw new ArgumentOutOfRangeException();
+        }
+
+        if (bytes.Length == 0)
+        {
+            throw new ArgumentNullException("Empty file bytes");
+        }
+
+
+        await _pbxContext.ReportFiles.AddAsync(new ReportFile
             { Content = bytes, ContentType = contentType, FileName = fileName, ReportGuid = reportGuid });
         await _pbxContext.SaveChangesAsync();
         
@@ -102,7 +130,7 @@ public class ReportManager : IReportManager
         builder.Attachments.Add(fileMetaData.FileName, fileMetaData.Bytes, MimeKit.ContentType.Parse(MediaTypeNames.Application.Octet));
 
         message.Body = builder.ToMessageBody();
-        
+
         using var client = new SmtpClient();
 
         client.ServerCertificateValidationCallback = (s, c, h, e) => true;

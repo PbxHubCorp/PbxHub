@@ -20,6 +20,6 @@ public class ReportProcessingConfiguration : IEntityTypeConfiguration<ReportProc
         builder.Property(x => x.ReportGuid).IsRequired();
         builder.Property(x => x.ProcessingDateTimeUtc).HasDefaultValueSql("getutcdate()");
         builder.Property(x => x.Delivery).IsRequired();
-        builder.Property(x => x.Success).HasDefaultValue(true);
+        builder.Property(x => x.Success);
     }
 }

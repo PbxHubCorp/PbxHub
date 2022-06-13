@@ -15,8 +15,10 @@ using PbxHub.Shared.Utilities.Email;
 using Serilog;
 
 // See https://aka.ms/new-console-template for more information
+Console.ForegroundColor = ConsoleColor.Green;
 Console.WriteLine(ConsoleArt.PbxHub);
 Console.WriteLine(ConsoleArt.HangfireServer);
+Console.ResetColor();
 Console.WriteLine("Starting server...");
 
 using IHost host = Host.CreateDefaultBuilder(args)

@@ -27,9 +27,11 @@ public class EmailReportJob : IEmailReportJob
         _reportManager = reportManager;
     }
 
-    [AutomaticRetry(Attempts = 5, DelaysInSeconds = new[]{120}, OnAttemptsExceeded = AttemptsExceededAction.Fail)]
+    //[DisableConcurrentExecution(120)]
+    [AutomaticRetry(Attempts = 5, DelaysInSeconds = new[]{120}, OnAttemptsExceeded = AttemptsExceededAction.Delete)]
     public async Task InvokeAsync(Guid reportGuid)
     {
+        
         _logger.Information("Starting Email report job for {reportGuid}", reportGuid);
 
         var reportProcessing = new ReportProcessing { ReportGuid = reportGuid, Delivery = (int)Delivery.Email };
@@ -56,7 +58,7 @@ public class EmailReportJob : IEmailReportJob
 
             var lastProcessed = await _pbxContext.ReportProcessing.AsNoTracking()
                 .OrderByDescending(x => x.ProcessingDateTimeUtc)
-                .FirstOrDefaultAsync(x => x.ReportGuid == reportGuid && x.Success);
+                .FirstOrDefaultAsync(x => x.ReportGuid == reportGuid && x.Success == true && x.Delivery != (int)Delivery.Browser);
 
             if (lastProcessed == null || ReportUtilities.CanProcess(reportDto.Schedule, lastProcessed.ProcessingDateTimeUtc))
             {
