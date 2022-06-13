@@ -510,5 +510,37 @@ namespace PbxHubApi.Helpers
             return time.ToString(@"hh\:mm\:ss");
         }
 
+        public static string EncryptData(string textData, string encryptionKey)
+        {
+            RijndaelManaged objrij = new RijndaelManaged();
+            //set the mode for operation of the algorithm   
+            objrij.Mode = CipherMode.CBC;
+            //set the padding mode used in the algorithm.   
+            objrij.Padding = PaddingMode.PKCS7;
+            //set the size, in bits, for the secret key.   
+            objrij.KeySize = 0x80;
+            //set the block size in bits for the cryptographic operation.    
+            objrij.BlockSize = 0x80;
+            //set the symmetric key that is used for encryption & decryption.    
+            var passBytes = Encoding.UTF8.GetBytes(encryptionKey);
+            //set the initialization vector (IV) for the symmetric algorithm    
+            var encryptionKeyBytes = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+            var len = passBytes.Length;
+            if (len > encryptionKeyBytes.Length)
+            {
+                len = encryptionKeyBytes.Length;
+            }
+            Array.Copy(passBytes, encryptionKeyBytes, len);
+
+            objrij.Key = encryptionKeyBytes;
+            objrij.IV = encryptionKeyBytes;
+
+            //Creates a symmetric AES object with the current key and initialization vector IV.    
+            var objTransform = objrij.CreateEncryptor();
+            var textDataByte = Encoding.UTF8.GetBytes(textData);
+            //Final transform the test string.  
+            return Convert.ToBase64String(objTransform.TransformFinalBlock(textDataByte, 0, textDataByte.Length));
+        }
     }
 }

@@ -370,6 +370,13 @@
                                 </MudButton>
                             </MudTooltip>
                         </MudItem>
+                        <MudItem>
+                            <MudTooltip Text="@GetToolTip("Reset Voice Mail Pin")">
+                                <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.LockReset" OnClick="@(OnResetVoiceMailPinHandler)">
+                                    Reset Voice Mail Pin
+                                </MudButton>
+                            </MudTooltip>
+                        </MudItem>
                     </MudGrid>
                 </MudCardActions>
             </MudCard>
@@ -377,7 +384,7 @@
     </MudItem>
     <MudSpacer></MudSpacer>
     <MudItem xs="12">
-        
+
         <audio media-player="audioPlayer" controls="controls" id="sound" src="@VmSoundPath" hidden></audio>
 
         <MudItem>
@@ -435,17 +442,11 @@
                 <MudTd DataLabel="Archive">
                     <MudIconButton Icon="@(context.Archived ? Icons.Material.Outlined.Restore : Icons.Outlined.Delete)" Color="Color.Error" OnClick="@(() => ArchiveVoiceMail(context))" />
                 </MudTd>
-
             </RowTemplate>
 
             <PagerContent>
                 <MudTablePager PageSizeOptions="new int[] {5, 10, 25, 50, 100}" />
             </PagerContent>
         </MudTable>
-
     </MudItem>
 </MudGrid>
-
-@code {
-
-}

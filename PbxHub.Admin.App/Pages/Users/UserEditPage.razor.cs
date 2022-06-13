@@ -707,6 +707,37 @@ namespace PbxHub.Admin.App.Pages.Users
             await _table.ReloadServerData();
         }
 
+        private async Task OnResetVoiceMailPinHandler()
+        {
+            var parameters = new DialogParameters { ["UserId"] = UserModel.userId};
+            var dialog = DialogService.Show<ResetVoiceMailPin>(null, parameters);
+            var result = await dialog.Result;
+
+            if (result.Cancelled)
+            {
+                return;
+            }
+            
+            IsProcessing = true;
+            try
+            {
+                if ((bool)result.Data)
+                {
+                    await Layout.AddNotification("The users voice mail pin was set successfully.", NotificationType.Success);
+                }
+                else
+                {
+                    await Layout.AddNotification("Unable to set the voice mail pin of the user.", NotificationType.Error);
+                }
+            }
+            catch (Exception ex)
+            {
+                await Layout.AddNotification("Failed to set the voice mail pin of the user.", NotificationType.Error);
+                Error.ProcessError(ex);
+            }
+            IsProcessing = false;
+        }
+
         private async Task<TableData<VoiceMail>> ReloadVoiceMails(TableState state)
         {
             try

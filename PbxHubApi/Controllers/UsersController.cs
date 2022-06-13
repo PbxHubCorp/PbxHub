@@ -385,6 +385,15 @@ namespace PbxHubApi.Controllers
         [HttpGet("GetUserState")]
         public async Task<ActionResult<DirectoryUser>> GetUserState(Guid userKey, int extension) =>
             Ok(await _us.GetUserState(userKey, extension));
-        
+
+        [HttpPut("ResetVoiceMailPin/{userId}")]
+        public async Task<ActionResult<Response<bool>>> ResetPin([FromRoute] int userId, [FromBody] int value)
+        {
+            var response = await _us.ResetVoiceMailPin(userId, value);
+
+            if (response.Succeeded) return Ok(response);
+
+            return NotFound(response);
+        }
     }
 }

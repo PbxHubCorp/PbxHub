@@ -1,4 +1,5 @@
 ﻿using PbxHub.Shared;
+using System;
 
 namespace PbxHub.Admin.App.Routes
 {
@@ -29,5 +30,7 @@ namespace PbxHub.Admin.App.Routes
         public static string GetCallForwardingDestinationTypes() =>
              $"{ApiUrlBase}/CallForwardDestinationTypes";
 
+        internal static string ResetVoiceMailPin(int userId) =>
+            $"{ApiUrlBase}/ResetVoiceMailPin/{userId}";
     }
 }

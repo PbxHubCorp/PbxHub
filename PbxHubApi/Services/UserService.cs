@@ -1,20 +1,20 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Linq;
-using System.Collections.Generic;
-using System.Threading.Tasks;
-using PbxHubApi.Helpers;
-using PbxHubApi.Common.SharedModels;
-using PbxHubApi.Common.UserModels;
+using pbxc;
+using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.NumberRouteModels;
 using PbxHubApi.Common.QueueModels;
+using PbxHubApi.Common.SharedModels;
+using PbxHubApi.Common.UserModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
-using System.Net;
-using pbxc;
-using System.ServiceModel;
-using PbxHub.Shared.Wrappers;
+using PbxHubApi.Helpers;
 using Serilog;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.ServiceModel;
+using System.Threading.Tasks;
 using UserState = PbxHubApi.Database.PbxModels.UserState;
 
 namespace PbxHubApi.Services
@@ -45,6 +45,7 @@ namespace PbxHubApi.Services
         Task<Response<List<DirectoryUser>>> GetDirectory(Guid UserKey);
         Task<Response<DirectoryUser>> GetUserState(Guid UserKey, int Extension);
         Task<Response> ToggleDnd(IPAddress pbxIp, Guid UserKey);
+        Task<Response> ResetVoiceMailPin(int userId, int value);
     }
 
     public class UserService : IUserService
@@ -248,7 +249,7 @@ namespace PbxHubApi.Services
                         phoneUser.DefaultDialPlan = dp.DialPlanKey;
                     }
                 }
-
+                
                 _context.PhoneUsers.Add(phoneUser);
                 await _context.SaveChangesAsync();
 
@@ -263,6 +264,9 @@ namespace PbxHubApi.Services
 
                     await _context.SaveChangesAsync();
                 }
+
+                //Set the default voice mail pin 
+                await ResetVoiceMailPin(phoneUser.UserId, phoneUser.Extension);
 
                 //AUTH: Check if auth user has permission to update the auth level this high
                 var loginuser = new LoginUser();
@@ -1224,6 +1228,53 @@ namespace PbxHubApi.Services
                 const string error = "Failed to Get User State!";
                 _logger.Error(e, error);
                 return Response<DirectoryUser>.Failed(error);
+            }
+        }
+
+        public async Task<Response> ResetVoiceMailPin(int userId, int value)
+        {
+            try
+            {
+                var user = await _context.PhoneUsers
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(x => x.UserId == userId);
+                if (user == null) return Response<bool>.Failed("User Not Found");
+                
+                var newPin = value.ToString().Length is >= 4 and <= 6 ? value.ToString() : user.Extension.ToString();
+
+                var clientKey = await _context.Clients
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.ClientId == user.ClientId);
+
+                if (clientKey == null) return Response.Failed("Client Info Not Found");
+
+                var vmVar = await _context.UserVariables
+                    .FirstOrDefaultAsync(x => x.UserId == userId && x.VariableName == "voicemailpin");
+                if (vmVar == null)
+                {
+                    var userPin = new UserVariable
+                    {
+                        UserId = user.UserId,
+                        VariableName = "voicemailpin",
+                        VariableValue = UtilityHelper.EncryptData(newPin, clientKey.LicenseKey.ToString())
+                    };
+                    _context.UserVariables.Add(userPin);
+                }
+                else
+                {
+                    vmVar.VariableValue = UtilityHelper.EncryptData(newPin, clientKey.LicenseKey.ToString());
+                    vmVar.EntryDate = DateTime.UtcNow;
+                    _context.Entry(user).State = EntityState.Modified;
+                }
+
+                await _context.SaveChangesAsync();
+                return Response.Success("VoiceMail Pin Reset");
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed to Reset VoiceMail Pin!";
+                _logger.Error(e, error);
+                return Response.Failed(error);
             }
         }
     }
