@@ -120,7 +120,10 @@ namespace PbxHub.Admin.App.Pages.Users
                     _client = (await ClientsService.GetClientAsync(ClientId)).Data;
                     await GetUsersPerLevel(ClientId);
                     await InitUser();
-                    await InitVoiceMails();
+                    if (IsEditPage)
+                    {
+                        await InitVoiceMails();
+                    }
                 }
                 catch (Exception ex)
                 {
