@@ -120,10 +120,6 @@ namespace PbxHub.Admin.App.Pages.Users
                     _client = (await ClientsService.GetClientAsync(ClientId)).Data;
                     await GetUsersPerLevel(ClientId);
                     await InitUser();
-                    if (IsEditPage)
-                    {
-                        await InitVoiceMails();
-                    }
                 }
                 catch (Exception ex)
                 {
@@ -543,32 +539,7 @@ namespace PbxHub.Admin.App.Pages.Users
                 return "License Type is required!";
             }
         }
-
-        private async Task InitVoiceMails()
-        {
-            if (!IsEditPage)
-            {
-                VoiceMails = new List<VoiceMail>();
-                return;
-            }
-
-            var response = await VoiceMailsService.GetVoiceMailsAsync(Id, new VoiceMailListParameters
-            {
-                PageNumber = 1,
-                PageSize = 10,
-                ShowArchived = _showArchivedVoiceMails,
-                SearchTerm = ""
-            });
-
-            if (!response.Succeeded)
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
-
-            VoiceMails = response.Data;
-            TotalVoices = response.TotalRecords;
-        }
-
+        
         private async Task ArchiveVoiceMail(VoiceMail context)
         {
             IsProcessing = true;
@@ -702,11 +673,6 @@ namespace PbxHub.Admin.App.Pages.Users
         private async Task OnShowArchivedVoiceMails()
         {
             _showArchivedVoiceMails = !_showArchivedVoiceMails;
-            if (_table == null)
-            {
-                await InitVoiceMails();
-            }
-            StateHasChanged();
             await _table.ReloadServerData();
         }
 

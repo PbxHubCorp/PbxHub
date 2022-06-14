@@ -18,7 +18,7 @@ namespace PbxHubApi.Services
     public interface IVoiceMailService
     {
         Task<Response<bool>> ToggleArchiveVoiceMail(Guid soundKey);
-        Task<(List<VoiceMailDto>, int)> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived);
+        Task<Response<(List<VoiceMailDto> Items, int TotalRecords)>> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived);
         Task<Response<SoundData>> GetSoundFile(Guid soundKey);
         Task<Response<bool>> MarkAsPlayed(Guid soundKey);
     }
@@ -36,85 +36,88 @@ namespace PbxHubApi.Services
             _logger = logger.ForContext<VoiceMailService>();
         }
 
-        public async Task<(List<VoiceMailDto>, int)> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived)
+        public async Task<Response<(List<VoiceMailDto> Items, int TotalRecords)>> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived)
         {
-            var list = new List<VoiceMailDto>();
-            int totalCount = 0;
-
-            var phoneUser = await _context.PhoneUsers.FindAsync(userId);
-
-            if (phoneUser == null)
+            try
             {
-                return (null, 0);
-            }
+                var list = new List<VoiceMailDto>();
+                
 
-            var userKey = phoneUser.UserKey;
+                var phoneUser = await _context.PhoneUsers.FindAsync(userId);
 
-            var messages = await _pcontext.Messages
-                .AsNoTracking()
-                .Where(x => x.Userkey == userKey && x.Archived == showArchived)
-                .Skip((pageNumber - 1) * pageSize)
-                .Take(pageSize)
-                .ToListAsync();
-
-            totalCount = _pcontext.Messages.Count(x => x.Userkey == userKey && x.Archived == showArchived);
-
-            if (pageSize > 0)
-            {
-                messages = messages
-                    .Skip((pageNumber - 1) * pageSize)
-                    .Take(pageSize)
-                    .ToList();
-            }
-
-            var callerDialed = "N/A";
-            var callerIdNumber = "NotFound";
-            var callerIdName = "NotFound";
-
-            //Lets Get Some more useful info
-            foreach (var message in messages)
-            {
-                var args = UtilityHelper.ParseSpecialArgs(message.Callinfo);
-                if (args.TryGetValue("cdrid", out var cdrValue))
+                if (phoneUser == null)
                 {
-                    if (int.TryParse(cdrValue, out var cdrId))
-                    {
-                        var cdr = await _context.CallRecords.FirstOrDefaultAsync(x => x.CdrId == cdrId);
-
-                        if (cdr == null) continue;
-
-                        callerIdNumber = cdr.CallerId;
-                        callerDialed = cdr.ToDial;
-
-                        var user2 = await _context.PhoneUsers.FirstOrDefaultAsync(a => a.UserId == cdr.UserId);
-                        if (user2 != null)
-                        {
-                            callerIdName = $"{user2.FirstName} {user2.LastName}";
-                        }
-                        else
-                        {
-                            callerIdName = cdr.CallerIdname;
-                        }
-                    }
+                    return Response<(List<VoiceMailDto> Items, int TotalRecords)>.Failed("User Not Found");
                 }
 
-                var vm = VoiceMailDto.ToDto(message, callerIdNumber, callerIdName, callerDialed);
-                vm.SoundDuration = UtilityHelper.GetTimeFromLength(message.Soundlength);
-                list.Add(vm);
-            }
+                var userKey = phoneUser.UserKey;
 
-            return (list, totalCount);
+                var messages = await _pcontext.Messages
+                    .AsNoTracking()
+                    .Where(x => x.Userkey == userKey && x.Archived == showArchived)
+                    .Skip((pageNumber - 1) * pageSize)
+                    .Take(pageSize)
+                    .ToListAsync();
+
+                var totalCount = _pcontext.Messages.Count(x => x.Userkey == userKey && x.Archived == showArchived);
+                
+                var callerDialed = "N/A";
+                var callerIdNumber = "NotFound";
+                var callerIdName = "NotFound";
+
+                //Lets Get Some more useful info
+                foreach (var message in messages)
+                {
+                    var args = UtilityHelper.ParseSpecialArgs(message.Callinfo);
+                    if (args.TryGetValue("cdrid", out var cdrValue))
+                    {
+                        if (int.TryParse(cdrValue, out var cdrId))
+                        {
+                            var cdr = await _context.CallRecords.FirstOrDefaultAsync(x => x.CdrId == cdrId);
+
+                            if (cdr == null) continue;
+
+                            callerIdNumber = cdr.CallerId;
+                            callerDialed = cdr.ToDial;
+
+                            var user2 = await _context.PhoneUsers.FirstOrDefaultAsync(a => a.UserId == cdr.UserId);
+                            callerIdName = user2 != null ? $"{user2.FirstName} {user2.LastName}" : cdr.CallerIdname;
+                        }
+                    }
+
+                    var vm = VoiceMailDto.ToDto(message, callerIdNumber, callerIdName, callerDialed);
+                    vm.SoundDuration = UtilityHelper.GetTimeFromLength(message.Soundlength);
+                    list.Add(vm);
+                }
+
+                return Response<(List<VoiceMailDto> Items, int TotalRecords)>.Success((list, totalCount),"Voice Mail List Returned Successfully");
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed To Get Voice Mail List!";
+                _logger.Error(e, error);
+                return Response<(List<VoiceMailDto> Items, int TotalRecords)>.Failed(error);
+            }
         }
 
         public async Task<Response<bool>> ToggleArchiveVoiceMail(Guid soundKey)
         {
-            var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
-            if (message == null) return Response<bool>.Failed($"VoiceMail {soundKey} NotFound");
+            try
+            {
+                var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
+                if (message == null) return Response<bool>.Failed($"VoiceMail {soundKey} NotFound");
 
-            message.Archived = !message.Archived;
-            await _pcontext.SaveChangesAsync();
+                message.Archived = !message.Archived;
+                await _pcontext.SaveChangesAsync();
 
-            return Response<bool>.Success(false, $"VoiceMail {soundKey} Archive = {message.Archived}");
+                return Response<bool>.Success(false, $"VoiceMail {soundKey} Archive = {message.Archived}");
+            }
+            catch (Exception e)
+            {
+                var error = $"Failed To Toggle Archive Flag for Voice Mail {soundKey}!";
+                _logger.Error(e, error);
+                return Response<bool>.Failed(error);
+            }
         }
 
         public async Task<Response<SoundData>> GetSoundFile(Guid soundKey)
@@ -172,13 +175,22 @@ namespace PbxHubApi.Services
 
         public async Task<Response<bool>> MarkAsPlayed(Guid soundKey)
         {
-            var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
-            if (message == null) return Response<bool>.Failed($"VoiceMail {soundKey} NotFound");
+            try
+            {
+                var message = await _pcontext.Messages.FirstOrDefaultAsync(x => x.Soundkey == soundKey);
+                if (message == null) return Response<bool>.Failed($"VoiceMail {soundKey} NotFound");
 
-            message.Played = true;
-            await _pcontext.SaveChangesAsync();
+                message.Played = true;
+                await _pcontext.SaveChangesAsync();
 
-            return Response<bool>.Success(false, $"VoiceMail {soundKey} Marked as played");
+                return Response<bool>.Success(false, $"VoiceMail {soundKey} Marked as played");
+            }
+            catch (Exception e)
+            {
+                var error = $"Failed To Mark Voice Mail As played {soundKey}!";
+                _logger.Error(e, error);
+                return Response<bool>.Failed(error);
+            }
         }
     }
 }

@@ -29,19 +29,27 @@ namespace PbxHubApi.Controllers
         }
 
         [HttpGet("{userId}")]
-        public async Task<ActionResult<IEnumerable<VoiceMailDto>>> GetList(
+        public async Task<ActionResult<List<VoiceMailDto>>> GetList(
             [FromRoute] int userId, [FromQuery] VoiceMailListParameters parameters)
         {
-            if (!await _us.PhoneUserExistsById(userId))
+            var response = await _vms.GetVoiceMailList(userId, parameters.PageNumber, parameters.PageSize, parameters.ShowArchived);
+
+            if (response.Succeeded)
             {
-                return NotFound();
+                var result = PaginationHelper.CreatePagedReponse(response.Data.Items,
+                    new PaginationFilter(parameters.PageNumber, parameters.PageSize),
+                    response.Data.TotalRecords, _uris, Request.Path.Value);
+
+                return Ok(result);
             }
 
-            var route = Request.Path.Value;
-            var validPageFilter = new PaginationFilter(parameters.PageNumber, parameters.PageSize);
-            var (pagedData, totalRecords) = await _vms.GetVoiceMailList(userId, validPageFilter.PageNumber, validPageFilter.PageSize, parameters.ShowArchived);
-            var pagedResponse = PaginationHelper.CreatePagedReponse<VoiceMailDto>(pagedData, validPageFilter, totalRecords, _uris, route);
-            return Ok(pagedResponse);
+            var errorResult = new PagedResponse<List<VoiceMailDto>>(default, parameters.PageNumber, parameters.PageSize)
+            {
+                Succeeded = false,
+                Error = response.Error
+            };
+
+            return BadRequest(errorResult);
         }
 
 
@@ -52,7 +60,7 @@ namespace PbxHubApi.Controllers
         /// <param name="voiceMail"></param>
         /// <returns></returns>
         [HttpPut("ToggleArchive/{soundKey}")]
-        public async Task<ActionResult<Response<bool>>> ToggleArchive([FromRoute]Guid soundKey, [FromBody] VoiceMailDto voiceMail)
+        public async Task<ActionResult<Response<bool>>> ToggleArchive([FromRoute] Guid soundKey, [FromBody] VoiceMailDto voiceMail)
         {
             var response = await _vms.ToggleArchiveVoiceMail(soundKey);
 

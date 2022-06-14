@@ -97,7 +97,6 @@ namespace PbxHub.Admin.App.Pages.Users
             try
             {
                 await InitUser();
-                await InitVoiceMails();
             }
             catch (Exception ex)
             {
@@ -184,26 +183,7 @@ namespace PbxHub.Admin.App.Pages.Users
 
             IsProcessing = false;
         }
-
-        private async Task InitVoiceMails()
-        {
-            var response = await VoiceMailsService.GetVoiceMailsAsync(UserId, new VoiceMailListParameters
-            {
-                PageNumber = 1,
-                PageSize = 10,
-                ShowArchived = _showArchivedVoiceMails,
-                SearchTerm = ""
-            });
-
-            if (!response.Succeeded)
-            {
-                await Layout.AddNotification(response.Error, NotificationType.Error);
-            }
-
-            VoiceMails = response.Data;
-            TotalVoices = response.TotalRecords;
-        }
-
+        
         private async Task ArchiveVoiceMail(VoiceMail context)
         {
             IsProcessing = true;
@@ -339,11 +319,6 @@ namespace PbxHub.Admin.App.Pages.Users
         private async Task OnShowArchivedVoiceMails()
         {
             _showArchivedVoiceMails = !_showArchivedVoiceMails;
-            if (_table == null)
-            {
-                await InitVoiceMails();
-            }
-            StateHasChanged();
             await _table.ReloadServerData();
         }
 
