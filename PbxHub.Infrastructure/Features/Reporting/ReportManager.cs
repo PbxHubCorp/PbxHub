@@ -34,9 +34,6 @@ public class ReportManager : IReportManager
     {
         _logger.Debug("Exporting report to file");
 
-        var fileName = $"test-foo{DateTime.Now:yyyyddMM_THHmmss}";
-        var contentType = "application/octet-stream";
-
         var dataTable = await GetReportDataAsync(reportGuid);
 
         var report = await _pbxContext.Reports.AsNoTracking()
@@ -45,6 +42,8 @@ public class ReportManager : IReportManager
         var reportDto = ReportDto.ToDto(report); //let it throw exception if null
 
         byte[] bytes;
+        var fileName = $"{reportDto.ReportName.Trim().Replace(" ", "-")}{DateTime.Now:yyyyddMM_THHmmss}";
+        var contentType = "application/octet-stream";
 
         _logger.Information("Exporting data to file for report {reportGuid}", reportGuid);
 
@@ -57,6 +56,7 @@ public class ReportManager : IReportManager
             case ReportType.CSV:
                 bytes = await _fileUtility.ExportToCsvAsync(dataTable);
                 fileName += ".csv";
+                contentType = "text/csv";
                 break;
             case ReportType.Graph:
                 throw new NotImplementedException();
