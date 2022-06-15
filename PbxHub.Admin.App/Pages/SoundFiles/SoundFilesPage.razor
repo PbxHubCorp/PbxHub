@@ -2,6 +2,7 @@
 @using Microsoft.JSInterop
 @using System.IO
 @using System.Net.Http
+@using System.Net.Http.Headers
 @using PbxHub.Admin.Components.SoundFiles
 @using PbxHub.Common.Sounds
 @using PbxHub.Shared
@@ -13,7 +14,7 @@
 
 <MudGrid>
     <MudItem xs="12" sm="6">
-        <InputFile id="uploadFile" OnChange="@((e) => OnUploadNewFileHandler(e))" hidden />
+        <InputFile id="uploadFile" OnChange="@(OnUploadNewFileHandler)" hidden />
 
         <MudButton HtmlTag="label"
                    Variant="Variant.Outlined"
@@ -61,7 +62,7 @@
     [Inject] private ISoundFilesService SoundFilesService { get; set; }
 
     [Inject] private IToolTipService ToolTipService { get; set; }
-
+    
     [Inject] private NavigationManager Nav { get; set; }
 
     [CascadingParameter]
@@ -114,23 +115,26 @@
     {
         Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/queues/new/");
     }
-
+    
     private async Task OnUploadNewFileHandler(InputFileChangeEventArgs e)
     {
         long maxFileSize = 1024 * 1024 * 15;
         using var content = new MultipartFormDataContent();
-
+        
         var file = e.File;
         var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+        
+        var array = await fileContent.ReadAsByteArrayAsync();
 
-        content.Add(
-            content: fileContent,
-            name: "file",
-            fileName: file.Name);
-
+        var soundData = new SoundData
+        {
+            data = array,
+            length = array.Length
+        };
+        
         try
         {
-            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
+            var response = await SoundFilesService.UploadSoundFileAsync(ClientId, soundData);
 
             if (response.Succeeded)
             {

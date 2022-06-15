@@ -331,12 +331,11 @@
         }
     }
 
-    private async Task UploadOpenFile(MultipartFormDataContent content)
+    private async Task UploadOpenFile(SoundData content)
     {
         IsProcessing = true;
         try
         {
-
             var response = await SoundFilesService.UploadSoundFileAsync(ClientId, content);
 
             if (response.Succeeded)
@@ -365,7 +364,7 @@
         IsProcessing = false;
     }
 
-    private async Task UploadCloseFile(MultipartFormDataContent content)
+    private async Task UploadCloseFile(SoundData content)
     {
         IsProcessing = true;
         try

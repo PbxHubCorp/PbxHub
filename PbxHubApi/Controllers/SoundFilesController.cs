@@ -35,39 +35,45 @@ namespace PbxHubApi.Controllers
         /// Upload the sound file
         /// </summary>
         /// <param name="clientId"></param>
+        /// <param name="soundData"></param>
         /// <returns></returns>
         [Route("Upload/{clientId}")]
         [HttpPost, DisableRequestSizeLimit]
         public async Task<ActionResult<SoundFileDto>> Upload(
-            [FromRoute] int clientId)
+            [FromRoute] int clientId, [FromBody] SoundData soundData)
         {
+
             try
             {
-                var formCollection = await Request.ReadFormAsync();
-                var file = formCollection.Files.First();
 
-                var folderName = Path.Combine("StaticFiles", "Sounds");                
+                var folderName = Path.Combine("StaticFiles", "Sounds");
                 var pathToSave = Path.Combine(Directory.GetCurrentDirectory(), folderName);
                 if (Directory.Exists(pathToSave) == false)
                 {
                     Directory.CreateDirectory(pathToSave);
                 }
+                var inputPath = Path.Combine(pathToSave, "test.wav");
 
-                if (file.Length > 0)
+                using (var stream = new FileStream(inputPath, FileMode.Create))
+                {
+                    stream.Write(soundData.Data);
+                    stream.Close();
+                }
+
+
+                if (soundData.Data.Length > 0)
                 {
                     SoundFileDto sfDto = null;
-                    var fileName = ContentDispositionHeaderValue.Parse(file.ContentDisposition).FileName.Trim('"');
+
+                    var fileName = "test.wav";
+
                     var ext = Path.GetExtension(fileName);
-                    var inputPath = Path.Combine(pathToSave, fileName);
+                    //var inputPath = Path.Combine(pathToSave, fileName);
                     var outputPath = Path.Combine(pathToSave, "result.wav");
                     var resultPath = inputPath;
                     int ret = 0;
 
-                    using (var stream = new FileStream(inputPath, FileMode.Create))
-                    {
-                        file.CopyTo(stream);
-                        stream.Close();
-                    }
+
 
                     string[] VALID_EXTENSIONS = new string[2] { ".wav", ".wave" };
 
@@ -90,15 +96,9 @@ namespace PbxHubApi.Controllers
 
                     if (ret > 0)
                     {
-                        using (var target = new MemoryStream())
-                        using (var fs = new FileStream(resultPath, FileMode.Open, FileAccess.Read))
-                        {
-                            byte[] bytes = new byte[fs.Length];
-                            fs.Read(bytes, 0, (int)fs.Length);
-                            target.Write(bytes, 0, (int)fs.Length);
-                            fs.Close();
-                            sfDto = await _sfs.CreateSoundFile(clientId, fileName, target);
-                        }
+                        var fs = new FileStream(resultPath, FileMode.Open, FileAccess.Read);
+
+                        sfDto = await _sfs.CreateSoundFile(clientId, fileName, fs);
                     }
 
                     System.IO.File.Delete(inputPath);
@@ -193,7 +193,7 @@ namespace PbxHubApi.Controllers
             var soundData = await _sfs.GetSoundData(soundId);
             if (soundData == null)
             {
-                return BadRequest();                
+                return BadRequest();
             }
 
             return File(soundData.Data, "audio/wav", soundFile.SoundFile);

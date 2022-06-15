@@ -8,6 +8,7 @@ using MudBlazor;
 using PbxHub.Common.AutoAttendant;
 using PbxHub.Common.Clients;
 using PbxHub.Common.Shared;
+using PbxHub.Common.Sounds;
 using PbxHub.Common.ToolTip;
 
 namespace PbxHub.Admin.Components.AutoAttendants
@@ -27,9 +28,9 @@ namespace PbxHub.Admin.Components.AutoAttendants
 
         [Parameter] public EventCallback<GreetingType> OnSetGreetingSound { get; set; }
 
-        [Parameter] public EventCallback<MultipartFormDataContent> OnUploadOpenFile { get; set; }
+        [Parameter] public EventCallback<SoundData> OnUploadOpenFile { get; set; }
 
-        [Parameter] public EventCallback<MultipartFormDataContent> OnUploadCloseFile { get; set; }
+        [Parameter] public EventCallback<SoundData> OnUploadCloseFile { get; set; }
 
         [Parameter] public EventCallback OnShowDids { get; set; }
 
@@ -94,12 +95,15 @@ namespace PbxHub.Admin.Components.AutoAttendants
             var file = e.File;
             var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
 
-            content.Add(
-                content: fileContent,
-                name: "file",
-                fileName: file.Name);
+            var array = await fileContent.ReadAsByteArrayAsync();
 
-            await OnUploadOpenFile.InvokeAsync(content);
+            var soundData = new SoundData
+            {
+                data = array,
+                length = array.Length
+            };
+
+            await OnUploadOpenFile.InvokeAsync(soundData);
         }
 
         private async Task OnUploadCloseFileHandler(InputFileChangeEventArgs e)
@@ -110,12 +114,15 @@ namespace PbxHub.Admin.Components.AutoAttendants
             var file = e.File;
             var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
 
-            content.Add(
-                content: fileContent,
-                name: "file",
-                fileName: file.Name);
+            var array = await fileContent.ReadAsByteArrayAsync();
 
-            await OnUploadCloseFile.InvokeAsync(content);
+            var soundData = new SoundData
+            {
+                data = array,
+                length = array.Length
+            };
+
+            await OnUploadCloseFile.InvokeAsync(soundData);
         }
 
         private async Task OnSubmitHandler()
