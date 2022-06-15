@@ -19,6 +19,8 @@ namespace PbxHub.Admin.Components.Users
 
         [Parameter] public EventCallback OnDiscardUser { get; set; }
 
+        [Parameter] public EventCallback OnResetVoiceMailPin { get; set; }
+
         [Inject] public IDialogService DialogService { get; set; }
 
         [Parameter] public List<ToolTip> ToolTips { get; set; }
@@ -60,6 +62,11 @@ namespace PbxHub.Admin.Components.Users
         private async Task OnDiscardHandler()
         {
             await OnDiscardUser.InvokeAsync();
+        }
+
+        private async Task OnResetVoiceMailPinHandler()
+        {
+            await OnResetVoiceMailPin.InvokeAsync();
         }
     }
 }

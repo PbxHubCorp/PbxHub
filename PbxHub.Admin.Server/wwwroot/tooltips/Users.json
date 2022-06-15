@@ -214,5 +214,17 @@
     "category": "Users",
     "name": "Call Forwarding",
     "description": "Determines if Call Forwarding is enabled or not"
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Reset Voice Mail Pin",
+    "description": "Set a new Voice Mail Pin Number."
+  },
+  {
+    "type": "InputField",
+    "category": "Users",
+    "name": "Voice Mail Pin",
+    "description": "Pin Number must be numeric. Must be between 4 and 6 digits long. Preloaded extension number in this field does not reflect current pin."
   }
 ]

@@ -1,6 +1,7 @@
 ﻿@using PbxHub.Admin.App.Dialogs.Users
 @using PbxHub.Admin.Components.Users
 @using PbxHub.Common.Users
+@using PbxHub.Common.VoiceMails
 
 @page "/profile"
 
@@ -17,139 +18,77 @@
                      OnShowDids="ShowDids"
                      OnEditRingTime="EditRingTime"
                      OnSaveUser="SaveUser"
-                     OnDiscardUser="DiscardUser" />
+                     OnDiscardUser="DiscardUser" 
+                     OnResetVoiceMailPin="OnResetVoiceMailPinHandler"/>
+    </MudItem>
+     <MudSpacer></MudSpacer>
+    <MudItem xs="12">
+        
+        <audio media-player="audioPlayer" controls="controls" id="sound" src="@VmSoundPath" hidden></audio>
+
+        <MudItem>
+            <MudText Typo="Typo.h6" Align="Align.Center" Color="Color.Info">Voice Mails</MudText>
+            <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 mb-3 separate-line" />
+        </MudItem>
+        <MudGrid Spacing="6" Justify="Justify.FlexStart">
+            <MudItem>
+                <MudCheckBox T="bool?" Checked="@_showArchivedVoiceMails" CheckedChanged="@(OnShowArchivedVoiceMails)" Label="Show Archived" Color="Color.Primary"></MudCheckBox>
+            </MudItem>
+        </MudGrid>
+
+        <MudTable Dense="true" SortLabel="entry_date" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width: 100%;"
+                  ServerData="@(new Func<TableState, Task<TableData<VoiceMail>>>(ReloadVoiceMails))" @ref="_table">
+
+
+            <HeaderContent>
+                <MudTh><MudTableSortLabel SortLabel="caller_id" T="VoiceMail">Caller ID</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="caller_id_name" T="VoiceMail">Caller Id Name</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="caller_dialed" T="VoiceMail">Caller Dialed</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="entry_date" T="VoiceMail">Entry Date</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="new" T="VoiceMail">New</MudTableSortLabel></MudTh>
+                <MudTh><MudTableSortLabel SortLabel="sound_length" T="VoiceMail">Duration</MudTableSortLabel></MudTh>
+                @if (_showArchivedVoiceMails)
+                {
+                    <MudTh><MudTableSortLabel SortLabel="archived" T="VoiceMail">Archived</MudTableSortLabel></MudTh>
+                    <MudTh><MudTableSortLabel SortLabel="expiration_date" T="VoiceMail">Expiration</MudTableSortLabel></MudTh>
+                }
+                <MudTh>play</MudTh>
+                @if (_showArchivedVoiceMails)
+                {
+                    <MudTh>Un-Archive</MudTh>
+                }
+                else
+                {
+                    <MudTh>Archive</MudTh>
+                }
+            </HeaderContent>
+
+            <RowTemplate>
+                <MudTd DataLabel="Caller Id">@context.CallerId</MudTd>
+                <MudTd DataLabel="Caller Id Name">@context.CallerIdName</MudTd>
+                <MudTd DataLabel="Caller Dialed">@context.CallerDialed</MudTd>
+                <MudTd DataLabel="Entry Date">@context.EntryDate.ToLocalTime().ToString("MM/dd/yy hh:mm:ss tt")</MudTd>
+                <MudTd DataLabel="New">@context.New</MudTd>
+                <MudTd DataLabel="Duration">@context.SoundDuration</MudTd>
+                @if (_showArchivedVoiceMails)
+                {
+                    <MudTd DataLabel="Archived">@context.Archived</MudTd>
+                    <MudTd DataLabel="Expiration">@context.ExpirationDate.ToLocalTime().ToString("MM/dd/yy hh:mm:ss tt")</MudTd>
+                }
+                <MudTd DataLabel="Play">
+                    <MudIconButton Icon="@(context.playStatus ? Icons.Material.Outlined.Stop : Icons.Outlined.PlayArrow)" Color="Color.Info" OnClick="@(() => PlayVoiceMail(context))" />
+                </MudTd>
+                <MudTd DataLabel="Archive">
+                    <MudIconButton Icon="@(context.Archived ? Icons.Material.Outlined.Restore : Icons.Outlined.Delete)" Color="Color.Error" OnClick="@(() => ArchiveVoiceMail(context))" />
+                </MudTd>
+
+            </RowTemplate>
+
+            <PagerContent>
+                <MudTablePager PageSizeOptions="new int[] {5, 10, 25, 50, 100}" />
+            </PagerContent>
+        </MudTable>
+
     </MudItem>
 </MudGrid>
 
-@code {
-    [Inject] private IUsersService UsersService { get; set; }
-
-    [Inject] private IToolTipService ToolTipService { get; set; }
-
-    [Inject] private IDialogService DialogService { get; set; }
-
-    [Inject] private NavigationManager Nav { get; set; }
-
-    [CascadingParameter] public MainLayout Layout { get; set; }
-
-    [CascadingParameter] public Error Error { get; set; }
-
-    private int UserId { get; set; }
-    private User User { get; set; }
-    private bool IsProcessing { get; set; }
-    private List<ToolTip> ToolTips { get; set; }
-
-    protected override void OnInitialized()
-    {
-        IsProcessing = true;
-        UserId = Layout.UserId;
-        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await LoadDataAsync();
-            IsProcessing = false;
-            StateHasChanged();
-        }
-
-        await base.OnAfterRenderAsync(firstRender);
-    }
-
-    private async Task LoadDataAsync()
-    {
-        try
-        {
-            await InitUser();
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-    }
-
-    private async Task InitUser()
-    {
-        var response = await UsersService.GetUserAsync(UserId);
-
-        if (!response.Succeeded)
-        {
-            User = new User();
-            await Layout.AddNotification(response.Error, NotificationType.Error);
-        }
-        else
-        {
-            User = response.Data;
-        }
-
-        if (User.licenseType == null)
-        {
-            User.licenseType = new LicenseType();
-        }
-    }
-
-    private void ShowDids()
-    {
-        var parameters = new DialogParameters { ["Dids"] = User.didList == null ? new List<Did>() : User.didList };
-        DialogService.Show<ShowDidsDlg>(null, parameters);
-    }
-
-    private async Task EditRingTime()
-    {
-        var parameters = new DialogParameters { ["RingTime"] = User.ringTime };
-        var dialog = DialogService.Show<EditRingTimeDlg>(null, parameters);
-        var result = await dialog.Result;
-
-        if (result.Cancelled)
-        {
-            return;
-        }
-
-        User.ringTime = (int)result.Data;
-        StateHasChanged();
-    }
-
-    private async Task SaveUser(User user)
-    {
-        IsProcessing = true;
-        try
-        {
-            var response = await UsersService.UpdateUserAsync(UserId, user);
-
-            if (response.Succeeded)
-            {
-                User = response.Data;
-                StateHasChanged();
-            }
-
-            await Layout.AddNotification(
-                response.Succeeded ? response.Message : response.Error,
-                response.Succeeded ? NotificationType.Success : NotificationType.Error);
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("Failed to save the user.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-
-    private async Task DiscardUser()
-    {
-        IsProcessing = true;
-        try
-        {
-            await InitUser();
-            StateHasChanged();
-        }
-        catch (Exception ex)
-        {
-            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
-            Error.ProcessError(ex);
-        }
-        IsProcessing = false;
-    }
-}

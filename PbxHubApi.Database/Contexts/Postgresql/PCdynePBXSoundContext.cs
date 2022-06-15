@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System;
+using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using PbxHubApi.Database.PbxSoundModels;
 
 namespace PbxHubApi.Database.Contexts.Postgresql
@@ -14,21 +17,28 @@ namespace PbxHubApi.Database.Contexts.Postgresql
         {
         }
 
+        public virtual DbSet<Message> Messages { get; set; }
         public virtual DbSet<SoundFile> SoundFiles { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder.UseNpgsql("User ID=postgres;Password=dev1121!;Host=localhost;Port=5432;Database=CdynePBXSound;Pooling=true;");
+                optionsBuilder.UseNpgsql("Host=postgresdev;Username=sounduser;Password=sounduser1234;Database=CdynePBXSound");
             }
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.HasAnnotation("Relational:Collation", "SQL_Latin1_General_CP1_CI_AS");
+            modelBuilder.Entity<Message>(entity =>
+            {
+                entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+            });
 
-            modelBuilder.Entity<SoundFile>();
+            modelBuilder.Entity<SoundFile>(entity =>
+            {
+                entity.Property(e => e.Id).UseIdentityAlwaysColumn();
+            });
 
             OnModelCreatingPartial(modelBuilder);
         }
