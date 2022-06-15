@@ -1,0 +1,112 @@
+﻿@using PbxHub.Admin.Components.Users
+@using System.Linq.Expressions
+<MudDialog>
+    <TitleContent>
+        <MudText Typo="Typo.h6" Align="Align.Center">New Pin Number</MudText>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </TitleContent>
+
+    <DialogContent>
+        <MudItem xs="12" sm="6" md="6">
+            <MudTooltip Text="@GetToolTip("Voice Mail Pin")">
+                <MudTextField @bind-Value="@NewPin"
+                              Label="Voice Mail Pin"
+                              Margin="Margin.Dense"
+                              Variant="Variant.Outlined"
+                              Required="true"
+                              RequiredError="VoiceMail Pin is required!"
+                              InputType="InputType.Number"
+                              Validation="@(new Func<string, string>(ValidatePin))" />
+            </MudTooltip>
+        </MudItem>
+        <MudDivider DividerType="DividerType.FullWidth" Class="mt-3 separate-line" />
+    </DialogContent>
+
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="OnSubmitHandler" Disabled="!Submit">
+            Submit
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Cancel" OnClick="OnCancelHandler">
+            Cancel
+        </MudButton>
+    </DialogActions>
+</MudDialog>
+
+
+@code {
+    [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IUsersService UserService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
+
+    [Parameter] public int UserId { get; set; }
+
+    [Parameter]
+    public string NewPin { get; set; } = "";
+
+    [CascadingParameter] public MudDialogInstance MudDialog { get; set; }
+
+    private List<ToolTip> ToolTips { get; set; } = new List<ToolTip>();
+    private bool Submit { get; set; }
+
+
+    protected override void OnParametersSet()
+    {
+        ToolTips = (ToolTipService.GetToolTipsByCategory("Users")).ToList();
+    }
+
+    private async Task OnSubmitHandler()
+    {
+        try
+        {
+            if (int.TryParse(NewPin, out var pin))
+            {
+                var response = await UserService.ResetVoiceMailPinAsync(UserId, pin);
+                MudDialog.Close(response.Succeeded ? DialogResult.Ok(true) : DialogResult.Ok(false));
+                return;
+            }
+        
+            await DialogService.ShowMessageBox(
+                "Input Error",
+                "Invalid Input",
+                yesText: "Ok");
+        }
+        catch
+        {
+            MudDialog.Close(DialogResult.Ok(false));
+        }
+    }
+
+    private void OnCancelHandler()
+    {
+        MudDialog.Cancel();
+    }
+
+    private string ValidatePin(string input)
+    {
+        if (input.Length is < 4 or > 6) return "Length Must be between 4 and 6 digits!";
+
+        Submit = true;
+        return null;
+    }
+
+    private string GetToolTip(string name)
+    {
+        if (ToolTips == null)
+        {
+            return string.Empty;
+        }
+
+        var tooltip = ToolTips.Find(x => x.name.ToLower() == name.ToLower());
+
+        if (tooltip == null)
+        {
+            return string.Empty;
+        }
+        else
+        {
+            return tooltip.description;
+        }
+    }
+}

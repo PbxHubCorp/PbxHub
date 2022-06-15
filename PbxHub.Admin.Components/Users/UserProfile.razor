@@ -131,6 +131,13 @@ else
                     </MudButton>
                 </MudTooltip>
             </MudItem>
+            <MudItem>
+                <MudTooltip Text="@GetToolTip("Reset Voice Mail Pin")">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.LockReset" OnClick="@(OnResetVoiceMailPinHandler)">
+                        Reset Voice Mail Pin
+                    </MudButton>
+                </MudTooltip>
+            </MudItem>
         </MudGrid>
     </MudCardActions>
 </MudCard>

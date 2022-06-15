@@ -208,7 +208,7 @@ namespace PbxHubApi.Services
             {
                 var sd = new SoundData
                 {
-                    Length = sf.SoundLength.Value
+                    Length = sf.SoundLength
                 };
 
                 if (sd.Length > 0)

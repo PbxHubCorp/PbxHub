@@ -3,7 +3,6 @@
 @using PbxHub.Common.CallFlows
 
 @page "/{ClientId:int}/callflows/{Id:int}"
-@page "/{ClientId:int}/callflows/new"
 
 @attribute [Authorize(Roles = "Administrator, CustomerService, CustomerAdmin")]
 
@@ -54,7 +53,6 @@
 
     [Parameter] public int ClientId { get; set; }
 
-    private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
     private CallFlow CallFlowModel { get; set; }
     private DeleteMessageBox MBox { get; set; }
@@ -85,9 +83,7 @@
         IsProcessing = true;
         try
         {
-            var response = IsEditPage
-                ? await CallFlowsService.GetCallFlowAsync(Id)
-                : await CallFlowsService.GetTemplateCallFlowAsync(ClientId);
+            var response = await CallFlowsService.GetCallFlowAsync(Id);
 
             if (response.Succeeded)
             {
@@ -128,22 +124,12 @@
         IsProcessing = true;
         try
         {
-            var response = IsEditPage
-                ? await CallFlowsService.UpdateCallFlowAsync(Id, CallFlowModel)
-                : await CallFlowsService.CreateCallFlowAsync(ClientId, CallFlowModel);
+            var response = await CallFlowsService.UpdateCallFlowAsync(Id, CallFlowModel);
 
             if (response.Succeeded)
             {
                 CallFlowModel = response.Data;
-
-                if (IsEditPage)
-                {
-                    StateHasChanged();
-                }
-                else
-                {
-                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
-                }
+                StateHasChanged();
             }
 
             await Layout.AddNotification(
@@ -160,6 +146,7 @@
 
     private async Task EditExtension(Extension extension)
     {
+        
         var parameters = new DialogParameters { ["ExtensionName"] = extension != null ? extension.name : null };
         var dialog = DialogService.Show<EditExtensionDlg>(null, parameters);
         var result = await dialog.Result;
@@ -173,18 +160,20 @@
         IsProcessing = true;
         try
         {
-            Extension newExtesnion = new Extension
+            var newExtension = new Extension
             {
                 name = (string)result.Data
             };
 
-            List<Extension> extensions = new List<Extension>();
-            extensions.Add(extension);
-            extensions.Add(newExtesnion);
+            var extensions = new List<Extension>
+            {
+                extension,
+                newExtension
+            };
 
             var response = extension != null
                 ? await CallFlowsService.UpdateExtensionsAsync(Id, extensions)
-                : await CallFlowsService.CreateExtensionAsync(Id, newExtesnion);
+                : await CallFlowsService.CreateExtensionAsync(Id, newExtension);
 
             if (response.Succeeded)
             {
@@ -207,7 +196,7 @@
     private async Task DeleteExtension(Extension extension)
     {
         MessageText = $"Are you sure you want to remove this extension \"{extension.name}\"?";
-        bool? result = await MBox.Show();
+        var result = await MBox.Show();
         if (result == null)
         {
             return;
@@ -241,7 +230,7 @@
     private async Task DeleteStep(Step step)
     {
         MessageText = $"Are you sure you want to remove this step \"{step.applicationName}\"?";
-        bool? result = await MBox.Show();
+        var result = await MBox.Show();
         if (result == null)
         {
             return;

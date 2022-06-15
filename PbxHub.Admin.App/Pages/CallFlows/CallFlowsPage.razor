@@ -1,4 +1,5 @@
-﻿@using PbxHub.Admin.Components.CallFlows
+﻿@using PbxHub.Admin.App.Dialogs.CallFlows
+@using PbxHub.Admin.Components.CallFlows
 @using PbxHub.Common.CallFlows
 @using PbxHub.Shared
 
@@ -12,7 +13,7 @@
                    Class="border-2"
                    Color="Color.Info"
                    StartIcon="@Icons.Material.Outlined.Add"
-                   OnClick="GotoNewURL">
+                   OnClick="CreateNewCallFlow">
             New Call Flow
         </MudButton>
     </MudItem>
@@ -42,6 +43,8 @@
     [Inject] private ICallFlowsService CallFlowsService { get; set; }
 
     [Inject] private IToolTipService ToolTipService { get; set; }
+
+    [Inject] private IDialogService DialogService { get; set; }
 
     [Inject] private NavigationManager Nav { get; set; }
 
@@ -87,9 +90,43 @@
         IsProcessing = false;
     }
 
-    private void GotoNewURL()
+    private async Task CreateNewCallFlow()
     {
-        Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/new");
+        try
+        {
+            var response = await CallFlowsService.GetTemplateCallFlowAsync(ClientId);
+
+            if (response.Succeeded)
+            {
+                var callFlow = response.Data;
+                var parameters = new DialogParameters { ["CallFlowModel"] = callFlow };
+                var dialog = DialogService.Show<EditNameDlg>(null, parameters);
+                var result = await dialog.Result;
+
+                if (result.Cancelled)
+                {
+                    return;
+                }
+
+                var CallFlowModel = (CallFlow)result.Data;
+                response = await CallFlowsService.CreateCallFlowAsync(ClientId, CallFlowModel);
+
+                if (response.Succeeded)
+                {
+                    CallFlowModel = response.Data;
+                    Nav.NavigateTo($"{Nav.BaseUri}{ClientId}/callflows/{CallFlowModel.id}");
+                }
+
+                await Layout.AddNotification(
+                    response.Succeeded ? response.Message : response.Error,
+                    response.Succeeded ? NotificationType.Success : NotificationType.Error);
+            }        
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("Failed to create the call flow.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
     }
 
     private void EditCallFlow(CallFlow callFlow)

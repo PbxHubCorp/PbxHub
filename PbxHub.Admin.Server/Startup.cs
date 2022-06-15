@@ -128,6 +128,9 @@ namespace PbxHub.Admin.Server
             serviceCollection
                 .AddScoped<IToolTipService, ToolTipService>();
 
+            serviceCollection
+                .AddScoped<IVoiceMailsService, VoiceMailsService>();
+
             return serviceCollection;
         }
     }

@@ -36,6 +36,7 @@ namespace PbxHub.Admin.App.Services
         public Task<PagedResponse<List<Queue>>> GetQueuesAsync(
             int userId, ListParameters param);
         public Task<Response<List<DestinationType>>> GetCallForwardDestinationTypes();
+        public Task<Response> ResetVoiceMailPinAsync(int userId, int newPin);
     }
 
     public class UsersService : IUsersService
@@ -90,5 +91,8 @@ namespace PbxHub.Admin.App.Services
         public async Task<Response<List<DestinationType>>> GetCallForwardDestinationTypes() =>
             await _httpClient.GetJsonAsync<Response<List<DestinationType>>>(
                 UsersEndpoints.GetCallForwardingDestinationTypes());
+
+        public async Task<Response> ResetVoiceMailPinAsync(int userId, int newPin) =>
+            await _httpClient.PutJsonAsync<Response>(UsersEndpoints.ResetVoiceMailPin(userId), newPin);
     }
 }

@@ -8,6 +8,7 @@ using PbxHubApi.Database.PbxModels;
 using System.Threading.Tasks;
 using PbxHubApi.Database.Contexts.SqlServer;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 
@@ -387,6 +388,28 @@ namespace PbxHubApi.Helpers
             return output;
         }
 
+        public static short[] ConvertSoundData(byte[] data)
+        {
+            IntPtr heapSound = Marshal.AllocHGlobal(data.Length);
+            short[] output = ConvertSoundData(data, heapSound);
+            Marshal.FreeHGlobal(heapSound);
+            return output;
+
+        }
+
+        public static short[] ConvertSoundData(byte[] data, IntPtr soundHeap)
+        {
+            int shorts = data.Length / 2;
+            //Copy sound to unmanaged space
+            Marshal.Copy(data, 0, soundHeap, data.Length);
+            //Create byte array with enough space to hold data
+            short[] output = new short[shorts];
+            //Copy sound data from unmanaged space into byte array
+            Marshal.Copy(soundHeap, output, 0, shorts);
+            //Free the unmanaged space
+            return output;
+        }
+
         /// <summary>
         /// Mixes two PCM 16-bit streams together.  The length must be equal.  Suggested to be 160 bytes (20ms of 8k 16bit mono)
         /// </summary>
@@ -473,6 +496,51 @@ namespace PbxHubApi.Helpers
             objrij.IV = encryptionKeyBytes;
             var textByte = objrij.CreateDecryptor().TransformFinalBlock(encryptedTextByte, 0, encryptedTextByte.Length);
             return Encoding.UTF8.GetString(textByte);  //it will return readable string  
+        }
+
+        /// <summary>
+        /// Only works if the sample tate is 8000 with Sample Times block align 16000
+        /// </summary>
+        /// <param name="length"></param>
+        /// <returns></returns>
+        public static string GetTimeFromLength(int length)
+        {
+            var seconds = length / 16000;
+            var time = TimeSpan.FromSeconds(seconds);
+            return time.ToString(@"hh\:mm\:ss");
+        }
+
+        public static string EncryptData(string textData, string encryptionKey)
+        {
+            RijndaelManaged objrij = new RijndaelManaged();
+            //set the mode for operation of the algorithm   
+            objrij.Mode = CipherMode.CBC;
+            //set the padding mode used in the algorithm.   
+            objrij.Padding = PaddingMode.PKCS7;
+            //set the size, in bits, for the secret key.   
+            objrij.KeySize = 0x80;
+            //set the block size in bits for the cryptographic operation.    
+            objrij.BlockSize = 0x80;
+            //set the symmetric key that is used for encryption & decryption.    
+            var passBytes = Encoding.UTF8.GetBytes(encryptionKey);
+            //set the initialization vector (IV) for the symmetric algorithm    
+            var encryptionKeyBytes = new byte[] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+            var len = passBytes.Length;
+            if (len > encryptionKeyBytes.Length)
+            {
+                len = encryptionKeyBytes.Length;
+            }
+            Array.Copy(passBytes, encryptionKeyBytes, len);
+
+            objrij.Key = encryptionKeyBytes;
+            objrij.IV = encryptionKeyBytes;
+
+            //Creates a symmetric AES object with the current key and initialization vector IV.    
+            var objTransform = objrij.CreateEncryptor();
+            var textDataByte = Encoding.UTF8.GetBytes(textData);
+            //Final transform the test string.  
+            return Convert.ToBase64String(objTransform.TransformFinalBlock(textDataByte, 0, textDataByte.Length));
         }
     }
 }
