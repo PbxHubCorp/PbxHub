@@ -26,7 +26,7 @@
             <MudTd>@context.CreateDateTimeUtc.ToLocalTime()</MudTd>
             <MudTd Class="action">
                 <MudTooltip Text="Download">
-                    <MudIconButton Icon="@(!_isDownloading ? Icons.Material.Outlined.Download : Icons.Filled.Downloading)" Size="Size.Small" Color="Color.Tertiary" OnClick="@(() => OnDownload(context))"/>
+                    <MudIconButton Icon="@Icons.Material.Outlined.Download" Size="Size.Small" Color="Color.Tertiary" OnClick="@(() => OnDownload(context))"/>
                 </MudTooltip>
             </MudTd>
         </RowTemplate>

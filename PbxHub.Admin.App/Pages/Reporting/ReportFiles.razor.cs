@@ -19,7 +19,6 @@ public partial class ReportFiles
     private bool _isLoading = true;
     private MudTable<ReportFileInfo> _table;
     private bool _isTableLoading;
-    private bool _isDownloading;
 
     protected override void OnInitialized()
     {
@@ -57,7 +56,6 @@ public partial class ReportFiles
         catch (Exception e)
         {
             _snackBar.Add("Unable to get report files.", Severity.Error);
-            //Error.ProcessError(e);
         }
             
         _isTableLoading = false;
@@ -69,9 +67,7 @@ public partial class ReportFiles
     {
         try
         {
-            _isDownloading = true;
-            StateHasChanged();
-            await Task.Delay(3000);
+            
             var response = await ReportingService.DownloadReportAsync(context.ReportGuid);
             if (!response.Succeeded) throw new Exception();
 
@@ -83,10 +79,6 @@ public partial class ReportFiles
         catch (Exception e)
         {
             _snackBar.Add("Failed to download file", Severity.Error);
-            Console.WriteLine(e);
-
         }
-        _isDownloading = false;
-        StateHasChanged();
     }
 }
