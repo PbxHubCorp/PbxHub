@@ -24,8 +24,4 @@
     <ProjectReference Include="..\PbxHubApi.Common\PbxHubApi.Common.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Hangfire\" />
-  </ItemGroup>
-
 </Project>

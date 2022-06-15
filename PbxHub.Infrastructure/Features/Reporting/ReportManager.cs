@@ -1,9 +1,11 @@
 ﻿using System.Data;
 using System.Net.Mime;
+using DocumentFormat.OpenXml.Bibliography;
 using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.EntityFrameworkCore;
 using MimeKit;
+using MimeKit.Encodings;
 using PbxHub.Infrastructure.Abstraction;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Utilities;
@@ -23,7 +25,7 @@ public class ReportManager : IReportManager
 
     public ReportManager(Serilog.ILogger logger, SCdynePBXContext pbxContext, IFileUtilityService fileUtility)
     {
-        _logger = logger;
+        _logger = logger.ForContext<ReportManager>();
         _pbxContext = pbxContext;
         _fileUtility = fileUtility;
     }
@@ -43,6 +45,8 @@ public class ReportManager : IReportManager
         var reportDto = ReportDto.ToDto(report); //let it throw exception if null
 
         byte[] bytes;
+
+        _logger.Information("Exporting data to file for report {reportGuid}", reportGuid);
 
         switch (reportDto.Type)
         {
@@ -75,42 +79,20 @@ public class ReportManager : IReportManager
     
     public async Task<DataTable> GetReportDataAsync(Guid reportGuid)
     {
-        _logger.Debug("Fetching report data");
-        //here you would go get the report filters
+        _logger.Information("Fetching report data for {reportGuid}", reportGuid);
+        //here you would go get the report filters or pass guid to report factory that would create report
 
         //mockdata for now until there are some reports to pull or how to pull...
-        var queueCdrs = new Foo[]
+        var data = new Foo[]
         {
             new() { CdrDetailId = 101, CdrId = 2, ParentCdrId = 1, QueueId = 1, SegmentStarted = "6-2022" },
             new() { CdrDetailId = 102, CdrId = 4, ParentCdrId = 3, QueueId = 1, SegmentStarted = "6-2022" },
             new() { CdrDetailId = 103, CdrId = 6, ParentCdrId = 5, QueueId = 1, SegmentStarted = "7-2022" }
         };
 
-        //var report = await _pbxContext.Reports.AsNoTracking()
-        //    .FirstAsync(x => x.ReportGuid == reportGuid);
+        var dataTable = DataTableUtils.CreateDataTable(data);
 
-        //var reportDto = ReportDto.ToDto(report);
-
-        //var queues = await _pbxContext.Pbxqueues.AsNoTracking()
-        //    .Where(x => x.ClientId == reportDto.ClientId)
-        //    .ToListAsync();
-
-        //var bom = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        //var rangeEnd = bom.AddMonths(1);
-
-        //var queueCdrs = await _pbxContext.CdrDetails.AsNoTracking()
-        //    .Where(cdrd =>
-        //        queues.Any(q =>
-        //            q.QueueId == cdrd.QueueId && cdrd.SegmentStarted >= bom && cdrd.SegmentStarted < rangeEnd) &&
-        //        cdrd.ParentCdrId == null && cdrd.QueueId != null
-        //        && cdrd.SegmentStarted.HasValue)
-        //    .Select(x => new { x.CdrDetailId, x.CdrId, x.ParentCdrId, x.QueueId, SegmentStarted = x.SegmentStarted.Value })
-        //    .Select(x => new { x.CdrDetailId, x.CdrId, x.ParentCdrId, x.QueueId, SegmentStarted = $"{x.SegmentStarted.Month:MMM}-{x.SegmentStarted.Year}" })
-        //    .ToListAsync();
-
-        var dataTable = DataTableUtils.CreateDataTable(queueCdrs);
-        
-        await Task.CompletedTask;
+        _logger.Debug("Returning datatable for report: {reportGuid}", reportGuid);
 
         return dataTable;
     }
@@ -148,7 +130,6 @@ public class ReportManager : IReportManager
 
         await client.DisconnectAsync(true);
     }
-
 }
 
 public class Foo //todo: remove after testing

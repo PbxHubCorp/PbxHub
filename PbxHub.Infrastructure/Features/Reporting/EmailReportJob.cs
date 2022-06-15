@@ -14,7 +14,9 @@ public interface IEmailReportJob : IJob
     Task InvokeAsync(Guid reportGuid);
 }
 
-public class EmailReportJob : IEmailReportJob
+[DisableConcurrentExecution(30)]
+[AutomaticRetry(Attempts = 5, DelaysInSeconds = new[]{120}, OnAttemptsExceeded = AttemptsExceededAction.Delete)]
+public class EmailReportJob : JobBase, IEmailReportJob
 {
     private readonly ILogger _logger;
     private readonly SCdynePBXContext _pbxContext;
@@ -26,9 +28,7 @@ public class EmailReportJob : IEmailReportJob
         _pbxContext = pbxContext;
         _reportManager = reportManager;
     }
-
-    //[DisableConcurrentExecution(120)]
-    [AutomaticRetry(Attempts = 5, DelaysInSeconds = new[]{120}, OnAttemptsExceeded = AttemptsExceededAction.Delete)]
+    
     public async Task InvokeAsync(Guid reportGuid)
     {
         
@@ -60,7 +60,7 @@ public class EmailReportJob : IEmailReportJob
                 .OrderByDescending(x => x.ProcessingDateTimeUtc)
                 .FirstOrDefaultAsync(x => x.ReportGuid == reportGuid && x.Success == true && x.Delivery != (int)Delivery.Browser);
 
-            if (lastProcessed == null || ReportUtilities.CanProcess(reportDto.Schedule, lastProcessed.ProcessingDateTimeUtc))
+            if (lastProcessed == null || ReportUtilities.CanProcess(reportDto.Schedule, lastProcessed.ProcessingDateTimeUtc) || JobWasManuallyTriggered(reportGuid.ToString()))
             {
                 var fileMetaData = await _reportManager.ExportReportToFileAsync(reportGuid);
 
@@ -70,7 +70,10 @@ public class EmailReportJob : IEmailReportJob
 
                 await _pbxContext.ReportProcessing.AddAsync(reportProcessing);
                 await _pbxContext.SaveChangesAsync();
+                return;
             }
+
+            _logger.Warning("Report not ready to process {reportGuid}", reportGuid);
         }
         catch (Exception e)
         {
