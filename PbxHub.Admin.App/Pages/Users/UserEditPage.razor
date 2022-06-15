@@ -338,42 +338,42 @@ else
         <MudGrid Spacing="6" Justify="Justify.Center">
             <MudItem>
                 <MudTooltip Text="@GetToolTip("View Queues")">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Queue" OnClick="@(() => OnViewQueuesHandler())">
+                    <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Queue" OnClick="@(() => OnViewQueuesHandler())">
                         View Queues
                     </MudButton>
                 </MudTooltip>
             </MudItem>
             <MudItem>
                 <MudTooltip Text="@GetToolTip("Submit Changes")">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
+                    <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSaveHandler())">
                         Submit Changes
                     </MudButton>
                 </MudTooltip>
             </MudItem>
             <MudItem>
                 <MudTooltip Text="@GetToolTip("Discard Changes")">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                    <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
                         Discard Changes
                     </MudButton>
                 </MudTooltip>
             </MudItem>
             <MudItem>
                 <MudTooltip Text="@GetToolTip("Set Password")">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Security" OnClick="@(() => OnEditUserPwdHandler())">
+                    <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Security" OnClick="@(() => OnEditUserPwdHandler())">
                         Set Password
                     </MudButton>
                 </MudTooltip>
             </MudItem>
             <MudItem>
                 <MudTooltip Text="@GetToolTip("Send Welcome Email")">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Send" OnClick="@(() => OnSendMailHandler())">
+                    <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Success" StartIcon="@Icons.Material.Outlined.Send" OnClick="@(() => OnSendMailHandler())">
                         Send Welcome Email
                     </MudButton>
                 </MudTooltip>
             </MudItem>
             <MudItem>
                 <MudTooltip Text="@GetToolTip("Reset Voice Mail Pin")">
-                    <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.LockReset" OnClick="@(OnResetVoiceMailPinHandler)">
+                    <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Info" StartIcon="@Icons.Material.Outlined.LockReset" OnClick="@(OnResetVoiceMailPinHandler)">
                         Reset Voice Mail Pin
                     </MudButton>
                 </MudTooltip>
