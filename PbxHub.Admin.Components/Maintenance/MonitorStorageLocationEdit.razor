@@ -90,14 +90,14 @@
             <MudGrid Spacing="6" Justify="Justify.Center">
                 <MudItem>
                     <MudTooltip Text="@GetToolTip("Submit Changes")">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
+                        <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Warning" StartIcon="@Icons.Material.Outlined.Save" OnClick="@(() => OnSubmitHandler())">
                             Submit Changes
                         </MudButton>
                     </MudTooltip>
                 </MudItem>
                 <MudItem>
                     <MudTooltip Text="@GetToolTip("Discard Changes")">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
+                        <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Error" StartIcon="@Icons.Material.Outlined.Clear" OnClick="@(() => OnDiscardHandler())">
                             Discard Changes
                         </MudButton>
                     </MudTooltip>

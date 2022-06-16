@@ -21,7 +21,7 @@
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudTooltip Text="@GetToolTip("NewStep")">
-                            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnNewStepHandler(ex.name))">
+                            <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnNewStepHandler(ex.name))">
                                 New Step
                             </MudButton>
                         </MudTooltip>
@@ -87,7 +87,7 @@
                 <MudGrid Justify="Justify.Center">
                     <MudItem xs="12">
                         <MudTooltip Text="@GetToolTip("NewFlow")">
-                            <MudButton Variant="Variant.Outlined" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditExtensionHandler(null))">
+                            <MudButton Variant="Variant.Outlined" Class="border-2" Color="Color.Info" StartIcon="@Icons.Material.Outlined.Add" OnClick="@(() => OnEditExtensionHandler(null))">
                                 New Flow
                             </MudButton>
                         </MudTooltip>
