@@ -1,16 +1,19 @@
-﻿function BlazorDownloadFile(filename, contentType, content) {
-    const data = base64DecToArr(content);
-    const file = new File([data], filename, { type: contentType });
-    const exportUrl = URL.createObjectURL(file);
-    const a = document.createElement("a");
-    document.body.appendChild(a);
-    a.href = exportUrl;
-    a.download = filename;
-    a.target = "_self";
-    a.click();
+﻿async function BlazorDownloadFile(filename, contentType, content) {
+    const arrayBuffer = await content.arrayBuffer();
+    const blob = new Blob([arrayBuffer]);
+    const url = URL.createObjectURL(blob);
 
-    URL.revokeObjectURL(exportUrl);
-    a.remove();
+    triggerFileDownload(filename, url);
+
+    URL.revokeObjectURL(url);
+}
+
+function triggerFileDownload(fileName, url) {
+    var anchorElement = document.createElement('a');
+    anchorElement.href = url;
+    anchorElement.download = fileName ?? '';
+    anchorElement.click();
+    anchorElement.remove();
 }
 
 function b64ToUint6(nChr) {

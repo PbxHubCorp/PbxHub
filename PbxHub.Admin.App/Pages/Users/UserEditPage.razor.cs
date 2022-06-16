@@ -539,7 +539,7 @@ namespace PbxHub.Admin.App.Pages.Users
                 return "License Type is required!";
             }
         }
-        
+
         private async Task ArchiveVoiceMail(VoiceMail context)
         {
             IsProcessing = true;
@@ -574,7 +574,7 @@ namespace PbxHub.Admin.App.Pages.Users
                 Error.ProcessError(ex);
             }
         }
-        
+
         private async Task PlayVoiceMail(VoiceMail voiceMail)
         {
             IsProcessing = true;
@@ -635,7 +635,7 @@ namespace PbxHub.Admin.App.Pages.Users
                 StateHasChanged();
                 var dotNetReference = DotNetObjectReference.Create(this);
                 await JsRuntime.InvokeVoidAsync("PlaySoundWithCallBack", "sound", dotNetReference, voiceMail, "PlaySoundCallBack");
-               
+
             }
             catch (Exception ex)
             {
@@ -669,7 +669,7 @@ namespace PbxHub.Admin.App.Pages.Users
                 StateHasChanged();
             }
         }
-        
+
         private async Task OnShowArchivedVoiceMails()
         {
             _showArchivedVoiceMails = !_showArchivedVoiceMails;
@@ -678,7 +678,7 @@ namespace PbxHub.Admin.App.Pages.Users
 
         private async Task OnResetVoiceMailPinHandler()
         {
-            var parameters = new DialogParameters { ["UserId"] = UserModel.userId};
+            var parameters = new DialogParameters { ["UserId"] = UserModel.userId };
             var dialog = DialogService.Show<ResetVoiceMailPin>(null, parameters);
             var result = await dialog.Result;
 
@@ -686,7 +686,7 @@ namespace PbxHub.Admin.App.Pages.Users
             {
                 return;
             }
-            
+
             IsProcessing = true;
             try
             {
