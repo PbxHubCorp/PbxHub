@@ -48,17 +48,22 @@ using IHost host = Host.CreateDefaultBuilder(args)
             .AddEntityFrameworkNpgsql()
             .AddDbContext<DefaultDbContext>(options => options.UseNpgsql(hangfirePersistence));
 
+        //Logging
         services.AddSerilogLogging(context.Configuration);
-        services.AddPersistence(context.Configuration);
-        services.AddScoped<IFileUtilityService, FileUtilityService>();
-        services.AddScoped<IReportManager, ReportManager>();
-        services.Configure<EmailSettings>(context.Configuration.GetSection("EmailSettings"))
-                .AddScoped(x => x.GetRequiredService<IOptions<EmailSettings>>().Value)
-                .AddScoped<IEmailService, EmailService>();
 
-        #region Jobs
-            services.AddScoped<IEmailReportJob, EmailReportJob>();
-        #endregion
+        //Database Contexts
+        services.AddPersistence(context.Configuration);
+
+        //Utilities
+        services.AddScoped<IFileUtilityService, FileUtilityService>();
+        services.Configure<SmtpConfig>(context.Configuration.GetSection(nameof(SmtpConfig)));
+        
+        //Reporting
+        services.Configure<ReportingSettings>(context.Configuration.GetSection(nameof(ReportingSettings)))
+            .AddScoped<IReportManager, ReportManager>();
+
+        //Jobs
+        services.AddScoped<IEmailReportJob, EmailReportJob>();
 
     })
     .Build();

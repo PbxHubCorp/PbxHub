@@ -65,7 +65,7 @@ public class EmailReportJob : JobBase, IEmailReportJob
                 var fileMetaData = await _reportManager.ExportReportToFileAsync(reportGuid);
 
                 //email the file
-                await _reportManager.EmailReportAsync(fileMetaData);
+                await _reportManager.EmailReportAsync(new EmailRequest(new[]{"ksurring@cdyne.com"}, "Report Attached.", reportDto.ReportName), fileMetaData); //todo: use address provided from report (UI)
             
 
                 await _pbxContext.ReportProcessing.AddAsync(reportProcessing);

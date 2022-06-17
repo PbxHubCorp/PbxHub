@@ -1,15 +1,15 @@
 ﻿using System.Data;
 using System.Net.Mime;
-using DocumentFormat.OpenXml.Bibliography;
-using MailKit;
+using System.Text.RegularExpressions;
 using MailKit.Net.Smtp;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using MimeKit;
-using MimeKit.Encodings;
 using PbxHub.Infrastructure.Abstraction;
 using PbxHub.Infrastructure.Abstraction.Features.Reporting;
 using PbxHub.Infrastructure.Utilities;
 using PbxHub.Shared;
+using PbxHub.Shared.Utilities.Email;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
 using PbxHubApi.Database.PbxModels;
@@ -22,12 +22,17 @@ public class ReportManager : IReportManager
     private readonly ILogger _logger;
     private readonly SCdynePBXContext _pbxContext;
     private readonly IFileUtilityService _fileUtility;
+    private readonly ReportingSettings _reportingSettings;
+    private readonly SmtpConfig _smtp;
 
-    public ReportManager(Serilog.ILogger logger, SCdynePBXContext pbxContext, IFileUtilityService fileUtility)
+    public ReportManager(Serilog.ILogger logger, SCdynePBXContext pbxContext, IFileUtilityService fileUtility,
+        IOptionsSnapshot<SmtpConfig> smtpConfigOptions, IOptionsSnapshot<ReportingSettings> reportingSettingsOptions)
     {
         _logger = logger.ForContext<ReportManager>();
         _pbxContext = pbxContext;
         _fileUtility = fileUtility;
+        _smtp = smtpConfigOptions.Value;
+        _reportingSettings = reportingSettingsOptions.Value;
     }
     
     public async Task<FileMetaData> ExportReportToFileAsync(Guid reportGuid)
@@ -42,21 +47,23 @@ public class ReportManager : IReportManager
         var reportDto = ReportDto.ToDto(report); //let it throw exception if null
 
         byte[] bytes;
-        var fileName = $"{reportDto.ReportName.Trim().Replace(" ", "-")}{DateTime.Now:yyyyddMM_THHmmss}";
-        var contentType = "application/octet-stream";
 
+        const string regexCleanerPattern = @"[\s\W]+";
+        //just want to make sure its safe for a filename - dont want silly exceptions
+        var cleanReportName = Regex.Replace(input: reportDto.ReportName, pattern: regexCleanerPattern, replacement: "-");
+        var fileName = $"{cleanReportName}_{DateTime.Now:yyyyddMM_THHmmss}";
+        
         _logger.Information("Exporting data to file for report {reportGuid}", reportGuid);
 
         switch (reportDto.Type)
         {
             case ReportType.Excel:
                 bytes = await _fileUtility.ExportToExcelAsync(dataTable);
-                fileName += ".xlsx";
+                fileName += FileExtension.ExcelOpenXml;
                 break;
             case ReportType.CSV:
                 bytes = await _fileUtility.ExportToCsvAsync(dataTable);
-                fileName += ".csv";
-                contentType = "text/csv";
+                fileName += FileExtension.Csv;
                 break;
             case ReportType.Graph:
                 throw new NotImplementedException();
@@ -64,25 +71,24 @@ public class ReportManager : IReportManager
                 throw new ArgumentOutOfRangeException();
         }
 
-        if (bytes.Length == 0)
-        {
-            throw new ArgumentNullException("Empty file bytes");
-        }
+        if (bytes?.Length == 0) throw new ArgumentNullException("Empty file bytes");
 
+        var reportFile = new ReportFile
+            { Content = bytes, ContentType = MimeType.DefaultOrBinary, FileName = fileName, ReportGuid = reportGuid };
 
-        await _pbxContext.ReportFiles.AddAsync(new ReportFile
-            { Content = bytes, ContentType = contentType, FileName = fileName, ReportGuid = reportGuid });
+        await _pbxContext.ReportFiles.AddAsync(reportFile);
         await _pbxContext.SaveChangesAsync();
         
-        return new FileMetaData { Bytes = bytes, FileName = fileName };
+        return new FileMetaData { Bytes = reportFile.Content, FileName = reportFile.FileName, ContentType = reportFile.ContentType};
     }
-    
+
     public async Task<DataTable> GetReportDataAsync(Guid reportGuid)
     {
         _logger.Information("Fetching report data for {reportGuid}", reportGuid);
         //here you would go get the report filters or pass guid to report factory that would create report
 
         //mockdata for now until there are some reports to pull or how to pull...
+        await Task.CompletedTask;
         var data = new Foo[]
         {
             new() { CdrDetailId = 101, CdrId = 2, ParentCdrId = 1, QueueId = 1, SegmentStarted = "6-2022" },
@@ -97,28 +103,38 @@ public class ReportManager : IReportManager
         return dataTable;
     }
 
-    public async Task EmailReportAsync(FileMetaData fileMetaData)
+    public async Task EmailReportAsync(EmailRequest request, FileMetaData fileMetaData)
     {
         _logger.Debug("Building email message for report");
 
         var message = new MimeMessage();
         
-        message.From.Add(new MailboxAddress ("PbxHub Reporting", "pbxhub-reporting@cdyne.com"));
-        message.To.Add (new MailboxAddress ("Kevin", "ksurring@cdyne.com"));
-        message.Subject = "TEST";
+        message.From.Add(new MailboxAddress("Reporting", _reportingSettings.EmailSenderAddress));
+        message.To.Add(new MailboxAddress("Recipient", "ksurring@cdyne.com"));
+        message.Subject = request.Subject;
 
-        var builder = new BodyBuilder { TextBody = @"Testing testing email job!" };
+        var builder = new BodyBuilder
+        {
+            TextBody = request.MessageBody
+        };
         
         builder.Attachments.Add(fileMetaData.FileName, fileMetaData.Bytes, MimeKit.ContentType.Parse(MediaTypeNames.Application.Octet));
 
         message.Body = builder.ToMessageBody();
 
+        
         using var client = new SmtpClient();
-
-        client.ServerCertificateValidationCallback = (s, c, h, e) => true;
+                client.ServerCertificateValidationCallback = (s, c, h, e) => true;
 
         _logger.Debug("Connecting to smtp...");
-        await client.ConnectAsync("orf1svpex190.cdyne.net", 0, useSsl: false);
+        if (!string.IsNullOrEmpty(_smtp.SmtpPassword) && !string.IsNullOrEmpty(_smtp.SmtpUser))
+        {
+            _logger.Information("Authenticating smtp username and password");
+            await client.AuthenticateAsync(_smtp.SmtpUser, _smtp.SmtpPassword);
+        }
+
+        _logger.Information("Connecting to smtp {host}...", _smtp.SmtpHost);
+        await client.ConnectAsync(_smtp.SmtpHost, 0, _smtp.UseSsl);
         
         _logger.Information("Sending Email...");
 
@@ -131,6 +147,8 @@ public class ReportManager : IReportManager
         await client.DisconnectAsync(true);
     }
 }
+
+public record EmailRequest(string[] Recipients, string MessageBody, string Subject = "Report", string? From = null);
 
 public class Foo //todo: remove after testing
 {
