@@ -253,7 +253,7 @@ namespace PbxHubApi.Services.Reporting
         {
             _logger.Debug("Scheduling report");
 
-            var cronExpression = reportDto.Schedule.ToCron(reportDto.Time.AddSeconds(60));// TODO: may need to add time to UI so can determine whether to run now + schedule or on schedule
+            var cronExpression = reportDto.Schedule.ToCron(reportDto.Time);
 
             _logger.Information("Scheduling report {reportName}, guid: {reportGuid} with cron: {cron}",
                 reportDto.ReportName, reportGuid, cronExpression);

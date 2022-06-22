@@ -126,14 +126,13 @@ public class ReportManager : IReportManager
         using var client = new SmtpClient();
                 client.ServerCertificateValidationCallback = (s, c, h, e) => true;
 
-        _logger.Debug("Connecting to smtp...");
         if (!string.IsNullOrEmpty(_smtp.SmtpPassword) && !string.IsNullOrEmpty(_smtp.SmtpUser))
         {
             _logger.Information("Authenticating smtp username and password");
             await client.AuthenticateAsync(_smtp.SmtpUser, _smtp.SmtpPassword);
         }
 
-        _logger.Information("Connecting to smtp {host}...", _smtp.SmtpHost);
+        _logger.Debug("Connecting to smtp {host}...", _smtp.SmtpHost);
         await client.ConnectAsync(_smtp.SmtpHost, 0, _smtp.UseSsl);
         
         _logger.Information("Sending Email...");

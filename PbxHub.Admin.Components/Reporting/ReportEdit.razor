@@ -25,7 +25,9 @@ else
                 </MudItem>
                 <MudItem xs="12" sm="8">
                     <MudTooltip Text="@GetToolTip("Delivery")">
-                        <MudSelect T="string" Label="Delivery" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.deliveryStr">
+                        <MudSelect T="string" Label="Delivery" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.deliveryStr"
+                                   Required="true"
+                                   RequiredError="Delivery method is required!">
                         @foreach (var delivery in Enum.GetNames(typeof(Delivery)))
                         {
                             <MudSelectItem Value="@delivery">@delivery</MudSelectItem>
@@ -35,7 +37,9 @@ else
                 </MudItem>
                 <MudItem xs="12" sm="8">
                     <MudTooltip Text="@GetToolTip("Report Type")">
-                        <MudSelect T="string" Label="Report Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.typeStr">
+                        <MudSelect T="string" Label="Report Type" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.typeStr"
+                                   Required="true"
+                                   RequiredError="Type is required!">
                         @foreach (var type in Enum.GetNames(typeof(ReportType)))
                         {
                             <MudSelectItem Value="@type">@type</MudSelectItem>
@@ -46,12 +50,17 @@ else
                 <MudItem xs="12" sm="8">
                     <MudTooltip Text="@GetToolTip("Filter Name")">
                         <MudTextField @bind-Value="@ReportModel.filterName" Label="Filter Name" Margin="Margin.Dense" Variant="Variant.Outlined" Adornment="Adornment.End"
-                                      AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectFilterHandler())" />
+                                      AdornmentIcon="@Icons.Material.Outlined.Edit" AdornmentColor="Color.Info" OnAdornmentClick="@(() => OnSelectFilterHandler())" 
+                                      ReadOnly="true"
+                                      Required="true"
+                                      RequiredError="Filter is required!"/>
                     </MudTooltip>
                 </MudItem>
                 <MudItem xs="12" sm="8">
                     <MudTooltip Text="@GetToolTip("Schedule")">
-                        <MudSelect T="string" Label="Schedule" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.scheduleStr">
+                        <MudSelect T="string" Label="Schedule" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.scheduleStr"
+                                   Required="true"
+                                   RequiredError="Schedule is required!">
                         @foreach (var schedule in Enum.GetNames(typeof(Schedule)))
                         {
                             <MudSelectItem Value="@schedule">@schedule</MudSelectItem>
@@ -59,12 +68,36 @@ else
                         </MudSelect>
                     </MudTooltip>
                 </MudItem>
-                <MudItem xs="12" sm="8">
-                    <MudTooltip Text="@GetToolTip("DateTime")">
-                        <MudDatePicker PickerVariant="PickerVariant.Inline" Label="DateTime" DateFormat="yyyy-MM-dd"
-                                       InputVariant="Variant.Outlined" Margin="Margin.Dense" Date="@ReportModel.time.ToLocalTime()" />
-                    </MudTooltip>
-                </MudItem>
+
+                <MudItem xs="12" md="8">
+                    <MudGrid>
+                        <MudItem xs="12" md="6">
+                            <MudTooltip Text="@GetToolTip("DateTime")">
+                                <MudDatePicker Label="Date"
+                                               Date="@ReportModel.time.ToLocalTime()"
+                                               Required="true"
+                                               RequiredError="Date is required!"
+                                               MinDate="DateTime.Today"
+                                               PickerVariant="PickerVariant.Inline"
+                                               DateFormat="yyyy-MM-dd"
+                                               InputVariant="Variant.Outlined"
+                                               Margin="Margin.Dense"/>
+                            </MudTooltip>
+                        </MudItem>
+
+                        <MudItem xs="12" md="6">
+                            <MudTimePicker
+                                Label="Time"
+                                @bind-Time="_reportTime"
+                                Required="true"
+                                RequiredError="Time is required!"
+                                AmPm="true"
+                                TimeFormat="hh:mm tt"
+                                InputVariant="Variant.Outlined"
+                                Margin="Margin.Dense"/>
+                        </MudItem>
+                    </MudGrid>
+    </MudItem>
             </MudGrid>
         </MudForm>
     </MudCardContent>

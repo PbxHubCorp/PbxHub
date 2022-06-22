@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System;
+using Microsoft.AspNetCore.Components;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Reporting;
 using PbxHub.Common.ToolTip;
+using PbxHub.Shared.Validation;
 
 namespace PbxHub.Admin.Components.Reporting
 {
@@ -21,6 +23,7 @@ namespace PbxHub.Admin.Components.Reporting
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
+        private TimeSpan? _reportTime = TimeSpan.FromHours(8);
 
         private string GetToolTip(string name)
         {
@@ -48,6 +51,7 @@ namespace PbxHub.Admin.Components.Reporting
 
         private async Task OnSubmitHandler()
         {
+            BuildTimeFromPickers();
             await form.Validate();
             if (ValidSuccess)
             {
@@ -58,6 +62,12 @@ namespace PbxHub.Admin.Components.Reporting
         public async Task OnDiscardHandler()
         {
             await OnDiscardReport.InvokeAsync();
+        }
+
+        private void BuildTimeFromPickers()
+        {
+            var dateWithTime = ReportModel.time.ToLocalTime().Date.Add(_reportTime ?? TimeSpan.Zero);
+            ReportModel.time = dateWithTime.ToUniversalTime();
         }
     }
 }
