@@ -23,8 +23,9 @@ namespace PbxHub.Admin.Components.Reporting
 
         private MudForm form { get; set; }
         private bool ValidSuccess { get; set; }
-        private TimeSpan? _reportTime = TimeSpan.FromHours(8);
 
+        private TimeSpan? _reportTime;
+        
         private string GetToolTip(string name)
         {
             if (ToolTips == null)

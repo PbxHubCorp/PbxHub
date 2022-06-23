@@ -75,7 +75,8 @@ else
                             <MudTooltip Text="@GetToolTip("DateTime")">
                                 <MudDatePicker Label="Date"
                                                Date="@ReportModel.time.ToLocalTime()"
-                                               Required="true"
+                                               Disabled="@(ReportModel.schedule == Schedule.Once)"
+                                               Required="@(ReportModel.schedule != Schedule.Once)"
                                                RequiredError="Date is required!"
                                                MinDate="DateTime.Today"
                                                PickerVariant="PickerVariant.Inline"
@@ -89,7 +90,8 @@ else
                             <MudTimePicker
                                 Label="Time"
                                 @bind-Time="_reportTime"
-                                Required="true"
+                                Disabled="@(ReportModel.schedule == Schedule.Once)"
+                                Required="@(ReportModel.schedule != Schedule.Once)"
                                 RequiredError="Time is required!"
                                 AmPm="true"
                                 TimeFormat="hh:mm tt"
