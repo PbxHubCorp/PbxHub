@@ -100,7 +100,7 @@ namespace PbxHubApi.Services.Reporting
 
                 if (reportDto.Schedule == Schedule.Once)
                 {
-                    await GenerateReportNowAsync(reportGuid, reportDto);
+                    await EnqueueReportAsync(reportGuid, reportDto);
                 }
                 else
                 {
@@ -160,6 +160,20 @@ namespace PbxHubApi.Services.Reporting
                     .AsNoTracking()
                     .Where(x => (x.Id == reportId) && (x.IsDeleted != true))
                     .FirstOrDefaultAsync();
+
+                if (report?.Schedule != (int)reportDto.Schedule)
+                {
+                    if (reportDto.Schedule == Schedule.Once)
+                    {
+                        //remove recurring schedule && enqueue one time run
+                        RecurringJob.RemoveIfExists(report.ReportGuid.ToString());
+                        await EnqueueReportAsync(report.ReportGuid, reportDto);
+                    }
+                    else
+                    {
+                        await ScheduleReportAsync(report.ReportGuid, reportDto);
+                    }
+                }
 
                 ReportDto.Merge(reportDto, ref report);
 
@@ -287,7 +301,7 @@ namespace PbxHubApi.Services.Reporting
             return Task.CompletedTask;
         }
 
-        private Task GenerateReportNowAsync(Guid reportGuid, ReportDto reportDto)
+        private Task EnqueueReportAsync(Guid reportGuid, ReportDto reportDto)
         {
             _logger.Debug("Generating report now");
 

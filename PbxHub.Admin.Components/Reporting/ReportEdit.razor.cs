@@ -25,7 +25,12 @@ namespace PbxHub.Admin.Components.Reporting
         private bool ValidSuccess { get; set; }
 
         private TimeSpan? _reportTime;
-        
+
+        protected override void OnParametersSet()
+        {
+            _reportTime = ReportModel.time.ToLocalTime().TimeOfDay;
+        }
+
         private string GetToolTip(string name)
         {
             if (ToolTips == null)
