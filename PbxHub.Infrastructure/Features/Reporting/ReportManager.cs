@@ -110,7 +110,14 @@ public class ReportManager : IReportManager
         var message = new MimeMessage();
         
         message.From.Add(new MailboxAddress("Reporting", _reportingSettings.EmailSenderAddress));
-        message.To.Add(new MailboxAddress("Recipient", "ksurring@cdyne.com"));
+
+        var recipientIndex = 1;
+        foreach (var recipient in request.Recipients) //let it bubble up if null failure
+        {
+            message.To.Add(new MailboxAddress($"Recipient{recipientIndex}", recipient));    
+            recipientIndex++;
+        }
+
         message.Subject = request.Subject;
 
         var builder = new BodyBuilder

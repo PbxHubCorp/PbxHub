@@ -55,6 +55,12 @@ public class EmailReportJob : JobBase, IEmailReportJob
                 _logger.Warning("Report delivery is no longer Email: {reportGuid}", reportGuid);
                 return;
             }
+            
+            var recipients = await (from r in _pbxContext.ReportEmailRecipients.AsNoTracking()
+                    join user in _pbxContext.LoginUsers.AsNoTracking() on r.UserId equals user.UserId
+                    where r.ReportGuid == reportGuid && r.IsArchived != true && user.Archive != true
+                    select user.Email)
+                .ToArrayAsync();
 
             var lastProcessed = await _pbxContext.ReportProcessing.AsNoTracking()
                 .OrderByDescending(x => x.ProcessingDateTimeUtc)
@@ -65,7 +71,7 @@ public class EmailReportJob : JobBase, IEmailReportJob
                 var fileMetaData = await _reportManager.ExportReportToFileAsync(reportGuid);
 
                 //email the file
-                await _reportManager.EmailReportAsync(new EmailRequest(new[]{"ksurring@cdyne.com"}, "Report Attached.", reportDto.ReportName), fileMetaData); //todo: use address provided from report (UI)
+                await _reportManager.EmailReportAsync(new EmailRequest(recipients, "Report Attached.", reportDto.ReportName), fileMetaData); //todo: use address provided from report (UI)
             
 
                 await _pbxContext.ReportProcessing.AddAsync(reportProcessing);

@@ -9,6 +9,7 @@ using PbxHub.Shared;
 using PbxHub.Shared.Wrappers;
 using PbxHubApi.Common.ReportingModels;
 using PbxHubApi.Database.Contexts.SqlServer;
+using PbxHubApi.Database.PbxModels;
 using Serilog;
 
 namespace PbxHubApi.Services.Reporting
@@ -83,7 +84,20 @@ namespace PbxHubApi.Services.Reporting
                 report.ReportGuid = reportGuid;
 
                 _context.Reports.Add(report);
-                
+
+                if (reportDto.Delivery == Delivery.Email)
+                {
+                    var recipient = new ReportEmailRecipient() //todo: pass recipients with reportDto
+                    {
+                        ReportGuid = report.ReportGuid,
+                        UserId = 1103 // TODO: change 
+                    };
+
+                    _context.ReportEmailRecipients.Add(recipient);
+                }
+
+                await _context.SaveChangesAsync();
+
                 if (reportDto.Schedule == Schedule.Once)
                 {
                     await GenerateReportNowAsync(reportGuid, reportDto);
@@ -92,9 +106,7 @@ namespace PbxHubApi.Services.Reporting
                 {
                     await ScheduleReportAsync(reportGuid, reportDto);    
                 }
-                
-                
-                await _context.SaveChangesAsync();
+
 
                 var id = report.Id;
 

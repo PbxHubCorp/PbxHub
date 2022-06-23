@@ -80,6 +80,8 @@ namespace PbxHubApi.Database.Contexts.SqlServer
         public virtual DbSet<ReportProcessing> ReportProcessing { get; set; }
         public virtual DbSet<ReportFile> ReportFiles { get; set; }
 
+        public virtual DbSet<ReportEmailRecipient> ReportEmailRecipients { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
