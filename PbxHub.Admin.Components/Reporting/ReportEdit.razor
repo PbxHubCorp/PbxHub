@@ -28,10 +28,10 @@ else
                         <MudSelect T="string" Label="Delivery" Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" @bind-Value="@ReportModel.deliveryStr"
                                    Required="true"
                                    RequiredError="Delivery method is required!">
-                        @foreach (var delivery in Enum.GetNames(typeof(Delivery)))
-                        {
-                            <MudSelectItem Value="@delivery">@delivery</MudSelectItem>
-                        }
+                            @foreach (var delivery in Enum.GetNames(typeof(Delivery)))
+                            {
+                                <MudSelectItem Value="@delivery">@delivery</MudSelectItem>
+                            }
                         </MudSelect>
                     </MudTooltip>
                 </MudItem>
@@ -69,9 +69,9 @@ else
                     </MudTooltip>
                 </MudItem>
 
-                <MudItem xs="12" md="8">
+                <MudItem xs="12" sm="8">
                     <MudGrid>
-                        <MudItem xs="12" md="6">
+                        <MudItem xs="12" sm="6">
                             <MudTooltip Text="@GetToolTip("DateTime")">
                                 <MudDatePicker Label="Date"
                                                Date="@ReportModel.time.ToLocalTime()"
@@ -85,7 +85,7 @@ else
                             </MudTooltip>
                         </MudItem>
 
-                        <MudItem xs="12" md="6">
+                        <MudItem xs="12" sm="6">
                             <MudTimePicker
                                 Label="Time"
                                 @bind-Time="_reportTime"
@@ -97,7 +97,7 @@ else
                                 Margin="Margin.Dense"/>
                         </MudItem>
                     </MudGrid>
-    </MudItem>
+                </MudItem>
             </MudGrid>
         </MudForm>
     </MudCardContent>
