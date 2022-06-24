@@ -46,6 +46,8 @@ namespace PbxHubApi.Common.ReportingModels
         public DateTime Time { get; set; }
         public int ClientId { get; set; }
 
+        public Guid ReportGuid { get; set; }
+
         public static ReportDto ToDto(Report _report) =>
             new ReportDto
             {
@@ -57,6 +59,7 @@ namespace PbxHubApi.Common.ReportingModels
                 FilterId = _report.FilterId,
                 Time = _report.Time,
                 ClientId = _report.ClientId,
+                ReportGuid = _report.ReportGuid
             };
 
         public static Report FromDto(ReportDto _reportDto) =>
@@ -69,8 +72,24 @@ namespace PbxHubApi.Common.ReportingModels
                 Schedule = ((int)_reportDto.Schedule),
                 FilterId = _reportDto.FilterId,
                 Time = _reportDto.Time,
-                ClientId = _reportDto.ClientId
+                ClientId = _reportDto.ClientId,
+                ReportGuid = _reportDto.ReportGuid
             };
+
+        public static Report CreateReport(ReportDto reportDto, Guid reportGuid = new Guid())
+         => new()
+            {
+                Id = reportDto.ReportId,
+                Name = reportDto.ReportName,
+                Delivery = ((int)reportDto.Delivery),
+                Type = ((int)reportDto.Type),
+                Schedule = ((int)reportDto.Schedule),
+                FilterId = reportDto.FilterId,
+                Time = reportDto.Time,
+                ClientId = reportDto.ClientId,
+                ReportGuid = reportGuid
+            };
+
 
         public static void Merge(ReportDto reportDto, ref Report report)
         {

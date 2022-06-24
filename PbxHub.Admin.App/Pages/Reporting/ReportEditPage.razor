@@ -41,7 +41,7 @@
     </MudItem>
     
     <MudItem md="12" Class="sub-content">
-        <ReportFiles ClientId="ClientId" ReportId="Id"/>
+        <ReportFiles ClientId="ClientId" ReportGuid="Report.reportGuid"/>
     </MudItem>
 </MudGrid>
 
@@ -109,8 +109,12 @@
                 }
             }
 
-            Report = new Report();
-            Report.time = DateTime.UtcNow;
+            Report = new Report()
+            {
+                clientId = ClientId,
+                time = DateTime.UtcNow
+            };
+
         }
         catch (Exception ex)
         {

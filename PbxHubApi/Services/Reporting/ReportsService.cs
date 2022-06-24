@@ -22,8 +22,9 @@ namespace PbxHubApi.Services.Reporting
         Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto);
         Task<bool> DeleteReport(int reportId);
         Task<bool> ReportExistsById(int reportId);
-        Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int reportId, ListParameters listParameters);
+        Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(Guid reportGuid, ListParameters listParameters);
         Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid);
+        Task<Response> TriggerReportAsync(Guid reportGuid);
     }
 
     public class ReportsService : IReportsService
@@ -65,7 +66,7 @@ namespace PbxHubApi.Services.Reporting
             {
                 foreach (var x in reportIdList)
                 {
-                    var report = await GetReportById(x);
+                    var report = await GetReportById(x); // TODO: fix this ...foreach after EF, to make more EF calls??
                     ret.Add(report);
                 }
             }
@@ -77,11 +78,7 @@ namespace PbxHubApi.Services.Reporting
         {
             try
             {
-                var reportGuid = Guid.NewGuid();
-                var report = ReportDto.FromDto(reportDto);
-
-                report.ClientId = clientId;
-                report.ReportGuid = reportGuid;
+                var report = ReportDto.CreateReport(reportDto);
 
                 _context.Reports.Add(report);
 
@@ -100,17 +97,14 @@ namespace PbxHubApi.Services.Reporting
 
                 if (reportDto.Schedule == Schedule.Once)
                 {
-                    await EnqueueReportAsync(reportGuid, reportDto);
+                    await EnqueueReportAsync(report.ReportGuid, reportDto);
                 }
                 else
                 {
-                    await ScheduleReportAsync(reportGuid, reportDto);    
+                    await ScheduleReportAsync(report.ReportGuid, reportDto);    
                 }
 
-
-                var id = report.Id;
-
-                return await GetReportById(id);
+                return await GetReportById(report.Id);
             }
             catch (DbUpdateConcurrencyException)
             {
@@ -224,7 +218,7 @@ namespace PbxHubApi.Services.Reporting
                 .AnyAsync(x => (x.Id == reportId && x.IsDeleted != true));
         }
 
-        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(int reportId, ListParameters listParameters)
+        public async Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(Guid reportGuid, ListParameters listParameters)
         {
             try
             {
@@ -232,7 +226,7 @@ namespace PbxHubApi.Services.Reporting
                 
                 var reportFiles = await (from file in _context.ReportFiles.AsNoTracking()
                     join report in _context.Reports.AsNoTracking() on file.ReportGuid equals report.ReportGuid
-                    where report.Id == reportId && (report.IsDeleted == null || report.IsDeleted == false) &&
+                    where report.ReportGuid == reportGuid && (report.IsDeleted == null || report.IsDeleted == false) &&
                           (string.IsNullOrEmpty(listParameters.SearchText) || report.Name == listParameters.SearchText)
                     select new ReportFileInfo()
                     {
@@ -251,7 +245,7 @@ namespace PbxHubApi.Services.Reporting
             }
             catch (Exception e)
             {
-                _logger.Error(e, "Failed to fetch report files for report: {reportId}", reportId);
+                _logger.Error(e, "Failed to fetch report files for report: {reportGuid}", reportGuid);
                 return Response<PagedList<ReportFileInfo>>.Failed("Failed to fetch report files");
             }
         }
@@ -272,6 +266,36 @@ namespace PbxHubApi.Services.Reporting
             {
                 _logger.Error(e, "Failed to fetch report file for reportGuid: {reportGuid", reportGuid);
                 return Response<FileMetaData>.Failed("Failed to fetch report file");
+            }
+        }
+
+        public async Task<Response> TriggerReportAsync(Guid reportGuid)
+        {
+            try
+            {
+                var report = await _context.Reports.AsNoTracking()
+                    .Where(x => x.ReportGuid == reportGuid).FirstOrDefaultAsync();
+
+                if (report == null) return Response.Failed("Report not found.");
+
+                var reportDto = ReportDto.ToDto(report);
+
+                if (reportDto.Schedule == Schedule.Once)
+                {
+                    await EnqueueReportAsync(reportDto.ReportGuid, reportDto);
+                }
+                else
+                {
+                    _recurringJobManager.Trigger(reportDto.ReportGuid.ToString());
+                }
+
+                return Response.Success("Processing report");
+                
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to trigger report {reportGuid}", reportGuid);
+                return Response.Failed("Failed to trigger report");
             }
         }
 

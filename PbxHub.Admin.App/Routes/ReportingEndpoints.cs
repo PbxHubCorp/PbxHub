@@ -21,6 +21,7 @@
         public static string GetReportFiles => $"{ApiUrlBase}/getReportFiles";
 
         public static string Download => $"{ApiUrlBase}/download";
+        public static string TriggerReport => $"{ApiUrlBase}/trigger";
     }
     
     #endregion

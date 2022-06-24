@@ -108,11 +108,11 @@ namespace PbxHubApi.Controllers
             return await _rs.DeleteReport(reportId) ? NoContent() : BadRequest();
         }
 
-        [HttpGet("getReportFiles/{reportId:int}")]
-        public async Task<IActionResult> GetReportFiles([FromRoute] int reportId,
+        [HttpGet("getReportFiles/{reportGuid:guid}")]
+        public async Task<IActionResult> GetReportFiles([FromRoute] Guid reportGuid,
             [FromQuery] ListParameters listParameters)
         {
-            return Ok(await _rs.GetReportFilesAsync(reportId, listParameters));
+            return Ok(await _rs.GetReportFilesAsync(reportGuid, listParameters));
         }
 
         [HttpGet("download/{reportGuid:guid}")]
@@ -121,6 +121,12 @@ namespace PbxHubApi.Controllers
         {
             var response = await _rs.DownloadReportAsync(reportGuid);
             return Ok(response);
+        }
+
+        [HttpGet("trigger/{reportGuid:guid}")]
+        public async Task<IActionResult> TriggerReport([FromRoute] Guid reportGuid)
+        {
+            return Ok(await _rs.TriggerReportAsync(reportGuid));
         }
     }
 }
