@@ -7,7 +7,7 @@
         return;
     }
 
-    <MudTable Dense="true" Hover="true" FixedHeader="true" Style="height: 500px;" Loading="@_isTableLoading" Virtualize="true"
+    <MudTable Dense="true" FixedHeader="true" Loading="@_isTableLoading" Virtualize="true"
               ServerData="@(new Func<TableState, Task<TableData<ReportFileInfo>>>(ServerReload))" @ref="_table" >
 
         <ToolBarContent>

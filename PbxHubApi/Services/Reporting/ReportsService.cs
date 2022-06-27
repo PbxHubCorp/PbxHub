@@ -234,12 +234,16 @@ namespace PbxHubApi.Services.Reporting
                         FileName = file.FileName, CreateDateTimeUtc = file.CreateDateTimeUtc
                     })
                     .OrderByDescending(r => r.CreateDateTimeUtc)
-                    .Skip(skip)
-                    .Take(listParameters.PageSize)
                     .ToListAsync();
 
+                var totalItems = reportFiles.Count;
 
-                var response = new PagedList<ReportFileInfo>() { Items = reportFiles, TotalItems = reportFiles.Count };
+                var items = reportFiles
+                    .Skip(skip)
+                    .Take(listParameters.PageSize)
+                    .ToList();
+
+                var response = new PagedList<ReportFileInfo>() { Items = items, TotalItems = totalItems };
                 return Response<PagedList<ReportFileInfo>>.Success(response);
         
             }
