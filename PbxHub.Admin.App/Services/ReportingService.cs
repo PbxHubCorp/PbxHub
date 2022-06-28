@@ -20,13 +20,13 @@ namespace PbxHub.Admin.App.Services
             int clientId, ListParameters param);
 
         public Task<Response<Report>> CreateReportAsync(
-            int clientId, Report report);
+            int clientId, Report report, List<int> emailRecipientUserIds);
 
         public Task<Response<Report>> GetReportAsync(
             int reportId);
 
         public Task<Response<Report>> UpdateReportAsync(
-            int reportId, Report report);
+            int reportId, Report report, List<int> emailRecipientUserIds);
 
         public Task DeleteReportAsync(
             int reportId);
@@ -35,6 +35,8 @@ namespace PbxHub.Admin.App.Services
         public Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid);
         
         public Task<Response> TriggerReportAsync(Guid reportGuid);
+
+        public Task<Response<List<int>>> GetReportEmailUsersAsync(Guid reportGuid);
 
         #endregion
 
@@ -102,9 +104,9 @@ namespace PbxHub.Admin.App.Services
                 ClientsEndpoints.GetReports(clientId, param));
 
         public async Task<Response<Report>> CreateReportAsync(
-            int clientId, Report report)
+            int clientId, Report report, List<int> emailRecipientUserIds)
             => await _httpClient.PostJsonAsync<Response<Report>>(
-                ReportsEndpoints.Create(clientId), report);
+                ReportsEndpoints.Create(clientId), new{ report, emailRecipientUserIds});
 
         public async Task<Response<Report>> GetReportAsync(
             int reportId)
@@ -112,9 +114,9 @@ namespace PbxHub.Admin.App.Services
                 ReportsEndpoints.Get(reportId));
 
         public async Task<Response<Report>> UpdateReportAsync(
-            int reportId, Report report)
+            int reportId, Report report, List<int> emailRecipientUserIds)
             => await _httpClient.PutJsonAsync<Response<Report>>(
-                ReportsEndpoints.Update(reportId), report);
+                ReportsEndpoints.Update(reportId), new { report, emailRecipientUserIds});
 
         public async Task DeleteReportAsync(
             int reportId)
@@ -133,6 +135,9 @@ namespace PbxHub.Admin.App.Services
 
         public async Task<Response> TriggerReportAsync(Guid reportGuid)
             => await _httpClient.GetJsonAsync<Response>($"{ReportsEndpoints.TriggerReport}/{reportGuid}");
+
+        public async Task<Response<List<int>>> GetReportEmailUsersAsync(Guid reportGuid)
+            => await _httpClient.GetJsonAsync<Response<List<int>>>($"{ReportsEndpoints.GetEmailUserIds}/{reportGuid}");
     
 
         #endregion

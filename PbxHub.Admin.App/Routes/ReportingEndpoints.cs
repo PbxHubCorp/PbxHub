@@ -22,6 +22,7 @@
 
         public static string Download => $"{ApiUrlBase}/download";
         public static string TriggerReport => $"{ApiUrlBase}/trigger";
+        public static string GetEmailUserIds => $"{ApiUrlBase}/emailRecipients";
     }
     
     #endregion

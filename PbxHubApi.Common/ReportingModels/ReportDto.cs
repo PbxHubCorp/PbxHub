@@ -76,7 +76,7 @@ namespace PbxHubApi.Common.ReportingModels
                 ReportGuid = _reportDto.ReportGuid
             };
 
-        public static Report CreateReport(ReportDto reportDto, Guid reportGuid = new Guid())
+        public static Report CreateReport(ReportDto reportDto)
          => new()
             {
                 Id = reportDto.ReportId,
@@ -87,7 +87,7 @@ namespace PbxHubApi.Common.ReportingModels
                 FilterId = reportDto.FilterId,
                 Time = reportDto.Time,
                 ClientId = reportDto.ClientId,
-                ReportGuid = reportGuid
+                ReportGuid = Guid.NewGuid()
             };
 
 

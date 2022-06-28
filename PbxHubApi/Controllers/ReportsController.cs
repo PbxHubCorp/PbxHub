@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using System.Threading.Tasks;
@@ -36,14 +37,14 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [HttpPost("{clientId}")]
         public async Task<ActionResult<ReportDto>> Create(
-            [FromRoute] int clientId, [FromBody] ReportDto reportDto)
+            [FromRoute] int clientId, [FromBody] EditReportViewModel vm)
         {
             if (!await _cs.ClientExistsById(clientId))
             {
                 return NotFound();
             }
 
-            var report = await _rs.CreateReport(clientId, reportDto);
+            var report = await _rs.CreateReport(clientId, vm.Report, vm.EmailRecipientUserIds);
 
             return report != null ? Ok(new Response<ReportDto>(report, "New Report was Created Successfully.")) : BadRequest();
         }
@@ -74,9 +75,9 @@ namespace PbxHubApi.Controllers
         /// <returns></returns>
         [HttpPut("{reportId}")]
         public async Task<ActionResult<ReportDto>> Update(
-            [FromRoute] int reportId, [FromBody] ReportDto reportDto)
+            [FromRoute] int reportId, [FromBody] EditReportViewModel vm)
         {
-            if (reportId != reportDto.ReportId)
+            if (reportId != vm.Report.ReportId)
             {
                 return BadRequest();
             }
@@ -86,7 +87,7 @@ namespace PbxHubApi.Controllers
                 return NotFound();
             }
 
-            var report = await _rs.UpdateReport(reportId, reportDto);
+            var report = await _rs.UpdateReport(reportId, vm.Report, vm.EmailRecipientUserIds);
 
             return report != null ? Ok(new Response<ReportDto>(report, "Report was Updated Successfully.")) : BadRequest();
         }
@@ -128,5 +129,16 @@ namespace PbxHubApi.Controllers
         {
             return Ok(await _rs.TriggerReportAsync(reportGuid));
         }
+
+        [HttpGet("emailRecipients/{reportGuid:guid}")]
+        [Produces(typeof(Response<List<int>>))]
+        public async Task<IActionResult> GetEmailRecipients([FromRoute] Guid reportGuid)
+            => Ok(await _rs.GetEmailRecipientUserIds(reportGuid));
+    }
+
+    public class EditReportViewModel
+    {
+        public ReportDto Report { get; set; }
+        public List<int> EmailRecipientUserIds { get; set; }
     }
 }

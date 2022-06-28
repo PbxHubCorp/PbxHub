@@ -1,6 +1,8 @@
 ﻿@using PbxHub.Admin.App.Dialogs.Reporting
 @using PbxHub.Admin.Components.Reporting
 @using PbxHub.Common.Reporting
+@using PbxHub.Common.Users
+@using PbxHub.Shared.Wrappers
 
 @page "/{ClientId:int}/reports/{Id:int}"
 @page "/{ClientId:int}/reports/new"
@@ -33,13 +35,15 @@
 
     <MudItem xs="12" Class="sub-content">
         <ReportEdit ReportModel="@Report"
+                    EmailRecipientUserIds="@EmailRecipientUserIds"
                     ToolTips="@ToolTips"
                     OnSelectFilter="SelectFilter"
                     OnSaveReport="SaveReport"
-                    OnDiscardReport="DiscardReport"/>
+                    OnDiscardReport="DiscardReport"
+                    OnSelectEmailRecipients="SelectEmailRecipients"/>
 
     </MudItem>
-    
+
     <MudItem md="12" Class="sub-content">
         <ReportFiles ClientId="ClientId" ReportGuid="Report.reportGuid"/>
     </MudItem>
@@ -61,6 +65,7 @@
     [Parameter] public int Id { get; set; }
 
     private Report Report { get; set; }
+    private List<int> EmailRecipientUserIds { get; set; } = new();
     private List<ToolTip> ToolTips { get; set; }
     private bool IsEditPage { get => Id > 0; }
     private bool IsProcessing { get; set; }
@@ -78,6 +83,7 @@
         {
             await AuthorizeFeature(ClientId);
             await InitReportModel();
+            await InitEmailRecipients();
             IsProcessing = false;
             StateHasChanged();
         }
@@ -96,17 +102,14 @@
         {
             if (IsEditPage)
             {
-                var response = await ReportingService.GetReportAsync(Id);
+                var response = (await ReportingService.GetReportAsync(Id));
 
                 if (response.Succeeded)
                 {
                     Report = response.Data;
                     return;
                 }
-                else
-                {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
-                }
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
 
             Report = new Report()
@@ -115,6 +118,30 @@
                 time = DateTime.UtcNow
             };
 
+        }
+        catch (Exception ex)
+        {
+            await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
+            Error.ProcessError(ex);
+        }
+    }
+
+    private async Task InitEmailRecipients()
+    {
+        try
+        {
+            if (IsEditPage)
+            {
+                var response = await ReportingService.GetReportEmailUsersAsync(Report.reportGuid);
+
+                if (!response.Succeeded)
+                {
+                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                    return;
+                }
+
+                EmailRecipientUserIds = response.Data;
+            }
         }
         catch (Exception ex)
         {
@@ -146,14 +173,33 @@
         StateHasChanged();
     }
 
+    private async Task SelectEmailRecipients()
+    {
+        var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = EmailRecipientUserIds ?? new List<int>(), ["IsMultiple"] = true };
+        var dialog = DialogService.Show<SelectUsersDlg>("Select User", parameters);
+        var result = await dialog.Result;
+
+        await InvokeAsync(StateHasChanged);
+        if (result.Cancelled) return;
+
+        var users = (List<User>)result.Data;
+
+        EmailRecipientUserIds = users.Any()
+            ? users.Select(x => x.userId).ToList()
+            : new List<int>();
+        
+
+        await InvokeAsync(StateHasChanged);
+    }
+
     private async Task SaveReport(Report report)
     {
         IsProcessing = true;
         try
         {
             var response = IsEditPage
-                ? await ReportingService.UpdateReportAsync(Id, report)
-                : await ReportingService.CreateReportAsync(ClientId, report);
+                ? await ReportingService.UpdateReportAsync(Id, report, EmailRecipientUserIds)
+                : await ReportingService.CreateReportAsync(ClientId, report, EmailRecipientUserIds);
 
             if (response.Succeeded)
             {

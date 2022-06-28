@@ -17,14 +17,15 @@ namespace PbxHubApi.Services.Reporting
     public interface IReportsService
     {
         Task<(List<ReportDto>, int)> GetReportsByClientId(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<ReportDto> CreateReport(int clientId, ReportDto reportDto);
+        Task<ReportDto> CreateReport(int clientId, ReportDto reportDto, List<int> emailRecipientUserIds);
         Task<ReportDto> GetReportById(int reportId);
-        Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto);
+        Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto, List<int> emailRecipientUserIds);
         Task<bool> DeleteReport(int reportId);
         Task<bool> ReportExistsById(int reportId);
         Task<Response<PagedList<ReportFileInfo>>> GetReportFilesAsync(Guid reportGuid, ListParameters listParameters);
         Task<Response<FileMetaData>> DownloadReportAsync(Guid reportGuid);
         Task<Response> TriggerReportAsync(Guid reportGuid);
+        Task<Response<List<int>>> GetEmailRecipientUserIds(Guid reportGuid);
     }
 
     public class ReportsService : IReportsService
@@ -74,7 +75,7 @@ namespace PbxHubApi.Services.Reporting
             return (ret, totalCount);
         }
 
-        public async Task<ReportDto> CreateReport(int clientId, ReportDto reportDto)
+        public async Task<ReportDto> CreateReport(int clientId, ReportDto reportDto, List<int> emailRecipientUserIds)
         {
             try
             {
@@ -82,15 +83,15 @@ namespace PbxHubApi.Services.Reporting
 
                 _context.Reports.Add(report);
 
-                if (reportDto.Delivery == Delivery.Email)
+                if (reportDto.Delivery == Delivery.Email && emailRecipientUserIds.Any())
                 {
-                    var recipient = new ReportEmailRecipient() //todo: pass recipients with reportDto
+                    var reportEmailRecipients = emailRecipientUserIds.Select(id => new ReportEmailRecipient()
                     {
                         ReportGuid = report.ReportGuid,
-                        UserId = 1103 // TODO: change 
-                    };
+                        UserId = id
+                    });
 
-                    _context.ReportEmailRecipients.Add(recipient);
+                    await _context.ReportEmailRecipients.AddRangeAsync(reportEmailRecipients);
                 }
 
                 await _context.SaveChangesAsync();
@@ -127,12 +128,12 @@ namespace PbxHubApi.Services.Reporting
                 .AsNoTracking()
                 .Where(x => (x.Id == reportId) && (x.IsDeleted != true))
                 .FirstOrDefaultAsync();
-
+            
             if (report == null)
             {
                 return null;
             }
-
+            
             reportDto = ReportDto.ToDto(report);
 
             var filterName = await _context.Filters
@@ -146,7 +147,7 @@ namespace PbxHubApi.Services.Reporting
             return reportDto;
         }
 
-        public async Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto)
+        public async Task<ReportDto> UpdateReport(int reportId, ReportDto reportDto, List<int> emailRecipientUserIds)
         {
             try
             {
@@ -172,6 +173,30 @@ namespace PbxHubApi.Services.Reporting
                 ReportDto.Merge(reportDto, ref report);
 
                 _context.Entry(report).State = EntityState.Modified;
+
+                if (reportDto.Delivery == Delivery.Email && emailRecipientUserIds.Any())
+                {
+
+                    var entities = await _context.ReportEmailRecipients
+                        .AsNoTracking()
+                        .Where(x => x.ReportGuid == reportDto.ReportGuid)
+                        .ToListAsync();
+
+                    var toArchive = entities.Where(x => emailRecipientUserIds.All(id => id != x.Id))
+                        .ToList();
+
+                    toArchive.ForEach(x => x.IsArchived = true);
+
+                    var reportEmailRecipients = emailRecipientUserIds
+                        .Where(id => !_context.ReportEmailRecipients.AsNoTracking().Any(x => x.UserId == id))
+                        .Select(id => new ReportEmailRecipient
+                        {
+                            ReportGuid = report.ReportGuid,
+                            UserId = id
+                        });
+                    
+                    await _context.ReportEmailRecipients.AddRangeAsync(reportEmailRecipients);
+                }
 
                 await _context.SaveChangesAsync();
 
@@ -300,6 +325,25 @@ namespace PbxHubApi.Services.Reporting
             {
                 _logger.Error(e, "Failed to trigger report {reportGuid}", reportGuid);
                 return Response.Failed("Failed to trigger report");
+            }
+        }
+
+        public async Task<Response<List<int>>> GetEmailRecipientUserIds(Guid reportGuid)
+        {
+            try
+            {
+                var emailRecipients = await _context.ReportEmailRecipients
+                    .AsNoTracking()
+                    .Where(x => x.ReportGuid == reportGuid && x.IsArchived != true)
+                    .Select(x => x.UserId)
+                    .ToListAsync();
+
+                return Response<List<int>>.Success(emailRecipients);
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to trigger report {reportGuid}", reportGuid);
+                return Response<List<int>>.Failed("Failed to trigger report");
             }
         }
 

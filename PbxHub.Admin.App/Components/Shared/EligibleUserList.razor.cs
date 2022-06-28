@@ -61,7 +61,10 @@ namespace PbxHub.Admin.App.Components.Shared
 
                 foreach (var id in SelectedIds)
                 {
-                    _selectedUsers.Add(users.Find(x => x.userId == id));
+                    var selectedUser = users.Find(x => x.userId == id);
+
+                    if (selectedUser != null)
+                        _selectedUsers.Add(selectedUser);
                 }
             }
             catch (Exception)

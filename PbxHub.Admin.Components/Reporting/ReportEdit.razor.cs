@@ -12,11 +12,15 @@ namespace PbxHub.Admin.Components.Reporting
     {
         [Parameter] public Report ReportModel { get; set; }
 
+        [Parameter] public List<int> EmailRecipientUserIds { get; set; }
+
         [Parameter] public EventCallback OnSelectFilter { get; set; }
 
         [Parameter] public EventCallback<Report> OnSaveReport { get; set; }
 
         [Parameter] public EventCallback OnDiscardReport { get; set; }
+
+        [Parameter] public EventCallback OnSelectEmailRecipients { get; set; }
 
         [Parameter] public List<ToolTip> ToolTips { get; set; }
 
@@ -68,6 +72,9 @@ namespace PbxHub.Admin.Components.Reporting
         {
             await OnDiscardReport.InvokeAsync();
         }
+
+        private async Task OnSelectEmailRecipientsHandler()
+            => await OnSelectEmailRecipients.InvokeAsync();
 
         private void BuildTimeFromPickers()
         {
