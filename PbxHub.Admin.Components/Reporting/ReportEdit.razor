@@ -101,12 +101,10 @@ else
                     </MudTooltip>
                 </MudItem>
                 <MudItem xs="12" sm="8">
-                    <MudField Variant="Variant.Outlined"
-                              Disabled="@(ReportModel.delivery != Delivery.Email)"
-                              Adornment="Adornment.Start"
-                              AdornmentIcon="@Icons.Outlined.Email"
-                              OnAdornmentClick="OnSelectEmailRecipientsHandler">
-                    </MudField>
+                    <MudTextField Value="@(EmailRecipientUserIds == null ? 0 : EmailRecipientUserIds.Count)" 
+                        Label="Notification Recipients" Margin="Margin.Dense"
+                        Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
+                        AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectEmailRecipientsHandler)" />
                 </MudItem>
             </MudGrid>
         </MudForm>
