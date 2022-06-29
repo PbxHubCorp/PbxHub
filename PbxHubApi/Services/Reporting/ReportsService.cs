@@ -173,21 +173,26 @@ namespace PbxHubApi.Services.Reporting
                 ReportDto.Merge(reportDto, ref report);
 
                 _context.Entry(report).State = EntityState.Modified;
+                await _context.SaveChangesAsync();
 
                 if (reportDto.Delivery == Delivery.Email && emailRecipientUserIds.Any())
                 {
+                    //archive any no longer in the list
+                    await _context.ReportEmailRecipients
+                        .Where(x => x.ReportGuid == reportDto.ReportGuid
+                                    && x.IsArchived == false
+                                    && !emailRecipientUserIds.Any(id => id == x.UserId))
+                        .ForEachAsync(x => x.IsArchived = true);
 
-                    var entities = await _context.ReportEmailRecipients
-                        .AsNoTracking()
-                        .Where(x => x.ReportGuid == reportDto.ReportGuid)
-                        .ToListAsync();
+                    //un-archive any that are back in request that are archived in db
+                    await _context.ReportEmailRecipients
+                        .Where(db => db.ReportGuid == reportDto.ReportGuid
+                                    && emailRecipientUserIds.Any(id => id == db.UserId)
+                                    && db.IsArchived == true)
+                        .ForEachAsync(x => x.IsArchived = false);
 
-                    var toArchive = entities.Where(x => emailRecipientUserIds.All(id => id != x.Id))
-                        .ToList();
-
-                    toArchive.ForEach(x => x.IsArchived = true);
-
-                    var reportEmailRecipients = emailRecipientUserIds
+                    //add any new
+                    var addRecipients = emailRecipientUserIds
                         .Where(id => !_context.ReportEmailRecipients.AsNoTracking().Any(x => x.UserId == id))
                         .Select(id => new ReportEmailRecipient
                         {
@@ -195,15 +200,17 @@ namespace PbxHubApi.Services.Reporting
                             UserId = id
                         });
                     
-                    await _context.ReportEmailRecipients.AddRangeAsync(reportEmailRecipients);
+                    await _context.ReportEmailRecipients.AddRangeAsync(addRecipients);
+                    await _context.SaveChangesAsync();
                 }
 
-                await _context.SaveChangesAsync();
+                
 
                 return await GetReportById(report.Id);
             }
-            catch (DbUpdateConcurrencyException)
+            catch (Exception e)
             {
+                _logger.Error(e, "An error occurred trying to update report {reportGuid}", reportDto.ReportGuid);
                 return null;
             }
         }
