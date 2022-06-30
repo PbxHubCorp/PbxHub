@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using MudBlazor;
 using PbxHub.Common.Reporting;
 using PbxHub.Common.ToolTip;
+using PbxHub.Shared.Validation;
+using FluentValidation;
 
 namespace PbxHub.Admin.Components.Reporting
 {
@@ -28,6 +30,10 @@ namespace PbxHub.Admin.Components.Reporting
         private bool ValidSuccess { get; set; }
 
         private TimeSpan? _reportTime;
+        
+        private FluentValueValidator<int> _emailRecipientsValidator = new(value => value
+            .NotEmpty()
+            .WithMessage("Notification Recipient(s) required."));
 
         protected override void OnParametersSet()
         {

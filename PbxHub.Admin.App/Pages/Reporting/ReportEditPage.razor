@@ -13,13 +13,13 @@
 
 @if (IsProcessing)
 {
-    <DataLoading/>
+    <DataLoading />
     return;
 }
 
 @if (!IsFeatureEnabled)
 {
-    <FeatureDisabled/>
+    <FeatureDisabled />
     return;
 }
 
@@ -40,12 +40,12 @@
                     OnSelectFilter="SelectFilter"
                     OnSaveReport="SaveReport"
                     OnDiscardReport="DiscardReport"
-                    OnSelectEmailRecipients="SelectEmailRecipients"/>
+                    OnSelectEmailRecipients="SelectEmailRecipients" />
 
     </MudItem>
 
     <MudItem md="12" Class="sub-content">
-        <ReportFiles ClientId="ClientId" ReportGuid="Report.reportGuid"/>
+        <ReportFiles ClientId="ClientId" ReportGuid="Report.reportGuid" />
     </MudItem>
 </MudGrid>
 
@@ -109,14 +109,21 @@
                     Report = response.Data;
                     return;
                 }
+
+                Report = new Report()
+                {
+                    clientId = ClientId,
+                    time = DateTime.UtcNow
+                };
+
                 await Layout.AddNotification(response.Error, NotificationType.Error);
             }
 
             Report = new Report()
-            {
-                clientId = ClientId,
-                time = DateTime.UtcNow
-            };
+                {
+                    clientId = ClientId,
+                    time = DateTime.UtcNow
+                };
 
         }
         catch (Exception ex)
@@ -134,14 +141,18 @@
             {
                 var response = await ReportingService.GetReportEmailUsersAsync(Report.reportGuid);
 
-                if (!response.Succeeded)
+                if (response.Succeeded)
                 {
-                    await Layout.AddNotification(response.Error, NotificationType.Error);
+                    EmailRecipientUserIds = response.Data;
                     return;
                 }
 
-                EmailRecipientUserIds = response.Data;
+                EmailRecipientUserIds = new();
+
+                await Layout.AddNotification(response.Error, NotificationType.Error);
             }
+
+            EmailRecipientUserIds = new();
         }
         catch (Exception ex)
         {
@@ -170,7 +181,7 @@
         Report.filterId = filter.filterId;
         Report.filterName = filter.filterName;
 
-        StateHasChanged();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task SelectEmailRecipients()
@@ -178,8 +189,7 @@
         var parameters = new DialogParameters { ["ClientId"] = ClientId, ["CurrentUsers"] = EmailRecipientUserIds ?? new List<int>(), ["IsMultiple"] = true };
         var dialog = DialogService.Show<SelectUsersDlg>("Select User", parameters);
         var result = await dialog.Result;
-
-        await InvokeAsync(StateHasChanged);
+        
         if (result.Cancelled) return;
 
         var users = (List<User>)result.Data;
@@ -187,7 +197,7 @@
         EmailRecipientUserIds = users.Any()
             ? users.Select(x => x.userId).ToList()
             : new List<int>();
-        
+
 
         await InvokeAsync(StateHasChanged);
     }
@@ -231,6 +241,7 @@
     {
         IsProcessing = true;
         await InitReportModel();
+        await InitEmailRecipients();
         IsProcessing = false;
     }
 }

@@ -101,8 +101,10 @@ else
                     </MudTooltip>
                 </MudItem>
                 <MudItem xs="12" sm="8">
-                    <MudTextField Value="@(EmailRecipientUserIds == null ? 0 : EmailRecipientUserIds.Count)" 
+                    <MudTextField Value="@(EmailRecipientUserIds?.Count ?? 0)" 
                         Label="Notification Recipients" Margin="Margin.Dense"
+                        Validation="@(_emailRecipientsValidator.Validation)"
+                        Immediate="true"
                         Variant="Variant.Outlined" ReadOnly="true" Adornment="Adornment.End" AdornmentIcon="@Icons.Material.Outlined.Edit"
                         AdornmentColor="Color.Info" OnAdornmentClick="@(OnSelectEmailRecipientsHandler)" />
                 </MudItem>
