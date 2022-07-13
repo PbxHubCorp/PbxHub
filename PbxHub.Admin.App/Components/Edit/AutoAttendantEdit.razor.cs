@@ -66,9 +66,6 @@ namespace PbxHub.Admin.App.Components.Edit
         public bool IsProcessing { get; private set; }
         private string SoundPath { get; set; }
 
-        private string _openSoundIcon = Icons.Material.Outlined.PlayArrow;
-        private string _closeSoundIcon = Icons.Material.Outlined.PlayArrow;
-
         private string GetToolTip(string name)
         {
             if (ToolTips == null) return string.Empty;
@@ -287,28 +284,19 @@ namespace PbxHub.Admin.App.Components.Edit
             {
                 if (OpenSoundPlayStatus)
                 {
-                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
+                    await JsRuntime.InvokeAsync<string>("StopSound", "openSound");
                     IsProcessing = false;
                     return;
                 }
 
                 if (CloseSoundPlayStatus)
                 {
-                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
+                    await JsRuntime.InvokeAsync<string>("StopSound", "closeSound");
+                    await Task.Delay(10);
                 }
 
                 var soundId = AttendantModel.openGreetingSoundFile.soundId;
                 OpenSoundPlayStatus = !OpenSoundPlayStatus;
-
-                if (OpenSoundPlayStatus)
-                {
-                    _openSoundIcon = Icons.Material.Outlined.Stop;
-                }
-                else
-                {
-                    _openSoundIcon = Icons.Material.Outlined.PlayArrow;
-                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
-                }
 
                 var folderName = Path.Combine("assets", "sound");
                 var pathToSave = Path.Combine(WebHostEnvironment.WebRootPath, folderName);
@@ -317,7 +305,7 @@ namespace PbxHub.Admin.App.Components.Edit
                     Directory.CreateDirectory(pathToSave);
                 }
 
-                var fileName = soundId + ".wav";
+                var fileName = soundId + "open" + ".wav";
                 var inputPath = Path.Combine(pathToSave, fileName);
                 if (File.Exists(inputPath) == false)
                 {
@@ -329,18 +317,16 @@ namespace PbxHub.Admin.App.Components.Edit
                     else
                     {
                         var soundData = response.Data;
-                        using (var stream = new FileStream(inputPath, FileMode.Create))
-                        {
-                            stream.Write(soundData.data);
-                            stream.Close();
-                        }
+                        using var stream = new FileStream(inputPath, FileMode.Create);
+                        stream.Write(soundData.data);
+                        stream.Close();
                     }
                 }
 
                 SoundPath = "\\assets\\sound\\" + fileName;
                 StateHasChanged();
                 var dotNetReference = DotNetObjectReference.Create(this);
-                await JsRuntime.InvokeVoidAsync("PlaySoundWithCallBack", "sound", dotNetReference, fileName, "PlaySoundCallBack");
+                await JsRuntime.InvokeVoidAsync("PlaySoundWithCallBack", "openSound", dotNetReference, fileName, "PlaySoundCallBack");
             }
             catch (Exception ex)
             {
@@ -354,21 +340,21 @@ namespace PbxHub.Admin.App.Components.Edit
         [JSInvokable]
         public async Task PlaySoundCallBack(string fileName)
         {
-            while (await JsRuntime.InvokeAsync<bool>("IsPlaying", "sound"))
+            if (fileName.Contains("open"))
             {
-                await Task.Delay(10);
-            }
-
-            if (OpenSoundPlayStatus)
-            {
+                while (await JsRuntime.InvokeAsync<bool>("IsPlaying", "openSound"))
+                {
+                    await Task.Delay(10);
+                }
                 OpenSoundPlayStatus = !OpenSoundPlayStatus;
-                _openSoundIcon = Icons.Material.Outlined.PlayArrow;
             }
-
-            if (CloseSoundPlayStatus)
+            else if (fileName.Contains("close"))
             {
-                OpenSoundPlayStatus = !OpenSoundPlayStatus;
-                _closeSoundIcon = Icons.Material.Outlined.PlayArrow;
+                while (await JsRuntime.InvokeAsync<bool>("IsPlaying", "closeSound"))
+                {
+                    await Task.Delay(10);
+                }
+                CloseSoundPlayStatus = !CloseSoundPlayStatus;
             }
 
             var folderName = Path.Combine("assets", "sound");
@@ -391,28 +377,18 @@ namespace PbxHub.Admin.App.Components.Edit
             {
                 if (CloseSoundPlayStatus)
                 {
-                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
+                    await JsRuntime.InvokeAsync<string>("StopSound", "closeSound");
                     IsProcessing = false;
                     return;
                 }
 
                 if (OpenSoundPlayStatus)
                 {
-                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
+                    await JsRuntime.InvokeAsync<string>("StopSound", "openSound");
                 }
 
                 var soundId = AttendantModel.closedGreetingSoundFile.soundId;
                 CloseSoundPlayStatus = !CloseSoundPlayStatus;
-
-                if (CloseSoundPlayStatus)
-                {
-                    _closeSoundIcon = Icons.Material.Outlined.Stop;
-                }
-                else
-                {
-                    _closeSoundIcon = Icons.Material.Outlined.PlayArrow;
-                    await JsRuntime.InvokeAsync<string>("StopSound", "sound");
-                }
 
                 var folderName = Path.Combine("assets", "sound");
                 var pathToSave = Path.Combine(WebHostEnvironment.WebRootPath, folderName);
@@ -421,7 +397,7 @@ namespace PbxHub.Admin.App.Components.Edit
                     Directory.CreateDirectory(pathToSave);
                 }
 
-                var fileName = soundId + ".wav";
+                var fileName = soundId + "close" + ".wav";
                 var inputPath = Path.Combine(pathToSave, fileName);
                 if (File.Exists(inputPath) == false)
                 {
@@ -433,16 +409,16 @@ namespace PbxHub.Admin.App.Components.Edit
                     else
                     {
                         var soundData = response.Data;
-                        using (var stream = new FileStream(inputPath, FileMode.Create))
-                        {
-                            stream.Write(soundData.data);
-                            stream.Close();
-                        }
+                        using var stream = new FileStream(inputPath, FileMode.Create);
+                        stream.Write(soundData.data);
+                        stream.Close();
                     }
                 }
 
                 SoundPath = "\\assets\\sound\\" + fileName;
-                await JsRuntime.InvokeAsync<string>("PlaySound", "sound");
+                StateHasChanged();
+                var dotNetReference = DotNetObjectReference.Create(this);
+                await JsRuntime.InvokeVoidAsync("PlaySoundWithCallBack", "closeSound", dotNetReference, fileName, "PlaySoundCallBack");
             }
             catch (Exception ex)
             {

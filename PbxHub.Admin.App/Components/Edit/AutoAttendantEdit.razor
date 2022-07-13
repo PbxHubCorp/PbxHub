@@ -90,7 +90,7 @@ else
                             <MudItem xs="10" sm="10" md="6">
                                 <MudTooltip Text="@GetToolTip("Open Greeting Music")">
                                     <MudTextField Value="@AttendantModel.openGreetingSoundFileName" Label="Open Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
-                                                  Adornment="Adornment.End" AdornmentIcon="@_openSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(OnPlayOpenSoundHandler)" />
+                                                  Adornment="Adornment.End" AdornmentIcon="@(OpenSoundPlayStatus ? Icons.Material.Outlined.Stop : Icons.Material.Outlined.PlayArrow)" AdornmentColor="Color.Info" OnAdornmentClick="@(OnPlayOpenSoundHandler)" />
                                 </MudTooltip>
                             </MudItem>
                             <MudItem xs="2" sm="2" md="2" Style="display: flex;">
@@ -105,7 +105,7 @@ else
                             <MudItem xs="10" sm="10" md="6">
                                 <MudTooltip Text="@GetToolTip("Closed Greeting Music")">
                                     <MudTextField Value="@AttendantModel.closedGreetingSoundFileName" Label="Closed Greeting Music" Margin="Margin.Dense" Variant="Variant.Outlined" ReadOnly="true"
-                                                  Adornment="Adornment.End" AdornmentIcon="@_closeSoundIcon" AdornmentColor="Color.Info" OnAdornmentClick="@(OnPlayCloseSoundHandler)" />
+                                                  Adornment="Adornment.End" AdornmentIcon="@(CloseSoundPlayStatus ? Icons.Material.Outlined.Stop : Icons.Material.Outlined.PlayArrow)" AdornmentColor="Color.Info" OnAdornmentClick="@(OnPlayCloseSoundHandler)" />
                                 </MudTooltip>
                             </MudItem>
                             <MudItem xs="2" sm="2" md="2" Style="display: flex;">
@@ -148,4 +148,5 @@ else
         </MudCard>
     }
 </MudItem>
-<audio media-player="audioPlayer" controls="controls" preload="auto" id="sound" crossOrigin="anonymous" src="@SoundPath" hidden></audio>
+<audio media-player="audioPlayer" controls="controls" preload="auto" id="openSound" crossOrigin="anonymous" src="@SoundPath" hidden></audio>
+<audio media-player="audioPlayer" controls="controls" preload="auto" id="closeSound" crossOrigin="anonymous" src="@SoundPath" hidden></audio>
