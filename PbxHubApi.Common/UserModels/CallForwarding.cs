@@ -6,11 +6,11 @@ namespace PbxHubApi.Common.UserModels
     {
         public CallForwarding()
         {
-            CallForwardingEnabled = false;
+            Enabled = false;
             Destination = new Destination(0, "None", DestinationTypes.Unassigned);
         }
 
-        public bool CallForwardingEnabled { get; set; }
+        public bool Enabled { get; set; }
         public Destination Destination { get; set; }
 
     }
