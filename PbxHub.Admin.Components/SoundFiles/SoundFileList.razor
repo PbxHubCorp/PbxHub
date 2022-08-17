@@ -1,7 +1,7 @@
 ﻿@using PbxHub.Common.Sounds
 
 <MudTable Dense="true" Hover="true" Bordered="false" Striped="false" FixedHeader="true" Style="width:100%;"
-            ServerData="@(new Func<TableState, Task<TableData<SoundFile>>>(Reload))" @ref="table">
+            ServerData="@(new Func<TableState, Task<TableData<SoundFile>>>(ReloadTable))" @ref="table">
     <ToolBarContent>
         <MudText Typo="Typo.h6">SoundFiles</MudText>
         <MudSpacer />

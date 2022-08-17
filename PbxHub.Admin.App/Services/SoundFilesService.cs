@@ -10,7 +10,7 @@ namespace PbxHub.Admin.App.Services
     public interface ISoundFilesService
     {
         public Task<Response<SoundFile>> UploadSoundFileAsync(
-            int clientId, MultipartFormDataContent content);
+            int clientId, SoundData content);
 
         public Task<Response<SoundFile>> GetSoundFileAsync(
             int id);
@@ -34,9 +34,9 @@ namespace PbxHub.Admin.App.Services
         {
             _httpClient = httpClient;
         }
-
+        
         public async Task<Response<SoundFile>> UploadSoundFileAsync(
-            int clientId, MultipartFormDataContent content)
+            int clientId, SoundData content)
             => await _httpClient.PostJsonAsync<Response<SoundFile>>(
                 SoundFilesEndpoints.Upload(clientId), content);
 

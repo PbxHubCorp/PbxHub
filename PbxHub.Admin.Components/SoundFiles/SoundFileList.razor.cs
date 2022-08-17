@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using System;
+using Microsoft.AspNetCore.Components;
 using System.Linq;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -52,6 +53,42 @@ namespace PbxHub.Admin.Components.SoundFiles
             base.OnParametersSet();
         }
 
+        private async Task<TableData<SoundFile>> ReloadTable(TableState state)
+        {
+            try
+            {
+                var param = new ListParameters
+                {
+                    PageNumber = state.Page + 1,
+                    PageSize = state.PageSize,
+                    SearchText = SearchText
+                };
+
+                await OnReloadTable.InvokeAsync(param);
+              
+
+                switch (state.SortLabel)
+                {
+                    case "sound_file":
+                        SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundFile)).ToList();
+                        break;
+                }
+                
+                return new TableData<SoundFile> { TotalItems = TotalItems, Items = SoundFiles };
+            }
+            catch (Exception ex)
+            {
+                return null;
+            }
+        }
+
+
+        private void OnSearch(string text)
+        {
+            SearchText = text;
+            table.ReloadServerData();
+        }
+
         private string GetToolTip(string name)
         {
             if (ToolTips == null)
@@ -70,34 +107,7 @@ namespace PbxHub.Admin.Components.SoundFiles
                 return tooltip.description;
             }
         }
-
-        private async Task<TableData<SoundFile>> Reload(TableState state)
-        {
-            await OnReloadTable.InvokeAsync(
-                new ListParameters
-                {
-                    PageNumber = state.Page + 1,
-                    PageSize = state.PageSize,
-                    SearchText = SearchText
-                }
-            );
-
-            switch (state.SortLabel)
-            {
-                case "sound_file":
-                    SoundFiles = (SoundFiles.OrderByDirection(state.SortDirection, o => o.soundFile)).ToList();
-                    break;
-            }
-
-            return new TableData<SoundFile> { TotalItems = TotalItems, Items = SoundFiles };
-        }
-
-        private void OnSearch(string text)
-        {
-            SearchText = text;
-            table.ReloadServerData();
-        }
-
+        
         private async Task OnEditHandler(SoundFile soundFile)
         {
             await OnEditSound.InvokeAsync(soundFile);
