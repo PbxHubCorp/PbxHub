@@ -69,7 +69,6 @@ namespace PbxHubApi.Common.UserModels
             u.DndAllowed = p.DndAllowed;
             u.Enabled = p.LicenseType.id == 0 ? false : p.Enabled;
             u.MonitorCalls = p.RecordCalls;
-            u.CallerId = p.CallerId.ToString() == u.CallerId ? u.CallerId : p.CallerId.ToString();
 
             return true;
         }

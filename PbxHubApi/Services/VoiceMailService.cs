@@ -21,6 +21,7 @@ namespace PbxHubApi.Services
         Task<Response<(List<VoiceMailDto> Items, int TotalRecords)>> GetVoiceMailList(int userId, int pageNumber, int pageSize, bool? showArchived);
         Task<Response<SoundData>> GetSoundFile(Guid soundKey);
         Task<Response<bool>> MarkAsPlayed(Guid soundKey);
+        Task ArchiveUserVoicemails(Guid UserKey);
     }
 
     public class VoiceMailService : IVoiceMailService
@@ -190,6 +191,24 @@ namespace PbxHubApi.Services
                 var error = $"Failed To Mark Voice Mail As played {soundKey}!";
                 _logger.Error(e, error);
                 return Response<bool>.Failed(error);
+            }
+        }
+
+        public async Task ArchiveUserVoicemails(Guid UserKey)
+        {
+            try
+            {
+                await _pcontext.Messages
+                    .Where(x => x.Userkey == UserKey
+                    && x.Archived == false)
+                    .ForEachAsync(x => x.Archived = true);
+                    
+                await _pcontext.SaveChangesAsync();
+            }
+            catch (Exception e)
+            {
+                var error = $"Failed To Toggle Archive UserVoiceMails {UserKey}!";
+                _logger.Error(e, error);
             }
         }
     }
