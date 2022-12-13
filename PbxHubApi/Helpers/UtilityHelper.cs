@@ -290,15 +290,7 @@ namespace PbxHubApi.Helpers
             try
             {
                 phone = phone.ToLower();
-
-                //VHLLC check for and remove prefix
-                //if (phone.Contains("*")) // this causes issues with sip packets like sip:*17577575744@blah.com
-                //{
-                //    var starindex = phone.ToLower().IndexOf("*") + 1;
-                //    var startindex = phone.ToLower().IndexOf(":") + 1;
-                //    phone = phone.Remove(startindex, starindex - startindex);
-                //}
-
+                if (Guid.TryParse(phone, out var _)) return "Unknown";
                 string tempStr = string.Empty;
                 bool FoundNumber = false;
                 // clean all, but numbers and x for extension
