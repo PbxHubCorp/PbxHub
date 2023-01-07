@@ -142,10 +142,10 @@ namespace PbxHubApi.Controllers
                 }
             }
 
-            if (await _nrs.NumberRouteExistsByNumberAndCallerId(nr.PhoneNumber, nr.CallerId))
-            {
-                return Ok(Response<NumberRoute>.Failed("The NumberRoute is already existing."));
-            }
+            //if (await _nrs.NumberRouteExistsByNumberAndCallerId(nr.PhoneNumber, nr.CallerId))
+            //{
+            //    return Ok(Response<NumberRoute>.Failed("The NumberRoute is already existing."));
+            //}
 
             var numberRoute = await _nrs.UpdateNumberRoute(numberRouteId, nr);
 
