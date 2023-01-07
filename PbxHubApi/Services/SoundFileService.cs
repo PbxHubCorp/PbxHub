@@ -15,7 +15,7 @@ namespace PbxHubApi.Services
     public interface ISoundFileService
     {
         Task<(List<SoundFileDto>, int)> GetSoundList(int clientId, int pageNumber, int pageSize, string searchText);
-        Task<SoundFileDto> CreateSoundFile(int clientId, string filename, FileStream fs);
+        Task<SoundFileDto> CreateSoundFile(int clientId, string filename, byte[] soundData);
         Task<SoundFileDto> GetSoundFileById(int Id);
         Task<SoundFileDto> GetSoundFileBySoundId(Guid soundId);
         Task<SoundData> GetSoundData(Guid soundId);
@@ -69,7 +69,33 @@ namespace PbxHubApi.Services
             }
         }
 
-        public async Task<SoundFileDto> CreateSoundFile(int clientId, string filename, FileStream fs)
+        public async Task<SoundFileDto> CreateSoundFile(int clientId, string filename, byte[] SoundData)
+        {
+            try
+            {
+                var sf = new SoundFile
+                {
+                    ClientId = clientId,
+                    SoundId = Guid.NewGuid(),
+                    SoundFileId = filename,
+                    SoundBinary = SoundData,
+                    SoundLength = SoundData.Length
+                };
+
+                _context.SoundFiles.Add(sf);
+                await _context.SaveChangesAsync();
+
+                return SoundFileDto.ToDto(sf);
+            }
+            catch (Exception e)
+            {
+                const string error = "Failed To Create Sound File!";
+                _logger.Error(e, error);
+                return new SoundFileDto();
+            }
+        }
+
+        public async Task<SoundFileDto> CreateSoundFileOld(int clientId, string filename, FileStream fs)
         {
             try
             {

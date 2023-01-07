@@ -1,17 +1,14 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
+using PbxHub.Shared.Wrappers;
+using PbxHubApi.Common.SoundModels;
+using PbxHubApi.Helpers;
+using PbxHubApi.Services;
 using System;
-using System.Linq;
-using System.Threading.Tasks;
 using System.IO;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
-using PbxHub.Shared.Wrappers;
-using PbxHubApi.Services;
-using PbxHubApi.Wrappers;
-using PbxHubApi.Common.SoundModels;
+using System.Threading.Tasks;
 
 namespace PbxHubApi.Controllers
 {
@@ -46,75 +43,18 @@ namespace PbxHubApi.Controllers
             try
             {
 
-                var folderName = Path.Combine("StaticFiles", "Sounds");
-                var pathToSave = Path.Combine(Directory.GetCurrentDirectory(), folderName);
-                if (Directory.Exists(pathToSave) == false)
-                {
-                    Directory.CreateDirectory(pathToSave);
-                }
-                var inputPath = Path.Combine(pathToSave, "test.wav");
+                var sound = SoundFileHelper.ProcessIncomingAudioData(soundData);
+                var newFileName = soundData.FileName.Remove(soundData.FileName.IndexOf('.'));
+                var sfDto = await _sfs.CreateSoundFile(clientId, newFileName, sound);
 
-                using (var stream = new FileStream(inputPath, FileMode.Create))
-                {
-                    stream.Write(soundData.Data);
-                    stream.Close();
-                }
-
-
-                if (soundData.Data.Length > 0)
-                {
-                    SoundFileDto sfDto = null;
-
-                    var fileName = "test.wav";
-
-                    var ext = Path.GetExtension(fileName);
-                    //var inputPath = Path.Combine(pathToSave, fileName);
-                    var outputPath = Path.Combine(pathToSave, "result.wav");
-                    var resultPath = inputPath;
-                    int ret = 0;
-
-
-
-                    string[] VALID_EXTENSIONS = new string[2] { ".wav", ".wave" };
-
-                    if (!VALID_EXTENSIONS.Contains(ext.ToLower()))
-                    {
-                        ret = Native.ConvertSound(inputPath, outputPath);
-                        if (ret > 0)
-                        {
-                            resultPath = outputPath;
-                        }
-                    }
-                    else
-                    {
-                        ret = Native.ResampeWave(inputPath, outputPath);
-                        if (ret > 0)
-                        {
-                            resultPath = outputPath;
-                        }
-                    }
-
-                    if (ret > 0)
-                    {
-                        var fs = new FileStream(resultPath, FileMode.Open, FileAccess.Read);
-
-                        sfDto = await _sfs.CreateSoundFile(clientId, fileName, fs);
-                    }
-
-                    System.IO.File.Delete(inputPath);
-                    System.IO.File.Delete(outputPath);
-
-                    return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) :
+                return sfDto != null ? Ok(new Response<SoundFileDto>(sfDto, "The Sound File is Uploaded Successfully.")) :
                         Ok(new Response<SoundFileDto>(null, "The Sound File is Unsupported Format."));
-                }
-                else
-                {
-                    return BadRequest();
-                }
+
             }
             catch (Exception ex)
             {
-                return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex}");
+                return BadRequest(PbxHub.Shared.Wrappers.Response.Failed($"Internal server error: {ex}"));
+                //return StatusCode(StatusCodes.Status500InternalServerError, $"Internal server error: {ex}");
             }
         }
 
