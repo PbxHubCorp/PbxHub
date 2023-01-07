@@ -117,12 +117,13 @@ namespace PbxHub.Admin.App.Pages.SoundFiles
         
         private async Task OnUploadNewFileHandler(InputFileChangeEventArgs e)
         {
+            IsProcessing = true;
             long maxFileSize = 1024 * 1024 * 15;
             using var content = new MultipartFormDataContent();
             var file = e.File;
             var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
             var array = await fileContent.ReadAsByteArrayAsync();
-            var soundData = new SoundData { data = array, length = array.Length };
+            var soundData = new SoundData { FileName = file.Name, data = array, length = array.Length };
             try
             {
                 var response = await SoundFilesService.UploadSoundFileAsync(ClientId, soundData);
@@ -139,6 +140,7 @@ namespace PbxHub.Admin.App.Pages.SoundFiles
                 await Layout.AddNotification("The error has occurred in the server.", NotificationType.Error);
                 Error.ProcessError(ex);
             }
+            IsProcessing = false;
         }
 
         private void EditSound(SoundFile soundFile)
